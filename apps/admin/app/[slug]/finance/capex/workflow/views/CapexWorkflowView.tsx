@@ -7,7 +7,7 @@ import {
     useMutateUpdateWorkflow
 } from '@/src/features/workflow-builder/api/use-workflow-api';
 import { useFetchCapexWorkflow } from '@/src/features/capex/api/useFetchCapexWorkflow';
-import { getCapexNodeActions } from '@/src/features/capex/utils/workflow-node-actions';
+import { getCapexNodeActions, mapRunningStatusForCapex } from '@/src/features/capex/utils/workflow-capex';
 import { WorkflowBuilder } from '@/src/features/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
 import { useFetchWorkflowRunningStatus } from '@/src/features/workflow-builder/api/use-fetch-workflow-running-status';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
@@ -43,7 +43,6 @@ export const CapexWorkflowViewComponent = () => {
             enabled: !!workflowId,
         }
     );
-    console.log('executionStatusData', executionStatusData)
 
     const [template, setTemplate] = useState<{ nodes: Node[], edges: Edge[] }>({
         nodes: CAPEX_DRAFT_WORKFLOW_DATA.nodes,
@@ -111,6 +110,16 @@ export const CapexWorkflowViewComponent = () => {
         );
     }, [submitMutation]);
 
+    // Map execution status data using the CAPEX-specific utility
+    // This translates agent_id to node IDs and sets appropriate labels/variants
+    const mappedExecutionData = useMemo(() =>
+        mapRunningStatusForCapex({
+            executionStatusData,
+            template
+        }),
+        [executionStatusData, template]
+    );
+
     // Generate node actions based on execution data
     // Uses the reusable getCapexNodeActions utility with status-based logic
     const nodeActions = useCallback((node: Node, executionData?: any) => {
@@ -161,7 +170,7 @@ export const CapexWorkflowViewComponent = () => {
                     <WorkflowBuilder
                         workflowSchemaConfig={CAPEX_WORKFLOW_SCHEMA_CONFIG}
                         template={template}
-                        executionStatusData={executionStatusData}
+                        executionStatusData={mappedExecutionData}
                         onSubmit={!workflowId ? handleSubmit : undefined}
                         hideJsonView={true}
                         isSubmitting={isSubmitting}

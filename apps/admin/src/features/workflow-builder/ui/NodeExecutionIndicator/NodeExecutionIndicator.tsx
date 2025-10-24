@@ -177,7 +177,15 @@ export const NodeExecutionIndicator = memo(({
                                         "h-3.5 w-3.5 flex-shrink-0 mt-0.5",
                                         getTooltipStyles(tooltip.variant).iconColor
                                     )} />
-                                    <p className="text-xs">{tooltip.message}</p>
+                                    <div className="text-xs space-y-1">
+                                        {Array.isArray(tooltip.message) ? (
+                                            tooltip.message.map((line, idx) => (
+                                                <p key={idx}>{line}</p>
+                                            ))
+                                        ) : (
+                                            <p>{tooltip.message}</p>
+                                        )}
+                                    </div>
                                 </div>
                             </TooltipContent>
                         </Tooltip>
@@ -200,7 +208,15 @@ export const NodeExecutionIndicator = memo(({
                             >
                                 <div className="flex items-start gap-2 p-1">
                                     <AlertCircle className="h-3.5 w-3.5 text-red-600 flex-shrink-0 mt-0.5" />
-                                    <p className="text-xs">{error.message}</p>
+                                    <div className="text-xs space-y-1">
+                                        {Array.isArray(error.message) ? (
+                                            error.message.map((line, idx) => (
+                                                <p key={idx}>{line}</p>
+                                            ))
+                                        ) : (
+                                            <p>{error.message}</p>
+                                        )}
+                                    </div>
                                 </div>
                             </TooltipContent>
                         </Tooltip>

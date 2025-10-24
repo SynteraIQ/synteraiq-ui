@@ -28,12 +28,12 @@ export const useFetchUserRoles = (userId: string, enabled: boolean = true) => {
                 throw new Error('Failed to fetch user roles');
             }
             const result = await response.json();
-            // API returns: result.data = { roles: [...], total: ... }
-            // But we need to map 'roles' to 'items' for consistency
-            const apiData = result.data || {};
+            // API router returns result.data directly (not wrapped)
+            // Service returns: { roles: [...], total: ... }
+            // So result = { roles: [...], total: ... }
             return {
-                items: apiData.roles || [],
-                total: apiData.total || 0
+                items: result.roles || [],
+                total: result.total || 0
             };
         },
         enabled: enabled && !!userId,

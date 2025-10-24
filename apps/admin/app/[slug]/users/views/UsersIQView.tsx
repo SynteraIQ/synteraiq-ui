@@ -47,6 +47,7 @@ import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
 import { useMutateCreateUser } from '@/src/features/users/api/use-mutate-create-user';
 import { useMutateInviteUser } from '@/src/features/users/api/useMutateInviteUser';
 import { useMutateUpdateUser } from '@/src/features/users/api/use-mutate-update-user';
+import { UserRolesDialog } from './UserRolesDialog';
 
 
 interface UsersIQViewProps {
@@ -71,6 +72,8 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     const [showInviteUserDialog, setShowInviteUserDialog] = useState(false);
     const [showEditUserDialog, setShowEditUserDialog] = useState(false);
     const [selectedUser, setSelectedUser] = useState<User | null>(null);
+    const [showRolesDialog, setShowRolesDialog] = useState(false);
+    const [userForRoles, setUserForRoles] = useState<User | null>(null);
 
     const { updateActiveView } = useIqPanel();
     
@@ -109,6 +112,11 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     const handleEditUser = (user: User) => {
         setSelectedUser(user);
         setShowEditUserDialog(true);
+    };
+
+    const handleManageRoles = (user: User) => {
+        setUserForRoles(user);
+        setShowRolesDialog(true);
     };
     
     const handleEditUserSubmit = async (formData: EditUserFormData) => {
@@ -505,6 +513,20 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                             const isSelf = currentUser ? (currentUser.user_id === user.id || currentUser.email === user.email) : false;
                             return (
                                 <div className="flex items-center gap-1">
+                                    {hasPermissions(PERMISSIONS.ROLE.ASSIGN) && (
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleManageRoles(user);
+                                            }}
+                                            className="h-6 w-6 p-0 hover:bg-muted"
+                                            title="Manage Roles"
+                                        >
+                                            <ShieldCheck className="h-3 w-3 text-muted-foreground" />
+                                        </Button>
+                                    )}
                                     <Button
                                         variant="ghost"
                                         size="sm"
@@ -570,6 +592,16 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                     />
                 </>
             )}
+
+            {/* User Roles Dialog */}
+            <UserRolesDialog
+                user={userForRoles}
+                isOpen={showRolesDialog}
+                onClose={() => {
+                    setShowRolesDialog(false);
+                    setUserForRoles(null);
+                }}
+            />
         </IQPanelView>
     );
 };

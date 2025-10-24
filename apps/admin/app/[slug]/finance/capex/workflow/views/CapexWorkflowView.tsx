@@ -10,9 +10,10 @@ import { useFetchCapexWorkflow } from '@/src/features/capex/api/useFetchCapexWor
 import { useStepApprovalAction } from '@/src/features/capex/api/useStepApprovalAction';
 import { ApprovalReasonDialog } from '@/src/features/capex/ui/dialogs/ApprovalReasonDialog';
 import { CapexWorkflowStepDetails } from '@/src/features/capex/ui/CapexWorkflowStepDetails';
-import { mapRunningStatusForCapex } from '@/src/features/capex/utils/workflow-capex';
+import { mapWorkflowDetailToStepStatus } from '@/src/features/capex/utils/workflow-capex';
 import { WorkflowBuilder } from '@/src/features/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
-import { useFetchWorkflowRunningStatus, WorkflowStepStatus } from '@/src/features/workflow-builder/api/use-fetch-workflow-running-status';
+import { WorkflowStepStatus } from '@/src/features/workflow-builder/api/use-fetch-workflow-running-status';
+import { useFetchWorkflowSteps } from '@/src/features/workflow/api/useFetchWorkflowStatus';
 import { ApprovalActions } from '@/src/features/approvals/model/types';
 import { shouldShowAction } from '@/src/features/approvals/utils/actions';
 import { showErrorToast } from '@/src/utils/error-handler';
@@ -45,12 +46,7 @@ export const CapexWorkflowViewComponent = () => {
     const { data: workflowData, isLoading, isError, error } = useFetchCapexWorkflow();
 
     // Fetch workflow execution status if workflowId is present
-    const { data: executionStatusData } = useFetchWorkflowRunningStatus(
-        workflowId || '',
-        {
-            enabled: !!workflowId,
-        }
-    );
+    const { data: workflowDetailData } = useFetchWorkflowSteps(workflowId);
 
     const [template, setTemplate] = useState<{ nodes: Node[], edges: Edge[] }>({
         nodes: CAPEX_DRAFT_WORKFLOW_DATA.nodes,
@@ -173,16 +169,13 @@ export const CapexWorkflowViewComponent = () => {
         );
     }, [submitMutation]);
 
-    // Map execution status data using the CAPEX-specific utility
-    // This translates agent_id to node IDs and sets appropriate labels/variants
+    // Map workflow detail data to execution status format for the workflow builder
+    // This converts API response to WorkflowStepStatus[] with enriched metadata
     const mappedExecutionData = useMemo(() => {
-        const mapped = mapRunningStatusForCapex({
-            executionStatusData,
-            template
-        });
+        const mapped = mapWorkflowDetailToStepStatus(workflowDetailData, template);
         console.log('[CapexWorkflowView] Mapped execution data:', mapped);
         return mapped;
-    }, [executionStatusData, template]);
+    }, [workflowDetailData, template]);
 
     // Generate node actions based on execution data inline
     const nodeActions = useCallback((node: Node, _executionData?: WorkflowStepStatus) => {
@@ -203,25 +196,16 @@ export const CapexWorkflowViewComponent = () => {
         // Extract data from executionData
         const proposalId = executionData.data?.proposal_id;
         const proposalName = executionData.data?.proposal_name;
-        const stepId = executionData.stepId; // Node ID for UI matching
-        const stepRunId = executionData.stepRunId; // Actual execution ID for API calls
+        const executionId = executionData.stepId; // Execution ID for API calls
 
-        // Debug logging
-        console.log('[CapexWorkflowView] nodeActions called for node:', {
-            nodeId: node.id,
-            nodeType,
-            stepId,
-            stepRunId,
-            hasStepRunId: !!stepRunId,
-            executionData
-        });
+
 
         // For ROLE nodes: Show approval actions based on status
         if (nodeType === 'role') {
             // Use actual status from execution data (already ProposalStatus)
             const approvalData = {
-                id: stepRunId || stepId,
-                status: executionData.data?.status, // Already ProposalStatus from backend
+                id: executionId,
+                status: executionData.status, // Already ProposalStatus from backend
                 proposal_name: proposalName,
                 department: executionData.data?.department_name || '',
                 amount: executionData.data?.amount || 0,
@@ -233,14 +217,14 @@ export const CapexWorkflowViewComponent = () => {
                     label: 'Approve',
                     icon: <CheckCircle className="h-4 w-4" />,
                     onClick: async () => {
-                        if (!stepRunId) {
+                        if (!executionId) {
                             toast.error('Step execution ID is missing');
-                            console.error('[CapexWorkflowView] stepRunId is undefined for node:', stepId);
+                            console.error('[CapexWorkflowView] executionId is undefined for node:', node.id);
                             return;
                         }
                         try {
                             await executeStepAction({
-                                stepId: stepRunId, // Use stepRunId for API call
+                                stepId: executionId, // Use execution ID for API call
                                 workflowRunId: workflowId,
                                 action: 'approve',
                                 comment: 'Approved via workflow builder',
@@ -255,20 +239,20 @@ export const CapexWorkflowViewComponent = () => {
             }
 
             // Reject action
-            if (shouldShowAction(approvalData, 'reject')) {
+            if (shouldShowAction(approvalData as any, 'reject')) {
                 actions.push({
                     label: 'Reject',
                     icon: <XCircle className="h-4 w-4" />,
                     onClick: () => {
-                        if (!stepRunId) {
+                        if (!executionId) {
                             toast.error('Step execution ID is missing');
-                            console.error('[CapexWorkflowView] stepRunId is undefined for node:', stepId);
+                            console.error('[CapexWorkflowView] executionId is undefined for node:', node.id);
                             return;
                         }
                         setDialogState({
                             isOpen: true,
                             action: ApprovalActions.REJECT,
-                            stepId: stepRunId, // Store stepRunId for API call
+                            stepId: executionId, // Store execution ID for API call
                             proposalName,
                         });
                     },
@@ -282,15 +266,15 @@ export const CapexWorkflowViewComponent = () => {
                     label: 'Hold',
                     icon: <Pause className="h-4 w-4" />,
                     onClick: () => {
-                        if (!stepRunId) {
+                        if (!executionId) {
                             toast.error('Step execution ID is missing');
-                            console.error('[CapexWorkflowView] stepRunId is undefined for node:', stepId);
+                            console.error('[CapexWorkflowView] executionId is undefined for node:', node.id);
                             return;
                         }
                         setDialogState({
                             isOpen: true,
                             action: ApprovalActions.HOLD,
-                            stepId: stepRunId, // Store stepRunId for API call
+                            stepId: executionId, // Store execution ID for API call
                             proposalName,
                         });
                     },
@@ -304,15 +288,15 @@ export const CapexWorkflowViewComponent = () => {
                     label: 'Resume',
                     icon: <PlayCircle className="h-4 w-4" />,
                     onClick: () => {
-                        if (!stepRunId) {
+                        if (!executionId) {
                             toast.error('Step execution ID is missing');
-                            console.error('[CapexWorkflowView] stepRunId is undefined for node:', stepId);
+                            console.error('[CapexWorkflowView] executionId is undefined for node:', node.id);
                             return;
                         }
                         setDialogState({
                             isOpen: true,
                             action: ApprovalActions.RELEASE,
-                            stepId: stepRunId, // Store stepRunId for API call
+                            stepId: executionId, // Store execution ID for API call
                             proposalName,
                         });
                     },

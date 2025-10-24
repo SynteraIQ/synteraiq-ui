@@ -3,6 +3,7 @@ import { ProposalStatus } from '@/src/features/proposals/model/types';
 import { shouldShowAction } from '@/src/features/approvals/utils/actions';
 import { NodeAction } from '@/src/features/workflow-builder/providers/workflow-schema-provider';
 import { WorkflowStepStatus } from '@/src/features/workflow-builder/api/use-fetch-workflow-running-status';
+import { WorkflowStatusResponse } from '@/src/features/workflow/api/useFetchWorkflowStatus';
 import { CheckCircle, XCircle, PlayCircle, ExternalLink, Pause } from 'lucide-react';
 import { beautifyText } from '@synteraiq/design-system';
 import type { Node, Edge } from '@xyflow/react';
@@ -12,6 +13,151 @@ import type { Node, Edge } from '@xyflow/react';
 // ============================================================================
 
 /**
+ * Maps workflow detail response to WorkflowStepStatus format for the workflow builder
+ * Converts API response from /workflows/runs/{id}/detail to the format expected by WorkflowBuilder
+ * 
+ * @param workflowResponse - Response from useFetchWorkflowSteps hook
+ * @param template - Workflow template with nodes and edges
+ * @returns Mapped execution status with proper node IDs and enriched data
+ */
+export function mapWorkflowDetailToStepStatus(
+    workflowResponse: WorkflowStatusResponse | undefined,
+    template: { nodes: Node[]; edges: Edge[] }
+): WorkflowStepStatus[] | undefined {
+    if (!workflowResponse || !workflowResponse.steps || !template) return undefined;
+    console.log('[CapexWorkflowView] hello after 2');
+
+    // Extract workflow-level metadata to enrich each step
+    const workflowMetadata = {
+        entity_type: workflowResponse.entity_type,
+        entity_id: workflowResponse.entity_id,
+        entity_no: workflowResponse.entity_no,
+        entity_name: workflowResponse.entity_name,
+        category: workflowResponse.category,
+        priority: workflowResponse.priority,
+        priority_display: workflowResponse.priority_display,
+        amount: workflowResponse.amount,
+        amount_display: workflowResponse.amount_display,
+        started_by_name: workflowResponse.started_by_name,
+        started_by_email: workflowResponse.started_by_email,
+        submitter_name: workflowResponse.submitter_name,
+        workspace_name: workflowResponse.workspace_name,
+        department_names: workflowResponse.department_names,
+        workflow_run_id: workflowResponse.workflow_run_id,
+        workflow_definition_name: workflowResponse.workflow_definition_name,
+    };
+
+    return workflowResponse.steps
+        .filter((step) => step.id || step.step_id) // Filter out steps without valid IDs
+        .map((step) => {
+
+            // Find the corresponding node by step_id (which matches node.id in template)
+            const node = template.nodes.find((n) => n.id === step.step_id);
+
+            if (!node) {
+                console.warn(`[mapWorkflowDetailToStepStatus] No node found for step_id: ${step.step_id}`);
+                console.warn('[mapWorkflowDetailToStepStatus] Available node IDs:', template.nodes.map(n => n.id));
+            }
+
+            // Get node type from node data
+            const nodeType = node?.data?.nodeType as string | undefined;
+
+            // Build the WorkflowStepStatus object
+            return {
+                status: step.status as WorkflowStatus,
+                stepId: step.step_id, // Use step_id (the node ID) for matching with workflow template
+                data: {
+                    // Step-specific data
+                    execution_id: step.id, // Store execution ID for API calls
+                    step_id: step.step_id,
+                    step_name: step.step_name,
+                    step_type: step.step_type,
+                    sequence: step.sequence,
+                    status_label: step.status_label,
+                    status_semantic: step.status_semantic,
+
+                    // Assignment info
+                    assigned_to_id: step.assigned_to_id,
+                    assigned_to_name: step.assigned_to_name,
+                    assigned_to_email: step.assigned_to_email,
+                    assigned_on: step.assigned_on,
+                    assigned_on_display: step.assigned_on_display,
+                    assigned_on_relative: step.assigned_on_relative,
+
+                    // Completion info
+                    completed_by_id: step.completed_by_id,
+                    completed_by_name: step.completed_by_name,
+                    completed_by_email: step.completed_by_email,
+
+                    // Timing info
+                    started_at: step.started_at,
+                    started_at_display: step.started_at_display,
+                    started_at_relative: step.started_at_relative,
+                    completed_at: step.completed_at,
+                    completed_at_display: step.completed_at_display,
+                    completed_at_relative: step.completed_at_relative,
+                    due_date: step.due_date,
+                    due_date_display: step.due_date_display,
+                    due_date_relative: step.due_date_relative,
+
+                    // SLA and workflow info
+                    sla_status: step.sla_status,
+                    sla_status_semantic: step.sla_status_semantic,
+                    timeout_hours: step.timeout_hours,
+                    days_pending: step.days_pending,
+                    required: step.required,
+
+                    // Role info
+                    role: step.role,
+                    level: step.level,
+
+                    // Permissions
+                    can_approve: step.can_approve,
+                    can_reject: step.can_reject,
+                    can_delegate: step.can_delegate,
+                    can_comment: step.can_comment,
+
+                    // Error handling
+                    error_message: step.error_message,
+                    retry_count: step.retry_count,
+
+
+                },
+            };
+        }).map((stepStatus) => {
+            // Apply the same display mapping as mapRunningStatusForCapex
+            const node = template.nodes.find((n) => n.id === stepStatus.data?.step_id);
+            const nodeType = node?.data?.nodeType as string | undefined;
+            const status = stepStatus.status;
+
+            // Determine label and variant based on node type
+            let label: string;
+            let variant: string;
+
+            if (nodeType === 'role') {
+                // For role nodes, use proposal status labels
+                const proposalStatus = mapWorkflowStatusToProposalStatus(status);
+                label = getProposalStatusLabel(proposalStatus);
+                variant = proposalStatus;
+            } else {
+                // For other nodes (start, end, sequential, etc.), use workflow status labels
+                label = beautifyText(status);
+                variant = getWorkflowStatusVariant(status);
+            }
+
+            // Create tooltip from raw data
+            const tooltip = createTooltipFromData(stepStatus.data, status, nodeType);
+
+            return {
+                ...stepStatus,
+                label,
+                variant,
+                tooltip,
+            };
+        });
+}
+
+/**
  * Maps workflow execution status data to display-ready format for CAPEX workflow
  * - Translates agent_id to node.id using the workflow template
  * - Sets appropriate labels and variants based on node type
@@ -19,6 +165,7 @@ import type { Node, Edge } from '@xyflow/react';
  * - For other nodes: Uses workflow status labels (Completed, Pending, etc.)
  * - Enriches tooltips with contextual information from execution data
  *
+ * @deprecated Use mapWorkflowDetailToStepStatus instead with useFetchWorkflowSteps hook
  * @param executionStatusData - Raw execution status from API (uses agent_id)
  * @param template - Workflow template with nodes and edges
  * @returns Mapped execution status with proper node IDs, labels, and variants
@@ -38,11 +185,7 @@ export function mapRunningStatusForCapex({
     });
 
     return executionStatusData.map((stepStatus) => {
-        console.log('[mapRunningStatusForCapex] Processing step:', {
-            stepStatus,
-            hasStepId: !!stepStatus.stepId,
-            hasStepRunId: !!stepStatus.stepRunId,
-        });
+
 
         // Find the corresponding node by direct ID match
         // Backend returns node.id (like "start-1", "role-xxx") in stepId field
@@ -81,8 +224,6 @@ export function mapRunningStatusForCapex({
 
         return {
             ...stepStatus,
-            stepId: node.id, // Node ID for UI matching
-            stepRunId: stepStatus.stepRunId, // Preserve step execution ID for API calls
             label,
             variant,
             tooltip,  // Created from scratch, not enriched
@@ -102,6 +243,7 @@ export function mapWorkflowStatusToProposalStatus(workflowStatus: WorkflowStatus
         case WorkflowStatus.FAILED:
             return ProposalStatus.REJECTED;
         case WorkflowStatus.WAITING:
+            return ProposalStatus.PENDING_APPROVAL;
         case WorkflowStatus.PAUSED:
             return ProposalStatus.ON_HOLD;
         case WorkflowStatus.RUNNING:
@@ -293,7 +435,7 @@ export function getCapexNodeActions(
     // Extract data from executionData
     const proposalId = executionData.data?.proposal_id;
     const proposalName = executionData.data?.proposal_name;
-    const stepId = executionData.stepId; // This should be the step_run_id from backend
+    const stepId = executionData.data?.step_id; // This should be the step_run_id from backend
 
     // For START node: Only show "View Proposal" action
     if (nodeType === 'start') {

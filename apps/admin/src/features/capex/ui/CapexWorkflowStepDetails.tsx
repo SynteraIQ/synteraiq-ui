@@ -30,28 +30,73 @@ export function CapexWorkflowStepDetails({ node, executionData, onClose }: Capex
 
     const data = executionData.data || {};
     const {
+        // Entity/Proposal info
+        entity_id,
+        entity_no,
+        entity_name,
         proposal_id,
         proposal_no,
         proposal_name,
+
+        // Status info
         status,
         status_display,
+        status_label,
+
+        // Financial info
         amount,
         amount_display,
+        category,
+
+        // People info
         requester_name,
         approver_name,
-        approved_at,
+        started_by_name,
+        started_by_email,
+        submitter_name,
+        assigned_to_name,
+        assigned_to_email,
+        completed_by_name,
+        completed_by_email,
+
+        // Organization info
         department_name,
+        workspace_name,
         priority,
         priority_display,
+
+        // Notes
         notes_for_approval,
         approval_notes,
+
+        // Step info
+        step_name,
         current_step_name,
+
+        // Timing info (use display/relative versions when available)
+        started_at,
+        started_at_display,
+        started_at_relative,
         submitted_at,
+        approved_at,
+        completed_at,
+        completed_at_display,
+        completed_at_relative,
+        assigned_on,
+        assigned_on_display,
+        assigned_on_relative,
+
+        // SLA/TAT info
         tat_metrics,
+        sla_status,
+        sla_status_semantic,
+        days_pending,
     } = data;
 
-    // Format dates
-    const formatDate = (dateString?: string) => {
+    // Format dates (prefer display version, fallback to formatting raw date)
+    const formatDate = (dateString?: string, displayString?: string, relativeString?: string) => {
+        if (displayString) return displayString;
+        if (relativeString) return relativeString;
         if (!dateString) return 'N/A';
         try {
             return new Date(dateString).toLocaleDateString('en-IN', {
@@ -63,6 +108,18 @@ export function CapexWorkflowStepDetails({ node, executionData, onClose }: Capex
             });
         } catch {
             return dateString;
+        }
+    };
+
+    // Get category badge variant
+    const getCategoryVariant = (category?: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
+        switch (category?.toLowerCase()) {
+            case 'budgeted':
+                return 'default';
+            case 'unbudgeted':
+                return 'destructive';
+            default:
+                return 'outline';
         }
     };
 
@@ -133,46 +190,58 @@ export function CapexWorkflowStepDetails({ node, executionData, onClose }: Capex
             {/* Content */}
             <ScrollArea className="flex-1 p-4">
                 <div className="space-y-4">
-                    {/* Proposal Information */}
-                    {(proposal_name || proposal_no) && (
+                    {/* Entity/Proposal Information */}
+                    {(entity_name || proposal_name || entity_no || proposal_no) && (
                         <Card className="p-3 space-y-2">
                             <div className="flex items-center gap-2 mb-2">
                                 <FileText className="h-4 w-4 text-primary" />
-                                <h4 className="text-xs font-semibold">Proposal Information</h4>
+                                <h4 className="text-xs font-semibold">Entity Information</h4>
                             </div>
-                            {proposal_name && (
+                            {(entity_name || proposal_name) && (
                                 <div>
                                     <p className="text-xs text-muted-foreground">Name</p>
-                                    <p className="text-sm font-medium">{proposal_name}</p>
+                                    <p className="text-sm font-medium">{entity_name || proposal_name}</p>
                                 </div>
                             )}
-                            {proposal_no && (
+                            {(entity_no || proposal_no) && (
                                 <div>
                                     <p className="text-xs text-muted-foreground">Number</p>
-                                    <p className="text-sm font-mono">{proposal_no}</p>
+                                    <p className="text-sm font-mono">{entity_no || proposal_no}</p>
                                 </div>
                             )}
-                            {proposal_id && (
+                            {(entity_id || proposal_id) && (
                                 <div>
                                     <p className="text-xs text-muted-foreground">ID</p>
-                                    <p className="text-sm font-mono text-xs">{proposal_id}</p>
+                                    <p className="text-sm font-mono text-xs">{entity_id || proposal_id}</p>
+                                </div>
+                            )}
+                            {step_name && (
+                                <div>
+                                    <p className="text-xs text-muted-foreground">Current Step</p>
+                                    <p className="text-sm font-medium">{step_name}</p>
                                 </div>
                             )}
                         </Card>
                     )}
 
-                    {/* Status & Priority */}
-                    {(status_display || priority_display) && (
+                    {/* Status, Category & Priority */}
+                    {(status_display || status_label || category || priority_display) && (
                         <Card className="p-3 space-y-2">
                             <div className="flex items-center gap-2 mb-2">
                                 <AlertCircle className="h-4 w-4 text-primary" />
-                                <h4 className="text-xs font-semibold">Status & Priority</h4>
+                                <h4 className="text-xs font-semibold">Status & Classification</h4>
                             </div>
                             <div className="flex flex-wrap gap-2">
-                                {status_display && (
+                                {(status_display || status_label) && (
                                     <div>
                                         <p className="text-xs text-muted-foreground mb-1">Status</p>
-                                        <Badge variant={getStatusVariant(status)}>{status_display}</Badge>
+                                        <Badge variant={getStatusVariant(status)}>{status_display || status_label}</Badge>
+                                    </div>
+                                )}
+                                {category && (
+                                    <div>
+                                        <p className="text-xs text-muted-foreground mb-1">Category</p>
+                                        <Badge variant={getCategoryVariant(category)}>{category}</Badge>
                                     </div>
                                 )}
                                 {priority_display && (
@@ -183,27 +252,35 @@ export function CapexWorkflowStepDetails({ node, executionData, onClose }: Capex
                                 )}
                             </div>
                             {current_step_name && (
-                                <div>
-                                    <p className="text-xs text-muted-foreground">Current Step</p>
+                                <div className="mt-2">
+                                    <p className="text-xs text-muted-foreground">Current Workflow Step</p>
                                     <p className="text-sm font-medium">{current_step_name}</p>
                                 </div>
                             )}
                         </Card>
                     )}
 
-                    {/* Financial Information */}
-                    {(amount_display || amount) && (
+                    {/* Financial & Organization Information */}
+                    {(amount_display || amount || department_name || workspace_name) && (
                         <Card className="p-3 space-y-2">
                             <div className="flex items-center gap-2 mb-2">
                                 <DollarSign className="h-4 w-4 text-primary" />
-                                <h4 className="text-xs font-semibold">Financial Information</h4>
+                                <h4 className="text-xs font-semibold">Financial & Organization</h4>
                             </div>
-                            <div>
-                                <p className="text-xs text-muted-foreground">Amount</p>
-                                <p className="text-lg font-bold text-primary">
-                                    {amount_display || `₹${amount?.toLocaleString('en-IN')}`}
-                                </p>
-                            </div>
+                            {(amount_display || amount) && (
+                                <div>
+                                    <p className="text-xs text-muted-foreground">Amount</p>
+                                    <p className="text-lg font-bold text-primary">
+                                        {amount_display || `₹${amount?.toLocaleString('en-IN')}`}
+                                    </p>
+                                </div>
+                            )}
+                            {workspace_name && (
+                                <div>
+                                    <p className="text-xs text-muted-foreground">Workspace</p>
+                                    <p className="text-sm">{workspace_name}</p>
+                                </div>
+                            )}
                             {department_name && (
                                 <div>
                                     <p className="text-xs text-muted-foreground">Department</p>
@@ -214,12 +291,30 @@ export function CapexWorkflowStepDetails({ node, executionData, onClose }: Capex
                     )}
 
                     {/* People Information */}
-                    {(requester_name || approver_name) && (
+                    {(requester_name || approver_name || started_by_name || submitter_name || assigned_to_name || completed_by_name) && (
                         <Card className="p-3 space-y-2">
                             <div className="flex items-center gap-2 mb-2">
                                 <User className="h-4 w-4 text-primary" />
                                 <h4 className="text-xs font-semibold">People</h4>
                             </div>
+                            {(started_by_name || submitter_name) && (
+                                <div>
+                                    <p className="text-xs text-muted-foreground">Started By</p>
+                                    <p className="text-sm font-medium">{started_by_name || submitter_name}</p>
+                                    {started_by_email && (
+                                        <p className="text-xs text-muted-foreground">{started_by_email}</p>
+                                    )}
+                                </div>
+                            )}
+                            {assigned_to_name && (
+                                <div>
+                                    <p className="text-xs text-muted-foreground">Assigned To</p>
+                                    <p className="text-sm font-medium">{assigned_to_name}</p>
+                                    {assigned_to_email && (
+                                        <p className="text-xs text-muted-foreground">{assigned_to_email}</p>
+                                    )}
+                                </div>
+                            )}
                             {requester_name && (
                                 <div>
                                     <p className="text-xs text-muted-foreground">Requester</p>
@@ -232,20 +327,41 @@ export function CapexWorkflowStepDetails({ node, executionData, onClose }: Capex
                                     <p className="text-sm font-medium">{approver_name}</p>
                                 </div>
                             )}
+                            {completed_by_name && (
+                                <div>
+                                    <p className="text-xs text-muted-foreground">Completed By</p>
+                                    <p className="text-sm font-medium">{completed_by_name}</p>
+                                    {completed_by_email && (
+                                        <p className="text-xs text-muted-foreground">{completed_by_email}</p>
+                                    )}
+                                </div>
+                            )}
                         </Card>
                     )}
 
                     {/* Timeline Information */}
-                    {(submitted_at || approved_at) && (
+                    {(started_at || submitted_at || assigned_on || approved_at || completed_at) && (
                         <Card className="p-3 space-y-2">
                             <div className="flex items-center gap-2 mb-2">
                                 <Calendar className="h-4 w-4 text-primary" />
                                 <h4 className="text-xs font-semibold">Timeline</h4>
                             </div>
+                            {started_at && (
+                                <div>
+                                    <p className="text-xs text-muted-foreground">Started</p>
+                                    <p className="text-sm">{formatDate(started_at, started_at_display, started_at_relative)}</p>
+                                </div>
+                            )}
                             {submitted_at && (
                                 <div>
                                     <p className="text-xs text-muted-foreground">Submitted</p>
                                     <p className="text-sm">{formatDate(submitted_at)}</p>
+                                </div>
+                            )}
+                            {assigned_on && (
+                                <div>
+                                    <p className="text-xs text-muted-foreground">Assigned</p>
+                                    <p className="text-sm">{formatDate(assigned_on, assigned_on_display, assigned_on_relative)}</p>
                                 </div>
                             )}
                             {approved_at && (
@@ -254,33 +370,45 @@ export function CapexWorkflowStepDetails({ node, executionData, onClose }: Capex
                                     <p className="text-sm">{formatDate(approved_at)}</p>
                                 </div>
                             )}
+                            {completed_at && (
+                                <div>
+                                    <p className="text-xs text-muted-foreground">Completed</p>
+                                    <p className="text-sm">{formatDate(completed_at, completed_at_display, completed_at_relative)}</p>
+                                </div>
+                            )}
                         </Card>
                     )}
 
-                    {/* TAT Metrics */}
-                    {tat_metrics && (
+                    {/* TAT/SLA Metrics */}
+                    {(tat_metrics || sla_status || days_pending !== undefined) && (
                         <Card className="p-3 space-y-2">
                             <div className="flex items-center gap-2 mb-2">
                                 <Clock className="h-4 w-4 text-primary" />
-                                <h4 className="text-xs font-semibold">TAT Metrics</h4>
+                                <h4 className="text-xs font-semibold">TAT & SLA Metrics</h4>
                             </div>
-                            {tat_metrics.total_elapsed_days !== undefined && (
+                            {tat_metrics?.total_elapsed_days !== undefined && (
                                 <div className="flex justify-between items-center">
                                     <p className="text-xs text-muted-foreground">Total Elapsed Days</p>
                                     <p className="text-sm font-semibold">{tat_metrics.total_elapsed_days}</p>
                                 </div>
                             )}
-                            {tat_metrics.days_at_current_stage !== undefined && (
+                            {tat_metrics?.days_at_current_stage !== undefined && (
                                 <div className="flex justify-between items-center">
                                     <p className="text-xs text-muted-foreground">Days at Current Stage</p>
                                     <p className="text-sm font-semibold">{tat_metrics.days_at_current_stage}</p>
                                 </div>
                             )}
-                            {tat_metrics.sla_status && (
+                            {days_pending !== undefined && !tat_metrics?.days_at_current_stage && (
+                                <div className="flex justify-between items-center">
+                                    <p className="text-xs text-muted-foreground">Days Pending</p>
+                                    <p className="text-sm font-semibold">{days_pending}</p>
+                                </div>
+                            )}
+                            {(tat_metrics?.sla_status || sla_status) && (
                                 <div className="flex justify-between items-center">
                                     <p className="text-xs text-muted-foreground">SLA Status</p>
-                                    <p className={cn('text-sm font-semibold capitalize', getSLAColor(tat_metrics.sla_status))}>
-                                        {tat_metrics.sla_status.replace('_', ' ')}
+                                    <p className={cn('text-sm font-semibold capitalize', getSLAColor(tat_metrics?.sla_status || sla_status))}>
+                                        {(tat_metrics?.sla_status || sla_status).replace('_', ' ')}
                                     </p>
                                 </div>
                             )}

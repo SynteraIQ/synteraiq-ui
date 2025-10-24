@@ -142,7 +142,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, h
             // Zoom to the node with animation
             setCenter(centerX, centerY, { zoom: 1.5, duration: 800 });
 
-        }, 3000); // 100ms delay to let React Flow initialize
+        }, 1000); // 100ms delay to let React Flow initialize
 
         // Cleanup both timeouts on unmount or when highlightStep changes
         return () => {

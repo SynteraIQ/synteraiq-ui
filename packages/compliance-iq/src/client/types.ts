@@ -120,6 +120,7 @@ export interface Department {
     cost_center: string;
     annual_budget: string;
     currency: string;
+    member_count?: number;  // Added for notification badge
 }
 
 export interface DepartmentQueryParams {

@@ -116,7 +116,7 @@ export function LinearBreadcrumb() {
             label = segment.split('-').map(word => 
               word.charAt(0).toUpperCase() + word.slice(1)
             ).join(' ');
-            icon = <Building2 className="w-3.5 h-3.5" />;
+            icon = getAccountModuleIcon('business-units', 'w-3.5 h-3.5');
           } else {
             // Capitalize other segments
             label = segment.charAt(0).toUpperCase() + segment.slice(1);

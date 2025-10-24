@@ -7,7 +7,8 @@ import { Activity, Clock, User, Database, FileText, Info, Download, Filter } fro
 import {
   Button, Badge,
   IQPanelView, LinearTable, LinearTableColumn,
-  linearTokens
+  linearTokens,
+  getAccountModuleIcon
 } from '@synteraiq/design-system';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useFetchAuditActivity } from '@/src/features/audit/api/use-fetch-audit-activity';
@@ -131,13 +132,49 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
     return Array.from(users.entries()).map(([id, name]) => ({ id, name }));
   }, [allEvents]);
 
-  // Get event type badge variant (Linear-style: mostly secondary, only destructive for critical events)
+  // Get event type badge variant with light, vibrant colors
   const getEventTypeBadge = (eventType: string) => {
-    // Only use colors for truly critical events
-    if (eventType.includes('deleted')) return { variant: 'destructive' as const, text: 'Deleted' };
-    if (eventType.includes('rejected')) return { variant: 'destructive' as const, text: 'Rejected' };
-    // Everything else is secondary (neutral)
-    return { variant: 'secondary' as const, text: formatEventType(eventType) };
+    if (eventType.includes('created')) return { 
+      variant: 'default' as const, 
+      text: 'Created',
+      className: 'bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-emerald-200'
+    };
+    if (eventType.includes('updated')) return { 
+      variant: 'default' as const, 
+      text: 'Updated',
+      className: 'bg-blue-100 text-blue-700 hover:bg-blue-100 border-blue-200'
+    };
+    if (eventType.includes('deleted')) return { 
+      variant: 'default' as const, 
+      text: 'Deleted',
+      className: 'bg-red-100 text-red-700 hover:bg-red-100 border-red-200'
+    };
+    if (eventType.includes('approved')) return { 
+      variant: 'default' as const, 
+      text: 'Approved',
+      className: 'bg-green-100 text-green-700 hover:bg-green-100 border-green-200'
+    };
+    if (eventType.includes('rejected')) return { 
+      variant: 'default' as const, 
+      text: 'Rejected',
+      className: 'bg-orange-100 text-orange-700 hover:bg-orange-100 border-orange-200'
+    };
+    if (eventType.includes('assigned')) return { 
+      variant: 'default' as const, 
+      text: 'Assigned',
+      className: 'bg-purple-100 text-purple-700 hover:bg-purple-100 border-purple-200'
+    };
+    if (eventType.includes('submitted')) return { 
+      variant: 'default' as const, 
+      text: 'Submitted',
+      className: 'bg-indigo-100 text-indigo-700 hover:bg-indigo-100 border-indigo-200'
+    };
+    // Everything else is neutral with light gray
+    return { 
+      variant: 'secondary' as const, 
+      text: formatEventType(eventType),
+      className: 'bg-gray-100 text-gray-700 hover:bg-gray-100 border-gray-200'
+    };
   };
   
   // Format event type for display
@@ -154,6 +191,46 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
       .split('_')
       .map(word => word.charAt(0).toUpperCase() + word.slice(1))
       .join(' ');
+  };
+
+  // Get entity type color and icon
+  const getEntityTypeInfo = (entityType: string): { color: string; icon: React.ReactNode } => {
+    if (entityType.includes('proposal')) return { 
+      color: 'text-purple-500', 
+      icon: <FileText className="h-3.5 w-3.5 text-purple-500" />
+    };
+    if (entityType.includes('project')) return { 
+      color: 'text-blue-500', 
+      icon: <FileText className="h-3.5 w-3.5 text-blue-500" />
+    };
+    if (entityType.includes('user')) return { 
+      color: 'text-green-500', 
+      icon: getAccountModuleIcon('users', 'h-3.5 w-3.5 text-green-500')
+    };
+    if (entityType.includes('role')) return { 
+      color: 'text-orange-500', 
+      icon: getAccountModuleIcon('roles', 'h-3.5 w-3.5 text-orange-500')
+    };
+    if (entityType.includes('department')) return { 
+      color: 'text-indigo-500', 
+      icon: getAccountModuleIcon('departments', 'h-3.5 w-3.5 text-indigo-500')
+    };
+    if (entityType.includes('workspace')) return { 
+      color: 'text-teal-500', 
+      icon: getAccountModuleIcon('business-units', 'h-3.5 w-3.5 text-teal-500')
+    };
+    if (entityType.includes('approval')) return { 
+      color: 'text-emerald-500', 
+      icon: <FileText className="h-3.5 w-3.5 text-emerald-500" />
+    };
+    if (entityType.includes('workflow')) return { 
+      color: 'text-pink-500', 
+      icon: <FileText className="h-3.5 w-3.5 text-pink-500" />
+    };
+    return { 
+      color: 'text-muted-foreground/60', 
+      icon: <FileText className="h-3.5 w-3.5 text-muted-foreground/60" />
+    };
   };
 
   // Get entity display name from payload
@@ -174,11 +251,12 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
       label: 'Name',
       render: (event) => {
         const entityName = getEntityDisplayName(event);
+        const { color, icon } = getEntityTypeInfo(event.entity_type);
         
         return (
           <div className="flex items-center gap-2">
-            <Activity className="h-3.5 w-3.5 text-muted-foreground/40 flex-shrink-0" />
-            <p className={`${linearTokens.text.body.primary} truncate`}>
+            <span className="flex-shrink-0">{icon}</span>
+            <p className={`${linearTokens.text.body.primary} truncate font-medium`}>
               {entityName}
             </p>
           </div>
@@ -191,7 +269,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
       render: (event) => {
         const badge = getEventTypeBadge(event.event_type);
         return (
-          <Badge variant={badge.variant} className="text-xs">
+          <Badge variant={badge.variant} className={`text-xs font-medium ${badge.className}`}>
             {badge.text}
           </Badge>
         );
@@ -200,14 +278,14 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
     {
       key: 'entity_type',
       label: 'Type',
-      render: (event) => (
-        <div className="flex items-center gap-1.5">
-          <FileText className="h-3.5 w-3.5 text-muted-foreground/40" />
-          <span className={linearTokens.text.body.small}>
+      render: (event) => {
+        const { color } = getEntityTypeInfo(event.entity_type);
+        return (
+          <span className={`${linearTokens.text.body.small} ${color} font-medium`}>
             {formatEntityType(event.entity_type)}
           </span>
-        </div>
-      )
+        );
+      }
     },
     {
       key: 'actor',
@@ -219,11 +297,13 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
         return (
           <div className="flex items-center gap-1.5">
             {isSystem ? (
-              <Database className="h-3.5 w-3.5 text-muted-foreground/40" />
+              <Database className="h-3.5 w-3.5 text-gray-500" />
             ) : (
-              <User className="h-3.5 w-3.5 text-muted-foreground/40" />
+              <span className="flex-shrink-0">
+                {getAccountModuleIcon('users', 'h-3.5 w-3.5 text-blue-500')}
+              </span>
             )}
-            <span className={linearTokens.text.body.small}>
+            <span className={`${linearTokens.text.body.small} ${isSystem ? 'text-gray-500' : 'text-blue-500'} font-medium`}>
               {displayName}
             </span>
           </div>
@@ -240,8 +320,8 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
         
         return (
           <div className="flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5 text-muted-foreground/40" />
-            <span className={linearTokens.text.body.small}>
+            <Clock className="h-3.5 w-3.5 text-slate-500" />
+            <span className={`${linearTokens.text.body.small} text-slate-600 font-medium`}>
               {relativeTime}
             </span>
           </div>
@@ -266,16 +346,16 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
       inputPlaceholder="Ask about audit events, activity, or compliance..."
     >
       {/* Top Filter Bar (Linear-style) */}
-      <div className="flex items-center justify-between gap-3 mb-4">
+      <div className="flex items-center justify-between gap-3 mb-4 p-3 rounded-lg bg-gradient-to-r from-blue-50/50 via-purple-50/30 to-pink-50/50 border border-border/40">
         {/* Info text + active filters count */}
         <div className="flex items-center gap-2">
-          <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
-          <p className={linearTokens.text.body.small}>
+          <Info className="h-3.5 w-3.5 text-blue-500" />
+          <p className={`${linearTokens.text.body.small} font-medium`}>
             {totalFilteredCount === totalCount 
               ? `${totalCount} events` 
               : `Showing ${totalFilteredCount} of ${totalCount} events`}
             {(entityTypeFilter || actionFilter || userFilter || timeFilter !== '7') && (
-              <span className="text-primary ml-1">
+              <span className="text-purple-600 ml-1">
                 • {[entityTypeFilter, actionFilter, userFilter, timeFilter !== '7' ? true : null].filter(Boolean).length} filter(s) active
               </span>
             )}
@@ -398,7 +478,15 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
         <div className="space-y-3">
           {/* Events List */}
           <div className="border border-border/40 rounded-lg overflow-hidden">
-            <table className="w-full">
+            <table className="w-full table-fixed">
+              <colgroup>
+                <col className="w-[30%]" /> {/* Name */}
+                <col className="w-[15%]" /> {/* Action */}
+                <col className="w-[14%]" /> {/* Type */}
+                <col className="w-[18%]" /> {/* User */}
+                <col className="w-[20%]" /> {/* Time */}
+                <col className="w-[3%]" />  {/* Actions */}
+              </colgroup>
               <thead className="bg-muted/30 border-b border-border/40">
                 <tr>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Name</th>
@@ -410,28 +498,36 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
                 </tr>
               </thead>
               <tbody>
-                {displayedEvents.map((event, index) => (
-                  <tr 
-                    key={event.id}
-                    onClick={() => setSelectedEvent(event)}
-                    className={`border-b border-border/20 hover:bg-muted/30 cursor-pointer transition-colors ${
-                      selectedEvent?.id === event.id ? 'bg-muted/50' : ''
-                    }`}
-                  >
-                    <td className="px-0 py-2">
-                      {columns[0]?.render?.(event)}
+                  {displayedEvents.map((event, index) => (
+                    <tr 
+                      key={event.id}
+                      onClick={() => setSelectedEvent(event)}
+                      className={`border-b border-border/20 hover:bg-gradient-to-r hover:from-blue-50/30 hover:to-purple-50/20 cursor-pointer transition-all duration-200 ${
+                        selectedEvent?.id === event.id ? 'bg-gradient-to-r from-blue-50/50 to-purple-50/30' : ''
+                      }`}
+                    >
+                    <td className="px-0 py-2 truncate">
+                      <div className="truncate">
+                        {columns[0]?.render?.(event)}
+                      </div>
                     </td>
                     <td className="px-0 py-2">
                       {columns[1]?.render?.(event)}
                     </td>
-                    <td className="px-0 py-2">
-                      {columns[2]?.render?.(event)}
+                    <td className="px-0 py-2 truncate">
+                      <div className="truncate">
+                        {columns[2]?.render?.(event)}
+                      </div>
                     </td>
-                    <td className="px-0 py-2">
-                      {columns[3]?.render?.(event)}
+                    <td className="px-0 py-2 truncate">
+                      <div className="truncate">
+                        {columns[3]?.render?.(event)}
+                      </div>
                     </td>
-                    <td className="px-0 py-2">
-                      {columns[4]?.render?.(event)}
+                    <td className="px-0 py-2 truncate">
+                      <div className="truncate">
+                        {columns[4]?.render?.(event)}
+                      </div>
                     </td>
                     <td className="px-0 py-2">
                       <div className="flex items-center gap-1">
@@ -442,7 +538,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
                             e.stopPropagation();
                             setSelectedEvent(event);
                           }}
-                          className="h-8 w-8 p-0"
+                          className="h-8 w-8 p-0 hover:bg-blue-50 hover:text-blue-600"
                         >
                           <Info className="h-3.5 w-3.5" />
                         </Button>

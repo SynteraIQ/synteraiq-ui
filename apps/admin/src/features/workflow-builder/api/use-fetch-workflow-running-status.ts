@@ -113,7 +113,7 @@ export function useFetchWorkflowRunningStatus(
                 // Second approval - PENDING (Finance Manager)
                 {
                     status: WorkflowStatus.PENDING,
-                    stepId: 'role-1761315107524-r7kiu', // Node ID from template
+                    stepId: 'role-1761332452562-z5mag', // Node ID from template
                     stepRunId: 'step_run_role2_20250124_003', // Actual execution ID for API calls
                     data: {
                         proposal_id: 'prop-12345',

@@ -319,27 +319,6 @@ export const CapexWorkflowViewComponent = () => {
                     variant: 'default',
                 });
             }
-
-            // View Proposal action
-            if (proposalId) {
-                actions.push({
-                    label: 'View Proposal',
-                    icon: <ExternalLink className="h-4 w-4" />,
-                    onClick: () => {
-                        const currentPath = window.location.pathname;
-                        const slugMatch = currentPath.match(/^\/([^\/]+)\//);
-                        const slug = slugMatch ? slugMatch[1] : '';
-                        const workspaceMatch = currentPath.match(/\/workspaces\/([^\/]+)\//);
-                        const workspaceSlug = workspaceMatch ? workspaceMatch[1] : null;
-                        const baseUrl = workspaceSlug
-                            ? `/${slug}/workspaces/${workspaceSlug}`
-                            : `/${slug}`;
-                        const url = `${baseUrl}/finance/capex/proposals/${proposalId}`;
-                        window.open(url, '_blank');
-                    },
-                    variant: 'default',
-                });
-            }
         }
 
         return actions;

@@ -52,6 +52,30 @@ interface WorkflowBuilderProps {
     highlightStep?: string;
 }
 
+/**
+ * Calculate absolute position of a node by walking up the parent chain
+ * and accumulating positions. This handles nodes inside parent containers.
+ */
+function getAbsoluteNodePosition(
+    node: Node,
+    getNode: (id: string) => Node | undefined
+): { x: number; y: number } {
+    let x = node.position.x;
+    let y = node.position.y;
+    let currentNode = node;
+
+    // Walk up the parent chain and accumulate positions
+    while (currentNode.parentId) {
+        const parent = getNode(currentNode.parentId);
+        if (!parent) break;
+        x += parent.position.x;
+        y += parent.position.y;
+        currentNode = parent;
+    }
+
+    return { x, y };
+}
+
 function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, hideJsonView = false, isSubmitting = false, onNodeActions, onSelectNode, highlightStep }: WorkflowBuilderProps) {
     // Determine if we're in execution view based on data presence
     const isExecutionView = !!executionStatusData && executionStatusData.length > 0;
@@ -104,22 +128,21 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, h
                 return;
             }
 
-            // Calculate the center position of the node
-            // positionAbsolute accounts for parent nodes in groups
-            const nodeWithAbsPos = node as Node & { positionAbsolute?: { x: number; y: number }; width?: number; height?: number };
-            const x = nodeWithAbsPos.positionAbsolute?.x ?? node.position.x;
-            const y = nodeWithAbsPos.positionAbsolute?.y ?? node.position.y;
-            const width = nodeWithAbsPos.width ?? 150; // Default width if not available
-            const height = nodeWithAbsPos.height ?? 40; // Default height if not available
+            // Calculate absolute position (handles nested nodes)
+            const absolutePos = getAbsoluteNodePosition(node, getNode);
+            const x = absolutePos.x;
+            const y = absolutePos.y;
+            const width = node.measured?.width ?? node.width ?? 150;
+            const height = node.measured?.height ?? node.height ?? 40;
             const centerX = x + width / 2;
             const centerY = y + height / 2;
 
-            console.log('Zooming to node:', highlightStep, { x, y, width, height, centerX, centerY });
+            console.log('Zooming to node:', highlightStep, { x, y, width, height, centerX, centerY, absolutePos, relativePos: node.position });
 
             // Zoom to the node with animation
             setCenter(centerX, centerY, { zoom: 1.5, duration: 800 });
 
-        }, 2000); // 100ms delay to let React Flow initialize
+        }, 3000); // 100ms delay to let React Flow initialize
 
         // Cleanup both timeouts on unmount or when highlightStep changes
         return () => {

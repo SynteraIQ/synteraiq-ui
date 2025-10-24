@@ -1,8 +1,8 @@
 'use client';
 
 import { useWorkspaceIQ } from '@/src/providers/WorkspaceIQContext';
-import { Button, IQPanelView, Badge, Card, Dialog, DialogContent, DialogHeader, DialogTitle, linearTokens, LinearTable, LinearTableColumn } from '@synteraiq/design-system';
-import { PlusIcon, Building2, Edit2, Trash2, Users } from 'lucide-react';
+import { Button, IQPanelView, Badge, Card, Dialog, DialogContent, DialogHeader, DialogTitle, linearTokens, LinearTable, LinearTableColumn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@synteraiq/design-system';
+import { PlusIcon, Building2, Edit2, Trash2, Users, MoreVertical } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { PERMISSIONS, type Workspace, WorkspaceForm, type WorkspaceFormData } from '@synteraiq/compliance-iq';
@@ -203,6 +203,7 @@ export const WorkspacesListViewComponent = () => {
                                 getItemId={(workspace) => workspace.id}
                                 renderRowActions={(workspace) => (
                                     <div className="flex items-center gap-1">
+                                        {/* Primary Action: Manage Members - Always Visible */}
                                         {hasPermissions(PERMISSIONS.WORKSPACE.READ) && (
                                             <Button
                                                 variant="ghost"
@@ -211,38 +212,56 @@ export const WorkspacesListViewComponent = () => {
                                                     e.stopPropagation();
                                                     handleManageMembers(workspace);
                                                 }}
-                                                className="h-6 w-6 p-0 hover:bg-muted"
+                                                className="h-7 px-2.5 text-xs font-medium text-green-600 hover:bg-green-50 hover:text-green-700 dark:text-green-400 dark:hover:bg-green-950/50 dark:hover:text-green-300"
                                                 title="Manage Members"
                                             >
-                                                <Users className="h-3 w-3 text-muted-foreground" />
+                                                <Users className="h-3.5 w-3.5 mr-1.5" />
+                                                Members
                                             </Button>
                                         )}
-                                        {hasPermissions(PERMISSIONS.WORKSPACE.UPDATE) && (
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    handleEditWorkspace(workspace);
-                                                }}
-                                                className="h-6 w-6 p-0 hover:bg-muted"
-                                            >
-                                                <Edit2 className="h-3 w-3 text-muted-foreground" />
-                                            </Button>
-                                        )}
-                                        {hasPermissions(PERMISSIONS.WORKSPACE.DELETE) && (
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    // Add delete handler
-                                                }}
-                                                className="h-6 w-6 p-0 hover:bg-destructive/10 hover:text-destructive"
-                                            >
-                                                <Trash2 className="h-3 w-3 text-muted-foreground" />
-                                            </Button>
-                                        )}
+                                        
+                                        {/* Secondary Actions: Edit/Delete - Hidden in Menu */}
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    className="h-6 w-6 p-0 hover:bg-muted"
+                                                    onClick={(e) => e.stopPropagation()}
+                                                >
+                                                    <MoreVertical className="h-3.5 w-3.5 text-muted-foreground" />
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end" className="w-44">
+                                                {hasPermissions(PERMISSIONS.WORKSPACE.UPDATE) && (
+                                                    <DropdownMenuItem
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            handleEditWorkspace(workspace);
+                                                        }}
+                                                        className="text-xs cursor-pointer"
+                                                    >
+                                                        <Edit2 className="h-3 w-3 mr-2" />
+                                                        Edit Details
+                                                    </DropdownMenuItem>
+                                                )}
+                                                {hasPermissions(PERMISSIONS.WORKSPACE.DELETE) && (
+                                                    <>
+                                                        <DropdownMenuSeparator />
+                                                        <DropdownMenuItem
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                toast.info('Delete workspace feature coming soon');
+                                                            }}
+                                                            className="text-xs cursor-pointer text-destructive focus:text-destructive"
+                                                        >
+                                                            <Trash2 className="h-3 w-3 mr-2" />
+                                                            Delete Workspace
+                                                        </DropdownMenuItem>
+                                                    </>
+                                                )}
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
                                     </div>
                                 )}
                             />

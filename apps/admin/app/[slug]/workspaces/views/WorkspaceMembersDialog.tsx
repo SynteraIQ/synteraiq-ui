@@ -56,7 +56,6 @@ interface WorkspaceMembership {
 
 export const WorkspaceMembersDialog = ({ workspace, isOpen, onClose }: WorkspaceMembersDialogProps) => {
     const [selectedUser, setSelectedUser] = useState<string>('');
-    const [selectedStatus, setSelectedStatus] = useState('active');
 
     // Fetch workspace members
     const { data: membersData, isLoading: isLoadingMembers } = useFetchWorkspaceMembers(
@@ -64,8 +63,8 @@ export const WorkspaceMembersDialog = ({ workspace, isOpen, onClose }: Workspace
         !!workspace && isOpen
     );
 
-    // Fetch all users (large page size to get all)
-    const { data: usersResponse, isLoading: isLoadingUsers } = useFetchUsers({ page_size: 1000 });
+    // Fetch all users (max page size is 100)
+    const { data: usersResponse, isLoading: isLoadingUsers } = useFetchUsers({ page_size: 100 });
     const allUsers = Array.isArray(usersResponse?.data) ? usersResponse.data : [];
 
     // Mutations
@@ -86,11 +85,10 @@ export const WorkspaceMembersDialog = ({ workspace, isOpen, onClose }: Workspace
         await assignMutation.mutateAsync({
             workspaceId: workspace.id,
             userId: selectedUser,
-            status: selectedStatus,
+            status: 'active',  // Default to active
         });
 
         setSelectedUser('');
-        setSelectedStatus('active');
     };
 
     const handleRemoveMember = (userId: string) => {
@@ -101,7 +99,6 @@ export const WorkspaceMembersDialog = ({ workspace, isOpen, onClose }: Workspace
     const handleClose = () => {
         if (!assignMutation.isPending && !removeMutation.isPending) {
             setSelectedUser('');
-            setSelectedStatus('active');
             onClose();
         }
     };
@@ -109,16 +106,6 @@ export const WorkspaceMembersDialog = ({ workspace, isOpen, onClose }: Workspace
     // Get user details
     const getUserDetails = (userId: string): User | undefined => {
         return allUsers.find((u: User) => u.id === userId);
-    };
-
-    // Status display helper
-    const getStatusLabel = (status: string) => {
-        const labels: Record<string, string> = {
-            active: 'Active',
-            inactive: 'Inactive',
-            suspended: 'Suspended',
-        };
-        return labels[status] || 'Active';
     };
 
     if (!workspace) return null;
@@ -175,15 +162,9 @@ export const WorkspaceMembersDialog = ({ workspace, isOpen, onClose }: Workspace
                                                     <p className="text-sm font-medium leading-none truncate">
                                                         {user?.full_name || 'Unknown User'}
                                                     </p>
-                                                    <div className="flex items-center gap-2 mt-0.5">
-                                                        <p className="text-xs text-muted-foreground/70 truncate leading-none">
-                                                            {user?.email || 'No email'}
-                                                        </p>
-                                                        <span className="text-xs text-muted-foreground/50">•</span>
-                                                        <span className="text-xs text-muted-foreground/70">
-                                                            {getStatusLabel(membership.status)}
-                                                        </span>
-                                                    </div>
+                                                    <p className="text-xs text-muted-foreground/70 mt-0.5 truncate leading-none">
+                                                        {user?.email || 'No email'}
+                                                    </p>
                                                 </div>
                                             </div>
                                             <Button
@@ -222,15 +203,6 @@ export const WorkspaceMembersDialog = ({ workspace, isOpen, onClose }: Workspace
                                             </div>
                                         </SelectItem>
                                     ))}
-                                </SelectContent>
-                            </Select>
-                            <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-                                <SelectTrigger className="h-8 w-28 text-sm">
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="active" className="text-sm">Active</SelectItem>
-                                    <SelectItem value="inactive" className="text-sm">Inactive</SelectItem>
                                 </SelectContent>
                             </Select>
                             <Button

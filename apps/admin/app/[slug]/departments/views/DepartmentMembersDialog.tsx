@@ -56,7 +56,6 @@ interface DepartmentMembership {
 
 export const DepartmentMembersDialog = ({ department, isOpen, onClose }: DepartmentMembersDialogProps) => {
     const [selectedUser, setSelectedUser] = useState<string>('');
-    const [selectedRole, setSelectedRole] = useState('member');
 
     // Fetch department members
     const { data: membersData, isLoading: isLoadingMembers } = useFetchDepartmentMembers(
@@ -64,8 +63,8 @@ export const DepartmentMembersDialog = ({ department, isOpen, onClose }: Departm
         !!department && isOpen
     );
 
-    // Fetch all users (large page size to get all)
-    const { data: usersResponse, isLoading: isLoadingUsers } = useFetchUsers({ page_size: 1000 });
+    // Fetch all users (max page size is 100)
+    const { data: usersResponse, isLoading: isLoadingUsers } = useFetchUsers({ page_size: 100 });
     const allUsers = Array.isArray(usersResponse?.data) ? usersResponse.data : [];
 
     // Mutations
@@ -86,11 +85,10 @@ export const DepartmentMembersDialog = ({ department, isOpen, onClose }: Departm
         await assignMutation.mutateAsync({
             departmentId: department.id,
             userId: selectedUser,
-            role: selectedRole,
+            role: 'member',  // Default to member
         });
 
         setSelectedUser('');
-        setSelectedRole('member');
     };
 
     const handleRemoveMember = (userId: string) => {
@@ -101,7 +99,6 @@ export const DepartmentMembersDialog = ({ department, isOpen, onClose }: Departm
     const handleClose = () => {
         if (!assignMutation.isPending && !removeMutation.isPending) {
             setSelectedUser('');
-            setSelectedRole('member');
             onClose();
         }
     };
@@ -109,17 +106,6 @@ export const DepartmentMembersDialog = ({ department, isOpen, onClose }: Departm
     // Get user details
     const getUserDetails = (userId: string): User | undefined => {
         return allUsers.find((u: User) => u.id === userId);
-    };
-
-    // Role display helper
-    const getRoleLabel = (role: string) => {
-        const labels: Record<string, string> = {
-            lead: 'Lead',
-            coordinator: 'Coordinator',
-            member: 'Member',
-            viewer: 'Viewer',
-        };
-        return labels[role] || 'Member';
     };
 
     if (!department) return null;
@@ -176,15 +162,9 @@ export const DepartmentMembersDialog = ({ department, isOpen, onClose }: Departm
                                                     <p className="text-sm font-medium leading-none truncate">
                                                         {user?.full_name || 'Unknown User'}
                                                     </p>
-                                                    <div className="flex items-center gap-2 mt-0.5">
-                                                        <p className="text-xs text-muted-foreground/70 truncate leading-none">
-                                                            {user?.email || 'No email'}
-                                                        </p>
-                                                        <span className="text-xs text-muted-foreground/50">•</span>
-                                                        <span className="text-xs text-muted-foreground/70">
-                                                            {getRoleLabel(membership.role)}
-                                                        </span>
-                                                    </div>
+                                                    <p className="text-xs text-muted-foreground/70 mt-0.5 truncate leading-none">
+                                                        {user?.email || 'No email'}
+                                                    </p>
                                                 </div>
                                             </div>
                                             <Button
@@ -223,17 +203,6 @@ export const DepartmentMembersDialog = ({ department, isOpen, onClose }: Departm
                                             </div>
                                         </SelectItem>
                                     ))}
-                                </SelectContent>
-                            </Select>
-                            <Select value={selectedRole} onValueChange={setSelectedRole}>
-                                <SelectTrigger className="h-8 w-28 text-sm">
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="member" className="text-sm">Member</SelectItem>
-                                    <SelectItem value="lead" className="text-sm">Lead</SelectItem>
-                                    <SelectItem value="coordinator" className="text-sm">Coordinator</SelectItem>
-                                    <SelectItem value="viewer" className="text-sm">Viewer</SelectItem>
                                 </SelectContent>
                             </Select>
                             <Button

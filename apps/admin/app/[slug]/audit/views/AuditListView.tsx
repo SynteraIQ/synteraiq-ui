@@ -2,11 +2,11 @@
 
 import { useMemo, useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
-import { Activity, Clock, User, Database, FileText, Info } from 'lucide-react';
+import { Activity, Clock, User, Database, FileText, Info, Download, Filter } from 'lucide-react';
 
 import {
   Button, Badge,
-  IQPanelView, LinearTableColumn,
+  IQPanelView, LinearTable, LinearTableColumn,
   linearTokens
 } from '@synteraiq/design-system';
 import { useAuth } from '@/src/providers/AuthContext';
@@ -253,12 +253,6 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
   // Quick actions
   const quickActions = useMemo(() => [
     {
-      id: 'explain-event',
-      label: 'Explain Event',
-      description: 'Understand what this audit event means',
-      onClick: () => {}
-    },
-    {
       id: 'export-audit',
       label: 'Export Audit Log',
       description: 'Download audit events as CSV',
@@ -271,200 +265,216 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
       quickActions={quickActions}
       inputPlaceholder="Ask about audit events, activity, or compliance..."
     >
-        {/* Top Filter Bar (Linear-style) */}
-        <div className="flex items-center justify-between gap-3">
-          {/* Info text + active filters count */}
-          <div className="flex items-center gap-2">
-            <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
-            <p className={linearTokens.text.body.small}>
-              {totalFilteredCount === totalCount 
-                ? `${totalCount} events` 
-                : `Showing ${totalFilteredCount} of ${totalCount} events`}
-              {(entityTypeFilter || actionFilter || userFilter || timeFilter !== '7') && (
-                <span className="text-primary ml-1">
-                  • {[entityTypeFilter, actionFilter, userFilter, timeFilter !== '7' ? true : null].filter(Boolean).length} filter(s) active
-                </span>
-              )}
-            </p>
+      {/* Top Filter Bar (Linear-style) */}
+      <div className="flex items-center justify-between gap-3 mb-4">
+        {/* Info text + active filters count */}
+        <div className="flex items-center gap-2">
+          <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
+          <p className={linearTokens.text.body.small}>
+            {totalFilteredCount === totalCount 
+              ? `${totalCount} events` 
+              : `Showing ${totalFilteredCount} of ${totalCount} events`}
+            {(entityTypeFilter || actionFilter || userFilter || timeFilter !== '7') && (
+              <span className="text-primary ml-1">
+                • {[entityTypeFilter, actionFilter, userFilter, timeFilter !== '7' ? true : null].filter(Boolean).length} filter(s) active
+              </span>
+            )}
+          </p>
+        </div>
+        
+        {/* Multiple filters (Linear-style) */}
+        <div className="flex items-center gap-2">
+          {/* Time Period Filter */}
+          <select
+            value={timeFilter}
+            onChange={(e) => {
+              setTimeFilter(e.target.value);
+              resetScroll();
+            }}
+            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
+          >
+            <option value="1">Last 24 hours</option>
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="90">Last 90 days</option>
+            <option value="all">All time</option>
+          </select>
+          
+          {/* Entity Type Filter */}
+          <select
+            value={entityTypeFilter || 'all'}
+            onChange={(e) => {
+              setEntityTypeFilter(e.target.value === 'all' ? null : e.target.value);
+              resetScroll();
+            }}
+            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
+          >
+            <option value="all">All Types</option>
+            {uniqueEntityTypes.map((type) => (
+              <option key={type} value={type}>
+                {formatEntityType(type)}
+              </option>
+            ))}
+          </select>
+          
+          {/* Action Filter */}
+          <select
+            value={actionFilter || 'all'}
+            onChange={(e) => {
+              setActionFilter(e.target.value === 'all' ? null : e.target.value);
+              resetScroll();
+            }}
+            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
+          >
+            <option value="all">All Actions</option>
+            <option value="created">Created</option>
+            <option value="updated">Updated</option>
+            <option value="deleted">Deleted</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+          
+          {/* User Filter */}
+          <select
+            value={userFilter || 'all'}
+            onChange={(e) => {
+              setUserFilter(e.target.value === 'all' ? null : e.target.value);
+              resetScroll();
+            }}
+            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
+          >
+            <option value="all">All Users</option>
+            <option value="system">System</option>
+            {uniqueUsers.map((user) => (
+              <option key={user.id} value={user.id}>
+                {user.name}
+              </option>
+            ))}
+          </select>
+          
+          {/* Clear Filters Button */}
+          {(entityTypeFilter || actionFilter || userFilter || timeFilter !== '7') && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setTimeFilter('7');
+                setEntityTypeFilter(null);
+                setActionFilter(null);
+                setUserFilter(null);
+                resetScroll();
+              }}
+              className="h-8 text-xs"
+            >
+              Clear
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Audit Events Table */}
+      {isLoading ? (
+        <div className="p-12 text-center">
+          <Activity className="h-8 w-8 text-muted-foreground/40 mx-auto mb-3 animate-pulse" />
+          <p className={linearTokens.text.body.secondary}>Loading audit events...</p>
+        </div>
+      ) : allEvents.length === 0 ? (
+        <div className="p-16 text-center">
+          <Activity className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+          <h3 className={`${linearTokens.text.body.primary} mb-2`}>No audit events yet</h3>
+          <p className={`${linearTokens.text.body.secondary} max-w-md mx-auto`}>
+            Audit events will appear here as users perform actions in your account
+          </p>
+        </div>
+      ) : filteredEvents.length === 0 ? (
+        <div className="p-16 text-center">
+          <Activity className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+          <h3 className={`${linearTokens.text.body.primary} mb-2`}>No events match your filters</h3>
+          <p className={linearTokens.text.body.secondary}>
+            Try adjusting your filters or clearing them to see more events
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {/* Events List */}
+          <div className="border border-border/40 rounded-lg overflow-hidden">
+            <table className="w-full">
+              <thead className="bg-muted/30 border-b border-border/40">
+                <tr>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Name</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Action</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Type</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">User</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Time</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {displayedEvents.map((event, index) => (
+                  <tr 
+                    key={event.id}
+                    onClick={() => setSelectedEvent(event)}
+                    className={`border-b border-border/20 hover:bg-muted/30 cursor-pointer transition-colors ${
+                      selectedEvent?.id === event.id ? 'bg-muted/50' : ''
+                    }`}
+                  >
+                    <td className="px-0 py-2">
+                      {columns[0]?.render?.(event)}
+                    </td>
+                    <td className="px-0 py-2">
+                      {columns[1]?.render?.(event)}
+                    </td>
+                    <td className="px-0 py-2">
+                      {columns[2]?.render?.(event)}
+                    </td>
+                    <td className="px-0 py-2">
+                      {columns[3]?.render?.(event)}
+                    </td>
+                    <td className="px-0 py-2">
+                      {columns[4]?.render?.(event)}
+                    </td>
+                    <td className="px-0 py-2">
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedEvent(event);
+                          }}
+                          className="h-8 w-8 p-0"
+                        >
+                          <Info className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
           
-          {/* Multiple filters (Linear-style) */}
-          <div className="flex items-center gap-2">
-            {/* Time Period Filter */}
-            <select
-              value={timeFilter}
-              onChange={(e) => {
-                setTimeFilter(e.target.value);
-                resetScroll();
-              }}
-              className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
-            >
-              <option value="1">Last 24 hours</option>
-              <option value="7">Last 7 days</option>
-              <option value="30">Last 30 days</option>
-              <option value="90">Last 90 days</option>
-              <option value="all">All time</option>
-            </select>
-            
-            {/* Entity Type Filter */}
-            <select
-              value={entityTypeFilter || 'all'}
-              onChange={(e) => {
-                setEntityTypeFilter(e.target.value === 'all' ? null : e.target.value);
-                resetScroll();
-              }}
-              className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
-            >
-              <option value="all">All Types</option>
-              {uniqueEntityTypes.map((type) => (
-                <option key={type} value={type}>
-                  {formatEntityType(type)}
-                </option>
-              ))}
-            </select>
-            
-            {/* Action Filter */}
-            <select
-              value={actionFilter || 'all'}
-              onChange={(e) => {
-                setActionFilter(e.target.value === 'all' ? null : e.target.value);
-                resetScroll();
-              }}
-              className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
-            >
-              <option value="all">All Actions</option>
-              <option value="created">Created</option>
-              <option value="updated">Updated</option>
-              <option value="deleted">Deleted</option>
-              <option value="approved">Approved</option>
-              <option value="rejected">Rejected</option>
-            </select>
-            
-            {/* User Filter */}
-            <select
-              value={userFilter || 'all'}
-              onChange={(e) => {
-                setUserFilter(e.target.value === 'all' ? null : e.target.value);
-                resetScroll();
-              }}
-              className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
-            >
-              <option value="all">All Users</option>
-              <option value="system">System</option>
-              {uniqueUsers.map((user) => (
-                <option key={user.id} value={user.id}>
-                  {user.name}
-                </option>
-              ))}
-            </select>
-            
-            {/* Clear Filters Button */}
-            {(entityTypeFilter || actionFilter || userFilter || timeFilter !== '7') && (
+          {/* Load More Button (Linear-style) */}
+          {hasMore && (
+            <div className="flex justify-center py-4">
               <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setTimeFilter('7');
-                  setEntityTypeFilter(null);
-                  setActionFilter(null);
-                  setUserFilter(null);
-                  resetScroll();
-                }}
-                className="h-8 text-xs"
+                variant="outline"
+                onClick={() => setItemsToShow(prev => prev + 50)}
+                className="h-9 text-sm"
               >
-                Clear
+                Load more ({filteredEvents.length - displayedEvents.length} remaining)
               </Button>
-            )}
+            </div>
+          )}
+          
+          {/* Summary at bottom */}
+          <div className="flex justify-center">
+            <span className={linearTokens.text.body.small}>
+              Showing {displayedEvents.length} of {totalFilteredCount} events
+            </span>
           </div>
         </div>
-
-        {/* Audit Events Table */}
-        {isLoading ? (
-          <div className="p-12 text-center">
-            <Activity className="h-8 w-8 text-muted-foreground/40 mx-auto mb-3 animate-pulse" />
-            <p className={linearTokens.text.body.secondary}>Loading audit events...</p>
-          </div>
-        ) : allEvents.length === 0 ? (
-          <div className="p-16 text-center">
-            <Activity className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
-            <h3 className={`${linearTokens.text.body.primary} mb-2`}>No audit events yet</h3>
-            <p className={`${linearTokens.text.body.secondary} max-w-md mx-auto`}>
-              Audit events will appear here as users perform actions in your account
-            </p>
-          </div>
-        ) : filteredEvents.length === 0 ? (
-          <div className="p-16 text-center">
-            <Activity className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
-            <h3 className={`${linearTokens.text.body.primary} mb-2`}>No events match your filters</h3>
-            <p className={linearTokens.text.body.secondary}>
-              Try adjusting your filters or clearing them to see more events
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {/* Events List */}
-            <div className="border border-border/40 rounded-lg overflow-hidden">
-              <table className="w-full">
-                <thead className="bg-muted/30 border-b border-border/40">
-                  <tr>
-                    <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Name</th>
-                    <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Action</th>
-                    <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Type</th>
-                    <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">User</th>
-                    <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Time</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {displayedEvents.map((event, index) => (
-                    <tr 
-                      key={event.id}
-                      onClick={() => setSelectedEvent(event)}
-                      className={`border-b border-border/20 hover:bg-muted/30 cursor-pointer transition-colors ${
-                        selectedEvent?.id === event.id ? 'bg-muted/50' : ''
-                      }`}
-                    >
-                      <td className="px-0 py-2">
-                        {columns[0]?.render?.(event)}
-                      </td>
-                      <td className="px-0 py-2">
-                        {columns[1]?.render?.(event)}
-                      </td>
-                      <td className="px-0 py-2">
-                        {columns[2]?.render?.(event)}
-                      </td>
-                      <td className="px-0 py-2">
-                        {columns[3]?.render?.(event)}
-                      </td>
-                      <td className="px-0 py-2">
-                        {columns[4]?.render?.(event)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            
-            {/* Load More Button (Linear-style) */}
-            {hasMore && (
-              <div className="flex justify-center py-4">
-                <Button
-                  variant="outline"
-                  onClick={() => setItemsToShow(prev => prev + 50)}
-                  className="h-9 text-sm"
-                >
-                  Load more ({filteredEvents.length - displayedEvents.length} remaining)
-                </Button>
-              </div>
-            )}
-            
-            {/* Summary at bottom */}
-            <div className="flex justify-center">
-              <span className={linearTokens.text.body.small}>
-                Showing {displayedEvents.length} of {totalFilteredCount} events
-              </span>
-            </div>
-          </div>
-        )}
+      )}
     </IQPanelView>
   );
 }

@@ -109,6 +109,16 @@ export const WorkspacesListViewComponent = () => {
                     )}
                 </div>
             )
+        },
+        {
+            key: 'members',
+            label: 'Members',
+            render: (workspace: Workspace) => (
+                <div className="flex items-center gap-1.5">
+                    <Users className="h-3.5 w-3.5 text-muted-foreground/50" />
+                    <span className="text-sm text-foreground/80">{workspace.member_count || 0}</span>
+                </div>
+            )
         }
     ];
     
@@ -203,22 +213,27 @@ export const WorkspacesListViewComponent = () => {
                                 getItemId={(workspace) => workspace.id}
                                 renderRowActions={(workspace) => (
                                     <div className="flex items-center gap-1">
-                                        {/* Primary Action: Manage Members - Always Visible */}
-                                        {hasPermissions(PERMISSIONS.WORKSPACE.READ) && (
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    handleManageMembers(workspace);
-                                                }}
-                                                className="h-7 px-2.5 text-xs font-medium text-green-600 hover:bg-green-50 hover:text-green-700 dark:text-green-400 dark:hover:bg-green-950/50 dark:hover:text-green-300"
-                                                title="Manage Members"
-                                            >
-                                                <Users className="h-3.5 w-3.5 mr-1.5" />
-                                                Members
-                                            </Button>
-                                        )}
+                                    {/* Primary Action: Manage Members - Always Visible */}
+                                    {hasPermissions(PERMISSIONS.WORKSPACE.READ) && (
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleManageMembers(workspace);
+                                            }}
+                                            className="h-7 px-2.5 text-xs font-medium text-green-600 hover:bg-green-50 hover:text-green-700 dark:text-green-400 dark:hover:bg-green-950/50 dark:hover:text-green-300"
+                                            title="Manage Members"
+                                        >
+                                            <Users className="h-3.5 w-3.5 mr-1.5" />
+                                            Members
+                                            {workspace.member_count !== undefined && workspace.member_count > 0 && (
+                                                <span className="ml-1.5 px-1.5 py-0.5 text-xs font-medium bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300 rounded">
+                                                    {workspace.member_count}
+                                                </span>
+                                            )}
+                                        </Button>
+                                    )}
                                         
                                         {/* Secondary Actions: Edit/Delete - Hidden in Menu */}
                                         <DropdownMenu>

@@ -322,6 +322,11 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                                         >
                                             <Users className="h-3.5 w-3.5 mr-1.5" />
                                             Members
+                                            {department.member_count !== undefined && department.member_count > 0 && (
+                                                <span className="ml-1.5 px-1.5 py-0.5 text-xs font-medium bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300 rounded">
+                                                    {department.member_count}
+                                                </span>
+                                            )}
                                         </Button>
                                     )}
                                     

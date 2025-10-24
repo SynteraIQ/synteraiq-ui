@@ -10,7 +10,7 @@
  * 2. Rename to match your feature (e.g., CreateProposalDialog.tsx)
  * 3. Update the interface, props, and logic
  * 4. Keep the structural elements (spacing, typography, etc.) unchanged
- * 5. Use React Query hooks for API calls (in src/features/*/api/)
+ * 5. Use React Query hooks for API calls (in src/features/FEATURE/api/)
  * 
  * READ: apps/admin/DIALOG_DESIGN_RULES.md for complete rules
  */

@@ -174,7 +174,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({ notification
               className="h-7 text-xs mt-2"
               onClick={(e) => {
                 e.stopPropagation();
-                router.push(notification.extra_data.action_url);
+                router.push(notification.extra_data!.action_url);
               }}
             >
               View Details

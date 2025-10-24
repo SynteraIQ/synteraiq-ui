@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { apiClient } from '@/src/utils/api-client';
+import { fetchClient } from '@/src/utils/api-client';
 
 interface AccountMembership {
     id: string;
@@ -26,12 +26,14 @@ export const useFetchAccountMembers = (accountId: string, enabled: boolean = tru
     return useQuery<AccountMembersResponse>({
         queryKey: ['account-members', accountId],
         queryFn: async () => {
-            const response = await apiClient.get(
+            const response = await fetchClient(
                 `/core/account-memberships/accounts/${accountId}/members`
             );
-            return response.data;
+            if (!response.ok) {
+                throw new Error('Failed to fetch account members');
+            }
+            return response.json();
         },
         enabled: enabled && !!accountId,
     });
 };
-

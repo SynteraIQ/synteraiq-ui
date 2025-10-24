@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiClient } from '@/src/utils/api-client';
+import { fetchClient } from '@/src/utils/api-client';
 import { toast } from 'sonner';
 
 interface RemoveMemberRequest {
@@ -12,17 +12,21 @@ export const useMutateRemoveAccountMember = () => {
 
     return useMutation({
         mutationFn: async ({ accountId, userId }: RemoveMemberRequest) => {
-            await apiClient.delete(
-                `/core/account-memberships/accounts/${accountId}/members/${userId}`
+            const response = await fetchClient(
+                `/core/account-memberships/accounts/${accountId}/members/${userId}`,
+                { method: 'DELETE' }
             );
+            if (!response.ok) {
+                const error = await response.json().catch(() => ({ detail: 'Failed to remove user' }));
+                throw new Error(error.detail);
+            }
         },
         onSuccess: (_, variables) => {
             queryClient.invalidateQueries({ queryKey: ['account-members', variables.accountId] });
             toast.success('User removed from account successfully');
         },
         onError: (error: any) => {
-            toast.error(error?.response?.data?.detail || 'Failed to remove user from account');
+            toast.error(error.message || 'Failed to remove user from account');
         },
     });
 };
-

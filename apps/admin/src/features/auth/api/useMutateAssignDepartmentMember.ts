@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiClient } from '@/src/utils/api-client';
+import { fetchClient } from '@/src/utils/api-client';
 import { toast } from 'sonner';
 
 interface AssignMemberRequest {
@@ -14,23 +14,30 @@ export const useMutateAssignDepartmentMember = () => {
 
     return useMutation({
         mutationFn: async ({ departmentId, userId, role, status = 'active' }: AssignMemberRequest) => {
-            const response = await apiClient.post(
+            const response = await fetchClient(
                 `/core/department-memberships/departments/${departmentId}/members`,
                 {
-                    user_id: userId,
-                    department_id: departmentId,
-                    role,
-                    status,
+                    method: 'POST',
+                    body: JSON.stringify({
+                        user_id: userId,
+                        department_id: departmentId,
+                        role,
+                        status,
+                    }),
                 }
             );
-            return response.data;
+            if (!response.ok) {
+                const error = await response.json().catch(() => ({ detail: 'Failed to assign user' }));
+                throw new Error(error.detail);
+            }
+            return response.json();
         },
         onSuccess: (_, variables) => {
             queryClient.invalidateQueries({ queryKey: ['department-members', variables.departmentId] });
             toast.success('User assigned to department successfully');
         },
         onError: (error: any) => {
-            toast.error(error?.response?.data?.detail || 'Failed to assign user to department');
+            toast.error(error.message || 'Failed to assign user to department');
         },
     });
 };

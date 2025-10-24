@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { apiClient } from '@/src/utils/api-client';
+import { fetchClient } from '@/src/utils/api-client';
 
 interface WorkspaceMembership {
     workspace_id: string;
@@ -23,10 +23,13 @@ export const useFetchWorkspaceMembers = (workspaceId: string, enabled: boolean =
     return useQuery<WorkspaceMembersResponse>({
         queryKey: ['workspace-members', workspaceId],
         queryFn: async () => {
-            const response = await apiClient.get(
+            const response = await fetchClient(
                 `/core/workspace-memberships/workspaces/${workspaceId}/members`
             );
-            return response.data;
+            if (!response.ok) {
+                throw new Error('Failed to fetch workspace members');
+            }
+            return response.json();
         },
         enabled: enabled && !!workspaceId,
     });

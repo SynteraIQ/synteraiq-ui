@@ -19,7 +19,7 @@ export interface NodeAction {
 /** Callback to generate actions for a node with optional execution data */
 export type NodeActionsCallback = (node: Node, executionData?: any) => NodeAction[];
 
-interface WorkflowSchemaContextValue {
+export interface WorkflowSchemaContextValue {
     schema: WorkflowSchema | null;
     readonly: boolean;
     onNodeActions?: NodeActionsCallback;

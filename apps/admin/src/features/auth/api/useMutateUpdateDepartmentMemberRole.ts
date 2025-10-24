@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiClient } from '@/src/utils/api-client';
+import { fetchClient } from '@/src/utils/api-client';
 import { toast } from 'sonner';
 
 interface UpdateRoleRequest {
@@ -13,18 +13,25 @@ export const useMutateUpdateDepartmentMemberRole = () => {
 
     return useMutation({
         mutationFn: async ({ departmentId, userId, role }: UpdateRoleRequest) => {
-            const response = await apiClient.put(
+            const response = await fetchClient(
                 `/core/department-memberships/departments/${departmentId}/members/${userId}`,
-                { role }
+                {
+                    method: 'PUT',
+                    body: JSON.stringify({ role }),
+                }
             );
-            return response.data;
+            if (!response.ok) {
+                const error = await response.json().catch(() => ({ detail: 'Failed to update role' }));
+                throw new Error(error.detail);
+            }
+            return response.json();
         },
         onSuccess: (_, variables) => {
             queryClient.invalidateQueries({ queryKey: ['department-members', variables.departmentId] });
             toast.success('User role updated successfully');
         },
         onError: (error: any) => {
-            toast.error(error?.response?.data?.detail || 'Failed to update user role');
+            toast.error(error.message || 'Failed to update user role');
         },
     });
 };

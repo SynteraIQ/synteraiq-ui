@@ -1,6 +1,5 @@
-import { useMutation, useQueryClient } from '@tanstack:parameter>
-<parameter name="contents">import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiClient } from '@/src/utils/api-client';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { fetchClient } from '@/src/utils/api-client';
 import { toast } from 'sonner';
 
 interface UpdateRoleRequest {
@@ -14,19 +13,25 @@ export const useMutateUpdateAccountMemberRole = () => {
 
     return useMutation({
         mutationFn: async ({ accountId, userId, roleHint }: UpdateRoleRequest) => {
-            const response = await apiClient.put(
+            const response = await fetchClient(
                 `/core/account-memberships/accounts/${accountId}/members/${userId}`,
-                { role_hint: roleHint }
+                {
+                    method: 'PUT',
+                    body: JSON.stringify({ role_hint: roleHint }),
+                }
             );
-            return response.data;
+            if (!response.ok) {
+                const error = await response.json().catch(() => ({ detail: 'Failed to update role' }));
+                throw new Error(error.detail);
+            }
+            return response.json();
         },
         onSuccess: (_, variables) => {
             queryClient.invalidateQueries({ queryKey: ['account-members', variables.accountId] });
             toast.success('User role updated successfully');
         },
         onError: (error: any) => {
-            toast.error(error?.response?.data?.detail || 'Failed to update user role');
+            toast.error(error.message || 'Failed to update user role');
         },
     });
 };
-

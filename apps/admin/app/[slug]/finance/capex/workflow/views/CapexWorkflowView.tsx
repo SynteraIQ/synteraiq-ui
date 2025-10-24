@@ -1,6 +1,6 @@
 'use client';
 
-import { CAPEX_DRAFT_WORKFLOW_DATA, CAPEX_WORKFLOW_SCHEMA_CONFIG } from '@/app/demo/workflow/page';
+import { CAPEX_DRAFT_WORKFLOW_DATA, CAPEX_WORKFLOW_SCHEMA_CONFIG } from '@/app/demo/workflow/workflow-config';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import {
     useMutateSubmitWorkflow,

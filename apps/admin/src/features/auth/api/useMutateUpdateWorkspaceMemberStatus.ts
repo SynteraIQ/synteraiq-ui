@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiClient } from '@/src/utils/api-client';
+import { fetchClient } from '@/src/utils/api-client';
 import { toast } from 'sonner';
 
 interface UpdateStatusRequest {
@@ -13,19 +13,25 @@ export const useMutateUpdateWorkspaceMemberStatus = () => {
 
     return useMutation({
         mutationFn: async ({ workspaceId, userId, status }: UpdateStatusRequest) => {
-            const response = await apiClient.put(
+            const response = await fetchClient(
                 `/core/workspace-memberships/workspaces/${workspaceId}/members/${userId}`,
-                { status }
+                {
+                    method: 'PUT',
+                    body: JSON.stringify({ status }),
+                }
             );
-            return response.data;
+            if (!response.ok) {
+                const error = await response.json().catch(() => ({ detail: 'Failed to update status' }));
+                throw new Error(error.detail);
+            }
+            return response.json();
         },
         onSuccess: (_, variables) => {
             queryClient.invalidateQueries({ queryKey: ['workspace-members', variables.workspaceId] });
             toast.success('User status updated successfully');
         },
         onError: (error: any) => {
-            toast.error(error?.response?.data?.detail || 'Failed to update user status');
+            toast.error(error.message || 'Failed to update user status');
         },
     });
 };
-

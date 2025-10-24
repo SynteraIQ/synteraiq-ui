@@ -21,7 +21,7 @@ export const useFetchUserRoles = (userId: string, enabled: boolean = true) => {
     return useQuery<UserRolesResponse>({
         queryKey: ['user-roles', userId],
         queryFn: async () => {
-            const response = await fetchClient(`/core/user-roles/users/${userId}/roles`);
+            const response = await fetchClient(`/core/user-roles/user/${userId}`);
             if (!response.ok) {
                 throw new Error('Failed to fetch user roles');
             }

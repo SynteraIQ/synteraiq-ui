@@ -528,7 +528,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                                                 e.stopPropagation();
                                                 handleManageRoles(user);
                                             }}
-                                            className="h-7 px-2.5 text-xs font-medium hover:bg-primary/10 hover:text-primary"
+                                            className="h-7 px-2.5 text-xs font-medium text-purple-600 hover:bg-purple-50 hover:text-purple-700 dark:text-purple-400 dark:hover:bg-purple-950/50 dark:hover:text-purple-300"
                                             title="Manage Roles"
                                         >
                                             <ShieldCheck className="h-3.5 w-3.5 mr-1.5" />

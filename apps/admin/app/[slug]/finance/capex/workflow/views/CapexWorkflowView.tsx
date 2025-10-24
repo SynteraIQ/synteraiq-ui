@@ -34,7 +34,8 @@ export const CapexWorkflowViewComponent = () => {
     const slug = params?.slug as string;
     const searchParams = useSearchParams();
     const workflowId = searchParams.get('workflow_run_id') ?? undefined;
-    console.log('workflowId from URL:', workflowId);
+    const highlightStep = searchParams.get('step_id') ?? undefined;
+    console.log('highlightStep url:', highlightStep);
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
     const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
     const colors = getPlaybookColors('capex');
@@ -409,6 +410,7 @@ export const CapexWorkflowViewComponent = () => {
                             hideJsonView={true}
                             isSubmitting={isSubmitting}
                             onNodeActions={nodeActions}
+                            highlightStep={highlightStep}
                         />
                     </div>
                 )}

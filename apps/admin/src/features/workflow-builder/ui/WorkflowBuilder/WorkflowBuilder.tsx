@@ -46,9 +46,11 @@ interface WorkflowBuilderProps {
     isSubmitting?: boolean;
     /** Callback to generate actions for each node */
     onNodeActions?: NodeActionsCallback;
+    /** Node ID to zoom to and highlight temporarily */
+    highlightStep?: string;
 }
 
-function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, hideJsonView = false, isSubmitting = false, onNodeActions }: WorkflowBuilderProps) {
+function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, hideJsonView = false, isSubmitting = false, onNodeActions, highlightStep }: WorkflowBuilderProps) {
     // Determine if we're in execution view based on data presence
     const isExecutionView = !!executionStatusData && executionStatusData.length > 0;
 
@@ -81,10 +83,48 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, h
     const [outputDialogOpen, setOutputDialogOpen] = useState(false);
     const { isValidConnection } = useConnectionValidation();
     const { setSchema, setReadonly } = useWorkflowSchemaContext();
-    const { getNodes, getEdges } = useReactFlow();
+    const { getNodes, getEdges, getNode, setCenter } = useReactFlow();
 
     // Use workflow execution hook - enabled when execution data is present
     useWorkflowExecution(executionStatusData, isExecutionView);
+
+    // Handle zoom and highlight when highlightStep changes
+    useEffect(() => {
+        if (!highlightStep) return;
+
+        let highlightTimeout: NodeJS.Timeout | null = null;
+
+        // Delay to ensure React Flow has rendered and calculated positions
+        const initTimeout = setTimeout(() => {
+            const node = getNode(highlightStep);
+            if (!node) {
+                console.warn('Node not found:', highlightStep);
+                return;
+            }
+
+            // Calculate the center position of the node
+            // positionAbsolute accounts for parent nodes in groups
+            const nodeWithAbsPos = node as Node & { positionAbsolute?: { x: number; y: number }; width?: number; height?: number };
+            const x = nodeWithAbsPos.positionAbsolute?.x ?? node.position.x;
+            const y = nodeWithAbsPos.positionAbsolute?.y ?? node.position.y;
+            const width = nodeWithAbsPos.width ?? 150; // Default width if not available
+            const height = nodeWithAbsPos.height ?? 40; // Default height if not available
+            const centerX = x + width / 2;
+            const centerY = y + height / 2;
+
+            console.log('Zooming to node:', highlightStep, { x, y, width, height, centerX, centerY });
+
+            // Zoom to the node with animation
+            setCenter(centerX, centerY, { zoom: 1.5, duration: 800 });
+
+        }, 2000); // 100ms delay to let React Flow initialize
+
+        // Cleanup both timeouts on unmount or when highlightStep changes
+        return () => {
+            clearTimeout(initTimeout);
+            if (highlightTimeout) clearTimeout(highlightTimeout);
+        };
+    }, [highlightStep, template.nodes]);
 
     // Sync internal state when template prop changes
     useEffect(() => {

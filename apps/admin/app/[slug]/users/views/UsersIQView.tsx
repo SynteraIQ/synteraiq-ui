@@ -150,17 +150,12 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     
     const handleAddUserSubmit = async (formData: AddUserFormData) => {
         try {
-            // Convert to API format
-            const roleNames = formData.role_ids
-                .map((id: string) => roles.find(r => r.id === id)?.name)
-                .filter(Boolean) as string[];
-            
             const createData = {
                 email: formData.email,
                 first_name: formData.first_name,
                 last_name: formData.last_name,
                 password: formData.password,
-                roles: roleNames // API expects role names array
+                role_ids: formData.role_ids  // Send role IDs directly (UUIDs)
             };
             
             await mutateCreateUser.mutateAsync(createData);

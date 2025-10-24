@@ -119,6 +119,8 @@ export const DepartmentMembersDialog = ({ department, isOpen, onClose }: Departm
     const handleAssignUser = async () => {
         if (!selectedUser || !department) return;
 
+        console.log('Assigning user with role:', selectedRole);
+        
         await assignMutation.mutateAsync({
             departmentId: department.id,
             userId: selectedUser,

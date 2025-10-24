@@ -8,7 +8,7 @@ export interface CreateUserData {
     password: string;
     first_name: string;
     last_name: string;
-    roles: string[];
+    role_ids: string[];  // Changed from 'roles' to 'role_ids' (UUIDs)
     workspace_ids?: string[];
     metadata?: {
         department_ids?: string[];
@@ -37,8 +37,9 @@ export function useMutateCreateUser() {
                     password: data.password,
                     first_name: data.first_name,
                     last_name: data.last_name,
-                    roles: data.roles,
+                    role_ids: data.role_ids,  // Changed to role_ids (UUIDs)
                     workspace_ids: data.workspace_ids || [],
+                    department_ids: data.metadata?.department_ids || [],
                     metadata: data.metadata || {}
                 }),
             });

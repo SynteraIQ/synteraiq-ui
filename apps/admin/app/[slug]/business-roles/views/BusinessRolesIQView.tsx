@@ -12,12 +12,14 @@ import { Plus, UserCheck, Edit, Trash2, MoreVertical, Users, Shield, Key, Info }
 import { useFetchBusinessRoles } from '@/src/features/business-roles/api/useFetchBusinessRoles';
 import { CreateBusinessRoleDialog } from '@/src/features/business-roles/ui/CreateBusinessRoleDialog/CreateBusinessRoleDialog';
 import { EditBusinessRoleDialog } from '@/src/features/business-roles/ui/EditBusinessRoleDialog/EditBusinessRoleDialog';
+import { AssignUsersDialog } from '@/src/features/business-roles/ui/AssignUsersDialog/AssignUsersDialog';
 import type { BusinessRole } from '@/src/features/business-roles/model/types';
 
 export const BusinessRolesIQView = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [roleToEdit, setRoleToEdit] = useState<BusinessRole | null>(null);
+  const [roleToAssignUsers, setRoleToAssignUsers] = useState<BusinessRole | null>(null);
 
   // Fetch business roles
   const { data: businessRoles = [], isLoading, error } = useFetchBusinessRoles();
@@ -254,26 +256,21 @@ export const BusinessRolesIQView = () => {
           renderRowActions={(role: BusinessRole) => (
             <div className="flex items-center gap-1">
               {/* Prominent: Users (with badge) - Same pattern as Roles page */}
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  // TODO: Open assign users dialog
-                  console.log('Assign users to:', role.code);
-                }}
-                className="h-7 px-2.5 text-xs font-medium text-teal-600 hover:bg-teal-50 hover:text-teal-700"
-                title="Assign Users"
-              >
-                <div className="relative mr-1.5">
-                  <Users className="h-3.5 w-3.5" />
-                  {/* TODO: Show actual user count when available */}
-                  {/* <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-teal-600 text-[9px] font-bold text-white">
-                    0
-                  </span> */}
-                </div>
-                Users
-              </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                setRoleToAssignUsers(role);
+              }}
+              className="h-7 px-2.5 text-xs font-medium text-teal-600 hover:bg-teal-50 hover:text-teal-700"
+              title="Assign Users"
+            >
+              <div className="relative mr-1.5">
+                <Users className="h-3.5 w-3.5" />
+              </div>
+              Users
+            </Button>
 
               {/* Secondary: Edit/Delete */}
               <DropdownMenu>
@@ -330,6 +327,13 @@ export const BusinessRolesIQView = () => {
             role={roleToEdit}
           />
         )}
+
+        {/* Assign Users Dialog */}
+        <AssignUsersDialog
+          role={roleToAssignUsers}
+          isOpen={!!roleToAssignUsers}
+          onClose={() => setRoleToAssignUsers(null)}
+        />
       </div>
     </IQPanelView>
   );

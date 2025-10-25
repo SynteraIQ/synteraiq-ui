@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 import {
@@ -13,7 +13,8 @@ import {
   IQPanelView, type IQPanelSidebarTab, linearTokens,
   LinearTable, LinearTableColumn,
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
-  DropdownMenuTrigger, DropdownMenuSeparator
+  DropdownMenuTrigger, DropdownMenuSeparator,
+  AccessControlSubNav, AddButton
 } from '@synteraiq/design-system';
 
 import {
@@ -40,6 +41,7 @@ interface RolesListViewProps {
 
 function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListViewProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const { hasPermissions } = usePermissions();
   const { user: currentUser } = useAuth();
   
@@ -377,17 +379,29 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
 
   return (
     <>
+      <AccessControlSubNav 
+        slug={accountSlug} 
+        currentPath={pathname}
+        onNavigate={(href) => router.push(href)}
+      />
       <IQPanelView
         quickActions={quickActions}
         inputPlaceholder="Ask about roles, permissions, or best practices..."
       >
-          {/* Info Card */}
-          <Alert className="border">
-            <Info className="h-4 w-4" />
-            <AlertDescription className="text-xs text-muted-foreground">
-              Define roles and assign permissions. All roles are account-wide and can be assigned to users across business units.
-            </AlertDescription>
-          </Alert>
+          {/* Header */}
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-semibold">Platform Roles</h2>
+              <p className="text-sm text-muted-foreground mt-1">
+                Define roles and assign permissions across your organization
+              </p>
+            </div>
+            {hasPermissions(PERMISSIONS.ROLE.CREATE) && !isLoading && roles.length > 0 && (
+              <AddButton onClick={handleCreateRole}>
+                New Role
+              </AddButton>
+            )}
+          </div>
 
           {/* Roles Table */}
           {isLoading ? (
@@ -403,10 +417,9 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
                 Create your first role to define permissions and access controls
               </p>
               {hasPermissions(PERMISSIONS.ROLE.CREATE) && (
-                <Button onClick={handleCreateRole} variant="default" size="sm">
-                  <PlusIcon className="h-3 w-3 mr-1" />
+                <AddButton onClick={handleCreateRole} size="sm">
                   Create Role
-                </Button>
+                </AddButton>
               )}
             </Card>
           ) : (

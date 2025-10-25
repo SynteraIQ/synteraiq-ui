@@ -19,6 +19,7 @@ import { shouldShowAction } from '@/src/features/approvals/utils/actions';
 import { showErrorToast } from '@/src/utils/error-handler';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { IQPanelView, PlaybookSubNav, getPlaybookColors } from '@synteraiq/design-system';
+import { CAPEX_SUBMENU_TABS } from '@/src/config/playbook-navigation';
 import { CheckCircle, XCircle, Pause, PlayCircle, ExternalLink } from 'lucide-react';
 import type { Edge, Node } from '@xyflow/react';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -350,16 +351,7 @@ export const CapexWorkflowViewComponent = () => {
                         slug: 'capex',
                         color: colors.hex
                     }}
-                    tabs={[
-                        { id: 'insights', label: 'AI Insights', route: '', description: 'Analytics dashboard' },
-                        { id: 'aop', label: 'AOP Upload', route: '/aop', description: 'Upload annual operating plan' },
-                        { id: 'projects', label: 'Projects', route: '/projects', description: 'Track projects' },
-                        { id: 'proposals', label: 'Proposals', route: '/proposals', description: 'Manage proposals' },
-                        { id: 'approvals', label: 'Approvals', route: '/approvals', description: 'Review approvals' },
-                        { id: 'upload', label: 'Upload', route: '/upload', description: 'Upload CapEx documents' },
-                        { id: 'ask', label: 'Ask', route: '/ask', description: 'Ask about CapEx' },
-                        { id: 'workflow', label: 'Workflow', route: '/workflow', description: 'Manage workflow' }
-                    ]}
+                    tabs={CAPEX_SUBMENU_TABS}
                     baseHref={prefix + '/finance/capex'}
                     currentPath={pathname}
                     onNavigate={(path) => router.push(path)}

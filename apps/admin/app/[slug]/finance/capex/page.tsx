@@ -14,6 +14,7 @@ import { useRouter, useParams, usePathname } from 'next/navigation';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { PlaybookBadge } from '@/src/ui/PlaybookBadge/PlaybookBadge';
 import { useFetchPlaybookByCode } from '@/src/hooks/useFetchPlaybookByCode';
+import { CAPEX_SUBMENU_TABS } from '@/src/config/playbook-navigation';
 import { CheckCircle, FileText, BarChart3, Lightbulb, TrendingUp } from 'lucide-react';
 
 const CapExInsightsView = () => {
@@ -97,17 +98,7 @@ const CapExInsightsView = () => {
           slug: 'capex',
           color: colors.hex
         }}
-        tabs={[
-          { id: 'insights', label: 'AI Insights', route: '', description: 'Analytics dashboard' },
-          { id: 'aop', label: 'AOP Upload', route: '/aop', description: 'Upload annual operating plan' },
-          { id: 'projects', label: 'Projects', route: '/projects', description: 'Track projects' },
-          { id: 'proposals', label: 'Proposals', route: '/proposals', description: 'Manage proposals' },
-          { id: 'approvals', label: 'Approvals', route: '/approvals', description: 'Review approvals' },
-          { id: 'upload', label: 'Upload', route: '/upload', description: 'Upload & manage CapEx documents' },
-          { id: 'ask', label: 'Ask', route: '/ask', description: 'Ask questions about CapEx' },
-          { id: 'workflow', label: 'Workflow', route: '/workflow', description: 'Manage workflow' }
-
-        ]}
+        tabs={CAPEX_SUBMENU_TABS}
         baseHref={prefix + '/finance/capex'}
         currentPath={pathname}
         onNavigate={(path) => router.push(path)}

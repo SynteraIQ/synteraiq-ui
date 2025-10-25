@@ -5,6 +5,7 @@ import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType, PlaybookSubNav, getPlaybookColors } from '@synteraiq/design-system';
 import { KnowledgeDocumentIQProvider } from '@/src/providers/KnowledgeDocumentIQContext';
 import { UploadIQView } from '@/app/[slug]/knowledge/upload/views/UploadIQView';
+import { CAPEX_SUBMENU_TABS } from '@/src/config/playbook-navigation';
 import { useRouter, usePathname, useParams } from 'next/navigation';
 
 interface CapExUploadPageProps {
@@ -32,17 +33,7 @@ function CapExUploadContent({ slug }: { slug: string }) {
               slug: 'capex',
               color: colors.hex
             }}
-            tabs={[
-              { id: 'insights', label: 'AI Insights', route: '', description: 'Analytics dashboard' },
-              { id: 'aop', label: 'AOP Upload', route: '/aop', description: 'Upload annual operating plan' },
-              { id: 'projects', label: 'Projects', route: '/projects', description: 'Track projects' },
-              { id: 'proposals', label: 'Proposals', route: '/proposals', description: 'Manage proposals' },
-              { id: 'approvals', label: 'Approvals', route: '/approvals', description: 'Review approvals' },
-              { id: 'upload', label: 'Upload', route: '/upload', description: 'Upload CapEx documents' },
-              { id: 'ask', label: 'Ask', route: '/ask', description: 'Ask about CapEx' },
-              { id: 'workflow', label: 'Workflow', route: '/workflow', description: 'Manage workflow' }
-
-            ]}
+            tabs={CAPEX_SUBMENU_TABS}
             baseHref={prefix + '/finance/capex'}
             currentPath={pathname}
             onNavigate={(path) => router.push(path)}

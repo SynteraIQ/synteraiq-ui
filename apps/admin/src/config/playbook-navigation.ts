@@ -63,6 +63,13 @@ export const CAPEX_SUBMENU_TABS: PlaybookTab[] = [
     icon: 'arrow-right-left'
   },
   { 
+    id: 'approval-thresholds', 
+    label: 'Approval Thresholds', 
+    route: '/approval-thresholds', 
+    description: 'Configure approval rules',
+    icon: 'shield'
+  },
+  { 
     id: 'upload', 
     label: 'Upload', 
     route: '/upload', 

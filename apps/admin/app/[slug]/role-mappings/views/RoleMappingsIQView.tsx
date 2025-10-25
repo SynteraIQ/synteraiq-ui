@@ -16,8 +16,7 @@ import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchUsers } from '@/src/features/auth/api/useFetchUsers';
 import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
 import { useFetchBusinessRoles } from '@/src/features/business-roles/api/useFetchBusinessRoles';
-import { UserRolesDialog } from '@/app/[slug]/users/views/UserRolesDialog';
-import { AssignUsersDialog } from '@/src/features/business-roles/ui/AssignUsersDialog/AssignUsersDialog';
+import { AssignRoleDialog } from './AssignRoleDialog';
 import type { User, Role } from '@synteraiq/compliance-iq';
 import type { BusinessRole } from '@/src/features/business-roles/model/types';
 
@@ -68,8 +67,8 @@ export const RoleMappingsIQView = () => {
   const pathname = usePathname();
   
   // Dialog states
-  const [selectedUserForPlatformRoles, setSelectedUserForPlatformRoles] = useState<User | null>(null);
-  const [selectedRoleForBusinessAssignment, setSelectedRoleForBusinessAssignment] = useState<BusinessRole | null>(null);
+  const [selectedRole, setSelectedRole] = useState<Role | BusinessRole | null>(null);
+  const [selectedRoleType, setSelectedRoleType] = useState<'platform' | 'business'>('platform');
 
   // Fetch all data
   const { data: usersResponse, isLoading: isLoadingUsers, error } = useFetchUsers({ page_size: 100 });
@@ -272,9 +271,8 @@ export const RoleMappingsIQView = () => {
                     <DropdownMenuItem
                       key={role.id}
                       onClick={() => {
-                        // Open user selector for this platform role
-                        // For now, just show message
-                        console.log('Assign platform role:', role.name);
+                        setSelectedRole(role);
+                        setSelectedRoleType('platform');
                       }}
                       className="text-xs cursor-pointer"
                     >
@@ -297,7 +295,10 @@ export const RoleMappingsIQView = () => {
                   businessRoles.slice(0, 5).map((role: BusinessRole) => (
                     <DropdownMenuItem
                       key={role.id}
-                      onClick={() => setSelectedRoleForBusinessAssignment(role)}
+                      onClick={() => {
+                        setSelectedRole(role);
+                        setSelectedRoleType('business');
+                      }}
                       className="text-xs cursor-pointer"
                     >
                       <UserCheck className="h-3 w-3 mr-2 text-teal-600" />
@@ -328,20 +329,14 @@ export const RoleMappingsIQView = () => {
         </div>
       </IQPanelView>
 
-      {/* Platform Role Assignment Dialog */}
-      {selectedUserForPlatformRoles && (
-        <UserRolesDialog
-          user={selectedUserForPlatformRoles}
-          isOpen={!!selectedUserForPlatformRoles}
-          onClose={() => setSelectedUserForPlatformRoles(null)}
-        />
-      )}
-
-      {/* Business Role Assignment Dialog */}
-      <AssignUsersDialog
-        role={selectedRoleForBusinessAssignment}
-        isOpen={!!selectedRoleForBusinessAssignment}
-        onClose={() => setSelectedRoleForBusinessAssignment(null)}
+      {/* Unified Assignment Dialog */}
+      <AssignRoleDialog
+        role={selectedRole}
+        roleType={selectedRoleType}
+        isOpen={!!selectedRole}
+        onClose={() => {
+          setSelectedRole(null);
+        }}
       />
     </>
   );

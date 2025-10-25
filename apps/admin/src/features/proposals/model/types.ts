@@ -11,6 +11,12 @@ export interface Proposal {
     priority: 'low' | 'medium' | 'high' | string; // Add other priority levels if needed
     priority_display?: string;
     fiscal_year?: number; // Added from new backend response
+    
+    // Playbook context (REQUIRED for multi-instance support)
+    playbook_id: string; // Which playbook instance created this
+    playbook_name?: string; // Playbook display name (from join)
+    playbook_version?: string; // Version at creation time
+    
     workspace_id?: string; // Added from new backend response
     workspace_name?: string | null;  // Backend sends workspace_name
     department_id?: string; // Added from new backend response

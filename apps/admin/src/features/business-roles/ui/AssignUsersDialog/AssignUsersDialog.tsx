@@ -28,7 +28,7 @@ import { useMutateRemoveRole } from '../../api/useMutateRemoveRole';
 import { useFetchUsers } from '@/src/features/auth/api/useFetchUsers';
 import type { BusinessRole } from '../../model/types';
 import type { RoleMap } from '../../model/role-map-types';
-import type { User } from '@/src/features/auth/model/types';
+import type { User } from '@synteraiq/compliance-iq';
 
 interface AssignUsersDialogProps {
   role: BusinessRole | null;

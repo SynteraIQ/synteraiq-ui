@@ -16,8 +16,7 @@ import { useFetchBusinessRoles } from '@/src/features/business-roles/api/useFetc
 import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
 import { useFetchUsers } from '@/src/features/auth/api/useFetchUsers';
 import type { BusinessRole } from '@/src/features/business-roles/model/types';
-import type { Role } from '@synteraiq/compliance-iq';
-import type { User } from '@/src/features/auth/model/types';
+import type { Role, User } from '@synteraiq/compliance-iq';
 
 // Business Role Mapping
 interface BusinessRoleMapping {
@@ -260,7 +259,7 @@ export const RoleMappingsIQView = () => {
     {
       key: 'user',
       label: 'User',
-      render: (mapping: RoleMapping) => (
+      render: (mapping: BusinessRoleMapping) => (
         <div className="flex items-center gap-2.5">
           <div className="flex-shrink-0 w-7 h-7 rounded-full bg-teal-100 flex items-center justify-center">
             <span className="text-xs font-semibold text-teal-700">
@@ -277,7 +276,7 @@ export const RoleMappingsIQView = () => {
     {
       key: 'role',
       label: 'Business Role',
-      render: (mapping: RoleMapping) => (
+      render: (mapping: BusinessRoleMapping) => (
         <div className="flex items-center gap-2">
           <div className="flex-shrink-0 w-5 h-5 rounded flex items-center justify-center bg-teal-50">
             <UserCheck className="h-3 w-3 text-teal-600" />
@@ -292,7 +291,7 @@ export const RoleMappingsIQView = () => {
     {
       key: 'scope',
       label: 'Scope',
-      render: (mapping: RoleMapping) => (
+      render: (mapping: BusinessRoleMapping) => (
         <div className="space-y-1">
           <Badge variant="outline" className="text-xs capitalize">
             {mapping.business_role.scope}
@@ -308,7 +307,7 @@ export const RoleMappingsIQView = () => {
     {
       key: 'context',
       label: 'Context',
-      render: (mapping: RoleMapping) => (
+      render: (mapping: BusinessRoleMapping) => (
         <div className="text-sm text-foreground/80 space-y-0.5">
           {mapping.workspace && (
             <div className="flex items-center gap-1.5">
@@ -394,7 +393,7 @@ export const RoleMappingsIQView = () => {
               <LinearTable
                 data={platformRoleMappings}
                 columns={platformColumns}
-                searchFields={['user.full_name', 'user.email', 'role.name']}
+                searchFields={['user_id', 'role_id']}
               />
             )}
           </TabsContent>
@@ -413,7 +412,7 @@ export const RoleMappingsIQView = () => {
               <LinearTable
                 data={businessRoleMappings}
                 columns={businessColumns}
-                searchFields={['user.full_name', 'user.email', 'business_role.name', 'business_role.code']}
+                searchFields={['user_id', 'business_role_id']}
               />
             )}
           </TabsContent>

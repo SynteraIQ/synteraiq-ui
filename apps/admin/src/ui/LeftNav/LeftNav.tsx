@@ -216,7 +216,7 @@ function LeftNavInner() {
         // Show Linear-style navigation
         <>
           {/* Grouped Navigation Sections (Linear Style with Collapsible) */}
-          <div>
+          <div className="pt-2">
             {accountSections.map((section, sectionIndex) => {
               const sectionId = section.heading?.toLowerCase().replace(/\s+/g, '-') || `section-${sectionIndex}`;
               const collapsed = section.heading ? isCollapsed(sectionId) : false;
@@ -352,11 +352,11 @@ function LeftNavInner() {
       ) : (
         // Show workspace/business unit navigation
         <>
-          {/* Back to Account button at top */}
+          {/* Back to Account button */}
           <Button
             variant="ghost"
             size="sm"
-            className={`h-7 px-2 justify-start text-xs hover:bg-primary/5 mb-2 ${getFocusClass()} ${getHoverClass(false)}`}
+            className={`h-7 px-2 justify-start text-xs hover:bg-primary/5 mb-2 mt-2 ${getFocusClass()} ${getHoverClass(false)}`}
             onClick={() => router.push(`/${slug}`)}
             aria-label="Back to Account overview"
           >

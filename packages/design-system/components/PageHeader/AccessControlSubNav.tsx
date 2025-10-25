@@ -1,19 +1,15 @@
 /**
  * AccessControlSubNav Component
  * 
- * Linear-style horizontal navigation for access control pages
+ * Preconfigured SubNav for access control pages
  * (Roles, Business Roles, Role Assignments)
+ * 
+ * This is a convenience wrapper around the generic SubNav component.
  */
 
 'use client';
 
-import { cn } from '../../utils';
-
-export interface AccessControlTab {
-  key: string;
-  label: string;
-  href: string;
-}
+import { SubNav, type SubNavTab } from './SubNav';
 
 export interface AccessControlSubNavProps {
   slug: string;
@@ -23,7 +19,7 @@ export interface AccessControlSubNavProps {
 }
 
 // Define tabs for access control section
-const ACCESS_CONTROL_TABS: AccessControlTab[] = [
+const ACCESS_CONTROL_TABS: SubNavTab[] = [
   {
     key: 'roles',
     label: 'Platform Roles',
@@ -41,47 +37,38 @@ const ACCESS_CONTROL_TABS: AccessControlTab[] = [
   },
 ];
 
-export const AccessControlSubNav = ({ slug, currentPath = '', onNavigate, className }: AccessControlSubNavProps) => {
-  const handleNavigate = (href: string) => {
-    if (onNavigate) {
-      onNavigate(`/${slug}${href}`);
-    } else if (typeof window !== 'undefined') {
-      window.location.href = `/${slug}${href}`;
-    }
-  };
-
-  const isActive = (href: string) => {
-    return currentPath === `/${slug}${href}`;
-  };
+/**
+ * AccessControlSubNav - Preconfigured navigation for access control
+ * 
+ * @example
+ * ```tsx
+ * <AccessControlSubNav 
+ *   slug={accountSlug}
+ *   currentPath={pathname}
+ *   onNavigate={(href) => router.push(href)}
+ * />
+ * ```
+ */
+export const AccessControlSubNav = ({ 
+  slug, 
+  currentPath = '', 
+  onNavigate, 
+  className 
+}: AccessControlSubNavProps) => {
+  // Prepend slug to all hrefs
+  const tabsWithSlug = ACCESS_CONTROL_TABS.map(tab => ({
+    ...tab,
+    href: `/${slug}${tab.href}`
+  }));
 
   return (
-    <div className={cn('border-b border-border/60', className)}>
-      <nav className="flex gap-1 px-6" aria-label="Access Control Navigation">
-        {ACCESS_CONTROL_TABS.map((tab) => {
-          const active = isActive(tab.href);
-          return (
-            <button
-              key={tab.key}
-              onClick={() => handleNavigate(tab.href)}
-              className={cn(
-                'relative px-3 py-2.5 text-sm font-medium transition-colors',
-                'hover:text-foreground',
-                'focus:outline-none focus:ring-0',
-                active
-                  ? 'text-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
-              aria-current={active ? 'page' : undefined}
-            >
-              {tab.label}
-              {active && (
-                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
-              )}
-            </button>
-          );
-        })}
-      </nav>
-    </div>
+    <SubNav
+      tabs={tabsWithSlug}
+      currentPath={currentPath}
+      onNavigate={onNavigate}
+      className={className}
+      ariaLabel="Access Control Navigation"
+    />
   );
 };
 

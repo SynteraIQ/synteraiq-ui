@@ -1,3 +1,5 @@
+'use client';
+
 import { Badge, Button, Checkbox, Label, Popover, PopoverContent, PopoverTrigger, ScrollArea, Separator, cn } from "@synteraiq/design-system";
 import { Check, ChevronsUpDown, Plus, X } from "lucide-react";
 import { useState, ReactNode } from "react";

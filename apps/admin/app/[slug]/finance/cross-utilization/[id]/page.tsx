@@ -7,8 +7,8 @@
 'use client';
 
 import { use } from 'react';
-import { IQPanelWrapper } from '@/src/ui/IQPanel/IQPanelWrapper';
-import { IQPanelView } from '@/src/ui/IQPanel/IQPanelView';
+import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanelView } from '@synteraiq/design-system';
 import { CrossUtilRequestDetail } from './CrossUtilRequestDetail';
 
 interface CrossUtilizationDetailPageProps {

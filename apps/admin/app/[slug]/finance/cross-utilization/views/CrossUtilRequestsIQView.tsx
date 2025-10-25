@@ -8,12 +8,11 @@
 
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { LinearTable, type Column } from '@/src/ui/LinearTable/LinearTable';
-import { Button } from '@synteraiq/design-system';
+import { LinearTable, type LinearTableColumn as Column, Button } from '@synteraiq/design-system';
 import { Plus, DollarSign, ArrowRightLeft } from 'lucide-react';
 import { formatCurrency } from '@/src/utils/format';
 import { formatDistanceToNow } from 'date-fns';
-import { useRequiredSlug } from '@/src/contexts/SlugContext';
+import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchCrossUtilRequests } from '@/src/features/finance/cross-utilization/api/useFetchCrossUtilRequests';
 import { CrossUtilStatusBadge } from '@/src/features/finance/cross-utilization/ui/CrossUtilStatusBadge/CrossUtilStatusBadge';
 import type { CrossUtilizationRequest } from '@/src/features/finance/cross-utilization/model/types';
@@ -36,18 +35,18 @@ export const CrossUtilRequestsIQView = () => {
   // Define columns
   const columns: Column<CrossUtilizationRequest>[] = [
     {
-      id: 'id',
-      header: 'Request ID',
-      cell: (request) => (
+      key: 'id',
+      label: 'Request ID',
+      render: (request: CrossUtilizationRequest) => (
         <div className="font-mono text-xs text-muted-foreground">
           {request.id.substring(0, 8)}...
         </div>
       ),
     },
     {
-      id: 'type',
-      header: 'Type',
-      cell: (request) => (
+      key: 'type',
+      label: 'Type',
+      render: (request: CrossUtilizationRequest) => (
         <span
           className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${
             request.type === 'internal'
@@ -60,9 +59,9 @@ export const CrossUtilRequestsIQView = () => {
       ),
     },
     {
-      id: 'requesting',
-      header: 'Requesting Entity',
-      cell: (request) => (
+      key: 'requesting',
+      label: 'Requesting Entity',
+      render: (request: CrossUtilizationRequest) => (
         <div className="flex items-center gap-2">
           <DollarSign className="h-4 w-4 text-muted-foreground" />
           <span className="text-sm">
@@ -72,16 +71,16 @@ export const CrossUtilRequestsIQView = () => {
       ),
     },
     {
-      id: 'requested_amount',
-      header: 'Requested',
-      cell: (request) => (
+      key: 'requested_amount',
+      label: 'Requested',
+      render: (request: CrossUtilizationRequest) => (
         <span className="font-semibold">{formatCurrency(request.requested_amount)}</span>
       ),
     },
     {
-      id: 'allocated',
-      header: 'Allocated',
-      cell: (request) => {
+      key: 'allocated',
+      label: 'Allocated',
+      render: (request: CrossUtilizationRequest) => {
         const percentage = request.requested_amount > 0
           ? (request.total_allocated / request.requested_amount) * 100
           : 0;
@@ -102,14 +101,14 @@ export const CrossUtilRequestsIQView = () => {
       },
     },
     {
-      id: 'status',
-      header: 'Status',
-      cell: (request) => <CrossUtilStatusBadge status={request.status} />,
+      key: 'status',
+      label: 'Status',
+      render: (request: CrossUtilizationRequest) => <CrossUtilStatusBadge status={request.status} />,
     },
     {
-      id: 'created_at',
-      header: 'Created',
-      cell: (request) => (
+      key: 'created_at',
+      label: 'Created',
+      render: (request: CrossUtilizationRequest) => (
         <span className="text-xs text-muted-foreground">
           {formatDistanceToNow(new Date(request.created_at), { addSuffix: true })}
         </span>
@@ -177,11 +176,6 @@ export const CrossUtilRequestsIQView = () => {
         columns={columns}
         searchFields={['id', 'requesting_entity_name', 'type', 'status']}
         onRowClick={handleRowClick}
-        emptyState={{
-          icon: <ArrowRightLeft className="h-12 w-12 text-muted-foreground/50" />,
-          title: 'No requests found',
-          description: 'Create a new cross-utilization request to get started',
-        }}
       />
     </div>
   );

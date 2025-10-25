@@ -19,7 +19,7 @@ import {
   Label,
   Textarea,
 } from '@synteraiq/design-system';
-import { useRequiredSlug } from '@/src/contexts/SlugContext';
+import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useCreateCrossUtilRequest } from '../../api/useCreateCrossUtilRequest';
 import { formatCurrency } from '@/src/utils/format';
 import type { EntityType, CrossUtilizationType } from '../../model/types';

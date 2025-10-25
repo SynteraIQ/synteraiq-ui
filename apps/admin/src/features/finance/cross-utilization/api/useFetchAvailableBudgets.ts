@@ -31,11 +31,19 @@ export const useFetchAvailableBudgets = (
       const queryString = params.toString();
       const url = `/finance/budgets/available${queryString ? `?${queryString}` : ''}`;
 
-      const response = await fetchClient.get<{
-        budgets: BudgetAllocation[];
-      }>(url);
+      const response = await fetchClient(url, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
 
-      return response.budgets;
+      if (!response.ok) {
+        throw new Error('Failed to fetch available budgets');
+      }
+
+      const data: { budgets: BudgetAllocation[] } = await response.json();
+      return data.budgets;
     },
     enabled: enabled && !!filters?.workspace_id,
     staleTime: 60 * 1000, // 1 minute

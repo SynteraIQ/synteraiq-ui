@@ -16,11 +16,20 @@ export const useCreateCrossUtilRequest = () => {
 
   return useMutation({
     mutationFn: async (data: CreateCrossUtilRequestInput) => {
-      const response = await fetchClient.post<{
-        request: CrossUtilizationRequest;
-      }>('/finance/cross-utilization', data);
+      const response = await fetchClient('/finance/cross-utilization', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
 
-      return response.request;
+      if (!response.ok) {
+        throw new Error('Failed to create cross-utilization request');
+      }
+
+      const result: { request: CrossUtilizationRequest } = await response.json();
+      return result.request;
     },
     onSuccess: () => {
       // Invalidate requests list

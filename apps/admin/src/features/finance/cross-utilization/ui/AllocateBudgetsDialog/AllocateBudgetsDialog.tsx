@@ -21,7 +21,7 @@ import { formatCurrency } from '@/src/utils/format';
 import { useFetchAvailableBudgets } from '../../api/useFetchAvailableBudgets';
 import { useAllocateBudgets } from '../../api/useAllocateBudgets';
 import { BudgetSourceSelector } from '../BudgetSourceSelector/BudgetSourceSelector';
-import type { CrossUtilizationRequest } from '../../model/types';
+import type { CrossUtilizationRequest, BudgetAllocation } from '../../model/types';
 
 interface AllocateBudgetsDialogProps {
   isOpen: boolean;
@@ -72,7 +72,7 @@ export const AllocateBudgetsDialog = ({
 
     const query = searchQuery.toLowerCase();
     return budgets.filter(
-      (budget) =>
+      (budget: BudgetAllocation) =>
         budget.entity_name.toLowerCase().includes(query) ||
         budget.entity_code?.toLowerCase().includes(query) ||
         budget.entity_type.toLowerCase().includes(query)
@@ -232,7 +232,7 @@ export const AllocateBudgetsDialog = ({
               </div>
             ) : (
               <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1">
-                {filteredBudgets.map((budget) => (
+                {filteredBudgets.map((budget: BudgetAllocation) => (
                   <BudgetSourceSelector
                     key={budget.id}
                     budget={budget}
@@ -252,7 +252,7 @@ export const AllocateBudgetsDialog = ({
                 Selected Allocations ({Object.keys(allocations).length})
               </div>
               {Object.entries(allocations).map(([budgetId, amount]) => {
-                const budget = budgets.find((b) => b.id === budgetId);
+                const budget = budgets.find((b: BudgetAllocation) => b.id === budgetId);
                 if (!budget) return null;
 
                 return (

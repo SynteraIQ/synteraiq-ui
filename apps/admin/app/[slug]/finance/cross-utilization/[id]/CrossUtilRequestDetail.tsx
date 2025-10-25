@@ -18,12 +18,13 @@ import {
 } from 'lucide-react';
 import { formatCurrency } from '@/src/utils/format';
 import { formatDistanceToNow } from 'date-fns';
-import { useRequiredSlug } from '@/src/contexts/SlugContext';
+import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchCrossUtilRequest } from '@/src/features/finance/cross-utilization/api/useFetchCrossUtilRequest';
 import { useTransferBudget } from '@/src/features/finance/cross-utilization/api/useTransferBudget';
 import { CrossUtilStatusBadge } from '@/src/features/finance/cross-utilization/ui/CrossUtilStatusBadge/CrossUtilStatusBadge';
 import { CrossUtilTimeline } from '@/src/features/finance/cross-utilization/ui/CrossUtilTimeline/CrossUtilTimeline';
 import { AllocateBudgetsDialog } from '@/src/features/finance/cross-utilization/ui/AllocateBudgetsDialog/AllocateBudgetsDialog';
+import type { CrossUtilizationAllocation } from '@/src/features/finance/cross-utilization/model/types';
 
 interface CrossUtilRequestDetailProps {
   requestId: string;
@@ -272,7 +273,7 @@ export const CrossUtilRequestDetail = ({
               </div>
             ) : (
               <div className="space-y-2">
-                {allocations.map((allocation) => (
+                {allocations.map((allocation: CrossUtilizationAllocation) => (
                   <div
                     key={allocation.id}
                     className="flex items-center justify-between p-3 rounded-md border border-border"

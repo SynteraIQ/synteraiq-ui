@@ -16,11 +16,20 @@ export const useTransferBudget = (requestId: string) => {
 
   return useMutation({
     mutationFn: async (data: TransferBudgetInput) => {
-      const response = await fetchClient.post<{
-        request: CrossUtilizationRequest;
-      }>(`/finance/cross-utilization/${requestId}/transfer`, data);
+      const response = await fetchClient(`/finance/cross-utilization/${requestId}/transfer`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
 
-      return response.request;
+      if (!response.ok) {
+        throw new Error('Failed to transfer budget');
+      }
+
+      const result: { request: CrossUtilizationRequest } = await response.json();
+      return result.request;
     },
     onSuccess: () => {
       // Invalidate request detail and list

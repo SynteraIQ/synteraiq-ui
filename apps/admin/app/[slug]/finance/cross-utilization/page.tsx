@@ -4,8 +4,8 @@
  * Main page for viewing and managing cross-utilization requests
  */
 
-import { IQPanelWrapper } from '@/src/ui/IQPanel/IQPanelWrapper';
-import { IQPanelView } from '@/src/ui/IQPanel/IQPanelView';
+import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanelView } from '@synteraiq/design-system';
 import { CrossUtilRequestsIQView } from './views/CrossUtilRequestsIQView';
 
 export default function CrossUtilizationPage() {

@@ -24,12 +24,23 @@ export const useFetchCrossUtilRequest = (
   return useQuery({
     queryKey: ['cross-util-request', requestId],
     queryFn: async () => {
-      const response = await fetchClient.get<{
+      const response = await fetchClient(`/finance/cross-utilization/${requestId}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch cross-utilization request');
+      }
+
+      const data: {
         request: CrossUtilizationRequest;
         allocations: CrossUtilizationAllocation[];
-      }>(`/finance/cross-utilization/${requestId}`);
+      } = await response.json();
 
-      return response;
+      return data;
     },
     enabled: enabled && !!requestId,
     staleTime: 10 * 1000, // 10 seconds

@@ -17,12 +17,24 @@ export const useAllocateBudgets = (requestId: string) => {
 
   return useMutation({
     mutationFn: async (data: AllocateBudgetsInput) => {
-      const response = await fetchClient.post<{
+      const response = await fetchClient(`/finance/cross-utilization/${requestId}/allocate`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to allocate budgets');
+      }
+
+      const result: {
         request: CrossUtilizationRequest;
         allocations: CrossUtilizationAllocation[];
-      }>(`/finance/cross-utilization/${requestId}/allocate`, data);
+      } = await response.json();
 
-      return response;
+      return result;
     },
     onSuccess: () => {
       // Invalidate request detail and list

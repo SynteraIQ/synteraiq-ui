@@ -7,7 +7,7 @@
 
 'use client';
 
-import { Button } from '../ui/Button';
+import { Button } from '../ui/Button/Button';
 import { Plus } from 'lucide-react';
 import { cn } from '../../utils';
 

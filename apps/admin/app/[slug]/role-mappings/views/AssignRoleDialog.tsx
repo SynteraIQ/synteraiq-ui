@@ -28,6 +28,7 @@ import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
 import { useFetchBusinessRoles } from '@/src/features/business-roles/api/useFetchBusinessRoles';
 import { useMutateAssignUserRole } from '@/src/features/auth/api/useMutateAssignUserRole';
 import { useMutateAssignRole } from '@/src/features/business-roles/api/useMutateAssignRole';
+import { useAuth } from '@/src/providers/AuthContext';
 import type { User, Role } from '@synteraiq/compliance-iq';
 import type { BusinessRole } from '@/src/features/business-roles/model/types';
 
@@ -40,6 +41,7 @@ interface AssignRoleDialogProps {
 export const AssignRoleDialog = ({ roleType, isOpen, onClose }: AssignRoleDialogProps) => {
   const [selectedUser, setSelectedUser] = useState<string>('');
   const [selectedRole, setSelectedRole] = useState<string>('');
+  const { user: currentUser } = useAuth();
 
   // Fetch all users
   const { data: usersResponse, isLoading: isLoadingUsers } = useFetchUsers({ page_size: 100 });
@@ -67,6 +69,7 @@ export const AssignRoleDialog = ({ roleType, isOpen, onClose }: AssignRoleDialog
       await assignPlatformMutation.mutateAsync({
         userId: selectedUser,
         roleId: selectedRole,
+        accountId: currentUser?.account_id || '',
       });
     } else {
       // Assign business role to user

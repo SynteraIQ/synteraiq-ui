@@ -388,13 +388,20 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
         quickActions={quickActions}
         inputPlaceholder="Ask about roles, permissions, or best practices..."
       >
-          {/* Info Card */}
-          <Alert className="border">
-            <Info className="h-4 w-4" />
-            <AlertDescription className="text-xs text-muted-foreground">
-              Define roles and assign permissions. All roles are account-wide and can be assigned to users across business units.
-            </AlertDescription>
-          </Alert>
+          {/* Header */}
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-semibold">Platform Roles</h2>
+              <p className="text-sm text-muted-foreground mt-1">
+                Define roles and assign permissions across your organization
+              </p>
+            </div>
+            {hasPermissions(PERMISSIONS.ROLE.CREATE) && !isLoading && roles.length > 0 && (
+              <AddButton onClick={handleCreateRole}>
+                New Role
+              </AddButton>
+            )}
+          </div>
 
           {/* Roles Table */}
           {isLoading ? (

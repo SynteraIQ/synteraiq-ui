@@ -75,7 +75,9 @@ export const RoleMappingsIQView = () => {
   const { data: usersResponse, isLoading: isLoadingUsers, error } = useFetchUsers({ page_size: 100 });
   const allUsers = Array.isArray(usersResponse?.data) ? usersResponse.data : [];
   
-  const { data: platformRoles = [] } = useFetchRoles();
+  const { data: rolesResponse } = useFetchRoles({ page_size: 100 });
+  const platformRoles = rolesResponse?.data || [];
+  
   const { data: businessRoles = [] } = useFetchBusinessRoles();
 
   // TODO: Fetch business role mappings from API

@@ -12,6 +12,7 @@ import {
 } from '@synteraiq/design-system';
 import { useRouter, useParams, usePathname } from 'next/navigation';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
+import { PlaybookBadge } from '@/src/ui/PlaybookBadge/PlaybookBadge';
 import { CheckCircle, FileText, BarChart3, Lightbulb, TrendingUp } from 'lucide-react';
 
 const CapExInsightsView = () => {
@@ -106,6 +107,16 @@ const CapExInsightsView = () => {
         baseHref={prefix + '/finance/capex'}
         currentPath={pathname}
         onNavigate={(path) => router.push(path)}
+      />
+
+      {/* Playbook Badge - Shows which playbook instance is active */}
+      <PlaybookBadge
+        playbookName="CapExIQ"
+        playbookVersion="2.0.0"
+        playbookId="temp-capex-playbook-id"
+        playbookSlug="capex"
+        status="active"
+        className="mb-4"
       />
 
       <div className="space-y-6">

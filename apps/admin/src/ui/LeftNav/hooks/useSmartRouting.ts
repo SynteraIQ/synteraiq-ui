@@ -45,8 +45,11 @@ export function useSmartRouting(slug: string, isAccountLevel: boolean): UseSmart
   const handlePlaybookClick = useCallback(
     (playbook: Playbook, href: string) => {
       if (isAccountLevel) {
-        // Set the playbook to trigger workspace fetching
-        setSelectedPlaybook(playbook);
+        // For now, just navigate directly to the account-level playbook page
+        // This allows accessing AI Insights and other account-level features
+        // TODO: Re-enable workspace selector if needed for specific playbooks
+        router.push(href);
+        // setSelectedPlaybook(playbook); // Disabled for direct navigation
       } else {
         // At workspace level: direct navigation
         router.push(href);

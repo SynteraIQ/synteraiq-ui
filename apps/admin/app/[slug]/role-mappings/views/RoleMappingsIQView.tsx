@@ -8,10 +8,10 @@
 
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { LinearTable, type LinearTableColumn, Button, Badge, IQPanelView, type IQPanelSidebarTab, Card, Tabs, TabsList, TabsTrigger, TabsContent, AccessControlSubNav } from '@synteraiq/design-system';
-import { UserCheck, Users, Building2, Briefcase, Shield, Info, Key } from 'lucide-react';
+import { LinearTable, type LinearTableColumn, Button, Badge, IQPanelView, Tabs, TabsList, TabsTrigger, TabsContent, AccessControlSubNav } from '@synteraiq/design-system';
+import { UserCheck, Users, Building2, Briefcase, Shield } from 'lucide-react';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchBusinessRoles } from '@/src/features/business-roles/api/useFetchBusinessRoles';
 import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
@@ -114,110 +114,6 @@ export const RoleMappingsIQView = () => {
     ? errorPlatformRoles 
     : errorBusinessRoles;
 
-  // Quick actions for chat
-  const quickActions = useMemo(() => [
-    {
-      id: 'view-by-role',
-      label: 'View by Role',
-      description: 'See all assignments grouped by business role',
-      onClick: () => {} // Will be handled by chat
-    },
-    {
-      id: 'view-by-user',
-      label: 'View by User',
-      description: 'See all roles assigned to each user',
-      onClick: () => {} // Will be handled by chat
-    },
-    {
-      id: 'assignment-guide',
-      label: 'Assignment Guide',
-      description: 'Learn best practices for role assignments',
-      onClick: () => {} // Will be handled by chat
-    }
-  ], []);
-
-  // Sidebar tabs with stats
-  const sidebarTabs: IQPanelSidebarTab[] = useMemo(() => [
-    {
-      id: 'stats',
-      label: 'Statistics',
-      component: (
-        <div className="p-4 space-y-4">
-          <div>
-            <h3 className="text-sm font-semibold text-foreground mb-3">Assignment Statistics</h3>
-            <div className="space-y-3">
-              <Card className="p-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="text-xs text-muted-foreground">Platform Roles</div>
-                    <div className="text-lg font-semibold text-foreground mt-0.5">
-                      {platformRoleMappings.length}
-                    </div>
-                  </div>
-                  <Shield className="h-4 w-4 text-cyan-500" />
-                </div>
-              </Card>
-              
-              <Card className="p-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="text-xs text-muted-foreground">Business Roles</div>
-                    <div className="text-lg font-semibold text-foreground mt-0.5">
-                      {businessRoleMappings.length}
-                    </div>
-                  </div>
-                  <UserCheck className="h-4 w-4 text-teal-500" />
-                </div>
-              </Card>
-
-              <Card className="p-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="text-xs text-muted-foreground">Total Users</div>
-                    <div className="text-lg font-semibold text-foreground mt-0.5">
-                      {allUsers.length}
-                    </div>
-                  </div>
-                  <Users className="h-4 w-4 text-indigo-500" />
-                </div>
-              </Card>
-            </div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: 'quick-actions',
-      label: 'Quick Actions',
-      component: (
-        <div className="p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-foreground mb-3">Quick Actions</h3>
-          <div className="space-y-2">
-            {quickActions.map((action) => (
-              <Button
-                key={action.id}
-                variant="ghost"
-                className="w-full justify-start h-auto p-3 text-left"
-                onClick={action.onClick}
-              >
-                <div className="flex items-start gap-3">
-                  <div className="flex-shrink-0 mt-0.5">
-                    {action.id === 'view-by-role' && <Briefcase className="h-4 w-4 text-blue-500" />}
-                    {action.id === 'view-by-user' && <Users className="h-4 w-4 text-green-500" />}
-                    {action.id === 'assignment-guide' && <Info className="h-4 w-4 text-purple-500" />}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium text-foreground">{action.label}</div>
-                    <div className="text-xs text-muted-foreground mt-0.5">{action.description}</div>
-                  </div>
-                </div>
-              </Button>
-            ))}
-          </div>
-        </div>
-      ),
-    },
-  ], [platformRoleMappings, businessRoleMappings, allUsers, quickActions]);
 
   // Platform Role columns
   const platformColumns: LinearTableColumn<PlatformRoleMapping>[] = [
@@ -357,11 +253,7 @@ export const RoleMappingsIQView = () => {
         currentPath={pathname}
         onNavigate={(href) => router.push(href)}
       />
-      <IQPanelView
-        quickActions={quickActions}
-        sidebarTabs={sidebarTabs}
-        isSidebarOpenByDefault={false}
-      >
+      <IQPanelView>
       <div className="space-y-4">
         {/* Header */}
         <div className="flex items-center justify-between">

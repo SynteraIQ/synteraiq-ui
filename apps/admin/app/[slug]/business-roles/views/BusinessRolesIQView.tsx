@@ -7,13 +7,17 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { LinearTable, type LinearTableColumn, Button, Badge } from '@synteraiq/design-system';
-import { Plus, UserCheck } from 'lucide-react';
+import { LinearTable, type LinearTableColumn, Button, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@synteraiq/design-system';
+import { Plus, UserCheck, Edit, Trash2, MoreVertical, Users } from 'lucide-react';
 import { useFetchBusinessRoles } from '@/src/features/business-roles/api/useFetchBusinessRoles';
+import { CreateBusinessRoleDialog } from '@/src/features/business-roles/ui/CreateBusinessRoleDialog/CreateBusinessRoleDialog';
+import { EditBusinessRoleDialog } from '@/src/features/business-roles/ui/EditBusinessRoleDialog/EditBusinessRoleDialog';
 import type { BusinessRole } from '@/src/features/business-roles/model/types';
 
 export const BusinessRolesIQView = () => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [roleToEdit, setRoleToEdit] = useState<BusinessRole | null>(null);
 
   // Fetch business roles
   const { data: businessRoles = [], isLoading, error } = useFetchBusinessRoles();
@@ -102,7 +106,7 @@ export const BusinessRolesIQView = () => {
             Manage organizational roles for approval workflows
           </p>
         </div>
-        <Button className="h-9 text-sm gap-2">
+        <Button className="h-9 text-sm gap-2" onClick={() => setIsCreateDialogOpen(true)}>
           <Plus className="h-4 w-4" />
           New Role
         </Button>
@@ -113,7 +117,77 @@ export const BusinessRolesIQView = () => {
         data={businessRoles}
         columns={columns}
         searchFields={['code', 'name', 'description', 'category']}
+        renderRowActions={(role: BusinessRole) => (
+          <div className="flex items-center gap-1">
+            {/* Prominent: Assign Users */}
+            <Button
+              variant="default"
+              size="sm"
+              className="h-7 text-xs gap-1.5 bg-teal-600 hover:bg-teal-700"
+              onClick={(e) => {
+                e.stopPropagation();
+                // TODO: Open assign users dialog
+                console.log('Assign users to:', role.code);
+              }}
+            >
+              <Users className="h-3.5 w-3.5" />
+              Users
+            </Button>
+
+            {/* Secondary: Edit/Delete */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 w-7 p-0 hover:bg-muted"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <MoreVertical className="h-3.5 w-3.5 text-muted-foreground" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-40">
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setRoleToEdit(role);
+                  }}
+                >
+                  <Edit className="h-3.5 w-3.5 mr-2" />
+                  Edit
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    // TODO: Delete confirmation
+                    console.log('Delete:', role.code);
+                  }}
+                  className="text-destructive"
+                >
+                  <Trash2 className="h-3.5 w-3.5 mr-2" />
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        )}
       />
+
+      {/* Create Dialog */}
+      <CreateBusinessRoleDialog
+        isOpen={isCreateDialogOpen}
+        onClose={() => setIsCreateDialogOpen(false)}
+      />
+
+      {/* Edit Dialog */}
+      {roleToEdit && (
+        <EditBusinessRoleDialog
+          isOpen={!!roleToEdit}
+          onClose={() => setRoleToEdit(null)}
+          role={roleToEdit}
+        />
+      )}
     </div>
   );
 };

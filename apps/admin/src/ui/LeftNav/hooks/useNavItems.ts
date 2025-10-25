@@ -98,6 +98,13 @@ export function useNavItems({
           perm: PERMISSIONS.ROLE.READ, // Reuse role permission for now
         },
         {
+          key: 'role-mappings',
+          moduleId: 'role-mappings',
+          label: 'Role Assignments',
+          href: `/${slug}/role-mappings`,
+          perm: PERMISSIONS.ROLE.READ, // Reuse role permission for now
+        },
+        {
           key: 'audit',
           moduleId: 'audit',
           label: 'Audit',

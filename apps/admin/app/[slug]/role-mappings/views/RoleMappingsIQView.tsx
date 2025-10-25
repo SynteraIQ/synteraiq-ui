@@ -10,8 +10,8 @@
 
 import { useMemo, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { LinearTable, type LinearTableColumn, Badge, IQPanelView, AccessControlSubNav, cn, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@synteraiq/design-system';
-import { UserCheck, Users, Shield, Plus, ChevronDown } from 'lucide-react';
+import { LinearTable, type LinearTableColumn, Badge, IQPanelView, AccessControlSubNav, cn, Button } from '@synteraiq/design-system';
+import { UserCheck, Users, Shield } from 'lucide-react';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchUsers } from '@/src/features/auth/api/useFetchUsers';
 import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
@@ -67,8 +67,7 @@ export const RoleMappingsIQView = () => {
   const pathname = usePathname();
   
   // Dialog states
-  const [selectedRole, setSelectedRole] = useState<Role | BusinessRole | null>(null);
-  const [selectedRoleType, setSelectedRoleType] = useState<'platform' | 'business'>('platform');
+  const [assignDialogType, setAssignDialogType] = useState<'platform' | 'business' | null>(null);
 
   // Fetch all data
   const { data: usersResponse, isLoading: isLoadingUsers, error } = useFetchUsers({ page_size: 100 });
@@ -250,64 +249,23 @@ export const RoleMappingsIQView = () => {
             </div>
             
             {/* Assign Actions */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button className="h-9 text-sm gap-2">
-                  <Plus className="h-4 w-4" />
-                  Assign Role
-                  <ChevronDown className="h-3.5 w-3.5 ml-1" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
-                  Assign Platform Role
-                </div>
-                {platformRoles.length === 0 ? (
-                  <div className="px-2 py-2 text-xs text-muted-foreground italic">
-                    No platform roles available
-                  </div>
-                ) : (
-                  platformRoles.slice(0, 5).map((role: Role) => (
-                    <DropdownMenuItem
-                      key={role.id}
-                      onClick={() => {
-                        setSelectedRole(role);
-                        setSelectedRoleType('platform');
-                      }}
-                      className="text-xs cursor-pointer"
-                    >
-                      <Shield className="h-3 w-3 mr-2 text-cyan-600" />
-                      {role.name}
-                    </DropdownMenuItem>
-                  ))
-                )}
-                
-                <div className="border-t my-1" />
-                
-                <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
-                  Assign Business Role
-                </div>
-                {businessRoles.length === 0 ? (
-                  <div className="px-2 py-2 text-xs text-muted-foreground italic">
-                    No business roles available
-                  </div>
-                ) : (
-                  businessRoles.slice(0, 5).map((role: BusinessRole) => (
-                    <DropdownMenuItem
-                      key={role.id}
-                      onClick={() => {
-                        setSelectedRole(role);
-                        setSelectedRoleType('business');
-                      }}
-                      className="text-xs cursor-pointer"
-                    >
-                      <UserCheck className="h-3 w-3 mr-2 text-teal-600" />
-                      {role.name}
-                    </DropdownMenuItem>
-                  ))
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <div className="flex items-center gap-2">
+              <Button 
+                variant="outline"
+                className="h-9 text-sm gap-2"
+                onClick={() => setAssignDialogType('platform')}
+              >
+                <Shield className="h-4 w-4 text-cyan-600" />
+                Assign Platform Role
+              </Button>
+              <Button 
+                className="h-9 text-sm gap-2"
+                onClick={() => setAssignDialogType('business')}
+              >
+                <UserCheck className="h-4 w-4" />
+                Assign Business Role
+              </Button>
+            </div>
           </div>
 
           {/* Unified Table */}
@@ -330,14 +288,13 @@ export const RoleMappingsIQView = () => {
       </IQPanelView>
 
       {/* Unified Assignment Dialog */}
-      <AssignRoleDialog
-        role={selectedRole}
-        roleType={selectedRoleType}
-        isOpen={!!selectedRole}
-        onClose={() => {
-          setSelectedRole(null);
-        }}
-      />
+      {assignDialogType && (
+        <AssignRoleDialog
+          roleType={assignDialogType}
+          isOpen={!!assignDialogType}
+          onClose={() => setAssignDialogType(null)}
+        />
+      )}
     </>
   );
 };

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 import {
@@ -41,6 +41,7 @@ interface RolesListViewProps {
 
 function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListViewProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const { hasPermissions } = usePermissions();
   const { user: currentUser } = useAuth();
   
@@ -378,7 +379,11 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
 
   return (
     <>
-      <AccessControlSubNav slug={accountSlug} />
+      <AccessControlSubNav 
+        slug={accountSlug} 
+        currentPath={pathname}
+        onNavigate={(href) => router.push(href)}
+      />
       <IQPanelView
         quickActions={quickActions}
         inputPlaceholder="Ask about roles, permissions, or best practices..."

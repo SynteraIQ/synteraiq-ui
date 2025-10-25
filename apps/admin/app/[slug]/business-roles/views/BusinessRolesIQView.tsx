@@ -7,6 +7,7 @@
 'use client';
 
 import { useState, useMemo, useCallback } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
 import { LinearTable, type LinearTableColumn, Button, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, IQPanelView, type IQPanelSidebarTab, Card, AccessControlSubNav } from '@synteraiq/design-system';
 import { Plus, UserCheck, Edit, Trash2, MoreVertical, Users, Shield, Key, Info } from 'lucide-react';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
@@ -18,6 +19,8 @@ import type { BusinessRole } from '@/src/features/business-roles/model/types';
 
 export const BusinessRolesIQView = () => {
   const { slug } = useRequiredSlug();
+  const router = useRouter();
+  const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState('');
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [roleToEdit, setRoleToEdit] = useState<BusinessRole | null>(null);
@@ -231,7 +234,11 @@ export const BusinessRolesIQView = () => {
 
   return (
     <>
-      <AccessControlSubNav slug={slug} />
+      <AccessControlSubNav 
+        slug={slug}
+        currentPath={pathname}
+        onNavigate={(href) => router.push(href)}
+      />
       <IQPanelView
         quickActions={quickActions}
         sidebarTabs={sidebarTabs}

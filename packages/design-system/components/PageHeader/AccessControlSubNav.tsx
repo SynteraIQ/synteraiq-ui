@@ -7,7 +7,6 @@
 
 'use client';
 
-import { usePathname, useRouter } from 'next/navigation';
 import { cn } from '../../utils';
 
 export interface AccessControlTab {
@@ -18,6 +17,8 @@ export interface AccessControlTab {
 
 export interface AccessControlSubNavProps {
   slug: string;
+  currentPath?: string;
+  onNavigate?: (href: string) => void;
   className?: string;
 }
 
@@ -40,16 +41,17 @@ const ACCESS_CONTROL_TABS: AccessControlTab[] = [
   },
 ];
 
-export const AccessControlSubNav = ({ slug, className }: AccessControlSubNavProps) => {
-  const pathname = usePathname();
-  const router = useRouter();
-
+export const AccessControlSubNav = ({ slug, currentPath = '', onNavigate, className }: AccessControlSubNavProps) => {
   const handleNavigate = (href: string) => {
-    router.push(`/${slug}${href}`);
+    if (onNavigate) {
+      onNavigate(`/${slug}${href}`);
+    } else if (typeof window !== 'undefined') {
+      window.location.href = `/${slug}${href}`;
+    }
   };
 
   const isActive = (href: string) => {
-    return pathname === `/${slug}${href}`;
+    return currentPath === `/${slug}${href}`;
   };
 
   return (

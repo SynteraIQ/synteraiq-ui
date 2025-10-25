@@ -9,6 +9,7 @@
 'use client';
 
 import { useState, useMemo, useCallback } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
 import { LinearTable, type LinearTableColumn, Button, Badge, IQPanelView, type IQPanelSidebarTab, Card, Tabs, TabsList, TabsTrigger, TabsContent, AccessControlSubNav } from '@synteraiq/design-system';
 import { UserCheck, Users, Building2, Briefcase, Shield, Info, Key } from 'lucide-react';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
@@ -60,6 +61,8 @@ interface PlatformRoleMapping {
 
 export const RoleMappingsIQView = () => {
   const { slug } = useRequiredSlug();
+  const router = useRouter();
+  const pathname = usePathname();
   const [activeTab, setActiveTab] = useState<'platform' | 'business'>('platform');
 
   // Fetch business roles
@@ -349,7 +352,11 @@ export const RoleMappingsIQView = () => {
 
   return (
     <>
-      <AccessControlSubNav slug={slug} />
+      <AccessControlSubNav 
+        slug={slug}
+        currentPath={pathname}
+        onNavigate={(href) => router.push(href)}
+      />
       <IQPanelView
         quickActions={quickActions}
         sidebarTabs={sidebarTabs}

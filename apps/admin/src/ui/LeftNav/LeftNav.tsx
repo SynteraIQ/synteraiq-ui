@@ -1,5 +1,6 @@
 'use client';
 
+import React, { useMemo, useEffect, useCallback, useState } from 'react';
 import { Button, getPlaybookIconElement, getPlaybookColors, getAccountModuleIcon, getModuleInfo, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@synteraiq/design-system';
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { usePathname, useRouter } from 'next/navigation';
@@ -7,15 +8,15 @@ import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useWorkspaceTerminology } from '@/src/hooks/useWorkspaceTerminology';
 import { useWorkspacePlaybooks, useAccountPlaybooks } from '@/src/hooks/usePlaybooks';
 import { useWorkspacesCache } from '@/src/hooks/useWorkspacesCache';
-import { useMemo, useEffect, useCallback, useState } from 'react';
 import { useAuth } from '@/src/providers/AuthContext';
-import { User, LogOut, ChevronDown, Building2, AlertCircle } from 'lucide-react';
+import { User, LogOut, ChevronDown, ChevronRight, Building2, AlertCircle, Zap, Puzzle, Shield, BookOpen, Sparkles, Layers, GitBranch, PlayCircle } from 'lucide-react';
 import type { Playbook } from '@/src/types/playbook';
 
 // Import new hooks
 import { useActiveNavState } from './hooks/useActiveNavState';
 import { useNavItems } from './hooks/useNavItems';
 import { useSmartRouting } from './hooks/useSmartRouting';
+import { useCollapsibleSections } from './hooks/useCollapsibleSections';
 
 // Import new components
 import { NavSkeleton } from './components/NavSkeleton';
@@ -34,6 +35,47 @@ function LeftNavInner() {
   const { workspacePlural, workspaceSingular } = useWorkspaceTerminology();
   const { user, logout, isAzureAuthenticated, isBackendAuthenticated } = useAuth();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  // Collapsible sections state
+  const { isCollapsed, toggleSection } = useCollapsibleSections();
+
+  // Helper to get section icon with colors
+  const getSectionIcon = (sectionId: string) => {
+    const icons: Record<string, React.JSX.Element> = {
+      'ai-automation': <Zap className="h-3 w-3 text-amber-500" />,
+      'ai-integrations': <Puzzle className="h-3 w-3 text-blue-500" />,
+      'ai-governance': <Shield className="h-3 w-3 text-emerald-500" />,
+      'ai-playbooks': <Layers className="h-3 w-3 text-purple-500" />,
+    };
+    return icons[sectionId] || null;
+  };
+
+  // Helper to get colored icon for navigation items
+  const getNavItemIcon = (itemKey: string, active: boolean) => {
+    const iconMap: Record<string, { icon: React.JSX.Element; activeIcon: React.JSX.Element }> = {
+      'overview': {
+        icon: <Sparkles className="h-3.5 w-3.5 text-violet-500" />,
+        activeIcon: <Sparkles className="h-3.5 w-3.5" />
+      },
+      'playbooks': {
+        icon: <Layers className="h-3.5 w-3.5 text-purple-500" />,
+        activeIcon: <Layers className="h-3.5 w-3.5" />
+      },
+      'workflows': {
+        icon: <GitBranch className="h-3.5 w-3.5 text-blue-500" />,
+        activeIcon: <GitBranch className="h-3.5 w-3.5" />
+      },
+      'workflow-runs': {
+        icon: <PlayCircle className="h-3.5 w-3.5 text-green-500" />,
+        activeIcon: <PlayCircle className="h-3.5 w-3.5" />
+      },
+    };
+
+    const iconConfig = iconMap[itemKey];
+    if (!iconConfig) return null;
+
+    return active ? iconConfig.activeIcon : iconConfig.icon;
+  };
 
 
 
@@ -165,99 +207,145 @@ function LeftNavInner() {
   }
 
   return (
-    <nav 
-      className="flex flex-col gap-1 px-2 py-3 h-full sticky top-0"
+    <nav
+      className="flex flex-col gap-1 px-2 h-full sticky top-0"
       aria-label="Main navigation"
       role="navigation"
     >
       {!isInsideBU ? (
         // Show Linear-style navigation
         <>
-          {/* Grouped Navigation Sections (Linear Style) */}
-          <div className="my-3">
-            {accountSections.map((section, sectionIndex) => (
-              <div key={sectionIndex}>
-                {/* Section Heading */}
-                {section.heading && (
-                  <div className="px-2 py-2 mt-4 mb-1.5">
-                    <h3 className="text-[10px] font-semibold tracking-wider text-muted-foreground/60 uppercase">
-                      {section.heading}
-                    </h3>
-                  </div>
-                )}
+          {/* Grouped Navigation Sections (Linear Style with Collapsible) */}
+          <div>
+            {accountSections.map((section, sectionIndex) => {
+              const sectionId = section.heading?.toLowerCase().replace(/\s+/g, '-') || `section-${sectionIndex}`;
+              const collapsed = section.heading ? isCollapsed(sectionId) : false;
+              const canCollapse = !!section.heading; // Only sections with headings can collapse
 
-                {/* Section Items */}
-                <div className={`space-y-0.5 ${sectionIndex > 0 && !section.heading ? 'mt-4' : ''}`}>
-                  {section.items.map((item: any) => {
-                    const active = item.key === 'overview' ? isExactMatch(item.href) : isPrefixMatch(item.href);
-                    const moduleInfo = getModuleInfo(item.moduleId);
+              return (
+                <div key={sectionIndex}>
+                  {/* Section Heading - Clickable if has heading */}
+                  {section.heading ? (
+                    <button
+                      onClick={() => toggleSection(sectionId)}
+                      className={`w-full px-2 py-1.5 mb-1 flex items-center gap-1.5 hover:bg-muted/30 rounded-md transition-colors group ${sectionIndex === 0 ? 'mt-0' : 'mt-3'}`}
+                      aria-expanded={!collapsed}
+                      aria-controls={`section-${sectionId}`}
+                    >
+                      <ChevronRight
+                        className={`h-3 w-3 text-muted-foreground/40 transition-transform duration-200 ${collapsed ? '' : 'rotate-90'}`}
+                      />
+                      {getSectionIcon(sectionId)}
+                      <h3 className="text-[10px] font-semibold tracking-wider text-muted-foreground/60 uppercase group-hover:text-muted-foreground/80">
+                        {section.heading}
+                      </h3>
+                    </button>
+                  ) : (
+                    // Sections without heading (like Core) - no collapse functionality
+                    <div className="px-2 py-1 mt-0 mb-1" />
+                  )}
 
-                    return (
-                      <div key={item.key} className="relative">
-                        <Button
-                          variant={active ? 'default' : 'ghost'}
-                          size="sm"
-                          className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
-                          onClick={() => router.push(item.href)}
-                        >
-                          <span className="mr-2 inline-flex items-center">
-                            {getAccountModuleIcon(item.moduleId, `h-3.5 w-3.5 ${active ? '' : moduleInfo.iconColor}`)}
-                          </span>
-                          {item.label}
-                        </Button>
-                      </div>
-                    );
-                  })}
+                  {/* Section Items - Collapsible */}
+                  {!collapsed && (
+                    <div
+                      id={`section-${sectionId}`}
+                      className={`space-y-0.5 ${sectionIndex > 0 && !section.heading ? 'mt-4' : ''}`}
+                    >
+                      {section.items.map((item: any) => {
+                        const active = item.key === 'overview' ? isExactMatch(item.href) : isPrefixMatch(item.href);
+                        const moduleInfo = getModuleInfo(item.moduleId);
+                        const coloredIcon = getNavItemIcon(item.key, active);
+
+                        return (
+                          <div key={item.key} className="relative">
+                            <Button
+                              variant={active ? 'default' : 'ghost'}
+                              size="sm"
+                              className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
+                              onClick={() => router.push(item.href)}
+                            >
+                              <span className="mr-2 inline-flex items-center">
+                                {coloredIcon || getAccountModuleIcon(item.moduleId, `h-3.5 w-3.5 ${active ? '' : moduleInfo.iconColor}`)}
+                              </span>
+                              {item.label}
+                            </Button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Separator after section (except last) */}
+                  {sectionIndex < accountSections.length - 1 && (
+                    <div className="my-2 border-t border-border/40" />
+                  )}
                 </div>
-
-                {/* Separator after section (except last) */}
-                {sectionIndex < accountSections.length - 1 && (
-                  <div className="my-3 border-t border-border/40" />
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* Playbooks at the end of account level - After all account items */}
           {isAccountLevel && (
             <div className="space-y-0.5">
               <div className="my-2 border-t border-border/60" />
-              {standardProducts.length === 0 && !playbooksLoading && (
-                <NoPlaybooksMessage />
+
+              {/* AI PLAYBOOKS Section Header - Collapsible */}
+              <button
+                onClick={() => toggleSection('ai-playbooks')}
+                className="w-full px-2 py-1.5 mb-1 flex items-center gap-1.5 hover:bg-muted/30 rounded-md transition-colors group"
+                aria-expanded={!isCollapsed('ai-playbooks')}
+                aria-controls="section-ai-playbooks"
+              >
+                <ChevronRight
+                  className={`h-3 w-3 text-muted-foreground/40 transition-transform duration-200 ${isCollapsed('ai-playbooks') ? '' : 'rotate-90'}`}
+                />
+                {getSectionIcon('ai-playbooks')}
+                <h3 className="text-[10px] font-semibold tracking-wider text-muted-foreground/60 uppercase group-hover:text-muted-foreground/80">
+                  AI PLAYBOOKS
+                </h3>
+              </button>
+
+              {/* Playbooks Items - Collapsible */}
+              {!isCollapsed('ai-playbooks') && (
+                <div id="section-ai-playbooks">
+                  {standardProducts.length === 0 && !playbooksLoading && (
+                    <NoPlaybooksMessage />
+                  )}
+                  {standardProducts.map((item) => {
+                    const playbook = item.playbook;
+                    const active = isPlaybookActive(item.href);
+                    const playbookColors = getPlaybookColors(item.playbookSlug);
+
+                    return (
+                      <div key={item.key} className="relative">
+                        {/* Colored indicator for non-active playbooks */}
+                        {!active && (
+                          <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r" style={{ backgroundColor: `${playbookColors.hex}20` }} />
+                        )}
+
+                        <Button
+                          variant={active ? 'default' : 'ghost'}
+                          size="sm"
+                          className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
+                          onClick={() => {
+                            if (playbook) {
+                              handlePlaybookClick(playbook, item.href);
+                            } else {
+                              router.push(item.href);
+                            }
+                          }}
+                          title={item.fullLabel}
+                        >
+                          <span className="mr-2 inline-flex items-center shrink-0" style={active ? {} : { color: playbookColors.hex }}>
+                            {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
+                          </span>
+                          <span className="truncate">{item.label}</span>
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
               )}
-              {standardProducts.map((item) => {
-                const playbook = item.playbook;
-                const active = isPlaybookActive(item.href);
-                const playbookColors = getPlaybookColors(item.playbookSlug);
-
-                return (
-                  <div key={item.key} className="relative">
-                    {/* Colored indicator for non-active playbooks */}
-                    {!active && (
-                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r" style={{ backgroundColor: `${playbookColors.hex}20` }} />
-                    )}
-
-                    <Button
-                      variant={active ? 'default' : 'ghost'}
-                      size="sm"
-                      className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
-                      onClick={() => {
-                        if (playbook) {
-                          handlePlaybookClick(playbook, item.href);
-                        } else {
-                          router.push(item.href);
-                        }
-                      }}
-                      title={item.fullLabel}
-                    >
-                      <span className="mr-2 inline-flex items-center shrink-0" style={active ? {} : { color: playbookColors.hex }}>
-                        {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
-                      </span>
-                      <span className="truncate">{item.label}</span>
-                    </Button>
-                  </div>
-                );
-              })}
             </div>
           )}
         </>

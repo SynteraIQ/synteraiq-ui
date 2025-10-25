@@ -49,36 +49,22 @@ export function useNavItems({
    */
   const accountSections = useMemo((): NavSection[] => {
     const allItems = [
-      // Core section (no heading)
+      // Core section (no heading) - Only AI Insights
       {
         section: 'core',
         items: [
           {
             key: 'overview',
             moduleId: 'overview',
-            label: 'Dashboard',
+            label: 'AI Insights',
             href: `/${slug}`,
-          },
-          {
-            key: 'workspaces',
-            moduleId: 'business-units',
-            label: workspacePlural,
-            href: `/${slug}/workspaces`,
-            perm: PERMISSIONS.WORKSPACE.READ,
-          },
-          {
-            key: 'departments',
-            moduleId: 'departments',
-            label: 'Departments',
-            href: `/${slug}/departments`,
-            perm: PERMISSIONS.DEPARTMENT.READ,
           },
         ],
       },
-      // Automation section
+      // AI Automation section
       {
-        section: 'automation',
-        heading: 'AUTOMATION',
+        section: 'ai-automation',
+        heading: 'AI AUTOMATION',
         items: [
           {
             key: 'playbooks',
@@ -94,13 +80,48 @@ export function useNavItems({
             href: `/${slug}/workflows`,
             perm: PERMISSIONS.WORKFLOW.READ,
           },
+          {
+            key: 'workflow-runs',
+            moduleId: 'workflow-runs',
+            label: 'Workflow Runs',
+            href: `/${slug}/workflows/runs`,
+            perm: PERMISSIONS.WORKFLOW.READ,
+          },
         ],
       },
-      // Governance & Access section
+      // AI Integrations section
       {
-        section: 'governance',
-        heading: 'GOVERNANCE & ACCESS',
+        section: 'ai-integrations',
+        heading: 'AI INTEGRATIONS',
         items: [
+          {
+            key: 'integrations',
+            moduleId: 'integrations',
+            label: 'Integrations',
+            href: `/${slug}/integrations`,
+            perm: PERMISSIONS.INTEGRATION?.READ || 'integration.read',
+          },
+        ],
+      },
+      // AI Governance section (org structure + governance)
+      {
+        section: 'ai-governance',
+        heading: 'AI GOVERNANCE',
+        items: [
+          {
+            key: 'workspaces',
+            moduleId: 'business-units',
+            label: workspacePlural,
+            href: `/${slug}/workspaces`,
+            perm: PERMISSIONS.WORKSPACE.READ,
+          },
+          {
+            key: 'departments',
+            moduleId: 'departments',
+            label: 'Departments',
+            href: `/${slug}/departments`,
+            perm: PERMISSIONS.DEPARTMENT.READ,
+          },
           {
             key: 'users',
             moduleId: 'users',
@@ -122,13 +143,6 @@ export function useNavItems({
             href: `/${slug}/business-roles`,
             perm: PERMISSIONS.ROLE.READ,
           },
-        ],
-      },
-      // Compliance section
-      {
-        section: 'compliance',
-        heading: 'COMPLIANCE',
-        items: [
           {
             key: 'audit',
             moduleId: 'audit',

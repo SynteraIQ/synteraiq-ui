@@ -52,7 +52,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
   children,
   apiUrl = `${env.API_URL}/core/notifications`,  // No trailing slash to avoid double slashes
   token,
-  pollingInterval = 10000 // 10 seconds
+  pollingInterval = 60000 // 60 seconds (1 minute) - reduced from 10s for better performance
 }) => {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);

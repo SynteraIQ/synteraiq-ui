@@ -7,19 +7,27 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
-import { LinearTable, type LinearTableColumn as Column } from '@synteraiq/design-system';
+import { useRouter, usePathname, useParams, useSearchParams } from 'next/navigation';
+import { LinearTable, type LinearTableColumn as Column, IQPanelView, PlaybookSubNav, getPlaybookColors } from '@synteraiq/design-system';
 import { DollarSign } from 'lucide-react';
 import { formatCurrency } from '@/src/utils/format';
 import { formatDistanceToNow } from 'date-fns';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchCrossUtilRequests } from '@/src/features/finance/cross-utilization/api/useFetchCrossUtilRequests';
 import { CrossUtilStatusBadge } from '@/src/features/finance/cross-utilization/ui/CrossUtilStatusBadge/CrossUtilStatusBadge';
+import { CAPEX_SUBMENU_TABS } from '@/src/config/playbook-navigation';
 import type { CrossUtilizationRequest } from '@/src/features/finance/cross-utilization/model/types';
 
 export const CrossUtilRequestsIQView = () => {
   const router = useRouter();
   const { slug } = useRequiredSlug();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const params = useParams();
+  const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+  const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
+  const colors = getPlaybookColors('capex');
+  
   const [searchQuery, setSearchQuery] = useState('');
 
   // Fetch requests
@@ -31,6 +39,34 @@ export const CrossUtilRequestsIQView = () => {
   });
 
   const requests = data?.requests || [];
+
+  // Quick actions for Cross-Utilization
+  const quickActions = [
+    {
+      id: 'explain-cross-util',
+      label: '💡 Explain Cross-Utilization',
+      description: 'Understand how budget reallocation works',
+      onClick: () => console.log('Explain Cross-Utilization'),
+    },
+    {
+      id: 'budget-reallocation-guide',
+      label: '📊 Budget Reallocation Guide',
+      description: 'Learn the process and requirements',
+      onClick: () => console.log('Budget Reallocation Guide'),
+    },
+    {
+      id: 'approval-workflow',
+      label: '✓ Approval Workflow',
+      description: 'View approval steps and timelines',
+      onClick: () => console.log('Approval Workflow'),
+    },
+    {
+      id: 'internal-vs-external',
+      label: '🔄 Internal vs External Requests',
+      description: 'Understand the difference and when to use each',
+      onClick: () => console.log('Internal vs External'),
+    },
+  ];
 
   // Define columns
   const columns: Column<CrossUtilizationRequest>[] = [
@@ -155,25 +191,43 @@ export const CrossUtilRequestsIQView = () => {
   }
 
   return (
-    <div className="space-y-4">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-base font-semibold">Cross-Utilization Requests</h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            Budget reallocation requests are created from Proposal pages
-          </p>
-        </div>
-      </div>
-
-      {/* Table */}
-      <LinearTable
-        data={filteredRequests}
-        columns={columns}
-        searchFields={['id', 'requesting_entity_name', 'type', 'status']}
-        onRowClick={handleRowClick}
+    <IQPanelView
+      quickActions={quickActions}
+      inputPlaceholder="Ask about budget reallocation, cross-utilization process, or approval workflows..."
+    >
+      <PlaybookSubNav
+        playbook={{
+          name: 'AI CapEx Assistant',
+          slug: 'capex',
+          color: colors.hex
+        }}
+        tabs={CAPEX_SUBMENU_TABS}
+        baseHref={prefix + '/finance/capex'}
+        currentPath={pathname}
+        queryParams={searchParams}
+        onNavigate={(path) => router.push(path)}
       />
-    </div>
+      
+      <div className="space-y-4">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-semibold">Cross-Utilization Requests</h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              Budget reallocation requests are created from Proposal pages
+            </p>
+          </div>
+        </div>
+
+        {/* Table */}
+        <LinearTable
+          data={filteredRequests}
+          columns={columns}
+          searchFields={['id', 'requesting_entity_name', 'type', 'status']}
+          onRowClick={handleRowClick}
+        />
+      </div>
+    </IQPanelView>
   );
 };
 

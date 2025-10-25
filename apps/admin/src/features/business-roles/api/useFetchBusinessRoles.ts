@@ -18,7 +18,7 @@ export const useFetchBusinessRoles = (options: UseFetchBusinessRolesOptions = {}
   return useQuery({
     queryKey: ['business-roles'],
     queryFn: async () => {
-      const response = await fetchClient('/business-roles', {
+      const response = await fetchClient('/core/business-roles', {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',

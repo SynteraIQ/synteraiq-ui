@@ -10,7 +10,7 @@
 
 import { useMemo, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { LinearTable, type LinearTableColumn, Badge, IQPanelView, AccessControlSubNav, cn, Button, AddButton } from '@synteraiq/design-system';
+import { LinearTable, type LinearTableColumn, Badge, IQPanelView, cn, Button, AddButton } from '@synteraiq/design-system';
 import { UserCheck, Users, Shield } from 'lucide-react';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchUsers } from '@/src/features/auth/api/useFetchUsers';
@@ -232,11 +232,6 @@ export const RoleMappingsIQView = () => {
 
   return (
     <>
-      <AccessControlSubNav 
-        slug={slug}
-        currentPath={pathname}
-        onNavigate={(href) => router.push(href)}
-      />
       <IQPanelView>
         <div className="space-y-4">
           {/* Header */}

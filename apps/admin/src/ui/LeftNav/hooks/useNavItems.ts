@@ -132,7 +132,7 @@ export function useNavItems({
           {
             key: 'roles',
             moduleId: 'roles',
-            label: 'Roles',
+            label: 'Platform Roles',
             href: `/${slug}/roles`,
             perm: PERMISSIONS.ROLE.READ,
           },
@@ -141,6 +141,13 @@ export function useNavItems({
             moduleId: 'business-roles',
             label: 'Business Roles',
             href: `/${slug}/business-roles`,
+            perm: PERMISSIONS.ROLE.READ,
+          },
+          {
+            key: 'role-mappings',
+            moduleId: 'role-mappings',
+            label: 'Role Assignments',
+            href: `/${slug}/role-mappings`,
             perm: PERMISSIONS.ROLE.READ,
           },
           {

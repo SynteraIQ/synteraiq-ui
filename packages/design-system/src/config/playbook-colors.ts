@@ -161,6 +161,41 @@ export const ACCOUNT_MODULE_COLORS: Record<string, PlaybookColorScheme> = {
     hex: '#a855f7',
     name: 'Purple'
   },
+  'workflow-runs': {
+    border: 'border-l-violet-500',
+    iconBg: 'bg-violet-50',
+    iconColor: 'text-violet-600',
+    hex: '#8b5cf6',
+    name: 'Violet'
+  },
+  'agents': {
+    border: 'border-l-pink-500',
+    iconBg: 'bg-pink-50',
+    iconColor: 'text-pink-600',
+    hex: '#ec4899',
+    name: 'Pink'
+  },
+  'models': {
+    border: 'border-l-rose-500',
+    iconBg: 'bg-rose-50',
+    iconColor: 'text-rose-600',
+    hex: '#f43f5e',
+    name: 'Rose'
+  },
+  'prompts': {
+    border: 'border-l-fuchsia-500',
+    iconBg: 'bg-fuchsia-50',
+    iconColor: 'text-fuchsia-600',
+    hex: '#d946ef',
+    name: 'Fuchsia'
+  },
+  'integrations': {
+    border: 'border-l-orange-500',
+    iconBg: 'bg-orange-50',
+    iconColor: 'text-orange-600',
+    hex: '#f97316',
+    name: 'Orange'
+  },
   'users': {
     border: 'border-l-indigo-500',
     iconBg: 'bg-indigo-50',
@@ -251,11 +286,16 @@ export interface ModuleInfo {
  * Account module metadata - combines icon names with display labels
  */
 const ACCOUNT_MODULE_METADATA: Record<string, { icon: string; label: string }> = {
-  'overview': { icon: 'layout-dashboard', label: 'Overview' },
+  'overview': { icon: 'layout-dashboard', label: 'AI Insights' },
   'business-units': { icon: 'briefcase', label: 'Business Units' },
   'departments': { icon: 'network', label: 'Departments' },
   'playbooks': { icon: 'sparkles', label: 'Playbooks' },
   'workflows': { icon: 'git-branch', label: 'Workflows' },
+  'workflow-runs': { icon: 'play-circle', label: 'Workflow Runs' },
+  'agents': { icon: 'bot', label: 'Agents' },
+  'models': { icon: 'database', label: 'Models' },
+  'prompts': { icon: 'file-text', label: 'Prompts' },
+  'integrations': { icon: 'plug', label: 'Integrations' },
   'users': { icon: 'users', label: 'Users' },
   'roles': { icon: 'shield', label: 'Roles' },
   'business-roles': { icon: 'user-check', label: 'Business Roles' },

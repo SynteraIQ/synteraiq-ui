@@ -142,15 +142,6 @@ export const PERMISSIONS = {
     ADMIN: 'capex.admin',
   },
 
-  // Workflow permissions
-  WORKFLOW: {
-    CREATE: 'workflow.create',
-    READ: 'workflow.read',
-    EXECUTE: 'workflow.execute',
-    APPROVE: 'workflow.approve',
-    ADMIN: 'workflow.admin',
-  },
-
   // System permissions
   SYSTEM: {
     ADMIN: 'system.admin',
@@ -214,6 +205,16 @@ export const PERMISSIONS = {
     DELETE: 'workflow.delete',
     EXECUTE: 'workflow.execute',
     ADMIN: 'workflow.admin',
+  },
+
+  // Integration permissions
+  INTEGRATION: {
+    CREATE: 'integration.create',
+    READ: 'integration.read',
+    UPDATE: 'integration.update',
+    DELETE: 'integration.delete',
+    CONNECT: 'integration.connect',
+    ADMIN: 'integration.admin',
   },
 } as const;
 

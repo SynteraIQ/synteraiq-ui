@@ -8,8 +8,6 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 interface WorkflowsIQViewProps {
-    userName: string;
-    userRole: string;
     accountSlug: string;
 }
 
@@ -27,9 +25,8 @@ interface Workflow {
     updated_at: string;
 }
 
-export const WorkflowsIQViewComponent = ({ userName, userRole, accountSlug }: WorkflowsIQViewProps) => {
+export const WorkflowsIQViewComponent = ({ accountSlug }: WorkflowsIQViewProps) => {
     const router = useRouter();
-    const [searchQuery, setSearchQuery] = useState('');
 
     // TODO: Replace with actual API call
     const workflows: Workflow[] = [
@@ -144,52 +141,6 @@ export const WorkflowsIQViewComponent = ({ userName, userRole, accountSlug }: Wo
         },
     ];
 
-    const rowActions = [
-        {
-            label: 'View Definition',
-            icon: <FileCode className="h-4 w-4" />,
-            onClick: (workflow: Workflow) => {
-                // TODO: Navigate to workflow definition view
-                console.log('View workflow:', workflow.id);
-            },
-        },
-        {
-            label: 'View Runs',
-            icon: <PlayCircle className="h-4 w-4" />,
-            onClick: (workflow: Workflow) => {
-                // TODO: Navigate to workflow runs view
-                console.log('View runs for:', workflow.id);
-            },
-        },
-        {
-            label: 'View Details',
-            icon: <Eye className="h-4 w-4" />,
-            onClick: (workflow: Workflow) => {
-                // TODO: Open workflow details modal/page
-                console.log('View details:', workflow.id);
-            },
-        },
-    ];
-
-    const quickActions = [
-        {
-            label: 'Create Workflow',
-            icon: <Plus className="h-4 w-4" />,
-            onClick: () => {
-                // TODO: Open create workflow dialog
-                console.log('Create new workflow');
-            },
-            variant: 'default' as const,
-        },
-    ];
-
-    // Filter workflows based on search
-    const filteredWorkflows = workflows.filter(workflow =>
-        workflow.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        workflow.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        workflow.workflow_type.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-
     return (
         <IQPanelView showChat={false}>
             <div className="flex-1 overflow-auto p-6">
@@ -202,24 +153,19 @@ export const WorkflowsIQViewComponent = ({ userName, userRole, accountSlug }: Wo
                                 Manage account-level, workspace-level, and playbook-level workflows
                             </p>
                         </div>
+                        <Button onClick={() => console.log('Create workflow')}>
+                            <Plus className="h-4 w-4 mr-2" />
+                            Create Workflow
+                        </Button>
                     </div>
 
                     {/* Linear Table */}
                     <LinearTable
-                        data={filteredWorkflows}
+                        data={workflows}
                         columns={columns}
+                        searchFields={['name', 'description', 'workflow_type']}
                         searchPlaceholder="Search workflows by name, type, or description..."
-                        onSearch={setSearchQuery}
-                        rowActions={rowActions}
-                        quickActions={quickActions}
-                        emptyState={{
-                            title: 'No workflows found',
-                            description: 'Get started by creating your first workflow definition.',
-                            action: {
-                                label: 'Create Workflow',
-                                onClick: () => console.log('Create workflow'),
-                            },
-                        }}
+                        itemName="workflows"
                     />
                 </div>
             </div>

@@ -20,6 +20,11 @@ import {
   LayoutDashboard,
   Sparkles,
   GitBranch,
+  Plug,
+  PlayCircle,
+  Bot,
+  Database,
+  FileText,
   LucideIcon
 } from 'lucide-react';
 
@@ -48,9 +53,14 @@ const ICON_MAP: Record<string, LucideIcon> = {
   'users': Users,           // Users
   'shield': Shield,         // Roles & Permissions
   'home': Home,            // Home (legacy)
-  'layout-dashboard': LayoutDashboard,  // Dashboard
+  'layout-dashboard': LayoutDashboard,  // Dashboard/AI Insights
   'briefcase': Briefcase,  // Business Units (account level)
   'git-branch': GitBranch, // Workflows
+  'plug': Plug,            // Integrations
+  'play-circle': PlayCircle, // Workflow Runs
+  'bot': Bot,              // AI Agents
+  'database': Database,    // AI Models
+  'file-text': FileText,   // AI Prompts
 };
 
 /**
@@ -104,6 +114,11 @@ const ACCOUNT_MODULE_ICONS: Record<string, string> = {
   'departments': 'network',
   'playbooks': 'sparkles',
   'workflows': 'git-branch',
+  'workflow-runs': 'play-circle',
+  'integrations': 'plug',
+  'agents': 'bot',
+  'models': 'database',
+  'prompts': 'file-text',
   'users': 'users',
   'roles': 'shield',
   'settings': 'shield',

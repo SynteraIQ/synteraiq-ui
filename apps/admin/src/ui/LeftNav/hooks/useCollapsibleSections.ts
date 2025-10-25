@@ -2,12 +2,10 @@ import { useState, useEffect, useCallback } from 'react';
 
 const STORAGE_KEY = 'leftnav-collapsed-sections';
 
-// Default collapsed sections (only less frequently used sections start collapsed)
-// AI AUTOMATION, AI GOVERNANCE, and AI PLAYBOOKS are expanded by default
+// Default collapsed sections - all sections expanded by default
+// AI AUTOMATION, AI GOVERNANCE, AI INTEGRATIONS, and AI PLAYBOOKS are all expanded
 // AI Insights (Core) has no heading and is always visible
-const DEFAULT_COLLAPSED_SECTIONS = [
-  'ai-integrations',
-];
+const DEFAULT_COLLAPSED_SECTIONS: string[] = [];
 
 /**
  * Hook to manage collapsible section state with localStorage persistence

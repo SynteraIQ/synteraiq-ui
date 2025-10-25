@@ -154,6 +154,13 @@ export const ACCOUNT_MODULE_COLORS: Record<string, PlaybookColorScheme> = {
     hex: '#3b82f6',
     name: 'Blue'
   },
+  'workflows': {
+    border: 'border-l-purple-500',
+    iconBg: 'bg-purple-50',
+    iconColor: 'text-purple-600',
+    hex: '#a855f7',
+    name: 'Purple'
+  },
   'users': {
     border: 'border-l-indigo-500',
     iconBg: 'bg-indigo-50',
@@ -248,6 +255,7 @@ const ACCOUNT_MODULE_METADATA: Record<string, { icon: string; label: string }> =
   'business-units': { icon: 'briefcase', label: 'Business Units' },
   'departments': { icon: 'network', label: 'Departments' },
   'playbooks': { icon: 'sparkles', label: 'Playbooks' },
+  'workflows': { icon: 'git-branch', label: 'Workflows' },
   'users': { icon: 'users', label: 'Users' },
   'roles': { icon: 'shield', label: 'Roles' },
   'business-roles': { icon: 'user-check', label: 'Business Roles' },

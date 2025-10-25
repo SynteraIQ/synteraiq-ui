@@ -19,6 +19,7 @@ import {
   Briefcase,
   LayoutDashboard,
   Sparkles,
+  GitBranch,
   LucideIcon
 } from 'lucide-react';
 
@@ -49,6 +50,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   'home': Home,            // Home (legacy)
   'layout-dashboard': LayoutDashboard,  // Dashboard
   'briefcase': Briefcase,  // Business Units (account level)
+  'git-branch': GitBranch, // Workflows
 };
 
 /**
@@ -101,6 +103,7 @@ const ACCOUNT_MODULE_ICONS: Record<string, string> = {
   'business-units': 'briefcase',
   'departments': 'network',
   'playbooks': 'sparkles',
+  'workflows': 'git-branch',
   'users': 'users',
   'roles': 'shield',
   'settings': 'shield',

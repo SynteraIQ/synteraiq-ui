@@ -77,6 +77,13 @@ export function useNavItems({
           perm: PERMISSIONS.PLAYBOOK.READ,
         },
         {
+          key: 'workflows',
+          moduleId: 'workflows',
+          label: 'Workflows',
+          href: `/${slug}/workflows`,
+          perm: PERMISSIONS.WORKFLOW.READ,
+        },
+        {
           key: 'users',
           moduleId: 'users',
           label: 'Users',

@@ -205,6 +205,16 @@ export const PERMISSIONS = {
     SEED: 'playbook.seed',
     ADMIN: 'playbook.admin',
   },
+
+  // Workflow permissions
+  WORKFLOW: {
+    CREATE: 'workflow.create',
+    READ: 'workflow.read',
+    UPDATE: 'workflow.update',
+    DELETE: 'workflow.delete',
+    EXECUTE: 'workflow.execute',
+    ADMIN: 'workflow.admin',
+  },
 } as const;
 
 // Type for all permission values

@@ -91,6 +91,13 @@ export function useNavItems({
           perm: PERMISSIONS.ROLE.READ,
         },
         {
+          key: 'business-roles',
+          moduleId: 'business-roles',
+          label: 'Business Roles',
+          href: `/${slug}/business-roles`,
+          perm: PERMISSIONS.ROLE.READ, // Reuse role permission for now
+        },
+        {
           key: 'audit',
           moduleId: 'audit',
           label: 'Audit',

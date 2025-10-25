@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '../ui/Button/Button';
+import { useSearchParams } from 'next/navigation';
 
 interface NavTab {
   id: string;
@@ -39,9 +40,31 @@ interface PlaybookSubNavProps {
  * />
  */
 export function PlaybookSubNav({ playbook, tabs, baseHref, currentPath, onNavigate }: PlaybookSubNavProps) {
+  const searchParams = useSearchParams();
+  
   const isActive = (route: string) => {
     const fullRoute = `${baseHref}${route}`;
     return currentPath === fullRoute;
+  };
+
+  // Helper to preserve query parameters when navigating
+  const navigateWithParams = (route: string) => {
+    const fullRoute = `${baseHref}${route}`;
+    
+    // Preserve playbook_id and playbook_version from current URL
+    const playbookId = searchParams?.get('playbook_id');
+    const playbookVersion = searchParams?.get('playbook_version');
+    
+    if (playbookId) {
+      const params = new URLSearchParams();
+      params.set('playbook_id', playbookId);
+      if (playbookVersion) {
+        params.set('playbook_version', playbookVersion);
+      }
+      onNavigate(`${fullRoute}?${params.toString()}`);
+    } else {
+      onNavigate(fullRoute);
+    }
   };
 
   return (
@@ -62,7 +85,7 @@ export function PlaybookSubNav({ playbook, tabs, baseHref, currentPath, onNaviga
                       ? 'shadow-sm' 
                       : 'hover:bg-accent/50 text-muted-foreground hover:text-foreground'
                   }`}
-                  onClick={() => onNavigate(`${baseHref}${tab.route}`)}
+                  onClick={() => navigateWithParams(tab.route)}
                   title={tab.description}
                 >
                   {tab.label}

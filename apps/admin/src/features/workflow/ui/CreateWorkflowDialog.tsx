@@ -20,6 +20,9 @@ import {
     SelectValue,
 } from '@synteraiq/design-system';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { useMutateSubmitWorkflow } from '@/src/features/workflow-builder/api/use-workflow-api';
+import { createEmptyTemplate } from '@/src/features/workflow-builder/utils/template-generator';
+import { toast } from 'sonner';
 
 interface CreateWorkflowDialogProps {
     isOpen: boolean;
@@ -41,6 +44,9 @@ export function CreateWorkflowDialog({ isOpen, onClose }: CreateWorkflowDialogPr
     const [workflowType, setWorkflowType] = useState('custom');
     const [errors, setErrors] = useState<{ name?: string }>({});
 
+    // Mutation for creating workflow in database
+    const submitMutation = useMutateSubmitWorkflow();
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
@@ -55,23 +61,39 @@ export function CreateWorkflowDialog({ isOpen, onClose }: CreateWorkflowDialogPr
             return;
         }
 
-        // Navigate to builder with query params
-        const params = new URLSearchParams({
-            name: name.trim(),
-            type: workflowType,
-        });
-        if (description.trim()) {
-            params.append('description', description.trim());
-        }
+        // Create empty template (just Start step)
+        const emptyTemplate = createEmptyTemplate();
 
-        router.push(`/${slug}/workflows/builder?${params.toString()}`);
+        // Create workflow in database first
+        submitMutation.mutate(
+            {
+                name: name.trim(),
+                description: description.trim(),
+                workflow_type: workflowType,
+                react_flow: {
+                    nodes: emptyTemplate.nodes,
+                    edges: emptyTemplate.edges,
+                },
+            },
+            {
+                onSuccess: (response) => {
+                    toast.success('Workflow created successfully!');
 
-        // Reset form and close
-        setName('');
-        setDescription('');
-        setWorkflowType('custom');
-        setErrors({});
-        onClose();
+                    // Navigate to builder with workflow ID
+                    router.push(`/${slug}/workflows/${response.id}/builder`);
+
+                    // Reset form and close
+                    setName('');
+                    setDescription('');
+                    setWorkflowType('custom');
+                    setErrors({});
+                    onClose();
+                },
+                onError: (error) => {
+                    toast.error(`Failed to create workflow: ${error.message}`);
+                },
+            }
+        );
     };
 
     const handleClose = () => {
@@ -143,10 +165,20 @@ export function CreateWorkflowDialog({ isOpen, onClose }: CreateWorkflowDialogPr
                     </div>
 
                     <DialogFooter>
-                        <Button type="button" variant="outline" onClick={handleClose}>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={handleClose}
+                            disabled={submitMutation.isPending}
+                        >
                             Cancel
                         </Button>
-                        <Button type="submit">Create Workflow</Button>
+                        <Button
+                            type="submit"
+                            disabled={submitMutation.isPending}
+                        >
+                            {submitMutation.isPending ? 'Creating...' : 'Create Workflow'}
+                        </Button>
                     </DialogFooter>
                 </form>
             </DialogContent>

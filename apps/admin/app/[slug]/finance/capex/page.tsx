@@ -13,6 +13,7 @@ import {
 import { useRouter, useParams, usePathname } from 'next/navigation';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { PlaybookBadge } from '@/src/ui/PlaybookBadge/PlaybookBadge';
+import { useFetchPlaybookByCode } from '@/src/hooks/useFetchPlaybookByCode';
 import { CheckCircle, FileText, BarChart3, Lightbulb, TrendingUp } from 'lucide-react';
 
 const CapExInsightsView = () => {
@@ -23,6 +24,9 @@ const CapExInsightsView = () => {
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
   const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
   const colors = getPlaybookColors('capex');
+
+  // Fetch CapEx playbook to get ID and version
+  const { data: capexPlaybook } = useFetchPlaybookByCode('CAPEX');
 
   // Mock analytics data
   const analyticsData = {
@@ -110,14 +114,16 @@ const CapExInsightsView = () => {
       />
 
       {/* Playbook Badge - Shows which playbook instance is active */}
-      <PlaybookBadge
-        playbookName="CapExIQ"
-        playbookVersion="2.0.0"
-        playbookId="temp-capex-playbook-id"
-        playbookSlug="capex"
-        status="active"
-        className="mb-4"
-      />
+      {capexPlaybook && (
+        <PlaybookBadge
+          playbookName={capexPlaybook.name}
+          playbookVersion={capexPlaybook.version}
+          playbookId={capexPlaybook.id}
+          playbookSlug="capex"
+          status={capexPlaybook.status as 'active' | 'draft' | 'archived'}
+          className="mb-4"
+        />
+      )}
 
       <div className="space-y-6">
         {/* Key Metrics */}

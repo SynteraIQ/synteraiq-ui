@@ -148,7 +148,7 @@ export function useNavItems({
               label: getNavName(playbook.name),
               fullLabel: playbook.name,
               description: playbook.description,
-              href: `${baseHref}/${playbook.route_base || playbook.slug}`,
+              href: `${baseHref}/${playbook.route_base || playbook.slug}?playbook_id=${playbook.id}&playbook_version=${playbook.version}`,
               iconName: playbook.icon,
               playbookSlug: playbook.slug,
               playbook, // Include full playbook object for smart routing
@@ -170,7 +170,7 @@ export function useNavItems({
               label: getNavName(playbook.name),
               fullLabel: playbook.name,
               description: playbook.description,
-              href: `${baseHref}/${playbook.route_base || playbook.slug}`,
+              href: `${baseHref}/${playbook.route_base || playbook.slug}?playbook_id=${playbook.id}&playbook_version=${playbook.version}`,
               iconName: playbook.icon,
               playbookSlug: playbook.slug,
               playbook, // Include full playbook object for smart routing

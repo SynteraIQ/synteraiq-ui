@@ -97,9 +97,19 @@ export const CreateBusinessRoleDialog = ({
       setDescription('');
       setErrors({});
       onClose();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to create business role:', error);
-      setErrors({ submit: 'Failed to create business role. Please try again.' });
+      
+      // Extract error message from response
+      let errorMessage = 'Failed to create business role. Please try again.';
+      
+      if (error?.message?.includes('409') || error?.status === 409) {
+        errorMessage = `A role with code "${code}" already exists. Please use a different code.`;
+      } else if (error?.message) {
+        errorMessage = error.message;
+      }
+      
+      setErrors({ submit: errorMessage });
     }
   };
 
@@ -146,7 +156,7 @@ export const CreateBusinessRoleDialog = ({
               <p className="text-xs text-destructive">{errors.code}</p>
             )}
             <p className="text-xs text-muted-foreground">
-              Uppercase letters, numbers, and underscores only (e.g., HOD, CFO, SPG)
+              Uppercase letters, numbers, and underscores only. Must be unique. (e.g., HOD, CFO, SPG)
             </p>
           </div>
 

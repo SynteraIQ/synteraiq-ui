@@ -76,9 +76,21 @@ export const EditBusinessRoleDialog = ({
       });
 
       onClose();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to update business role:', error);
-      setErrors({ submit: 'Failed to update business role. Please try again.' });
+      
+      // Extract error message from response
+      let errorMessage = 'Failed to update business role. Please try again.';
+      
+      if (error?.message?.includes('409') || error?.status === 409) {
+        errorMessage = 'A conflict occurred. This may be due to concurrent updates or validation errors.';
+      } else if (error?.message?.includes('404') || error?.status === 404) {
+        errorMessage = 'This business role no longer exists. It may have been deleted.';
+      } else if (error?.message) {
+        errorMessage = error.message;
+      }
+      
+      setErrors({ submit: errorMessage });
     }
   };
 

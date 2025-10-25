@@ -92,15 +92,15 @@ export const RoleMappingsIQView = () => {
       if (user.roles && Array.isArray(user.roles)) {
         user.roles.forEach((userRole: any) => {
           assignments.push({
-            id: `platform-${user.id}-${userRole.role_id}`,
+            id: `platform-${user.id}-${userRole.id || userRole.role_id}`,
             user_id: user.id,
             user: {
               full_name: user.full_name,
               email: user.email,
             },
             role_type: 'platform',
-            role_name: userRole.role?.name || 'Unknown',
-            role_code: userRole.role?.code,
+            role_name: userRole.name || userRole.role?.name || 'Unknown',
+            role_code: userRole.code || userRole.role?.code,
             scope: 'account',
             created_at: userRole.assigned_at || user.created_at,
           });

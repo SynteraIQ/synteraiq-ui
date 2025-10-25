@@ -108,9 +108,10 @@ const CapExInsightsView = () => {
         onNavigate={(path) => router.push(path)}
       />
 
-      {/* Key Metrics */}
-      <div>
-        <h2 className={linearTokens.insights.section.header}>Key Metrics</h2>
+      <div className="space-y-6">
+        {/* Key Metrics */}
+        <div>
+          <h2 className={linearTokens.insights.section.header}>Key Metrics</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <MetricCard
             label="Total Spent"
@@ -266,6 +267,7 @@ const CapExInsightsView = () => {
             </div>
           </div>
         </div>
+      </div>
       </div>
 
     </IQPanelView>

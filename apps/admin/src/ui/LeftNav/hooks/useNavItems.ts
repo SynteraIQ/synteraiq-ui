@@ -144,6 +144,13 @@ export function useNavItems({
             perm: PERMISSIONS.ROLE.READ,
           },
           {
+            key: 'role-mappings',
+            moduleId: 'role-mappings',
+            label: 'Role Assignments',
+            href: `/${slug}/role-mappings`,
+            perm: PERMISSIONS.ROLE.READ,
+          },
+          {
             key: 'audit',
             moduleId: 'audit',
             label: 'Audit',

@@ -8,21 +8,19 @@
 
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { LinearTable, type LinearTableColumn as Column, AddButton } from '@synteraiq/design-system';
-import { DollarSign, ArrowRightLeft } from 'lucide-react';
+import { LinearTable, type LinearTableColumn as Column } from '@synteraiq/design-system';
+import { DollarSign } from 'lucide-react';
 import { formatCurrency } from '@/src/utils/format';
 import { formatDistanceToNow } from 'date-fns';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchCrossUtilRequests } from '@/src/features/finance/cross-utilization/api/useFetchCrossUtilRequests';
 import { CrossUtilStatusBadge } from '@/src/features/finance/cross-utilization/ui/CrossUtilStatusBadge/CrossUtilStatusBadge';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, Button } from '@synteraiq/design-system';
 import type { CrossUtilizationRequest } from '@/src/features/finance/cross-utilization/model/types';
 
 export const CrossUtilRequestsIQView = () => {
   const router = useRouter();
   const { slug } = useRequiredSlug();
   const [searchQuery, setSearchQuery] = useState('');
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
 
   // Fetch requests
   const { data, isLoading, error } = useFetchCrossUtilRequests({
@@ -158,17 +156,14 @@ export const CrossUtilRequestsIQView = () => {
 
   return (
     <div className="space-y-4">
-      {/* Header with Create button */}
+      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-base font-semibold">Cross-Utilization Requests</h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Manage budget reallocation requests
+            Budget reallocation requests are created from Proposal pages
           </p>
         </div>
-        <AddButton onClick={() => setIsCreateDialogOpen(true)}>
-          New Request
-        </AddButton>
       </div>
 
       {/* Table */}
@@ -178,31 +173,6 @@ export const CrossUtilRequestsIQView = () => {
         searchFields={['id', 'requesting_entity_name', 'type', 'status']}
         onRowClick={handleRowClick}
       />
-
-      {/* Create Dialog - Coming Soon */}
-      <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-        <DialogContent className="sm:max-w-[500px]">
-          <DialogHeader className="pb-4 border-b">
-            <DialogTitle className="text-base font-semibold">Create Cross-Utilization Request</DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground mt-1.5">
-              Coming Soon
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 pt-4">
-            <p className="text-sm text-muted-foreground">
-              Cross-Utilization requests are created from Proposal detail pages when budget is insufficient.
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Navigate to a CapEx Proposal → Click "Request Budget Reallocation" to create a new cross-utilization request.
-            </p>
-          </div>
-          <DialogFooter className="pt-4 border-t">
-            <Button onClick={() => setIsCreateDialogOpen(false)} className="h-9 text-sm">
-              Got it
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };

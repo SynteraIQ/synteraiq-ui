@@ -8,13 +8,13 @@ import {
   Shield, Key, Edit2, Trash2, Copy, PlusIcon, Info, Users, MoreVertical
 } from 'lucide-react';
 
-import {
+import { 
   Button, Card, Badge, Alert, AlertDescription,
   IQPanelView, type IQPanelSidebarTab, linearTokens,
   LinearTable, LinearTableColumn,
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuTrigger, DropdownMenuSeparator,
-  AddButton
+  AddButton, AccessControlSubNav
 } from '@synteraiq/design-system';
 
 import {
@@ -379,6 +379,11 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
 
   return (
     <>
+      <AccessControlSubNav 
+        slug={accountSlug}
+        currentPath={pathname}
+        onNavigate={(href) => router.push(href)}
+      />
       <IQPanelView
         quickActions={quickActions}
         inputPlaceholder="Ask about roles, permissions, or best practices..."

@@ -69,12 +69,19 @@ export const CAPEX_SUBMENU_TABS: PlaybookTab[] = [
     description: 'Ask questions about CapEx',
     icon: 'message-circle'
   },
-  { 
-    id: 'workflow', 
-    label: 'Workflow', 
-    route: '/workflow', 
-    description: 'Manage workflow',
-    icon: 'git-branch'
+  {
+    id: 'workflow-definitions',
+    label: 'Workflow Definitions',
+    route: '/workflow',
+    description: 'Design & manage workflow templates',
+    icon: 'file-code'
+  },
+  {
+    id: 'workflow-runs',
+    label: 'Workflow Runs',
+    route: '/workflow/runs',
+    description: 'View workflow execution history',
+    icon: 'play-circle'
   },
 ];
 

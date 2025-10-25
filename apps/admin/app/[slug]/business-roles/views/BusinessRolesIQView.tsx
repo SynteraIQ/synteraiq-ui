@@ -8,7 +8,7 @@
 
 import { useState, useMemo, useCallback } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { LinearTable, type LinearTableColumn, Button, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, IQPanelView, type IQPanelSidebarTab, Card, AccessControlSubNav } from '@synteraiq/design-system';
+import { LinearTable, type LinearTableColumn, Button, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, IQPanelView, type IQPanelSidebarTab, Card, AccessControlSubNav, AddButton } from '@synteraiq/design-system';
 import { Plus, UserCheck, Edit, Trash2, MoreVertical, Users, Shield, Key, Info } from 'lucide-react';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchBusinessRoles } from '@/src/features/business-roles/api/useFetchBusinessRoles';
@@ -253,10 +253,9 @@ export const BusinessRolesIQView = () => {
               Manage organizational roles for approval workflows
             </p>
           </div>
-          <Button className="h-9 text-sm gap-2" onClick={() => setIsCreateDialogOpen(true)}>
-            <Plus className="h-4 w-4" />
+          <AddButton onClick={() => setIsCreateDialogOpen(true)}>
             New Role
-          </Button>
+          </AddButton>
         </div>
 
         {/* Table */}

@@ -10,7 +10,7 @@
 
 import { useMemo, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { LinearTable, type LinearTableColumn, Badge, IQPanelView, AccessControlSubNav, cn, Button } from '@synteraiq/design-system';
+import { LinearTable, type LinearTableColumn, Badge, IQPanelView, AccessControlSubNav, cn, Button, AddButton } from '@synteraiq/design-system';
 import { UserCheck, Users, Shield } from 'lucide-react';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchUsers } from '@/src/features/auth/api/useFetchUsers';
@@ -250,21 +250,17 @@ export const RoleMappingsIQView = () => {
             
             {/* Assign Actions */}
             <div className="flex items-center gap-2">
-              <Button 
+              <AddButton 
                 variant="outline"
-                className="h-9 text-sm gap-2"
                 onClick={() => setAssignDialogType('platform')}
               >
-                <Shield className="h-4 w-4 text-cyan-600" />
                 Assign Platform Role
-              </Button>
-              <Button 
-                className="h-9 text-sm gap-2"
+              </AddButton>
+              <AddButton 
                 onClick={() => setAssignDialogType('business')}
               >
-                <UserCheck className="h-4 w-4" />
                 Assign Business Role
-              </Button>
+              </AddButton>
             </div>
           </div>
 

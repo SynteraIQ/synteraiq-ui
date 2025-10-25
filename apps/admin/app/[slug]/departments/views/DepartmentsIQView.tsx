@@ -33,6 +33,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
     DropdownMenuSeparator,
+    AddButton
 } from '@synteraiq/design-system';
 // Using LinearTableColumn from design system
 import { tokens } from '@/src/ui/styles/tokens';

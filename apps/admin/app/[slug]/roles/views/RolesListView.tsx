@@ -14,7 +14,7 @@ import {
   LinearTable, LinearTableColumn,
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuTrigger, DropdownMenuSeparator,
-  AccessControlSubNav
+  AccessControlSubNav, AddButton
 } from '@synteraiq/design-system';
 
 import {
@@ -410,10 +410,9 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
                 Create your first role to define permissions and access controls
               </p>
               {hasPermissions(PERMISSIONS.ROLE.CREATE) && (
-                <Button onClick={handleCreateRole} variant="default" size="sm">
-                  <PlusIcon className="h-3 w-3 mr-1" />
+                <AddButton onClick={handleCreateRole} size="sm">
                   Create Role
-                </Button>
+                </AddButton>
               )}
             </Card>
           ) : (

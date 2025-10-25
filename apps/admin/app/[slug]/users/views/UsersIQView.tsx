@@ -19,7 +19,8 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
     DropdownMenuSeparator,
-    getAccountModuleIcon
+    getAccountModuleIcon,
+    AddButton
 } from '@synteraiq/design-system';
 import {
     Users,
@@ -498,14 +499,12 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                         </p>
                         {hasPermissions(PERMISSIONS.USER.CREATE) && (
                             <div className="flex gap-2 justify-center">
-                                <Button onClick={handleAddUser} variant="default" size="sm">
-                                    <PlusIcon className="h-3 w-3 mr-1" />
+                                <AddButton onClick={handleAddUser} size="sm">
                                     Add User
-                                </Button>
-                                <Button onClick={handleInviteUser} variant="outline" size="sm">
-                                    <Mail className="h-3 w-3 mr-1" />
+                                </AddButton>
+                                <AddButton onClick={handleInviteUser} variant="outline" size="sm">
                                     Invite User
-                                </Button>
+                                </AddButton>
                             </div>
                         )}
                     </Card>

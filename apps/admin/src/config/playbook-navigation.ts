@@ -56,6 +56,13 @@ export const CAPEX_SUBMENU_TABS: PlaybookTab[] = [
     icon: 'check-circle'
   },
   { 
+    id: 'cross-utilization', 
+    label: 'Cross-Utilization', 
+    route: '/cross-utilization', 
+    description: 'Budget reallocation requests',
+    icon: 'arrow-right-left'
+  },
+  { 
     id: 'upload', 
     label: 'Upload', 
     route: '/upload', 

@@ -5,14 +5,16 @@
  * Reusable for any section: playbooks, access control, settings, etc.
  * 
  * Design Principles:
- * - Clean, minimal Linear aesthetic
- * - Active state with bottom border indicator
+ * - Clean, minimal Linear aesthetic matching PlaybookSubNav
+ * - Uses Button components for polished look
+ * - Active state with shadow and color
  * - Smooth hover transitions
  * - Framework-agnostic (no Next.js dependencies)
  */
 
 'use client';
 
+import { Button } from '../ui/Button/Button';
 import { cn } from '../../utils';
 
 export interface SubNavTab {
@@ -20,6 +22,7 @@ export interface SubNavTab {
   label: string;
   href: string;
   badge?: string | number; // Optional badge (e.g., count)
+  description?: string; // Optional tooltip description
 }
 
 export interface SubNavProps {
@@ -31,7 +34,7 @@ export interface SubNavProps {
 }
 
 /**
- * SubNav - Generic horizontal tab navigation
+ * SubNav - Generic horizontal tab navigation matching PlaybookSubNav style
  * 
  * @example
  * ```tsx
@@ -69,43 +72,44 @@ export const SubNav = ({
   };
 
   return (
-    <div className={cn('border-b border-border/60', className)}>
-      <nav className="flex gap-1 px-6" aria-label={ariaLabel}>
-        {tabs.map((tab) => {
-          const active = isActive(tab.href);
-          return (
-            <button
-              key={tab.key}
-              onClick={() => handleNavigate(tab.href)}
-              className={cn(
-                'relative px-3 py-2.5 text-sm font-medium transition-colors',
-                'hover:text-foreground',
-                'focus:outline-none focus:ring-0',
-                'flex items-center gap-2',
-                active
-                  ? 'text-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
-              aria-current={active ? 'page' : undefined}
-            >
-              <span>{tab.label}</span>
-              {tab.badge !== undefined && (
-                <span className={cn(
-                  'text-xs px-1.5 py-0.5 rounded-full',
-                  active 
-                    ? 'bg-primary/10 text-primary' 
-                    : 'bg-muted text-muted-foreground'
-                )}>
-                  {tab.badge}
-                </span>
-              )}
-              {active && (
-                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
-              )}
-            </button>
-          );
-        })}
-      </nav>
+    <div className={cn('border-b border-border/60 bg-background sticky top-0 z-20', className)}>
+      <div className="px-6">
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
+          <nav className="flex items-center gap-1.5" aria-label={ariaLabel}>
+            {tabs.map((tab) => {
+              const active = isActive(tab.href);
+              return (
+                <Button
+                  key={tab.key}
+                  variant={active ? 'default' : 'ghost'}
+                  size="sm"
+                  className={cn(
+                    'px-3.5 text-xs font-medium whitespace-nowrap transition-all',
+                    active 
+                      ? 'shadow-sm' 
+                      : 'hover:bg-accent/50 text-muted-foreground hover:text-foreground'
+                  )}
+                  onClick={() => handleNavigate(tab.href)}
+                  title={tab.description}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  <span>{tab.label}</span>
+                  {tab.badge !== undefined && (
+                    <span className={cn(
+                      'ml-1.5 text-[10px] px-1.5 py-0.5 rounded-full font-semibold',
+                      active 
+                        ? 'bg-background/20 text-background' 
+                        : 'bg-muted text-muted-foreground'
+                    )}>
+                      {tab.badge}
+                    </span>
+                  )}
+                </Button>
+              );
+            })}
+          </nav>
+        </div>
+      </div>
     </div>
   );
 };

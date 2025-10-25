@@ -8,18 +8,15 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { LinearTable, type LinearTableColumn, Button, Badge, IQPanelView, Tabs, TabsList, TabsTrigger, TabsContent, AccessControlSubNav } from '@synteraiq/design-system';
-import { UserCheck, Users, Building2, Briefcase, Shield } from 'lucide-react';
+import { LinearTable, type LinearTableColumn, Badge, IQPanelView, AccessControlSubNav, cn } from '@synteraiq/design-system';
+import { UserCheck, Users, Shield } from 'lucide-react';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
-import { useFetchBusinessRoles } from '@/src/features/business-roles/api/useFetchBusinessRoles';
-import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
 import { useFetchUsers } from '@/src/features/auth/api/useFetchUsers';
-import type { BusinessRole } from '@/src/features/business-roles/model/types';
-import type { Role, User } from '@synteraiq/compliance-iq';
+import type { User } from '@synteraiq/compliance-iq';
 
-// Business Role Mapping
+// Business Role Mapping (for future API integration)
 interface BusinessRoleMapping {
   id: string;
   business_role_id: string;
@@ -43,19 +40,20 @@ interface BusinessRoleMapping {
   created_at: string;
 }
 
-// Platform Role Mapping (derived from user.roles)
-interface PlatformRoleMapping {
+// Unified role assignment (both platform and business in one row)
+interface UnifiedRoleAssignment {
   id: string;
   user_id: string;
   user: {
     full_name: string;
     email: string;
   };
-  role_id: string;
-  role: {
-    name: string;
-    description: string | null;
-  };
+  role_type: 'platform' | 'business';
+  role_name: string;
+  role_code?: string;
+  scope?: string;
+  context?: string;
+  is_primary?: boolean;
   created_at: string;
 }
 
@@ -63,140 +61,128 @@ export const RoleMappingsIQView = () => {
   const { slug } = useRequiredSlug();
   const router = useRouter();
   const pathname = usePathname();
-  const [activeTab, setActiveTab] = useState<'platform' | 'business'>('platform');
 
-  // Fetch business roles
-  const { data: businessRoles = [], isLoading: isLoadingBusinessRoles, error: errorBusinessRoles } = useFetchBusinessRoles();
-  
-  // Fetch platform roles
-  const { data: platformRoles = [], isLoading: isLoadingPlatformRoles, error: errorPlatformRoles } = useFetchRoles();
-  
-  // Fetch all users to build platform role mappings
-  const { data: usersResponse, isLoading: isLoadingUsers } = useFetchUsers({ page_size: 100 });
+  // Fetch all users to build unified assignments
+  const { data: usersResponse, isLoading: isLoadingUsers, error } = useFetchUsers({ page_size: 100 });
   const allUsers = Array.isArray(usersResponse?.data) ? usersResponse.data : [];
 
-  // Build platform role mappings from user.roles
-  const platformRoleMappings: PlatformRoleMapping[] = useMemo(() => {
-    const mappings: PlatformRoleMapping[] = [];
+  // TODO: Fetch business role mappings from API
+  const businessRoleMappings: BusinessRoleMapping[] = [];
+
+  // Build unified assignments from both platform and business roles
+  const allAssignments: UnifiedRoleAssignment[] = useMemo(() => {
+    const assignments: UnifiedRoleAssignment[] = [];
     
+    // Add platform role assignments
     allUsers.forEach((user: User) => {
       if (user.roles && Array.isArray(user.roles)) {
         user.roles.forEach((userRole: any) => {
-          mappings.push({
-            id: `${user.id}-${userRole.role_id}`,
+          assignments.push({
+            id: `platform-${user.id}-${userRole.role_id}`,
             user_id: user.id,
             user: {
               full_name: user.full_name,
               email: user.email,
             },
-            role_id: userRole.role_id,
-            role: {
-              name: userRole.role?.name || 'Unknown',
-              description: userRole.role?.description || null,
-            },
+            role_type: 'platform',
+            role_name: userRole.role?.name || 'Unknown',
+            role_code: userRole.role?.code,
+            scope: 'account',
             created_at: userRole.assigned_at || user.created_at,
           });
         });
       }
     });
+
+    // TODO: Add business role assignments when API is ready
+    businessRoleMappings.forEach((mapping: BusinessRoleMapping) => {
+      assignments.push({
+        id: `business-${mapping.id}`,
+        user_id: mapping.user_id,
+        user: mapping.user,
+        role_type: 'business',
+        role_name: mapping.business_role.name,
+        role_code: mapping.business_role.code,
+        scope: mapping.business_role.scope,
+        context: mapping.workspace?.name || mapping.department?.name || 'Global',
+        is_primary: mapping.is_primary,
+        created_at: mapping.created_at,
+      });
+    });
     
-    return mappings;
-  }, [allUsers]);
+    return assignments;
+  }, [allUsers, businessRoleMappings]);
 
-  // TODO: Replace with actual API call to fetch business role mappings
-  const businessRoleMappings: BusinessRoleMapping[] = [];
+  const isLoading = isLoadingUsers;
 
-  const isLoading = activeTab === 'platform' 
-    ? (isLoadingPlatformRoles || isLoadingUsers)
-    : isLoadingBusinessRoles;
-  
-  const error = activeTab === 'platform' 
-    ? errorPlatformRoles 
-    : errorBusinessRoles;
-
-
-  // Platform Role columns
-  const platformColumns: LinearTableColumn<PlatformRoleMapping>[] = [
+  // Unified columns showing both platform and business roles
+  const columns: LinearTableColumn<UnifiedRoleAssignment>[] = [
     {
       key: 'user',
       label: 'User',
-      render: (mapping: PlatformRoleMapping) => (
+      render: (assignment: UnifiedRoleAssignment) => (
         <div className="flex items-center gap-2.5">
-          <div className="flex-shrink-0 w-7 h-7 rounded-full bg-indigo-100 flex items-center justify-center">
-            <span className="text-xs font-semibold text-indigo-700">
-              {mapping.user.full_name?.charAt(0).toUpperCase() || mapping.user.email.charAt(0).toUpperCase()}
+          <div className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center ${
+            assignment.role_type === 'platform' ? 'bg-indigo-100' : 'bg-teal-100'
+          }`}>
+            <span className={`text-xs font-semibold ${
+              assignment.role_type === 'platform' ? 'text-indigo-700' : 'text-teal-700'
+            }`}>
+              {assignment.user.full_name?.charAt(0).toUpperCase() || assignment.user.email.charAt(0).toUpperCase()}
             </span>
           </div>
           <div className="min-w-0">
-            <p className="font-medium text-sm truncate">{mapping.user.full_name}</p>
-            <p className="text-xs text-muted-foreground/70 truncate">{mapping.user.email}</p>
+            <p className="font-medium text-sm truncate">{assignment.user.full_name}</p>
+            <p className="text-xs text-muted-foreground/70 truncate">{assignment.user.email}</p>
           </div>
         </div>
       ),
     },
     {
       key: 'role',
-      label: 'Platform Role',
-      render: (mapping: PlatformRoleMapping) => (
+      label: 'Role',
+      render: (assignment: UnifiedRoleAssignment) => (
         <div className="flex items-center gap-2">
-          <div className="flex-shrink-0 w-5 h-5 rounded flex items-center justify-center bg-cyan-50">
-            <Shield className="h-3 w-3 text-cyan-600" />
+          <div className={`flex-shrink-0 w-5 h-5 rounded flex items-center justify-center ${
+            assignment.role_type === 'platform' ? 'bg-cyan-50' : 'bg-teal-50'
+          }`}>
+            {assignment.role_type === 'platform' ? (
+              <Shield className="h-3 w-3 text-cyan-600" />
+            ) : (
+              <UserCheck className="h-3 w-3 text-teal-600" />
+            )}
           </div>
           <div className="min-w-0">
-            <p className="font-medium text-sm truncate">{mapping.role.name}</p>
-            {mapping.role.description && (
-              <p className="text-xs text-muted-foreground/70 truncate">{mapping.role.description}</p>
+            <p className="font-medium text-sm truncate">{assignment.role_name}</p>
+            {assignment.role_code && (
+              <p className="text-xs text-muted-foreground/70 font-mono truncate">{assignment.role_code}</p>
             )}
           </div>
         </div>
       ),
     },
-  ];
-
-  // Business Role columns
-  const businessColumns: LinearTableColumn<BusinessRoleMapping>[] = [
     {
-      key: 'user',
-      label: 'User',
-      render: (mapping: BusinessRoleMapping) => (
-        <div className="flex items-center gap-2.5">
-          <div className="flex-shrink-0 w-7 h-7 rounded-full bg-teal-100 flex items-center justify-center">
-            <span className="text-xs font-semibold text-teal-700">
-              {mapping.user.full_name?.charAt(0).toUpperCase() || mapping.user.email.charAt(0).toUpperCase()}
-            </span>
-          </div>
-          <div className="min-w-0">
-            <p className="font-medium text-sm truncate">{mapping.user.full_name}</p>
-            <p className="text-xs text-muted-foreground/70 truncate">{mapping.user.email}</p>
-          </div>
-        </div>
-      ),
-    },
-    {
-      key: 'role',
-      label: 'Business Role',
-      render: (mapping: BusinessRoleMapping) => (
-        <div className="flex items-center gap-2">
-          <div className="flex-shrink-0 w-5 h-5 rounded flex items-center justify-center bg-teal-50">
-            <UserCheck className="h-3 w-3 text-teal-600" />
-          </div>
-          <div className="min-w-0">
-            <p className="font-medium text-sm truncate">{mapping.business_role.name}</p>
-            <p className="text-xs text-muted-foreground/70 font-mono truncate">{mapping.business_role.code}</p>
-          </div>
-        </div>
+      key: 'type',
+      label: 'Type',
+      render: (assignment: UnifiedRoleAssignment) => (
+        <Badge variant="outline" className={cn(
+          'text-xs capitalize',
+          assignment.role_type === 'platform' ? 'border-cyan-200 text-cyan-700 bg-cyan-50' : 'border-teal-200 text-teal-700 bg-teal-50'
+        )}>
+          {assignment.role_type === 'platform' ? 'Platform' : 'Business'}
+        </Badge>
       ),
     },
     {
       key: 'scope',
       label: 'Scope',
-      render: (mapping: BusinessRoleMapping) => (
-        <div className="space-y-1">
+      render: (assignment: UnifiedRoleAssignment) => (
+        <div className="flex items-center gap-1">
           <Badge variant="outline" className="text-xs capitalize">
-            {mapping.business_role.scope}
+            {assignment.scope || '—'}
           </Badge>
-          {mapping.is_primary && (
-            <Badge variant="outline" className="text-[10px] px-1.5 py-0 ml-1">
+          {assignment.is_primary && (
+            <Badge variant="outline" className="text-[10px] px-1.5 py-0">
               Primary
             </Badge>
           )}
@@ -206,24 +192,10 @@ export const RoleMappingsIQView = () => {
     {
       key: 'context',
       label: 'Context',
-      render: (mapping: BusinessRoleMapping) => (
-        <div className="text-sm text-foreground/80 space-y-0.5">
-          {mapping.workspace && (
-            <div className="flex items-center gap-1.5">
-              <Building2 className="h-3 w-3 text-muted-foreground" />
-              <span className="truncate">{mapping.workspace.name}</span>
-            </div>
-          )}
-          {mapping.department && (
-            <div className="flex items-center gap-1.5">
-              <Briefcase className="h-3 w-3 text-muted-foreground" />
-              <span className="truncate">{mapping.department.name}</span>
-            </div>
-          )}
-          {!mapping.workspace && !mapping.department && (
-            <span className="text-xs text-muted-foreground italic">Global</span>
-          )}
-        </div>
+      render: (assignment: UnifiedRoleAssignment) => (
+        <span className="text-sm text-foreground/80 truncate">
+          {assignment.context || '—'}
+        </span>
       ),
     },
   ];
@@ -254,69 +226,34 @@ export const RoleMappingsIQView = () => {
         onNavigate={(href) => router.push(href)}
       />
       <IQPanelView>
-      <div className="space-y-4">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-base font-semibold">Role Assignments</h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              View all user assignments to platform roles and business roles
-            </p>
+        <div className="space-y-4">
+          {/* Header */}
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-semibold">Role Assignments</h2>
+              <p className="text-sm text-muted-foreground mt-1">
+                View all user assignments across platform and business roles
+              </p>
+            </div>
           </div>
+
+          {/* Unified Table */}
+          {allAssignments.length === 0 ? (
+            <div className="flex flex-col items-center justify-center h-64 border border-dashed rounded-lg">
+              <Users className="h-12 w-12 text-muted-foreground/40 mb-3" />
+              <h3 className="text-base font-medium text-foreground mb-1">No Role Assignments Yet</h3>
+              <p className="text-sm text-muted-foreground mb-4 text-center max-w-md">
+                Assign platform roles from <strong>Platform Roles</strong> → Users, or business roles from <strong>Business Roles</strong> → Users.
+              </p>
+            </div>
+          ) : (
+            <LinearTable
+              data={allAssignments}
+              columns={columns}
+              searchFields={['user_id', 'role_name', 'role_code']}
+            />
+          )}
         </div>
-
-        {/* Tabs */}
-        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'platform' | 'business')}>
-          <TabsList className="grid w-full max-w-md grid-cols-2">
-            <TabsTrigger value="platform" className="gap-2">
-              <Shield className="h-3.5 w-3.5" />
-              Platform Roles ({platformRoleMappings.length})
-            </TabsTrigger>
-            <TabsTrigger value="business" className="gap-2">
-              <UserCheck className="h-3.5 w-3.5" />
-              Business Roles ({businessRoleMappings.length})
-            </TabsTrigger>
-          </TabsList>
-
-          {/* Platform Roles Tab */}
-          <TabsContent value="platform" className="mt-4">
-            {platformRoleMappings.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-64 border border-dashed rounded-lg">
-                <Shield className="h-12 w-12 text-muted-foreground/40 mb-3" />
-                <h3 className="text-base font-medium text-foreground mb-1">No Platform Role Assignments</h3>
-                <p className="text-sm text-muted-foreground mb-4 text-center max-w-md">
-                  Assign platform roles from the <strong>Users</strong> page by clicking the "Roles" button.
-                </p>
-              </div>
-            ) : (
-              <LinearTable
-                data={platformRoleMappings}
-                columns={platformColumns}
-                searchFields={['user_id', 'role_id']}
-              />
-            )}
-          </TabsContent>
-
-          {/* Business Roles Tab */}
-          <TabsContent value="business" className="mt-4">
-            {businessRoleMappings.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-64 border border-dashed rounded-lg">
-                <UserCheck className="h-12 w-12 text-muted-foreground/40 mb-3" />
-                <h3 className="text-base font-medium text-foreground mb-1">No Business Role Assignments</h3>
-                <p className="text-sm text-muted-foreground mb-4 text-center max-w-md">
-                  Assign users to business roles from the <strong>Business Roles</strong> page by clicking the "Users" button.
-                </p>
-              </div>
-            ) : (
-              <LinearTable
-                data={businessRoleMappings}
-                columns={businessColumns}
-                searchFields={['user_id', 'business_role_id']}
-              />
-            )}
-          </TabsContent>
-        </Tabs>
-      </div>
       </IQPanelView>
     </>
   );

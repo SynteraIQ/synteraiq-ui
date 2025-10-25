@@ -59,7 +59,7 @@ export { ModuleCard } from '../ui/ModuleCard';
 // Navigation components
 export { HeaderV2 } from '../ui/HeaderV2';
 export { Breadcrumb } from '../ui/Breadcrumb';
-export { PageHeader, BackButton, PlaybookSubNav } from './PageHeader';
+export { PageHeader, BackButton, PlaybookSubNav, AccessControlSubNav } from './PageHeader';
 
 // Playbook Metrics & Cards
 export { MetricCard, WorkflowCard, SectionCard, RecommendationCard } from './PlaybookMetrics';

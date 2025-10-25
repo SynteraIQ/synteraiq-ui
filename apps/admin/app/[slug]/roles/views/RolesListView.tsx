@@ -13,7 +13,8 @@ import {
   IQPanelView, type IQPanelSidebarTab, linearTokens,
   LinearTable, LinearTableColumn,
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
-  DropdownMenuTrigger, DropdownMenuSeparator
+  DropdownMenuTrigger, DropdownMenuSeparator,
+  AccessControlSubNav
 } from '@synteraiq/design-system';
 
 import {
@@ -377,6 +378,7 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
 
   return (
     <>
+      <AccessControlSubNav slug={accountSlug} />
       <IQPanelView
         quickActions={quickActions}
         inputPlaceholder="Ask about roles, permissions, or best practices..."

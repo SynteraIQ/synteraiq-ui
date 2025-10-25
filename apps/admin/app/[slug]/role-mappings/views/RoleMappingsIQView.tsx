@@ -9,8 +9,9 @@
 'use client';
 
 import { useState, useMemo, useCallback } from 'react';
-import { LinearTable, type LinearTableColumn, Button, Badge, IQPanelView, type IQPanelSidebarTab, Card, Tabs, TabsList, TabsTrigger, TabsContent } from '@synteraiq/design-system';
+import { LinearTable, type LinearTableColumn, Button, Badge, IQPanelView, type IQPanelSidebarTab, Card, Tabs, TabsList, TabsTrigger, TabsContent, AccessControlSubNav } from '@synteraiq/design-system';
 import { UserCheck, Users, Building2, Briefcase, Shield, Info, Key } from 'lucide-react';
+import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchBusinessRoles } from '@/src/features/business-roles/api/useFetchBusinessRoles';
 import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
 import { useFetchUsers } from '@/src/features/auth/api/useFetchUsers';
@@ -59,6 +60,7 @@ interface PlatformRoleMapping {
 }
 
 export const RoleMappingsIQView = () => {
+  const { slug } = useRequiredSlug();
   const [activeTab, setActiveTab] = useState<'platform' | 'business'>('platform');
 
   // Fetch business roles
@@ -347,11 +349,13 @@ export const RoleMappingsIQView = () => {
   }
 
   return (
-    <IQPanelView
-      quickActions={quickActions}
-      sidebarTabs={sidebarTabs}
-      isSidebarOpenByDefault={false}
-    >
+    <>
+      <AccessControlSubNav slug={slug} />
+      <IQPanelView
+        quickActions={quickActions}
+        sidebarTabs={sidebarTabs}
+        isSidebarOpenByDefault={false}
+      >
       <div className="space-y-4">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -415,7 +419,8 @@ export const RoleMappingsIQView = () => {
           </TabsContent>
         </Tabs>
       </div>
-    </IQPanelView>
+      </IQPanelView>
+    </>
   );
 };
 

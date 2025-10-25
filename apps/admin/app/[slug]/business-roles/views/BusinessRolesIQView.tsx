@@ -7,8 +7,9 @@
 'use client';
 
 import { useState, useMemo, useCallback } from 'react';
-import { LinearTable, type LinearTableColumn, Button, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, IQPanelView, type IQPanelSidebarTab, Card } from '@synteraiq/design-system';
+import { LinearTable, type LinearTableColumn, Button, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, IQPanelView, type IQPanelSidebarTab, Card, AccessControlSubNav } from '@synteraiq/design-system';
 import { Plus, UserCheck, Edit, Trash2, MoreVertical, Users, Shield, Key, Info } from 'lucide-react';
+import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchBusinessRoles } from '@/src/features/business-roles/api/useFetchBusinessRoles';
 import { CreateBusinessRoleDialog } from '@/src/features/business-roles/ui/CreateBusinessRoleDialog/CreateBusinessRoleDialog';
 import { EditBusinessRoleDialog } from '@/src/features/business-roles/ui/EditBusinessRoleDialog/EditBusinessRoleDialog';
@@ -16,6 +17,7 @@ import { AssignUsersDialog } from '@/src/features/business-roles/ui/AssignUsersD
 import type { BusinessRole } from '@/src/features/business-roles/model/types';
 
 export const BusinessRolesIQView = () => {
+  const { slug } = useRequiredSlug();
   const [searchQuery, setSearchQuery] = useState('');
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [roleToEdit, setRoleToEdit] = useState<BusinessRole | null>(null);
@@ -228,11 +230,13 @@ export const BusinessRolesIQView = () => {
   }
 
   return (
-    <IQPanelView
-      quickActions={quickActions}
-      sidebarTabs={sidebarTabs}
-      isSidebarOpenByDefault={false}
-    >
+    <>
+      <AccessControlSubNav slug={slug} />
+      <IQPanelView
+        quickActions={quickActions}
+        sidebarTabs={sidebarTabs}
+        isSidebarOpenByDefault={false}
+      >
       <div className="space-y-4">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -335,7 +339,8 @@ export const BusinessRolesIQView = () => {
           onClose={() => setRoleToAssignUsers(null)}
         />
       </div>
-    </IQPanelView>
+      </IQPanelView>
+    </>
   );
 };
 

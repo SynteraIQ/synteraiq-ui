@@ -229,6 +229,7 @@ export const BusinessRolesIQView = () => {
     <IQPanelView
       quickActions={quickActions}
       sidebarTabs={sidebarTabs}
+      isSidebarOpenByDefault={false}
     >
       <div className="space-y-4">
         {/* Header */}

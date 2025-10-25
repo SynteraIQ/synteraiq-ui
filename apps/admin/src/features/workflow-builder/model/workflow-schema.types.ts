@@ -122,6 +122,8 @@ export interface NodeSchema {
     label: string;
     /** Description for tooltips/help */
     description: string;
+    /** Category for grouping in Step Palette (e.g., 'Approval Steps', 'Flow Control') */
+    category?: string;
     /** Hide this node type from the node catalogue */
     ignoreInCatalogue?: boolean;
     /** Message to show when group node has no children (for group nodes) */

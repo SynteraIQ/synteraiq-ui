@@ -6,9 +6,9 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
-import { LinearTable, type LinearTableColumn, Button, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@synteraiq/design-system';
-import { Plus, UserCheck, Edit, Trash2, MoreVertical, Users } from 'lucide-react';
+import { useState, useMemo, useCallback } from 'react';
+import { LinearTable, type LinearTableColumn, Button, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, IQPanelView, type IQPanelSidebarTab, Card } from '@synteraiq/design-system';
+import { Plus, UserCheck, Edit, Trash2, MoreVertical, Users, Shield, Key, Info } from 'lucide-react';
 import { useFetchBusinessRoles } from '@/src/features/business-roles/api/useFetchBusinessRoles';
 import { CreateBusinessRoleDialog } from '@/src/features/business-roles/ui/CreateBusinessRoleDialog/CreateBusinessRoleDialog';
 import { EditBusinessRoleDialog } from '@/src/features/business-roles/ui/EditBusinessRoleDialog/EditBusinessRoleDialog';
@@ -21,6 +21,132 @@ export const BusinessRolesIQView = () => {
 
   // Fetch business roles
   const { data: businessRoles = [], isLoading, error } = useFetchBusinessRoles();
+
+  // Handle create role
+  const handleCreateRole = useCallback(() => {
+    setIsCreateDialogOpen(true);
+  }, []);
+
+  // Quick actions for chat
+  const quickActions = useMemo(() => {
+    const actions = [];
+    
+    // Create role action
+    actions.push({
+      id: 'create-role',
+      label: 'Create Role',
+      description: 'Define a new business role (HOD, CFO, SPG, etc.)',
+      onClick: handleCreateRole
+    });
+    
+    // Add helpful AI-powered quick actions
+    actions.push(
+      {
+        id: 'explain-business-roles',
+        label: 'Explain Business Roles',
+        description: 'Learn about different business role types and their purposes',
+        onClick: () => {} // Will be handled by chat
+      },
+      {
+        id: 'role-mapping-best-practices',
+        label: 'Role Mapping Best Practices',
+        description: 'Get recommendations for mapping users to business roles',
+        onClick: () => {} // Will be handled by chat
+      },
+      {
+        id: 'approval-workflow-setup',
+        label: 'Approval Workflow Setup',
+        description: 'Learn how to set up approval workflows with business roles',
+        onClick: () => {} // Will be handled by chat
+      }
+    );
+    
+    return actions;
+  }, [handleCreateRole]);
+
+  // Sidebar tabs with stats and quick actions
+  const sidebarTabs: IQPanelSidebarTab[] = useMemo(() => [
+    {
+      id: 'stats',
+      label: 'Statistics',
+      component: (
+        <div className="p-4 space-y-4">
+          <div>
+            <h3 className="text-sm font-semibold text-foreground mb-3">Role Statistics</h3>
+            <div className="space-y-3">
+              <Card className="p-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-xs text-muted-foreground">Total Roles</div>
+                    <div className="text-lg font-semibold text-foreground mt-0.5">
+                      {businessRoles.length}
+                    </div>
+                  </div>
+                  <Shield className="h-4 w-4 text-primary" />
+                </div>
+              </Card>
+              
+              <Card className="p-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-xs text-muted-foreground">Department Roles</div>
+                    <div className="text-lg font-semibold text-foreground mt-0.5">
+                      {businessRoles.filter(r => r.scope === 'department').length}
+                    </div>
+                  </div>
+                  <Key className="h-4 w-4 text-blue-500" />
+                </div>
+              </Card>
+
+              <Card className="p-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-xs text-muted-foreground">Account Roles</div>
+                    <div className="text-lg font-semibold text-foreground mt-0.5">
+                      {businessRoles.filter(r => r.scope === 'account').length}
+                    </div>
+                  </div>
+                  <UserCheck className="h-4 w-4 text-teal-500" />
+                </div>
+              </Card>
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'quick-actions',
+      label: 'Quick Actions',
+      component: (
+        <div className="p-4 space-y-3">
+          <h3 className="text-sm font-semibold text-foreground mb-3">Quick Actions</h3>
+          <div className="space-y-2">
+            {quickActions.map((action) => (
+              <Button
+                key={action.id}
+                variant="ghost"
+                className="w-full justify-start h-auto p-3 text-left"
+                onClick={action.onClick}
+              >
+                <div className="flex items-start gap-3">
+                  <div className="flex-shrink-0 mt-0.5">
+                    {action.id === 'create-role' && <Plus className="h-4 w-4 text-primary" />}
+                    {action.id === 'explain-business-roles' && <Info className="h-4 w-4 text-blue-500" />}
+                    {action.id === 'role-mapping-best-practices' && <Key className="h-4 w-4 text-green-500" />}
+                    {action.id === 'approval-workflow-setup' && <Shield className="h-4 w-4 text-purple-500" />}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm font-medium text-foreground">{action.label}</div>
+                    <div className="text-xs text-muted-foreground mt-0.5">{action.description}</div>
+                  </div>
+                </div>
+              </Button>
+            ))}
+          </div>
+        </div>
+      ),
+    },
+  ], [businessRoles, quickActions]);
 
   // Define columns (matching Roles list style)
   const columns: LinearTableColumn<BusinessRole>[] = [
@@ -100,106 +226,111 @@ export const BusinessRolesIQView = () => {
   }
 
   return (
-    <div className="space-y-4">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-base font-semibold">Business Roles</h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            Manage organizational roles for approval workflows
-          </p>
-        </div>
-        <Button className="h-9 text-sm gap-2" onClick={() => setIsCreateDialogOpen(true)}>
-          <Plus className="h-4 w-4" />
-          New Role
-        </Button>
-      </div>
-
-      {/* Table */}
-      <LinearTable
-        data={businessRoles}
-        columns={columns}
-        searchFields={['code', 'name', 'description', 'category']}
-        renderRowActions={(role: BusinessRole) => (
-          <div className="flex items-center gap-1">
-            {/* Prominent: Users (with badge) - Same pattern as Roles page */}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                // TODO: Open assign users dialog
-                console.log('Assign users to:', role.code);
-              }}
-              className="h-7 px-2.5 text-xs font-medium text-teal-600 hover:bg-teal-50 hover:text-teal-700"
-              title="Assign Users"
-            >
-              <div className="relative mr-1.5">
-                <Users className="h-3.5 w-3.5" />
-                {/* TODO: Show actual user count when available */}
-                {/* <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-teal-600 text-[9px] font-bold text-white">
-                  0
-                </span> */}
-              </div>
-              Users
-            </Button>
-
-            {/* Secondary: Edit/Delete */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-6 w-6 p-0 hover:bg-muted"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <MoreVertical className="h-3.5 w-3.5 text-muted-foreground" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-44">
-                <DropdownMenuItem
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setRoleToEdit(role);
-                  }}
-                  className="text-xs cursor-pointer"
-                >
-                  <Edit className="h-3 w-3 mr-2" />
-                  Edit Details
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    // TODO: Delete confirmation
-                    console.log('Delete:', role.code);
-                  }}
-                  className="text-xs cursor-pointer text-destructive focus:text-destructive"
-                >
-                  <Trash2 className="h-3 w-3 mr-2" />
-                  Delete Role
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+    <IQPanelView
+      quickActions={quickActions}
+      sidebarTabs={sidebarTabs}
+    >
+      <div className="space-y-4">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-semibold">Business Roles</h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              Manage organizational roles for approval workflows
+            </p>
           </div>
-        )}
-      />
+          <Button className="h-9 text-sm gap-2" onClick={() => setIsCreateDialogOpen(true)}>
+            <Plus className="h-4 w-4" />
+            New Role
+          </Button>
+        </div>
 
-      {/* Create Dialog */}
-      <CreateBusinessRoleDialog
-        isOpen={isCreateDialogOpen}
-        onClose={() => setIsCreateDialogOpen(false)}
-      />
+        {/* Table */}
+        <LinearTable
+          data={businessRoles}
+          columns={columns}
+          searchFields={['code', 'name', 'description', 'category']}
+          renderRowActions={(role: BusinessRole) => (
+            <div className="flex items-center gap-1">
+              {/* Prominent: Users (with badge) - Same pattern as Roles page */}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  // TODO: Open assign users dialog
+                  console.log('Assign users to:', role.code);
+                }}
+                className="h-7 px-2.5 text-xs font-medium text-teal-600 hover:bg-teal-50 hover:text-teal-700"
+                title="Assign Users"
+              >
+                <div className="relative mr-1.5">
+                  <Users className="h-3.5 w-3.5" />
+                  {/* TODO: Show actual user count when available */}
+                  {/* <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-teal-600 text-[9px] font-bold text-white">
+                    0
+                  </span> */}
+                </div>
+                Users
+              </Button>
 
-      {/* Edit Dialog */}
-      {roleToEdit && (
-        <EditBusinessRoleDialog
-          isOpen={!!roleToEdit}
-          onClose={() => setRoleToEdit(null)}
-          role={roleToEdit}
+              {/* Secondary: Edit/Delete */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 w-6 p-0 hover:bg-muted"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <MoreVertical className="h-3.5 w-3.5 text-muted-foreground" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-44">
+                  <DropdownMenuItem
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setRoleToEdit(role);
+                    }}
+                    className="text-xs cursor-pointer"
+                  >
+                    <Edit className="h-3 w-3 mr-2" />
+                    Edit Details
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      // TODO: Delete confirmation
+                      console.log('Delete:', role.code);
+                    }}
+                    className="text-xs cursor-pointer text-destructive focus:text-destructive"
+                  >
+                    <Trash2 className="h-3 w-3 mr-2" />
+                    Delete Role
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          )}
         />
-      )}
-    </div>
+
+        {/* Create Dialog */}
+        <CreateBusinessRoleDialog
+          isOpen={isCreateDialogOpen}
+          onClose={() => setIsCreateDialogOpen(false)}
+        />
+
+        {/* Edit Dialog */}
+        {roleToEdit && (
+          <EditBusinessRoleDialog
+            isOpen={!!roleToEdit}
+            onClose={() => setRoleToEdit(null)}
+            role={roleToEdit}
+          />
+        )}
+      </div>
+    </IQPanelView>
   );
 };
 

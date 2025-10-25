@@ -18,7 +18,11 @@ export const useFetchBusinessRoles = (options: UseFetchBusinessRolesOptions = {}
   return useQuery({
     queryKey: ['business-roles'],
     queryFn: async () => {
-      const response = await fetchClient('/core/business-roles', {
+      const params = new URLSearchParams();
+      params.append('page', '1');
+      params.append('page_size', '100');
+
+      const response = await fetchClient(`/core/business-roles?${params.toString()}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -31,8 +35,11 @@ export const useFetchBusinessRoles = (options: UseFetchBusinessRolesOptions = {}
 
       const result = await response.json();
       
-      // Handle backend response structure
-      if (result.success && Array.isArray(result.data)) {
+      // Handle paginated response structure
+      if (result.success && result.data?.items) {
+        return result.data.items as BusinessRole[];
+      } else if (result.success && Array.isArray(result.data)) {
+        // Fallback for old response format
         return result.data as BusinessRole[];
       } else if (Array.isArray(result.business_roles)) {
         return result.business_roles as BusinessRole[];

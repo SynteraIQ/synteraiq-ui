@@ -1,3 +1,5 @@
+'use client';
+
 import { Textarea } from "../../";
 import { ReactElement, useEffect, useRef } from "react";
 

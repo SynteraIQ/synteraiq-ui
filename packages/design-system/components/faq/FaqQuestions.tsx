@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import { ChevronRight, ChevronDown, HelpCircle } from 'lucide-react';
 import { cn } from '../../';

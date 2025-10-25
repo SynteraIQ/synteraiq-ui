@@ -1,3 +1,5 @@
+'use client';
+
 import { ReactElement, useMemo, useState } from "react"
 import { Textarea } from "../../shadcn"
 import { getJsonOrPlainText, isJson, isValidJson } from "../../utils"

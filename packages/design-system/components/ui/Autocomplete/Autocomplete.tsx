@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useRef, useEffect } from "react";
 import { Badge, Button, Input, cn } from "../../..";
 import { X, ChevronDown } from "lucide-react";

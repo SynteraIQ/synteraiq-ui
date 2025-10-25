@@ -22,26 +22,20 @@ export const BusinessRolesIQView = () => {
   // Fetch business roles
   const { data: businessRoles = [], isLoading, error } = useFetchBusinessRoles();
 
-  // Define columns
+  // Define columns (matching Roles list style)
   const columns: LinearTableColumn<BusinessRole>[] = [
     {
-      key: 'code',
-      label: 'Code',
-      render: (role: BusinessRole) => (
-        <span className="font-mono text-sm font-semibold">{role.code}</span>
-      ),
-    },
-    {
       key: 'name',
-      label: 'Name',
+      label: 'Role',
       render: (role: BusinessRole) => (
-        <div>
-          <div className="font-medium text-sm">{role.name}</div>
-          {role.description && (
-            <div className="text-xs text-muted-foreground truncate max-w-md">
-              {role.description}
-            </div>
-          )}
+        <div className="flex items-center gap-2.5">
+          <div className="flex-shrink-0 w-5 h-5 rounded flex items-center justify-center bg-teal-50">
+            <UserCheck className="h-3 w-3 text-teal-600" />
+          </div>
+          <div className="min-w-0">
+            <p className="font-medium text-sm truncate">{role.name}</p>
+            <p className="text-xs text-muted-foreground/70 font-mono truncate">{role.code}</p>
+          </div>
         </div>
       ),
     },
@@ -58,7 +52,7 @@ export const BusinessRolesIQView = () => {
       key: 'category',
       label: 'Category',
       render: (role: BusinessRole) => (
-        <span className="text-sm text-muted-foreground capitalize">
+        <span className="text-sm text-foreground/80 capitalize">
           {role.category || '—'}
         </span>
       ),
@@ -74,6 +68,15 @@ export const BusinessRolesIQView = () => {
         ) : (
           <span className="text-xs text-muted-foreground italic">Global</span>
         )
+      ),
+    },
+    {
+      key: 'description',
+      label: 'Description',
+      render: (role: BusinessRole) => (
+        <span className="text-sm text-muted-foreground truncate max-w-xs block">
+          {role.description || '—'}
+        </span>
       ),
     },
   ];
@@ -119,18 +122,25 @@ export const BusinessRolesIQView = () => {
         searchFields={['code', 'name', 'description', 'category']}
         renderRowActions={(role: BusinessRole) => (
           <div className="flex items-center gap-1">
-            {/* Prominent: Assign Users */}
+            {/* Prominent: Users (with badge) - Same pattern as Roles page */}
             <Button
-              variant="default"
+              variant="ghost"
               size="sm"
-              className="h-7 text-xs gap-1.5 bg-teal-600 hover:bg-teal-700"
               onClick={(e) => {
                 e.stopPropagation();
                 // TODO: Open assign users dialog
                 console.log('Assign users to:', role.code);
               }}
+              className="h-7 px-2.5 text-xs font-medium text-teal-600 hover:bg-teal-50 hover:text-teal-700"
+              title="Assign Users"
             >
-              <Users className="h-3.5 w-3.5" />
+              <div className="relative mr-1.5">
+                <Users className="h-3.5 w-3.5" />
+                {/* TODO: Show actual user count when available */}
+                {/* <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-teal-600 text-[9px] font-bold text-white">
+                  0
+                </span> */}
+              </div>
               Users
             </Button>
 
@@ -140,21 +150,22 @@ export const BusinessRolesIQView = () => {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-7 w-7 p-0 hover:bg-muted"
+                  className="h-6 w-6 p-0 hover:bg-muted"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <MoreVertical className="h-3.5 w-3.5 text-muted-foreground" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-40">
+              <DropdownMenuContent align="end" className="w-44">
                 <DropdownMenuItem
                   onClick={(e) => {
                     e.stopPropagation();
                     setRoleToEdit(role);
                   }}
+                  className="text-xs cursor-pointer"
                 >
-                  <Edit className="h-3.5 w-3.5 mr-2" />
-                  Edit
+                  <Edit className="h-3 w-3 mr-2" />
+                  Edit Details
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
@@ -163,10 +174,10 @@ export const BusinessRolesIQView = () => {
                     // TODO: Delete confirmation
                     console.log('Delete:', role.code);
                   }}
-                  className="text-destructive"
+                  className="text-xs cursor-pointer text-destructive focus:text-destructive"
                 >
-                  <Trash2 className="h-3.5 w-3.5 mr-2" />
-                  Delete
+                  <Trash2 className="h-3 w-3 mr-2" />
+                  Delete Role
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

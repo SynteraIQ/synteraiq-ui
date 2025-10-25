@@ -16,7 +16,7 @@ import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchUsers } from '@/src/features/auth/api/useFetchUsers';
 import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
 import { useFetchBusinessRoles } from '@/src/features/business-roles/api/useFetchBusinessRoles';
-import { UserRolesDialog } from '@/src/features/auth/ui/UserRolesDialog/UserRolesDialog';
+import { UserRolesDialog } from '@/app/[slug]/users/views/UserRolesDialog';
 import { AssignUsersDialog } from '@/src/features/business-roles/ui/AssignUsersDialog/AssignUsersDialog';
 import type { User, Role } from '@synteraiq/compliance-iq';
 import type { BusinessRole } from '@/src/features/business-roles/model/types';

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, getPlaybookIconElement, getPlaybookColors, getAccountModuleIcon, getModuleInfo, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@synteraiq/design-system';
+import { Button, getPlaybookIconElement, getPlaybookColors, getAccountModuleIcon, getModuleInfo, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@synteraiq/design-system';
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { usePathname, useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
@@ -9,12 +9,13 @@ import { useWorkspacePlaybooks, useAccountPlaybooks } from '@/src/hooks/usePlayb
 import { useWorkspacesCache } from '@/src/hooks/useWorkspacesCache';
 import { useMemo, useEffect, useCallback, useState } from 'react';
 import { useAuth } from '@/src/providers/AuthContext';
-import { User, LogOut, ChevronDown, Building2 } from 'lucide-react';
+import { User, LogOut, ChevronDown, Building2, AlertCircle } from 'lucide-react';
 import type { Playbook } from '@/src/types/playbook';
 
 // Import new hooks
 import { useActiveNavState } from './hooks/useActiveNavState';
 import { useNavItems } from './hooks/useNavItems';
+import { useSmartRouting } from './hooks/useSmartRouting';
 
 // Import new components
 import { NavSkeleton } from './components/NavSkeleton';
@@ -110,12 +111,13 @@ function LeftNavInner() {
   const playbooksLoading = isInsideBU ? workspacePlaybooksLoading : accountPlaybooksLoading;
   const playbooksError = isInsideBU ? workspacePlaybooksError : accountPlaybooksError;
 
-  // Playbook click handler - navigate to landing page (AI Insights)
-  const handlePlaybookClick = (playbook: any, href: string) => {
-    // Navigate to the playbook landing page (AI Insights)
-    router.push(href);
-  };
-
+  // Use smart routing hook for playbook navigation
+  const {
+    selectedPlaybook,
+    showEnablePrompt,
+    handlePlaybookClick,
+    handleClose,
+  } = useSmartRouting(slug, isAccountLevel);
 
   // Use nav items hook
   const { accountItems, workspaceManagementItems, standardProducts, customPlaybooks } = useNavItems({
@@ -449,6 +451,30 @@ function LeftNavInner() {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
+      {/* Enable Prompt Dialog */}
+      <Dialog open={showEnablePrompt} onOpenChange={handleClose}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <div className="flex items-center gap-2">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100">
+                <AlertCircle className="h-5 w-5 text-amber-600" />
+              </div>
+              <DialogTitle>Playbook Not Enabled</DialogTitle>
+            </div>
+            <DialogDescription className="pt-3">
+              <strong>{selectedPlaybook?.name || 'This playbook'}</strong> needs to be enabled in at least one workspace before you can access it.
+              <br /><br />
+              Please enable it in a workspace first, or contact your administrator.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button onClick={handleClose} variant="outline">
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </nav>
   );
 }

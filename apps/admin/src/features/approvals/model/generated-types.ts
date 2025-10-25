@@ -952,7 +952,7 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/finance/capex/approvals/step/{step_id}/approve": {
+    "/api/v1/workflows/runs/{workflow_runs_id}/steps/{step_id}/approve": {
         parameters: {
             query?: never;
             header?: never;
@@ -965,14 +965,14 @@ export type paths = {
          * Approve Step
          * @description Approve a workflow step
          */
-        post: operations["approve_step_api_v1_finance_capex_approvals_step__step_id__approve_post"];
+        post: operations["approve_step_api_v1_workflows_runs__workflow_runs_id__steps__step_id__approve_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/finance/capex/approvals/step/{step_id}/hold": {
+    "/api/v1/workflows/runs/{workflow_runs_id}/steps/{step_id}/hold": {
         parameters: {
             query?: never;
             header?: never;
@@ -985,14 +985,14 @@ export type paths = {
          * Put Step on Hold
          * @description Put a workflow step on hold
          */
-        post: operations["hold_step_api_v1_finance_capex_approvals_step__step_id__hold_post"];
+        post: operations["hold_step_api_v1_workflows_runs__workflow_runs_id__steps__step_id__hold_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/finance/capex/approvals/step/{step_id}/reject": {
+    "/api/v1/workflows/runs/{workflow_runs_id}/steps/{step_id}/reject": {
         parameters: {
             query?: never;
             header?: never;
@@ -1005,7 +1005,7 @@ export type paths = {
          * Reject Step
          * @description Reject a workflow step
          */
-        post: operations["reject_step_api_v1_finance_capex_approvals_step__step_id__reject_post"];
+        post: operations["reject_step_api_v1_workflows_runs__workflow_runs_id__steps__step_id__reject_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6067,13 +6067,14 @@ export interface operations {
             };
         };
     };
-    approve_step_api_v1_finance_capex_approvals_step__step_id__approve_post: {
+    approve_step_api_v1_workflows_runs__workflow_runs_id__steps__step_id__approve_post: {
         parameters: {
             query?: {
                 comment?: string | null;
             };
             header?: never;
             path: {
+                workflow_runs_id: string;
                 step_id: string;
             };
             cookie?: never;
@@ -6100,13 +6101,14 @@ export interface operations {
             };
         };
     };
-    hold_step_api_v1_finance_capex_approvals_step__step_id__hold_post: {
+    hold_step_api_v1_workflows_runs__workflow_runs_id__steps__step_id__hold_post: {
         parameters: {
             query: {
                 reason: string;
             };
             header?: never;
             path: {
+                workflow_runs_id: string;
                 step_id: string;
             };
             cookie?: never;
@@ -6133,13 +6135,14 @@ export interface operations {
             };
         };
     };
-    reject_step_api_v1_finance_capex_approvals_step__step_id__reject_post: {
+    reject_step_api_v1_workflows_runs__workflow_runs_id__steps__step_id__reject_post: {
         parameters: {
             query: {
                 reason: string;
             };
             header?: never;
             path: {
+                workflow_runs_id: string;
                 step_id: string;
             };
             cookie?: never;

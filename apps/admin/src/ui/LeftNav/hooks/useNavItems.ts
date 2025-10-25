@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import type { Playbook } from '@/src/types/playbook';
 import { useWorkspaceTerminology } from '@/src/hooks/useWorkspaceTerminology';
+import type { NavSection } from '../types';
 
 interface UseNavItemsParams {
   slug: string;
@@ -44,74 +45,113 @@ export function useNavItems({
   };
 
   /**
-   * Account-level navigation items
+   * Account-level navigation items (grouped by sections - Linear style)
+   */
+  const accountSections = useMemo((): NavSection[] => {
+    const allItems = [
+      // Core section (no heading)
+      {
+        section: 'core',
+        items: [
+          {
+            key: 'overview',
+            moduleId: 'overview',
+            label: 'Dashboard',
+            href: `/${slug}`,
+          },
+          {
+            key: 'workspaces',
+            moduleId: 'business-units',
+            label: workspacePlural,
+            href: `/${slug}/workspaces`,
+            perm: PERMISSIONS.WORKSPACE.READ,
+          },
+          {
+            key: 'departments',
+            moduleId: 'departments',
+            label: 'Departments',
+            href: `/${slug}/departments`,
+            perm: PERMISSIONS.DEPARTMENT.READ,
+          },
+        ],
+      },
+      // Automation section
+      {
+        section: 'automation',
+        heading: 'AUTOMATION',
+        items: [
+          {
+            key: 'playbooks',
+            moduleId: 'playbooks',
+            label: 'Playbooks',
+            href: `/${slug}/playbooks`,
+            perm: PERMISSIONS.PLAYBOOK.READ,
+          },
+          {
+            key: 'workflows',
+            moduleId: 'workflows',
+            label: 'Workflows',
+            href: `/${slug}/workflows`,
+            perm: PERMISSIONS.WORKFLOW.READ,
+          },
+        ],
+      },
+      // Governance & Access section
+      {
+        section: 'governance',
+        heading: 'GOVERNANCE & ACCESS',
+        items: [
+          {
+            key: 'users',
+            moduleId: 'users',
+            label: 'Users',
+            href: `/${slug}/users`,
+            perm: PERMISSIONS.USER.READ,
+          },
+          {
+            key: 'roles',
+            moduleId: 'roles',
+            label: 'Roles',
+            href: `/${slug}/roles`,
+            perm: PERMISSIONS.ROLE.READ,
+          },
+          {
+            key: 'business-roles',
+            moduleId: 'business-roles',
+            label: 'Business Roles',
+            href: `/${slug}/business-roles`,
+            perm: PERMISSIONS.ROLE.READ,
+          },
+        ],
+      },
+      // Compliance section
+      {
+        section: 'compliance',
+        heading: 'COMPLIANCE',
+        items: [
+          {
+            key: 'audit',
+            moduleId: 'audit',
+            label: 'Audit',
+            href: `/${slug}/audit`,
+          },
+        ],
+      },
+    ];
+
+    // Filter items by permissions and return sections
+    return allItems.map(section => ({
+      heading: section.heading,
+      items: section.items.filter((item: any) => !item.perm || hasPermissions(item.perm))
+    })).filter(section => section.items.length > 0);
+  }, [slug, hasPermissions, workspacePlural]);
+
+  /**
+   * Flat account items (for backward compatibility)
    */
   const accountItems = useMemo(
-    () =>
-      [
-        {
-          key: 'overview',
-          moduleId: 'overview',
-          label: 'Dashboard',
-          href: `/${slug}`,
-        },
-        {
-          key: 'workspaces',
-          moduleId: 'business-units',
-          label: workspacePlural,
-          href: `/${slug}/workspaces`,
-          perm: PERMISSIONS.WORKSPACE.READ,
-        },
-        {
-          key: 'departments',
-          moduleId: 'departments',
-          label: 'Departments',
-          href: `/${slug}/departments`,
-          perm: PERMISSIONS.DEPARTMENT.READ,
-        },
-        {
-          key: 'playbooks',
-          moduleId: 'playbooks',
-          label: 'Playbooks',
-          href: `/${slug}/playbooks`,
-          perm: PERMISSIONS.PLAYBOOK.READ,
-        },
-        {
-          key: 'workflows',
-          moduleId: 'workflows',
-          label: 'Workflows',
-          href: `/${slug}/workflows`,
-          perm: PERMISSIONS.WORKFLOW.READ,
-        },
-        {
-          key: 'users',
-          moduleId: 'users',
-          label: 'Users',
-          href: `/${slug}/users`,
-          perm: PERMISSIONS.USER.READ,
-        },
-        {
-          key: 'roles',
-          moduleId: 'roles',
-          label: 'Roles',
-          href: `/${slug}/roles`,
-          perm: PERMISSIONS.ROLE.READ,
-        },
-        {
-          key: 'business-roles',
-          moduleId: 'business-roles',
-          label: 'Business Roles',
-          href: `/${slug}/business-roles`,
-          perm: PERMISSIONS.ROLE.READ, // Reuse role permission for now
-        },
-        {
-          key: 'audit',
-          moduleId: 'audit',
-          label: 'Audit',
-          href: `/${slug}/audit`,
-        },
-      ].filter((item) => !item.perm || hasPermissions(item.perm)),
-    [slug, hasPermissions, workspacePlural]
+    () => accountSections.flatMap(section => section.items),
+    [accountSections]
   );
 
   /**
@@ -195,6 +235,7 @@ export function useNavItems({
 
   return {
     accountItems,
+    accountSections, // NEW: Grouped sections for Linear-style navigation
     workspaceManagementItems,
     standardProducts,
     customPlaybooks,

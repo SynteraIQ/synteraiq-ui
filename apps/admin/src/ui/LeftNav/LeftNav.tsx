@@ -120,7 +120,7 @@ function LeftNavInner() {
   } = useSmartRouting(slug, isAccountLevel);
 
   // Use nav items hook
-  const { accountItems, workspaceManagementItems, standardProducts, customPlaybooks } = useNavItems({
+  const { accountItems, accountSections, workspaceManagementItems, standardProducts, customPlaybooks } = useNavItems({
     slug,
     currentWorkspaceSlug: currentBuSlug,
     isAccountLevel,
@@ -173,51 +173,49 @@ function LeftNavInner() {
       {!isInsideBU ? (
         // Show Linear-style navigation
         <>
-          {/* Navigation Items */}
-          <div className="my-3 space-y-0.5">
-              {/* Dashboard first */}
-              {accountItems.filter(item => item.key === 'overview').map((item) => {
-                const active = isExactMatch(item.href);
-                const moduleInfo = getModuleInfo(item.moduleId);
-
-                return (
-                  <div key={item.key} className="relative">
-                    <Button
-                      variant={active ? 'default' : 'ghost'}
-                      size="sm"
-                      className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
-                      onClick={() => router.push(item.href)}
-                    >
-                      <span className="mr-2 inline-flex items-center">
-                        {getAccountModuleIcon(item.moduleId, `h-3.5 w-3.5 ${active ? '' : moduleInfo.iconColor}`)}
-                      </span>
-                      {item.label}
-                    </Button>
+          {/* Grouped Navigation Sections (Linear Style) */}
+          <div className="my-3">
+            {accountSections.map((section, sectionIndex) => (
+              <div key={sectionIndex}>
+                {/* Section Heading */}
+                {section.heading && (
+                  <div className="px-2 py-2 mt-4 mb-1.5">
+                    <h3 className="text-[10px] font-semibold tracking-wider text-muted-foreground/60 uppercase">
+                      {section.heading}
+                    </h3>
                   </div>
-                );
-              })}
+                )}
 
-              {/* Then other account items */}
-              {accountItems.filter(item => item.key !== 'overview').map((item) => {
-                const active = isPrefixMatch(item.href);
-                const moduleInfo = getModuleInfo(item.moduleId);
+                {/* Section Items */}
+                <div className={`space-y-0.5 ${sectionIndex > 0 && !section.heading ? 'mt-4' : ''}`}>
+                  {section.items.map((item: any) => {
+                    const active = item.key === 'overview' ? isExactMatch(item.href) : isPrefixMatch(item.href);
+                    const moduleInfo = getModuleInfo(item.moduleId);
 
-                return (
-                  <div key={item.key} className="relative">
-                    <Button
-                      variant={active ? 'default' : 'ghost'}
-                      size="sm"
-                      className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
-                      onClick={() => router.push(item.href)}
-                    >
-                      <span className="mr-2 inline-flex items-center">
-                        {getAccountModuleIcon(item.moduleId, `h-3.5 w-3.5 ${active ? '' : moduleInfo.iconColor}`)}
-                      </span>
-                      {item.label}
-                    </Button>
-                  </div>
-                );
-              })}
+                    return (
+                      <div key={item.key} className="relative">
+                        <Button
+                          variant={active ? 'default' : 'ghost'}
+                          size="sm"
+                          className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
+                          onClick={() => router.push(item.href)}
+                        >
+                          <span className="mr-2 inline-flex items-center">
+                            {getAccountModuleIcon(item.moduleId, `h-3.5 w-3.5 ${active ? '' : moduleInfo.iconColor}`)}
+                          </span>
+                          {item.label}
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Separator after section (except last) */}
+                {sectionIndex < accountSections.length - 1 && (
+                  <div className="my-3 border-t border-border/40" />
+                )}
+              </div>
+            ))}
           </div>
 
           {/* Playbooks at the end of account level - After all account items */}

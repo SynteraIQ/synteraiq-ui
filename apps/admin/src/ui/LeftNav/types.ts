@@ -5,6 +5,15 @@
 
 export type NavItemType = 'account' | 'workspace' | 'playbook' | 'submodule';
 
+/**
+ * Navigation section with heading and items
+ * Used for grouping navigation items with visual separators (Linear style)
+ */
+export interface NavSection {
+  heading?: string; // Optional heading (e.g., "AUTOMATION", "RBAC")
+  items: BaseNavItem[];
+}
+
 export interface BaseNavItem {
   key: string;
   label: string;

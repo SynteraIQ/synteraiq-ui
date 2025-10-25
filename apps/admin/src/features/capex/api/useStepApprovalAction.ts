@@ -5,10 +5,10 @@
  * using step_run_id instead of proposal_id.
  * 
  * API Endpoints:
- * - POST /finance/capex/approvals/step/{step_id}/approve
- * - POST /finance/capex/approvals/step/{step_id}/reject
- * - POST /finance/capex/approvals/step/{step_id}/hold
- * - POST /finance/capex/approvals/step/{step_id}/release
+ * - POST /workflows/runs/{workflow_runs_id}/steps/{step_id}/approve
+ * - POST /workflows/runs/{workflow_runs_id}/steps/{step_id}/reject
+ * - POST /workflows/runs/{workflow_runs_id}/steps/{step_id}/hold
+ * - POST /workflows/runs/{workflow_runs_id}/steps/{step_id}/release
  */
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -49,32 +49,34 @@ export const useStepApprovalAction = () => {
             reason,
             comment,
         }: StepApprovalActionParams) => {
-            // Prepare request body based on action
-            const requestBody: Record<string, any> = {};
+            // Prepare query parameters based on action
+            const queryParams = new URLSearchParams();
 
             // For reject, hold, and release: include reason
             if (action !== 'approve') {
                 if (reason) {
-                    requestBody.reason = reason;
+                    queryParams.append('reason', reason);
                 }
                 if (comment) {
-                    requestBody.comment = comment;
+                    queryParams.append('comment', comment);
                 }
             } else {
                 // For approve: only include comment if provided
                 if (comment) {
-                    requestBody.comment = comment;
+                    queryParams.append('comment', comment);
                 }
             }
 
+            const queryString = queryParams.toString();
+            const url = `/workflows/runs/${workflowRunId}/steps/${stepId}/${action}${queryString ? `?${queryString}` : ''}`;
+
             const response = await fetchClient(
-                `/finance/capex/approvals/step/${stepId}/${action}`,
+                url,
                 {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                     },
-                    body: JSON.stringify(requestBody),
                 }
             );
 

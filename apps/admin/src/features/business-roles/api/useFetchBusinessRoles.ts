@@ -29,8 +29,18 @@ export const useFetchBusinessRoles = (options: UseFetchBusinessRolesOptions = {}
         throw new Error('Failed to fetch business roles');
       }
 
-      const data: { business_roles: BusinessRole[] } = await response.json();
-      return data.business_roles || [];
+      const result = await response.json();
+      
+      // Handle backend response structure
+      if (result.success && Array.isArray(result.data)) {
+        return result.data as BusinessRole[];
+      } else if (Array.isArray(result.business_roles)) {
+        return result.business_roles as BusinessRole[];
+      } else if (Array.isArray(result)) {
+        return result as BusinessRole[];
+      }
+      
+      return [];
     },
     enabled,
     staleTime: 60 * 1000, // 1 minute

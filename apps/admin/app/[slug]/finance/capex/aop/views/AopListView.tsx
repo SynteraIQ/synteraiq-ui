@@ -6,7 +6,7 @@ import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploa
 import { AopUploadHistoryList } from '@/src/features/aop/ui/AopUploadHistoryList';
 import { useAopIQ } from '@/src/providers/AopIQContext';
 import { Button, Card, Input, IQPanelView, useIqPanel, When, PlaybookSubNav, getPlaybookColors, linearTokens } from '@synteraiq/design-system';
-import { useRouter, usePathname, useParams } from 'next/navigation';
+import { useRouter, usePathname, useParams, useSearchParams } from 'next/navigation';
 import { ChartBar, FileText, FileUp, Search, Upload, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -19,6 +19,7 @@ import { CAPEX_SUBMENU_TABS } from '@/src/config/playbook-navigation';
 export const AopListViewComponent = () => {
     const router = useRouter();
     const pathname = usePathname();
+    const searchParams = useSearchParams();
     const params = useParams();
     const slug = params?.slug as string;
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
@@ -290,6 +291,7 @@ export const AopListViewComponent = () => {
                 tabs={CAPEX_SUBMENU_TABS}
                 baseHref={prefix + '/finance/capex'}
                 currentPath={pathname}
+                queryParams={searchParams}
                 onNavigate={(path) => router.push(path)}
             />
 

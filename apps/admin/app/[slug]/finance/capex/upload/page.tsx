@@ -6,7 +6,7 @@ import { IQPanel, IQPanelViewType, PlaybookSubNav, getPlaybookColors } from '@sy
 import { KnowledgeDocumentIQProvider } from '@/src/providers/KnowledgeDocumentIQContext';
 import { UploadIQView } from '@/app/[slug]/knowledge/upload/views/UploadIQView';
 import { CAPEX_SUBMENU_TABS } from '@/src/config/playbook-navigation';
-import { useRouter, usePathname, useParams } from 'next/navigation';
+import { useRouter, usePathname, useParams, useSearchParams } from 'next/navigation';
 
 interface CapExUploadPageProps {
   params: Promise<{
@@ -17,6 +17,7 @@ interface CapExUploadPageProps {
 function CapExUploadContent({ slug }: { slug: string }) {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const params = useParams();
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
   const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
@@ -36,6 +37,7 @@ function CapExUploadContent({ slug }: { slug: string }) {
             tabs={CAPEX_SUBMENU_TABS}
             baseHref={prefix + '/finance/capex'}
             currentPath={pathname}
+            queryParams={searchParams}
             onNavigate={(path) => router.push(path)}
           />
           <UploadIQView slug={slug} context="capex" basePath={`/${slug}/finance/capex`} />

@@ -354,6 +354,7 @@ export const CapexWorkflowViewComponent = () => {
                     tabs={CAPEX_SUBMENU_TABS}
                     baseHref={prefix + '/finance/capex'}
                     currentPath={pathname}
+                    queryParams={searchParams}
                     onNavigate={(path) => router.push(path)}
                 />
                 {isLoading ? (

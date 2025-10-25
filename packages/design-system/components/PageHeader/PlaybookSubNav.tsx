@@ -1,7 +1,6 @@
 'use client';
 
 import { Button } from '../ui/Button/Button';
-import { useSearchParams } from 'next/navigation';
 
 interface NavTab {
   id: string;
@@ -20,6 +19,7 @@ interface PlaybookSubNavProps {
   baseHref: string;
   currentPath: string;
   onNavigate: (path: string) => void;
+  queryParams?: URLSearchParams | null; // Optional: Pass from parent to preserve params
 }
 
 /**
@@ -39,9 +39,7 @@ interface PlaybookSubNavProps {
  *   onNavigate={(path) => router.push(path)}
  * />
  */
-export function PlaybookSubNav({ playbook, tabs, baseHref, currentPath, onNavigate }: PlaybookSubNavProps) {
-  const searchParams = useSearchParams();
-  
+export function PlaybookSubNav({ playbook, tabs, baseHref, currentPath, onNavigate, queryParams }: PlaybookSubNavProps) {
   const isActive = (route: string) => {
     const fullRoute = `${baseHref}${route}`;
     return currentPath === fullRoute;
@@ -52,8 +50,8 @@ export function PlaybookSubNav({ playbook, tabs, baseHref, currentPath, onNaviga
     const fullRoute = `${baseHref}${route}`;
     
     // Preserve playbook_id and playbook_version from current URL
-    const playbookId = searchParams?.get('playbook_id');
-    const playbookVersion = searchParams?.get('playbook_version');
+    const playbookId = queryParams?.get('playbook_id');
+    const playbookVersion = queryParams?.get('playbook_version');
     
     if (playbookId) {
       const params = new URLSearchParams();

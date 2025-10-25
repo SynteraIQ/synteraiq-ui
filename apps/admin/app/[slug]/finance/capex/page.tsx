@@ -10,7 +10,7 @@ import {
   ErrorBoundary,
   linearTokens,
 } from '@synteraiq/design-system';
-import { useRouter, useParams, usePathname } from 'next/navigation';
+import { useRouter, useParams, usePathname, useSearchParams } from 'next/navigation';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { PlaybookBadge } from '@/src/ui/PlaybookBadge/PlaybookBadge';
 import { useFetchPlaybookByCode } from '@/src/hooks/useFetchPlaybookByCode';
@@ -20,6 +20,7 @@ import { CheckCircle, FileText, BarChart3, Lightbulb, TrendingUp } from 'lucide-
 const CapExInsightsView = () => {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const params = useParams();
   const slug = params?.slug as string;
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
@@ -101,6 +102,7 @@ const CapExInsightsView = () => {
         tabs={CAPEX_SUBMENU_TABS}
         baseHref={prefix + '/finance/capex'}
         currentPath={pathname}
+        queryParams={searchParams}
         onNavigate={(path) => router.push(path)}
       />
 

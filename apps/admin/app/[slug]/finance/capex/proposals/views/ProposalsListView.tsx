@@ -7,7 +7,7 @@ import { useProposalIQ } from '@/src/providers/ProposalIQContext';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { Button, IQPanelView, useIqPanel, PlaybookSubNav, getPlaybookColors, linearTokens } from '@synteraiq/design-system';
 import { PlusIcon } from 'lucide-react';
-import { usePathname, useRouter, useParams } from 'next/navigation';
+import { usePathname, useRouter, useParams, useSearchParams } from 'next/navigation';
 import { ProposalDetailsSidebar } from '../sidebars/ProposalDetailsSidebar';
 import { ProposalInsightsSidebar } from '../sidebars/ProposalInsightsSidebar';
 import { ProposalWorkflowSidebar } from '../sidebars/ProposalWorkflowSidebar';
@@ -18,6 +18,7 @@ import { useMemo } from 'react';
 export const ProposalsListViewComponent = () => {
     const router = useRouter();
     const pathname = usePathname();
+    const searchParams = useSearchParams();
     const params = useParams();
     const slug = params?.slug as string;
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
@@ -87,6 +88,7 @@ export const ProposalsListViewComponent = () => {
                 tabs={CAPEX_SUBMENU_TABS}
                 baseHref={prefix + '/finance/capex'}
                 currentPath={pathname}
+                queryParams={searchParams}
                 onNavigate={(path) => router.push(path)}
             />
 

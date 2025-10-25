@@ -3,11 +3,10 @@ import { useState, useEffect, useCallback } from 'react';
 const STORAGE_KEY = 'leftnav-collapsed-sections';
 
 // Default collapsed sections (only less frequently used sections start collapsed)
-// AI AUTOMATION and AI PLAYBOOKS are expanded by default
+// AI AUTOMATION, AI GOVERNANCE, and AI PLAYBOOKS are expanded by default
 // AI Insights (Core) has no heading and is always visible
 const DEFAULT_COLLAPSED_SECTIONS = [
   'ai-integrations',
-  'ai-governance',
 ];
 
 /**

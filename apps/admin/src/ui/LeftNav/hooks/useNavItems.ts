@@ -132,7 +132,7 @@ export function useNavItems({
           {
             key: 'roles',
             moduleId: 'roles',
-            label: 'Roles',
+            label: 'Platform Roles',
             href: `/${slug}/roles`,
             perm: PERMISSIONS.ROLE.READ,
           },

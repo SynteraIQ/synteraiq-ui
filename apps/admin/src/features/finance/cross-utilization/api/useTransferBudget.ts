@@ -4,7 +4,7 @@
  * Mutation to approve and transfer budgets for a cross-utilization request
  */
 
-import { useMutation, useQueryClient } from '@tantml:parameter>
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
 import type {
   TransferBudgetInput,

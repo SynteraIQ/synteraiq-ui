@@ -288,15 +288,16 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
             {/* right side control buttons */}
             <div className="absolute top-4 right-4 z-50 flex flex-col gap-2">
 
-                {/* Export Button */}
+                {/* Export Button - subtle, for debugging */}
                 {!hideJsonView && (
                     <Button
                         onClick={() => setOutputDialogOpen(true)}
-                        size="lg"
-                        variant="default"
+                        size="sm"
+                        variant="ghost"
+                        className="gap-2"
                     >
                         <FileJson className="h-4 w-4" />
-                        View JSON
+                        JSON
                     </Button>
                 )}
 

@@ -114,7 +114,7 @@ export default function NewWorkflowBuilderPage() {
         {
             id: 'workflow-builder',
             mainComponent: (
-                <div className="h-full flex flex-col">
+<div className="h-full flex flex-col">
                     {/* Header with workflow name */}
                     <div className="px-6 py-4 border-b border-border bg-muted/30">
                         <h1 className="text-xl font-semibold">{workflowMeta.name}</h1>
@@ -124,7 +124,7 @@ export default function NewWorkflowBuilderPage() {
                             </p>
                         )}
                         <p className="text-xs text-amber-600 mt-2">
-                            ⚠️ Draft workflow - not yet saved to database
+                            ⚠️ Draft - not yet published
                         </p>
                     </div>
 

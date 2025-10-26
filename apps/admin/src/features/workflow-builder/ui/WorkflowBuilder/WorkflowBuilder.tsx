@@ -259,9 +259,11 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
     }, [getNodes, getEdges, onSaveAsDraft]);
 
     return (
-        <div className="border border-border rounded-lg h-full w-full relative flex">
-            {/* Main Canvas */}
-            <div className="flex-1 relative">
+        <div className="border border-border rounded-lg h-full w-full relative flex flex-col">
+            {/* Main Content: Canvas + Palette */}
+            <div className="flex-1 flex min-h-0">
+                {/* Main Canvas */}
+                <div className="flex-1 relative">
                 <ReactFlow
                     nodes={nodes}
                     edges={edges}
@@ -304,44 +306,6 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
 
 
 
-            </div>
-            {/* bottom side control buttons */}
-            {(onSubmit || onSaveAsDraft) && !isExecutionView && (
-                <div className="absolute bottom-10 left-0 right-0 mx-auto z-50 flex flex-col gap-2">
-                    <div className="flex justify-center gap-3">
-                        {/* Save as Draft Button */}
-                        {onSaveAsDraft && (
-                            <Button
-                                onClick={handleSaveAsDraft}
-                                size="sm"
-                                variant="outline"
-                                className="gap-2 shadow-lg"
-                                disabled={isSavingDraft}
-                            >
-                                <FileJson className="h-4 w-4" />
-                                Save as Draft
-                                {isSavingDraft && <Loader2 className="h-4 w-4 animate-spin" />}
-                            </Button>
-                        )}
-
-                        {/* Publish Button */}
-                        {onSubmit && (
-                            <Button
-                                onClick={handleSubmit}
-                                size="sm"
-                                variant="default"
-                                className="gap-2 shadow-lg"
-                                disabled={isSubmitting}
-                            >
-                                <Send className="h-4 w-4" />
-                                Publish
-                                {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                            </Button>
-                        )}
-                    </div>
-                </div>
-            )}
-
                 {/* Output Dialog */}
                 <OutputDialog
                     open={outputDialogOpen}
@@ -354,6 +318,42 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
             {/* Step Palette - Always visible on the right (only in builder mode) */}
             {!isExecutionView && (
                 <StepPalette onAddStep={handleAddStep} />
+            )}
+        </div>
+
+            {/* Action Toolbar - Fixed at bottom, outside canvas */}
+            {(onSubmit || onSaveAsDraft) && !isExecutionView && (
+                <div className="border-t border-border bg-background px-6 py-3 flex items-center justify-end gap-3">
+                    {/* Save as Draft Button */}
+                    {onSaveAsDraft && (
+                        <Button
+                            onClick={handleSaveAsDraft}
+                            size="sm"
+                            variant="outline"
+                            className="gap-2"
+                            disabled={isSavingDraft}
+                        >
+                            <FileJson className="h-4 w-4" />
+                            Save as Draft
+                            {isSavingDraft && <Loader2 className="h-4 w-4 animate-spin" />}
+                        </Button>
+                    )}
+
+                    {/* Publish Button */}
+                    {onSubmit && (
+                        <Button
+                            onClick={handleSubmit}
+                            size="sm"
+                            variant="default"
+                            className="gap-2"
+                            disabled={isSubmitting}
+                        >
+                            <Send className="h-4 w-4" />
+                            Publish
+                            {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                        </Button>
+                    )}
+                </div>
             )}
         </div>
     );

@@ -306,20 +306,20 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
 
 
 
-                {/* Output Dialog */}
-                <OutputDialog
-                    open={outputDialogOpen}
-                    onOpenChange={setOutputDialogOpen}
-                    nodes={nodes}
-                    edges={edges}
-                />
-            </div>
+                    {/* Output Dialog */}
+                    <OutputDialog
+                        open={outputDialogOpen}
+                        onOpenChange={setOutputDialogOpen}
+                        nodes={nodes}
+                        edges={edges}
+                    />
+                </div>
 
-            {/* Step Palette - Always visible on the right (only in builder mode) */}
-            {!isExecutionView && (
-                <StepPalette onAddStep={handleAddStep} />
-            )}
-        </div>
+                {/* Step Palette - Always visible on the right (only in builder mode) */}
+                {!isExecutionView && (
+                    <StepPalette onAddStep={handleAddStep} />
+                )}
+            </div>
 
             {/* Action Toolbar - Fixed at bottom, outside canvas */}
             {(onSubmit || onSaveAsDraft) && !isExecutionView && (

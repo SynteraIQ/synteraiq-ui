@@ -21,10 +21,16 @@ export const useFetchApprovalThresholds = (filters: ApprovalThresholdFilters) =>
       params.append('page', (filters.page || 1).toString());
       params.append('page_size', (filters.page_size || 100).toString());
 
-      const response = await fetchClient<{ success: boolean; data: ApprovalThresholdListResponse }>(
+      const response = await fetchClient(
         `/finance/approval-thresholds?${params.toString()}`
       );
-      return response.data;
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch approval thresholds');
+      }
+      
+      const result = await response.json();
+      return result.data as ApprovalThresholdListResponse;
     },
     enabled: !!filters.workspace_id,
   });

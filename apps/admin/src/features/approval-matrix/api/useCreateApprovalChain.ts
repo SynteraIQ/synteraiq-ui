@@ -14,14 +14,20 @@ export const useCreateApprovalChain = () => {
 
   return useMutation({
     mutationFn: async (data: ApprovalChainCreateRequest) => {
-      const response = await fetchClient<{ success: boolean; data: ApprovalChain }>(
+      const response = await fetchClient(
         '/finance/approval-matrices/chains',
         {
           method: 'POST',
           body: JSON.stringify(data),
         }
       );
-      return response.data;
+      
+      if (!response.ok) {
+        throw new Error('Failed to create approval chain');
+      }
+      
+      const result = await response.json();
+      return result.data as ApprovalChain;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['approval-chains'] });

@@ -14,14 +14,20 @@ export const useUpdateApprovalThreshold = () => {
 
   return useMutation({
     mutationFn: async ({ id, data }: { id: string; data: ApprovalThresholdUpdateRequest }) => {
-      const response = await fetchClient<{ success: boolean; data: ApprovalThreshold }>(
+      const response = await fetchClient(
         `/finance/approval-thresholds/${id}`,
         {
           method: 'PUT',
           body: JSON.stringify(data),
         }
       );
-      return response.data;
+      
+      if (!response.ok) {
+        throw new Error('Failed to update approval threshold');
+      }
+      
+      const result = await response.json();
+      return result.data as ApprovalThreshold;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['approval-thresholds'] });

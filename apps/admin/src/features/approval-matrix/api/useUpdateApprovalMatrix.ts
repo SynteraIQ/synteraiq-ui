@@ -14,14 +14,20 @@ export const useUpdateApprovalMatrix = () => {
 
   return useMutation({
     mutationFn: async ({ id, data }: { id: string; data: ApprovalMatrixUpdateRequest }) => {
-      const response = await fetchClient<{ success: boolean; data: ApprovalMatrix }>(
+      const response = await fetchClient(
         `/finance/approval-matrices/${id}`,
         {
           method: 'PUT',
           body: JSON.stringify(data),
         }
       );
-      return response.data;
+      
+      if (!response.ok) {
+        throw new Error('Failed to update approval matrix');
+      }
+      
+      const result = await response.json();
+      return result.data as ApprovalMatrix;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['approval-matrices'] });

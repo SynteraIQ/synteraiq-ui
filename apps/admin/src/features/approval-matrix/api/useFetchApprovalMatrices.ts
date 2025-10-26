@@ -29,10 +29,16 @@ export const useFetchApprovalMatrices = (params: FetchMatricesParams = {}) => {
       searchParams.append('page', (params.page || 1).toString());
       searchParams.append('page_size', (params.page_size || 100).toString());
 
-      const response = await fetchClient<{ success: boolean; data: ApprovalMatrixListResponse }>(
+      const response = await fetchClient(
         `/finance/approval-matrices?${searchParams.toString()}`
       );
-      return response.data;
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch approval matrices');
+      }
+      
+      const result = await response.json();
+      return result.data as ApprovalMatrixListResponse;
     },
   });
 };

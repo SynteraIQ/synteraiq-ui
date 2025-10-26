@@ -264,47 +264,44 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
             <div className="flex-1 flex min-h-0">
                 {/* Main Canvas */}
                 <div className="flex-1 relative">
-                <ReactFlow
-                    nodes={nodes}
-                    edges={edges}
-                    onNodesChange={onNodesChange}
-                    onEdgesChange={onEdgesChange}
+                    <ReactFlow
+                        nodes={nodes}
+                        edges={edges}
+                        onNodesChange={onNodesChange}
+                        onEdgesChange={onEdgesChange}
 
-                    isValidConnection={isValidConnection}
-                    nodeTypes={nodeTypes}
-                    edgeTypes={edgeTypes}
-                    nodesDraggable={false}
-                    nodesFocusable={false}
-                    nodesConnectable={false}
-                    edgesReconnectable={false}
-                    edgesFocusable={false}
-                    defaultEdgeOptions={{
-                        selectable: false,
-                        focusable: false,
-                    }}
-                >
-                    <Controls showInteractive={false} showFitView={false} />
-                    <Background />
-                </ReactFlow>
-
-            {/* right side control buttons */}
-            <div className="absolute top-4 right-4 z-50 flex flex-col gap-2">
-
-                {/* Export Button - subtle, for debugging */}
-                {!hideJsonView && (
-                    <Button
-                        onClick={() => setOutputDialogOpen(true)}
-                        size="sm"
-                        variant="ghost"
-                        className="gap-2"
+                        isValidConnection={isValidConnection}
+                        nodeTypes={nodeTypes}
+                        edgeTypes={edgeTypes}
+                        nodesDraggable={false}
+                        nodesFocusable={false}
+                        nodesConnectable={false}
+                        edgesReconnectable={false}
+                        edgesFocusable={false}
+                        defaultEdgeOptions={{
+                            selectable: false,
+                            focusable: false,
+                        }}
                     >
-                        <FileJson className="h-4 w-4" />
-                        JSON
-                    </Button>
-                )}
+                        <Controls showInteractive={false} showFitView={false} />
+                        <Background />
+                    </ReactFlow>
 
-
-
+                    {/* right side control buttons */}
+                    <div className="absolute top-4 right-4 z-50 flex flex-col gap-2">
+                        {/* Export Button - subtle, for debugging */}
+                        {!hideJsonView && (
+                            <Button
+                                onClick={() => setOutputDialogOpen(true)}
+                                size="sm"
+                                variant="ghost"
+                                className="gap-2"
+                            >
+                                <FileJson className="h-4 w-4" />
+                                JSON
+                            </Button>
+                        )}
+                    </div>
 
                     {/* Output Dialog */}
                     <OutputDialog

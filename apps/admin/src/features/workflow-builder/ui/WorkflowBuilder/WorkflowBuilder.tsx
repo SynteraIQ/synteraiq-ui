@@ -43,9 +43,12 @@ interface WorkflowBuilderProps {
     executionStatusData?: WorkflowStepStatus[];
     /** Callback that receives validated nodes and edges for submission */
     onSubmit?: (nodes: Node[], edges: Edge[]) => void;
+    /** Callback for saving as draft (no validation) */
+    onSaveAsDraft?: (nodes: Node[], edges: Edge[]) => void;
     /** Whether to hide the JSON view (default: false) */
     hideJsonView?: boolean;
     isSubmitting?: boolean;
+    isSavingDraft?: boolean;
     /** Callback to generate actions for each node */
     onNodeActions?: NodeActionsCallback;
     /** Callback when a node is selected (receives node and execution data) */
@@ -78,7 +81,7 @@ function getAbsoluteNodePosition(
     return { x, y };
 }
 
-function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, hideJsonView = false, isSubmitting = false, onNodeActions, onSelectNode, highlightStep }: WorkflowBuilderProps) {
+function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, onSaveAsDraft, hideJsonView = false, isSubmitting = false, isSavingDraft = false, onNodeActions, onSelectNode, highlightStep }: WorkflowBuilderProps) {
     // Determine if we're in execution view based on data presence
     const isExecutionView = !!executionStatusData && executionStatusData.length > 0;
 
@@ -227,7 +230,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, h
         setReadonly(isExecutionView);
     }, [isExecutionView, setReadonly]);
 
-    // Handle workflow submission
+    // Handle workflow submission (with validation)
     const handleSubmit = useCallback(() => {
         // Get current nodes and edges from ReactFlow
         const currentNodes = getNodes();
@@ -244,6 +247,16 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, h
         // Call onSubmit callback with validated nodes and edges
         onSubmit?.(currentNodes, currentEdges);
     }, [getNodes, getEdges, workflowSchemaConfig, onSubmit]);
+
+    // Handle save as draft (without validation)
+    const handleSaveAsDraft = useCallback(() => {
+        // Get current nodes and edges from ReactFlow
+        const currentNodes = getNodes();
+        const currentEdges = getEdges();
+
+        // Call onSaveAsDraft callback without validation
+        onSaveAsDraft?.(currentNodes, currentEdges);
+    }, [getNodes, getEdges, onSaveAsDraft]);
 
     return (
         <div className="border border-border rounded-lg h-full w-full relative flex">
@@ -297,20 +310,38 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, h
 
             </div>
             {/* bottom side control buttons */}
-            {onSubmit && (
+            {(onSubmit || onSaveAsDraft) && !isExecutionView && (
                 <div className="absolute bottom-10 left-0 right-0 mx-auto z-50 flex flex-col gap-2">
-                    <div className="flex justify-center">
-                        <Button
-                            onClick={handleSubmit}
-                            size="sm"
-                            variant="outline"
-                            className="gap-2 shadow-lg mx-auto"
-                            disabled={isExecutionView || !onSubmit || isSubmitting}
-                        >
-                            <Send className="h-4 w-4" />
-                            Submit Workflow
-                            {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                        </Button>
+                    <div className="flex justify-center gap-3">
+                        {/* Save as Draft Button */}
+                        {onSaveAsDraft && (
+                            <Button
+                                onClick={handleSaveAsDraft}
+                                size="sm"
+                                variant="outline"
+                                className="gap-2 shadow-lg"
+                                disabled={isSavingDraft}
+                            >
+                                <FileJson className="h-4 w-4" />
+                                Save as Draft
+                                {isSavingDraft && <Loader2 className="h-4 w-4 animate-spin" />}
+                            </Button>
+                        )}
+
+                        {/* Publish Button */}
+                        {onSubmit && (
+                            <Button
+                                onClick={handleSubmit}
+                                size="sm"
+                                variant="default"
+                                className="gap-2 shadow-lg"
+                                disabled={isSubmitting}
+                            >
+                                <Send className="h-4 w-4" />
+                                Publish
+                                {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                            </Button>
+                        )}
                     </div>
                 </div>
             )}

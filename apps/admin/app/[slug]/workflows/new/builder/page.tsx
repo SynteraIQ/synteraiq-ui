@@ -43,8 +43,8 @@ export default function NewWorkflowBuilderPage() {
         }
     }, [router, slug]);
 
-    // Handle workflow submission
-    const handleSubmit = useCallback(
+    // Handle workflow publish (with validation)
+    const handlePublish = useCallback(
         (nodes: Node[], edges: Edge[]) => {
             if (!workflowMeta) return;
 
@@ -60,19 +60,38 @@ export default function NewWorkflowBuilderPage() {
                 },
                 {
                     onSuccess: (response) => {
-                        toast.success('Workflow created successfully!');
+                        toast.success('Workflow published successfully!');
                         // Clear session storage
                         sessionStorage.removeItem('new-workflow-data');
                         // Navigate to workflows list
                         router.push(`/${slug}/workflows`);
                     },
                     onError: (error) => {
-                        toast.error(`Failed to create workflow: ${error.message}`);
+                        toast.error(`Failed to publish workflow: ${error.message}`);
                     },
                 }
             );
         },
         [workflowMeta, submitMutation, router, slug]
+    );
+
+    // Handle save as draft (updates sessionStorage only)
+    const handleSaveAsDraft = useCallback(
+        (nodes: Node[], edges: Edge[]) => {
+            if (!workflowMeta) return;
+
+            // Save workflow state to sessionStorage
+            const draftData = {
+                ...workflowMeta,
+                nodes,
+                edges,
+                last_saved: new Date().toISOString(),
+            };
+
+            sessionStorage.setItem('new-workflow-data', JSON.stringify(draftData));
+            toast.success('Draft saved locally');
+        },
+        [workflowMeta]
     );
 
     if (!workflowMeta) {
@@ -86,8 +105,10 @@ export default function NewWorkflowBuilderPage() {
     // Get schema for this workflow type
     const schemaConfig = getSchemaForWorkflowType(workflowMeta.workflow_type);
 
-    // Start with empty canvas (just Start step)
-    const emptyTemplate = createEmptyTemplate();
+    // Load draft from sessionStorage if available, otherwise start with empty canvas
+    const template = workflowMeta.nodes && workflowMeta.edges
+        ? { nodes: workflowMeta.nodes, edges: workflowMeta.edges }
+        : createEmptyTemplate();
 
     const views: IQPanelViewType[] = [
         {
@@ -111,8 +132,9 @@ export default function NewWorkflowBuilderPage() {
                     <div className="flex-1">
                         <WorkflowBuilder
                             workflowSchemaConfig={schemaConfig}
-                            template={emptyTemplate}
-                            onSubmit={handleSubmit}
+                            template={template}
+                            onSubmit={handlePublish}
+                            onSaveAsDraft={handleSaveAsDraft}
                             isSubmitting={submitMutation.isPending}
                         />
                     </div>

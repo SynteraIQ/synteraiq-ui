@@ -21,7 +21,6 @@ import {
 } from '@synteraiq/design-system';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useMutateSubmitWorkflow } from '@/src/features/workflow-builder/api/use-workflow-api';
-import { createEmptyTemplate } from '@/src/features/workflow-builder/utils/template-generator';
 import { toast } from 'sonner';
 
 interface CreateWorkflowDialogProps {
@@ -61,8 +60,40 @@ export function CreateWorkflowDialog({ isOpen, onClose }: CreateWorkflowDialogPr
             return;
         }
 
-        // Create empty template (just Start step)
-        const emptyTemplate = createEmptyTemplate();
+        // Create minimal valid workflow (Start + End + 1 edge)
+        // Backend requires at least 2 nodes and 1 edge for validation
+        const minimalTemplate = {
+            nodes: [
+                {
+                    id: 'start-1',
+                    type: 'start',
+                    position: { x: 400, y: 100 },
+                    data: {
+                        nodeType: 'start',
+                        label: 'Start',
+                    },
+                },
+                {
+                    id: 'end-1',
+                    type: 'end',
+                    position: { x: 400, y: 300 },
+                    data: {
+                        nodeType: 'end',
+                        label: 'End',
+                    },
+                },
+            ],
+            edges: [
+                {
+                    id: 'start-1-end-1',
+                    source: 'start-1',
+                    target: 'end-1',
+                    type: 'buttonEdge',
+                    sourceHandle: 'start-source',
+                    targetHandle: 'end-target',
+                },
+            ],
+        };
 
         // Create workflow in database first
         submitMutation.mutate(
@@ -71,8 +102,8 @@ export function CreateWorkflowDialog({ isOpen, onClose }: CreateWorkflowDialogPr
                 description: description.trim(),
                 workflow_type: workflowType,
                 react_flow: {
-                    nodes: emptyTemplate.nodes,
-                    edges: emptyTemplate.edges,
+                    nodes: minimalTemplate.nodes,
+                    edges: minimalTemplate.edges,
                 },
             },
             {

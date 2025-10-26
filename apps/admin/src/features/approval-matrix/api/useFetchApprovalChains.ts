@@ -19,9 +19,7 @@ export const useFetchApprovalChains = () => {
       }
       
       const result = await response.json();
-      
-      // Backend returns ApprovalChainListResponse directly (not wrapped)
-      return result as ApprovalChainListResponse;
+      return result.data as ApprovalChainListResponse;
     },
   });
 };

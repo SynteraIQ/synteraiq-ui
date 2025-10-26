@@ -59,6 +59,12 @@ export interface ApprovalChainCreateRequest {
   levels: ApprovalLevelRequest[];
 }
 
+export interface ApprovalChainUpdateRequest {
+  name?: string;
+  description?: string | null;
+  is_active?: boolean;
+}
+
 export interface ApprovalMatrixCreateRequest {
   name: string;
   description?: string | null;

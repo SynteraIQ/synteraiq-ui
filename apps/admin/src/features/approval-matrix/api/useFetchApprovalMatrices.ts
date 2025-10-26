@@ -38,14 +38,7 @@ export const useFetchApprovalMatrices = (params: FetchMatricesParams = {}) => {
       }
       
       const result = await response.json();
-      
-      // Handle different response formats
-      if (result.data) {
-        return result.data as ApprovalMatrixListResponse;
-      }
-      
-      // Fallback: return empty list
-      return { items: [], total: 0 } as ApprovalMatrixListResponse;
+      return result.data as ApprovalMatrixListResponse;
     },
   });
 };

@@ -6,6 +6,7 @@ import { DynamicNode } from '@/src/features/workflow-builder/nodes/dynamic/Dynam
 import { CustomButtonEdge } from '@/src/features/workflow-builder/edges/CustomButtonEdge';
 import { ExecutionEdge } from '@/src/features/workflow-builder/edges/ExecutionEdge';
 import { OutputDialog } from '@/src/features/workflow-builder/ui/OutputDialog/OutputDialog';
+import { StepPalette } from '@/src/features/workflow-builder/ui/StepPalette/StepPalette';
 import { Button } from '@synteraiq/design-system';
 import {
     Background,
@@ -30,6 +31,7 @@ import { WorkflowSchemaProvider, type NodeActionsCallback } from '@/src/features
 import { applySchemaConstraints } from '@/src/features/workflow-builder/model/schema-parser';
 import { validateAllNodes } from '@/src/features/workflow-builder/utils/workflow-validation';
 import { WorkflowStepStatus } from '@/src/features/workflow-builder/api/use-fetch-workflow-running-status';
+import { createNodeFromStepType } from '@/src/features/workflow-builder/utils/template-generator';
 
 interface WorkflowBuilderProps {
     workflowSchemaConfig: WorkflowSchema;
@@ -111,6 +113,34 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, h
     const { setSchema, setReadonly } = useWorkflowSchemaContext();
     const { getNodes, getEdges, getNode, setCenter } = useReactFlow();
 
+    // Handle adding a step from the palette
+    const handleAddStep = useCallback((stepType: string) => {
+        const currentNodes = getNodes();
+
+        // Calculate position: place below the last node
+        let maxY = 100; // Start below header
+        currentNodes.forEach(node => {
+            const nodeBottom = node.position.y + (node.height || 100);
+            if (nodeBottom > maxY) {
+                maxY = nodeBottom;
+            }
+        });
+
+        // Create new node with vertical offset
+        const newNode = createNodeFromStepType(stepType, {
+            x: 400, // Center horizontally
+            y: maxY + 100, // Add spacing below last node
+        });
+
+        // Apply schema constraints to the new node
+        const constrainedNode = applySchemaConstraints([newNode], workflowSchemaConfig)[0];
+
+        // Add node to canvas
+        _setNodes((nodes) => [...nodes, constrainedNode]);
+
+        toast.success(`Added ${workflowSchemaConfig.nodeSchemas[stepType]?.display.label || stepType}`);
+    }, [getNodes, _setNodes, workflowSchemaConfig]);
+
     // Use workflow execution hook - enabled when execution data is present
     useWorkflowExecution(executionStatusData, isExecutionView);
 
@@ -187,29 +217,36 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, h
     }, [getNodes, getEdges, workflowSchemaConfig, onSubmit]);
 
     return (
-        <div className="border border-border rounded-lg h-full w-full relative">
-            <ReactFlow
-                nodes={nodes}
-                edges={edges}
-                onNodesChange={onNodesChange}
-                onEdgesChange={onEdgesChange}
+        <div className="border border-border rounded-lg h-full w-full relative flex">
+            {/* Step Palette - Always visible on the left (only in builder mode) */}
+            {!isExecutionView && (
+                <StepPalette onAddStep={handleAddStep} />
+            )}
 
-                isValidConnection={isValidConnection}
-                nodeTypes={nodeTypes}
-                edgeTypes={edgeTypes}
-                nodesDraggable={false}
-                nodesFocusable={false}
-                nodesConnectable={false}
-                edgesReconnectable={false}
-                edgesFocusable={false}
-                defaultEdgeOptions={{
-                    selectable: false,
-                    focusable: false,
-                }}
-            >
-                <Controls showInteractive={false} showFitView={false} />
-                <Background />
-            </ReactFlow>
+            {/* Main Canvas */}
+            <div className="flex-1 relative">
+                <ReactFlow
+                    nodes={nodes}
+                    edges={edges}
+                    onNodesChange={onNodesChange}
+                    onEdgesChange={onEdgesChange}
+
+                    isValidConnection={isValidConnection}
+                    nodeTypes={nodeTypes}
+                    edgeTypes={edgeTypes}
+                    nodesDraggable={false}
+                    nodesFocusable={false}
+                    nodesConnectable={false}
+                    edgesReconnectable={false}
+                    edgesFocusable={false}
+                    defaultEdgeOptions={{
+                        selectable: false,
+                        focusable: false,
+                    }}
+                >
+                    <Controls showInteractive={false} showFitView={false} />
+                    <Background />
+                </ReactFlow>
 
             {/* right side control buttons */}
             <div className="absolute top-4 right-4 z-50 flex flex-col gap-2">
@@ -249,13 +286,14 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, h
                 </div>
             )}
 
-            {/* Output Dialog */}
-            <OutputDialog
-                open={outputDialogOpen}
-                onOpenChange={setOutputDialogOpen}
-                nodes={nodes}
-                edges={edges}
-            />
+                {/* Output Dialog */}
+                <OutputDialog
+                    open={outputDialogOpen}
+                    onOpenChange={setOutputDialogOpen}
+                    nodes={nodes}
+                    edges={edges}
+                />
+            </div>
         </div>
     );
 }

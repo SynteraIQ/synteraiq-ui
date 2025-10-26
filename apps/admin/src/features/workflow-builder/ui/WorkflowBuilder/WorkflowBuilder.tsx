@@ -119,16 +119,15 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
     // Handle adding a step from the palette
     const handleAddStep = useCallback((stepType: string) => {
         const currentNodes = getNodes();
-        const currentEdges = getEdges();
 
         // Calculate position: place below the last node
         let maxY = 100; // Start below header
-        let lastNode: Node | null = null;
+        let lastNodeId: string | null = null;
         currentNodes.forEach(node => {
             const nodeBottom = node.position.y + (node.height || 100);
             if (nodeBottom > maxY) {
                 maxY = nodeBottom;
-                lastNode = node;
+                lastNodeId = node.id;
             }
         });
 
@@ -142,28 +141,31 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
         const constrainedNode = applySchemaConstraints([newNode], workflowSchemaConfig)[0];
 
         // Create edge from last node to new node (if there is a last node)
-        if (lastNode) {
-            // Get the node schema to find the correct handles
-            const lastNodeSchema = workflowSchemaConfig.nodeSchemas[lastNode.type || ''];
-            const newNodeSchema = workflowSchemaConfig.nodeSchemas[stepType];
+        if (lastNodeId) {
+            const lastNode = currentNodes.find(n => n.id === lastNodeId);
+            if (lastNode?.type) {
+                // Get the node schema to find the correct handles
+                const lastNodeSchema = workflowSchemaConfig.nodeSchemas[lastNode.type];
+                const newNodeSchema = workflowSchemaConfig.nodeSchemas[stepType];
 
-            // Find source handle (from last node)
-            const sourceHandle = lastNodeSchema?.handles?.find(h => h.type === 'source');
-            // Find target handle (to new node)
-            const targetHandle = newNodeSchema?.handles?.find(h => h.type === 'target');
+                // Find source handle (from last node)
+                const sourceHandle = lastNodeSchema?.handles?.find(h => h.type === 'source');
+                // Find target handle (to new node)
+                const targetHandle = newNodeSchema?.handles?.find(h => h.type === 'target');
 
-            if (sourceHandle && targetHandle) {
-                const newEdge: Edge = {
-                    id: `${lastNode.id}-${constrainedNode.id}`,
-                    source: lastNode.id,
-                    target: constrainedNode.id,
-                    type: 'buttonEdge',
-                    sourceHandle: sourceHandle.id,
-                    targetHandle: targetHandle.id,
-                };
+                if (sourceHandle && targetHandle) {
+                    const newEdge: Edge = {
+                        id: `${lastNode.id}-${constrainedNode.id}`,
+                        source: lastNode.id,
+                        target: constrainedNode.id,
+                        type: 'buttonEdge',
+                        sourceHandle: sourceHandle.id,
+                        targetHandle: targetHandle.id,
+                    };
 
-                // Add edge to canvas
-                _setEdges((edges) => [...edges, newEdge]);
+                    // Add edge to canvas
+                    _setEdges((edges) => [...edges, newEdge]);
+                }
             }
         }
 
@@ -171,7 +173,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
         _setNodes((nodes) => [...nodes, constrainedNode]);
 
         toast.success(`Added ${workflowSchemaConfig.nodeSchemas[stepType]?.display.label || stepType}`);
-    }, [getNodes, getEdges, _setNodes, _setEdges, workflowSchemaConfig]);
+    }, [getNodes, _setNodes, _setEdges, workflowSchemaConfig]);
 
     // Use workflow execution hook - enabled when execution data is present
     useWorkflowExecution(executionStatusData, isExecutionView);

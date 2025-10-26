@@ -19,6 +19,9 @@ export default function NewWorkflowBuilderPage() {
         name: string;
         description: string;
         workflow_type: string;
+        nodes?: Node[];
+        edges?: Edge[];
+        last_saved?: string;
     } | null>(null);
 
     // Mutation for creating workflow
@@ -26,19 +29,33 @@ export default function NewWorkflowBuilderPage() {
 
     // Load workflow metadata from session storage
     useEffect(() => {
+        // Check if we're in the browser (sessionStorage only available client-side)
+        if (typeof window === 'undefined') return;
+
         const data = sessionStorage.getItem('new-workflow-data');
         if (data) {
             try {
                 const parsed = JSON.parse(data);
+
+                // Validate the data structure - ensure it has required fields
+                if (!parsed.name || !parsed.workflow_type) {
+                    console.warn('Invalid workflow data structure, clearing...');
+                    sessionStorage.removeItem('new-workflow-data');
+                    toast.error('Workflow data was corrupted. Please start again.');
+                    router.push(`/${slug}/workflows`);
+                    return;
+                }
+
                 setWorkflowMeta(parsed);
             } catch (error) {
                 console.error('Failed to parse workflow data:', error);
-                toast.error('Invalid workflow data');
+                sessionStorage.removeItem('new-workflow-data'); // Clear corrupted data
+                toast.error('Invalid workflow data. Please start again.');
                 router.push(`/${slug}/workflows`);
             }
         } else {
             // No workflow data, redirect back
-            toast.error('No workflow data found');
+            toast.error('No workflow data found. Please create a new workflow.');
             router.push(`/${slug}/workflows`);
         }
     }, [router, slug]);
@@ -80,6 +97,9 @@ export default function NewWorkflowBuilderPage() {
         (nodes: Node[], edges: Edge[]) => {
             if (!workflowMeta) return;
 
+            // Check if we're in the browser
+            if (typeof window === 'undefined') return;
+
             // Save workflow state to sessionStorage
             const draftData = {
                 ...workflowMeta,
@@ -97,18 +117,34 @@ export default function NewWorkflowBuilderPage() {
     if (!workflowMeta) {
         return (
             <div className="flex items-center justify-center h-screen">
-                <div className="text-sm text-muted-foreground">Loading...</div>
+                <div className="text-sm text-muted-foreground">Loading workflow data...</div>
             </div>
         );
     }
 
     // Get schema for this workflow type
-    const schemaConfig = getSchemaForWorkflowType(workflowMeta.workflow_type);
+    let schemaConfig;
+    let template;
 
-    // Load draft from sessionStorage if available, otherwise start with empty canvas
-    const template = workflowMeta.nodes && workflowMeta.edges
-        ? { nodes: workflowMeta.nodes, edges: workflowMeta.edges }
-        : createEmptyTemplate();
+    try {
+        schemaConfig = getSchemaForWorkflowType(workflowMeta.workflow_type);
+
+        // Load draft from sessionStorage if available, otherwise start with empty canvas
+        template = workflowMeta.nodes && workflowMeta.edges
+            ? { nodes: workflowMeta.nodes, edges: workflowMeta.edges }
+            : createEmptyTemplate();
+    } catch (error) {
+        console.error('Error loading workflow configuration:', error);
+        sessionStorage.removeItem('new-workflow-data');
+        return (
+            <div className="flex items-center justify-center h-screen">
+                <div className="text-center">
+                    <div className="text-sm text-destructive mb-2">Failed to load workflow configuration</div>
+                    <div className="text-xs text-muted-foreground">Please try creating a new workflow</div>
+                </div>
+            </div>
+        );
+    }
 
     const views: IQPanelViewType[] = [
         {

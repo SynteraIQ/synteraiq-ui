@@ -97,7 +97,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             ],
             constraints: {
                 deletable: false,
-                canAdd: false,
+                canAdd: true,
             },
             defaultData: {
                 nodeType: 'start',
@@ -307,11 +307,108 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             },
             constraints: {
                 deletable: true,
-                canAdd: false,
+                canAdd: true,
             },
             defaultData: {
                 nodeType: 'role',
                 label: 'Role Approval',
+            },
+        },
+
+        // Approval Step
+        approval: {
+            type: 'approval',
+            display: {
+                label: 'Approval',
+                description: 'Requires approval to proceed',
+                category: 'Approval Steps',
+            },
+            style: {
+                background: 'bg-gradient-to-br from-amber-50 to-orange-50',
+                borderRadius: 'rounded-lg',
+                shadow: 'shadow-md',
+                hover: 'hover:shadow-lg',
+            },
+            header: {
+                icon: 'CheckCircle',
+                iconBackground: 'bg-gradient-to-br from-amber-500 to-orange-600',
+                iconColor: 'text-white',
+            },
+            content: {
+                type: 'dynamic',
+                fields: [
+                    {
+                        type: 'keyValue',
+                        sourceField: 'approvalType',
+                        label: 'Type',
+                        placeholder: 'Select approval type',
+                        showIfEmpty: true,
+                    },
+                    {
+                        type: 'keyValue',
+                        sourceField: 'approverRoles',
+                        label: 'Approvers',
+                        placeholder: 'Select roles',
+                        showIfEmpty: true,
+                        valueFormatter: (value: any) => {
+                            if (Array.isArray(value) && value.length > 0) {
+                                return `${value.length} role(s)`;
+                            }
+                            return '';
+                        },
+                    },
+                ],
+            },
+            handles: [
+                {
+                    id: 'approval-target',
+                    type: 'target',
+                    position: 'top',
+                },
+                {
+                    id: 'approval-source',
+                    type: 'source',
+                    position: 'bottom',
+                },
+            ],
+            dataSchema: {
+                fields: {
+                    label: {
+                        type: 'string',
+                        required: true,
+                        label: 'Step Label',
+                        default: 'Approval',
+                    },
+                    approvalType: {
+                        type: 'select',
+                        required: true,
+                        label: 'Approval Type',
+                        description: 'How should approvers approve this step?',
+                        default: 'any',
+                        options: [
+                            { value: 'any', label: 'Any One Approver' },
+                            { value: 'all', label: 'All Approvers (Unanimous)' },
+                            { value: 'majority', label: 'Majority' },
+                        ],
+                    },
+                    approverRoles: {
+                        type: 'multiselect',
+                        required: true,
+                        label: 'Approver Roles',
+                        description: 'Select one or more roles that can approve',
+                        options: [], // Will be populated from backend
+                    },
+                },
+            },
+            constraints: {
+                deletable: true,
+                canAdd: true,
+            },
+            defaultData: {
+                nodeType: 'approval',
+                label: 'Approval',
+                approvalType: 'any',
+                approverRoles: [],
             },
         },
 
@@ -380,7 +477,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             },
             constraints: {
                 deletable: true,
-                canAdd: false,
+                canAdd: true,
             },
             defaultData: {
                 nodeType: 'emailNotification',

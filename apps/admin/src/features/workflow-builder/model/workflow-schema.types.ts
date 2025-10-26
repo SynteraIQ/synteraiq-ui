@@ -301,6 +301,9 @@ export interface DataFieldSchema {
   /** Description/help text (optional) */
   description?: string;
 
+  /** Options for select/multiselect fields (optional) */
+  options?: Array<{ value: unknown; label: string }>;
+
   /** Validation rules (optional - for advanced validation) */
   validation?: {
     /** Minimum value - for numbers (optional) */
@@ -362,7 +365,9 @@ export type DataFieldType =
   | 'user'
   | 'email'
   | 'url'
-  | 'json';
+  | 'json'
+  | 'select'
+  | 'multiselect';
 
 
 
@@ -410,6 +415,9 @@ export interface ContentFieldMapping {
 
   /** Property path within the sourceField value (for nested objects) */
   valuePath?: string;
+
+  /** Custom formatter function to transform the value before display */
+  valueFormatter?: (value: any) => string | null;
 }
 
 // ============================================================================

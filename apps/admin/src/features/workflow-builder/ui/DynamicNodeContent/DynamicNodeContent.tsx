@@ -40,14 +40,19 @@ export function DynamicNodeContent({ data, fields }: DynamicNodeContentProps) {
                     ? getNestedValue(rawValue, field.valuePath)
                     : rawValue;
 
+                // Apply valueFormatter if provided
+                const formattedValue = field.valueFormatter && rawValue !== undefined && rawValue !== null
+                    ? field.valueFormatter(rawValue)
+                    : value;
+
                 // Determine if we should show this field
-                const hasValue = value !== undefined && value !== null && value !== '';
+                const hasValue = formattedValue !== undefined && formattedValue !== null && formattedValue !== '';
                 const shouldShow = hasValue || field.showIfEmpty;
 
                 if (!shouldShow) return null;
 
                 // Use placeholder if no value
-                const displayValue = hasValue ? value : (field.placeholder || '');
+                const displayValue = hasValue ? formattedValue : (field.placeholder || '');
 
                 switch (field.type) {
                     case 'paragraph':

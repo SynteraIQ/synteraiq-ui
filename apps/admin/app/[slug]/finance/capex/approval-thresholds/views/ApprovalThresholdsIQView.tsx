@@ -28,6 +28,7 @@ import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchApprovalMatrices } from '@/src/features/approval-matrix/api/useFetchApprovalMatrices';
 import { useFetchApprovalChains } from '@/src/features/approval-matrix/api/useFetchApprovalChains';
 import { useDeleteApprovalMatrix } from '@/src/features/approval-matrix/api/useDeleteApprovalMatrix';
+import { CreateApprovalMatrixDialog } from '@/src/features/approval-matrix/ui/CreateApprovalMatrixDialog/CreateApprovalMatrixDialog';
 import { CAPEX_SUBMENU_TABS } from '@/src/config/playbook-navigation';
 import type { ApprovalMatrix } from '@/src/features/approval-matrix/model/types';
 
@@ -271,7 +272,14 @@ export const ApprovalThresholdsIQView = () => {
         />
       </div>
 
-      {/* TODO: Create and Edit Dialogs */}
+      {/* Create Dialog */}
+      <CreateApprovalMatrixDialog
+        isOpen={isCreateDialogOpen}
+        onClose={() => setIsCreateDialogOpen(false)}
+        existingChains={chains}
+      />
+
+      {/* TODO: Edit Dialog */}
     </IQPanelView>
   );
 };

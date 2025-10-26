@@ -29,6 +29,7 @@ import { useFetchApprovalMatrices } from '@/src/features/approval-matrix/api/use
 import { useFetchApprovalChains } from '@/src/features/approval-matrix/api/useFetchApprovalChains';
 import { useDeleteApprovalMatrix } from '@/src/features/approval-matrix/api/useDeleteApprovalMatrix';
 import { CreateApprovalMatrixDialog } from '@/src/features/approval-matrix/ui/CreateApprovalMatrixDialog/CreateApprovalMatrixDialog';
+import { EditApprovalMatrixDialog } from '@/src/features/approval-matrix/ui/EditApprovalMatrixDialog/EditApprovalMatrixDialog';
 import { CAPEX_SUBMENU_TABS } from '@/src/config/playbook-navigation';
 import type { ApprovalMatrix } from '@/src/features/approval-matrix/model/types';
 
@@ -279,7 +280,12 @@ export const ApprovalThresholdsIQView = () => {
         existingChains={chains}
       />
 
-      {/* TODO: Edit Dialog */}
+      {/* Edit Dialog */}
+      <EditApprovalMatrixDialog
+        matrix={matrixToEdit}
+        isOpen={!!matrixToEdit}
+        onClose={() => setMatrixToEdit(null)}
+      />
     </IQPanelView>
   );
 };

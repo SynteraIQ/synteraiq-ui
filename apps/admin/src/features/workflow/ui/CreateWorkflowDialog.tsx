@@ -20,8 +20,6 @@ import {
     SelectValue,
 } from '@synteraiq/design-system';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
-import { useMutateSubmitWorkflow } from '@/src/features/workflow-builder/api/use-workflow-api';
-import { toast } from 'sonner';
 
 interface CreateWorkflowDialogProps {
     isOpen: boolean;
@@ -43,9 +41,6 @@ export function CreateWorkflowDialog({ isOpen, onClose }: CreateWorkflowDialogPr
     const [workflowType, setWorkflowType] = useState('custom');
     const [errors, setErrors] = useState<{ name?: string }>({});
 
-    // Mutation for creating workflow in database
-    const submitMutation = useMutateSubmitWorkflow();
-
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
@@ -60,71 +55,28 @@ export function CreateWorkflowDialog({ isOpen, onClose }: CreateWorkflowDialogPr
             return;
         }
 
-        // Create minimal valid workflow (Start + End + 1 edge)
-        // Backend requires at least 2 nodes and 1 edge for validation
-        const minimalTemplate = {
-            nodes: [
-                {
-                    id: 'start-1',
-                    type: 'start',
-                    position: { x: 400, y: 100 },
-                    data: {
-                        nodeType: 'start',
-                        label: 'Start',
-                    },
-                },
-                {
-                    id: 'end-1',
-                    type: 'end',
-                    position: { x: 400, y: 300 },
-                    data: {
-                        nodeType: 'end',
-                        label: 'End',
-                    },
-                },
-            ],
-            edges: [
-                {
-                    id: 'start-1-end-1',
-                    source: 'start-1',
-                    target: 'end-1',
-                    type: 'buttonEdge',
-                    sourceHandle: 'start-source',
-                    targetHandle: 'end-target',
-                },
-            ],
+        // For now, navigate to builder without saving to database
+        // TODO: Backend needs to support draft mode or builder mode that allows saving incomplete workflows
+
+        // Store workflow metadata in session storage for builder to use
+        const workflowData = {
+            name: name.trim(),
+            description: description.trim(),
+            workflow_type: workflowType,
+            is_new: true,
         };
 
-        // Create workflow in database first
-        submitMutation.mutate(
-            {
-                name: name.trim(),
-                description: description.trim(),
-                workflow_type: workflowType,
-                react_flow: {
-                    nodes: minimalTemplate.nodes,
-                    edges: minimalTemplate.edges,
-                },
-            },
-            {
-                onSuccess: (response) => {
-                    toast.success('Workflow created successfully!');
+        sessionStorage.setItem('new-workflow-data', JSON.stringify(workflowData));
 
-                    // Navigate to builder with workflow ID
-                    router.push(`/${slug}/workflows/${response.id}/builder`);
+        // Navigate to builder in "new" mode
+        router.push(`/${slug}/workflows/new/builder`);
 
-                    // Reset form and close
-                    setName('');
-                    setDescription('');
-                    setWorkflowType('custom');
-                    setErrors({});
-                    onClose();
-                },
-                onError: (error) => {
-                    toast.error(`Failed to create workflow: ${error.message}`);
-                },
-            }
-        );
+        // Reset form and close
+        setName('');
+        setDescription('');
+        setWorkflowType('custom');
+        setErrors({});
+        onClose();
     };
 
     const handleClose = () => {
@@ -200,15 +152,11 @@ export function CreateWorkflowDialog({ isOpen, onClose }: CreateWorkflowDialogPr
                             type="button"
                             variant="outline"
                             onClick={handleClose}
-                            disabled={submitMutation.isPending}
                         >
                             Cancel
                         </Button>
-                        <Button
-                            type="submit"
-                            disabled={submitMutation.isPending}
-                        >
-                            {submitMutation.isPending ? 'Creating...' : 'Create Workflow'}
+                        <Button type="submit">
+                            Start Building
                         </Button>
                     </DialogFooter>
                 </form>

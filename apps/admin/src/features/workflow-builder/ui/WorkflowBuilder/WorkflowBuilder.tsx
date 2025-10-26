@@ -260,11 +260,6 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
 
     return (
         <div className="border border-border rounded-lg h-full w-full relative flex">
-            {/* Step Palette - Always visible on the left (only in builder mode) */}
-            {!isExecutionView && (
-                <StepPalette onAddStep={handleAddStep} />
-            )}
-
             {/* Main Canvas */}
             <div className="flex-1 relative">
                 <ReactFlow
@@ -354,6 +349,11 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                     edges={edges}
                 />
             </div>
+
+            {/* Step Palette - Always visible on the right (only in builder mode) */}
+            {!isExecutionView && (
+                <StepPalette onAddStep={handleAddStep} />
+            )}
         </div>
     );
 }

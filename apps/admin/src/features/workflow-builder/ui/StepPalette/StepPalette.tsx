@@ -66,12 +66,12 @@ export function StepPalette({ onAddStep }: StepPaletteProps) {
     };
 
     return (
-        <div className="w-64 h-full border-r border-border bg-background flex flex-col">
+        <div className="w-72 h-full border-l border-border bg-muted/30 flex flex-col">
             {/* Header */}
-            <div className="px-4 py-3 border-b border-border">
-                <h2 className="text-sm font-semibold">Step Palette</h2>
+            <div className="px-4 py-4 border-b border-border bg-background/50">
+                <h2 className="text-sm font-semibold">Add Steps</h2>
                 <p className="text-xs text-muted-foreground mt-1">
-                    Click to add steps to your workflow
+                    Click a step to add it to your workflow
                 </p>
             </div>
 

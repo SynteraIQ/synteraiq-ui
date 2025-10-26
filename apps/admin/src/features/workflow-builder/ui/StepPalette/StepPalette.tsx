@@ -27,6 +27,11 @@ export function StepPalette({ onAddStep }: StepPaletteProps) {
     const groupedSteps = useMemo<GroupedSteps>(() => {
         const groups: GroupedSteps = {};
 
+        // Guard against undefined schema
+        if (!schema?.nodeSchemas) {
+            return groups;
+        }
+
         Object.entries(schema.nodeSchemas).forEach(([type, nodeSchema]) => {
             // Skip steps that should be ignored in catalogue
             if (nodeSchema.display.ignoreInCatalogue) {

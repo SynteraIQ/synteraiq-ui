@@ -8,8 +8,13 @@ export interface ApprovalLevel {
   id: string;
   chain_id: string;
   level_order: number;
-  role_code: string;
-  role_title: string;
+  business_role_id: string;
+  business_role?: {
+    id: string;
+    code: string;
+    name: string;
+    scope: string;
+  } | null;
   sla_hours?: number | null;
   can_delegate: boolean;
   is_parallel: boolean;
@@ -46,8 +51,7 @@ export interface ApprovalMatrix {
 // Request types
 export interface ApprovalLevelRequest {
   level_order: number;
-  role_code: string;
-  role_title: string;
+  business_role_id: string;
   sla_hours?: number | null;
   can_delegate?: boolean;
   is_parallel?: boolean;

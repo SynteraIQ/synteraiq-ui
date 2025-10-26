@@ -86,7 +86,7 @@ export const EditChainDialog = ({ chain, isOpen, onClose }: EditChainDialogProps
   const levelFlow = chain.levels
     ? chain.levels
         .sort((a, b) => a.level_order - b.level_order)
-        .map(l => l.role_code)
+        .map(l => l.business_role?.code || 'Unknown')
         .join(' → ')
     : 'No levels';
 

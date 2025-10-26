@@ -93,22 +93,22 @@ export const ApprovalChainsIQView = () => {
       ),
     },
     {
-      key: 'levels',
-      label: 'Approval Flow',
+      key: 'roles',
+      label: 'Roles',
       render: (chain: ApprovalChain) => {
         if (!chain.levels || chain.levels.length === 0) {
-          return <span className="text-xs text-muted-foreground">No levels</span>;
+          return <span className="text-xs text-muted-foreground">No roles</span>;
         }
         
-        const flow = chain.levels
+        const roles = chain.levels
           .sort((a, b) => a.level_order - b.level_order)
-          .map(l => l.role_code)
+          .map(l => l.business_role?.code || 'Unknown')
           .join(' → ');
         
         return (
           <div className="flex items-center gap-2">
             <GitBranch className="h-3 w-3 text-blue-600" />
-            <span className="font-mono text-xs">{flow}</span>
+            <span className="font-mono text-xs">{roles}</span>
             <Badge variant="outline" className="text-xs">
               {chain.levels.length} {chain.levels.length === 1 ? 'level' : 'levels'}
             </Badge>

@@ -183,7 +183,7 @@ export const CreateApprovalMatrixDialog = ({
                       <div className="flex flex-col">
                         <span className="font-medium">{chain.name}</span>
                         <span className="text-xs text-muted-foreground">
-                          {chain.levels.map(l => l.role_code).join(' → ')} ({chain.levels.length} levels)
+                          {chain.levels.map(l => l.business_role?.code || 'Unknown').join(' → ')} ({chain.levels.length} levels)
                         </span>
                       </div>
                     </SelectItem>

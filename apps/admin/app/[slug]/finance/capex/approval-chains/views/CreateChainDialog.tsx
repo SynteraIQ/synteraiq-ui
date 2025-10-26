@@ -16,10 +16,16 @@ import {
   Button,
   Input,
   Label,
-  Badge
+  Badge,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
 } from '@synteraiq/design-system';
 import { Plus, X } from 'lucide-react';
 import { useCreateApprovalChain } from '@/src/features/approval-matrix/api/useCreateApprovalChain';
+import { useFetchBusinessRoles } from '@/src/features/business-roles/api/useFetchBusinessRoles';
 import type { ApprovalLevelRequest } from '@/src/features/approval-matrix/model/types';
 
 interface CreateChainDialogProps {
@@ -31,19 +37,20 @@ export const CreateChainDialog = ({ isOpen, onClose }: CreateChainDialogProps) =
   const [chainName, setChainName] = useState('');
   const [chainDescription, setChainDescription] = useState('');
   const [levels, setLevels] = useState<ApprovalLevelRequest[]>([
-    { level_order: 1, role_code: 'GM', role_title: 'General Manager', can_delegate: false },
+    { level_order: 1, business_role_id: '', can_delegate: false },
   ]);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const createMutation = useCreateApprovalChain();
+  const { data: businessRolesData } = useFetchBusinessRoles();
+  const businessRoles = businessRolesData || [];
 
   // Add level
   const handleAddLevel = () => {
     const nextOrder = levels.length + 1;
     setLevels([...levels, {
       level_order: nextOrder,
-      role_code: '',
-      role_title: '',
+      business_role_id: '',
       can_delegate: false,
     }]);
   };
@@ -70,9 +77,9 @@ export const CreateChainDialog = ({ isOpen, onClose }: CreateChainDialogProps) =
       newErrors.chainName = 'Chain name is required';
     }
     
-    const invalidLevels = levels.filter(l => !l.role_code || !l.role_title);
+    const invalidLevels = levels.filter(l => !l.business_role_id);
     if (invalidLevels.length > 0) {
-      newErrors.levels = 'All levels must have role code and title';
+      newErrors.levels = 'All levels must have a business role selected';
     }
 
     setErrors(newErrors);
@@ -103,7 +110,7 @@ export const CreateChainDialog = ({ isOpen, onClose }: CreateChainDialogProps) =
   const handleClose = () => {
     setChainName('');
     setChainDescription('');
-    setLevels([{ level_order: 1, role_code: 'GM', role_title: 'General Manager', can_delegate: false }]);
+    setLevels([{ level_order: 1, business_role_id: '', can_delegate: false }]);
     setErrors({});
     onClose();
   };
@@ -182,19 +189,26 @@ export const CreateChainDialog = ({ isOpen, onClose }: CreateChainDialogProps) =
                         </Button>
                       )}
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <Input
-                        value={level.role_code}
-                        onChange={(e) => handleUpdateLevel(index, 'role_code', e.target.value.toUpperCase())}
-                        placeholder="Code (e.g., GM)"
-                        className="h-8 text-xs"
-                      />
-                      <Input
-                        value={level.role_title}
-                        onChange={(e) => handleUpdateLevel(index, 'role_title', e.target.value)}
-                        placeholder="Title (e.g., General Manager)"
-                        className="h-8 text-xs"
-                      />
+                    <div className="space-y-2">
+                      <Label className="text-xs">Business Role *</Label>
+                      <Select
+                        value={level.business_role_id}
+                        onValueChange={(value) => handleUpdateLevel(index, 'business_role_id', value)}
+                      >
+                        <SelectTrigger className="h-8 text-xs">
+                          <SelectValue placeholder="Select role..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {businessRoles.map((role) => (
+                            <SelectItem key={role.id} value={role.id} className="text-xs">
+                              <div className="flex flex-col">
+                                <span className="font-medium">{role.code} - {role.name}</span>
+                                <span className="text-[10px] text-muted-foreground">{role.scope} scope</span>
+                              </div>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
                   </div>
                 </div>

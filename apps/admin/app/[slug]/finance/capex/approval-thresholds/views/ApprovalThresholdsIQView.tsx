@@ -133,7 +133,7 @@ export const ApprovalThresholdsIQView = () => {
         
         const levelNames = chain.levels
           .sort((a, b) => a.level_order - b.level_order)
-          .map(l => l.role_code)
+          .map(l => l.business_role?.code || 'Unknown')
           .join(' → ');
         
         return (

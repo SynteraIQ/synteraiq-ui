@@ -12,7 +12,7 @@ import {
   LinearTable, 
   type LinearTableColumn, 
   IQPanelView, 
-  PlaybookSubNav, 
+  PlaybookSubNavWithDropdown, 
   getPlaybookColors,
   AddButton,
   Badge,
@@ -29,7 +29,7 @@ import { useFetchApprovalChains } from '@/src/features/approval-matrix/api/useFe
 import { useDeleteApprovalChain } from '@/src/features/approval-matrix/api/useDeleteApprovalChain';
 import { CreateChainDialog } from './CreateChainDialog';
 import { EditChainDialog } from './EditChainDialog';
-import { CAPEX_SUBMENU_TABS } from '@/src/config/playbook-navigation';
+import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
 import type { ApprovalChain } from '@/src/features/approval-matrix/model/types';
 
 export const ApprovalChainsIQView = () => {
@@ -157,13 +157,13 @@ export const ApprovalChainsIQView = () => {
       quickActions={quickActions}
       inputPlaceholder="Ask about approval chains, flow design, or role sequences..."
     >
-      <PlaybookSubNav
+      <PlaybookSubNavWithDropdown
         playbook={{
           name: 'AI CapEx Assistant',
           slug: 'capex',
           color: colors.hex
         }}
-        tabs={CAPEX_SUBMENU_TABS}
+        tabs={CAPEX_SUBMENU_TABS_V2}
         baseHref={prefix + '/finance/capex'}
         currentPath={pathname}
         queryParams={searchParams}

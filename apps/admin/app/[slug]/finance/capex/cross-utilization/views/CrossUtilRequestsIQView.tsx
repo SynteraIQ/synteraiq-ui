@@ -8,14 +8,14 @@
 
 import { useState, useMemo } from 'react';
 import { useRouter, usePathname, useParams, useSearchParams } from 'next/navigation';
-import { LinearTable, type LinearTableColumn as Column, IQPanelView, PlaybookSubNav, getPlaybookColors } from '@synteraiq/design-system';
+import { LinearTable, type LinearTableColumn as Column, IQPanelView, PlaybookSubNavWithDropdown, getPlaybookColors } from '@synteraiq/design-system';
 import { DollarSign } from 'lucide-react';
 import { formatCurrency } from '@/src/utils/format';
 import { formatDistanceToNow } from 'date-fns';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchCrossUtilRequests } from '@/src/features/finance/cross-utilization/api/useFetchCrossUtilRequests';
 import { CrossUtilStatusBadge } from '@/src/features/finance/cross-utilization/ui/CrossUtilStatusBadge/CrossUtilStatusBadge';
-import { CAPEX_SUBMENU_TABS } from '@/src/config/playbook-navigation';
+import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
 import type { CrossUtilizationRequest } from '@/src/features/finance/cross-utilization/model/types';
 
 export const CrossUtilRequestsIQView = () => {
@@ -195,13 +195,13 @@ export const CrossUtilRequestsIQView = () => {
       quickActions={quickActions}
       inputPlaceholder="Ask about budget reallocation, cross-utilization process, or approval workflows..."
     >
-      <PlaybookSubNav
+      <PlaybookSubNavWithDropdown
         playbook={{
           name: 'AI CapEx Assistant',
           slug: 'capex',
           color: colors.hex
         }}
-        tabs={CAPEX_SUBMENU_TABS}
+        tabs={CAPEX_SUBMENU_TABS_V2}
         baseHref={prefix + '/finance/capex'}
         currentPath={pathname}
         queryParams={searchParams}

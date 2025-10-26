@@ -5,7 +5,7 @@ import {
   IQPanelView,
   IQPanelViewType,
   getPlaybookColors,
-  PlaybookSubNav,
+  PlaybookSubNavWithDropdown,
   MetricCard,
   ErrorBoundary,
   linearTokens,
@@ -14,7 +14,7 @@ import { useRouter, useParams, usePathname, useSearchParams } from 'next/navigat
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { PlaybookBadge } from '@/src/ui/PlaybookBadge/PlaybookBadge';
 import { useFetchPlaybookByCode } from '@/src/hooks/useFetchPlaybookByCode';
-import { CAPEX_SUBMENU_TABS } from '@/src/config/playbook-navigation';
+import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
 import { CheckCircle, FileText, BarChart3, Lightbulb, TrendingUp } from 'lucide-react';
 
 const CapExInsightsView = () => {
@@ -93,13 +93,13 @@ const CapExInsightsView = () => {
       ]}
     >
       {/* Playbook Sub-Navigation */}
-      <PlaybookSubNav
+      <PlaybookSubNavWithDropdown
         playbook={{
           name: 'AI CapEx Assistant',
           slug: 'capex',
           color: colors.hex
         }}
-        tabs={CAPEX_SUBMENU_TABS}
+        tabs={CAPEX_SUBMENU_TABS_V2}
         baseHref={prefix + '/finance/capex'}
         currentPath={pathname}
         queryParams={searchParams}

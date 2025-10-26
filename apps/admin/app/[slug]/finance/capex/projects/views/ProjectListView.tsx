@@ -1,4 +1,4 @@
-import { IQPanelView, PlaybookSubNav, getPlaybookColors, linearTokens } from '@synteraiq/design-system';
+import { IQPanelView, PlaybookSubNavWithDropdown, getPlaybookColors, linearTokens } from '@synteraiq/design-system';
 import { ProjectList } from '@/src/features/projects/ui/ProjectList';
 import { useProjectIQ } from '@/src/providers/ProjectIQContext';
 import { ProjectDetailsTabWrapper } from '../sidebars/ProjectDetailsTabWrapper';
@@ -7,6 +7,7 @@ import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions'
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { useRouter, usePathname, useParams } from 'next/navigation';
+import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
 
 export const ProjectListViewComponent = () => {
     const router = useRouter();
@@ -35,23 +36,13 @@ export const ProjectListViewComponent = () => {
                 { id: 'details', label: 'Details', component: <ProjectDetailsTabWrapper /> },
             ]}
         >
-            <PlaybookSubNav
+            <PlaybookSubNavWithDropdown
                 playbook={{
                     name: 'AI CapEx Assistant',
                     slug: 'capex',
                     color: colors.hex
                 }}
-                tabs={[
-                    { id: 'insights', label: 'AI Insights', route: '', description: 'Analytics dashboard' },
-                    { id: 'aop', label: 'AOP Upload', route: '/aop', description: 'Upload annual operating plan' },
-                    { id: 'projects', label: 'Projects', route: '/projects', description: 'Track projects' },
-                    { id: 'proposals', label: 'Proposals', route: '/proposals', description: 'Manage proposals' },
-                    { id: 'approvals', label: 'Approvals', route: '/approvals', description: 'Review approvals' },
-                    { id: 'upload', label: 'Upload', route: '/upload', description: 'Upload CapEx documents' },
-                    { id: 'ask', label: 'Ask', route: '/ask', description: 'Ask about CapEx' },
-                    { id: 'workflow', label: 'Workflow', route: '/workflow', description: 'Manage workflow' }
-
-                ]}
+                tabs={CAPEX_SUBMENU_TABS_V2}
                 baseHref={prefix + '/finance/capex'}
                 currentPath={pathname}
                 onNavigate={(path) => router.push(path)}

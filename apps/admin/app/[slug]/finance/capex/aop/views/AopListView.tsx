@@ -5,7 +5,7 @@ import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions'
 import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploadAopProject';
 import { AopUploadHistoryList } from '@/src/features/aop/ui/AopUploadHistoryList';
 import { useAopIQ } from '@/src/providers/AopIQContext';
-import { Button, Card, Input, IQPanelView, useIqPanel, When, PlaybookSubNav, getPlaybookColors, linearTokens } from '@synteraiq/design-system';
+import { Button, Card, Input, IQPanelView, useIqPanel, When, PlaybookSubNavWithDropdown, getPlaybookColors, linearTokens } from '@synteraiq/design-system';
 import { useRouter, usePathname, useParams, useSearchParams } from 'next/navigation';
 import { ChartBar, FileText, FileUp, Search, Upload, X } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -14,7 +14,7 @@ import { AopDetailsSidebar } from '../sidebars/AopDetailsSidebar';
 import { AopInsightsSidebar } from '../sidebars/AopInsightsSidebar';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
-import { CAPEX_SUBMENU_TABS } from '@/src/config/playbook-navigation';
+import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
 
 export const AopListViewComponent = () => {
     const router = useRouter();
@@ -282,13 +282,13 @@ export const AopListViewComponent = () => {
             sidebarTabs={sidebarTabs}
             inputPlaceholder="Ask about budgets, variance analysis, reallocations, or generate reports..."
         >
-            <PlaybookSubNav
+            <PlaybookSubNavWithDropdown
                 playbook={{
                     name: 'AI CapEx Assistant',
                     slug: 'capex',
                     color: colors.hex
                 }}
-                tabs={CAPEX_SUBMENU_TABS}
+                tabs={CAPEX_SUBMENU_TABS_V2}
                 baseHref={prefix + '/finance/capex'}
                 currentPath={pathname}
                 queryParams={searchParams}

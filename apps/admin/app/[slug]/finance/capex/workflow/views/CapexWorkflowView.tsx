@@ -18,8 +18,8 @@ import { ApprovalActions } from '@/src/features/approvals/model/types';
 import { shouldShowAction } from '@/src/features/approvals/utils/actions';
 import { showErrorToast } from '@/src/utils/error-handler';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
-import { IQPanelView, PlaybookSubNav, getPlaybookColors } from '@synteraiq/design-system';
-import { CAPEX_SUBMENU_TABS } from '@/src/config/playbook-navigation';
+import { IQPanelView, PlaybookSubNavWithDropdown, getPlaybookColors } from '@synteraiq/design-system';
+import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
 import { CheckCircle, XCircle, Pause, PlayCircle, ExternalLink } from 'lucide-react';
 import type { Edge, Node } from '@xyflow/react';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -345,13 +345,13 @@ export const CapexWorkflowViewComponent = () => {
     return (
         <>
             <IQPanelView showChat={false}>
-                <PlaybookSubNav
+                <PlaybookSubNavWithDropdown
                     playbook={{
                         name: 'AI CapEx Assistant',
                         slug: 'capex',
                         color: colors.hex
                     }}
-                    tabs={CAPEX_SUBMENU_TABS}
+                    tabs={CAPEX_SUBMENU_TABS_V2}
                     baseHref={prefix + '/finance/capex'}
                     currentPath={pathname}
                     queryParams={searchParams}

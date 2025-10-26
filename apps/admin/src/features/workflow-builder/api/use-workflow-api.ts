@@ -203,8 +203,17 @@ export const useMutateUpdateWorkflow = (workflowId: string) => {
 
             const result = await response.json();
 
-            // Handle response structure: { success: true, data: { id, nodes, edges, updated_at } }
+            // Handle response structure: { success: true, data: { success: false, errors: [...] } }
             if (result.success && result.data) {
+                // Check if workflow transformation succeeded
+                if (result.data.success === false && result.data.errors) {
+                    // Extract validation errors and format them
+                    const errorMessages = result.data.errors.join('\n');
+                    const failedStage = result.data.failed_stage || 'unknown';
+                    throw new Error(`Workflow validation failed at ${failedStage} stage:\n${errorMessages}`);
+                }
+
+                // Success case: return workflow data
                 return {
                     id: result.data.id,
                     nodes: result.data.nodes,

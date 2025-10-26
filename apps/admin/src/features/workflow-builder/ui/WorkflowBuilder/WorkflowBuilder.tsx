@@ -6,6 +6,7 @@ import { DynamicNode } from '@/src/features/workflow-builder/nodes/dynamic/Dynam
 import { CustomButtonEdge } from '@/src/features/workflow-builder/edges/CustomButtonEdge';
 import { ExecutionEdge } from '@/src/features/workflow-builder/edges/ExecutionEdge';
 import { OutputDialog } from '@/src/features/workflow-builder/ui/OutputDialog/OutputDialog';
+import { StepPalette } from '@/src/features/workflow-builder/ui/StepPalette/StepPalette';
 import { Button } from '@synteraiq/design-system';
 import {
     Background,
@@ -30,6 +31,7 @@ import { WorkflowSchemaProvider, type NodeActionsCallback } from '@/src/features
 import { applySchemaConstraints } from '@/src/features/workflow-builder/model/schema-parser';
 import { validateAllNodes } from '@/src/features/workflow-builder/utils/workflow-validation';
 import { WorkflowStepStatus } from '@/src/features/workflow-builder/api/use-fetch-workflow-running-status';
+import { createNodeFromStepType } from '@/src/features/workflow-builder/utils/template-generator';
 
 interface WorkflowBuilderProps {
     workflowSchemaConfig: WorkflowSchema;
@@ -41,9 +43,12 @@ interface WorkflowBuilderProps {
     executionStatusData?: WorkflowStepStatus[];
     /** Callback that receives validated nodes and edges for submission */
     onSubmit?: (nodes: Node[], edges: Edge[]) => void;
+    /** Callback for saving as draft (no validation) */
+    onSaveAsDraft?: (nodes: Node[], edges: Edge[]) => void;
     /** Whether to hide the JSON view (default: false) */
     hideJsonView?: boolean;
     isSubmitting?: boolean;
+    isSavingDraft?: boolean;
     /** Callback to generate actions for each node */
     onNodeActions?: NodeActionsCallback;
     /** Callback when a node is selected (receives node and execution data) */
@@ -76,7 +81,7 @@ function getAbsoluteNodePosition(
     return { x, y };
 }
 
-function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, hideJsonView = false, isSubmitting = false, onNodeActions, onSelectNode, highlightStep }: WorkflowBuilderProps) {
+function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, onSaveAsDraft, hideJsonView = false, isSubmitting = false, isSavingDraft = false, onNodeActions, onSelectNode, highlightStep }: WorkflowBuilderProps) {
     // Determine if we're in execution view based on data presence
     const isExecutionView = !!executionStatusData && executionStatusData.length > 0;
 
@@ -110,6 +115,65 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, h
     const { isValidConnection } = useConnectionValidation();
     const { setSchema, setReadonly } = useWorkflowSchemaContext();
     const { getNodes, getEdges, getNode, setCenter } = useReactFlow();
+
+    // Handle adding a step from the palette
+    const handleAddStep = useCallback((stepType: string) => {
+        const currentNodes = getNodes();
+
+        // Calculate position: place below the last node
+        let maxY = 100; // Start below header
+        let lastNodeId: string | null = null;
+        currentNodes.forEach(node => {
+            const nodeBottom = node.position.y + (node.height || 100);
+            if (nodeBottom > maxY) {
+                maxY = nodeBottom;
+                lastNodeId = node.id;
+            }
+        });
+
+        // Create new node with vertical offset
+        const newNode = createNodeFromStepType(stepType, {
+            x: 400, // Center horizontally
+            y: maxY + 100, // Add spacing below last node
+        });
+
+        // Apply schema constraints to the new node
+        const constrainedNode = applySchemaConstraints([newNode], workflowSchemaConfig)[0];
+
+        // Create edge from last node to new node (if there is a last node)
+        if (lastNodeId) {
+            const lastNode = currentNodes.find(n => n.id === lastNodeId);
+            if (lastNode?.type) {
+                // Get the node schema to find the correct handles
+                const lastNodeSchema = workflowSchemaConfig.nodeSchemas[lastNode.type];
+                const newNodeSchema = workflowSchemaConfig.nodeSchemas[stepType];
+
+                // Find source handle (from last node)
+                const sourceHandle = lastNodeSchema?.handles?.find(h => h.type === 'source');
+                // Find target handle (to new node)
+                const targetHandle = newNodeSchema?.handles?.find(h => h.type === 'target');
+
+                if (sourceHandle && targetHandle) {
+                    const newEdge: Edge = {
+                        id: `${lastNode.id}-${constrainedNode.id}`,
+                        source: lastNode.id,
+                        target: constrainedNode.id,
+                        type: 'buttonEdge',
+                        sourceHandle: sourceHandle.id,
+                        targetHandle: targetHandle.id,
+                    };
+
+                    // Add edge to canvas
+                    _setEdges((edges) => [...edges, newEdge]);
+                }
+            }
+        }
+
+        // Add node to canvas
+        _setNodes((nodes) => [...nodes, constrainedNode]);
+
+        toast.success(`Added ${workflowSchemaConfig.nodeSchemas[stepType]?.display.label || stepType}`);
+    }, [getNodes, _setNodes, _setEdges, workflowSchemaConfig]);
 
     // Use workflow execution hook - enabled when execution data is present
     useWorkflowExecution(executionStatusData, isExecutionView);
@@ -168,7 +232,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, h
         setReadonly(isExecutionView);
     }, [isExecutionView, setReadonly]);
 
-    // Handle workflow submission
+    // Handle workflow submission (with validation)
     const handleSubmit = useCallback(() => {
         // Get current nodes and edges from ReactFlow
         const currentNodes = getNodes();
@@ -186,76 +250,110 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, h
         onSubmit?.(currentNodes, currentEdges);
     }, [getNodes, getEdges, workflowSchemaConfig, onSubmit]);
 
+    // Handle save as draft (without validation)
+    const handleSaveAsDraft = useCallback(() => {
+        // Get current nodes and edges from ReactFlow
+        const currentNodes = getNodes();
+        const currentEdges = getEdges();
+
+        // Call onSaveAsDraft callback without validation
+        onSaveAsDraft?.(currentNodes, currentEdges);
+    }, [getNodes, getEdges, onSaveAsDraft]);
+
     return (
-        <div className="border border-border rounded-lg h-full w-full relative">
-            <ReactFlow
-                nodes={nodes}
-                edges={edges}
-                onNodesChange={onNodesChange}
-                onEdgesChange={onEdgesChange}
+        <div className="border border-border rounded-lg h-full w-full relative flex flex-col">
+            {/* Main Content: Canvas + Palette */}
+            <div className="flex-1 flex min-h-0">
+                {/* Main Canvas */}
+                <div className="flex-1 relative">
+                    <ReactFlow
+                        nodes={nodes}
+                        edges={edges}
+                        onNodesChange={onNodesChange}
+                        onEdgesChange={onEdgesChange}
 
-                isValidConnection={isValidConnection}
-                nodeTypes={nodeTypes}
-                edgeTypes={edgeTypes}
-                nodesDraggable={false}
-                nodesFocusable={false}
-                nodesConnectable={false}
-                edgesReconnectable={false}
-                edgesFocusable={false}
-                defaultEdgeOptions={{
-                    selectable: false,
-                    focusable: false,
-                }}
-            >
-                <Controls showInteractive={false} showFitView={false} />
-                <Background />
-            </ReactFlow>
-
-            {/* right side control buttons */}
-            <div className="absolute top-4 right-4 z-50 flex flex-col gap-2">
-
-                {/* Export Button */}
-                {!hideJsonView && (
-                    <Button
-                        onClick={() => setOutputDialogOpen(true)}
-                        size="lg"
-                        variant="default"
+                        isValidConnection={isValidConnection}
+                        nodeTypes={nodeTypes}
+                        edgeTypes={edgeTypes}
+                        nodesDraggable={false}
+                        nodesFocusable={false}
+                        nodesConnectable={false}
+                        edgesReconnectable={false}
+                        edgesFocusable={false}
+                        defaultEdgeOptions={{
+                            selectable: false,
+                            focusable: false,
+                        }}
                     >
-                        <FileJson className="h-4 w-4" />
-                        View JSON
-                    </Button>
+                        <Controls showInteractive={false} showFitView={false} />
+                        <Background />
+                    </ReactFlow>
+
+                    {/* right side control buttons */}
+                    <div className="absolute top-4 right-4 z-50 flex flex-col gap-2">
+                        {/* Export Button - subtle, for debugging */}
+                        {!hideJsonView && (
+                            <Button
+                                onClick={() => setOutputDialogOpen(true)}
+                                size="sm"
+                                variant="ghost"
+                                className="gap-2"
+                            >
+                                <FileJson className="h-4 w-4" />
+                                JSON
+                            </Button>
+                        )}
+                    </div>
+
+                    {/* Output Dialog */}
+                    <OutputDialog
+                        open={outputDialogOpen}
+                        onOpenChange={setOutputDialogOpen}
+                        nodes={nodes}
+                        edges={edges}
+                    />
+                </div>
+
+                {/* Step Palette - Always visible on the right (only in builder mode) */}
+                {!isExecutionView && (
+                    <StepPalette onAddStep={handleAddStep} />
                 )}
-
-
-
-
             </div>
-            {/* bottom side control buttons */}
-            {onSubmit && (
-                <div className="absolute bottom-10 left-0 right-0 mx-auto z-50 flex flex-col gap-2">
-                    <div className="flex justify-center">
+
+            {/* Action Toolbar - Fixed at bottom, outside canvas */}
+            {(onSubmit || onSaveAsDraft) && !isExecutionView && (
+                <div className="border-t border-border bg-background px-6 py-3 flex items-center justify-end gap-3">
+                    {/* Save as Draft Button */}
+                    {onSaveAsDraft && (
+                        <Button
+                            onClick={handleSaveAsDraft}
+                            size="sm"
+                            variant="outline"
+                            className="gap-2"
+                            disabled={isSavingDraft}
+                        >
+                            <FileJson className="h-4 w-4" />
+                            Save as Draft
+                            {isSavingDraft && <Loader2 className="h-4 w-4 animate-spin" />}
+                        </Button>
+                    )}
+
+                    {/* Publish Button */}
+                    {onSubmit && (
                         <Button
                             onClick={handleSubmit}
                             size="sm"
-                            variant="outline"
-                            className="gap-2 shadow-lg mx-auto"
-                            disabled={isExecutionView || !onSubmit || isSubmitting}
+                            variant="default"
+                            className="gap-2"
+                            disabled={isSubmitting}
                         >
                             <Send className="h-4 w-4" />
-                            Submit Workflow
+                            Publish
                             {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                         </Button>
-                    </div>
+                    )}
                 </div>
             )}
-
-            {/* Output Dialog */}
-            <OutputDialog
-                open={outputDialogOpen}
-                onOpenChange={setOutputDialogOpen}
-                nodes={nodes}
-                edges={edges}
-            />
         </div>
     );
 }

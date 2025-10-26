@@ -6,6 +6,7 @@ import { IQPanelView, LinearTable, Badge, Button } from '@synteraiq/design-syste
 import { PlayCircle, FileCode, Trash2, Eye, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { CreateWorkflowDialog } from '@/src/features/workflow/ui/CreateWorkflowDialog';
 
 interface WorkflowsIQViewProps {
     accountSlug: string;
@@ -27,6 +28,7 @@ interface Workflow {
 
 export const WorkflowsIQViewComponent = ({ accountSlug }: WorkflowsIQViewProps) => {
     const router = useRouter();
+    const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
 
     // TODO: Replace with actual API call
     const workflows: Workflow[] = [
@@ -153,7 +155,7 @@ export const WorkflowsIQViewComponent = ({ accountSlug }: WorkflowsIQViewProps) 
                                 Manage account-level, workspace-level, and playbook-level workflows
                             </p>
                         </div>
-                        <Button onClick={() => console.log('Create workflow')}>
+                        <Button onClick={() => setIsCreateDialogOpen(true)}>
                             <Plus className="h-4 w-4 mr-2" />
                             Create Workflow
                         </Button>
@@ -169,6 +171,12 @@ export const WorkflowsIQViewComponent = ({ accountSlug }: WorkflowsIQViewProps) 
                     />
                 </div>
             </div>
+
+            {/* Create Workflow Dialog */}
+            <CreateWorkflowDialog
+                isOpen={isCreateDialogOpen}
+                onClose={() => setIsCreateDialogOpen(false)}
+            />
         </IQPanelView>
     );
 };

@@ -60,6 +60,8 @@ export { ModuleCard } from '../ui/ModuleCard';
 export { HeaderV2 } from '../ui/HeaderV2';
 export { Breadcrumb } from '../ui/Breadcrumb';
 export { PageHeader, BackButton, PlaybookSubNav, AccessControlSubNav, SubNav } from './PageHeader';
+export { PlaybookSubNavWithDropdown } from './PlaybookSubNav/PlaybookSubNavWithDropdown';
+export type { PlaybookSubNavTab, PlaybookSubNavTabItem, PlaybookSubNavWithDropdownProps } from './PlaybookSubNav/PlaybookSubNavWithDropdown';
 export type { SubNavTab, SubNavProps } from './PageHeader';
 
 // Add Button component

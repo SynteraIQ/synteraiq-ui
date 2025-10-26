@@ -25,10 +25,11 @@ import {
 } from '@synteraiq/design-system';
 import { Shield, Edit, Trash2, MoreVertical, Info, DollarSign } from 'lucide-react';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
-import { useFetchApprovalThresholds } from '@/src/features/approval-thresholds/api/useFetchApprovalThresholds';
-import { useDeleteApprovalThreshold } from '@/src/features/approval-thresholds/api/useDeleteApprovalThreshold';
+import { useFetchApprovalMatrices } from '@/src/features/approval-matrix/api/useFetchApprovalMatrices';
+import { useFetchApprovalChains } from '@/src/features/approval-matrix/api/useFetchApprovalChains';
+import { useDeleteApprovalMatrix } from '@/src/features/approval-matrix/api/useDeleteApprovalMatrix';
 import { CAPEX_SUBMENU_TABS } from '@/src/config/playbook-navigation';
-import type { ApprovalThreshold } from '@/src/features/approval-thresholds/model/types';
+import type { ApprovalMatrix } from '@/src/features/approval-matrix/model/types';
 
 export const ApprovalThresholdsIQView = () => {
   const { slug } = useRequiredSlug();
@@ -41,20 +42,20 @@ export const ApprovalThresholdsIQView = () => {
   const colors = getPlaybookColors('capex');
 
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-  const [thresholdToEdit, setThresholdToEdit] = useState<ApprovalThreshold | null>(null);
+  const [matrixToEdit, setMatrixToEdit] = useState<ApprovalMatrix | null>(null);
 
-  // For now, use a default workspace - we'll make this dynamic later
-  const defaultWorkspaceId = '00000000-0000-0000-0000-000000000000'; // TODO: Get from context
-
-  // Fetch thresholds
-  const { data, isLoading, error } = useFetchApprovalThresholds({
-    workspace_id: defaultWorkspaceId,
+  // Fetch matrices and chains
+  const { data, isLoading, error } = useFetchApprovalMatrices({
+    is_active: true,
     page: 1,
     page_size: 100,
   });
+  
+  const { data: chainsData } = useFetchApprovalChains();
 
-  const thresholds = data?.items || [];
-  const deleteMutation = useDeleteApprovalThreshold();
+  const matrices = data?.items || [];
+  const chains = chainsData?.items || [];
+  const deleteMutation = useDeleteApprovalMatrix();
 
   // Quick actions
   const quickActions = useMemo(() => [
@@ -85,75 +86,88 @@ export const ApprovalThresholdsIQView = () => {
   ], [slug, router]);
 
   // Define columns
-  const columns: LinearTableColumn<ApprovalThreshold>[] = [
+  const columns: LinearTableColumn<ApprovalMatrix>[] = [
     {
-      key: 'range',
-      label: 'Amount Range',
-      render: (threshold: ApprovalThreshold) => (
-        <div className="flex items-center gap-2">
-          <DollarSign className="h-3.5 w-3.5 text-emerald-600" />
-          <span className="font-mono text-sm">
-            {threshold.amount_range_display || 
-             `₹${threshold.min_amount.toLocaleString()} - ${
-               threshold.max_amount ? `₹${threshold.max_amount.toLocaleString()}` : '∞'
-             }`}
-          </span>
-        </div>
-      ),
-    },
-    {
-      key: 'approval',
-      label: 'Approval',
-      render: (threshold: ApprovalThreshold) => (
+      key: 'name',
+      label: 'Matrix Name',
+      render: (matrix: ApprovalMatrix) => (
         <div>
-          <div className="font-medium text-sm">{threshold.approval_title}</div>
-          <div className="text-xs text-muted-foreground font-mono mt-0.5">
-            Level {threshold.approval_level} • {threshold.approval_role.toUpperCase()}
-          </div>
+          <div className="font-medium text-sm">{matrix.name}</div>
+          {matrix.description && (
+            <div className="text-xs text-muted-foreground mt-0.5">{matrix.description}</div>
+          )}
         </div>
       ),
     },
     {
-      key: 'rules',
-      label: 'Rules',
-      render: (threshold: ApprovalThreshold) => (
-        <div className="flex gap-1">
-          {threshold.auto_approve_below && (
-            <Badge variant="outline" className="text-xs">
-              Auto &lt; ₹{threshold.auto_approve_below.toLocaleString()}
-            </Badge>
-          )}
-          {threshold.skip_if_budgeted && (
-            <Badge variant="outline" className="text-xs text-blue-600">
-              Skip if budgeted
-            </Badge>
-          )}
-          {threshold.skip_if_recurring && (
-            <Badge variant="outline" className="text-xs text-purple-600">
-              Skip recurring
-            </Badge>
-          )}
-          {!threshold.auto_approve_below && !threshold.skip_if_budgeted && !threshold.skip_if_recurring && (
-            <span className="text-xs text-muted-foreground italic">No rules</span>
-          )}
-        </div>
+      key: 'conditions',
+      label: 'Conditions',
+      render: (matrix: ApprovalMatrix) => {
+        const cond = matrix.conditions;
+        const amountMin = cond.amount_min ? `₹${Number(cond.amount_min).toLocaleString()}` : '₹0';
+        const amountMax = cond.amount_max ? `₹${Number(cond.amount_max).toLocaleString()}` : '∞';
+        
+        return (
+          <div className="space-y-1">
+            <div className="flex items-center gap-1.5">
+              <DollarSign className="h-3 w-3 text-emerald-600" />
+              <span className="font-mono text-xs">{amountMin} - {amountMax}</span>
+            </div>
+            {cond.is_budgeted !== undefined && (
+              <Badge variant="outline" className="text-xs">
+                {cond.is_budgeted ? 'Budgeted' : 'Unbudgeted'}
+              </Badge>
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      key: 'chain',
+      label: 'Approval Chain',
+      render: (matrix: ApprovalMatrix) => {
+        const chain = matrix.chain;
+        if (!chain || !chain.levels) return <span className="text-xs text-muted-foreground">No chain</span>;
+        
+        const levelNames = chain.levels
+          .sort((a, b) => a.level_order - b.level_order)
+          .map(l => l.role_code)
+          .join(' → ');
+        
+        return (
+          <div>
+            <div className="text-sm font-medium">{chain.name}</div>
+            <div className="text-xs text-muted-foreground mt-0.5 font-mono">
+              {levelNames}
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      key: 'priority',
+      label: 'Priority',
+      render: (matrix: ApprovalMatrix) => (
+        <Badge variant="secondary" className="text-xs font-mono">
+          {matrix.priority}
+        </Badge>
       ),
     },
     {
       key: 'status',
       label: 'Status',
-      render: (threshold: ApprovalThreshold) => (
-        <Badge variant={threshold.is_active ? 'default' : 'secondary'} className="text-xs">
-          {threshold.is_active ? 'Active' : 'Inactive'}
+      render: (matrix: ApprovalMatrix) => (
+        <Badge variant={matrix.is_active ? 'default' : 'secondary'} className="text-xs">
+          {matrix.is_active ? 'Active' : 'Inactive'}
         </Badge>
       ),
     },
   ];
 
   // Handle delete
-  const handleDelete = async (threshold: ApprovalThreshold) => {
-    if (confirm(`Delete approval threshold "${threshold.approval_title}"?`)) {
-      await deleteMutation.mutateAsync(threshold.id);
+  const handleDelete = async (matrix: ApprovalMatrix) => {
+    if (confirm(`Delete approval matrix "${matrix.name}"?`)) {
+      await deleteMutation.mutateAsync(matrix.id);
     }
   };
 
@@ -209,12 +223,12 @@ export const ApprovalThresholdsIQView = () => {
 
         {/* Table */}
         <LinearTable
-          data={thresholds}
+          data={matrices}
           columns={columns}
-          searchFields={['approval_title', 'approval_role', 'description']}
-          searchPlaceholder="Search thresholds..."
-          itemName="thresholds"
-          renderRowActions={(threshold: ApprovalThreshold) => (
+          searchFields={['name', 'description']}
+          searchPlaceholder="Search matrices..."
+          itemName="matrices"
+          renderRowActions={(matrix: ApprovalMatrix) => (
             <div className="flex items-center gap-1">
               {/* Edit/Delete in dropdown menu */}
               <DropdownMenu>
@@ -232,7 +246,7 @@ export const ApprovalThresholdsIQView = () => {
                   <DropdownMenuItem
                     onClick={(e) => {
                       e.stopPropagation();
-                      setThresholdToEdit(threshold);
+                      setMatrixToEdit(matrix);
                     }}
                     className="text-xs cursor-pointer"
                   >
@@ -243,7 +257,7 @@ export const ApprovalThresholdsIQView = () => {
                   <DropdownMenuItem
                     onClick={(e) => {
                       e.stopPropagation();
-                      handleDelete(threshold);
+                      handleDelete(matrix);
                     }}
                     className="text-xs cursor-pointer text-destructive"
                   >

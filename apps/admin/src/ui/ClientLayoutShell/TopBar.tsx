@@ -7,28 +7,34 @@ import { Sparkles } from 'lucide-react';
 
 export function TopBar() {
   return (
-    <header className="flex items-center pl-2 pr-6 py-3 bg-background/98 backdrop-blur-md border-b border-border/40 sticky top-0 z-40">
-      {/* SynteraIQ Branding */}
-      <div className="flex items-center gap-1.5 mr-1 pr-2 border-r border-border/40">
-        <div className="w-6 h-6 rounded-md bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
-          <Sparkles className="h-3 w-3 text-white" />
+    <header className="bg-background/98 backdrop-blur-md border-b border-border/40 sticky top-0 z-40">
+      {/* Main header bar - Branding + Account + Actions */}
+      <div className="flex items-center pl-2 pr-6 py-2.5 border-b border-border/20">
+        {/* SynteraIQ Branding - Subtle */}
+        <div className="flex items-center gap-1.5 mr-3">
+          <div className="w-6 h-6 rounded-md bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
+            <Sparkles className="h-3 w-3 text-white" />
+          </div>
+          <span className="text-xs font-semibold text-muted-foreground">SynteraIQ</span>
         </div>
-        <span className="text-xs font-semibold text-foreground">SynteraIQ</span>
+
+        {/* Account/Workspace Switcher - Prominent */}
+        <div className="ml-2">
+          <WorkspaceSwitcher />
+        </div>
+
+        {/* Spacer */}
+        <div className="flex-1" />
+
+        {/* Right: Notifications */}
+        <div className="flex items-center gap-2">
+          <NotificationBell />
+        </div>
       </div>
 
-      {/* Left: Workspace switcher + breadcrumb */}
-      <div className="flex items-center gap-4 min-w-0 ml-1">
-        <WorkspaceSwitcher />
-        <div className="w-px h-4 bg-border/40" />
+      {/* Secondary bar - Breadcrumb Navigation */}
+      <div className="px-4 py-2">
         <LinearBreadcrumb />
-      </div>
-
-      {/* Spacer */}
-      <div className="flex-1" />
-
-      {/* Right: Notifications */}
-      <div className="flex items-center gap-2">
-        <NotificationBell />
       </div>
     </header>
   );

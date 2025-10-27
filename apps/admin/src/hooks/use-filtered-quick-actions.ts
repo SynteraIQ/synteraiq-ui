@@ -7,12 +7,12 @@ import { usePermissions } from '@/src/features/compliance/hooks/use-permissions'
 
 /**
  * Hook to get quick actions filtered by user permissions
- * @param iqType - The type of IQ panel ('project' | 'proposal' | 'approval' | 'aop' | 'hub')
+ * @param iqType - The type of IQ panel ('project' | 'proposal' | 'approval' | 'aop' | 'hub' | 'workflow')
  * @param customActions - Optional additional custom actions to include
  * @returns Filtered quick actions based on user permissions
  */
 export const useFilteredQuickActions = (
-  iqType: 'project' | 'proposal' | 'approval' | 'aop' | 'hub',
+  iqType: 'project' | 'proposal' | 'approval' | 'aop' | 'hub' | 'workflow',
   customActions?: QuickAction[]
 ) => {
   const { hasPermissions } = usePermissions();

@@ -87,6 +87,13 @@ export function useNavItems({
             href: `/${slug}/runs`,
             perm: PERMISSIONS.WORKFLOW.READ,
           },
+          {
+            key: 'approvals',
+            moduleId: 'approvals',
+            label: 'Approvals',
+            href: `/${slug}/approvals`,
+            perm: PERMISSIONS.WORKFLOW.READ,
+          },
         ],
       },
       // AI Integrations section

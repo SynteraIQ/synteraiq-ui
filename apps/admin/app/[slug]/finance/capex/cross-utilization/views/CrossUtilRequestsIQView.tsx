@@ -17,6 +17,7 @@ import { useFetchCrossUtilRequests } from '@/src/features/finance/cross-utilizat
 import { CrossUtilStatusBadge } from '@/src/features/finance/cross-utilization/ui/CrossUtilStatusBadge/CrossUtilStatusBadge';
 import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
 import type { CrossUtilizationRequest } from '@/src/features/finance/cross-utilization/model/types';
+import { usePlaybooks } from '@/src/hooks/usePlaybooks';
 
 export const CrossUtilRequestsIQView = () => {
   const router = useRouter();
@@ -30,11 +31,28 @@ export const CrossUtilRequestsIQView = () => {
   
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Fetch requests
+  // Get playbook_id from URL or playbooks API
+  const playbookIdFromUrl = searchParams?.get('playbook_id');
+  const { playbooks } = usePlaybooks();
+  
+  // Get CapEx playbook ID (either from URL or from playbooks list)
+  const playbookId = useMemo(() => {
+    if (playbookIdFromUrl) return playbookIdFromUrl;
+    
+    // Find CapEx playbook
+    const capexPlaybook = playbooks.find(p => 
+      p.code === 'capex-iq' || 
+      p.route_base === 'finance/capex'
+    );
+    return capexPlaybook?.id;
+  }, [playbookIdFromUrl, playbooks]);
+
+  // Fetch requests with playbook filter
   const { data, isLoading, error } = useFetchCrossUtilRequests({
     filters: {
       page: 1,
       page_size: 100,
+      playbook_id: playbookId,
     },
   });
 

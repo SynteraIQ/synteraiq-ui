@@ -1,0 +1,210 @@
+/**
+ * Internal Project Selector Component
+ * 
+ * Allows initiator to select projects from their department for internal cross-utilization.
+ * Shows projects with available budget > 0.
+ */
+
+import { useState, useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardTitle, Checkbox, Input, Label, Alert, AlertDescription } from '@synteraiq/design-system';
+import { CheckCircle2, XCircle } from 'lucide-react';
+import { useFetchProjectsWithBudget } from '../../api/useFetchProjectsWithBudget';
+
+export interface ProjectSelection {
+  project_id: string;
+  project_name: string;
+  amount: number;
+}
+
+interface InternalProjectSelectorProps {
+  departmentId: string;
+  fiscalYear: number;
+  requiredAmount: number;
+  value: ProjectSelection[];
+  onChange: (selections: ProjectSelection[]) => void;
+}
+
+export const InternalProjectSelector = ({
+  departmentId,
+  fiscalYear,
+  requiredAmount,
+  value: selections,
+  onChange
+}: InternalProjectSelectorProps) => {
+  const { data: projects, isLoading } = useFetchProjectsWithBudget({
+    department_id: departmentId,
+    fiscal_year: fiscalYear,
+    enabled: !!departmentId && !!fiscalYear
+  });
+
+  const [localSelections, setLocalSelections] = useState<Map<string, ProjectSelection>>(
+    new Map(selections.map(s => [s.project_id, s]))
+  );
+
+  // Calculate total selected
+  const totalSelected = Array.from(localSelections.values())
+    .reduce((sum, sel) => sum + sel.amount, 0);
+
+  const isValid = Math.abs(totalSelected - requiredAmount) < 0.01; // Allow small floating point difference
+
+  // Update parent when selections change
+  useEffect(() => {
+    onChange(Array.from(localSelections.values()));
+  }, [localSelections]);
+
+  const handleToggleProject = (projectId: string, projectName: string, availableBudget: number) => {
+    const newSelections = new Map(localSelections);
+    
+    if (newSelections.has(projectId)) {
+      // Deselect
+      newSelections.delete(projectId);
+    } else {
+      // Select with suggested amount (min of available or remaining needed)
+      const remainingNeeded = requiredAmount - totalSelected;
+      const suggestedAmount = Math.min(availableBudget, remainingNeeded);
+      
+      newSelections.set(projectId, {
+        project_id: projectId,
+        project_name: projectName,
+        amount: suggestedAmount
+      });
+    }
+    
+    setLocalSelections(newSelections);
+  };
+
+  const handleAmountChange = (projectId: string, newAmount: number) => {
+    const newSelections = new Map(localSelections);
+    const selection = newSelections.get(projectId);
+    
+    if (selection) {
+      newSelections.set(projectId, {
+        ...selection,
+        amount: newAmount
+      });
+      setLocalSelections(newSelections);
+    }
+  };
+
+  const formatCurrency = (amount: number) => {
+    return `₹${(amount / 100000).toFixed(2)}L`;
+  };
+
+  if (isLoading) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm">Loading projects...</CardTitle>
+        </CardHeader>
+      </Card>
+    );
+  }
+
+  if (!projects || projects.length === 0) {
+    return (
+      <Alert variant="destructive">
+        <AlertDescription>
+          No projects with available budget found in your department.
+          Please select "External" cross-utilization instead.
+        </AlertDescription>
+      </Alert>
+    );
+  }
+
+  return (
+    <Card className="border-blue-200">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-sm font-semibold">
+            Select Budget Sources (Same Department)
+          </CardTitle>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-muted-foreground">
+              Total: {formatCurrency(totalSelected)} / {formatCurrency(requiredAmount)}
+            </span>
+            {isValid ? (
+              <CheckCircle2 className="h-4 w-4 text-green-600" />
+            ) : (
+              <XCircle className="h-4 w-4 text-orange-600" />
+            )}
+          </div>
+        </div>
+      </CardHeader>
+      
+      <CardContent className="space-y-2">
+        {projects.map((project) => {
+          const isSelected = localSelections.has(project.id);
+          const selection = localSelections.get(project.id);
+          
+          return (
+            <div
+              key={project.id}
+              className={`p-3 rounded-md border transition-colors ${
+                isSelected
+                  ? 'border-blue-300 bg-blue-50/50'
+                  : 'border-gray-200 hover:border-gray-300'
+              }`}
+            >
+              <div className="flex items-start gap-3">
+                <Checkbox
+                  id={`project-${project.id}`}
+                  checked={isSelected}
+                  onCheckedChange={() => 
+                    handleToggleProject(project.id, project.project_name, project.available_budget)
+                  }
+                  className="mt-1"
+                />
+                
+                <div className="flex-1">
+                  <Label
+                    htmlFor={`project-${project.id}`}
+                    className="font-medium text-sm cursor-pointer"
+                  >
+                    {project.project_name}
+                  </Label>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {project.project_no} • Available: {formatCurrency(project.available_budget)}
+                  </p>
+                  
+                  {isSelected && (
+                    <div className="mt-2 flex items-center gap-2">
+                      <Label htmlFor={`amount-${project.id}`} className="text-xs text-muted-foreground">
+                        Allocate:
+                      </Label>
+                      <Input
+                        id={`amount-${project.id}`}
+                        type="number"
+                        value={selection?.amount || 0}
+                        onChange={(e) => handleAmountChange(project.id, parseFloat(e.target.value) || 0)}
+                        max={project.available_budget}
+                        className="h-8 w-32 text-sm"
+                        placeholder="Amount"
+                      />
+                      <span className="text-xs text-muted-foreground">
+                        (max: {formatCurrency(project.available_budget)})
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+        
+        {!isValid && (
+          <Alert variant="default" className="mt-3">
+            <AlertDescription className="text-xs">
+              {totalSelected < requiredAmount && (
+                <>Still need {formatCurrency(requiredAmount - totalSelected)} more</>
+              )}
+              {totalSelected > requiredAmount && (
+                <>Selected {formatCurrency(totalSelected - requiredAmount)} too much</>
+              )}
+            </AlertDescription>
+          </Alert>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
+

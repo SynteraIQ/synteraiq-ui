@@ -1009,12 +1009,13 @@ export const FormProposal = ({
 
                 </div>
 
-                <div className="flex items-center justify-between pt-4 border-t">
+                {/* Linear-style footer with buttons */}
+                <div className="flex items-center justify-end gap-2 pt-4 border-t">
                     <Button
                         type="button"
-                        variant="ghost"
+                        variant="outline"
                         disabled={isLoading}
-                        className="h-9"
+                        className="h-9 text-sm"
                         onClick={() => {
                             if (onCancel) {
                                 onCancel();
@@ -1025,28 +1026,26 @@ export const FormProposal = ({
                     >
                         Cancel
                     </Button>
-                    <div className="flex gap-2">
-                        {!isEditMode && (
-                            <Button
-                                type="button"
-                                variant="outline"
-                                disabled={isLoading || workflowError}
-                                className="h-9"
-                                onClick={handleSaveAsDraft}
-                                title={workflowError ? "Please configure the workflow before saving" : undefined}
-                            >
-                                Save as Draft
-                            </Button>
-                        )}
+                    {!isEditMode && (
                         <Button
-                            type="submit"
-                            disabled={isLoading || isLoadingProposal || workflowError}
-                            className="h-9"
-                            title={workflowError ? "Please configure the workflow before submitting" : undefined}
+                            type="button"
+                            variant="outline"
+                            disabled={isLoading || workflowError}
+                            className="h-9 text-sm"
+                            onClick={handleSaveAsDraft}
+                            title={workflowError ? "Please configure the workflow before saving" : undefined}
                         >
-                            {isEditMode ? 'Update' : 'Submit'}
+                            Save as Draft
                         </Button>
-                    </div>
+                    )}
+                    <Button
+                        type="submit"
+                        disabled={isLoading || isLoadingProposal || workflowError}
+                        className="h-9 text-sm"
+                        title={workflowError ? "Please configure the workflow before submitting" : undefined}
+                    >
+                        {isEditMode ? 'Update' : 'Submit'}
+                    </Button>
                 </div>
             </form>
         </div>

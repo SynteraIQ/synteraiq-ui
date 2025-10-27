@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { ProposalBadge } from "../ProposalBadge";
 import { toast } from "sonner";
+import { useMutateDeleteProposal } from "../../api/useMutateDeleteProposal";
 
 interface ProposalsListProps {
   proposals: Proposal[];
@@ -27,6 +28,7 @@ export function ProposalsList({
 
   const router = useRouter();
   const { sendMessage, setIsOpen, setIsFloating } = useChat();
+  const deleteMutation = useMutateDeleteProposal();
   
   // Infinite scroll state (Linear-style)
   const [itemsToShow, setItemsToShow] = useState<number>(50);
@@ -106,10 +108,8 @@ export function ProposalsList({
     }
 
     try {
-      // TODO: Implement delete mutation
+      await deleteMutation.mutateAsync({ proposalId });
       toast.success('Proposal deleted successfully');
-      // Refresh proposals list
-      window.location.reload();
     } catch (error: any) {
       toast.error('Failed to delete proposal', {
         description: error.message || 'An error occurred'

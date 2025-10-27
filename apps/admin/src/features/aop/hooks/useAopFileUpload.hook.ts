@@ -22,15 +22,16 @@ export interface UseAopFileUploadReturn {
   handleDragOver: (e: React.DragEvent) => void;
   handleDragLeave: (e: React.DragEvent) => void;
   handleDrop: (e: React.DragEvent) => void;
-  handleUpload: (onSuccess?: () => void) => Promise<void>;
+  handleUpload: (playbookId: string, onSuccess?: () => void) => Promise<void>;  // NEW: playbookId parameter
   handleCancelUpload: () => void;
   validateFile: (file: File) => boolean;
 }
 
 /**
  * Custom hook for handling AOP file upload functionality
+ * @param playbookId - Optional default playbook ID (can be overridden in handleUpload)
  */
-export const useAopFileUpload = (): UseAopFileUploadReturn => {
+export const useAopFileUpload = (defaultPlaybookId?: string): UseAopFileUploadReturn => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [financialYear, setFinancialYear] = useState<string>(new Date().getFullYear().toString());
   const [isDragging, setIsDragging] = useState(false);
@@ -118,9 +119,17 @@ export const useAopFileUpload = (): UseAopFileUploadReturn => {
     }
   };
 
-  const handleUpload = async (onSuccess?: () => void) => {
+  const handleUpload = async (playbookId: string, onSuccess?: () => void) => {
     if (!selectedFile || !financialYear) {
       toast.error('Please select a file and financial year');
+      return;
+    }
+    
+    if (!playbookId) {
+      toast.error('Playbook Required', {
+        description: 'Please provide a playbook ID to upload AOP projects.',
+        duration: 7000,
+      });
       return;
     }
 
@@ -166,6 +175,7 @@ export const useAopFileUpload = (): UseAopFileUploadReturn => {
       
       const result = await uploadMutation.mutateAsync({
         file: selectedFile,
+        playbookId: playbookId,  // NEW: Pass playbook_id
         fiscalYear: parseInt(financialYear),
         versionNote: `AOP Upload for FY ${financialYear}`,
       });

@@ -818,18 +818,9 @@ export const FormProposal = ({
                         )}
                     </div>
 
-                    {/* Budget Check - Show for budgeted proposals */}
-                    {formData.category === 'budgeted' && formData.amount > 0 && formData.aop_project_id && formData.department_id && (
-                        <BudgetCheckSection
-                            departmentId={formData.department_id}
-                            fiscalYear={getCurrentFiscalYear()}
-                            amount={formData.amount * 100000} // Convert lacs to actual amount
-                            crossUtilType={formData.cross_util_type}
-                            onCrossUtilTypeChange={(type) => setValue('cross_util_type', type)}
-                            initiatorSelections={formData.cross_util_initiator_selections || []}
-                            onSelectionsChange={(selections) => setValue('cross_util_initiator_selections', selections)}
-                        />
-                    )}
+                    {/* Budget Check - Disabled for Phase 1 */}
+                    {/* TODO Phase 2: Add client-side budget check based on selected AOP project's budget */}
+                    {/* Cross-utilization will be determined by backend workflow routing */}
 
                 </div>
 

@@ -32,6 +32,14 @@ export interface Proposal {
     aop_project_name: string | null;
     is_budgeted: boolean;
     budget_base: string; // Decimal as string for precision
+    
+    // Cross-utilization fields
+    cross_util_type?: 'none' | 'internal' | 'external';
+    cross_util_initiator_selections?: Array<{
+        project_id: string;
+        amount: number;
+        project_name: string;
+    }>;
     base_currency: string; // Could be more specific: 'INR' | 'USD' | 'EUR' etc.
     original_currency: string;
     total_capex: string; // Decimal as string

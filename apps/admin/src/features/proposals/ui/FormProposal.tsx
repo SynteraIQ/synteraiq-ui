@@ -620,8 +620,6 @@ export const FormProposal = ({
 
         // await handleSubmit(finalDraftData);
 
-    };
-
     const startAutoFill = () => {
         setIsAutofilling(true);
 

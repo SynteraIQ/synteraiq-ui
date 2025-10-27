@@ -84,7 +84,7 @@ export function useNavItems({
             key: 'workflow-runs',
             moduleId: 'workflow-runs',
             label: 'Runs',
-            href: `/${slug}/workflows/runs`,
+            href: `/${slug}/runs`,
             perm: PERMISSIONS.WORKFLOW.READ,
           },
         ],

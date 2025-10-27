@@ -83,7 +83,7 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
       {
         id: 'workflow-runs',
         label: 'Runs',
-        route: '/workflows/runs',
+        route: '/runs',
         description: 'Execution history'
       },
       {

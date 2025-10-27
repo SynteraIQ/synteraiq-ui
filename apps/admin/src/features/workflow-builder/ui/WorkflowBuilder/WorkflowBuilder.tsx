@@ -34,6 +34,7 @@ import { validateAllNodes } from '@/src/features/workflow-builder/utils/workflow
 import { WorkflowStepStatus } from '@/src/features/workflow-builder/api/use-fetch-workflow-running-status';
 import { createNodeFromStepType } from '@/src/features/workflow-builder/utils/template-generator';
 import { useWorkflowHistory } from '@/src/features/workflow-builder/hooks/use-workflow-history';
+import { recalculateLayout } from '@/src/features/workflow-builder/utils/workflow-utils';
 
 interface WorkflowBuilderProps {
     workflowSchemaConfig: WorkflowSchema;
@@ -49,6 +50,7 @@ interface WorkflowBuilderProps {
     onSaveAsDraft?: (nodes: Node[], edges: Edge[]) => void;
     /** Whether to hide the JSON view (default: false) */
     hideJsonView?: boolean;
+    hideAddStepButton?: boolean
     isSubmitting?: boolean;
     isSavingDraft?: boolean;
     /** Callback to generate actions for each node */
@@ -83,7 +85,7 @@ function getAbsoluteNodePosition(
     return { x, y };
 }
 
-function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, onSaveAsDraft, hideJsonView = false, isSubmitting = false, isSavingDraft = false, onNodeActions, onSelectNode, highlightStep }: WorkflowBuilderProps) {
+function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, onSaveAsDraft, hideJsonView = false, isSubmitting = false, isSavingDraft = false, onNodeActions, onSelectNode, highlightStep, hideAddStepButton }: WorkflowBuilderProps) {
     // Determine if we're in execution view based on data presence
     const isExecutionView = !!executionStatusData && executionStatusData.length > 0;
 
@@ -168,64 +170,143 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
     // Handle adding a step from the palette
     const handleAddStep = useCallback((stepType: string) => {
         const currentNodes = getNodes();
+        const currentEdges = getEdges();
 
-        // Calculate position: place below the last node
-        let maxY = 100; // Start below header
-        let lastNodeId: string | null = null;
-        currentNodes.forEach(node => {
-            const nodeBottom = node.position.y + (node.height || 100);
-            if (nodeBottom > maxY) {
-                maxY = nodeBottom;
-                lastNodeId = node.id;
-            }
-        });
-
-        // Create new node with vertical offset
+        // Create new node with temporary position (will be recalculated)
         const newNode = createNodeFromStepType(stepType, {
-            x: 400, // Center horizontally
-            y: maxY + 100, // Add spacing below last node
+            x: 400,
+            y: 200,
         });
 
         // Apply schema constraints to the new node
         const constrainedNode = applySchemaConstraints([newNode], workflowSchemaConfig)[0];
 
-        // Create edge from last node to new node (if there is a last node)
-        if (lastNodeId) {
-            const lastNode = currentNodes.find(n => n.id === lastNodeId);
-            if (lastNode?.type) {
-                // Get the node schema to find the correct handles
-                const lastNodeSchema = workflowSchemaConfig.nodeSchemas[lastNode.type];
-                const newNodeSchema = workflowSchemaConfig.nodeSchemas[stepType];
+        // Get node schemas and handles
+        const newNodeSchema = workflowSchemaConfig.nodeSchemas[stepType];
+        const newNodeSourceHandle = newNodeSchema?.handles?.find(h => h.type === 'source');
+        const newNodeTargetHandle = newNodeSchema?.handles?.find(h => h.type === 'target');
 
-                // Find source handle (from last node)
+        if (!newNodeTargetHandle || !newNodeSourceHandle) {
+            console.warn('New node missing required handles');
+            // Fallback: just add the node at the end
+            _setNodes((nodes) => [...nodes, constrainedNode]);
+            toast.success(`Added ${workflowSchemaConfig.nodeSchemas[stepType]?.display.label || stepType}`);
+            setIsPaletteOpen(false);
+            return;
+        }
+
+        // Find terminal node: a node that is a target but not a source (has incoming but no outgoing edges)
+        const sourceNodeIds = new Set(currentEdges.map(e => e.source));
+        const targetNodeIds = new Set(currentEdges.map(e => e.target));
+
+        // Terminal nodes are those that appear as targets but never as sources
+        const terminalNodeIds = Array.from(targetNodeIds).filter(id => !sourceNodeIds.has(id));
+
+        if (terminalNodeIds.length === 0) {
+            // No terminal node found - either empty workflow or all nodes connect forward
+            // Add node at the end of the longest chain
+            let maxY = 100;
+            let lastNodeId: string | null = null;
+            currentNodes.forEach(node => {
+                const nodeBottom = node.position.y + (node.height || 100);
+                if (nodeBottom > maxY) {
+                    maxY = nodeBottom;
+                    lastNodeId = node.id;
+                }
+            });
+
+            if (lastNodeId) {
+                const lastNode = currentNodes.find(n => n.id === lastNodeId);
+                const lastNodeSchema = workflowSchemaConfig.nodeSchemas[lastNode!.type!];
                 const sourceHandle = lastNodeSchema?.handles?.find(h => h.type === 'source');
-                // Find target handle (to new node)
-                const targetHandle = newNodeSchema?.handles?.find(h => h.type === 'target');
 
-                if (sourceHandle && targetHandle) {
+                if (sourceHandle) {
+                    // Add edge and node normally
                     const newEdge: Edge = {
-                        id: `${lastNode.id}-${constrainedNode.id}`,
-                        source: lastNode.id,
+                        id: `e-${lastNodeId}-${constrainedNode.id}`,
+                        source: lastNodeId,
                         target: constrainedNode.id,
                         type: 'buttonEdge',
                         sourceHandle: sourceHandle.id,
-                        targetHandle: targetHandle.id,
+                        targetHandle: newNodeTargetHandle.id,
                     };
 
-                    // Add edge to canvas
                     _setEdges((edges) => [...edges, newEdge]);
                 }
             }
+
+            _setNodes((nodes) => [...nodes, constrainedNode]);
+            toast.success(`Added ${workflowSchemaConfig.nodeSchemas[stepType]?.display.label || stepType}`);
+            setIsPaletteOpen(false);
+            return;
         }
 
-        // Add node to canvas
-        _setNodes((nodes) => [...nodes, constrainedNode]);
+        // Use the first terminal node found
+        const terminalNodeId = terminalNodeIds[0];
+
+        // Find the edge connecting to the terminal node
+        const edgeToTerminal = currentEdges.find(e => e.target === terminalNodeId);
+
+        if (!edgeToTerminal) {
+            console.warn('Terminal node has no incoming edge');
+            // Fallback: add at the end
+            _setNodes((nodes) => [...nodes, constrainedNode]);
+            toast.success(`Added ${workflowSchemaConfig.nodeSchemas[stepType]?.display.label || stepType}`);
+            setIsPaletteOpen(false);
+            return;
+        }
+
+        const beforeLastNodeId = edgeToTerminal.source;
+
+        console.log('🔄 Inserting node before terminal', {
+            terminalNodeId,
+            beforeLastNodeId,
+            newNodeId: constrainedNode.id,
+        });
+
+        // Update edges: remove old edge and create two new edges
+        _setEdges((edges) => {
+            // Remove the old edge (beforeLast -> terminal)
+            const filteredEdges = edges.filter(e => e.id !== edgeToTerminal.id);
+
+            // Create edge: beforeLast -> newNode
+            const edge1: Edge = {
+                id: `e-${beforeLastNodeId}-${constrainedNode.id}`,
+                source: beforeLastNodeId,
+                target: constrainedNode.id,
+                type: 'buttonEdge',
+                sourceHandle: edgeToTerminal.sourceHandle,
+                targetHandle: newNodeTargetHandle.id,
+            };
+
+            // Create edge: newNode -> terminal
+            const edge2: Edge = {
+                id: `e-${constrainedNode.id}-${terminalNodeId}`,
+                source: constrainedNode.id,
+                target: terminalNodeId,
+                type: 'buttonEdge',
+                sourceHandle: newNodeSourceHandle.id,
+                targetHandle: edgeToTerminal.targetHandle,
+            };
+
+            const updatedEdges = [...filteredEdges, edge1, edge2];
+
+            // Update nodes with recalculated layout
+            _setNodes((nodes) => {
+                const nodesWithNew = [...nodes, constrainedNode];
+
+                // Recalculate entire layout to fix positions
+                return recalculateLayout(nodesWithNew, updatedEdges, workflowSchemaConfig, constrainedNode.id);
+            });
+
+            return updatedEdges;
+        });
 
         toast.success(`Added ${workflowSchemaConfig.nodeSchemas[stepType]?.display.label || stepType}`);
 
         // Close the palette after adding a step
         setIsPaletteOpen(false);
-    }, [getNodes, _setNodes, _setEdges, workflowSchemaConfig]);
+    }, [getNodes, getEdges, _setNodes, _setEdges, workflowSchemaConfig]);
 
     // Use workflow execution hook - enabled when execution data is present
     useWorkflowExecution(executionStatusData, isExecutionView);
@@ -599,7 +680,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                     {/* right side control buttons */}
                     <div className="absolute top-4 right-4 z-50 flex flex-col gap-2">
                         {/* Add Step Button - only in builder mode */}
-                        {!isExecutionView && (
+                        {!isExecutionView && !hideAddStepButton && (
                             <Button
                                 onClick={() => setIsPaletteOpen(!isPaletteOpen)}
                                 size="sm"
@@ -685,7 +766,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                 </div>
 
                 {/* Step Palette - Show only when isPaletteOpen is true */}
-                {!isExecutionView && isPaletteOpen && (
+                {!isExecutionView && isPaletteOpen && !hideAddStepButton && (
                     <StepPalette onAddStep={handleAddStep} />
                 )}
             </div>

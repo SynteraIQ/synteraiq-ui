@@ -8,12 +8,21 @@ export const proposalFormSchema = z.object({
     description: z.string().min(10, "Description must be at least 10 characters long"),
     aop_project_id: z.string().optional(),
     category: z.enum(['budgeted', 'unbudgeted']),
+    department_id: z.string().optional(),  // Auto-populated from user's department
     justification: z.string().min(10, "Justification must be at least 10 characters long"),
     payback_roi: z.string().optional(),
     cost_breakdown: z.string().optional(),
     attachments: z.array(z.any()).optional(),
     autofill_context: z.string().optional(),
-    files: z.array(z.instanceof(File)).optional() // Add files field for file uploads
+    files: z.array(z.instanceof(File)).optional(), // Add files field for file uploads
+    
+    // Cross-utilization fields (new)
+    cross_util_type: z.enum(['internal', 'external', 'none']).optional(),
+    cross_util_initiator_selections: z.array(z.object({
+        project_id: z.string(),
+        project_name: z.string().optional(),
+        amount: z.number(),
+    })).optional(),
 }).refine(
     (data) => {
         // If category is 'budgeted', aop_project_id must be provided and not empty
@@ -25,6 +34,18 @@ export const proposalFormSchema = z.object({
     {
         message: "AOP Project is required for budgeted proposals",
         path: ["aop_project_id"] // This will make the error appear on the aop_project_id field
+    }
+).refine(
+    (data) => {
+        // If cross_util_type is 'internal', initiator must select projects
+        if (data.cross_util_type === 'internal') {
+            return data.cross_util_initiator_selections && data.cross_util_initiator_selections.length > 0;
+        }
+        return true;
+    },
+    {
+        message: "Please select at least one project for internal cross-utilization",
+        path: ["cross_util_initiator_selections"]
     }
 )
 

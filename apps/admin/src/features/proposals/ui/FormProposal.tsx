@@ -50,12 +50,15 @@ export const FormProposal = ({
         description: '',
         aop_project_id: '',
         category: 'unbudgeted',  // Default to unbudgeted
+        department_id: '',  // Will be auto-populated from user
         justification: '',
         payback_roi: '',
         cost_breakdown: '',
         attachments: [],
         autofill_context: '',
-        files: []
+        files: [],
+        cross_util_type: 'none',  // Default: no cross-util
+        cross_util_initiator_selections: []
     }
 
     // Initialize React Hook Form

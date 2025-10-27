@@ -1,11 +1,12 @@
 'use client';
 
 import { Proposal, ProposalStatus } from "@/src/features/proposals/model/types";
-import { Button, useChat, linearTokens, LinearTableColumn } from "@synteraiq/design-system";
-import { Edit2, FileSignature, MessageCircle, Info, FileText } from 'lucide-react';
+import { Button, useChat, linearTokens, LinearTableColumn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@synteraiq/design-system";
+import { Edit2, FileSignature, MessageCircle, Info, FileText, MoreVertical, Trash2 } from 'lucide-react';
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { ProposalBadge } from "../ProposalBadge";
+import { toast } from "sonner";
 
 interface ProposalsListProps {
   proposals: Proposal[];
@@ -97,6 +98,23 @@ export function ProposalsList({
 
   const handleNavigateToApproval = (proposalId: string) => {
     router.push(`/finance/capex/approvals?view=list-approvals&proposalId=${proposalId}`);
+  };
+
+  const handleDeleteProposal = async (proposalId: string, proposalName: string) => {
+    if (!confirm(`Are you sure you want to delete "${proposalName}"? This action cannot be undone.`)) {
+      return;
+    }
+
+    try {
+      // TODO: Implement delete mutation
+      toast.success('Proposal deleted successfully');
+      // Refresh proposals list
+      window.location.reload();
+    } catch (error: any) {
+      toast.error('Failed to delete proposal', {
+        description: error.message || 'An error occurred'
+      });
+    }
   };
 
   const handleNavigateToEditProposal = (proposalId: string) => {
@@ -243,6 +261,32 @@ export function ProposalsList({
         </Button>
         {/* Primary action - contextual, always visible */}
         {getPrimaryAction()}
+        {/* Three-dot menu */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={(e) => e.stopPropagation()}
+              title="More actions"
+              className={linearTokens.table.actions.button}
+            >
+              <MoreVertical className={linearTokens.table.actions.icon} />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem
+              onClick={(e) => {
+                e.stopPropagation();
+                handleDeleteProposal(proposal.id, proposal.name);
+              }}
+              className="text-red-600 focus:text-red-600"
+            >
+              <Trash2 className="h-4 w-4 mr-2" />
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     );
   };

@@ -46,14 +46,20 @@ export function useAccountPlaybooks(accountId?: string) {
   });
 
   // Transform backend playbooks to match expected format
-  const playbooks = (data?.data || []).map(pb => ({
-    ...pb,
-    slug: pb.code?.replace('-iq', '') || pb.code, // capex-iq → capex
-    playbook_type: pb.is_custom ? 'custom' : 'standard_product',
-    icon: pb.manifest?.navigation?.icon || 'briefcase',
-    route_base: pb.manifest?.navigation?.route_base || pb.code,
-    navigation: pb.manifest?.navigation
-  }));
+  const playbooks = (data?.data || []).map(pb => {
+    // Parse manifest if it's a string (shouldn't be, but defensive)
+    const manifest = typeof pb.manifest === 'string' ? JSON.parse(pb.manifest) : pb.manifest;
+    
+    return {
+      ...pb,
+      slug: pb.code?.replace('-iq', '') || pb.code, // capex-iq → capex
+      playbook_type: pb.is_custom ? 'custom' : 'standard_product',
+      icon: manifest?.navigation?.icon || 'trending-up',
+      route_base: manifest?.navigation?.route_base || pb.code,
+      navigation: manifest?.navigation,
+      manifest: manifest
+    };
+  });
 
   return {
     playbooks: playbooks as any,
@@ -78,14 +84,20 @@ export function useWorkspacePlaybooks(workspaceId?: string) {
   });
 
   // Transform backend playbooks to match expected format
-  const playbooks = (data?.data || []).map(pb => ({
-    ...pb,
-    slug: pb.code?.replace('-iq', '') || pb.code,
-    playbook_type: pb.is_custom ? 'custom' : 'standard_product',
-    icon: pb.manifest?.navigation?.icon || 'briefcase',
-    route_base: pb.manifest?.navigation?.route_base || pb.code,
-    navigation: pb.manifest?.navigation
-  }));
+  const playbooks = (data?.data || []).map(pb => {
+    // Parse manifest if it's a string (shouldn't be, but defensive)
+    const manifest = typeof pb.manifest === 'string' ? JSON.parse(pb.manifest) : pb.manifest;
+    
+    return {
+      ...pb,
+      slug: pb.code?.replace('-iq', '') || pb.code,
+      playbook_type: pb.is_custom ? 'custom' : 'standard_product',
+      icon: manifest?.navigation?.icon || 'trending-up',
+      route_base: manifest?.navigation?.route_base || pb.code,
+      navigation: manifest?.navigation,
+      manifest: manifest
+    };
+  });
 
   return {
     playbooks: playbooks as any,
@@ -108,14 +120,20 @@ export function usePlaybooks() {
   });
 
   // Transform backend playbooks to match expected format
-  const playbooks = (data?.data || []).map(pb => ({
-    ...pb,
-    slug: pb.code?.replace('-iq', '') || pb.code,
-    playbook_type: pb.is_custom ? 'custom' : 'standard_product',
-    icon: pb.manifest?.navigation?.icon || 'briefcase',
-    route_base: pb.manifest?.navigation?.route_base || pb.code,
-    navigation: pb.manifest?.navigation
-  }));
+  const playbooks = (data?.data || []).map(pb => {
+    // Parse manifest if it's a string (shouldn't be, but defensive)
+    const manifest = typeof pb.manifest === 'string' ? JSON.parse(pb.manifest) : pb.manifest;
+    
+    return {
+      ...pb,
+      slug: pb.code?.replace('-iq', '') || pb.code,
+      playbook_type: pb.is_custom ? 'custom' : 'standard_product',
+      icon: manifest?.navigation?.icon || 'trending-up',
+      route_base: manifest?.navigation?.route_base || pb.code,
+      navigation: manifest?.navigation,
+      manifest: manifest
+    };
+  });
 
   return {
     playbooks: playbooks as any,

@@ -1,6 +1,7 @@
 import { useFetchAOPProjects } from '@/src/features/projects/api/useFetchAOPProjects';
 import { useFetchDepartments } from '@/src/features/departments/api/useFetchDepartments';
 import { AutofillResult, useHandleSmartAutoFill } from '@/src/features/proposals/hooks/useHandleSmartAutoFill.hook';
+import { usePlaybooks } from '@/src/hooks/usePlaybooks';
 import { proposalFormSchema, ProposalFormValues } from "@/src/features/proposals/model/zod-schemas";
 import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,6 +11,7 @@ import { AlertCircle, CheckCircle2, Loader2, Sparkles, X, XCircle } from "lucide
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { useSearchParams } from 'next/navigation';
 import { useFetchSingleCapexProposal } from '../api/useFetchSingleCapexProposal';
 import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitProposal';
 import { UpdateCapexRequest, useMutateUpdateCapex } from '../api/useMutateUpdateProposal';
@@ -33,6 +35,12 @@ export const FormProposal = ({
 
     // Determine if we're in edit mode
     const isEditMode = !!proposalIdToEdit;
+
+    // Get playbook_id - first from URL searchParams, then from CapEx playbook
+    const searchParams = useSearchParams();
+    const {  playbooks } = usePlaybooks();
+    const capexPlaybook = playbooks.find(p => p.code === 'capex-iq' || p.domain === 'finance');
+    const playbookId = searchParams?.get('playbook_id') || capexPlaybook?.id || '';
 
     // Fetch existing proposal data if in edit mode
     const { data: existingProposal, isLoading: isLoadingProposal } = useFetchSingleCapexProposal({
@@ -416,6 +424,12 @@ export const FormProposal = ({
                 // Set submit_immediately based on status
                 capexPayload['submit_immediately'] = capexPayload['status'] === 'draft' ? false : true;
 
+                // Add playbook_id (required by backend)
+                if (!playbookId) {
+                    throw new Error('playbook_id is required. Please ensure CapExIQ playbook is configured.');
+                }
+                (capexPayload as any)['playbook_id'] = playbookId;
+
                 // Add workflow_definition_id if available
                 if (workflowId) {
                     capexPayload['workflow_definition_id'] = workflowId;
@@ -517,14 +531,9 @@ export const FormProposal = ({
     };
 
     const handleSaveAsDraft = async () => {
-
-        const isValid = await trigger()
-
-        if (!isValid) {
-            toast.error('Please fix validation before saving as draft');
-            return
-        }
-
+        // For drafts, we don't require full validation
+        // Users should be able to save incomplete proposals as drafts
+        
         // Create draft data with files if attachments exist
         const draftData = {
             ...formData,

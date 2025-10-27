@@ -5,6 +5,8 @@ import { useFetchCapexProposals } from '@/src/features/proposals/api/useFetchCap
 import { Proposal, ProposalStatus } from '@/src/features/proposals/model/types';
 import { useIQContext } from '@/src/hooks/useIQContext';
 import { getCurrentFiscalYear } from '@/src/features/budget/utils/budget-utils';
+import { useSearchParams } from 'next/navigation';
+import { usePlaybooks } from '@/src/hooks/usePlaybooks';
 
 interface ProposalIQContextType {
   proposals: Proposal[];
@@ -39,10 +41,28 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const [fiscalYear, setFiscalYear] = useState<string>(getCurrentFiscalYear());
   
-  // Fetch proposals with pagination
+  // Get playbook_id from URL or playbooks API
+  const searchParams = useSearchParams();
+  const playbookIdFromUrl = searchParams?.get('playbook_id');
+  const { playbooks } = usePlaybooks();
+  
+  // Get CapEx playbook ID (either from URL or from playbooks list)
+  const playbookId = useMemo(() => {
+    if (playbookIdFromUrl) return playbookIdFromUrl;
+    
+    // Find CapEx playbook
+    const capexPlaybook = playbooks.find(p => 
+      p.code === 'capex-iq' || 
+      p.route_base === 'finance/capex'
+    );
+    return capexPlaybook?.id;
+  }, [playbookIdFromUrl, playbooks]);
+  
+  // Fetch proposals with pagination and playbook filter
   const { data: proposalsResponse, isLoading, refetch } = useFetchCapexProposals({
     page: currentPage,
-    page_size: pageSize
+    page_size: pageSize,
+    playbook_id: playbookId
   });
   
   const proposals = proposalsResponse?.items ?? [];

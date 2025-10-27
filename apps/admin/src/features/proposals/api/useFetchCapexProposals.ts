@@ -12,6 +12,7 @@ export interface FetchCapexProposalsParams {
   department?: string;
   priority?: string;
   type?: string;
+  playbook_id?: string; // Filter by playbook
 }
 
 // Backend response wrapper
@@ -41,10 +42,10 @@ export interface FetchCapexProposalsResponse extends PaginatedResponse<Proposal>
 
 
 export const useFetchCapexProposals = (params: FetchCapexProposalsParams = {}) => {
-  const { page = 1, page_size = 5, status, search, department, priority, type } = params;
+  const { page = 1, page_size = 5, status, search, department, priority, type, playbook_id } = params;
 
   return useQuery<FetchCapexProposalsResponse>({
-    queryKey: ['capex-proposals', page, page_size, status, search, department, priority, type],
+    queryKey: ['capex-proposals', page, page_size, status, search, department, priority, type, playbook_id],
     queryFn: async () => {
       // Use common utility to build query params
       const queryParams = buildQueryParams({
@@ -55,6 +56,7 @@ export const useFetchCapexProposals = (params: FetchCapexProposalsParams = {}) =
         department,
         priority,
         type,
+        playbook_id,
         sort_by: 'created_at',
         sort_order: 'desc'
       });

@@ -8,7 +8,7 @@ export const proposalFormSchema = z.object({
     description: z.string().min(10, "Description must be at least 10 characters long"),
     aop_project_id: z.string().optional(),
     category: z.enum(['budgeted', 'unbudgeted']),
-    department_id: z.string().optional(),  // Auto-populated from user's department
+    department_id: z.string().min(1, "Department is required"),  // Required for budget check and workflow routing
     justification: z.string().min(10, "Justification must be at least 10 characters long"),
     payback_roi: z.string().optional(),
     cost_breakdown: z.string().optional(),

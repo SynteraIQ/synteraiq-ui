@@ -1,4 +1,5 @@
 import { useFetchAOPProjects } from '@/src/features/projects/api/useFetchAOPProjects';
+import { useFetchDepartments } from '@/src/features/departments/api/useFetchDepartments';
 import { AutofillResult, useHandleSmartAutoFill } from '@/src/features/proposals/hooks/useHandleSmartAutoFill.hook';
 import { proposalFormSchema, ProposalFormValues } from "@/src/features/proposals/model/zod-schemas";
 import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
@@ -12,6 +13,8 @@ import { toast } from "sonner";
 import { useFetchSingleCapexProposal } from '../api/useFetchSingleCapexProposal';
 import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitProposal';
 import { UpdateCapexRequest, useMutateUpdateCapex } from '../api/useMutateUpdateProposal';
+import { BudgetCheckSection } from './BudgetCheckSection';
+import { getCurrentFiscalYear } from '@/src/utils/fiscal-year';
 
 export const FormProposal = ({
     onSuccessSubmit,
@@ -39,6 +42,10 @@ export const FormProposal = ({
     // Fetch AOP projects - can be conditionally enabled if needed
     const { data: aopResponse, isLoading: isLoadingAOP, refetch: refetchAOP } = useFetchAOPProjects()
     const aopProjects = aopResponse || []
+    
+    // Fetch departments for department selector
+    const { data: departmentsResponse, isLoading: isLoadingDepartments } = useFetchDepartments()
+    const departments = departmentsResponse?.data?.items || []
     const [isLoading, setIsLoading] = useState(false)
     const [isAutofilling, setIsAutofilling] = useState(false)
     const [autofillFieldData, setAutofillFieldData] = useState<Record<string, AutofillFieldGroupData>>({})
@@ -693,6 +700,27 @@ export const FormProposal = ({
                     </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Department - Required for budget check */}
+                    <div>
+                        <label className="block text-xs font-medium text-foreground mb-1">
+                            Department*
+                        </label>
+                        <Select
+                            value={formData.department_id || ''}
+                            onValueChange={(value) => setValue('department_id', value)}
+                            options={departments.map(dept => ({
+                                value: dept.id,
+                                label: dept.name
+                            }))}
+                            placeholder={isLoadingDepartments ? "Loading departments..." : "Select department"}
+                            size="sm"
+                            disabled={isLoadingDepartments}
+                        />
+                        {errors.department_id && (
+                            <Description error>{errors.department_id.message}</Description>
+                        )}
+                    </div>
+                    
                     {/* Category - Budgeted/Unbudgeted */}
                     <div>
                         <label className="block text-xs font-medium text-foreground mb-1">
@@ -805,6 +833,18 @@ export const FormProposal = ({
                         )}
                     </div>
 
+                    {/* Budget Check - Show for budgeted proposals */}
+                    {formData.category === 'budgeted' && formData.amount > 0 && formData.aop_project_id && formData.department_id && (
+                        <BudgetCheckSection
+                            departmentId={formData.department_id}
+                            fiscalYear={getCurrentFiscalYear()}
+                            amount={formData.amount * 100000} // Convert lacs to actual amount
+                            crossUtilType={formData.cross_util_type}
+                            onCrossUtilTypeChange={(type) => setValue('cross_util_type', type)}
+                            initiatorSelections={formData.cross_util_initiator_selections || []}
+                            onSelectionsChange={(selections) => setValue('cross_util_initiator_selections', selections)}
+                        />
+                    )}
 
                 </div>
 

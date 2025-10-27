@@ -19,13 +19,14 @@ export const EditProposalViewComponent = () => {
     const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
     const colors = getPlaybookColors('capex');
 
-    const { SidebarButton, viewProps } = useIqPanel();
+    const { SidebarButton, viewProps, updateActiveView } = useIqPanel();
     const quickActions = useFilteredQuickActions('proposal');
 
     const proposalId = viewProps.proposalId;
 
     const handleBack = () => {
-        router.back();
+        // Go back to proposals list view within same panel
+        updateActiveView("list-proposals");
     };
 
     const handleSuccessSubmit = () => {

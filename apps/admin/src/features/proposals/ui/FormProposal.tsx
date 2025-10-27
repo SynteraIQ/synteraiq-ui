@@ -39,7 +39,7 @@ export const FormProposal = ({
     // Get playbook_id - first from URL searchParams, then from CapEx playbook
     const searchParams = useSearchParams();
     const {  playbooks } = usePlaybooks();
-    const capexPlaybook = playbooks.find(p => p.code === 'capex-iq' || p.domain === 'finance');
+    const capexPlaybook = playbooks.find((p: any) => p.code === 'capex-iq' || p.domain === 'finance');
     const playbookId = searchParams?.get('playbook_id') || capexPlaybook?.id || '';
 
     // Fetch existing proposal data if in edit mode

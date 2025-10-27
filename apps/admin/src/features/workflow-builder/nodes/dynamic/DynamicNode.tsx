@@ -72,6 +72,13 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     const resizable = getConstraintValue('resizable', nodeSchema, schema);
     const contentFields = getContentFields(schema, data.nodeType);
 
+    // Get reactive nodes and edges arrays
+    const nodes = useNodes();
+    const edges = useEdges();
+
+    // Get current node object
+    const currentNode = useMemo(() => nodes.find(n => n.id === id), [nodes, id]);
+
     // Validate node data (only in builder mode, not execution view)
     const isValid = useMemo(() => {
         if (!currentNode || !schema || readonly) return true;
@@ -80,13 +87,6 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
 
     // Check if canAdd is enabled and node has no outgoing connections
     const canAdd = getConstraintValue('canAdd', nodeSchema, schema);
-
-    // Get reactive nodes and edges arrays
-    const nodes = useNodes();
-    const edges = useEdges();
-
-    // Get current node object
-    const currentNode = useMemo(() => nodes.find(n => n.id === id), [nodes, id]);
 
     // Check for outgoing connections using getOutgoers utility
     const hasOutgoingConnections = currentNode

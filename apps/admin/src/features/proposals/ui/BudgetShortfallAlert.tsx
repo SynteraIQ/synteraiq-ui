@@ -35,7 +35,7 @@ export const BudgetShortfallAlert = ({
   };
 
   return (
-    <Alert variant="warning" className="border-amber-200 bg-amber-50">
+    <Alert variant="destructive" className="border-amber-200 bg-amber-50">
       <AlertCircle className="h-4 w-4 text-amber-600" />
       <AlertTitle className="text-amber-900 text-sm font-semibold">Budget Shortfall Detected</AlertTitle>
       <AlertDescription className="text-amber-800 text-xs space-y-3 mt-2">

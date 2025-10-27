@@ -12,12 +12,14 @@ import {
     SelectItem,
     SelectTrigger,
     SelectValue,
+} from '@synteraiq/design-system';
+import {
     Sheet,
     SheetContent,
     SheetDescription,
     SheetHeader,
     SheetTitle,
-} from '@synteraiq/design-system';
+} from '@synteraiq/design-system/shadcn';
 import { PlayCircle, XCircle, CheckCircle2, Clock, Eye, RotateCw, AlertCircle, Loader2, Filter, Calendar, X as XIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useFetchWorkflowRuns } from '@/src/features/workflow/api/useFetchWorkflowRuns';

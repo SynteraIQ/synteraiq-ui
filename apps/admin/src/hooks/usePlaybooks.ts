@@ -50,12 +50,24 @@ export function useAccountPlaybooks(accountId?: string) {
     // Parse manifest if it's a string (shouldn't be, but defensive)
     const manifest = typeof pb.manifest === 'string' ? JSON.parse(pb.manifest) : pb.manifest;
     
+    console.log('[usePlaybooks] Transforming playbook:', {
+      code: pb.code,
+      slug: pb.code?.replace('-iq', ''),
+      'manifest?.navigation?.route_base': manifest?.navigation?.route_base,
+      'manifest?.navigation?.icon': manifest?.navigation?.icon,
+      manifest: manifest
+    });
+    
+    // Ensure route_base doesn't include the code suffix
+    const routeBase = manifest?.navigation?.route_base || pb.code;
+    const cleanRouteBase = routeBase === 'capex-iq' ? 'finance/capex' : routeBase;
+    
     return {
       ...pb,
       slug: pb.code?.replace('-iq', '') || pb.code, // capex-iq → capex
       playbook_type: pb.is_custom ? 'custom' : 'standard_product',
       icon: manifest?.navigation?.icon || 'trending-up',
-      route_base: manifest?.navigation?.route_base || pb.code,
+      route_base: cleanRouteBase,  // Ensure proper route
       navigation: manifest?.navigation,
       manifest: manifest
     };

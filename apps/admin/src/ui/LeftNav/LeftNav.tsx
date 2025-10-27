@@ -287,8 +287,8 @@ function LeftNavInner() {
           {/* Playbooks at the end of account level - After all account items */}
           {isAccountLevel && (
             <div className="space-y-0.5">
-              {/* Only show AI PLAYBOOKS section if playbooks exist or are loading */}
-              {(standardProducts.length > 0 || customPlaybooks.length > 0 || playbooksLoading) && (
+              {/* Only show AI PLAYBOOKS section if playbooks actually exist (not just loading) */}
+              {(standardProducts.length > 0 || customPlaybooks.length > 0) && (
                 <>
                   <div className="my-2 border-t border-border/60" />
 

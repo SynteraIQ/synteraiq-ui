@@ -25,7 +25,10 @@ export const useFetchSingleCapexProposal = (params: GetSingleCapexProposalParams
         throw new Error('Failed to fetch CAPEX proposal');
       }
 
-      const data: Proposal = await response.json();
+      const responseData = await response.json();
+      
+      // Backend may wrap response in { data: {...} }
+      const data: Proposal = responseData.data || responseData;
 
       return data;
     },

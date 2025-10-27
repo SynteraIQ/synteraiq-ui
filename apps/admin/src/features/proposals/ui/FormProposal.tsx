@@ -132,14 +132,18 @@ export const FormProposal = ({
 
     // Effect to populate form with existing proposal data when in edit mode
     useEffect(() => {
-        console.log('existingProposal', existingProposal)
+        console.log('=== EDIT MODE DEBUG ===');
+        console.log('isEditMode:', isEditMode);
+        console.log('existingProposal:', existingProposal);
+        console.log('isLoadingProposal:', isLoadingProposal);
+        
         if (isEditMode && existingProposal) {
             // Map the existing proposal data to form values
             const mappedData: ProposalFormValues = {
                 name: existingProposal.name || '',
                 proposal_no: existingProposal.proposal_no || '',
                 amount: typeof existingProposal.amount === 'number' ? existingProposal.amount : parseFloat(existingProposal.amount || existingProposal.total_cost || existingProposal.budget_requested || '0'),
-                description: '', // This field might not exist in the Proposal type, we'll need to check
+                description: existingProposal.description || '',
                 aop_project_id: existingProposal.aop_project_id || '',
                 category: existingProposal.is_budgeted ? 'budgeted' : 'unbudgeted',
                 department_id: existingProposal.department_id || '',
@@ -149,9 +153,11 @@ export const FormProposal = ({
                 attachments: [],
                 autofill_context: '',
                 files: [],
-                cross_util_type: 'none',
-                cross_util_initiator_selections: []
+                cross_util_type: existingProposal.cross_util_type || 'none',
+                cross_util_initiator_selections: existingProposal.cross_util_initiator_selections || []
             };
+
+            console.log('Mapped data for form:', mappedData);
 
             // Reset form with existing data
             reset(mappedData);

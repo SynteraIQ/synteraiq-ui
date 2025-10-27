@@ -389,6 +389,7 @@ export const WorkflowRunsIQViewComponent = ({ accountSlug }: WorkflowRunsIQViewP
                             </div>
                         </div>
                     </div>
+                    )}
 
                     {/* Linear Table */}
                     <LinearTable

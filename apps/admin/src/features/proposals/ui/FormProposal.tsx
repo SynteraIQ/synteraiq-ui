@@ -22,12 +22,14 @@ import { InternalProjectSelector, ProjectSelection } from './InternalProjectSele
 export const FormProposal = ({
     onSuccessSubmit,
     onErrorSubmit,
+    onCancel,
     proposalIdToEdit,
     workflowError = false,
     workflowId,
 }: {
     onSuccessSubmit?: () => void;
     onErrorSubmit?: (error: Error) => void;
+    onCancel?: () => void;
     proposalIdToEdit?: string;
     workflowError?: boolean;
     workflowId?: string;
@@ -1007,25 +1009,44 @@ export const FormProposal = ({
 
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-4 border-t">
+                <div className="flex items-center justify-between pt-4 border-t">
                     <Button
                         type="button"
-                        variant="outline"
-                        disabled={isLoading || workflowError}
+                        variant="ghost"
+                        disabled={isLoading}
                         className="h-9"
-                        onClick={handleSaveAsDraft}
-                        title={workflowError ? "Please configure the workflow before saving" : undefined}
+                        onClick={() => {
+                            if (onCancel) {
+                                onCancel();
+                            } else {
+                                resetFormData();
+                            }
+                        }}
                     >
-                        Save as Draft
+                        Cancel
                     </Button>
-                    <Button
-                        type="submit"
-                        disabled={isLoading || isLoadingProposal || workflowError}
-                        className="h-9"
-                        title={workflowError ? "Please configure the workflow before submitting" : undefined}
-                    >
-                        {isEditMode ? 'Update' : 'Submit'}
-                    </Button>
+                    <div className="flex gap-2">
+                        {!isEditMode && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                disabled={isLoading || workflowError}
+                                className="h-9"
+                                onClick={handleSaveAsDraft}
+                                title={workflowError ? "Please configure the workflow before saving" : undefined}
+                            >
+                                Save as Draft
+                            </Button>
+                        )}
+                        <Button
+                            type="submit"
+                            disabled={isLoading || isLoadingProposal || workflowError}
+                            className="h-9"
+                            title={workflowError ? "Please configure the workflow before submitting" : undefined}
+                        >
+                            {isEditMode ? 'Update' : 'Submit'}
+                        </Button>
+                    </div>
                 </div>
             </form>
         </div>

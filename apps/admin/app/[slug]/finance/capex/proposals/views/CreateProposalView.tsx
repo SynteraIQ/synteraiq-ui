@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { exportWithPermissions } from "@/src/features/compliance/hoc/export-with-permissions";
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
 import { useRouter, usePathname, useParams } from 'next/navigation';
+import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
 // Workflow is now handled automatically by autonomous agents
 import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
 
@@ -19,6 +20,7 @@ export const CreateProposalViewComponent = () => {
     const colors = getPlaybookColors('capex');
 
     const { updateActiveView, SidebarButton } = useIqPanel();
+    const quickActions = useFilteredQuickActions('proposal');
 
     // Workflow is now handled automatically by autonomous agents - no need to check
 
@@ -38,7 +40,7 @@ export const CreateProposalViewComponent = () => {
         // Error toast is already shown by FormProposal
     };
 
-    return <IQPanelView>
+    return <IQPanelView quickActions={quickActions}>
         <PlaybookSubNavWithDropdown
             playbook={{
                 name: 'AI CapEx Assistant',
@@ -56,6 +58,7 @@ export const CreateProposalViewComponent = () => {
         <FormProposal
             onSuccessSubmit={handleSuccessSubmit}
             onErrorSubmit={handleErrorSubmit}
+            onCancel={handleBack}
             workflowError={false}
             workflowId={undefined}
         />

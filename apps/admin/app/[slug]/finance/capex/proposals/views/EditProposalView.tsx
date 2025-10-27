@@ -7,6 +7,7 @@ import { IQPanelView, useIqPanel, PlaybookSubNavWithDropdown, getPlaybookColors 
 import { useRouter, usePathname, useParams } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
+import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
 import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
 
 export const EditProposalViewComponent = () => {
@@ -19,6 +20,7 @@ export const EditProposalViewComponent = () => {
     const colors = getPlaybookColors('capex');
 
     const { SidebarButton, viewProps } = useIqPanel();
+    const quickActions = useFilteredQuickActions('proposal');
 
     const proposalId = viewProps.proposalId;
 
@@ -47,7 +49,7 @@ export const EditProposalViewComponent = () => {
     }, [viewProps && !proposalId]);
 
 
-    return <IQPanelView>
+    return <IQPanelView quickActions={quickActions}>
         <PlaybookSubNavWithDropdown
             playbook={{
                 name: 'AI CapEx Assistant',
@@ -62,6 +64,7 @@ export const EditProposalViewComponent = () => {
         <FormProposal
             onSuccessSubmit={handleSuccessSubmit}
             onErrorSubmit={handleErrorSubmit}
+            onCancel={handleBack}
             proposalIdToEdit={proposalId}
         />
     </IQPanelView>

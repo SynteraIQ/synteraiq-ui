@@ -20,7 +20,7 @@ export const proposalFormSchema = z.object({
     cross_util_type: z.enum(['internal', 'external', 'none']).optional(),
     cross_util_initiator_selections: z.array(z.object({
         project_id: z.string(),
-        project_name: z.string().optional(),
+        project_name: z.string(),
         amount: z.number(),
     })).optional(),
 }).refine(

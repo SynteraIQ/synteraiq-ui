@@ -133,12 +133,15 @@ export const FormProposal = ({
                 description: '', // This field might not exist in the Proposal type, we'll need to check
                 aop_project_id: existingProposal.aop_project_id || '',
                 category: existingProposal.is_budgeted ? 'budgeted' : 'unbudgeted',
+                department_id: existingProposal.department_id || '',
                 justification: existingProposal.justification || '',
                 payback_roi: existingProposal.payback_roi || '',
                 cost_breakdown: existingProposal.cost_breakdown ? JSON.stringify(existingProposal.cost_breakdown) : '',
                 attachments: [],
                 autofill_context: '',
-                files: []
+                files: [],
+                cross_util_type: 'none',
+                cross_util_initiator_selections: []
             };
 
             // Reset form with existing data
@@ -708,7 +711,7 @@ export const FormProposal = ({
                         <Select
                             value={formData.department_id || ''}
                             onValueChange={(value) => setValue('department_id', value)}
-                            options={departments.map(dept => ({
+                            options={departments.map((dept: any) => ({
                                 value: dept.id,
                                 label: dept.name
                             }))}

@@ -15,6 +15,7 @@ import { useSearchParams } from 'next/navigation';
 import { useFetchSingleCapexProposal } from '../api/useFetchSingleCapexProposal';
 import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitProposal';
 import { UpdateCapexRequest, useMutateUpdateCapex } from '../api/useMutateUpdateProposal';
+import { useMutateSubmitProposal } from '../api/useMutateSubmitProposal';
 import { getCurrentFiscalYear } from '@/src/utils/fiscal-year';
 import { BudgetShortfallAlert } from './BudgetShortfallAlert';
 import { InternalProjectSelector, ProjectSelection } from './InternalProjectSelector/InternalProjectSelector';
@@ -96,6 +97,7 @@ export const FormProposal = ({
     const [attachments, setAttachments] = useState<Attachment[]>([])
     const createMutation = useMutateCreateAndSubmitCapex()
     const updateMutation = useMutateUpdateCapex(proposalIdToEdit || '')
+    const submitMutation = useMutateSubmitProposal()
 
     const [submitError, setSubmitError] = useState<string | null>(null)
 
@@ -570,13 +572,44 @@ export const FormProposal = ({
     };
 
     const handleSubmitForApproval = async () => {
-        // In edit mode, update and submit for approval
-        const submitData = {
-            ...formData,
-            status: 'submitted'
-        } as ProposalFormValues;
+        // In edit mode, first update the proposal, then submit it
+        if (!proposalIdToEdit) {
+            toast.error('Proposal ID not found');
+            return;
+        }
 
-        handleSubmit(submitData)
+        try {
+            setIsLoading(true);
+
+            // Step 1: Update the proposal with current form data (if there are changes)
+            const { autofill_context, attachments, files, cross_util_type, cross_util_initiator_selections, ...updateData } = formData;
+            
+            if (Object.keys(updateData).length > 0) {
+                await updateMutation.mutateAsync(updateData as UpdateCapexRequest);
+            }
+
+            // Step 2: Submit the proposal for approval
+            await submitMutation.mutateAsync({ 
+                proposalId: proposalIdToEdit,
+                notes: 'Submitted for approval'
+            });
+
+            // Success
+            resetFormData();
+            if (onSuccessSubmit) {
+                onSuccessSubmit();
+            } else {
+                toast.success('Proposal submitted for approval successfully!');
+            }
+
+        } catch (error: any) {
+            console.error('Error submitting proposal for approval:', error);
+            toast.error('Failed to submit proposal', {
+                description: error.message || 'An error occurred'
+            });
+        } finally {
+            setIsLoading(false);
+        }
     };
 
 

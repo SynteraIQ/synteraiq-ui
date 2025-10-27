@@ -425,7 +425,6 @@ export const WorkflowRunsIQViewComponent = ({ accountSlug }: WorkflowRunsIQViewP
                             </div>
                         </div>
                     )}
-                    )}
                 </div>
             </div>
 

@@ -3,6 +3,7 @@ import { BaseResponse } from '@/types/fetch';
 // Upload params and response types for AOP
 export interface UploadAopProjectParams {
   file: File;
+  playbookId: string;  // NEW: Required playbook_id
   versionNote?: string;
   fiscalYear?: number;
 }

@@ -206,8 +206,24 @@ export const AopListViewComponent = () => {
                 setUploadProgressValue(0);
             }, 150000); // 2.5 minutes - slightly longer than API timeout
 
+            // TODO: Get playbook_id from context
+            // For now, show error to user to create playbook first
+            const playbookId = searchParams?.get('playbook_id') || '';
+            
+            if (!playbookId) {
+                toast.error('Playbook Required', {
+                    id: uploadToastId,
+                    description: 'Please create a CapExIQ playbook in the admin UI first, then navigate to this page with ?playbook_id=<uuid> in the URL.',
+                    duration: 10000,
+                });
+                setIsProcessing(false);
+                setUploadProgressValue(0);
+                return;
+            }
+            
             const result = await uploadMutation.mutateAsync({
                 file: selectedFile,
+                playbookId: playbookId,
                 fiscalYear: parseInt(financialYear),
                 versionNote: `AOP Upload for FY ${financialYear}`,
             });

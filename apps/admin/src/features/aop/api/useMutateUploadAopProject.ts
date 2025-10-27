@@ -6,9 +6,16 @@ export const useMutateUploadAopProject = () => {
   const queryClient = useQueryClient();
 
   return useMutation<UploadAopProjectResponse, Error, UploadAopProjectParams>({
-    mutationFn: async ({ file, versionNote, fiscalYear }) => {
+    mutationFn: async ({ file, versionNote, fiscalYear, playbookId }) => {
       const formData = new FormData();
       formData.append('file', file);
+      
+      // NEW: playbook_id is required
+      if (!playbookId) {
+        throw new Error('playbook_id is required. Please provide a Playbook ID.');
+      }
+      formData.append('playbook_id', playbookId);
+      
       if (versionNote) {
         formData.append('version_note', versionNote);
       }
@@ -24,7 +31,9 @@ export const useMutateUploadAopProject = () => {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => null);
-        throw new Error(errorData?.message || 'Failed to upload AOP project');
+        // Backend returns error in detail.message (FastAPI HTTPException format)
+        const errorMessage = errorData?.detail?.message || errorData?.message || errorData?.detail || 'Failed to upload AOP project';
+        throw new Error(errorMessage);
       }
 
       const responseData = await response.json();

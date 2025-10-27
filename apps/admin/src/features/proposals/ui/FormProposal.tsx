@@ -137,7 +137,8 @@ export const FormProposal = ({
         console.log('existingProposal:', existingProposal);
         console.log('isLoadingProposal:', isLoadingProposal);
         
-        if (isEditMode && existingProposal) {
+        // Wait for data to load
+        if (isEditMode && !isLoadingProposal && existingProposal) {
             // Map the existing proposal data to form values
             const mappedData: ProposalFormValues = {
                 name: existingProposal.name || '',
@@ -167,7 +168,7 @@ export const FormProposal = ({
                 refetchAOP();
             }
         }
-    }, [isEditMode, existingProposal, reset, refetchAOP, aopProjects.length]);
+    }, [isEditMode, existingProposal, isLoadingProposal, reset, refetchAOP, aopProjects.length]);
 
 
     const buildConfidenceData = (data: AutofillCapexResponse): Record<string, AutofillFieldGroupData> | undefined => {

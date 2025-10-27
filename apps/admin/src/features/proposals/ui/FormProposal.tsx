@@ -567,6 +567,17 @@ export const FormProposal = ({
         }
 
         handleSubmit(draftData)
+    };
+
+    const handleSubmitForApproval = async () => {
+        // In edit mode, update and submit for approval
+        const submitData = {
+            ...formData,
+            status: 'submitted'
+        } as ProposalFormValues;
+
+        handleSubmit(submitData)
+    };
 
 
         // UNCOMENT THESE ONCE THE DRAFT LOGIC IS DONE IN THE BACKEND
@@ -1026,26 +1037,48 @@ export const FormProposal = ({
                     >
                         Cancel
                     </Button>
-                    {!isEditMode && (
-                        <Button
-                            type="button"
-                            variant="outline"
-                            disabled={isLoading || workflowError}
-                            className="h-9 text-sm"
-                            onClick={handleSaveAsDraft}
-                            title={workflowError ? "Please configure the workflow before saving" : undefined}
-                        >
-                            Save as Draft
-                        </Button>
+                    {!isEditMode ? (
+                        <>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                disabled={isLoading || workflowError}
+                                className="h-9 text-sm"
+                                onClick={handleSaveAsDraft}
+                                title={workflowError ? "Please configure the workflow before saving" : undefined}
+                            >
+                                Save as Draft
+                            </Button>
+                            <Button
+                                type="submit"
+                                disabled={isLoading || isLoadingProposal || workflowError}
+                                className="h-9 text-sm"
+                                title={workflowError ? "Please configure the workflow before submitting" : undefined}
+                            >
+                                Submit
+                            </Button>
+                        </>
+                    ) : (
+                        <>
+                            <Button
+                                type="submit"
+                                variant="outline"
+                                disabled={isLoading || isLoadingProposal}
+                                className="h-9 text-sm"
+                            >
+                                Update
+                            </Button>
+                            <Button
+                                type="button"
+                                disabled={isLoading || workflowError}
+                                className="h-9 text-sm"
+                                onClick={handleSubmitForApproval}
+                                title={workflowError ? "Please configure the workflow before submitting" : undefined}
+                            >
+                                Submit for Approval
+                            </Button>
+                        </>
                     )}
-                    <Button
-                        type="submit"
-                        disabled={isLoading || isLoadingProposal || workflowError}
-                        className="h-9 text-sm"
-                        title={workflowError ? "Please configure the workflow before submitting" : undefined}
-                    >
-                        {isEditMode ? 'Update' : 'Submit'}
-                    </Button>
                 </div>
             </form>
         </div>

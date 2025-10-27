@@ -106,10 +106,8 @@ export const PlaybookSubNavWithDropdown: React.FC<PlaybookSubNavWithDropdownProp
       // Check if any dropdown item is active
       return tab.items.some(item => {
         const fullRoute = `${baseHref}${item.route}`;
-        // Use exact match or startsWith with boundary check (next char is / or end of string)
-        return currentPath === fullRoute ||
-               (currentPath.startsWith(fullRoute) &&
-                (currentPath[fullRoute.length] === '/' || currentPath[fullRoute.length] === '?'));
+        // Use exact match or check if path starts with route followed by / or ?
+        return currentPath === fullRoute || currentPath.startsWith(`${fullRoute}/`) || currentPath.startsWith(`${fullRoute}?`);
       });
     }
     return currentPath === `${baseHref}${tab.route}`;
@@ -117,10 +115,8 @@ export const PlaybookSubNavWithDropdown: React.FC<PlaybookSubNavWithDropdownProp
 
   const isDropdownItemActive = (item: PlaybookSubNavTabItem): boolean => {
     const fullRoute = `${baseHref}${item.route}`;
-    // Use exact match or startsWith with boundary check (next char is / or end of string)
-    return currentPath === fullRoute ||
-           (currentPath.startsWith(fullRoute) &&
-            (currentPath[fullRoute.length] === '/' || currentPath[fullRoute.length] === '?'));
+    // Use exact match or check if path starts with route followed by / or ?
+    return currentPath === fullRoute || currentPath.startsWith(`${fullRoute}/`) || currentPath.startsWith(`${fullRoute}?`);
   };
 
   return (

@@ -34,7 +34,7 @@ export const useMutateUpdateCapex = (proposalId: string) => {
     mutationFn: async (data): Promise<UpdateCapexResponse> => {
       // Update the proposal
       const updateResponse = await fetchClient(`/finance/capex/proposals/${proposalId}`, {
-        method: 'PUT',
+        method: 'PATCH',
         body: JSON.stringify(data),
       });
 

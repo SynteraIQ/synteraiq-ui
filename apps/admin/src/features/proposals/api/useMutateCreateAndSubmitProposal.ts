@@ -30,8 +30,16 @@ export const createProposalFormData = (
 ): FormData => {
   const formData = new FormData();
 
+  // Extract playbook_id to send as separate form field (backend expects it as Form field, not in JSON)
+  const { playbook_id, ...restData } = proposalData;
+
   // Add the JSON data as a 'data' field (required)
-  formData.append('data', JSON.stringify(proposalData));
+  formData.append('data', JSON.stringify(restData));
+
+  // Add playbook_id as separate form field (REQUIRED by backend)
+  if (playbook_id) {
+    formData.append('playbook_id', playbook_id);
+  }
 
   // Add files if present (optional)
   if (files && files.length > 0) {

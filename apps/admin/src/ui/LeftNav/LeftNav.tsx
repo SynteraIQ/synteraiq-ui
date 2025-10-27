@@ -287,64 +287,69 @@ function LeftNavInner() {
           {/* Playbooks at the end of account level - After all account items */}
           {isAccountLevel && (
             <div className="space-y-0.5">
-              <div className="my-2 border-t border-border/60" />
+              {/* Only show AI PLAYBOOKS section if playbooks exist or are loading */}
+              {(standardProducts.length > 0 || customPlaybooks.length > 0 || playbooksLoading) && (
+                <>
+                  <div className="my-2 border-t border-border/60" />
 
-              {/* AI PLAYBOOKS Section Header - Collapsible */}
-              <button
-                onClick={() => toggleSection('ai-playbooks')}
-                className="w-full px-2 py-1.5 mb-1 flex items-center gap-1.5 hover:bg-muted/30 rounded-md transition-colors group"
-                aria-expanded={!isCollapsed('ai-playbooks')}
-                aria-controls="section-ai-playbooks"
-              >
-                <ChevronRight
-                  className={`h-3 w-3 text-muted-foreground/40 transition-transform duration-200 ${isCollapsed('ai-playbooks') ? '' : 'rotate-90'}`}
-                />
-                {getSectionIcon('ai-playbooks')}
-                <h3 className="text-[10px] font-semibold tracking-wider text-muted-foreground/60 uppercase group-hover:text-muted-foreground/80">
-                  AI PLAYBOOKS
-                </h3>
-              </button>
+                  {/* AI PLAYBOOKS Section Header - Collapsible */}
+                  <button
+                    onClick={() => toggleSection('ai-playbooks')}
+                    className="w-full px-2 py-1.5 mb-1 flex items-center gap-1.5 hover:bg-muted/30 rounded-md transition-colors group"
+                    aria-expanded={!isCollapsed('ai-playbooks')}
+                    aria-controls="section-ai-playbooks"
+                  >
+                    <ChevronRight
+                      className={`h-3 w-3 text-muted-foreground/40 transition-transform duration-200 ${isCollapsed('ai-playbooks') ? '' : 'rotate-90'}`}
+                    />
+                    {getSectionIcon('ai-playbooks')}
+                    <h3 className="text-[10px] font-semibold tracking-wider text-muted-foreground/60 uppercase group-hover:text-muted-foreground/80">
+                      AI PLAYBOOKS
+                    </h3>
+                  </button>
 
-              {/* Playbooks Items - Collapsible */}
-              {!isCollapsed('ai-playbooks') && (
-                <div id="section-ai-playbooks">
-                  {standardProducts.length === 0 && !playbooksLoading && (
-                    <NoPlaybooksMessage />
+                  {/* Playbooks Items - Collapsible */}
+                  {!isCollapsed('ai-playbooks') && (
+                    <div id="section-ai-playbooks">
+                      {standardProducts.length === 0 && !playbooksLoading && (
+                        <NoPlaybooksMessage />
+                      )}
+                      {standardProducts.map((item) => {
+                        const playbook = item.playbook;
+                        const active = isPlaybookActive(item.href);
+                        const playbookColors = getPlaybookColors(item.playbookSlug);
+
+                        return (
+                          <div key={item.key} className="relative">
+                            {/* Colored indicator for non-active playbooks */}
+                            {!active && (
+                              <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r" style={{ backgroundColor: `${playbookColors.hex}20` }} />
+                            )}
+
+                            <Button
+                              variant={active ? 'default' : 'ghost'}
+                              size="sm"
+                              className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
+                              onClick={() => {
+                                if (playbook) {
+                                  handlePlaybookClick(playbook, item.href);
+                                } else {
+                                  router.push(item.href);
+                                }
+                              }}
+                              title={item.fullLabel}
+                            >
+                              <span className="mr-2 inline-flex items-center shrink-0" style={active ? {} : { color: playbookColors.hex }}>
+                                {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
+                              </span>
+                              <span className="truncate">{item.label}</span>
+                            </Button>
+                          </div>
+                        );
+                      })}
+                    </div>
                   )}
-                  {standardProducts.map((item) => {
-                    const playbook = item.playbook;
-                    const active = isPlaybookActive(item.href);
-                    const playbookColors = getPlaybookColors(item.playbookSlug);
-
-                    return (
-                      <div key={item.key} className="relative">
-                        {/* Colored indicator for non-active playbooks */}
-                        {!active && (
-                          <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r" style={{ backgroundColor: `${playbookColors.hex}20` }} />
-                        )}
-
-                        <Button
-                          variant={active ? 'default' : 'ghost'}
-                          size="sm"
-                          className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
-                          onClick={() => {
-                            if (playbook) {
-                              handlePlaybookClick(playbook, item.href);
-                            } else {
-                              router.push(item.href);
-                            }
-                          }}
-                          title={item.fullLabel}
-                        >
-                          <span className="mr-2 inline-flex items-center shrink-0" style={active ? {} : { color: playbookColors.hex }}>
-                            {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
-                          </span>
-                          <span className="truncate">{item.label}</span>
-                        </Button>
-                      </div>
-                    );
-                  })}
-                </div>
+                </>
               )}
             </div>
           )}

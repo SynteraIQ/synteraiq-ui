@@ -2,9 +2,27 @@
 
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
-import { IQPanelView, LinearTable, Badge, Button } from '@synteraiq/design-system';
-import { PlayCircle, XCircle, CheckCircle2, Clock, Eye, RotateCw, AlertCircle } from 'lucide-react';
+import {
+    IQPanelView,
+    LinearTable,
+    Badge,
+    Button,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+    Sheet,
+    SheetContent,
+    SheetDescription,
+    SheetHeader,
+    SheetTitle,
+} from '@synteraiq/design-system';
+import { PlayCircle, XCircle, CheckCircle2, Clock, Eye, RotateCw, AlertCircle, Loader2, Filter, Calendar, X as XIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useFetchWorkflowRuns } from '@/src/features/workflow/api/useFetchWorkflowRuns';
+import { useState } from 'react';
+import { RunDetailView } from './RunDetailView';
 
 interface WorkflowRunsIQViewProps {
     accountSlug: string;
@@ -29,75 +47,60 @@ interface WorkflowRun {
 
 export const WorkflowRunsIQViewComponent = ({ accountSlug }: WorkflowRunsIQViewProps) => {
     const router = useRouter();
+    const [statusFilter, setStatusFilter] = useState<WorkflowRun['status'] | 'all'>('all');
+    const [dateRange, setDateRange] = useState<{ from?: Date; to?: Date }>({});
+    const [page, setPage] = useState(1);
+    const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
+    const [isDetailOpen, setIsDetailOpen] = useState(false);
+    const pageSize = 20;
 
-    // TODO: Replace with actual API call
-    const workflowRuns: WorkflowRun[] = [
-        {
-            id: '1',
-            workflow_name: 'CapEx Approval Workflow',
-            workflow_id: 'wf-1',
-            status: 'completed',
-            started_at: '2024-10-25T08:30:00Z',
-            completed_at: '2024-10-25T08:35:00Z',
-            duration_seconds: 300,
-            triggered_by: 'john.doe@company.com',
-            trigger_type: 'manual',
-            scope: 'playbook',
+    // Fetch workflow runs from API
+    const { data, isLoading, error, refetch } = useFetchWorkflowRuns({
+        status: statusFilter === 'all' ? undefined : statusFilter,
+        page,
+        page_size: pageSize,
+    });
+
+    // Get total pages
+    const totalPages = data ? Math.ceil(data.total / pageSize) : 0;
+
+    // Check if filters are active
+    const hasActiveFilters = statusFilter !== 'all' || dateRange.from || dateRange.to;
+
+    // Clear all filters
+    const clearFilters = () => {
+        setStatusFilter('all');
+        setDateRange({});
+        setPage(1);
+    };
+
+    // Map API response to UI format
+    const workflowRuns: WorkflowRun[] = data?.runs?.map(run => {
+        // Calculate duration if both timestamps exist
+        let duration_seconds: number | undefined;
+        if (run.started_at && run.completed_at) {
+            const start = new Date(run.started_at).getTime();
+            const end = new Date(run.completed_at).getTime();
+            duration_seconds = Math.floor((end - start) / 1000);
+        }
+
+        return {
+            id: run.id,
+            workflow_name: run.context?.workflow_name || run.workflow_definition_id,
+            workflow_id: run.workflow_definition_id,
+            status: run.status as WorkflowRun['status'],
+            started_at: run.started_at || new Date().toISOString(),
+            completed_at: run.completed_at || undefined,
+            duration_seconds,
+            triggered_by: run.context?.started_by_email || run.context?.started_by_name || 'System',
+            trigger_type: run.context?.trigger_type || 'manual',
+            scope: run.context?.scope || 'account',
             context: {
-                playbook_name: 'CapExIQ',
+                workspace_name: run.context?.workspace_name,
+                playbook_name: run.context?.playbook_name,
             },
-        },
-        {
-            id: '2',
-            workflow_name: 'Purchase Order Approval',
-            workflow_id: 'wf-2',
-            status: 'running',
-            started_at: '2024-10-25T09:00:00Z',
-            triggered_by: 'system',
-            trigger_type: 'scheduled',
-            scope: 'account',
-        },
-        {
-            id: '3',
-            workflow_name: 'Engineering Work Order',
-            workflow_id: 'wf-3',
-            status: 'failed',
-            started_at: '2024-10-25T07:15:00Z',
-            completed_at: '2024-10-25T07:20:00Z',
-            duration_seconds: 300,
-            triggered_by: 'jane.smith@company.com',
-            trigger_type: 'event',
-            scope: 'workspace',
-            context: {
-                workspace_name: 'Engineering Ops',
-            },
-        },
-        {
-            id: '4',
-            workflow_name: 'CapEx Approval Workflow',
-            workflow_id: 'wf-1',
-            status: 'completed',
-            started_at: '2024-10-24T14:20:00Z',
-            completed_at: '2024-10-24T14:25:00Z',
-            duration_seconds: 300,
-            triggered_by: 'alice.jones@company.com',
-            trigger_type: 'manual',
-            scope: 'playbook',
-            context: {
-                playbook_name: 'CapExIQ',
-            },
-        },
-        {
-            id: '5',
-            workflow_name: 'Purchase Order Approval',
-            workflow_id: 'wf-2',
-            status: 'pending',
-            started_at: '2024-10-25T09:30:00Z',
-            triggered_by: 'system',
-            trigger_type: 'scheduled',
-            scope: 'account',
-        },
-    ];
+        };
+    }) || [];
 
     const formatDuration = (seconds?: number) => {
         if (!seconds) return '-';
@@ -212,6 +215,25 @@ export const WorkflowRunsIQViewComponent = ({ accountSlug }: WorkflowRunsIQViewP
                 </Badge>
             ),
         },
+        {
+            key: 'actions',
+            label: 'Actions',
+            sortable: false,
+            render: (run: WorkflowRun) => (
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedRunId(run.id);
+                        setIsDetailOpen(true);
+                    }}
+                >
+                    <Eye className="h-4 w-4 mr-1" />
+                    View
+                </Button>
+            ),
+        },
     ];
 
     return (
@@ -229,14 +251,106 @@ export const WorkflowRunsIQViewComponent = ({ accountSlug }: WorkflowRunsIQViewP
                         <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => window.location.reload()}
+                            onClick={() => refetch()}
+                            disabled={isLoading}
                         >
-                            <RotateCw className="h-4 w-4 mr-2" />
+                            <RotateCw className={`h-4 w-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
                             Refresh
                         </Button>
                     </div>
 
+                    {/* Filters Bar */}
+                    <div className="flex items-center gap-3 p-4 rounded-lg border bg-card">
+                        <Filter className="h-4 w-4 text-muted-foreground" />
+                        <div className="flex items-center gap-2 flex-1">
+                            <Select
+                                value={statusFilter}
+                                onValueChange={(value) => {
+                                    setStatusFilter(value as WorkflowRun['status'] | 'all');
+                                    setPage(1);
+                                }}
+                            >
+                                <SelectTrigger className="w-[180px]">
+                                    <SelectValue placeholder="Filter by status" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">All Status</SelectItem>
+                                    <SelectItem value="running">
+                                        <div className="flex items-center gap-2">
+                                            <PlayCircle className="h-3.5 w-3.5 text-blue-600" />
+                                            Running
+                                        </div>
+                                    </SelectItem>
+                                    <SelectItem value="completed">
+                                        <div className="flex items-center gap-2">
+                                            <CheckCircle2 className="h-3.5 w-3.5 text-green-600" />
+                                            Completed
+                                        </div>
+                                    </SelectItem>
+                                    <SelectItem value="failed">
+                                        <div className="flex items-center gap-2">
+                                            <XCircle className="h-3.5 w-3.5 text-red-600" />
+                                            Failed
+                                        </div>
+                                    </SelectItem>
+                                    <SelectItem value="pending">
+                                        <div className="flex items-center gap-2">
+                                            <Clock className="h-3.5 w-3.5 text-yellow-600" />
+                                            Pending
+                                        </div>
+                                    </SelectItem>
+                                </SelectContent>
+                            </Select>
+
+                            {hasActiveFilters && (
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={clearFilters}
+                                    className="text-muted-foreground hover:text-foreground"
+                                >
+                                    <XIcon className="h-4 w-4 mr-1" />
+                                    Clear filters
+                                </Button>
+                            )}
+                        </div>
+
+                        <div className="text-sm text-muted-foreground">
+                            {data?.total || 0} total runs
+                        </div>
+                    </div>
+
+                    {/* Loading State */}
+                    {isLoading && !data && (
+                        <div className="flex items-center justify-center py-12">
+                            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                            <span className="ml-3 text-sm text-muted-foreground">Loading workflow runs...</span>
+                        </div>
+                    )}
+
+                    {/* Error State */}
+                    {error && (
+                        <div className="flex flex-col items-center justify-center py-12 space-y-4">
+                            <div className="flex items-center gap-2 text-destructive">
+                                <AlertCircle className="h-5 w-5" />
+                                <span className="font-medium">Failed to load workflow runs</span>
+                            </div>
+                            <p className="text-sm text-muted-foreground text-center max-w-md">
+                                {(error as Error).message || 'An error occurred while fetching workflow runs. Please try again.'}
+                            </p>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => refetch()}
+                            >
+                                <RotateCw className="h-4 w-4 mr-2" />
+                                Try Again
+                            </Button>
+                        </div>
+                    )}
+
                     {/* Stats Summary */}
+                    {!isLoading && !error && (
                     <div className="grid grid-cols-4 gap-4">
                         <div className="p-4 rounded-lg border bg-card">
                             <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
@@ -284,8 +398,52 @@ export const WorkflowRunsIQViewComponent = ({ accountSlug }: WorkflowRunsIQViewP
                         searchPlaceholder="Search by workflow name or triggered by..."
                         itemName="workflow runs"
                     />
+
+                    {/* Pagination */}
+                    {totalPages > 1 && (
+                        <div className="flex items-center justify-between px-2">
+                            <div className="text-sm text-muted-foreground">
+                                Page {page} of {totalPages}
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setPage(p => Math.max(1, p - 1))}
+                                    disabled={page === 1 || isLoading}
+                                >
+                                    Previous
+                                </Button>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                                    disabled={page === totalPages || isLoading}
+                                >
+                                    Next
+                                </Button>
+                            </div>
+                        </div>
+                    )}
+                    )}
                 </div>
             </div>
+
+            {/* Run Detail Sidebar */}
+            <Sheet open={isDetailOpen} onOpenChange={setIsDetailOpen}>
+                <SheetContent className="w-full sm:max-w-2xl overflow-y-auto">
+                    <SheetHeader>
+                        <SheetTitle>Workflow Run Details</SheetTitle>
+                        <SheetDescription>
+                            Detailed information and execution history
+                        </SheetDescription>
+                    </SheetHeader>
+
+                    {selectedRunId && (
+                        <RunDetailView runId={selectedRunId} accountSlug={accountSlug} />
+                    )}
+                </SheetContent>
+            </Sheet>
         </IQPanelView>
     );
 };

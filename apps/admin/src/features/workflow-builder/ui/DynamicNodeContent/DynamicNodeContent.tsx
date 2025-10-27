@@ -40,9 +40,9 @@ export function DynamicNodeContent({ data, fields }: DynamicNodeContentProps) {
                     ? getNestedValue(rawValue, field.valuePath)
                     : rawValue;
 
-                // Apply valueFormatter if provided
+                // Apply valueFormatter if provided (pass both rawValue and full node data)
                 const formattedValue = field.valueFormatter && rawValue !== undefined && rawValue !== null
-                    ? field.valueFormatter(rawValue)
+                    ? field.valueFormatter(rawValue, data)
                     : value;
 
                 // Determine if we should show this field

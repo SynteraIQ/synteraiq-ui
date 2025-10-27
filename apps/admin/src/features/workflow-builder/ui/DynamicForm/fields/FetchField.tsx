@@ -2,6 +2,7 @@ import { Select } from '@synteraiq/design-system';
 import { BaseFieldProps } from './field.types';
 import { useFetchUsers } from './Fetch/users/useFetchUsers';
 import { useFetchRolesForWorkflow } from './Fetch/roles/useFetchRolesForWorkflow';
+import { useFetchBusinessRolesForWorkflow } from './Fetch/business-roles/useFetchBusinessRolesForWorkflow';
 
 /**
  * Helper to extract specific fields from an object
@@ -51,6 +52,7 @@ export function FetchField({
     // Fetch data from all sources (hooks must be called unconditionally)
     const usersData = useFetchUsers();
     const rolesData = useFetchRolesForWorkflow();
+    const businessRolesData = useFetchBusinessRolesForWorkflow();
 
     // Validate fetch configuration
     if (!fetchConfig) {
@@ -67,6 +69,7 @@ export function FetchField({
     const sourceMap: Record<string, { data: unknown[]; isLoading: boolean; isError: boolean }> = {
         users: usersData,
         roles: rolesData,
+        businessRoles: businessRolesData,
     };
 
     const selectedSource = sourceMap[fetchConfig.source];

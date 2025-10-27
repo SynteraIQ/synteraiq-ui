@@ -22,13 +22,18 @@ export type NodeActionsCallback = (node: Node, executionData?: any) => NodeActio
 /** Callback when a node is selected */
 export type NodeSelectCallback = (node: Node, executionData?: any) => void;
 
+/** Callback when a node is clicked */
+export type NodeClickCallback = (node: Node) => void;
+
 export interface WorkflowSchemaContextValue {
     schema: WorkflowSchema | null;
     readonly: boolean;
     onNodeActions?: NodeActionsCallback;
     onSelectNode?: NodeSelectCallback;
+    onNodeClick?: NodeClickCallback;
     setSchema: (schema: WorkflowSchema) => void;
     setReadonly: (readonly: boolean) => void;
+    setOnNodeClick: (callback: NodeClickCallback | undefined) => void;
     getNodeSchema: (nodeType: string) => NodeSchema | undefined;
     getHandlesForNode: (nodeType: string) => HandleSchema[];
     getConstraints: (nodeType: string) => NodeSchema['constraints'] | undefined;
@@ -75,6 +80,12 @@ export function WorkflowSchemaProvider({
 }: WorkflowSchemaProviderProps) {
     const [schema, setSchema] = useState<WorkflowSchema | null>(initialSchema);
     const [readonly, setReadonly] = useState<boolean>(initialReadonly);
+    const [onNodeClick, setOnNodeClickState] = useState<NodeClickCallback | undefined>(undefined);
+
+    // Wrapper to properly set the callback function
+    const setOnNodeClick = useCallback((callback: NodeClickCallback | undefined) => {
+        setOnNodeClickState(() => callback);
+    }, []);
 
     // Memoized getter functions to prevent unnecessary re-renders
     const getNodeSchema = useCallback(
@@ -201,8 +212,10 @@ export function WorkflowSchemaProvider({
             readonly,
             onNodeActions,
             onSelectNode,
+            onNodeClick,
             setSchema,
             setReadonly,
+            setOnNodeClick,
             getNodeSchema,
             getHandlesForNode,
             getConstraints,
@@ -221,6 +234,7 @@ export function WorkflowSchemaProvider({
             readonly,
             onNodeActions,
             onSelectNode,
+            onNodeClick,
             getNodeSchema,
             getHandlesForNode,
             getConstraints,

@@ -88,6 +88,8 @@ export type { FollowUpQuestionsProps } from './faq/FollowUpQuestions';
 
 // Form components
 export { MultiSelector } from '../ui/MultiSelector';
+export { RadioGroupField } from './form/RadioGroupField/RadioGroupField';
+export type { RadioGroupFieldProps, RadioOption } from './form/RadioGroupField/RadioGroupField';
 
 // Tile Grid components
 export { TileGrid, Tile } from './TileGrid/TileGrid';

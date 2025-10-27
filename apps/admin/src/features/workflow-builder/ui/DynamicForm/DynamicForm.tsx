@@ -8,7 +8,10 @@ import {
     NumberField,
     EmailField,
     BooleanField,
+    SelectField,
+    RadioField,
     FetchField,
+    MultiselectField,
 } from './fields';
 
 /**
@@ -106,8 +109,20 @@ export function DynamicForm({
         const error = touched[fieldName] ? errors[fieldName] : undefined;
         const isHidden = fieldSchema.ui?.hidden;
 
+        // Check if field is hidden
         if (isHidden) {
             return null;
+        }
+
+        // Check conditional visibility
+        if (fieldSchema.ui?.visibleWhen) {
+            const { field, value: expectedValue } = fieldSchema.ui.visibleWhen;
+            const currentValue = formData[field];
+
+            // Hide field if condition is not met
+            if (currentValue !== expectedValue) {
+                return null;
+            }
         }
 
         // Common props for all field components
@@ -134,8 +149,17 @@ export function DynamicForm({
             case 'boolean':
                 return <BooleanField {...fieldProps} />;
 
+            case 'select':
+                return <SelectField {...fieldProps} />;
+
+            case 'radio':
+                return <RadioField {...fieldProps} />;
+
             case 'user':
                 return <FetchField {...fieldProps} />;
+
+            case 'multiselect':
+                return <MultiselectField {...fieldProps} />;
 
             default:
                 return (
@@ -151,9 +175,11 @@ export function DynamicForm({
     return (
         <div className="space-y-4 py-4">
             {/* Render all fields */}
-            {Object.entries(dataSchema.fields).map(([fieldName, fieldSchema]) =>
-                renderField(fieldName, fieldSchema)
-            )}
+            {Object.entries(dataSchema.fields).map(([fieldName, fieldSchema]) => (
+                <div key={fieldName}>
+                    {renderField(fieldName, fieldSchema)}
+                </div>
+            ))}
 
             {/* Action buttons */}
             <div className="flex justify-end gap-2 pt-4">

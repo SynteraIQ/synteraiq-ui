@@ -337,6 +337,13 @@ export interface DataFieldSchema {
     hidden?: boolean;
     /** Is this field disabled (optional) */
     disabled?: boolean;
+    /** Conditional visibility - show only when another field has a specific value (optional) */
+    visibleWhen?: {
+      /** Field name to check */
+      field: string;
+      /** Value that makes this field visible */
+      value: unknown;
+    };
   };
 
   /** Fetch configuration for fields that load data from an API (optional - for 'user' type) */
@@ -367,6 +374,7 @@ export type DataFieldType =
   | 'url'
   | 'json'
   | 'select'
+  | 'radio'
   | 'multiselect';
 
 
@@ -417,7 +425,7 @@ export interface ContentFieldMapping {
   valuePath?: string;
 
   /** Custom formatter function to transform the value before display */
-  valueFormatter?: (value: any) => string | null;
+  valueFormatter?: (value: any, nodeData?: any) => string | null;
 }
 
 // ============================================================================

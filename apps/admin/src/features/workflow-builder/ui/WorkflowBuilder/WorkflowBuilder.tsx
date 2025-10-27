@@ -7,7 +7,8 @@ import { CustomButtonEdge } from '@/src/features/workflow-builder/edges/CustomBu
 import { ExecutionEdge } from '@/src/features/workflow-builder/edges/ExecutionEdge';
 import { OutputDialog } from '@/src/features/workflow-builder/ui/OutputDialog/OutputDialog';
 import { StepPalette } from '@/src/features/workflow-builder/ui/StepPalette/StepPalette';
-import { Button } from '@synteraiq/design-system';
+import { StepDetailsPanel } from '@/src/features/workflow-builder/ui/StepDetailsPanel';
+import { Button, Input } from '@synteraiq/design-system';
 import {
     Background,
     Controls,
@@ -20,7 +21,7 @@ import {
     type Node,
     type Edge
 } from '@xyflow/react';
-import { FileJson, Loader2, Play, Send, Square } from 'lucide-react';
+import { FileJson, Loader2, Play, Send, Square, Search, ChevronLeft, ChevronRight, X, Undo, Redo } from 'lucide-react';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { toast } from 'sonner';
 
@@ -32,6 +33,7 @@ import { applySchemaConstraints } from '@/src/features/workflow-builder/model/sc
 import { validateAllNodes } from '@/src/features/workflow-builder/utils/workflow-validation';
 import { WorkflowStepStatus } from '@/src/features/workflow-builder/api/use-fetch-workflow-running-status';
 import { createNodeFromStepType } from '@/src/features/workflow-builder/utils/template-generator';
+import { useWorkflowHistory } from '@/src/features/workflow-builder/hooks/use-workflow-history';
 
 interface WorkflowBuilderProps {
     workflowSchemaConfig: WorkflowSchema;
@@ -112,9 +114,56 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
     const [nodes, _setNodes, onNodesChange] = useNodesState(parsedInitialNodes);
     const [edges, _setEdges, onEdgesChange] = useEdgesState(template.edges);
     const [outputDialogOpen, setOutputDialogOpen] = useState(false);
+    const [selectedNode, setSelectedNode] = useState<Node | null>(null);
+    const [isPanelOpen, setIsPanelOpen] = useState(false);
+    const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+    const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+    const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [searchResults, setSearchResults] = useState<string[]>([]);
+    const [currentSearchIndex, setCurrentSearchIndex] = useState(0);
     const { isValidConnection } = useConnectionValidation();
-    const { setSchema, setReadonly } = useWorkflowSchemaContext();
-    const { getNodes, getEdges, getNode, setCenter } = useReactFlow();
+    const { setSchema, setReadonly, setOnNodeClick } = useWorkflowSchemaContext();
+    const { getNodes, getEdges, getNode, setCenter, setNodes: setNodesFlow, setEdges: setEdgesFlow } = useReactFlow();
+
+    // Initialize history hook (only in builder mode)
+    const { canUndo, canRedo, undo, redo, takeSnapshot } = useWorkflowHistory(parsedInitialNodes, template.edges, {
+        maxHistorySize: 50,
+        debounceMs: 500,
+    });
+
+    // Handle node click - open side panel with selected node
+    const handleNodeClickInternal = useCallback((node: Node) => {
+        console.log('[WorkflowBuilder] Node clicked:', node.id, node.data);
+
+        // Don't open panel in execution view
+        if (isExecutionView) {
+            console.log('[WorkflowBuilder] In execution view, calling onSelectNode');
+            // Call the external onSelectNode callback if provided
+            if (onSelectNode) {
+                onSelectNode(node);
+            }
+            return;
+        }
+
+        // Open side panel with the selected node
+        console.log('[WorkflowBuilder] Opening side panel for node:', node.id);
+        setSelectedNode(node);
+        setIsPanelOpen(true);
+    }, [isExecutionView, onSelectNode]);
+
+    // Register the node click handler with the context
+    useEffect(() => {
+        console.log('[WorkflowBuilder] Registering node click handler');
+        setOnNodeClick?.(handleNodeClickInternal);
+    }, [handleNodeClickInternal, setOnNodeClick]);
+
+    // Close panel handler
+    const handleClosePanel = useCallback(() => {
+        setIsPanelOpen(false);
+        // Delay clearing selectedNode to allow animation to complete
+        setTimeout(() => setSelectedNode(null), 300);
+    }, []);
 
     // Handle adding a step from the palette
     const handleAddStep = useCallback((stepType: string) => {
@@ -173,6 +222,9 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
         _setNodes((nodes) => [...nodes, constrainedNode]);
 
         toast.success(`Added ${workflowSchemaConfig.nodeSchemas[stepType]?.display.label || stepType}`);
+
+        // Close the palette after adding a step
+        setIsPaletteOpen(false);
     }, [getNodes, _setNodes, _setEdges, workflowSchemaConfig]);
 
     // Use workflow execution hook - enabled when execution data is present
@@ -248,6 +300,10 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
 
         // Call onSubmit callback with validated nodes and edges
         onSubmit?.(currentNodes, currentEdges);
+
+        // Mark as saved
+        setHasUnsavedChanges(false);
+        setLastSavedAt(new Date());
     }, [getNodes, getEdges, workflowSchemaConfig, onSubmit]);
 
     // Handle save as draft (without validation)
@@ -258,7 +314,155 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
 
         // Call onSaveAsDraft callback without validation
         onSaveAsDraft?.(currentNodes, currentEdges);
+
+        // Mark as saved
+        setHasUnsavedChanges(false);
+        setLastSavedAt(new Date());
     }, [getNodes, getEdges, onSaveAsDraft]);
+
+    // Track changes to nodes and edges
+    useEffect(() => {
+        if (!isExecutionView) {
+            setHasUnsavedChanges(true);
+            // Take snapshot for undo/redo history
+            takeSnapshot(nodes, edges);
+        }
+    }, [nodes, edges, isExecutionView, takeSnapshot]);
+
+    // Auto-save every 30 seconds if there are unsaved changes
+    useEffect(() => {
+        if (!isExecutionView && onSaveAsDraft && hasUnsavedChanges && !isSavingDraft) {
+            const autoSaveInterval = setInterval(() => {
+                console.log('[WorkflowBuilder] Auto-saving draft...');
+                handleSaveAsDraft();
+                toast.success('Draft auto-saved', { duration: 2000 });
+            }, 30000); // 30 seconds
+
+            return () => clearInterval(autoSaveInterval);
+        }
+    }, [isExecutionView, onSaveAsDraft, hasUnsavedChanges, isSavingDraft, handleSaveAsDraft]);
+
+    // Search functionality
+    const handleSearch = useCallback((query: string) => {
+        setSearchQuery(query);
+
+        if (!query.trim()) {
+            setSearchResults([]);
+            setCurrentSearchIndex(0);
+            return;
+        }
+
+        const currentNodes = getNodes();
+        const lowerQuery = query.toLowerCase();
+
+        // Search by label or node type
+        const matches = currentNodes
+            .filter(node => {
+                const label = String(node.data?.label || '').toLowerCase();
+                const nodeType = String(node.data?.nodeType || node.type || '').toLowerCase();
+                return label.includes(lowerQuery) || nodeType.includes(lowerQuery);
+            })
+            .map(node => node.id);
+
+        setSearchResults(matches);
+        setCurrentSearchIndex(0);
+
+        // Zoom to first match
+        if (matches.length > 0) {
+            const firstMatch = getNode(matches[0]);
+            if (firstMatch) {
+                setCenter(firstMatch.position.x + 150, firstMatch.position.y + 50, { zoom: 1.5, duration: 800 });
+            }
+        }
+    }, [getNodes, getNode, setCenter]);
+
+    // Navigate to next search result
+    const handleNextResult = useCallback(() => {
+        if (searchResults.length === 0) return;
+
+        const nextIndex = (currentSearchIndex + 1) % searchResults.length;
+        setCurrentSearchIndex(nextIndex);
+
+        const targetNode = getNode(searchResults[nextIndex]);
+        if (targetNode) {
+            setCenter(targetNode.position.x + 150, targetNode.position.y + 50, { zoom: 1.5, duration: 800 });
+        }
+    }, [searchResults, currentSearchIndex, getNode, setCenter]);
+
+    // Navigate to previous search result
+    const handlePrevResult = useCallback(() => {
+        if (searchResults.length === 0) return;
+
+        const prevIndex = (currentSearchIndex - 1 + searchResults.length) % searchResults.length;
+        setCurrentSearchIndex(prevIndex);
+
+        const targetNode = getNode(searchResults[prevIndex]);
+        if (targetNode) {
+            setCenter(targetNode.position.x + 150, targetNode.position.y + 50, { zoom: 1.5, duration: 800 });
+        }
+    }, [searchResults, currentSearchIndex, getNode, setCenter]);
+
+    // Undo/Redo handlers
+    const handleUndo = useCallback(() => {
+        const previousState = undo();
+        if (previousState) {
+            setNodesFlow(previousState.nodes);
+            setEdgesFlow(previousState.edges);
+            toast.success('Undo successful', { duration: 1500 });
+        }
+    }, [undo, setNodesFlow, setEdgesFlow]);
+
+    const handleRedo = useCallback(() => {
+        const nextState = redo();
+        if (nextState) {
+            setNodesFlow(nextState.nodes);
+            setEdgesFlow(nextState.edges);
+            toast.success('Redo successful', { duration: 1500 });
+        }
+    }, [redo, setNodesFlow, setEdgesFlow]);
+
+    // Keyboard shortcuts: Ctrl+F, Ctrl+Z, Ctrl+Shift+Z
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            // Search shortcut: Ctrl+F or Cmd+F
+            if ((e.ctrlKey || e.metaKey) && e.key === 'f' && !e.shiftKey) {
+                e.preventDefault();
+                const searchInput = document.querySelector('[data-search-input]') as HTMLInputElement;
+                if (searchInput) {
+                    searchInput.focus();
+                    searchInput.select();
+                }
+                return;
+            }
+
+            // Only allow undo/redo in builder mode
+            if (!isExecutionView) {
+                // Undo shortcut: Ctrl+Z or Cmd+Z
+                if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleUndo();
+                    return;
+                }
+
+                // Redo shortcut: Ctrl+Shift+Z or Cmd+Shift+Z
+                if ((e.ctrlKey || e.metaKey) && e.key === 'z' && e.shiftKey) {
+                    e.preventDefault();
+                    handleRedo();
+                    return;
+                }
+
+                // Redo alternative: Ctrl+Y or Cmd+Y
+                if ((e.ctrlKey || e.metaKey) && e.key === 'y') {
+                    e.preventDefault();
+                    handleRedo();
+                    return;
+                }
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isExecutionView, handleUndo, handleRedo]);
 
     return (
         <div className="border border-border rounded-lg h-full w-full relative flex flex-col">
@@ -289,8 +493,124 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                         <Background />
                     </ReactFlow>
 
+                    {/* Top bar - Auto-save indicator */}
+                    {!isExecutionView && (
+                        <div className="absolute top-4 left-4 z-50 bg-background/80 backdrop-blur-sm px-3 py-1.5 rounded-md border border-border text-xs flex items-center gap-2">
+                            {hasUnsavedChanges ? (
+                                <>
+                                    <div className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+                                    <span className="text-muted-foreground">Unsaved changes</span>
+                                </>
+                            ) : lastSavedAt ? (
+                                <>
+                                    <div className="h-2 w-2 rounded-full bg-green-500" />
+                                    <span className="text-muted-foreground">
+                                        Saved {new Date(lastSavedAt).toLocaleTimeString()}
+                                    </span>
+                                </>
+                            ) : null}
+                        </div>
+                    )}
+
+                    {/* Undo/Redo buttons - Top left after auto-save indicator */}
+                    {!isExecutionView && (
+                        <div className="absolute top-4 left-64 z-50 flex items-center gap-1">
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={handleUndo}
+                                disabled={!canUndo}
+                                className="h-8 w-8 p-0"
+                                title="Undo (Ctrl+Z)"
+                            >
+                                <Undo className="h-4 w-4" />
+                            </Button>
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={handleRedo}
+                                disabled={!canRedo}
+                                className="h-8 w-8 p-0"
+                                title="Redo (Ctrl+Shift+Z)"
+                            >
+                                <Redo className="h-4 w-4" />
+                            </Button>
+                        </div>
+                    )}
+
+                    {/* Search bar - Top center */}
+                    {!isExecutionView && (
+                        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 bg-background/80 backdrop-blur-sm rounded-md border border-border flex items-center gap-1 px-2 py-1">
+                            <Search className="h-4 w-4 text-muted-foreground" />
+                            <Input
+                                data-search-input
+                                type="text"
+                                placeholder="Search nodes... (Ctrl+F)"
+                                value={searchQuery}
+                                onChange={(e) => handleSearch(e.target.value)}
+                                className="h-8 w-64 border-0 focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent"
+                            />
+                            {searchQuery && (
+                                <>
+                                    <div className="flex items-center gap-1 px-2 py-0.5 bg-muted rounded text-xs text-muted-foreground">
+                                        {searchResults.length > 0 ? (
+                                            <span>{currentSearchIndex + 1} / {searchResults.length}</span>
+                                        ) : (
+                                            <span>0 results</span>
+                                        )}
+                                    </div>
+                                    <div className="flex items-center gap-0.5">
+                                        <Button
+                                            size="sm"
+                                            variant="ghost"
+                                            onClick={handlePrevResult}
+                                            disabled={searchResults.length === 0}
+                                            className="h-7 w-7 p-0"
+                                        >
+                                            <ChevronLeft className="h-3.5 w-3.5" />
+                                        </Button>
+                                        <Button
+                                            size="sm"
+                                            variant="ghost"
+                                            onClick={handleNextResult}
+                                            disabled={searchResults.length === 0}
+                                            className="h-7 w-7 p-0"
+                                        >
+                                            <ChevronRight className="h-3.5 w-3.5" />
+                                        </Button>
+                                        <Button
+                                            size="sm"
+                                            variant="ghost"
+                                            onClick={() => {
+                                                setSearchQuery('');
+                                                setSearchResults([]);
+                                                setCurrentSearchIndex(0);
+                                            }}
+                                            className="h-7 w-7 p-0"
+                                        >
+                                            <X className="h-3.5 w-3.5" />
+                                        </Button>
+                                    </div>
+                                </>
+                            )}
+                        </div>
+                    )}
+
                     {/* right side control buttons */}
                     <div className="absolute top-4 right-4 z-50 flex flex-col gap-2">
+                        {/* Add Step Button - only in builder mode */}
+                        {!isExecutionView && (
+                            <Button
+                                onClick={() => setIsPaletteOpen(!isPaletteOpen)}
+                                size="sm"
+                                variant={isPaletteOpen ? "default" : "outline"}
+                                className="gap-2"
+                            >
+                                <Play className="h-4 w-4" />
+                                {isPaletteOpen ? 'Close Steps' : 'Add Step'}
+                            </Button>
+                        )}
+
                         {/* Export Button - subtle, for debugging */}
                         {!hideJsonView && (
                             <Button
@@ -305,6 +625,56 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                         )}
                     </div>
 
+                    {/* Bottom action buttons - Save Draft and Submit */}
+                    {!isExecutionView && (onSaveAsDraft || onSubmit) && (
+                        <div className="absolute bottom-4 right-4 z-50 flex gap-2">
+                            {/* Save as Draft Button */}
+                            {onSaveAsDraft && (
+                                <Button
+                                    onClick={handleSaveAsDraft}
+                                    size="default"
+                                    variant="outline"
+                                    disabled={isSavingDraft}
+                                    className="gap-2"
+                                >
+                                    {isSavingDraft ? (
+                                        <>
+                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                            Saving...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Square className="h-4 w-4" />
+                                            Save Draft
+                                        </>
+                                    )}
+                                </Button>
+                            )}
+
+                            {/* Submit Button */}
+                            {onSubmit && (
+                                <Button
+                                    onClick={handleSubmit}
+                                    size="default"
+                                    disabled={isSubmitting}
+                                    className="gap-2"
+                                >
+                                    {isSubmitting ? (
+                                        <>
+                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                            Submitting...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Send className="h-4 w-4" />
+                                            Submit
+                                        </>
+                                    )}
+                                </Button>
+                            )}
+                        </div>
+                    )}
+
                     {/* Output Dialog */}
                     <OutputDialog
                         open={outputDialogOpen}
@@ -314,46 +684,18 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                     />
                 </div>
 
-                {/* Step Palette - Always visible on the right (only in builder mode) */}
-                {!isExecutionView && (
+                {/* Step Palette - Show only when isPaletteOpen is true */}
+                {!isExecutionView && isPaletteOpen && (
                     <StepPalette onAddStep={handleAddStep} />
                 )}
             </div>
 
-            {/* Action Toolbar - Fixed at bottom, outside canvas */}
-            {(onSubmit || onSaveAsDraft) && !isExecutionView && (
-                <div className="border-t border-border bg-background px-6 py-3 flex items-center justify-end gap-3">
-                    {/* Save as Draft Button */}
-                    {onSaveAsDraft && (
-                        <Button
-                            onClick={handleSaveAsDraft}
-                            size="sm"
-                            variant="outline"
-                            className="gap-2"
-                            disabled={isSavingDraft}
-                        >
-                            <FileJson className="h-4 w-4" />
-                            Save as Draft
-                            {isSavingDraft && <Loader2 className="h-4 w-4 animate-spin" />}
-                        </Button>
-                    )}
-
-                    {/* Publish Button */}
-                    {onSubmit && (
-                        <Button
-                            onClick={handleSubmit}
-                            size="sm"
-                            variant="default"
-                            className="gap-2"
-                            disabled={isSubmitting}
-                        >
-                            <Send className="h-4 w-4" />
-                            Publish
-                            {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                        </Button>
-                    )}
-                </div>
-            )}
+            {/* Step Details Panel - Slides in from right */}
+            <StepDetailsPanel
+                selectedNode={selectedNode}
+                isOpen={isPanelOpen}
+                onClose={handleClosePanel}
+            />
         </div>
     );
 }

@@ -703,26 +703,8 @@ export const FormProposal = ({
                     </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* Department - Required for budget check */}
-                    <div>
-                        <label className="block text-xs font-medium text-foreground mb-1">
-                            Department*
-                        </label>
-                        <Select
-                            value={formData.department_id || ''}
-                            onValueChange={(value) => setValue('department_id', value)}
-                            options={departments.map((dept: any) => ({
-                                value: dept.id,
-                                label: dept.name
-                            }))}
-                            placeholder={isLoadingDepartments ? "Loading departments..." : "Select department"}
-                            size="sm"
-                            disabled={isLoadingDepartments}
-                        />
-                        {errors.department_id && (
-                            <Description error>{errors.department_id.message}</Description>
-                        )}
-                    </div>
+                    {/* Department field hidden for now - will auto-populate from user profile */}
+                    {/* TODO: Get department_id from useAuth().user.department_id */}
                     
                     {/* Category - Budgeted/Unbudgeted */}
                     <div>

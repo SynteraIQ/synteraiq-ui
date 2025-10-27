@@ -75,16 +75,16 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
         description: 'Approval rules'
       },
       {
-        id: 'workflow-definitions',
-        label: 'Workflow Definitions',
-        route: '/workflow',
-        description: 'Workflow templates'
-      },
-      {
         id: 'workflow-runs',
         label: 'Workflow Runs',
-        route: '/workflow/runs',
+        route: '/workflows/runs',
         description: 'Execution history'
+      },
+      {
+        id: 'workflow-definitions',
+        label: 'Workflows',
+        route: '/workflows',
+        description: 'Workflow templates'
       },
       {
         id: 'ask',

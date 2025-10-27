@@ -289,19 +289,27 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     position: 'bottom',
                 },
             ],
-            dataSchema: {
-                fields: {
-                    label: {
-                        type: 'string',
-                        required: true,
-                        label: 'Step Label',
-                        default: 'Role Approval',
-                    },
-                    selectedRole: {
-                        type: 'object',
-                        required: true,
-                        label: 'Select Role',
-                        description: 'Choose the role that needs to approve',
+            config: {
+                dataSchema: {
+                    fields: {
+                        label: {
+                            type: 'string',
+                            required: true,
+                            label: 'Step Label',
+                            default: 'Role Approval',
+                        },
+                        selectedRole: {
+                            type: 'user',
+                            required: true,
+                            label: 'Select Role',
+                            description: 'Choose the business role that needs to approve',
+                            fetch: {
+                                source: 'businessRoles',
+                                displayField: 'name',
+                                valueField: 'id',
+                                storeFields: ['id', 'name', 'code'],
+                            },
+                        },
                     },
                 },
             },
@@ -338,23 +346,82 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 type: 'dynamic',
                 fields: [
                     {
-                        type: 'keyValue',
-                        sourceField: 'approvalType',
-                        label: 'Type',
-                        placeholder: 'Select approval type',
-                        showIfEmpty: true,
+                        type: 'badge',
+                        sourceField: 'approverSelection',
+                        placeholder: '⚠️ Configuration Required',
+                        showIfEmpty: false,
+                        className: 'bg-amber-100/50 text-amber-700 font-medium text-xs',
+                        valueFormatter: (value: any, nodeData: any) => {
+                            const selection = nodeData?.approverSelection || value;
+
+                            // Check if properly configured
+                            if (selection === 'roles') {
+                                const roles = nodeData?.approverRoles;
+                                if (!Array.isArray(roles) || roles.length === 0) {
+                                    return '⚠️ No approvers configured';
+                                }
+                            } else if (selection === 'users') {
+                                const users = nodeData?.approverUsers;
+                                if (!Array.isArray(users) || users.length === 0) {
+                                    return '⚠️ No approvers configured';
+                                }
+                            }
+
+                            // Return null to hide badge when configured
+                            return null;
+                        },
                     },
                     {
                         type: 'keyValue',
-                        sourceField: 'approverRoles',
-                        label: 'Approvers',
-                        placeholder: 'Select roles',
+                        sourceField: 'approvalType',
+                        label: 'Strategy',
+                        placeholder: 'Select strategy',
                         showIfEmpty: true,
                         valueFormatter: (value: any) => {
-                            if (Array.isArray(value) && value.length > 0) {
-                                return `${value.length} role(s)`;
+                            const options: Record<string, string> = {
+                                'any': 'Any One',
+                                'all': 'Unanimous',
+                                'majority': 'Majority',
+                            };
+                            return options[value] || value;
+                        },
+                    },
+                    {
+                        type: 'keyValue',
+                        sourceField: 'approverSelection',
+                        label: 'Approvers',
+                        placeholder: 'Not configured',
+                        showIfEmpty: true,
+                        valueFormatter: (value: any, nodeData: any) => {
+                            const selection = nodeData?.approverSelection || value;
+
+                            if (selection === 'roles') {
+                                const roles = nodeData?.approverRoles;
+                                if (Array.isArray(roles) && roles.length > 0) {
+                                    // Show first role name if available, or count
+                                    const firstName = roles[0]?.name || roles[0];
+                                    if (roles.length === 1) {
+                                        return firstName;
+                                    }
+                                    return `${firstName} +${roles.length - 1} more`;
+                                }
+                                return 'No roles selected';
                             }
-                            return '';
+
+                            if (selection === 'users') {
+                                const users = nodeData?.approverUsers;
+                                if (Array.isArray(users) && users.length > 0) {
+                                    // Show first user email if available, or count
+                                    const firstEmail = users[0]?.email || users[0];
+                                    if (users.length === 1) {
+                                        return firstEmail;
+                                    }
+                                    return `${firstEmail} +${users.length - 1} more`;
+                                }
+                                return 'No users selected';
+                            }
+
+                            return 'Not configured';
                         },
                     },
                 ],
@@ -371,32 +438,74 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     position: 'bottom',
                 },
             ],
-            dataSchema: {
-                fields: {
-                    label: {
-                        type: 'string',
-                        required: true,
-                        label: 'Step Label',
-                        default: 'Approval',
-                    },
-                    approvalType: {
-                        type: 'select',
-                        required: true,
-                        label: 'Approval Type',
-                        description: 'How should approvers approve this step?',
-                        default: 'any',
-                        options: [
-                            { value: 'any', label: 'Any One Approver' },
-                            { value: 'all', label: 'All Approvers (Unanimous)' },
-                            { value: 'majority', label: 'Majority' },
-                        ],
-                    },
-                    approverRoles: {
-                        type: 'multiselect',
-                        required: true,
-                        label: 'Approver Roles',
-                        description: 'Select one or more roles that can approve',
-                        options: [], // Will be populated from backend
+            config: {
+                dataSchema: {
+                    fields: {
+                        label: {
+                            type: 'string',
+                            required: true,
+                            label: 'Step Label',
+                            default: 'Approval',
+                        },
+                        approvalType: {
+                            type: 'select',
+                            required: true,
+                            label: 'Approval Strategy',
+                            description: 'How many approvers must approve for this step to proceed?',
+                            default: 'any',
+                            options: [
+                                { value: 'any', label: 'Any One Approver' },
+                                { value: 'all', label: 'All Approvers Must Approve (Unanimous)' },
+                                { value: 'majority', label: 'Majority Must Approve (>50%)' },
+                            ],
+                        },
+                        approverSelection: {
+                            type: 'radio',
+                            required: false,
+                            label: 'Assign Approvers By',
+                            description: 'Choose how to assign approvers',
+                            default: 'roles',
+                            options: [
+                                { value: 'roles', label: 'Business Roles' },
+                                { value: 'users', label: 'Specific Users' },
+                            ],
+                        },
+                        approverRoles: {
+                            type: 'multiselect',
+                            required: false,
+                            label: 'Approver Roles',
+                            description: 'Select one or more business roles that can approve',
+                            fetch: {
+                                source: 'businessRoles',
+                                displayField: 'name',
+                                valueField: 'id',
+                                storeFields: ['id', 'name', 'code'],
+                            },
+                            ui: {
+                                visibleWhen: {
+                                    field: 'approverSelection',
+                                    value: 'roles',
+                                },
+                            },
+                        },
+                        approverUsers: {
+                            type: 'multiselect',
+                            required: false,
+                            label: 'Approver Users',
+                            description: 'Select specific users who can approve',
+                            fetch: {
+                                source: 'users',
+                                displayField: 'email',
+                                valueField: 'id',
+                                storeFields: ['id', 'email', 'name'],
+                            },
+                            ui: {
+                                visibleWhen: {
+                                    field: 'approverSelection',
+                                    value: 'users',
+                                },
+                            },
+                        },
                     },
                 },
             },
@@ -408,7 +517,9 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 nodeType: 'approval',
                 label: 'Approval',
                 approvalType: 'any',
+                approverSelection: 'roles',
                 approverRoles: [],
+                approverUsers: [],
             },
         },
 

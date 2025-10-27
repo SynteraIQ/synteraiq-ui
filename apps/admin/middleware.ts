@@ -4,15 +4,18 @@ import type { NextRequest } from 'next/server';
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Skip middleware for static files and assets
+  if (
+    pathname.startsWith('/_next') ||
+    pathname.startsWith('/static') ||
+    pathname.match(/\.(ico|png|jpg|jpeg|svg|gif|webp|css|js|woff|woff2|ttf|eot)$/)
+  ) {
+    return NextResponse.next();
+  }
+
   // Get authentication tokens and user data from cookies
   const accessToken = request.cookies.get('access_token')?.value;
   const accountSlug = request.cookies.get('account_slug')?.value;
-
-  console.log('[Middleware] Request:', {
-    pathname,
-    hasAccessToken: !!accessToken,
-    accountSlug
-  });
 
   // Define auth pages that don't require authentication
   const authPages = ['/auth/signin', '/auth/signup', '/auth/reset', '/auth/verify-otp', '/auth/redirect', '/auth/magic-link'];
@@ -20,14 +23,12 @@ export function middleware(request: NextRequest) {
 
   // If user has access token and is on auth page, redirect to main app
   if (accessToken && isAuthPage) {
-    console.log('[Middleware] Authenticated user on auth page, redirecting...');
     const redirectPath = accountSlug ? `/${accountSlug}` : '/';
     return NextResponse.redirect(new URL(redirectPath, request.url));
   }
 
   // If user doesn't have access token and is not on auth page, redirect to signin
   if (!accessToken && !isAuthPage) {
-    console.log('[Middleware] Unauthenticated user accessing protected page, redirecting to signin...');
     return NextResponse.redirect(new URL('/auth/signin', request.url));
   }
 

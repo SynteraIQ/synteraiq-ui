@@ -1,6 +1,7 @@
 import { memo, useCallback, useState, useMemo } from 'react';
-import { useReactFlow, NodeResizer, useNodes, useEdges, getOutgoers } from '@xyflow/react';
+import { useReactFlow, NodeResizer, useNodes, useEdges, getOutgoers, type Node as ReactFlowNode } from '@xyflow/react';
 import { cn } from '@synteraiq/design-system';
+import { Copy } from 'lucide-react';
 import { DynamicNodeProps } from './dynamic-node.types';
 import { useWorkflowSchemaContext } from '../../providers/use-workflow-schema-context';
 import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
@@ -22,6 +23,7 @@ import {
     getHeaderConfig,
     getContentFields,
 } from '../../utils/node-utils';
+import { validateNodeData } from '../../utils/workflow-validation';
 
 /**
  * DynamicNode - A universal schema-driven node component
@@ -58,7 +60,7 @@ import {
 export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     const [dialogOpen, setDialogOpen] = useState(false);
     const { setNodes, getEdges } = useReactFlow();
-    const { schema, getHandlesForNode, getConfigDataSchema, readonly, onNodeActions, onSelectNode } = useWorkflowSchemaContext();
+    const { schema, getHandlesForNode, getConfigDataSchema, readonly, onNodeActions, onSelectNode, onNodeClick } = useWorkflowSchemaContext();
     const handles = getHandlesForNode(data.nodeType);
     const dataSchema = getConfigDataSchema(data.nodeType);
     const dimensionClasses = useNodeDimensions(data.nodeType, id);
@@ -69,6 +71,12 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     const nodeSchema = schema?.nodeSchemas[data.nodeType];
     const resizable = getConstraintValue('resizable', nodeSchema, schema);
     const contentFields = getContentFields(schema, data.nodeType);
+
+    // Validate node data (only in builder mode, not execution view)
+    const isValid = useMemo(() => {
+        if (!currentNode || !schema || readonly) return true;
+        return validateNodeData(currentNode, schema);
+    }, [currentNode, schema, readonly]);
 
     // Check if canAdd is enabled and node has no outgoing connections
     const canAdd = getConstraintValue('canAdd', nodeSchema, schema);
@@ -116,6 +124,42 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
         deleteNode(id);
     }, [id, deleteNode]);
 
+    /**
+     * Handle node duplication - creates a copy offset below the original
+     */
+    const handleDuplicate = useCallback(() => {
+        if (!currentNode) return;
+
+        // Generate new unique ID
+        const newId = `${data.nodeType}-${Date.now()}`;
+
+        // Create a copy of the node data (excluding execution data)
+        const newNodeData = { ...data };
+        // Remove execution-related fields if they exist
+        delete newNodeData.executionStatus;
+        delete newNodeData.executionLabel;
+        delete newNodeData.executionVariant;
+        delete newNodeData.executionContent;
+        delete newNodeData.executionTooltip;
+        delete newNodeData.executionError;
+        delete newNodeData.executionData;
+
+        // Create the new node offset below the original
+        const newNode: ReactFlowNode = {
+            id: newId,
+            type: currentNode.type,
+            position: {
+                x: currentNode.position.x + 50, // Offset right
+                y: currentNode.position.y + 150, // Offset down
+            },
+            data: newNodeData,
+            ...(currentNode.parentId && { parentId: currentNode.parentId }),
+        };
+
+        // Add the new node
+        setNodes((nds) => [...nds, newNode]);
+    }, [currentNode, data, setNodes]);
+
     // Check if node is deletable from header config
     const isDeletable = getConstraintValue('deletable', nodeSchema, schema);
 
@@ -134,9 +178,25 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
 
     // Compute executable actions from callback with execution data
     const executableActions = useMemo(() => {
-        if (!onNodeActions || !currentNode) return [];
-        return onNodeActions(currentNode, proposalExecutionData);
-    }, [onNodeActions, currentNode, proposalExecutionData]);
+        const actions = [];
+
+        // Add duplicate action (only in builder mode)
+        if (!readonly && currentNode) {
+            actions.push({
+                label: 'Duplicate',
+                icon: <Copy className="h-4 w-4" />,
+                onClick: handleDuplicate,
+                variant: 'default' as const,
+            });
+        }
+
+        // Add custom actions from callback (for execution view)
+        if (onNodeActions && currentNode) {
+            actions.push(...onNodeActions(currentNode, proposalExecutionData));
+        }
+
+        return actions;
+    }, [onNodeActions, currentNode, proposalExecutionData, readonly, handleDuplicate]);
 
     /**
      * Handle form cancel
@@ -146,20 +206,40 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     }, []);
 
     /**
-     * Handle node click - either call onSelectNode for 'role' nodes or open config dialog
+     * Handle node click - use context callback if available, otherwise open dialog
      */
     const handleNodeClick = useCallback(() => {
-        // For 'role' nodes with onSelectNode defined, call the callback
+        console.log('[DynamicNode] Click detected:', {
+            nodeId: id,
+            nodeType: data.nodeType,
+            hasOnNodeClick: !!onNodeClick,
+            hasCurrentNode: !!currentNode,
+            readonly,
+            hasDataSchema: !!dataSchema
+        });
+
+        // Use context onNodeClick if available (for side panel UX)
+        if (onNodeClick && currentNode) {
+            console.log('[DynamicNode] Calling onNodeClick from context');
+            onNodeClick(currentNode);
+            return;
+        }
+
+        // Fallback: For 'role' nodes with onSelectNode defined, call the callback
         if (data.nodeType === 'role' && onSelectNode && currentNode && readonly) {
+            console.log('[DynamicNode] Calling onSelectNode for role node');
             onSelectNode(currentNode, proposalExecutionData);
             return;
         }
 
-        // Otherwise, open config dialog if available and not readonly
+        // Otherwise, open config dialog if available and not readonly (legacy behavior)
         if (dataSchema && !readonly) {
+            console.log('[DynamicNode] Opening config dialog (legacy)');
             setDialogOpen(true);
+        } else {
+            console.log('[DynamicNode] No action taken - missing dataSchema or in readonly mode');
         }
-    }, [data.nodeType, onSelectNode, currentNode, proposalExecutionData, dataSchema, readonly]);
+    }, [onNodeClick, currentNode, data.nodeType, onSelectNode, proposalExecutionData, dataSchema, readonly, id]);
 
     return (
         <>
@@ -174,7 +254,9 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
                     'transition-all cursor-pointer relative',
                     resizable ? 'h-full w-full' : dimensionClasses,
                     // Apply execution status border if present
-                    executionBorderClass
+                    executionBorderClass,
+                    // Apply error border if validation fails (only in builder mode)
+                    !readonly && !isValid && '!border-2 !border-red-500 !shadow-lg !shadow-red-500/20'
                 )}
                 onClick={handleNodeClick}
             >

@@ -235,7 +235,7 @@ export const workflowQuickActions: QuickAction[] = [
   },
   {
     id: 'view-workflow-runs',
-    label: '▶️ View Workflow Runs',
+    label: '▶️ View Runs',
     icon: '📊',
     userPrompt: 'Show workflow execution history',
     category: 'view',

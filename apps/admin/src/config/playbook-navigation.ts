@@ -99,7 +99,7 @@ export const CAPEX_SUBMENU_TABS: PlaybookTab[] = [
   },
   {
     id: 'workflow-runs',
-    label: 'Workflow Runs',
+    label: 'Runs',
     route: '/workflow/runs',
     description: 'View workflow execution history',
     icon: 'play-circle'

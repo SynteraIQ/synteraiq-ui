@@ -13,8 +13,9 @@ import { toast } from "sonner";
 import { useFetchSingleCapexProposal } from '../api/useFetchSingleCapexProposal';
 import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitProposal';
 import { UpdateCapexRequest, useMutateUpdateCapex } from '../api/useMutateUpdateProposal';
-import { BudgetCheckSection } from './BudgetCheckSection';
 import { getCurrentFiscalYear } from '@/src/utils/fiscal-year';
+import { BudgetShortfallAlert } from './BudgetShortfallAlert';
+import { InternalProjectSelector, ProjectSelection } from './InternalProjectSelector/InternalProjectSelector';
 
 export const FormProposal = ({
     onSuccessSubmit,
@@ -315,6 +316,34 @@ export const FormProposal = ({
         });
     }, [isLoadingAOP, aopProjects]);
 
+    // Client-side budget check for budgeted proposals
+    const budgetCheck = useMemo(() => {
+        if (formData.category !== 'budgeted' || !formData.aop_project_id || !formData.amount) {
+            return null;
+        }
+
+        const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
+        if (!selectedProject) {
+            return null;
+        }
+
+        // Backend returns budget already converted to lacs/crores (see AOPMapper line 261-275)
+        // formData.amount is also in lacs, so both are in the same unit
+        const availableBudget = selectedProject.planned || selectedProject.total_budget || 0;
+        const requestedAmount = formData.amount; // Already in lacs - no conversion needed
+        const shortfall = requestedAmount - availableBudget;
+
+        if (shortfall > 0) {
+            return {
+                availableBudget,
+                requestedAmount,
+                shortfall,
+                needsCrossUtil: true
+            };
+        }
+
+        return null;
+    }, [formData.category, formData.aop_project_id, formData.amount, aopProjects]);
 
     // Handle AOP project selection
     const handleAOPProjectChange = (aopProjectId: string) => {
@@ -334,13 +363,11 @@ export const FormProposal = ({
             // When an AOP project is selected:
             // 1. Set the project ID
             // 2. Use the project name as the proposal name
-            // 3. Pre-fill amount with the AOP project's total (planned or total_budget)
-            const aopBudget = selectedProject.planned || selectedProject.total_budget || 0;
-
+            // 3. Don't pre-fill amount - let user enter their required amount
             updateFormData({
                 aop_project_id: aopProjectId,
                 name: selectedProject.name,
-                amount: Number(aopBudget),
+                // Removed: amount pre-fill - user should enter their own required amount
             });
         }
     };
@@ -818,9 +845,31 @@ export const FormProposal = ({
                         )}
                     </div>
 
-                    {/* Budget Check - Disabled for Phase 1 */}
-                    {/* TODO Phase 2: Add client-side budget check based on selected AOP project's budget */}
-                    {/* Cross-utilization will be determined by backend workflow routing */}
+                    {/* Client-side Budget Check */}
+                    {budgetCheck && (
+                        <div className="col-span-2">
+                            <BudgetShortfallAlert
+                                availableBudget={budgetCheck.availableBudget}
+                                requestedAmount={budgetCheck.requestedAmount}
+                                shortfall={budgetCheck.shortfall}
+                                crossUtilType={formData.cross_util_type || 'none'}
+                                onCrossUtilTypeChange={(type) => setValue('cross_util_type', type)}
+                            />
+                        </div>
+                    )}
+
+                    {/* Internal Project Selector - Show when internal cross-util is selected */}
+                    {budgetCheck && formData.cross_util_type === 'internal' && formData.department_id && (
+                        <div className="col-span-2">
+                            <InternalProjectSelector
+                                departmentId={formData.department_id}
+                                fiscalYear={getCurrentFiscalYear()}
+                                requiredAmount={budgetCheck.shortfall}
+                                value={formData.cross_util_initiator_selections || []}
+                                onChange={(selections) => setValue('cross_util_initiator_selections', selections)}
+                            />
+                        </div>
+                    )}
 
                 </div>
 

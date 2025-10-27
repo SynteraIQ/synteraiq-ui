@@ -1,0 +1,88 @@
+/**
+ * Budget Shortfall Alert Component
+ * 
+ * Shows a client-side alert when proposal amount exceeds selected AOP project's budget.
+ * Displays cross-utilization option selector.
+ */
+
+import { Alert, AlertDescription, AlertTitle, Label, RadioGroup, RadioGroupItem } from '@synteraiq/design-system';
+import { AlertCircle, ArrowRightLeft } from 'lucide-react';
+
+interface BudgetShortfallAlertProps {
+  availableBudget: number;
+  requestedAmount: number;
+  shortfall: number;
+  crossUtilType: 'none' | 'internal' | 'external';
+  onCrossUtilTypeChange: (type: 'none' | 'internal' | 'external') => void;
+}
+
+export const BudgetShortfallAlert = ({
+  availableBudget,
+  requestedAmount,
+  shortfall,
+  crossUtilType,
+  onCrossUtilTypeChange
+}: BudgetShortfallAlertProps) => {
+  const formatCurrency = (amount: number) => {
+    // Amount is already in lacs from backend (AOPMapper converts it)
+    // Just format it nicely
+    if (amount >= 100) {
+      // >= 100 lacs = 1 crore, show in crores
+      return `₹${(amount / 100).toFixed(2)}Cr`;
+    }
+    // Show in lacs
+    return `₹${amount.toFixed(2)}L`;
+  };
+
+  return (
+    <Alert variant="warning" className="border-amber-200 bg-amber-50">
+      <AlertCircle className="h-4 w-4 text-amber-600" />
+      <AlertTitle className="text-amber-900 text-sm font-semibold">Budget Shortfall Detected</AlertTitle>
+      <AlertDescription className="text-amber-800 text-xs space-y-3 mt-2">
+        <div className="grid grid-cols-3 gap-2 text-xs">
+          <div>
+            <div className="text-amber-600 font-medium">Available Budget</div>
+            <div className="font-semibold">{formatCurrency(availableBudget)}</div>
+          </div>
+          <div>
+            <div className="text-amber-600 font-medium">Requested Amount</div>
+            <div className="font-semibold">{formatCurrency(requestedAmount)}</div>
+          </div>
+          <div>
+            <div className="text-red-600 font-medium">Shortfall</div>
+            <div className="font-semibold text-red-700">{formatCurrency(shortfall)}</div>
+          </div>
+        </div>
+
+        <div className="border-t border-amber-200 pt-3">
+          <div className="flex items-center gap-2 mb-3">
+            <ArrowRightLeft className="h-4 w-4 text-amber-600" />
+            <Label className="text-xs font-semibold text-amber-900">Cross-Utilization Required</Label>
+          </div>
+          <p className="text-xs text-amber-700 mb-3">
+            The requested amount exceeds the available budget. Please select a cross-utilization option:
+          </p>
+          <RadioGroup
+            value={crossUtilType}
+            onValueChange={(value) => onCrossUtilTypeChange(value as 'none' | 'internal' | 'external')}
+            className="flex gap-4"
+          >
+            <div className="flex items-center space-x-2">
+              <RadioGroupItem value="internal" id="cross-util-internal" className="h-4 w-4" />
+              <Label htmlFor="cross-util-internal" className="text-xs font-normal text-amber-900 cursor-pointer">
+                Internal - Use budget from other projects in my department
+              </Label>
+            </div>
+            <div className="flex items-center space-x-2">
+              <RadioGroupItem value="external" id="cross-util-external" className="h-4 w-4" />
+              <Label htmlFor="cross-util-external" className="text-xs font-normal text-amber-900 cursor-pointer">
+                External - Request budget from other departments
+              </Label>
+            </div>
+          </RadioGroup>
+        </div>
+      </AlertDescription>
+    </Alert>
+  );
+};
+

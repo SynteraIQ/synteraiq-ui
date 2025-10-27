@@ -13,13 +13,14 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@synteraiq/design-system';
-import {
-    Sheet,
-    SheetContent,
-    SheetDescription,
-    SheetHeader,
-    SheetTitle,
-} from '@synteraiq/design-system/shadcn';
+// Sheet components not available in design system yet
+// import {
+//     Sheet,
+//     SheetContent,
+//     SheetDescription,
+//     SheetHeader,
+//     SheetTitle,
+// } from '@synteraiq/design-system/shadcn';
 import { PlayCircle, XCircle, CheckCircle2, Clock, Eye, RotateCw, AlertCircle, Loader2, Filter, Calendar, X as XIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useFetchWorkflowRuns } from '@/src/features/workflow/api/useFetchWorkflowRuns';
@@ -431,8 +432,8 @@ export const WorkflowRunsIQViewComponent = ({ accountSlug }: WorkflowRunsIQViewP
                 </div>
             </div>
 
-            {/* Run Detail Sidebar */}
-            <Sheet open={isDetailOpen} onOpenChange={setIsDetailOpen}>
+            {/* Run Detail Sidebar - TODO: Implement when Sheet component is available */}
+            {/* <Sheet open={isDetailOpen} onOpenChange={setIsDetailOpen}>
                 <SheetContent className="w-full sm:max-w-2xl overflow-y-auto">
                     <SheetHeader>
                         <SheetTitle>Workflow Run Details</SheetTitle>
@@ -445,7 +446,7 @@ export const WorkflowRunsIQViewComponent = ({ accountSlug }: WorkflowRunsIQViewP
                         <RunDetailView runId={selectedRunId} accountSlug={accountSlug} />
                     )}
                 </SheetContent>
-            </Sheet>
+            </Sheet> */}
         </IQPanelView>
     );
 };

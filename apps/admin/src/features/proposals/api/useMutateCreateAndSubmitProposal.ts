@@ -59,6 +59,10 @@ export interface CreateCapexRequest {
   cost_breakdown?: string;        // Optional cost breakdown details
   status?: string;                // Proposal status
   workflow_definition_id?: string; // Workflow definition ID from useFetchCapexWorkflow
+  playbook_id?: string;           // Playbook ID (required by backend)
+  department_id?: string;         // Department ID (optional, auto-populated from user)
+  cross_util_type?: 'none' | 'internal' | 'external'; // Cross-utilization type
+  cross_util_initiator_selections?: Array<{project_id: string; amount: number; project_name: string}>; // Project selections for internal cross-util
 }
 
 export interface CreateAndSubmitCapexRequest extends CreateCapexRequest {

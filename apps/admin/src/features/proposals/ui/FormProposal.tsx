@@ -424,12 +424,6 @@ export const FormProposal = ({
                 // Set submit_immediately based on status
                 capexPayload['submit_immediately'] = capexPayload['status'] === 'draft' ? false : true;
 
-                // Add playbook_id (required by backend)
-                if (!playbookId) {
-                    throw new Error('playbook_id is required. Please ensure CapExIQ playbook is configured.');
-                }
-                (capexPayload as any)['playbook_id'] = playbookId;
-
                 // Add workflow_definition_id if available
                 if (workflowId) {
                     capexPayload['workflow_definition_id'] = workflowId;
@@ -442,6 +436,12 @@ export const FormProposal = ({
                 if (!('name' in capexPayload)) {
                     (capexPayload as CreateAndSubmitCapexRequest & { name: string }).name = rest.name || '';
                 }
+
+                // Add playbook_id AFTER filtering (required by backend, must not be filtered out)
+                if (!playbookId) {
+                    throw new Error('playbook_id is required. Please ensure CapExIQ playbook is configured.');
+                }
+                (capexPayload as any)['playbook_id'] = playbookId;
 
                 // Add files if any attachments exist
                 if (attachments && attachments.length > 0) {
@@ -533,6 +533,14 @@ export const FormProposal = ({
     const handleSaveAsDraft = async () => {
         // For drafts, we don't require full validation
         // Users should be able to save incomplete proposals as drafts
+        
+        // Validate playbook_id is available
+        if (!playbookId) {
+            toast.error('Playbook ID required', {
+                description: 'Please ensure CapExIQ playbook is configured before saving.'
+            });
+            return;
+        }
         
         // Create draft data with files if attachments exist
         const draftData = {

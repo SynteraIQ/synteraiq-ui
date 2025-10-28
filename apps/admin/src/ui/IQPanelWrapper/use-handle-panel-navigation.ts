@@ -17,9 +17,12 @@ export const useHandlePanelNavigation = () => {
     const { updateActiveView } = useIqPanel();
 
     useEffect(() => {
+        console.log('[useHandlePanelNavigation] URL params:', { view, additionalParams });
         if (view) {
-            // Processing view navigation
+            console.log(`[useHandlePanelNavigation] Switching to view: ${view} with props:`, additionalParams);
             updateActiveView(view, additionalParams);
+        } else {
+            console.log('[useHandlePanelNavigation] No view param found in URL');
         }
     }, [view, additionalParams]);
 };

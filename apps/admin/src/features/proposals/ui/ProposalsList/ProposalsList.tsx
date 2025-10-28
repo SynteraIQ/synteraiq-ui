@@ -118,11 +118,13 @@ export function ProposalsList({
   };
 
   const handleNavigateToEditProposal = (proposalId: string) => {
+    console.log('[ProposalsList] Navigating to edit proposal:', proposalId);
     const currentParams = new URLSearchParams(window.location.search);
     const playbookId = currentParams.get('playbook_id');
     const url = playbookId 
       ? `/finance/capex/proposals?view=edit-proposal&proposalId=${proposalId}&playbook_id=${playbookId}`
       : `/finance/capex/proposals?view=edit-proposal&proposalId=${proposalId}`;
+    console.log('[ProposalsList] Navigation URL:', url);
     router.push(url);
   };
 

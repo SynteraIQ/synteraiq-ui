@@ -54,7 +54,7 @@ export const useFetchWorkflow = (params: { workflowId?: string; enabled?: boolea
         queryKey: ['workflow', workflowId],
         enabled: enabled && !!workflowId,
         queryFn: async (): Promise<WorkflowData> => {
-            const response = await fetchClient(`/workflows/builder/definitions/${workflowId}`, {
+            const response = await fetchClient(`/workflows/${workflowId}?include_ui=true`, {
                 timeout: 20000,
             });
 
@@ -118,13 +118,13 @@ export const useMutateSubmitWorkflow = () => {
     return useMutation<SubmitWorkflowResponse, Error, SubmitWorkflowRequest>({
         mutationKey: ['submit-workflow'],
         mutationFn: async (data): Promise<SubmitWorkflowResponse> => {
-            const response = await fetchClient('/workflows/builder/', {
+            const response = await fetchClient('/workflows/from-builder', {
                 method: 'POST',
                 body: JSON.stringify({
                     name: data.name,
                     description: data.description,
                     workflow_type: data.workflow_type,
-                    react_flow: {
+                    react_flow_data: {
                         nodes: data.react_flow.nodes,
                         edges: data.react_flow.edges,
                     },
@@ -185,11 +185,13 @@ export const useMutateUpdateWorkflow = (workflowId: string) => {
     return useMutation<UpdateWorkflowResponse, Error, UpdateWorkflowRequest>({
         mutationKey: ['update-workflow', workflowId],
         mutationFn: async (data): Promise<UpdateWorkflowResponse> => {
-            const response = await fetchClient(`/workflows/builder/definitions/${workflowId}`, {
+            const response = await fetchClient(`/workflows/${workflowId}`, {
                 method: 'PUT',
                 body: JSON.stringify({
-                    nodes: data.nodes,
-                    edges: data.edges,
+                    react_flow_data: {
+                        nodes: data.nodes,
+                        edges: data.edges,
+                    },
                 }),
             });
 

@@ -760,8 +760,8 @@ export const FormProposal = ({
     // Removed automatic autofill on attachment upload
     // User must explicitly click the Smart Autofill button
 
-    // In edit mode, wait for proposal data to load before rendering form
-    if (isEditMode && (isLoadingProposal || !isFormInitialized)) {
+    // In edit mode, show loading only while fetching proposal data
+    if (isEditMode && isLoadingProposal) {
         return (
             <div className="px-6 py-4 flex items-center justify-center min-h-[400px]">
                 <div className="flex flex-col items-center gap-3">

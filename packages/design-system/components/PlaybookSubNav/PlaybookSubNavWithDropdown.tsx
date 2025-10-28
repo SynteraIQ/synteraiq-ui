@@ -85,18 +85,35 @@ export const PlaybookSubNavWithDropdown: React.FC<PlaybookSubNavWithDropdownProp
     }
   }, [openDropdownId]);
 
+  // Helper to preserve only playbook-related query parameters
+  const getPlaybookParams = () => {
+    if (!queryParams) return '';
+    
+    const playbookId = queryParams.get('playbook_id');
+    const playbookVersion = queryParams.get('playbook_version');
+    
+    if (!playbookId) return '';
+    
+    const params = new URLSearchParams();
+    params.set('playbook_id', playbookId);
+    if (playbookVersion) {
+      params.set('playbook_version', playbookVersion);
+    }
+    return `?${params.toString()}`;
+  };
+
   const handleTabClick = (tab: PlaybookSubNavTab) => {
     if (tab.type === 'dropdown') {
       setOpenDropdownId(openDropdownId === tab.id ? null : tab.id);
     } else if (tab.route !== undefined) {
-      const fullPath = `${baseHref}${tab.route}${queryParams ? `?${queryParams.toString()}` : ''}`;
+      const fullPath = `${baseHref}${tab.route}${getPlaybookParams()}`;
       onNavigate(fullPath);
       setOpenDropdownId(null);
     }
   };
 
   const handleDropdownItemClick = (item: PlaybookSubNavTabItem) => {
-    const fullPath = `${baseHref}${item.route}${queryParams ? `?${queryParams.toString()}` : ''}`;
+    const fullPath = `${baseHref}${item.route}${getPlaybookParams()}`;
     onNavigate(fullPath);
     setOpenDropdownId(null);
   };

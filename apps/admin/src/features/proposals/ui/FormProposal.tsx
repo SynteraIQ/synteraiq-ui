@@ -51,6 +51,9 @@ export const FormProposal = ({
         enabled: isEditMode
     });
 
+    // Check if proposal is in draft status (for cross-util editability)
+    const isDraftStatus = !isEditMode || existingProposal?.status === 'draft';
+
 
     // Fetch AOP projects - can be conditionally enabled if needed
     const { data: aopResponse, isLoading: isLoadingAOP, refetch: refetchAOP } = useFetchAOPProjects()
@@ -869,6 +872,7 @@ export const FormProposal = ({
                     <div>
                         <label className="block text-xs font-medium text-foreground mb-1">
                             Category*
+                            {isEditMode && <span className="text-xs text-muted-foreground ml-1">(Read-only after creation)</span>}
                         </label>
                         <Select
                             value={formData.category || 'unbudgeted'}
@@ -878,6 +882,7 @@ export const FormProposal = ({
                                 { value: 'budgeted', label: 'Budgeted' }
                             ]}
                             size="sm"
+                            disabled={isEditMode}
                         />
                     </div>
 
@@ -887,7 +892,10 @@ export const FormProposal = ({
                             <>
                                 <label className="block text-xs font-medium text-foreground mb-1">
                                     AOP Project*
-                                    <span className="text-xs text-muted-foreground ml-1">(Proposal name will be set from project)</span>
+                                    <span className="text-xs text-muted-foreground ml-1">
+                                        (Proposal name will be set from project)
+                                        {isEditMode && " - Read-only after creation"}
+                                    </span>
                                 </label>
                                 <Select
                                     value={formData.aop_project_id || ''}
@@ -895,7 +903,7 @@ export const FormProposal = ({
                                     options={aopProjectOptions}
                                     placeholder={isLoadingAOP ? "Loading AOP projects..." : aopProjectOptions.length === 0 ? "No AOP projects available" : "Select AOP Project"}
                                     size="sm"
-                                    disabled={isLoadingAOP}
+                                    disabled={isLoadingAOP || isEditMode}
                                 />
                             </>
                         ) : (
@@ -981,15 +989,27 @@ export const FormProposal = ({
 
                     {/* Client-side Budget Check */}
                     {/* Show if budget check exists OR if cross_util_type is already set (edit mode) */}
+                    {/* Only editable in draft status */}
                     {(budgetCheck || (formData.cross_util_type && formData.cross_util_type !== 'none')) && (
                         <div className="col-span-2">
-                            <BudgetShortfallAlert
-                                availableBudget={budgetCheck?.availableBudget || 0}
-                                requestedAmount={budgetCheck?.requestedAmount || formData.amount}
-                                shortfall={budgetCheck?.shortfall || 0}
-                                crossUtilType={formData.cross_util_type || 'none'}
-                                onCrossUtilTypeChange={(type) => setValue('cross_util_type', type)}
-                            />
+                            {!isDraftStatus && formData.cross_util_type && formData.cross_util_type !== 'none' ? (
+                                <div className="p-4 bg-blue-50 border border-blue-200 rounded-md">
+                                    <p className="text-sm font-medium text-blue-900">
+                                        Cross-Utilization: {formData.cross_util_type === 'internal' ? 'Internal (Same Department)' : 'External (Other Departments)'}
+                                    </p>
+                                    <p className="text-xs text-blue-700 mt-1">
+                                        Cross-utilization type cannot be changed after submission
+                                    </p>
+                                </div>
+                            ) : (
+                                <BudgetShortfallAlert
+                                    availableBudget={budgetCheck?.availableBudget || 0}
+                                    requestedAmount={budgetCheck?.requestedAmount || formData.amount}
+                                    shortfall={budgetCheck?.shortfall || 0}
+                                    crossUtilType={formData.cross_util_type || 'none'}
+                                    onCrossUtilTypeChange={(type) => setValue('cross_util_type', type)}
+                                />
+                            )}
                         </div>
                     )}
 

@@ -202,10 +202,11 @@ export const FormProposal = ({
             };
 
             console.log('[FormProposal useEffect] Mapped data for form:', mappedData);
+            console.log('[FormProposal useEffect] Category in mappedData:', mappedData.category);
 
             // Reset form with existing data
             reset(mappedData);
-            console.log('[FormProposal useEffect] Form reset complete');
+            console.log('[FormProposal useEffect] Form reset complete with category:', mappedData.category);
 
             // If it's a budgeted proposal and we don't have AOP projects yet, fetch them
             if (existingProposal.is_budgeted && aopProjects.length === 0) {

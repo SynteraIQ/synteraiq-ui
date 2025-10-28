@@ -577,7 +577,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
 
                     {/* Top bar - Auto-save indicator */}
                     {!isExecutionView && (
-                        <div className="absolute top-4 left-4 z-50 bg-background/80 backdrop-blur-sm px-3 py-1.5 rounded-md border border-border text-xs flex items-center gap-2">
+                        <div className="absolute top-4 left-4  bg-background/80 backdrop-blur-sm px-3 py-1.5 rounded-md border border-border text-xs flex items-center gap-2">
                             {hasUnsavedChanges ? (
                                 <>
                                     <div className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
@@ -596,7 +596,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
 
                     {/* Undo/Redo buttons - Top left after auto-save indicator */}
                     {!isExecutionView && (
-                        <div className="absolute top-4 left-64 z-50 flex items-center gap-1">
+                        <div className="absolute top-4 left-64 flex items-center gap-1">
                             <Button
                                 size="sm"
                                 variant="outline"
@@ -622,7 +622,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
 
                     {/* Search bar - Top center */}
                     {!isExecutionView && (
-                        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 bg-background/80 backdrop-blur-sm rounded-md border border-border flex items-center gap-1 px-2 py-1">
+                        <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-background/80 backdrop-blur-sm rounded-md border border-border flex items-center gap-1 px-2 py-1">
                             <Search className="h-4 w-4 text-muted-foreground" />
                             <Input
                                 data-search-input
@@ -679,7 +679,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                     )}
 
                     {/* right side control buttons */}
-                    <div className="absolute top-4 right-4 z-50 flex flex-col gap-2">
+                    <div className="absolute top-4 right-4  flex flex-col gap-2">
                         {/* Add Step Button - only in builder mode */}
                         {!isExecutionView && !hideAddStepButton && (
                             <Button
@@ -693,23 +693,11 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                             </Button>
                         )}
 
-                        {/* Export Button - subtle, for debugging */}
-                        {!hideJsonView && (
-                            <Button
-                                onClick={() => setOutputDialogOpen(true)}
-                                size="sm"
-                                variant="ghost"
-                                className="gap-2"
-                            >
-                                <FileJson className="h-4 w-4" />
-                                JSON
-                            </Button>
-                        )}
                     </div>
 
                     {/* Bottom action buttons - Save Draft and Submit */}
                     {!isExecutionView && (onSaveAsDraft || onSubmit) && (
-                        <div className="absolute bottom-4 right-4 z-50 flex gap-2">
+                        <div className="absolute bottom-4 right-4 flex gap-2">
                             {/* Save as Draft Button */}
                             {onSaveAsDraft && (
                                 <Button

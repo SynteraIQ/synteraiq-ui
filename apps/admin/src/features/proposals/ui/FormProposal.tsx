@@ -990,12 +990,13 @@ export const FormProposal = ({
                     </div>
 
                     {/* Client-side Budget Check */}
-                    {budgetCheck && (
+                    {/* Show if budget check exists OR if cross_util_type is already set (edit mode) */}
+                    {(budgetCheck || (formData.cross_util_type && formData.cross_util_type !== 'none')) && (
                         <div className="col-span-2">
                             <BudgetShortfallAlert
-                                availableBudget={budgetCheck.availableBudget}
-                                requestedAmount={budgetCheck.requestedAmount}
-                                shortfall={budgetCheck.shortfall}
+                                availableBudget={budgetCheck?.availableBudget || 0}
+                                requestedAmount={budgetCheck?.requestedAmount || formData.amount}
+                                shortfall={budgetCheck?.shortfall || 0}
                                 crossUtilType={formData.cross_util_type || 'none'}
                                 onCrossUtilTypeChange={(type) => setValue('cross_util_type', type)}
                             />
@@ -1003,12 +1004,12 @@ export const FormProposal = ({
                     )}
 
                     {/* Internal Project Selector - Show when internal cross-util is selected */}
-                    {budgetCheck && formData.cross_util_type === 'internal' && formData.department_id && (
+                    {formData.cross_util_type === 'internal' && formData.department_id && (
                         <div className="col-span-2">
                             <InternalProjectSelector
                                 departmentId={formData.department_id}
                                 fiscalYear={getCurrentFiscalYear()}
-                                requiredAmount={budgetCheck.shortfall}
+                                requiredAmount={budgetCheck?.shortfall || formData.amount}
                                 value={formData.cross_util_initiator_selections || []}
                                 onChange={(selections) => setValue('cross_util_initiator_selections', selections)}
                             />

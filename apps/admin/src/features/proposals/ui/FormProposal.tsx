@@ -51,6 +51,9 @@ export const FormProposal = ({
         enabled: isEditMode
     });
 
+    // Check if proposal is in draft status (for cross-util editability)
+    const isDraftStatus = !isEditMode || existingProposal?.status === 'draft';
+
 
     // Fetch AOP projects - can be conditionally enabled if needed
     const { data: aopResponse, isLoading: isLoadingAOP, refetch: refetchAOP } = useFetchAOPProjects()
@@ -136,10 +139,13 @@ export const FormProposal = ({
     }
 
     // Effect to populate form with existing proposal data when in edit mode
+    // Use ref to track if form has been initialized to prevent re-initialization
+    const [isFormInitialized, setIsFormInitialized] = useState(false);
+
     useEffect(() => {
-        if (isEditMode && !isLoadingProposal && existingProposal) {
-            // Determine if proposal is budgeted (check both category field and is_budgeted for compatibility)
-            const isBudgeted = existingProposal.category === 'budgeted' || existingProposal.is_budgeted === true;
+        if (isEditMode && !isLoadingProposal && existingProposal && !isFormInitialized) {
+            // Determine if proposal is budgeted - prioritize category field over is_budgeted
+            const isBudgeted = existingProposal.category === 'budgeted';
             
             // If it's a budgeted proposal, wait for AOP projects to load
             if (isBudgeted && isLoadingAOP) {
@@ -148,7 +154,7 @@ export const FormProposal = ({
             
             // For budgeted proposals, get the name from the selected AOP project
             let proposalName = existingProposal.name || '';
-            if (isBudgeted && existingProposal.aop_project_id) {
+            if (isBudgeted && existingProposal.aop_project_id && aopProjects.length > 0) {
                 const selectedProject = aopProjects.find(p => p.id === existingProposal.aop_project_id);
                 if (selectedProject) {
                     proposalName = selectedProject.name;
@@ -162,7 +168,7 @@ export const FormProposal = ({
                 amount: typeof existingProposal.amount === 'number' ? existingProposal.amount : parseFloat(existingProposal.amount || existingProposal.total_cost || existingProposal.budget_requested || '0'),
                 description: existingProposal.description || '',
                 aop_project_id: existingProposal.aop_project_id || '',
-                category: (existingProposal.category as 'budgeted' | 'unbudgeted') || (existingProposal.is_budgeted ? 'budgeted' : 'unbudgeted'),
+                category: existingProposal.category as 'budgeted' | 'unbudgeted',  // Use category field directly
                 department_id: existingProposal.department_id || '',
                 justification: existingProposal.justification || '',
                 payback_roi: existingProposal.payback_roi || '',
@@ -176,13 +182,14 @@ export const FormProposal = ({
 
             // Reset form with existing data
             reset(mappedData);
-
-            // If it's a budgeted proposal and we don't have AOP projects yet, fetch them
-            if (existingProposal.is_budgeted && aopProjects.length === 0) {
-                refetchAOP();
-            }
+            setIsFormInitialized(true);  // Mark as initialized
         }
-    }, [isEditMode, existingProposal, isLoadingProposal, isLoadingAOP, reset, refetchAOP, aopProjects.length, proposalIdToEdit]);
+    }, [isEditMode, existingProposal, isLoadingProposal, isLoadingAOP, reset, aopProjects.length, isFormInitialized]);
+
+    // Reset initialization flag when proposal ID changes
+    useEffect(() => {
+        setIsFormInitialized(false);
+    }, [proposalIdToEdit]);
 
 
     const buildConfidenceData = (data: AutofillCapexResponse): Record<string, AutofillFieldGroupData> | undefined => {
@@ -433,8 +440,6 @@ export const FormProposal = ({
                     description: rest.description || '' // Ensure description is always provided
                 };
 
-                console.log('🔄 UPDATE MODE - Before filtering:', updatePayload);
-
                 // Preserve cross-utilization fields before filtering
                 const crossUtilType = updatePayload.cross_util_type;
                 const crossUtilSelections = updatePayload.cross_util_initiator_selections;
@@ -450,8 +455,6 @@ export const FormProposal = ({
                     (updatePayload as any)['cross_util_initiator_selections'] = crossUtilSelections;
                 }
 
-                console.log('🚀 Sending UPDATE to backend:', updatePayload);
-                
                 // this will throw if response is not ok
                 await updateMutation.mutateAsync(updatePayload);
             } else {
@@ -501,8 +504,6 @@ export const FormProposal = ({
                     // Use files from form data if available
                     capexPayload.files = formData.files;
                 }
-
-                console.log('Sending CapEx payload:', capexPayload);
 
                 // this will throw if response is not ok
                 await createMutation.mutateAsync(capexPayload);
@@ -636,8 +637,6 @@ export const FormProposal = ({
 
     const handleSubmitForApproval = async () => {
         // In edit mode, first update the proposal, then submit it
-        console.log('📝 SUBMIT FOR APPROVAL clicked');
-        
         if (!proposalIdToEdit) {
             toast.error('Proposal ID not found');
             return;
@@ -656,13 +655,8 @@ export const FormProposal = ({
                 cross_util_initiator_selections: formData.cross_util_initiator_selections
             };
             
-            console.log('🔄 SUBMIT FOR APPROVAL - Update payload:', updatePayload);
-            
             if (Object.keys(updateData).length > 0) {
-                console.log('🚀 SUBMIT FOR APPROVAL - Sending update to backend');
                 await updateMutation.mutateAsync(updatePayload as UpdateCapexRequest);
-            } else {
-                console.log('⚠️ SUBMIT FOR APPROVAL - No updates to send (updateData is empty)');
             }
 
             // Step 2: Submit the proposal for approval
@@ -882,6 +876,7 @@ export const FormProposal = ({
                     <div>
                         <label className="block text-xs font-medium text-foreground mb-1">
                             Category*
+                            {isEditMode && <span className="text-xs text-muted-foreground ml-1">(Read-only after creation)</span>}
                         </label>
                         <Select
                             value={formData.category || 'unbudgeted'}
@@ -891,6 +886,7 @@ export const FormProposal = ({
                                 { value: 'budgeted', label: 'Budgeted' }
                             ]}
                             size="sm"
+                            disabled={isEditMode}
                         />
                     </div>
 
@@ -900,7 +896,10 @@ export const FormProposal = ({
                             <>
                                 <label className="block text-xs font-medium text-foreground mb-1">
                                     AOP Project*
-                                    <span className="text-xs text-muted-foreground ml-1">(Proposal name will be set from project)</span>
+                                    <span className="text-xs text-muted-foreground ml-1">
+                                        (Proposal name will be set from project)
+                                        {isEditMode && " - Read-only after creation"}
+                                    </span>
                                 </label>
                                 <Select
                                     value={formData.aop_project_id || ''}
@@ -908,7 +907,7 @@ export const FormProposal = ({
                                     options={aopProjectOptions}
                                     placeholder={isLoadingAOP ? "Loading AOP projects..." : aopProjectOptions.length === 0 ? "No AOP projects available" : "Select AOP Project"}
                                     size="sm"
-                                    disabled={isLoadingAOP}
+                                    disabled={isLoadingAOP || isEditMode}
                                 />
                             </>
                         ) : (
@@ -945,15 +944,7 @@ export const FormProposal = ({
                                 type="text"
                                 value={(() => {
                                     const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
-                                    console.log('[Budget Available] Calculating...', {
-                                        aop_project_id: formData.aop_project_id,
-                                        selectedProject: selectedProject?.name,
-                                        planned: selectedProject?.planned,
-                                        total_budget: selectedProject?.total_budget,
-                                        aopProjectsCount: aopProjects.length
-                                    });
                                     if (selectedProject) {
-                                        // Use planned (computed from years) or fall back to total_budget
                                         const budget = selectedProject.planned || selectedProject.total_budget || 0;
                                         return formatCurrency(budget);
                                     }
@@ -979,17 +970,14 @@ export const FormProposal = ({
                             value={formData.amount || ''}
                             onChange={(e) => {
                                 const value = e.target.value;
-                                // Parse the value as a float
                                 const numValue = value === '' ? 0 : parseFloat(value);
-                                // Update with the numeric value
-                                updateFormData({ amount: numValue });
+                                setValue('amount', numValue);
                             }}
                             onBlur={(e) => {
-                                // Format on blur if needed
                                 const value = e.target.value;
                                 const numValue = value === '' ? 0 : parseFloat(value);
                                 if (!isNaN(numValue) && numValue > 0) {
-                                    updateFormData({ amount: Math.round(numValue * 100) / 100 });
+                                    setValue('amount', Math.round(numValue * 100) / 100);
                                 }
                             }}
                             required
@@ -1002,15 +990,27 @@ export const FormProposal = ({
 
                     {/* Client-side Budget Check */}
                     {/* Show if budget check exists OR if cross_util_type is already set (edit mode) */}
+                    {/* Only editable in draft status */}
                     {(budgetCheck || (formData.cross_util_type && formData.cross_util_type !== 'none')) && (
                         <div className="col-span-2">
-                            <BudgetShortfallAlert
-                                availableBudget={budgetCheck?.availableBudget || 0}
-                                requestedAmount={budgetCheck?.requestedAmount || formData.amount}
-                                shortfall={budgetCheck?.shortfall || 0}
-                                crossUtilType={formData.cross_util_type || 'none'}
-                                onCrossUtilTypeChange={(type) => setValue('cross_util_type', type)}
-                            />
+                            {!isDraftStatus && formData.cross_util_type && formData.cross_util_type !== 'none' ? (
+                                <div className="p-4 bg-blue-50 border border-blue-200 rounded-md">
+                                    <p className="text-sm font-medium text-blue-900">
+                                        Cross-Utilization: {formData.cross_util_type === 'internal' ? 'Internal (Same Department)' : 'External (Other Departments)'}
+                                    </p>
+                                    <p className="text-xs text-blue-700 mt-1">
+                                        Cross-utilization type cannot be changed after submission
+                                    </p>
+                                </div>
+                            ) : (
+                                <BudgetShortfallAlert
+                                    availableBudget={budgetCheck?.availableBudget || 0}
+                                    requestedAmount={budgetCheck?.requestedAmount || formData.amount}
+                                    shortfall={budgetCheck?.shortfall || 0}
+                                    crossUtilType={formData.cross_util_type || 'none'}
+                                    onCrossUtilTypeChange={(type) => setValue('cross_util_type', type)}
+                                />
+                            )}
                         </div>
                     )}
 

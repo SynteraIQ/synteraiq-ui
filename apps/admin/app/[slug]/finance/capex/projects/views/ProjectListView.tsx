@@ -65,6 +65,7 @@ export const ProjectListViewComponent = () => {
                 tabs={CAPEX_SUBMENU_TABS_V2}
                 baseHref={prefix + '/finance/capex'}
                 currentPath={pathname}
+                queryParams={searchParams}
                 onNavigate={(path) => router.push(path)}
             />
 

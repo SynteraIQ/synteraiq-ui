@@ -1,7 +1,7 @@
 import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
 import { ApprovalsList } from '@/src/features/approvals/ui/ApprovalsList/ApprovalsList';
 import { IQPanelView, useIqPanel, PlaybookSubNavWithDropdown, getPlaybookColors, linearTokens } from '@synteraiq/design-system';
-import { useRouter, usePathname, useParams } from 'next/navigation';
+import { useRouter, usePathname, useParams, useSearchParams } from 'next/navigation';
 import { ApprovalDetailsSidebar } from '../../sidebars/ApprovalDetailsSidebar';
 import { ApprovalInsightsSidebar } from '../../sidebars/ApprovalInsightsSidebar';
 import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar';
@@ -24,6 +24,7 @@ export const ApprovalsListViewComponent = () => {
     const router = useRouter();
     const pathname = usePathname();
     const params = useParams();
+    const searchParams = useSearchParams();
     const slug = params?.slug as string;
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
     const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
@@ -78,6 +79,7 @@ export const ApprovalsListViewComponent = () => {
                 tabs={CAPEX_SUBMENU_TABS_V2}
                 baseHref={prefix + '/finance/capex'}
                 currentPath={pathname}
+                queryParams={searchParams}
                 onNavigate={(path) => router.push(path)}
             />
 

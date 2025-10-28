@@ -5,7 +5,7 @@ import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType, PlaybookSubNavWithDropdown, getPlaybookColors } from '@synteraiq/design-system';
 import { KnowledgeDocumentIQProvider } from '@/src/providers/KnowledgeDocumentIQContext';
 import { AskIQView } from '@/app/[slug]/knowledge/ask/views/AskIQView';
-import { useRouter, usePathname, useParams } from 'next/navigation';
+import { useRouter, usePathname, useParams, useSearchParams } from 'next/navigation';
 import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
 
 interface CapExAskPageProps {
@@ -17,6 +17,7 @@ interface CapExAskPageProps {
 function CapExAskContent({ slug }: { slug: string }) {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const params = useParams();
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
   const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
@@ -36,6 +37,7 @@ function CapExAskContent({ slug }: { slug: string }) {
             tabs={CAPEX_SUBMENU_TABS_V2}
             baseHref={prefix + '/finance/capex'}
             currentPath={pathname}
+            queryParams={searchParams}
             onNavigate={(path) => router.push(path)}
           />
           <AskIQView slug={slug} />

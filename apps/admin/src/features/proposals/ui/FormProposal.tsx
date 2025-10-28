@@ -192,9 +192,16 @@ export const FormProposal = ({
             
             // Reset form with existing data
             reset(mappedData);
+            
+            // Explicitly set category to ensure it updates (workaround for React Hook Form race condition)
+            if (mappedData.category) {
+                setValue('category', mappedData.category);
+                console.log('📝 Explicitly set category to:', mappedData.category);
+            }
+            
             setIsFormInitialized(true);
         }
-    }, [isEditMode, existingProposal, isLoadingProposal, isLoadingAOP, reset, aopProjects.length, isFormInitialized]);
+    }, [isEditMode, existingProposal, isLoadingProposal, isLoadingAOP, reset, setValue, aopProjects.length, isFormInitialized]);
 
     // Reset initialization flag when proposal ID changes
     useEffect(() => {
@@ -901,7 +908,7 @@ export const FormProposal = ({
                             {isEditMode && <span className="text-xs text-muted-foreground ml-1">(Read-only after creation)</span>}
                         </label>
                         <Select
-                            value={formData.category || 'unbudgeted'}
+                            value={watch('category') || 'unbudgeted'}
                             onValueChange={(value) => handleCategoryChange(value as 'budgeted' | 'unbudgeted')}
                             options={[
                                 { value: 'unbudgeted', label: 'Unbudgeted' },
@@ -1210,15 +1217,18 @@ export const FormProposal = ({
                             >
                                 Update
                             </Button>
-                            <Button
-                                type="button"
-                                disabled={isLoading || workflowError}
-                                className="h-9 text-sm"
-                                onClick={handleSubmitForApproval}
-                                title={workflowError ? "Please configure the workflow before submitting" : "Update and submit proposal for approval workflow"}
-                            >
-                                Submit for Approval
-                            </Button>
+                            {/* Only show "Submit for Approval" button if proposal is in draft status */}
+                            {existingProposal?.status === 'draft' && (
+                                <Button
+                                    type="button"
+                                    disabled={isLoading || workflowError}
+                                    className="h-9 text-sm"
+                                    onClick={handleSubmitForApproval}
+                                    title={workflowError ? "Please configure the workflow before submitting" : "Update and submit proposal for approval workflow"}
+                                >
+                                    Submit for Approval
+                                </Button>
+                            )}
                         </>
                     )}
                 </div>

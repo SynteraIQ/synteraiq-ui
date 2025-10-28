@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useSlug } from '@/src/providers/SlugContext';
 import { ChevronRight, Home, Users, Shield, FileText, BarChart3, Settings, LayoutDashboard, Network } from 'lucide-react';
 import { Button, getAccountModuleIcon } from '@synteraiq/design-system';
@@ -16,6 +16,7 @@ interface BreadcrumbItem {
 export function LinearBreadcrumb() {
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const slugContext = useSlug();
   
   // Extract slug from context or pathname
@@ -99,6 +100,12 @@ export function LinearBreadcrumb() {
         case 'approvals':
           label = 'Approvals';
           break;
+        case 'approval-matrices':
+          label = 'Approval Matrices';
+          break;
+        case 'approval-chains':
+          label = 'Approval Chains';
+          break;
         case 'projects':
           label = 'Projects';
           break;
@@ -153,7 +160,23 @@ export function LinearBreadcrumb() {
               variant="ghost"
               size="sm"
               className="h-7 px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors duration-150"
-              onClick={() => router.push(item.href!)}
+              onClick={() => {
+                // Preserve query params when navigating
+                const preservedParams = new URLSearchParams();
+                
+                if (searchParams) {
+                  const playbookId = searchParams.get('playbook_id');
+                  if (playbookId) preservedParams.set('playbook_id', playbookId);
+                  
+                  const workspace = searchParams.get('workspace');
+                  if (workspace) preservedParams.set('workspace', workspace);
+                }
+                
+                const queryString = preservedParams.toString();
+                const fullPath = queryString ? `${item.href}?${queryString}` : item.href!;
+                
+                router.push(fullPath);
+              }}
             >
               {item.icon && <span className="mr-1.5 opacity-70">{item.icon}</span>}
               {item.label}

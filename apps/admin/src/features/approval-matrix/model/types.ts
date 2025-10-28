@@ -1,36 +1,20 @@
 /**
- * Approval Matrix Type Definitions
+ * Approval Matrix Type Definitions (Simplified)
  * 
- * Types for generic approval matrix system
+ * JSON-based approval matrix system - no separate chain/level tables!
  */
 
-export interface ApprovalLevel {
-  id: string;
-  chain_id: string;
-  level_order: number;
-  business_role_id: string;
-  business_role?: {
-    id: string;
-    code: string;
-    name: string;
-    scope: string;
-  } | null;
+// ========== Approval Level (JSON embedded in matrix) ==========
+
+export interface ApprovalLevelData {
+  level: number;
+  business_role_code: string;
   sla_hours?: number | null;
-  can_delegate: boolean;
-  is_parallel: boolean;
-  created_at: string;
+  can_delegate?: boolean;
+  is_parallel?: boolean;
 }
 
-export interface ApprovalChain {
-  id: string;
-  account_id: string;
-  name: string;
-  description?: string | null;
-  is_active: boolean;
-  levels: ApprovalLevel[];
-  created_at: string;
-  updated_at: string;
-}
+// ========== Approval Matrix ==========
 
 export interface ApprovalMatrix {
   id: string;
@@ -40,34 +24,14 @@ export interface ApprovalMatrix {
   name: string;
   description?: string | null;
   conditions: Record<string, any>;
+  approval_levels: ApprovalLevelData[];  // JSON array - no FK!
   priority: number;
-  approval_chain_id: string;
-  chain: ApprovalChain;
   is_active: boolean;
   created_at: string;
   updated_at: string;
 }
 
-// Request types
-export interface ApprovalLevelRequest {
-  level_order: number;
-  business_role_id: string;
-  sla_hours?: number | null;
-  can_delegate?: boolean;
-  is_parallel?: boolean;
-}
-
-export interface ApprovalChainCreateRequest {
-  name: string;
-  description?: string | null;
-  levels: ApprovalLevelRequest[];
-}
-
-export interface ApprovalChainUpdateRequest {
-  name?: string;
-  description?: string | null;
-  is_active?: boolean;
-}
+// ========== Request Types ==========
 
 export interface ApprovalMatrixCreateRequest {
   name: string;
@@ -75,7 +39,7 @@ export interface ApprovalMatrixCreateRequest {
   workspace_id?: string | null;
   playbook_id?: string | null;
   conditions: Record<string, any>;
-  approval_chain_id: string;
+  approval_levels: ApprovalLevelData[];
   priority?: number;
   is_active?: boolean;
 }
@@ -84,16 +48,12 @@ export interface ApprovalMatrixUpdateRequest {
   name?: string;
   description?: string | null;
   conditions?: Record<string, any>;
-  approval_chain_id?: string;
+  approval_levels?: ApprovalLevelData[];
   priority?: number;
   is_active?: boolean;
 }
 
-// Response types
-export interface ApprovalChainListResponse {
-  items: ApprovalChain[];
-  total: number;
-}
+// ========== Response Types ==========
 
 export interface ApprovalMatrixListResponse {
   items: ApprovalMatrix[];
@@ -101,4 +61,3 @@ export interface ApprovalMatrixListResponse {
   page: number;
   page_size: number;
 }
-

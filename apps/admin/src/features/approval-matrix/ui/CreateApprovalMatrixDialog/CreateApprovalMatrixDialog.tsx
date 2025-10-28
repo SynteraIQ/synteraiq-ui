@@ -1,17 +1,13 @@
 /**
- * CreateApprovalMatrixDialog Component
+ * CreateApprovalMatrixDialog Component (Simplified)
  * 
- * Simplified dialog to create an approval matrix:
- * - Select existing approval chain
- * - Define conditions (amount range, budget status)
- * 
- * Note: Chains must be created via the Approval Chains page
+ * Create approval matrix with inline JSON levels - no separate chains!
  */
 
 'use client';
 
 import { useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import {
   Dialog,
   DialogContent,
@@ -21,65 +17,105 @@ import {
   Button,
   Input,
   Label,
+  Badge,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
-  Badge
+  SelectValue
 } from '@synteraiq/design-system';
-import { ExternalLink } from 'lucide-react';
+import { Plus, Trash2, MoveUp, MoveDown } from 'lucide-react';
 import { useCreateApprovalMatrix } from '../../api/useCreateApprovalMatrix';
-import { useRequiredSlug } from '@/src/providers/SlugContext';
-import type { ApprovalChain } from '../../model/types';
+import { useFetchBusinessRoles } from '@/src/features/business-roles/api/useFetchBusinessRoles';
+import type { ApprovalLevelData } from '../../model/types';
 
 interface CreateApprovalMatrixDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  existingChains: ApprovalChain[];
 }
 
 export const CreateApprovalMatrixDialog = ({
   isOpen,
   onClose,
-  existingChains,
 }: CreateApprovalMatrixDialogProps) => {
-  const { slug } = useRequiredSlug();
-  const router = useRouter();
   const searchParams = useSearchParams();
+  const playbookId = searchParams?.get('playbook_id');
+  
+  // Fetch business roles
+  const { data: businessRoles } = useFetchBusinessRoles();
   
   // Form state
-  const [selectedChainId, setSelectedChainId] = useState('');
   const [matrixName, setMatrixName] = useState('');
   const [matrixDescription, setMatrixDescription] = useState('');
   const [amountMin, setAmountMin] = useState('');
   const [amountMax, setAmountMax] = useState('');
-  const [isBudgeted, setIsBudgeted] = useState<'yes' | 'no' | 'any'>('any');
   const [priority, setPriority] = useState('50');
+  const [approvalLevels, setApprovalLevels] = useState<ApprovalLevelData[]>([
+    { level: 1, business_role_code: '', sla_hours: 24, can_delegate: false }
+  ]);
   
   const [errors, setErrors] = useState<Record<string, string>>({});
-
   const createMatrixMutation = useCreateApprovalMatrix();
+
+  // Add level
+  const addLevel = () => {
+    const nextLevel = approvalLevels.length + 1;
+    setApprovalLevels([
+      ...approvalLevels,
+      { level: nextLevel, business_role_code: '', sla_hours: 24, can_delegate: false }
+    ]);
+  };
+
+  // Remove level
+  const removeLevel = (index: number) => {
+    if (approvalLevels.length === 1) return; // At least one level required
+    const newLevels = approvalLevels.filter((_, i) => i !== index);
+    // Renumber levels
+    newLevels.forEach((level, i) => {
+      level.level = i + 1;
+    });
+    setApprovalLevels(newLevels);
+  };
+
+  // Update level
+  const updateLevel = (index: number, field: keyof ApprovalLevelData, value: any) => {
+    const newLevels = [...approvalLevels];
+    newLevels[index] = { ...newLevels[index], [field]: value };
+    setApprovalLevels(newLevels);
+  };
+
+  // Move level
+  const moveLevel = (index: number, direction: 'up' | 'down') => {
+    if (direction === 'up' && index === 0) return;
+    if (direction === 'down' && index === approvalLevels.length - 1) return;
+    
+    const newLevels = [...approvalLevels];
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    [newLevels[index], newLevels[targetIndex]] = [newLevels[targetIndex], newLevels[index]];
+    
+    // Renumber
+    newLevels.forEach((level, i) => {
+      level.level = i + 1;
+    });
+    setApprovalLevels(newLevels);
+  };
 
   // Validate
   const validate = (): boolean => {
     const newErrors: Record<string, string> = {};
 
-    if (!selectedChainId) {
-      newErrors.selectedChainId = 'Please select an approval chain';
-    }
-
-    if (!matrixName.trim()) {
-      newErrors.matrixName = 'Matrix name is required';
-    }
-
-    if (!amountMin || parseFloat(amountMin) < 0) {
-      newErrors.amountMin = 'Valid minimum amount required';
-    }
-
+    if (!matrixName.trim()) newErrors.matrixName = 'Matrix name is required';
+    if (!amountMin || parseFloat(amountMin) < 0) newErrors.amountMin = 'Valid minimum amount required';
     if (amountMax && parseFloat(amountMax) < parseFloat(amountMin)) {
       newErrors.amountMax = 'Maximum must be greater than minimum';
     }
+
+    // Validate levels
+    approvalLevels.forEach((level, index) => {
+      if (!level.business_role_code) {
+        newErrors[`level_${index}`] = 'Business role is required';
+      }
+    });
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -90,7 +126,6 @@ export const CreateApprovalMatrixDialog = ({
     if (!validate()) return;
 
     try {
-      // Build conditions
       const conditions: Record<string, any> = {
         amount_min: parseFloat(amountMin),
       };
@@ -98,208 +133,236 @@ export const CreateApprovalMatrixDialog = ({
       if (amountMax) {
         conditions.amount_max = parseFloat(amountMax);
       }
-      
-      if (isBudgeted !== 'any') {
-        conditions.is_budgeted = isBudgeted === 'yes';
-      }
 
-      // Create matrix
       await createMatrixMutation.mutateAsync({
         name: matrixName,
         description: matrixDescription || undefined,
+        playbook_id: playbookId || undefined,
         conditions,
-        approval_chain_id: selectedChainId,
+        approval_levels: approvalLevels,
         priority: parseInt(priority),
         is_active: true,
       });
 
-      // Reset and close
       handleClose();
     } catch (error) {
-      // Error handled by mutation
+      console.error('Failed to create matrix:', error);
     }
   };
 
+  // Handle close
   const handleClose = () => {
-    setSelectedChainId('');
     setMatrixName('');
     setMatrixDescription('');
     setAmountMin('');
     setAmountMax('');
-    setIsBudgeted('any');
     setPriority('50');
+    setApprovalLevels([
+      { level: 1, business_role_code: '', sla_hours: 24, can_delegate: false }
+    ]);
     setErrors({});
     onClose();
   };
 
-  const handleNavigateToChains = () => {
-    const query = searchParams.toString();
-    router.push(`/${slug}/finance/capex/approval-chains${query ? `?${query}` : ''}`);
-    handleClose();
-  };
-
-  const isPending = createMatrixMutation.isPending;
-
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[600px]">
-        <DialogHeader className="pb-4 border-b">
-          <DialogTitle className="text-base font-semibold">
-            Create Approval Matrix
-          </DialogTitle>
-          <p className="text-xs text-muted-foreground mt-1.5">
-            Apply an existing approval chain to specific conditions
-          </p>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Create Approval Matrix</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-4 pt-4">
-          {/* Chain Selection */}
-          <div className="space-y-2">
+        <div className="space-y-6">
+          {/* Basic Info */}
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="matrixName">Matrix Name *</Label>
+              <Input
+                id="matrixName"
+                value={matrixName}
+                onChange={(e) => setMatrixName(e.target.value)}
+                placeholder="e.g., 5-10L Budgeted"
+                className={errors.matrixName ? 'border-red-500' : ''}
+              />
+              {errors.matrixName && (
+                <p className="text-xs text-red-500 mt-1">{errors.matrixName}</p>
+              )}
+            </div>
+
+            <div>
+              <Label htmlFor="matrixDescription">Description</Label>
+              <Input
+                id="matrixDescription"
+                value={matrixDescription}
+                onChange={(e) => setMatrixDescription(e.target.value)}
+                placeholder="Optional description"
+              />
+            </div>
+          </div>
+
+          {/* Conditions */}
+          <div className="space-y-4 border-t pt-4">
+            <h3 className="text-sm font-semibold">Conditions (When to Apply)</h3>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="amountMin">Min Amount (₹) *</Label>
+                <Input
+                  id="amountMin"
+                  type="number"
+                  value={amountMin}
+                  onChange={(e) => setAmountMin(e.target.value)}
+                  placeholder="0"
+                  className={errors.amountMin ? 'border-red-500' : ''}
+                />
+                {errors.amountMin && (
+                  <p className="text-xs text-red-500 mt-1">{errors.amountMin}</p>
+                )}
+              </div>
+
+              <div>
+                <Label htmlFor="amountMax">Max Amount (₹)</Label>
+                <Input
+                  id="amountMax"
+                  type="number"
+                  value={amountMax}
+                  onChange={(e) => setAmountMax(e.target.value)}
+                  placeholder="Unlimited"
+                  className={errors.amountMax ? 'border-red-500' : ''}
+                />
+                {errors.amountMax && (
+                  <p className="text-xs text-red-500 mt-1">{errors.amountMax}</p>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="priority">Priority</Label>
+              <Input
+                id="priority"
+                type="number"
+                value={priority}
+                onChange={(e) => setPriority(e.target.value)}
+                placeholder="50"
+                min="1"
+                max="100"
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Higher priority matrices are checked first (1-100)
+              </p>
+            </div>
+          </div>
+
+          {/* Approval Levels */}
+          <div className="space-y-4 border-t pt-4">
             <div className="flex items-center justify-between">
-              <Label>Approval Chain *</Label>
+              <h3 className="text-sm font-semibold">Approval Sequence (Who Approves)</h3>
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 size="sm"
-                onClick={handleNavigateToChains}
-                className="h-7 text-xs gap-1 text-blue-600 hover:text-blue-700"
+                onClick={addLevel}
               >
-                <ExternalLink className="h-3 w-3" />
-                Manage Chains
+                <Plus className="h-3.5 w-3.5 mr-1" />
+                Add Level
               </Button>
             </div>
-            <Select value={selectedChainId} onValueChange={setSelectedChainId}>
-              <SelectTrigger className="h-9 text-sm">
-                <SelectValue placeholder="Choose an approval chain..." />
-              </SelectTrigger>
-              <SelectContent>
-                {existingChains.length === 0 ? (
-                  <div className="p-2 text-center text-xs text-muted-foreground">
-                    No chains available. Create one first.
-                  </div>
-                ) : (
-                  existingChains.map((chain) => (
-                    <SelectItem key={chain.id} value={chain.id} className="text-sm">
-                      <div className="flex flex-col">
-                        <span className="font-medium">{chain.name}</span>
-                        <span className="text-xs text-muted-foreground">
-                          {chain.levels.map(l => l.business_role?.code || 'Unknown').join(' → ')} ({chain.levels.length} levels)
-                        </span>
+
+            <div className="space-y-3">
+              {approvalLevels.map((level, index) => (
+                <div key={index} className="flex items-start gap-2 p-3 border rounded-lg bg-muted/30">
+                  <div className="flex-1 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <Badge variant="outline" className="text-xs">
+                        Level {level.level}
+                      </Badge>
+                      <div className="flex items-center gap-1">
+                        {index > 0 && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 w-6 p-0"
+                            onClick={() => moveLevel(index, 'up')}
+                          >
+                            <MoveUp className="h-3 w-3" />
+                          </Button>
+                        )}
+                        {index < approvalLevels.length - 1 && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 w-6 p-0"
+                            onClick={() => moveLevel(index, 'down')}
+                          >
+                            <MoveDown className="h-3 w-3" />
+                          </Button>
+                        )}
+                        {approvalLevels.length > 1 && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 w-6 p-0 text-destructive hover:text-destructive"
+                            onClick={() => removeLevel(index)}
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        )}
                       </div>
-                    </SelectItem>
-                  ))
-                )}
-              </SelectContent>
-            </Select>
-            {errors.selectedChainId && (
-              <p className="text-xs text-destructive">{errors.selectedChainId}</p>
-            )}
-          </div>
+                    </div>
 
-          {/* Matrix Name */}
-          <div className="space-y-2">
-            <Label>Matrix Name *</Label>
-            <Input
-              value={matrixName}
-              onChange={(e) => setMatrixName(e.target.value)}
-              placeholder="e.g., Budgeted ₹5-10L"
-              className="h-9 text-sm"
-            />
-            {errors.matrixName && (
-              <p className="text-xs text-destructive">{errors.matrixName}</p>
-            )}
-          </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <Label className="text-xs">Business Role *</Label>
+                        <Select
+                          value={level.business_role_code}
+                          onValueChange={(value) => updateLevel(index, 'business_role_code', value)}
+                        >
+                          <SelectTrigger className={errors[`level_${index}`] ? 'border-red-500' : ''}>
+                            <SelectValue placeholder="Select role" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {businessRoles?.map((role) => (
+                              <SelectItem key={role.code} value={role.code}>
+                                {role.code} - {role.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        {errors[`level_${index}`] && (
+                          <p className="text-xs text-red-500 mt-1">{errors[`level_${index}`]}</p>
+                        )}
+                      </div>
 
-          {/* Matrix Description */}
-          <div className="space-y-2">
-            <Label>Description</Label>
-            <Input
-              value={matrixDescription}
-              onChange={(e) => setMatrixDescription(e.target.value)}
-              placeholder="Optional description"
-              className="h-9 text-sm"
-            />
-          </div>
-
-          {/* Amount Range */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>Min Amount (₹) *</Label>
-              <Input
-                type="number"
-                value={amountMin}
-                onChange={(e) => setAmountMin(e.target.value)}
-                placeholder="0"
-                className="h-9 text-sm"
-                min="0"
-              />
-              {errors.amountMin && (
-                <p className="text-xs text-destructive">{errors.amountMin}</p>
-              )}
+                      <div>
+                        <Label className="text-xs">SLA (hours)</Label>
+                        <Input
+                          type="number"
+                          value={level.sla_hours || 24}
+                          onChange={(e) => updateLevel(index, 'sla_hours', parseInt(e.target.value))}
+                          placeholder="24"
+                          min="1"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
 
-            <div className="space-y-2">
-              <Label>Max Amount (₹)</Label>
-              <Input
-                type="number"
-                value={amountMax}
-                onChange={(e) => setAmountMax(e.target.value)}
-                placeholder="Leave empty for unlimited"
-                className="h-9 text-sm"
-                min="0"
-              />
-              {errors.amountMax && (
-                <p className="text-xs text-destructive">{errors.amountMax}</p>
-              )}
-            </div>
-          </div>
-
-          {/* Budget Status */}
-          <div className="space-y-2">
-            <Label>Budget Status</Label>
-            <Select value={isBudgeted} onValueChange={(v) => setIsBudgeted(v as any)}>
-              <SelectTrigger className="h-9 text-sm">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="any" className="text-sm">Any (Budgeted or Unbudgeted)</SelectItem>
-                <SelectItem value="yes" className="text-sm">Budgeted Only</SelectItem>
-                <SelectItem value="no" className="text-sm">Unbudgeted Only</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Priority */}
-          <div className="space-y-2">
-            <Label>Priority (1-100)</Label>
-            <Input
-              type="number"
-              value={priority}
-              onChange={(e) => setPriority(e.target.value)}
-              placeholder="50"
-              className="h-9 text-sm"
-              min="1"
-              max="100"
-            />
-            <p className="text-xs text-muted-foreground">Higher priority = checked first</p>
+            <p className="text-xs text-muted-foreground">
+              Add approval levels in sequential order. Each level must be approved before the next.
+            </p>
           </div>
         </div>
 
-        <DialogFooter className="pt-4 border-t">
-          <Button
-            variant="outline"
-            onClick={handleClose}
-            className="h-9 text-sm"
-            disabled={isPending}
-          >
+        <DialogFooter>
+          <Button variant="outline" onClick={handleClose}>
             Cancel
           </Button>
-          <Button
-            onClick={handleSubmit}
-            disabled={isPending}
-            className="h-9 text-sm"
-          >
-            {isPending ? 'Creating...' : 'Create Matrix'}
+          <Button onClick={handleSubmit} disabled={createMatrixMutation.isPending}>
+            {createMatrixMutation.isPending ? 'Creating...' : 'Create Matrix'}
           </Button>
         </DialogFooter>
       </DialogContent>

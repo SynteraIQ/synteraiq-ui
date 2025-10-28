@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import {
   IQPanel,
   IQPanelView,
@@ -29,6 +30,15 @@ const CapExInsightsView = () => {
 
   // Fetch CapEx playbook to get ID and version
   const { data: capexPlaybook } = useFetchPlaybookByCode('CAPEX');
+
+  // Auto-add playbook_id to URL if not present
+  React.useEffect(() => {
+    if (capexPlaybook?.id && !searchParams?.get('playbook_id')) {
+      const newSearchParams = new URLSearchParams(searchParams?.toString() || '');
+      newSearchParams.set('playbook_id', capexPlaybook.id);
+      router.replace(`${pathname}?${newSearchParams.toString()}`);
+    }
+  }, [capexPlaybook?.id, searchParams, pathname, router]);
 
   // Mock analytics data
   const analyticsData = {

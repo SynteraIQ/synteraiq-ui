@@ -118,7 +118,12 @@ export function ProposalsList({
   };
 
   const handleNavigateToEditProposal = (proposalId: string) => {
-    router.push(`/finance/capex/proposals?view=edit-proposal&proposalId=${proposalId}`);
+    const currentParams = new URLSearchParams(window.location.search);
+    const playbookId = currentParams.get('playbook_id');
+    const url = playbookId 
+      ? `/finance/capex/proposals?view=edit-proposal&proposalId=${proposalId}&playbook_id=${playbookId}`
+      : `/finance/capex/proposals?view=edit-proposal&proposalId=${proposalId}`;
+    router.push(url);
   };
 
   const handleAskAboutProposal = async (proposal: Proposal) => {

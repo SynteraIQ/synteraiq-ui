@@ -63,17 +63,10 @@ export const CAPEX_SUBMENU_TABS: PlaybookTab[] = [
     icon: 'arrow-right-left'
   },
   { 
-    id: 'approval-chains', 
-    label: 'Approval Chains', 
-    route: '/approval-chains', 
-    description: 'Manage reusable approval sequences',
-    icon: 'git-branch'
-  },
-  { 
-    id: 'approval-thresholds', 
-    label: 'Approval Thresholds', 
-    route: '/approval-thresholds', 
-    description: 'Configure approval rules',
+    id: 'approval-matrices', 
+    label: 'Approval Matrices', 
+    route: '/approval-matrices', 
+    description: 'Configure approval workflows',
     icon: 'shield'
   },
   { 

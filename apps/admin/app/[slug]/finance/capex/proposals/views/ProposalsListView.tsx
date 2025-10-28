@@ -13,6 +13,8 @@ import { ProposalInsightsSidebar } from '../sidebars/ProposalInsightsSidebar';
 import { ProposalWorkflowSidebar } from '../sidebars/ProposalWorkflowSidebar';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
+import { useRequiredPlaybookContext } from '@/src/hooks/usePlaybookContext';
+import { PlaybookRequiredError } from '@/src/components/PlaybookRequired';
 import { useMemo } from 'react';
 
 export const ProposalsListViewComponent = () => {
@@ -24,6 +26,23 @@ export const ProposalsListViewComponent = () => {
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
     const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
     const colors = getPlaybookColors('capex');
+
+    // Require playbook context
+    let playbookId: string | null = null;
+    try {
+        const context = useRequiredPlaybookContext();
+        playbookId = context.playbookId;
+    } catch (error) {
+        return (
+            <PlaybookRequiredError
+                entityName="Proposals"
+                tabs={CAPEX_SUBMENU_TABS_V2}
+                pathname={pathname}
+                searchParams={searchParams}
+                prefix={prefix}
+            />
+        );
+    }
 
     const {
         paginatedProposals,

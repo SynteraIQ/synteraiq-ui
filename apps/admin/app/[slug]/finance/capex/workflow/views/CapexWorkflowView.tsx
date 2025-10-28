@@ -25,6 +25,8 @@ import type { Edge, Node } from '@xyflow/react';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState, useMemo } from 'react';
 import { toast } from 'sonner';
+import { useRequiredPlaybookContext } from '@/src/hooks/usePlaybookContext';
+import { PlaybookRequiredError } from '@/src/components/PlaybookRequired';
 
 // ============================================================================
 // MAIN VIEW COMPONENT
@@ -42,6 +44,23 @@ export const CapexWorkflowViewComponent = () => {
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
     const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
     const colors = getPlaybookColors('capex');
+
+    // Require playbook context
+    let playbookId: string | null = null;
+    try {
+        const context = useRequiredPlaybookContext();
+        playbookId = context.playbookId;
+    } catch (error) {
+        return (
+            <PlaybookRequiredError
+                entityName="Workflow Definitions"
+                tabs={CAPEX_SUBMENU_TABS_V2}
+                pathname={pathname}
+                searchParams={searchParams}
+                prefix={prefix}
+            />
+        );
+    }
 
     // Fetch Capex workflow definition
     const { data: workflowData, isLoading, isError, error } = useFetchCapexWorkflow();

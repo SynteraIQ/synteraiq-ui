@@ -484,18 +484,42 @@ export const FormProposal = ({
 
             // Extract meaningful error message from different error sources
             let errorMessage = 'An unexpected error occurred. Please try again.';
+            let showActionButton = false;
+            let actionLabel = '';
+            let actionUrl = '';
 
+            // Check for approval matrix configuration errors
+            if (error?.code === 'NO_APPROVAL_MATRIX' || error?.code === 'NO_APPROVAL_CHAIN') {
+                errorMessage = error.message;
+                showActionButton = true;
+                actionLabel = 'Configure Approval Matrix';
+                actionUrl = '/finance/settings/approval-matrices';
+                
+                // Show more detailed toast for configuration errors
+                toast.error('Configuration Required', {
+                    description: error.errors?.suggestion || errorMessage,
+                    duration: 8000,
+                    action: {
+                        label: actionLabel,
+                        onClick: () => {
+                            window.location.href = actionUrl;
+                        }
+                    }
+                });
+            }
             // Check if it's a NetworkError from api-client
-            if (error?.name === 'NetworkError') {
+            else if (error?.name === 'NetworkError') {
                 if (error.isTimeout) {
                     errorMessage = 'Request timed out. Please try again.';
                 } else {
                     errorMessage = error.message || 'Network error occurred.';
                 }
+                toast.error(errorMessage, { duration: 6000 });
             }
             // Check for regular Error with message (from mutation)
             else if (error?.message && typeof error.message === 'string') {
                 errorMessage = error.message;
+                toast.error(errorMessage, { duration: 6000 });
             }
             // Check for Axios-style response errors
             else if (error?.response?.data) {
@@ -512,23 +536,24 @@ export const FormProposal = ({
                 } else {
                     errorMessage = 'Server error occurred.';
                 }
+                toast.error(errorMessage, { duration: 6000 });
             }
             // Check for fetch Response errors
             else if (error?.status && error?.statusText) {
                 errorMessage = `${error.status}: ${error.statusText}`;
+                toast.error(errorMessage, { duration: 6000 });
             }
             // Check for string errors
             else if (typeof error === 'string') {
                 errorMessage = error;
+                toast.error(errorMessage, { duration: 6000 });
+            }
+            else {
+                toast.error(errorMessage, { duration: 6000 });
             }
 
             // Set error in state for inline display
             setSubmitError(errorMessage);
-
-            // Show error toast
-            toast.error(errorMessage, {
-                duration: 6000,
-            });
 
             // Also call error handler if provided
             if (onErrorSubmit) {

@@ -16,17 +16,28 @@ interface BreadcrumbProps {
   onNavigate?: (path: string) => void;
   className?: string;
   separator?: React.ReactNode;
+  /**
+   * Query parameters to preserve when navigating
+   * Commonly used for: playbook_id, workspace, etc.
+   */
+  preserveQueryParams?: URLSearchParams;
 }
 
 export const Breadcrumb: React.FC<BreadcrumbProps> = ({
   items,
   onNavigate,
   className,
-  separator = <ChevronRight className="h-3 w-3 text-muted-foreground/50" />
+  separator = <ChevronRight className="h-3 w-3 text-muted-foreground/50" />,
+  preserveQueryParams
 }) => {
   const handleClick = (item: BreadcrumbItem) => {
     if (item.path && onNavigate && !item.current) {
-      onNavigate(item.path);
+      // Preserve query params if provided
+      let fullPath = item.path;
+      if (preserveQueryParams && preserveQueryParams.toString()) {
+        fullPath = `${item.path}?${preserveQueryParams.toString()}`;
+      }
+      onNavigate(fullPath);
     }
   };
 

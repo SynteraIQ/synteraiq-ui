@@ -63,16 +63,10 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
         description: 'Annual operating plan'
       },
       {
-        id: 'approval-chains',
-        label: 'Approval Chains',
-        route: '/approval-chains',
-        description: 'Approval sequences'
-      },
-      {
-        id: 'approval-thresholds',
-        label: 'Approval Thresholds',
-        route: '/approval-thresholds',
-        description: 'Approval rules'
+        id: 'approval-matrices',
+        label: 'Approval Matrices',
+        route: '/approval-matrices',
+        description: 'Approval rules & workflows'
       },
       {
         id: 'workflow-definitions',

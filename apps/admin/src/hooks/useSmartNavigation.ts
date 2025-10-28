@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter, usePathname } from 'next/navigation';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 interface NavigationItem {
@@ -16,6 +16,7 @@ interface NavigationItem {
 export function useSmartNavigation() {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [navigationHistory, setNavigationHistory] = useState<string[]>([]);
   const [canGoBack, setCanGoBack] = useState(false);
 
@@ -299,10 +300,30 @@ export function useSmartNavigation() {
   };
 
   /**
-   * Navigate to specific breadcrumb
+   * Navigate to specific breadcrumb (preserves query params like playbook_id)
    */
   const navigateToBreadcrumb = (path: string) => {
-    router.push(path);
+    // Preserve important query parameters (playbook_id, workspace, etc.)
+    const preservedParams = new URLSearchParams();
+    
+    if (searchParams) {
+      // Preserve playbook_id
+      const playbookId = searchParams.get('playbook_id');
+      if (playbookId) {
+        preservedParams.set('playbook_id', playbookId);
+      }
+      
+      // Preserve workspace if present
+      const workspace = searchParams.get('workspace');
+      if (workspace) {
+        preservedParams.set('workspace', workspace);
+      }
+    }
+    
+    const queryString = preservedParams.toString();
+    const fullPath = queryString ? `${path}?${queryString}` : path;
+    
+    router.push(fullPath);
   };
 
   /**
@@ -319,12 +340,26 @@ export function useSmartNavigation() {
   };
 
   /**
-   * Navigate up one level
+   * Navigate up one level (preserves query params)
    */
   const navigateUp = () => {
     const parentPath = getParentPath();
     if (parentPath) {
-      router.push(parentPath);
+      // Preserve query params when navigating up
+      const preservedParams = new URLSearchParams();
+      
+      if (searchParams) {
+        const playbookId = searchParams.get('playbook_id');
+        if (playbookId) preservedParams.set('playbook_id', playbookId);
+        
+        const workspace = searchParams.get('workspace');
+        if (workspace) preservedParams.set('workspace', workspace);
+      }
+      
+      const queryString = preservedParams.toString();
+      const fullPath = queryString ? `${parentPath}?${queryString}` : parentPath;
+      
+      router.push(fullPath);
     }
   };
 

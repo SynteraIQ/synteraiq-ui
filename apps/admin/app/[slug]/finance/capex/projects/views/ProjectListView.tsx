@@ -6,17 +6,37 @@ import { ProjectInsightsSidebar } from '../sidebars/ProjectInsightsSidebar';
 import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
-import { useRouter, usePathname, useParams } from 'next/navigation';
+import { useRouter, usePathname, useParams, useSearchParams } from 'next/navigation';
 import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
+import { useRequiredPlaybookContext } from '@/src/hooks/usePlaybookContext';
+import { PlaybookRequiredError } from '@/src/components/PlaybookRequired';
 
 export const ProjectListViewComponent = () => {
     const router = useRouter();
     const pathname = usePathname();
+    const searchParams = useSearchParams();
     const params = useParams();
     const slug = params?.slug as string;
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
     const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
     const colors = getPlaybookColors('capex');
+
+    // Require playbook context
+    let playbookId: string | null = null;
+    try {
+        const context = useRequiredPlaybookContext();
+        playbookId = context.playbookId;
+    } catch (error) {
+        return (
+            <PlaybookRequiredError
+                entityName="Projects"
+                tabs={CAPEX_SUBMENU_TABS_V2}
+                pathname={pathname}
+                searchParams={searchParams}
+                prefix={prefix}
+            />
+        );
+    }
 
     const {
         projects, // Use all projects for client-side filtering

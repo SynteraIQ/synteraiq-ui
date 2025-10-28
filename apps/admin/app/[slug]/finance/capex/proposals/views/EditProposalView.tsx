@@ -4,23 +4,44 @@ import { exportWithPermissions } from "@/src/features/compliance/hoc/export-with
 import { FormProposal } from "@/src/features/proposals/ui/FormProposal";
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
 import { IQPanelView, useIqPanel, PlaybookSubNavWithDropdown, getPlaybookColors } from "@synteraiq/design-system";
-import { useRouter, usePathname, useParams } from "next/navigation";
+import { useRouter, usePathname, useParams, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
+import { useRequiredPlaybookContext } from '@/src/hooks/usePlaybookContext';
+import { PlaybookRequiredError } from '@/src/components/PlaybookRequired';
 import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
 
 export const EditProposalViewComponent = () => {
     const router = useRouter();
     const pathname = usePathname();
+    const searchParams = useSearchParams();
     const params = useParams();
     const slug = params?.slug as string;
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
     const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
     const colors = getPlaybookColors('capex');
 
+    // Call all hooks first (before any conditional returns)
     const { SidebarButton, viewProps, updateActiveView } = useIqPanel();
     const quickActions = useFilteredQuickActions('proposal');
+
+    // Require playbook context (check AFTER all hooks)
+    let playbookId: string | null = null;
+    try {
+        const context = useRequiredPlaybookContext();
+        playbookId = context.playbookId;
+    } catch (error) {
+        return (
+            <PlaybookRequiredError
+                entityName="Proposals"
+                tabs={CAPEX_SUBMENU_TABS_V2}
+                pathname={pathname}
+                searchParams={searchParams}
+                prefix={prefix}
+            />
+        );
+    }
 
     const proposalId = viewProps.proposalId;
 

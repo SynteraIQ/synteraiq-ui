@@ -18,6 +18,9 @@ import { toast } from "sonner";
 import { useProposalIQ } from "@/src/providers/ProposalIQContext";
 import { ProposalBadge } from "@/src/features/proposals/ui/ProposalBadge";
 import { extractWorkflowProgress, extractStringField } from "@/src/utils/workflow-progress-utils";
+import { isApprovalMatrixError } from "@/src/features/proposals/api/useMutateSubmitProposal";
+import { AlertCircle } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@synteraiq/design-system";
 
 
 export const ProposalWorkflowSidebar = () => {
@@ -38,7 +41,23 @@ export const ProposalWorkflowSidebar = () => {
             setSelectedProposal(null);
         } catch (error: any) {
             console.error('Submit error:', error);
-            showErrorToast(error, { duration: 5000 });
+            
+            // Handle approval matrix configuration errors specially
+            if (isApprovalMatrixError(error)) {
+                toast.error('Configuration Required', {
+                    description: error.errors?.suggestion || error.message,
+                    duration: 8000,
+                    action: {
+                        label: 'Configure',
+                        onClick: () => {
+                            // Navigate to approval matrix configuration
+                            window.location.href = `/finance/settings/approval-matrices`;
+                        }
+                    }
+                });
+            } else {
+                showErrorToast(error, { duration: 5000 });
+            }
         }
     };
 

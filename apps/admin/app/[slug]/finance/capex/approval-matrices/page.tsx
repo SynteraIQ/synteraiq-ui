@@ -1,20 +1,20 @@
 /**
- * Approval Thresholds Page
+ * Approval Matrices Page
  * 
- * Configure approval rules for CapEx proposals based on amount ranges
+ * Configure approval workflows for CapEx proposals based on conditions
  */
 
 'use client';
 
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, type IQPanelViewType } from '@synteraiq/design-system';
-import { ApprovalThresholdsIQView } from './views/ApprovalThresholdsIQView';
+import { ApprovalMatricesIQView } from './views/ApprovalMatricesIQView';
 
-export default function ApprovalThresholdsPage() {
+export default function ApprovalMatricesPage() {
   const views: IQPanelViewType[] = [
     {
-      id: 'list-approval-thresholds',
-      mainComponent: <ApprovalThresholdsIQView />,
+      id: 'list-approval-matrices',
+      mainComponent: <ApprovalMatricesIQView />,
     },
   ];
 

@@ -40,7 +40,7 @@ export const CrossUtilRequestsIQView = () => {
     if (playbookIdFromUrl) return playbookIdFromUrl;
     
     // Find CapEx playbook
-    const capexPlaybook = playbooks.find(p => 
+    const capexPlaybook = playbooks.find((p: any) => 
       p.code === 'capex-iq' || 
       p.route_base === 'finance/capex'
     );

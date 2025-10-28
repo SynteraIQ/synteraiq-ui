@@ -9,7 +9,7 @@ import { ProposalButton } from "@/src/features/proposals/ui/ProposalButton";
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
 import { Button, When, linearTokens, LinearTableColumn } from "@synteraiq/design-system";
 import { Check, X, Pause, FileText, MessageCircle, Info } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useState, useMemo } from 'react';
 
 interface ApprovalsListProps {
@@ -30,6 +30,7 @@ export function ApprovalsList({
   onAskAboutApproval
 }: ApprovalsListProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { WithPermissions, hasPermissions } = usePermissions();
   
   // Infinite scroll state (Linear-style)
@@ -305,8 +306,16 @@ export function ApprovalsList({
         size="icon"
         onClick={(e) => {
           e.stopPropagation();
-          // Navigate to proposals page with the proposal selected
-          router.push(`/finance/capex/proposals?view=list-proposals&proposalId=${approval.proposal_id || approval.id}`);
+          // Navigate to proposals page with the proposal selected - preserve playbook_id
+          const playbook_id = searchParams.get('playbook_id');
+          const queryParams = new URLSearchParams({
+            view: 'list-proposals',
+            proposalId: approval.proposal_id || approval.id
+          });
+          if (playbook_id) {
+            queryParams.set('playbook_id', playbook_id);
+          }
+          router.push(`/finance/capex/proposals?${queryParams.toString()}`);
         }}
         title="Go to Proposal"
         className="text-blue-600 hover:text-blue-800"

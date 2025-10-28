@@ -653,7 +653,7 @@ export const FormProposal = ({
     };
 
     const handleSubmitForApproval = async () => {
-        // In edit mode, first update the proposal, then submit it
+        // Submit a draft proposal for approval (edit mode only)
         if (!proposalIdToEdit) {
             toast.error('Proposal ID not found');
             return;
@@ -662,21 +662,8 @@ export const FormProposal = ({
         try {
             setIsLoading(true);
 
-            // Step 1: Update the proposal with current form data (if there are changes)
-            const { autofill_context, attachments, files, ...updateData } = formData;
-            
-            // Include cross_util fields in update
-            const updatePayload = {
-                ...updateData,
-                cross_util_type: formData.cross_util_type,
-                cross_util_initiator_selections: formData.cross_util_initiator_selections
-            };
-            
-            if (Object.keys(updateData).length > 0) {
-                await updateMutation.mutateAsync(updatePayload as UpdateCapexRequest);
-            }
-
-            // Step 2: Submit the proposal for approval
+            // For draft proposals, directly submit for approval
+            // The backend will handle any necessary updates during submission
             await submitMutation.mutateAsync({ 
                 proposalId: proposalIdToEdit,
                 notes: 'Submitted for approval'

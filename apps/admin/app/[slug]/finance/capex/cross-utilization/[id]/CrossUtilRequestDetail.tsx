@@ -115,7 +115,7 @@ export const CrossUtilRequestDetail = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="px-6 py-4">
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-2">
@@ -190,99 +190,54 @@ export const CrossUtilRequestDetail = ({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main Content */}
         <div className="lg:col-span-2 space-y-6">
-          {/* Request Details Card */}
-          <div className="border border-border rounded-md p-4 space-y-4">
-            <h2 className="text-base font-semibold">Request Details</h2>
+          {/* Request Details Card - Compact */}
+          <div className="p-4 rounded-lg border bg-card space-y-3">
+            <h3 className="text-sm font-semibold">Request Details</h3>
 
-            <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <div className="text-xs text-muted-foreground uppercase tracking-wide">
-                    Triggering Entity
-                  </div>
-                  <div className="text-sm font-medium mt-1">
-                    {request.triggering_entity_name || request.triggering_entity_type}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-xs text-muted-foreground uppercase tracking-wide">
-                    Requesting Entity
-                  </div>
-                  <div className="text-sm font-medium mt-1">
-                    {request.requesting_entity_name || request.requesting_entity_type}
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <div className="text-xs text-muted-foreground uppercase tracking-wide">
-                    Requested Amount
-                  </div>
-                  <div className="text-lg font-bold mt-1">
-                    {formatCurrency(request.requested_amount)}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-xs text-muted-foreground uppercase tracking-wide">
-                    Allocated Amount
-                  </div>
-                  <div className="text-lg font-bold text-purple-700 mt-1">
-                    {formatCurrency(request.total_allocated)}
-                  </div>
-                </div>
-              </div>
-
+            <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
               <div>
-                <div className="text-xs text-muted-foreground uppercase tracking-wide">
-                  Allocation Progress
-                </div>
-                <div className="mt-2 space-y-1.5">
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div
-                      className={`h-2 rounded-full ${
-                        isFullyAllocated ? 'bg-green-600' : 'bg-purple-600'
-                      }`}
-                      style={{
-                        width: `${Math.min(
-                          (request.total_allocated / request.requested_amount) * 100,
-                          100
-                        )}%`,
-                      }}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground">
-                      {((request.total_allocated / request.requested_amount) * 100).toFixed(0)}%
-                    </span>
-                    {isFullyAllocated ? (
-                      <span className="text-green-600 font-semibold flex items-center gap-1">
-                        <CheckCircle className="h-3 w-3" />
-                        Fully Allocated
-                      </span>
-                    ) : (
-                      <span className="text-orange-600 font-semibold">
-                        {formatCurrency(request.requested_amount - request.total_allocated)} remaining
-                      </span>
-                    )}
-                  </div>
-                </div>
+                <span className="text-muted-foreground">From:</span>{' '}
+                <span className="font-medium">{request.requesting_entity_name || request.requesting_entity_type}</span>
               </div>
-
               <div>
-                <div className="text-xs text-muted-foreground uppercase tracking-wide">
-                  Justification
-                </div>
-                <div className="text-sm mt-1 whitespace-pre-wrap">
-                  {request.justification}
-                </div>
+                <span className="text-muted-foreground">For:</span>{' '}
+                <span className="font-medium">{request.triggering_entity_name || 'Proposal'}</span>
               </div>
-
-              <div className="pt-2 border-t border-border text-xs text-muted-foreground">
-                Initiated by {request.initiator?.name || 'Unknown'} •{' '}
-                {formatDistanceToNow(new Date(request.created_at), { addSuffix: true })}
+              <div>
+                <span className="text-muted-foreground">Requested:</span>{' '}
+                <span className="font-semibold">{request.requested_amount.toFixed(1)} L</span>
+              </div>
+              <div>
+                <span className="text-muted-foreground">Allocated:</span>{' '}
+                <span className={`font-semibold ${isFullyAllocated ? 'text-green-600' : 'text-orange-600'}`}>
+                  {request.total_allocated.toFixed(1)} L
+                </span>
               </div>
             </div>
+
+            {/* Compact progress bar */}
+            <div className="space-y-1">
+              <div className="w-full bg-gray-200 rounded-full h-1.5">
+                <div
+                  className={`h-1.5 rounded-full ${isFullyAllocated ? 'bg-green-600' : 'bg-orange-600'}`}
+                  style={{
+                    width: `${Math.min((request.total_allocated / request.requested_amount) * 100, 100)}%`,
+                  }}
+                />
+              </div>
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>{((request.total_allocated / request.requested_amount) * 100).toFixed(0)}% allocated</span>
+                {!isFullyAllocated && (
+                  <span>{(request.requested_amount - request.total_allocated).toFixed(1)} L remaining</span>
+                )}
+              </div>
+            </div>
+
+            {request.justification && (
+              <div className="pt-2 border-t text-sm text-muted-foreground">
+                {request.justification}
+              </div>
+            )}
           </div>
 
           {/* Budget Allocations Card */}
@@ -337,26 +292,25 @@ export const CrossUtilRequestDetail = ({
 
           {/* HOD Allocation Form (if can allocate and type is external) */}
           {request.type === 'external' && request.status !== 'approved' && request.status !== 'rejected' && (
-            <div className="border border-border rounded-md p-4 space-y-4">
+            <div className="p-4 rounded-lg border bg-card space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-semibold">HOD: Allocate from Projects</h2>
-                {!showAllocationForm && allocations.length === 0 && (
-                  <Button
-                    size="sm"
-                    onClick={() => {
-                      console.log('🔘 Allocate Budgets clicked!');
-                      setShowAllocationForm(true);
-                    }}
-                    className="h-8"
-                  >
-                    <DollarSign className="h-4 w-4 mr-1" />
-                    Allocate Budgets
-                  </Button>
+                <h3 className="text-sm font-semibold">HOD: Allocate from Projects</h3>
+                {allocations.length > 0 && (
+                  <span className="text-xs text-green-600">✓ Saved</span>
                 )}
               </div>
 
-              {showAllocationForm ? (
-                <div className="space-y-4">
+              {allocations.length > 0 ? (
+                <div className="text-sm text-muted-foreground space-y-2">
+                  <p>Allocations have been saved ({allocations.length} project{allocations.length > 1 ? 's' : ''}).</p>
+                  <p>Return to approvals to complete the approval action.</p>
+                </div>
+              ) : (
+                <>
+                  <div className="text-sm text-muted-foreground">
+                    As HOD, allocate budget from your department's AOP projects to fulfill this cross-utilization request.
+                  </div>
+                  
                   <ProjectAllocationForm
                     departmentId={request.requesting_entity_id}
                     fiscalYear={new Date().getFullYear()}
@@ -364,34 +318,16 @@ export const CrossUtilRequestDetail = ({
                     onAllocationsChange={setProjectAllocations}
                   />
                   
-                  <div className="flex gap-2 justify-end">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setShowAllocationForm(false);
-                        setProjectAllocations([]);
-                      }}
-                    >
-                      Cancel
-                    </Button>
+                  <div className="flex gap-2 justify-end pt-2 border-t">
                     <Button
                       size="sm"
                       onClick={handleAllocateProjects}
                       disabled={projectAllocations.length === 0 || allocateProjectsMutation.isPending}
                     >
-                      {allocateProjectsMutation.isPending ? 'Allocating...' : 'Save Allocations'}
+                      {allocateProjectsMutation.isPending ? 'Saving...' : 'Save Allocations'}
                     </Button>
                   </div>
-                </div>
-              ) : allocations.length > 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  Allocations have been saved. Return to approvals to complete the approval action.
-                </p>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  As HOD, allocate budget from your department's AOP projects to fulfill this cross-utilization request.
-                </p>
+                </>
               )}
             </div>
           )}

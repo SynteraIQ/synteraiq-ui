@@ -35,6 +35,8 @@ export interface WorkflowSchema {
     // canResize?: boolean;
     /** Can new nodes be added */
     canAdd?: boolean;
+    /** Can nodes be duplicated */
+    canDuplicate?: boolean;
     // /** Can nodes be deleted */
     // canDelete?: boolean;
     // /** Can nodes be copied/pasted */
@@ -189,6 +191,8 @@ export interface NodeSchema {
     resizable?: boolean;
     /** Can more nodes of this type be added */
     canAdd?: boolean;
+    /** Can this node type be duplicated */
+    canDuplicate?: boolean;
     // /** Can this node type be deleted */
     // canDelete?: boolean;
     // /** Can this node be copied */

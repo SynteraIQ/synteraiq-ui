@@ -91,9 +91,10 @@ export const useNodeCreation = (
      * Creates a new node and connects it to the source node
      * 
      * @param nodeType - The type of node to create
+     * @param initialData - Optional initial data to merge with defaults (for duplication)
      */
     const createNode = useCallback(
-        (nodeType: NodeType) => {
+        (nodeType: NodeType, initialData?: Record<string, unknown>) => {
             const sourceNode = getNode(sourceNodeId);
             if (!sourceNode) {
                 console.error('Source node not found:', sourceNodeId);
@@ -109,7 +110,9 @@ export const useNodeCreation = (
 
             const data = {
                 ...defaultData,
-                label: defaultData.label || displayInfo?.label || nodeType,
+                ...(initialData || {}), // Merge with provided initial data (for duplication)
+                label: initialData?.label || defaultData.label || displayInfo?.label || nodeType,
+                nodeType, // Ensure nodeType is correct
             };
 
             // Create new node with constraints applied

@@ -125,43 +125,29 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     }, [id, deleteNode]);
 
     /**
-     * Handle node duplication - creates a copy offset below the original
+     * Handle node duplication - creates a copy connected to the source node
      */
     const handleDuplicate = useCallback(() => {
         if (!currentNode) return;
 
-        // Generate new unique ID
-        const newId = `${data.nodeType}-${Date.now()}`;
+        // Prepare cleaned data - preserve all configuration except execution/ID fields
+        const cleanedData = { ...data };
+        delete cleanedData.executionStatus;
+        delete cleanedData.executionLabel;
+        delete cleanedData.executionVariant;
+        delete cleanedData.executionContent;
+        delete cleanedData.executionTooltip;
+        delete cleanedData.executionError;
+        delete cleanedData.executionData;
 
-        // Create a copy of the node data (excluding execution data)
-        const newNodeData = { ...data };
-        // Remove execution-related fields if they exist
-        delete newNodeData.executionStatus;
-        delete newNodeData.executionLabel;
-        delete newNodeData.executionVariant;
-        delete newNodeData.executionContent;
-        delete newNodeData.executionTooltip;
-        delete newNodeData.executionError;
-        delete newNodeData.executionData;
-
-        // Create the new node offset below the original
-        const newNode: ReactFlowNode = {
-            id: newId,
-            type: currentNode.type,
-            position: {
-                x: currentNode.position.x + 50, // Offset right
-                y: currentNode.position.y + 150, // Offset down
-            },
-            data: newNodeData,
-            ...(currentNode.parentId && { parentId: currentNode.parentId }),
-        };
-
-        // Add the new node
-        setNodes((nds) => [...nds, newNode]);
-    }, [currentNode, data, setNodes]);
+        // Use the node creation hook with preserved data
+        createNode(data.nodeType, cleanedData);
+    }, [currentNode, data, createNode]);
 
     // Check if node is deletable from header config
     const isDeletable = getConstraintValue('deletable', nodeSchema, schema);
+    // Check if node is duplicable from schema config
+    const canDuplicate = getConstraintValue('canDuplicate', nodeSchema, schema);
 
     // Get execution status from node data
     const executionNodeData = data as NodeExecutionData;
@@ -180,8 +166,8 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     const executableActions = useMemo(() => {
         const actions = [];
 
-        // Add duplicate action (only in builder mode)
-        if (!readonly && currentNode) {
+        // Add duplicate action (only in builder mode and if allowed)
+        if (!readonly && currentNode && canDuplicate) {
             actions.push({
                 label: 'Duplicate',
                 icon: <Copy className="h-4 w-4" />,
@@ -196,7 +182,7 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
         }
 
         return actions;
-    }, [onNodeActions, currentNode, proposalExecutionData, readonly, handleDuplicate]);
+    }, [onNodeActions, currentNode, proposalExecutionData, readonly, handleDuplicate, canDuplicate]);
 
     /**
      * Handle form cancel

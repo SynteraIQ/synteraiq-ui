@@ -29,6 +29,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
         draggable: false,
         deletable: true,
         canAdd: true,
+        canDuplicate: true,
         connectable: true,
         selectable: true,
         focusable: true,
@@ -98,6 +99,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             constraints: {
                 deletable: false,
                 canAdd: true,
+                canDuplicate: false,
             },
             defaultData: {
                 nodeType: 'start',
@@ -112,6 +114,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 label: 'End',
                 description: 'Final step of the workflow',
                 category: 'Flow Control',
+                ignoreInCatalogue: true, // Don't show in palette
             },
             style: {
                 background: 'bg-gradient-to-br from-red-50 to-rose-50',
@@ -145,8 +148,9 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 },
             ],
             constraints: {
-                deletable: true,
+                deletable: false,
                 canAdd: true,
+                canDuplicate: false,
             },
             defaultData: {
                 nodeType: 'end',

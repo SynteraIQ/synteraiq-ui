@@ -23,6 +23,7 @@ export const WORKFLOW_DEFAULTS = {
             focusable: false,      // From schema-parser.ts default
             resizable: false,      // From node-utils.ts line 37
             canAdd: true,          // From DynamicNode.tsx line 71
+            canDuplicate: true,    // Allow node duplication by default
         },
         layout: {
             defaultVerticalOffset: 100, // From page.tsx line 16
@@ -35,6 +36,7 @@ export const WORKFLOW_DEFAULTS = {
             isGroup: false,
             selectable: true,
             deletable: true,       // From node-utils.ts line 131 (header config)
+            canDuplicate: true,    // Allow node duplication by default
         },
         layout: {
             width: 300,           // From page.tsx lines 17-19
@@ -57,6 +59,7 @@ export const WORKFLOW_DEFAULTS = {
             focusable: false,
             isGroup: true,
             deletable: true,      // From DynamicGroupNode.tsx line 53
+            canDuplicate: true,    // Allow group node duplication by default
             allowedChildrenTypes: [] as string[],
             blockedChildrenTypes: [] as string[],
         },

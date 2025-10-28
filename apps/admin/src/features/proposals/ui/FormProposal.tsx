@@ -641,10 +641,17 @@ export const FormProposal = ({
             setIsLoading(true);
 
             // Step 1: Update the proposal with current form data (if there are changes)
-            const { autofill_context, attachments, files, cross_util_type, cross_util_initiator_selections, ...updateData } = formData;
+            const { autofill_context, attachments, files, ...updateData } = formData;
+            
+            // Include cross_util fields in update
+            const updatePayload = {
+                ...updateData,
+                cross_util_type: formData.cross_util_type,
+                cross_util_initiator_selections: formData.cross_util_initiator_selections
+            };
             
             if (Object.keys(updateData).length > 0) {
-                await updateMutation.mutateAsync(updateData as UpdateCapexRequest);
+                await updateMutation.mutateAsync(updatePayload as UpdateCapexRequest);
             }
 
             // Step 2: Submit the proposal for approval

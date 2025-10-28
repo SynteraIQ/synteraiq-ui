@@ -87,6 +87,7 @@ export const EditProposalViewComponent = () => {
             onNavigate={(path) => router.push(path)}
         />
         <FormProposal
+            key={proposalId || 'new'}
             onSuccessSubmit={handleSuccessSubmit}
             onErrorSubmit={handleErrorSubmit}
             onCancel={handleBack}

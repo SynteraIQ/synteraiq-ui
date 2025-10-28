@@ -194,7 +194,7 @@ export const FormProposal = ({
                 reason: !isEditMode ? 'Not in edit mode' : isLoadingProposal ? 'Still loading' : !existingProposal ? 'No proposal data' : 'Unknown'
             });
         }
-    }, [isEditMode, existingProposal, isLoadingProposal, reset, refetchAOP, aopProjects.length]);
+    }, [isEditMode, existingProposal, isLoadingProposal, reset, refetchAOP, aopProjects.length, proposalIdToEdit]);
 
 
     const buildConfidenceData = (data: AutofillCapexResponse): Record<string, AutofillFieldGroupData> | undefined => {

@@ -156,6 +156,12 @@ export const FormProposal = ({
             }
             
             // Map the existing proposal data to form values
+            console.log('🔍 Edit Mode - Raw API Response:', {
+                category: existingProposal.category,
+                is_budgeted: existingProposal.is_budgeted,
+                aop_project_id: existingProposal.aop_project_id
+            });
+
             const mappedData: ProposalFormValues = {
                 name: proposalName,
                 proposal_no: existingProposal.proposal_no || '',
@@ -173,6 +179,8 @@ export const FormProposal = ({
                 cross_util_type: existingProposal.cross_util_type || 'none',
                 cross_util_initiator_selections: existingProposal.cross_util_initiator_selections || []
             };
+
+            console.log('📝 Mapped Form Data - category:', mappedData.category);
 
             // Reset form with existing data
             reset(mappedData);
@@ -433,8 +441,20 @@ export const FormProposal = ({
                     description: rest.description || '' // Ensure description is always provided
                 };
 
+                // Preserve cross-utilization fields before filtering
+                const crossUtilType = updatePayload.cross_util_type;
+                const crossUtilSelections = updatePayload.cross_util_initiator_selections;
+
                 // filter out empty strings
                 updatePayload = filterEmptyStrings(updatePayload) as UpdateCapexRequest;
+
+                // Restore cross-utilization fields after filtering (required for workflow routing)
+                if (crossUtilType) {
+                    (updatePayload as any)['cross_util_type'] = crossUtilType;
+                }
+                if (crossUtilSelections && crossUtilSelections.length > 0) {
+                    (updatePayload as any)['cross_util_initiator_selections'] = crossUtilSelections;
+                }
 
                 // this will throw if response is not ok
                 await updateMutation.mutateAsync(updatePayload);
@@ -450,12 +470,24 @@ export const FormProposal = ({
                     capexPayload['workflow_definition_id'] = workflowId;
                 }
 
+                // Preserve cross-utilization fields before filtering
+                const crossUtilType = capexPayload.cross_util_type;
+                const crossUtilSelections = capexPayload.cross_util_initiator_selections;
+
                 // filter out empty strings but preserve important fields like name
                 capexPayload = filterEmptyStrings(capexPayload) as CreateAndSubmitCapexRequest;
 
                 // Ensure name field is always present (even if empty) as backend may require it
                 if (!('name' in capexPayload)) {
                     (capexPayload as CreateAndSubmitCapexRequest & { name: string }).name = rest.name || '';
+                }
+
+                // Restore cross-utilization fields after filtering (required for workflow routing)
+                if (crossUtilType) {
+                    (capexPayload as any)['cross_util_type'] = crossUtilType;
+                }
+                if (crossUtilSelections && crossUtilSelections.length > 0) {
+                    (capexPayload as any)['cross_util_initiator_selections'] = crossUtilSelections;
                 }
 
                 // Add playbook_id AFTER filtering (required by backend, must not be filtered out)

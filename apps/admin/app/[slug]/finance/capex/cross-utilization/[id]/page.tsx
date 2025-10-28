@@ -28,7 +28,9 @@ export default function CrossUtilizationDetailPage({
 
   return (
     <IQPanelWrapper>
-      <IQPanelView>
+      <IQPanelView
+        inputPlaceholder="Ask about this cross-utilization request..."
+      >
         <CrossUtilRequestDetail requestId={id} currentUserId={currentUserId} />
       </IQPanelView>
     </IQPanelWrapper>

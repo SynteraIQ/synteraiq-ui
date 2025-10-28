@@ -171,28 +171,28 @@ export const CreateApprovalMatrixDialog = ({
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Create Approval Matrix</DialogTitle>
+          <DialogTitle className="text-base font-semibold">Create Approval Matrix</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-6">
+        <div className="space-y-5 py-1">
           {/* Basic Info */}
-          <div className="space-y-4">
+          <div className="space-y-3">
             <div>
-              <Label htmlFor="matrixName">Matrix Name *</Label>
+              <Label htmlFor="matrixName" className="text-sm font-medium">Name</Label>
               <Input
                 id="matrixName"
                 value={matrixName}
                 onChange={(e) => setMatrixName(e.target.value)}
                 placeholder="e.g., 5-10L Budgeted"
-                className={errors.matrixName ? 'border-red-500' : ''}
+                className={errors.matrixName ? 'border-destructive' : ''}
               />
               {errors.matrixName && (
-                <p className="text-xs text-red-500 mt-1">{errors.matrixName}</p>
+                <p className="text-xs text-destructive mt-1">{errors.matrixName}</p>
               )}
             </div>
 
             <div>
-              <Label htmlFor="matrixDescription">Description</Label>
+              <Label htmlFor="matrixDescription" className="text-sm font-medium">Description</Label>
               <Input
                 id="matrixDescription"
                 value={matrixDescription}
@@ -203,8 +203,8 @@ export const CreateApprovalMatrixDialog = ({
           </div>
 
           {/* Conditions */}
-          <div className="space-y-4 border-t pt-4">
-            <h3 className="text-sm font-semibold">Conditions (When to Apply)</h3>
+          <div className="space-y-3 pt-2">
+            <h3 className="text-sm font-semibold text-muted-foreground">Conditions</h3>
             
             <div className="grid grid-cols-2 gap-4">
               <div>
@@ -272,9 +272,9 @@ export const CreateApprovalMatrixDialog = ({
           </div>
 
           {/* Approval Levels */}
-          <div className="space-y-4 border-t pt-4">
+          <div className="space-y-3 pt-2">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold">Approval Sequence (Who Approves)</h3>
+              <h3 className="text-sm font-semibold text-muted-foreground">Approval Sequence</h3>
               <Button
                 type="button"
                 variant="outline"
@@ -286,84 +286,82 @@ export const CreateApprovalMatrixDialog = ({
               </Button>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-2">
               {approvalLevels.map((level, index) => (
-                <div key={index} className="flex items-start gap-2 p-3 border rounded-lg bg-muted/30">
-                  <div className="flex-1 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <Badge variant="outline" className="text-xs">
-                        Level {level.level}
-                      </Badge>
-                      <div className="flex items-center gap-1">
-                        {index > 0 && (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="h-6 w-6 p-0"
-                            onClick={() => moveLevel(index, 'up')}
-                          >
-                            <MoveUp className="h-3 w-3" />
-                          </Button>
-                        )}
-                        {index < approvalLevels.length - 1 && (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="h-6 w-6 p-0"
-                            onClick={() => moveLevel(index, 'down')}
-                          >
-                            <MoveDown className="h-3 w-3" />
-                          </Button>
-                        )}
-                        {approvalLevels.length > 1 && (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="h-6 w-6 p-0 text-destructive hover:text-destructive"
-                            onClick={() => removeLevel(index)}
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </Button>
-                        )}
-                      </div>
+                <div key={index} className="space-y-2 pb-3 border-b last:border-0">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-muted-foreground">
+                      Level {level.level}
+                    </span>
+                    <div className="flex items-center gap-1">
+                      {index > 0 && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="h-6 w-6 p-0"
+                          onClick={() => moveLevel(index, 'up')}
+                        >
+                          <MoveUp className="h-3 w-3" />
+                        </Button>
+                      )}
+                      {index < approvalLevels.length - 1 && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="h-6 w-6 p-0"
+                          onClick={() => moveLevel(index, 'down')}
+                        >
+                          <MoveDown className="h-3 w-3" />
+                        </Button>
+                      )}
+                      {approvalLevels.length > 1 && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="h-6 w-6 p-0 text-destructive hover:text-destructive"
+                          onClick={() => removeLevel(index)}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label className="text-xs font-medium">Business Role *</Label>
+                      <Select
+                        value={level.business_role_code}
+                        onValueChange={(value) => updateLevel(index, 'business_role_code', value)}
+                      >
+                        <SelectTrigger className={errors[`level_${index}`] ? 'border-red-500' : ''}>
+                          <SelectValue placeholder="Select role" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {businessRoles?.map((role) => (
+                            <SelectItem key={role.code} value={role.code}>
+                              {role.code} - {role.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {errors[`level_${index}`] && (
+                        <p className="text-xs text-red-500 mt-1">{errors[`level_${index}`]}</p>
+                      )}
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <Label className="text-xs">Business Role *</Label>
-                        <Select
-                          value={level.business_role_code}
-                          onValueChange={(value) => updateLevel(index, 'business_role_code', value)}
-                        >
-                          <SelectTrigger className={errors[`level_${index}`] ? 'border-red-500' : ''}>
-                            <SelectValue placeholder="Select role" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {businessRoles?.map((role) => (
-                              <SelectItem key={role.code} value={role.code}>
-                                {role.code} - {role.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        {errors[`level_${index}`] && (
-                          <p className="text-xs text-red-500 mt-1">{errors[`level_${index}`]}</p>
-                        )}
-                      </div>
-
-                      <div>
-                        <Label className="text-xs">SLA (hours)</Label>
-                        <Input
-                          type="number"
-                          value={level.sla_hours || 24}
-                          onChange={(e) => updateLevel(index, 'sla_hours', parseInt(e.target.value))}
-                          placeholder="24"
-                          min="1"
-                        />
-                      </div>
+                    <div>
+                      <Label className="text-xs font-medium">SLA (hours)</Label>
+                      <Input
+                        type="number"
+                        value={level.sla_hours || 24}
+                        onChange={(e) => updateLevel(index, 'sla_hours', parseInt(e.target.value))}
+                        placeholder="24"
+                        min="1"
+                      />
                     </div>
                   </div>
                 </div>

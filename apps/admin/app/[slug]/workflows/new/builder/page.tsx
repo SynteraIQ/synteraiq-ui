@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Node, Edge } from '@xyflow/react';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
-import { IQPanel, type IQPanelViewType } from '@synteraiq/design-system';
+import { IQPanel, IQPanelView, type IQPanelViewType } from '@synteraiq/design-system';
 import { WorkflowBuilder } from '@/src/features/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
 import { getSchemaForWorkflowType } from '@/src/features/workflow-builder/config/workflow-schemas';
 import { createEmptyTemplate } from '@/src/features/workflow-builder/utils/template-generator';
@@ -150,31 +150,32 @@ export default function NewWorkflowBuilderPage() {
         {
             id: 'workflow-builder',
             mainComponent: (
-<div className="h-full flex flex-col">
-                    {/* Header with workflow name */}
-                    <div className="px-6 py-4 border-b border-border bg-muted/30">
-                        <h1 className="text-xl font-semibold">{workflowMeta.name}</h1>
-                        {workflowMeta.description && (
-                            <p className="text-sm text-muted-foreground mt-1">
-                                {workflowMeta.description}
+                <IQPanelView className="h-full flex flex-col" showChat={false}>
+                    <>
+                        {/* Header with workflow name */}
+                        <div className="px-6 py-4 border-b border-border bg-muted/30">
+                            <h1 className="text-xl font-semibold">{workflowMeta.name}</h1>
+                            {workflowMeta.description && (
+                                <p className="text-sm text-muted-foreground mt-1">
+                                    {workflowMeta.description}
+                                </p>
+                            )}
+                            <p className="text-xs text-amber-600 mt-2">
+                                ⚠️ Draft - not yet published
                             </p>
-                        )}
-                        <p className="text-xs text-amber-600 mt-2">
-                            ⚠️ Draft - not yet published
-                        </p>
-                    </div>
+                        </div>
 
-                    {/* Workflow Builder */}
-                    <div className="flex-1">
-                        <WorkflowBuilder
-                            workflowSchemaConfig={schemaConfig}
-                            template={template}
-                            onSubmit={handlePublish}
-                            onSaveAsDraft={handleSaveAsDraft}
-                            isSubmitting={submitMutation.isPending}
-                        />
-                    </div>
-                </div>
+                        {/* Workflow Builder */}
+                        <div className="flex-1">
+                            <WorkflowBuilder
+                                workflowSchemaConfig={schemaConfig}
+                                template={template}
+                                onSubmit={handlePublish}
+                                onSaveAsDraft={handleSaveAsDraft}
+                                isSubmitting={submitMutation.isPending}
+                            />
+                        </div></>
+                </IQPanelView>
             ),
         },
     ];

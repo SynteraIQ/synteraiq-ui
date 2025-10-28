@@ -47,12 +47,16 @@ export const useFetchCrossUtilRequests = (
         throw new Error('Failed to fetch cross-utilization requests');
       }
 
-      const data: {
-        requests: CrossUtilizationRequest[];
-        total: number;
-        page: number;
-        page_size: number;
-      } = await response.json();
+      const json = await response.json();
+      
+      // Backend returns: { data: { items: [...], total, page, page_size } }
+      // Transform to expected format: { requests: [...], total, page, page_size }
+      const data = {
+        requests: json.data?.items || [],
+        total: json.data?.total || 0,
+        page: json.data?.page || 1,
+        page_size: json.data?.page_size || 10,
+      };
 
       return data;
     },

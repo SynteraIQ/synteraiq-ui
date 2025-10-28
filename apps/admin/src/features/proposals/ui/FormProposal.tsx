@@ -636,6 +636,8 @@ export const FormProposal = ({
 
     const handleSubmitForApproval = async () => {
         // In edit mode, first update the proposal, then submit it
+        console.log('📝 SUBMIT FOR APPROVAL clicked');
+        
         if (!proposalIdToEdit) {
             toast.error('Proposal ID not found');
             return;
@@ -654,8 +656,13 @@ export const FormProposal = ({
                 cross_util_initiator_selections: formData.cross_util_initiator_selections
             };
             
+            console.log('🔄 SUBMIT FOR APPROVAL - Update payload:', updatePayload);
+            
             if (Object.keys(updateData).length > 0) {
+                console.log('🚀 SUBMIT FOR APPROVAL - Sending update to backend');
                 await updateMutation.mutateAsync(updatePayload as UpdateCapexRequest);
+            } else {
+                console.log('⚠️ SUBMIT FOR APPROVAL - No updates to send (updateData is empty)');
             }
 
             // Step 2: Submit the proposal for approval
@@ -1177,6 +1184,7 @@ export const FormProposal = ({
                                 variant="outline"
                                 disabled={isLoading || isLoadingProposal}
                                 className="h-9 text-sm"
+                                title="Save changes to proposal (does not submit for approval)"
                             >
                                 Update
                             </Button>
@@ -1185,7 +1193,7 @@ export const FormProposal = ({
                                 disabled={isLoading || workflowError}
                                 className="h-9 text-sm"
                                 onClick={handleSubmitForApproval}
-                                title={workflowError ? "Please configure the workflow before submitting" : undefined}
+                                title={workflowError ? "Please configure the workflow before submitting" : "Update and submit proposal for approval workflow"}
                             >
                                 Submit for Approval
                             </Button>

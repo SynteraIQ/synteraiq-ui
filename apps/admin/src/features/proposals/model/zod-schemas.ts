@@ -35,18 +35,8 @@ export const proposalFormSchema = z.object({
         message: "AOP Project is required for budgeted proposals",
         path: ["aop_project_id"] // This will make the error appear on the aop_project_id field
     }
-).refine(
-    (data) => {
-        // If cross_util_type is 'internal', initiator must select projects
-        if (data.cross_util_type === 'internal') {
-            return data.cross_util_initiator_selections && data.cross_util_initiator_selections.length > 0;
-        }
-        return true;
-    },
-    {
-        message: "Please select at least one project for internal cross-utilization",
-        path: ["cross_util_initiator_selections"]
-    }
 )
+// Note: Internal cross-util project selection validation is handled at submit time,
+// not during form updates. This allows users to save drafts with incomplete selections.
 
 export type ProposalFormValues = z.infer<typeof proposalFormSchema>;

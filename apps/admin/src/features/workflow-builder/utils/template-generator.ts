@@ -68,7 +68,6 @@ function getDefaultLabelForStepType(stepType: string): string {
         start: 'Start',
         end: 'End',
         group: 'Group',
-        role: 'Role Approval',
         approval: 'Approval',
         autoApproval: 'Auto Approval',
         emailNotification: 'Email Notification',

@@ -100,21 +100,26 @@
 
 /* Custom scrollbar for theme-aware styling (Linear-style: thin and subtle) */
 ::-webkit-scrollbar {
-  width: 6px;  /* Vertical scrollbar - thin like Linear */
-  height: 6px; /* Horizontal scrollbar - thin like Linear */
+  width: 6px;
+  /* Vertical scrollbar - thin like Linear */
+  height: 6px;
+  /* Horizontal scrollbar - thin like Linear */
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent; /* Linear-style: invisible track */
+  background: transparent;
+  /* Linear-style: invisible track */
 }
 
 ::-webkit-scrollbar-thumb {
-  background: hsl(var(--muted-foreground) / 0.2); /* Very subtle */
+  background: hsl(var(--muted-foreground) / 0.2);
+  /* Very subtle */
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground) / 0.4); /* Slightly more visible on hover */
+  background: hsl(var(--muted-foreground) / 0.4);
+  /* Slightly more visible on hover */
 }
 
 /* For Firefox */
@@ -292,4 +297,19 @@
   --warning-foreground: 39 92% 95%;
   --info: 199 89% 48%;
   --info-foreground: 200 89% 95%;
+}
+
+/* React Flow: Remove default border from group nodes */
+.react-flow__node-group {
+  border: none !important;
+  box-shadow: none !important;
+  background: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border-radius: 0 !important;
+
+  &:hover {
+    box-shadow: none !important;
+  }
 }

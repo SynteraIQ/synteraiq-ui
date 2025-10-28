@@ -104,7 +104,7 @@ export const useNodeDeletion = () => {
     /**
      * Deletes a node and reconnects edges to maintain workflow continuity
      * 
-     * Handles cascade deletion for group nodes (parallel/sequential):
+     * Handles cascade deletion for group nodes:
      * - If the node has children, delete all children first (recursively)
      * - Then delete the node itself with edge remapping
      * 

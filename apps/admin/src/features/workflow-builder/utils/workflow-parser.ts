@@ -147,7 +147,7 @@ export function parseWorkflow(nodes: Node[], edges: Edge[]): ParsedWorkflow {
     };
 
     // If this is a group node, add ordered children
-    if (node.type === 'sequential' || node.type === 'parallel') {
+    if (node.type === 'group') {
       const children = childrenByParent.get(node.id) || [];
 
       // Debug logging
@@ -159,14 +159,9 @@ export function parseWorkflow(nodes: Node[], edges: Edge[]): ParsedWorkflow {
         });
       }
 
-      // Sequential: order children by internal edges
-      if (node.type === 'sequential' && children.length > 0) {
+      // Group nodes use sequential ordering
+      if (children.length > 0) {
         step.children = orderChildrenByEdges(children, edges);
-      }
-
-      // Parallel: include all children without ordering
-      if (node.type === 'parallel' && children.length > 0) {
-        step.children = children.map(extractNodeData);
       }
     }
 
@@ -206,7 +201,7 @@ export function parseWorkflow(nodes: Node[], edges: Edge[]): ParsedWorkflow {
   const groupedNodesCount = Array.from(childrenByParent.values())
     .reduce((sum, children) => sum + children.length, 0);
   const orphanNodes = topLevelNodes.filter(
-    n => n.type !== 'sequential' && n.type !== 'parallel'
+    n => n.type !== 'group'
   );
 
   return {

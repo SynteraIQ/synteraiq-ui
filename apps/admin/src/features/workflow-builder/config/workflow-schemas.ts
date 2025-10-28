@@ -158,12 +158,11 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             },
         },
 
-        // Sequential Group
-        sequential: {
-            type: 'sequential',
+        group: {
+            type: 'group',
             display: {
-                label: 'Sequential Group',
-                description: 'Steps execute one after another',
+                label: 'Group',
+                description: 'Group of steps',
                 category: 'Flow Control',
             },
             header: {
@@ -171,18 +170,20 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             },
             constraints: {
                 isGroup: true,
-                blockedChildrenTypes: ['parallel', 'sequential'],
+                blockedChildrenTypes: ['group'],
                 deletable: true,
                 canAdd: true,
+                selectable: false,
+                focusable: false,
             },
             handles: [
                 {
-                    id: 'sequential-target',
+                    id: 'group-target',
                     type: 'target',
                     position: 'top',
                 },
                 {
-                    id: 'sequential-source',
+                    id: 'group-source',
                     type: 'source',
                     position: 'bottom',
                 },
@@ -192,59 +193,14 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     label: {
                         type: 'string',
                         required: true,
-                        default: 'Sequential Group',
+                        default: 'Group',
                         label: 'Label',
                     },
                 },
             },
             defaultData: {
-                nodeType: 'sequential',
-                label: 'Sequential Group',
-            },
-        },
-
-        // Parallel Group
-        parallel: {
-            type: 'parallel',
-            display: {
-                label: 'Parallel Group',
-                description: 'Steps execute simultaneously',
-                category: 'Flow Control',
-            },
-            header: {
-                labelEditable: true,
-            },
-            constraints: {
-                isGroup: true,
-                blockedChildrenTypes: ['parallel', 'sequential'],
-                deletable: true,
-                canAdd: true,
-            },
-            handles: [
-                {
-                    id: 'parallel-target',
-                    type: 'target',
-                    position: 'top',
-                },
-                {
-                    id: 'parallel-source',
-                    type: 'source',
-                    position: 'bottom',
-                },
-            ],
-            dataSchema: {
-                fields: {
-                    label: {
-                        type: 'string',
-                        required: true,
-                        default: 'Parallel Group',
-                        label: 'Label',
-                    },
-                },
-            },
-            defaultData: {
-                nodeType: 'parallel',
-                label: 'Parallel Group',
+                nodeType: 'group',
+                label: 'Group',
             },
         },
 

@@ -1,7 +1,7 @@
 import { Node, NodeProps } from '@xyflow/react';
 
 /**
- * Data stored in the DynamicGroupNode (both parallel and sequential)
+ * Data stored in the DynamicGroupNode
  */
 export interface DynamicGroupNodeData extends Record<string, unknown> {
   /**
@@ -11,21 +11,11 @@ export interface DynamicGroupNodeData extends Record<string, unknown> {
 }
 
 /**
- * Type definition for the ParallelGroupNode
+ * Type definition for the GroupNode
  */
-export type ParallelGroupNode = Node<DynamicGroupNodeData, 'parallel'>;
-
-/**
- * Type definition for the SequentialGroupNode
- */
-export type SequentialGroupNode = Node<DynamicGroupNodeData, 'sequential'>;
-
-/**
- * Union type for any DynamicGroupNode (parallel or sequential)
- */
-export type DynamicGroupNodeType = ParallelGroupNode | SequentialGroupNode;
+export type GroupNode = Node<DynamicGroupNodeData, 'group'>;
 
 /**
  * Props for the DynamicGroupNode component
  */
-export type DynamicGroupNodeProps = NodeProps<DynamicGroupNodeType>;
+export type DynamicGroupNodeProps = NodeProps<GroupNode>;

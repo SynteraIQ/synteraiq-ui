@@ -95,8 +95,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
     // Define custom node types outside component to prevent re-renders
     const nodeTypes = {
         approval: DynamicNode,
-        sequential: DynamicGroupNode,
-        parallel: DynamicGroupNode,
+        group: DynamicGroupNode,
         start: DynamicNode,
         role: DynamicNode,
         end: DynamicNode,

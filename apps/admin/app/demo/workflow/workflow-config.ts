@@ -82,7 +82,7 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     type: 'source',
                     position: 'bottom',
                     connection: {
-                        allowedNodeTypes: ['parallel', 'sequential'],
+                        allowedNodeTypes: ['group'],
                     },
                 },
             ],
@@ -107,72 +107,16 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             },
         },
 
-        // Parallel Group - Can connect to other groups
-        parallel: {
-
-            type: 'parallel',
+        // Group - Sequential execution only
+        group: {
+            type: 'group',
             display: {
-                ignoreInCatalogue: true,
-                label: 'Parallel Group',
-                description: 'Steps that execute simultaneously',
-                emptyStateMessage: 'Add steps that will execute simultaneously',
-
-            },
-            metadata: {
-                agent_id: 'parallel',
-            },
-            header: {
-                labelEditable: true,
-            },
-            constraints: {
-                isGroup: true,
-                blockedChildrenTypes: ['parallel', 'sequential'],
-            },
-            handles: [
-                {
-                    id: 'parallel-target',
-                    type: 'target',
-                    position: 'top',
-                    connection: {
-                        allowedNodeTypes: ['start', 'parallel', 'sequential'],
-                    },
-                },
-                {
-                    id: 'parallel-source',
-                    type: 'source',
-                    position: 'bottom',
-                    connection: {
-                        allowedNodeTypes: ['parallel', 'sequential'],
-                    },
-                },
-            ],
-            dataSchema: {
-                fields: {
-                    label: {
-                        type: 'string',
-                        required: true,
-                        default: 'Parallel Group',
-                        label: 'Label',
-                        description: 'The label displayed on the parallel group',
-                    }
-                },
-            },
-            defaultData: {
-                label: 'Parallel Group',
-            },
-
-        },
-
-        // Sequential Group - Can connect to other groups
-        sequential: {
-            type: 'sequential',
-            display: {
-                label: 'Sequential Group',
+                label: 'Group',
                 description: 'Steps that execute one after another',
                 emptyStateMessage: 'Add steps that will execute one after another',
             },
             metadata: {
-                agent_id: 'sequential',
+                agent_id: 'group',
             },
             header: {
                 labelEditable: true,
@@ -180,26 +124,23 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             constraints: {
                 isGroup: true,
                 allowedChildrenTypes: ['role'],
-                blockedChildrenTypes: ['parallel', 'sequential'],
-
+                blockedChildrenTypes: ['group'],
             },
             handles: [
                 {
-                    id: 'sequential-target',
+                    id: 'group-target',
                     type: 'target',
                     position: 'top',
                     connection: {
-                        allowedNodeTypes: ['start', 'parallel', 'sequential'],
-
+                        allowedNodeTypes: ['start', 'group'],
                     },
                 },
                 {
-                    id: 'sequential-source',
+                    id: 'group-source',
                     type: 'source',
                     position: 'bottom',
                     connection: {
-                        allowedNodeTypes: ['parallel', 'sequential'],
-
+                        allowedNodeTypes: ['group'],
                     },
                 },
             ],
@@ -208,15 +149,14 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     label: {
                         type: 'string',
                         required: true,
-                        default: 'Sequential Group',
+                        default: 'Group',
                         label: 'Label',
-                        description: 'The label displayed on the sequential group',
+                        description: 'The label displayed on the group',
                     },
-
                 },
             },
             defaultData: {
-                label: 'Sequential Group',
+                label: 'Group',
             },
         },
 
@@ -396,7 +336,7 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     type: 'source',
                     position: 'bottom',
                     connection: {
-                        blockedNodeTypes: ['sequential', 'parallel'],
+                        blockedNodeTypes: ['group'],
                     },
                 },
             ],
@@ -650,7 +590,7 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     type: 'source',
                     position: 'bottom',
                     connection: {
-                        blockedNodeTypes: ['sequential', 'parallel'],
+                        blockedNodeTypes: ['group'],
                     },
                 },
             ],
@@ -777,7 +717,7 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     type: 'source',
                     position: 'bottom',
                     connection: {
-                        blockedNodeTypes: ['sequential', 'parallel'],
+                        blockedNodeTypes: ['group'],
                     },
                 },
             ],
@@ -945,7 +885,7 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     type: 'source',
                     position: 'bottom',
                     connection: {
-                        blockedNodeTypes: ['sequential', 'parallel'],
+                        blockedNodeTypes: ['group'],
                     },
                 },
             ],
@@ -1017,8 +957,8 @@ export const CAPEX_DRAFT_WORKFLOW_DATA: { nodes: Node[], edges: Edge[] } = {
             "focusable": false
         },
         {
-            "id": "sequential-1761064942181-kbp9b",
-            "type": "sequential",
+            "id": "group-1761064942181-kbp9b",
+            "type": "group",
             "position": {
                 "x": 301.93037849848065,
                 "y": 300
@@ -1026,7 +966,7 @@ export const CAPEX_DRAFT_WORKFLOW_DATA: { nodes: Node[], edges: Edge[] } = {
             "data": {
                 "label": "Approval",
                 "metadata": {
-                    "agent_id": "sequential"
+                    "agent_id": "group"
                 }
             },
             "style": {
@@ -1059,7 +999,7 @@ export const CAPEX_DRAFT_WORKFLOW_DATA: { nodes: Node[], edges: Edge[] } = {
                     }
                 }
             },
-            "parentId": "sequential-1761064942181-kbp9b",
+            "parentId": "group-1761064942181-kbp9b",
             "draggable": false,
             "connectable": false,
             "selectable": true,
@@ -1096,7 +1036,7 @@ export const CAPEX_DRAFT_WORKFLOW_DATA: { nodes: Node[], edges: Edge[] } = {
             "selectable": true,
             "deletable": true,
             "focusable": false,
-            "parentId": "sequential-1761064942181-kbp9b",
+            "parentId": "group-1761064942181-kbp9b",
             "measured": {
                 "width": 300,
                 "height": 100
@@ -1128,7 +1068,7 @@ export const CAPEX_DRAFT_WORKFLOW_DATA: { nodes: Node[], edges: Edge[] } = {
             "selectable": true,
             "deletable": true,
             "focusable": false,
-            "parentId": "sequential-1761064942181-kbp9b",
+            "parentId": "group-1761064942181-kbp9b",
             "measured": {
                 "width": 300,
                 "height": 100
@@ -1137,18 +1077,18 @@ export const CAPEX_DRAFT_WORKFLOW_DATA: { nodes: Node[], edges: Edge[] } = {
     ],
     "edges": [
         {
-            "id": "e-start-1-start-source-sequential-1761064942181-kbp9b",
+            "id": "e-start-1-start-source-group-1761064942181-kbp9b",
             "source": "start-1",
             "sourceHandle": "start-source",
-            "target": "sequential-1761064942181-kbp9b",
-            "targetHandle": "sequential-target",
+            "target": "group-1761064942181-kbp9b",
+            "targetHandle": "group-target",
             "type": "buttonEdge",
             "data": {}
         },
         {
-            "id": "e-sequential-1761064942181-kbp9b-end-1",
-            "source": "sequential-1761064942181-kbp9b",
-            "sourceHandle": "sequential-source",
+            "id": "e-group-1761064942181-kbp9b-end-1",
+            "source": "group-1761064942181-kbp9b",
+            "sourceHandle": "group-source",
             "target": "end-1",
             "type": "buttonEdge",
             "data": {}

@@ -37,8 +37,8 @@ export function getGroupLayoutConfig(schema: WorkflowSchema | null): {
  * 
  * @example
  * ```typescript
- * const children = getChildNodes('parallel-123', nodes);
- * // Returns all nodes with parentId === 'parallel-123'
+ * const children = getChildNodes('group-123', nodes);
+ * // Returns all nodes with parentId === 'group-123'
  * ```
  */
 export function getChildNodes(parentId: string, allNodes: Node[]): Node[] {
@@ -70,7 +70,7 @@ export function getChildNodes(parentId: string, allNodes: Node[]): Node[] {
  * 
  * @example
  * ```typescript
- * const matrix = buildParallelBranchesMatrix('parallel-1', nodes, edges);
+ * const matrix = buildParallelBranchesMatrix('group-1', nodes, edges);
  * // Returns: [[node1, child1], [node2], [node3, child3a, child3b]]
  * 
  * const branchCount = matrix.length; // Number of parallel branches (width)
@@ -175,10 +175,10 @@ export function buildParallelBranchesMatrix(
  * calculateNodeDepth('approval-1', nodes, edges); // Returns 1
  * 
  * // Node with one level of children
- * calculateNodeDepth('parallel-1', nodes, edges); // Returns 2
+ * calculateNodeDepth('group-1', nodes, edges); // Returns 2
  * 
  * // Node with nested children (children have their own children)
- * calculateNodeDepth('sequential-1', nodes, edges); // Returns 3+
+ * calculateNodeDepth('group-2', nodes, edges); // Returns 3+
  * ```
  */
 export function calculateNodeDepth(
@@ -266,7 +266,7 @@ export function getNodeDimensions(
  * 
  * @example
  * ```typescript
- * const width = calculateRequiredGroupWidth('parallel-1', nodes, edges, schema);
+ * const width = calculateRequiredGroupWidth('group-1', nodes, edges, schema);
  * // If 3 parallel branches: paddingX + (3 * 300) + (2 * spacingX) + paddingX
  * ```
  */
@@ -329,7 +329,7 @@ export function calculateRequiredGroupWidth(
  * 
  * @example
  * ```typescript
- * const height = calculateRequiredGroupHeight('parallel-1', nodes, edges, schema);
+ * const height = calculateRequiredGroupHeight('group-1', nodes, edges, schema);
  * // If longest branch has 3 nodes and defaultVerticalOffset = 100:
  * // headerHeight + paddingY + (3 * node_height + 2 * 100) + paddingY
  * ```
@@ -385,7 +385,7 @@ export function calculateRequiredGroupHeight(
  * 2. Adjusts the X position by -widthDelta/2 to keep it centered
  * 3. Updates both position and style in the node
  * 
- * This ensures that when a parallel group grows or shrinks, it expands/contracts
+ * This ensures that when a group grows or shrinks, it expands/contracts
  * equally on both sides rather than only on the right side.
  * 
  * @param node - The group node to update

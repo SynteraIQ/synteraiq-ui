@@ -67,8 +67,7 @@ function getDefaultLabelForStepType(stepType: string): string {
     const labels: Record<string, string> = {
         start: 'Start',
         end: 'End',
-        sequential: 'Sequential Group',
-        parallel: 'Parallel Group',
+        group: 'Group',
         role: 'Role Approval',
         approval: 'Approval',
         autoApproval: 'Auto Approval',

@@ -414,9 +414,9 @@ function getNodeNestingDepth(nodeId: string, nodes: Node[]): number {
  * 
  * @example
  * ```ts
- * // Node inside parallel-1, which is inside sequential-1
+ * // Node inside group-1, which is inside group-2
  * getAncestorParentIds('approval-1', nodes);
- * // Returns: ['parallel-1', 'sequential-1']
+ * // Returns: ['group-1', 'group-2']
  * ```
  */
 function getAncestorParentIds(nodeId: string, nodes: Node[]): string[] {
@@ -446,9 +446,9 @@ function getAncestorParentIds(nodeId: string, nodes: Node[]): string[] {
  * 
  * @example
  * ```ts
- * // Node inside parallel-1, which is inside sequential-1
+ * // Node inside group-1, which is inside group-2
  * const updatedNodes = resizeAllAncestorGroups('approval-1', nodes, edges, schema);
- * // parallel-1 is resized first, then sequential-1
+ * // group-1 is resized first, then group-2
  * ```
  */
 function resizeAllAncestorGroups(
@@ -521,8 +521,8 @@ function resizeAllAncestorGroups(
  * 
  * @example
  * ```ts
- * const groupOrder = buildSequentialOrderWithinGroup('parallel-1', edges, nodes);
- * // Returns sequential order of nodes where node.parentId === 'parallel-1'
+ * const groupOrder = buildSequentialOrderWithinGroup('group-1', edges, nodes);
+ * // Returns sequential order of nodes where node.parentId === 'group-1'
  * ```
  */
 function buildSequentialOrderWithinGroup(
@@ -598,8 +598,8 @@ function buildSequentialOrderWithinGroup(
  * 
  * @example
  * ```ts
- * const updated = repositionNodesWithinParent('parallel-1', nodes, edges, schema);
- * // All children of parallel-1 are repositioned relative to each other
+ * const updated = repositionNodesWithinParent('group-1', nodes, edges, schema);
+ * // All children of group-1 are repositioned relative to each other
  * ```
  */
 function repositionNodesWithinParent(

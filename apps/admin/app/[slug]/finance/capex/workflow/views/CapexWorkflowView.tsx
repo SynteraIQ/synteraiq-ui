@@ -392,6 +392,7 @@ export const CapexWorkflowViewComponent = () => {
                             onNodeActions={nodeActions}
                             onSelectNode={handleSelectNode}
                             highlightStep={highlightStep}
+                            hideAddStepButton={true}
                         />
 
                         {/* Floating Sidebar for Step Details */}

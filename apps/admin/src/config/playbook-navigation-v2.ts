@@ -70,14 +70,14 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
       },
       {
         id: 'workflow-definitions',
-        label: 'Workflow Definitions',
-        route: '/workflow',
+        label: 'Workflows',
+        route: '/workflows',
         description: 'Workflow templates'
       },
       {
         id: 'workflow-runs',
-        label: 'Workflow Runs',
-        route: '/workflow/runs',
+        label: 'Runs',
+        route: '/runs',
         description: 'Execution history'
       },
       {

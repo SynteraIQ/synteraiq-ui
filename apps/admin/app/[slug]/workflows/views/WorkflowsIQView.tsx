@@ -3,10 +3,14 @@
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { IQPanelView, LinearTable, Badge, Button } from '@synteraiq/design-system';
-import { PlayCircle, FileCode, Trash2, Eye, Plus } from 'lucide-react';
+import { PlayCircle, FileCode, Trash2, Eye, RotateCw, AlertCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { CreateWorkflowDialog } from '@/src/features/workflow/ui/CreateWorkflowDialog';
+import { useFetchWorkflows } from '@/src/features/workflow/api/useFetchWorkflows';
+import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
+import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
+import type { QuickAction } from '@/src/config/iq-quick-actions';
 
 interface WorkflowsIQViewProps {
     accountSlug: string;
@@ -29,45 +33,28 @@ interface Workflow {
 export const WorkflowsIQViewComponent = ({ accountSlug }: WorkflowsIQViewProps) => {
     const router = useRouter();
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+    const [includeInactive, setIncludeInactive] = useState(false);
+    const { hasPermissions } = usePermissions();
 
-    // TODO: Replace with actual API call
-    const workflows: Workflow[] = [
+    // Fetch workflows from API
+    const { data, isLoading, error, refetch } = useFetchWorkflows({
+        include_inactive: includeInactive,
+    });
+
+    const workflows: Workflow[] = data?.workflows || [];
+
+    // Get workflow-specific quick actions filtered by permissions
+    const baseQuickActions = useFilteredQuickActions('workflow');
+
+    // Add create workflow action to quick actions (like departments page)
+    const quickActions: QuickAction[] = hasPermissions(PERMISSIONS.WORKFLOW.CREATE) ? [
         {
-            id: '1',
-            name: 'CapEx Approval Workflow',
-            description: 'Multi-level approval workflow for capital expenditure proposals',
-            workflow_type: 'capex_approval',
-            scope: 'playbook',
-            playbook_name: 'CapExIQ',
-            is_active: true,
-            version: 1,
-            created_at: '2024-10-01T10:00:00Z',
-            updated_at: '2024-10-15T14:30:00Z',
+            id: 'create-workflow',
+            label: 'Create Workflow',
+            onClick: () => setIsCreateDialogOpen(true)
         },
-        {
-            id: '2',
-            name: 'Purchase Order Approval',
-            description: 'Standard purchase order approval process',
-            workflow_type: 'po_approval',
-            scope: 'account',
-            is_active: true,
-            version: 2,
-            created_at: '2024-09-15T08:00:00Z',
-            updated_at: '2024-10-10T16:45:00Z',
-        },
-        {
-            id: '3',
-            name: 'Engineering Work Order',
-            description: 'Field engineering work order workflow',
-            workflow_type: 'work_order',
-            scope: 'workspace',
-            workspace_name: 'Engineering Ops',
-            is_active: true,
-            version: 1,
-            created_at: '2024-10-05T12:00:00Z',
-            updated_at: '2024-10-20T09:15:00Z',
-        },
-    ];
+        ...baseQuickActions
+    ] : baseQuickActions;
 
     const columns = [
         {
@@ -144,32 +131,42 @@ export const WorkflowsIQViewComponent = ({ accountSlug }: WorkflowsIQViewProps) 
     ];
 
     return (
-        <IQPanelView showChat={false}>
-            <div className="flex-1 overflow-auto p-6">
-                <div className="max-w-7xl mx-auto space-y-6">
-                    {/* Header */}
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <h1 className="text-2xl font-semibold tracking-tight">Workflows</h1>
-                            <p className="text-sm text-muted-foreground mt-1">
-                                Manage account-level, workspace-level, and playbook-level workflows
-                            </p>
+        <IQPanelView
+            quickActions={quickActions}
+            inputPlaceholder="Ask about workflows, templates, optimization tips, or best practices..."
+        >
+            <div className="px-6 py-4 space-y-3">
+                {/* Error State */}
+                {error && (
+                    <div className="p-12 text-center border rounded-lg bg-card">
+                        <div className="flex flex-col items-center gap-3">
+                            <div className="p-3 rounded-full bg-destructive/10">
+                                <AlertCircle className="h-6 w-6 text-destructive" />
+                            </div>
+                            <div>
+                                <p className="font-medium text-sm mb-1">Failed to load workflows</p>
+                                <p className="text-xs text-muted-foreground">
+                                    {(error as Error).message || 'Please try again or contact support'}
+                                </p>
+                            </div>
+                            <Button onClick={() => refetch()} variant="outline" size="sm" className="mt-2">
+                                <RotateCw className="h-3.5 w-3.5 mr-1.5" />
+                                Retry
+                            </Button>
                         </div>
-                        <Button onClick={() => setIsCreateDialogOpen(true)}>
-                            <Plus className="h-4 w-4 mr-2" />
-                            Create Workflow
-                        </Button>
                     </div>
+                )}
 
-                    {/* Linear Table */}
+                {/* Linear Table */}
+                {!error && (
                     <LinearTable
                         data={workflows}
                         columns={columns}
                         searchFields={['name', 'description', 'workflow_type']}
-                        searchPlaceholder="Search workflows by name, type, or description..."
+                        searchPlaceholder="Search workflows..."
                         itemName="workflows"
                     />
-                </div>
+                )}
             </div>
 
             {/* Create Workflow Dialog */}

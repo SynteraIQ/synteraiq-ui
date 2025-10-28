@@ -222,6 +222,46 @@ export const aopQuickActions: QuickAction[] = [
   },
 ];
 
+// Workflow IQ specific quick actions
+export const workflowQuickActions: QuickAction[] = [
+  {
+    id: 'create-workflow',
+    label: '✨ Create Workflow',
+    icon: '🔧',
+    userPrompt: 'Help me create a new workflow',
+    category: 'create',
+    description: 'Design a new approval workflow',
+    requiredPermissions: PERMISSIONS.WORKFLOW.CREATE,
+  },
+  {
+    id: 'view-workflow-runs',
+    label: '▶️ View Runs',
+    icon: '📊',
+    userPrompt: 'Show workflow execution history',
+    category: 'view',
+    description: 'View workflow run history and status',
+    requiredPermissions: PERMISSIONS.WORKFLOW.READ,
+  },
+  {
+    id: 'workflow-templates',
+    label: '📋 Workflow Templates',
+    icon: '📝',
+    userPrompt: 'Show workflow templates and best practices',
+    category: 'view',
+    description: 'Browse workflow templates',
+    requiredPermissions: PERMISSIONS.WORKFLOW.READ,
+  },
+  {
+    id: 'workflow-optimization',
+    label: '⚡ Optimize Workflows',
+    icon: '🚀',
+    userPrompt: 'Analyze workflows for optimization opportunities',
+    category: 'analysis',
+    description: 'Get workflow optimization suggestions',
+    requiredPermissions: PERMISSIONS.WORKFLOW.READ,
+  },
+];
+
 // Main IQ Hub quick actions
 export const iqHubQuickActions: QuickAction[] = [
   commonQuickActions.createProposal,
@@ -233,7 +273,7 @@ export const iqHubQuickActions: QuickAction[] = [
 
 // Helper function to get quick actions for a specific IQ
 export function getQuickActionsForIQ(
-  iqType: 'project' | 'proposal' | 'approval' | 'aop' | 'hub',
+  iqType: 'project' | 'proposal' | 'approval' | 'aop' | 'hub' | 'workflow',
   customActions?: QuickAction[]
 ): QuickAction[] {
   const baseActions = {
@@ -241,7 +281,8 @@ export function getQuickActionsForIQ(
     proposal: proposalQuickActions,
     approval: approvalQuickActions,
     aop: aopQuickActions,
-    hub: iqHubQuickActions
+    hub: iqHubQuickActions,
+    workflow: workflowQuickActions
   };
 
   const actions = baseActions[iqType] || [];

@@ -2,10 +2,8 @@
 
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
-import { IQPanelView, LinearTable, Badge, Button } from '@synteraiq/design-system';
-import { Play, Settings, Trash2, Eye, Plus, CheckCircle2, XCircle } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { IQPanelView, LinearTable, Badge } from '@synteraiq/design-system';
+import { CheckCircle2, XCircle } from 'lucide-react';
 
 interface IntegrationsIQViewProps {
     accountSlug: string;
@@ -25,58 +23,8 @@ interface Integration {
 }
 
 export const IntegrationsIQViewComponent = ({ accountSlug }: IntegrationsIQViewProps) => {
-    const router = useRouter();
-
-    // TODO: Replace with actual API call
-    const integrations: Integration[] = [
-        {
-            id: '1',
-            name: 'SAP ERP',
-            description: 'Enterprise resource planning system integration',
-            provider: 'SAP',
-            integration_type: 'erp',
-            is_active: true,
-            is_connected: true,
-            last_sync: '2024-10-25T08:30:00Z',
-            created_at: '2024-09-01T10:00:00Z',
-            updated_at: '2024-10-25T08:30:00Z',
-        },
-        {
-            id: '2',
-            name: 'Salesforce CRM',
-            description: 'Customer relationship management integration',
-            provider: 'Salesforce',
-            integration_type: 'crm',
-            is_active: true,
-            is_connected: true,
-            last_sync: '2024-10-25T07:15:00Z',
-            created_at: '2024-09-10T14:00:00Z',
-            updated_at: '2024-10-25T07:15:00Z',
-        },
-        {
-            id: '3',
-            name: 'Jira Project Management',
-            description: 'Project tracking and issue management',
-            provider: 'Atlassian',
-            integration_type: 'project_management',
-            is_active: false,
-            is_connected: false,
-            created_at: '2024-10-01T12:00:00Z',
-            updated_at: '2024-10-15T16:30:00Z',
-        },
-        {
-            id: '4',
-            name: 'Oracle Financials',
-            description: 'Financial management system integration',
-            provider: 'Oracle',
-            integration_type: 'finance',
-            is_active: true,
-            is_connected: true,
-            last_sync: '2024-10-25T06:00:00Z',
-            created_at: '2024-08-15T09:00:00Z',
-            updated_at: '2024-10-25T06:00:00Z',
-        },
-    ];
+    // TODO: Replace with actual API call when integration backend is ready
+    const integrations: Integration[] = [];
 
     const columns = [
         {
@@ -142,32 +90,18 @@ export const IntegrationsIQViewComponent = ({ accountSlug }: IntegrationsIQViewP
     ];
 
     return (
-        <IQPanelView showChat={false}>
-            <div className="flex-1 overflow-auto p-6">
-                <div className="max-w-7xl mx-auto space-y-6">
-                    {/* Header */}
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <h1 className="text-2xl font-semibold tracking-tight">Integrations</h1>
-                            <p className="text-sm text-muted-foreground mt-1">
-                                Connect with external systems (ERP, CRM, data sources, etc.)
-                            </p>
-                        </div>
-                        <Button onClick={() => console.log('Add integration')}>
-                            <Plus className="h-4 w-4 mr-2" />
-                            Add Integration
-                        </Button>
-                    </div>
-
-                    {/* Linear Table */}
-                    <LinearTable
-                        data={integrations}
-                        columns={columns}
-                        searchFields={['name', 'description', 'provider', 'integration_type']}
-                        searchPlaceholder="Search integrations by name, provider, or type..."
-                        itemName="integrations"
-                    />
-                </div>
+        <IQPanelView
+            inputPlaceholder="Ask about integrations, connecting external systems, or API configurations..."
+        >
+            <div className="px-6 py-4 space-y-3">
+                {/* Linear Table */}
+                <LinearTable
+                    data={integrations}
+                    columns={columns}
+                    searchFields={['name', 'description', 'provider', 'integration_type']}
+                    searchPlaceholder="Search integrations by name, provider, or type..."
+                    itemName="integrations"
+                />
             </div>
         </IQPanelView>
     );

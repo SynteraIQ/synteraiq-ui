@@ -46,10 +46,17 @@ export const FormProposal = ({
     const playbookId = searchParams?.get('playbook_id') || capexPlaybook?.id || '';
 
     // Fetch existing proposal data if in edit mode
-    const { data: existingProposal, isLoading: isLoadingProposal } = useFetchSingleCapexProposal({
+    const { data: existingProposal, isLoading: isLoadingProposal, error: proposalError } = useFetchSingleCapexProposal({
         id: proposalIdToEdit || '',
         enabled: isEditMode
     });
+
+    // Debug logging for proposal loading
+    console.log('[FormProposal] Edit mode:', isEditMode);
+    console.log('[FormProposal] Proposal ID:', proposalIdToEdit);
+    console.log('[FormProposal] Loading proposal:', isLoadingProposal);
+    console.log('[FormProposal] Existing proposal:', existingProposal);
+    console.log('[FormProposal] Error:', proposalError);
 
     // Fetch AOP projects - can be conditionally enabled if needed
     const { data: aopResponse, isLoading: isLoadingAOP, refetch: refetchAOP } = useFetchAOPProjects()
@@ -142,7 +149,16 @@ export const FormProposal = ({
         console.log('isLoadingProposal:', isLoadingProposal);
         
         // Wait for data to load
+        console.log('[FormProposal useEffect] Triggered with:', { 
+            isEditMode, 
+            isLoadingProposal, 
+            hasExistingProposal: !!existingProposal,
+            existingProposalName: existingProposal?.name 
+        });
+
         if (isEditMode && !isLoadingProposal && existingProposal) {
+            console.log('[FormProposal useEffect] Mapping existing proposal to form...');
+            
             // Map the existing proposal data to form values
             const mappedData: ProposalFormValues = {
                 name: existingProposal.name || '',
@@ -162,15 +178,21 @@ export const FormProposal = ({
                 cross_util_initiator_selections: existingProposal.cross_util_initiator_selections || []
             };
 
-            console.log('Mapped data for form:', mappedData);
+            console.log('[FormProposal useEffect] Mapped data for form:', mappedData);
 
             // Reset form with existing data
             reset(mappedData);
+            console.log('[FormProposal useEffect] Form reset complete');
 
             // If it's a budgeted proposal and we don't have AOP projects yet, fetch them
             if (existingProposal.is_budgeted && aopProjects.length === 0) {
+                console.log('[FormProposal useEffect] Fetching AOP projects for budgeted proposal');
                 refetchAOP();
             }
+        } else {
+            console.log('[FormProposal useEffect] Skipping form population:', {
+                reason: !isEditMode ? 'Not in edit mode' : isLoadingProposal ? 'Still loading' : !existingProposal ? 'No proposal data' : 'Unknown'
+            });
         }
     }, [isEditMode, existingProposal, isLoadingProposal, reset, refetchAOP, aopProjects.length]);
 

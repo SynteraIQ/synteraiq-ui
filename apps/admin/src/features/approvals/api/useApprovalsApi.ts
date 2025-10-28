@@ -273,9 +273,15 @@ export const useApprovalAction = () => {
       
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       // Invalidate and refetch approvals list
       queryClient.invalidateQueries({ queryKey: ['approvals'] });
+      
+      // Also invalidate workflow details to refresh workflow steps
+      if (variables.approvalId) {
+        queryClient.invalidateQueries({ queryKey: ['workflow', 'detail', variables.approvalId] });
+        queryClient.invalidateQueries({ queryKey: ['workflow-running-status', variables.approvalId] });
+      }
     },
   });
 };

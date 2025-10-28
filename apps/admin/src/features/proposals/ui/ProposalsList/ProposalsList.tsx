@@ -99,7 +99,22 @@ export function ProposalsList({
   }, [proposals]);
 
   const handleNavigateToApproval = (proposalId: string) => {
-    router.push(`/finance/capex/approvals?view=list-approvals&proposalId=${proposalId}`);
+    // Get playbook_id from current URL to preserve it
+    const params = new URLSearchParams(window.location.search);
+    const playbookId = params.get('playbook_id');
+    const playbookVersion = params.get('playbook_version');
+    
+    // Build URL with only playbook params (no view or proposalId)
+    const queryParams = new URLSearchParams();
+    if (playbookId) {
+      queryParams.set('playbook_id', playbookId);
+      if (playbookVersion) {
+        queryParams.set('playbook_version', playbookVersion);
+      }
+    }
+    
+    // Navigate to approvals page - the ApprovalIQ context will handle selection
+    router.push(`/finance/capex/approvals${queryParams.toString() ? `?${queryParams.toString()}` : ''}`);
   };
 
   const handleDeleteProposal = async (proposalId: string, proposalName: string) => {

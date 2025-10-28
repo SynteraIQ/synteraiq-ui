@@ -760,6 +760,18 @@ export const FormProposal = ({
     // Removed automatic autofill on attachment upload
     // User must explicitly click the Smart Autofill button
 
+    // In edit mode, show loading only while fetching proposal data
+    if (isEditMode && isLoadingProposal) {
+        return (
+            <div className="px-6 py-4 flex items-center justify-center min-h-[400px]">
+                <div className="flex flex-col items-center gap-3">
+                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                    <p className="text-sm text-muted-foreground">Loading proposal...</p>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className="px-6 py-4">
             <form onSubmit={handleFormSubmit((data) => handleSubmit(data))} className="space-y-6 max-w-5xl">
@@ -879,7 +891,7 @@ export const FormProposal = ({
                             {isEditMode && <span className="text-xs text-muted-foreground ml-1">(Read-only after creation)</span>}
                         </label>
                         <Select
-                            value={formData.category || 'unbudgeted'}
+                            value={formData.category || (isEditMode ? '' : 'unbudgeted')}
                             onValueChange={(value) => handleCategoryChange(value as 'budgeted' | 'unbudgeted')}
                             options={[
                                 { value: 'unbudgeted', label: 'Unbudgeted' },

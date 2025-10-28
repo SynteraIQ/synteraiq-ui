@@ -28,14 +28,42 @@ const nextConfig: NextConfig = {
   // Add hydration-friendly settings
   experimental: {
     // This helps with hydration mismatches
-    optimizePackageImports: ["lucide-react"],
+    optimizePackageImports: ["lucide-react", "@radix-ui/react-icons"],
+    // Enable turbopack optimizations
+    turbo: {
+      // Optimize module resolution
+      resolveAlias: {
+        // Optimize internal imports
+        '@': './apps/admin',
+      },
+    },
   },
-  devIndicators: false,
+
   // Ensure consistent rendering
   compiler: {
     // Remove console logs in production
     removeConsole: process.env.NODE_ENV === "production",
   },
+  // Performance optimizations for development
+  ...(process.env.NODE_ENV === 'development' && {
+    // Enable faster refresh
+    reactStrictMode: true,
+    // Optimize webpack for dev
+    webpack: (config, { isServer }) => {
+      // Optimize module resolution
+      config.resolve.symlinks = false;
+
+      // Improve build performance
+      if (!isServer) {
+        config.optimization = {
+          ...config.optimization,
+          moduleIds: 'deterministic',
+        };
+      }
+
+      return config;
+    },
+  }),
   // CSP headers should be configured at the infrastructure level (DigitalOcean, Nginx, CDN)
   // rather than in application code for better security and environment-specific configuration
   // Commenting out hardcoded CSP headers

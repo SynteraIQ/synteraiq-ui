@@ -12,9 +12,9 @@ import { generateNodeId } from '../../utils/workflow-utils';
 import { applySchemaConstraints } from '../../model/schema-parser';
 
 /**
- * Calculate the position for a new parallel node inside a parent group
+ * Calculate the position for a new node inside a parent group
  * 
- * Parallel nodes are positioned horizontally at the same Y level.
+ * Nodes are positioned sequentially, stacked vertically.
  * The Y position accounts for the fixed header at the top of the group plus vertical padding.
  * Values are read from schema configuration with fallback defaults.
  * 
@@ -26,15 +26,15 @@ import { applySchemaConstraints } from '../../model/schema-parser';
  * @example
  * ```typescript
  * // First node in empty group (with schema defaults)
- * calculateParallelNodePosition(parentNode, [], schema);
+ * calculateNodePosition(parentNode, [], schema);
  * // Returns: { x: paddingX, y: headerHeight + paddingY }
  * 
  * // Second node with one existing child
- * calculateParallelNodePosition(parentNode, [child1], schema);
+ * calculateNodePosition(parentNode, [child1], schema);
  * // Returns: { x: previous_x + previous_width + spacingX, y: headerHeight + paddingY }
  * ```
  */
-export function calculateParallelNodePosition(
+export function calculateNodePosition(
     parentNode: Node,
     existingChildren: Node[],
     schema: WorkflowSchema
@@ -69,7 +69,7 @@ export function calculateParallelNodePosition(
 }
 
 /**
- * Add a new parallel node to a group and automatically resize the group
+ * Add a new node to a group and automatically resize the group
  * 
  * This function orchestrates the entire process of adding a node:
  * 1. Finds the parent group node
@@ -91,8 +91,8 @@ export function calculateParallelNodePosition(
  * 
  * @example
  * ```typescript
- * addParallelNodeToGroup(
- *   'parallel-123',
+ * addNodeToGroup(
+ *   'group-123',
  *   'approval',
  *   nodes,
  *   edges,
@@ -103,7 +103,7 @@ export function calculateParallelNodePosition(
  * );
  * ```
  */
-export function addParallelNodeToGroup(
+export function addNodeToGroup(
     parentId: string,
     nodeType: NodeType,
     nodes: Node[],
@@ -124,7 +124,7 @@ export function addParallelNodeToGroup(
     const existingChildren = getChildNodes(parentId, nodes);
 
     // 3. Calculate new node position
-    const newPosition = calculateParallelNodePosition(parentNode, existingChildren, schema);
+    const newPosition = calculateNodePosition(parentNode, existingChildren, schema);
 
     // 4. Get default data and display info from schema store
     const defaultData = getDefaultData(nodeType) || {};

@@ -158,31 +158,33 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             },
         },
 
-        // Sequential Group
-        sequential: {
-            type: 'sequential',
+        group: {
+            type: 'group',
             display: {
-                label: 'Sequential Group',
-                description: 'Steps execute one after another',
+                label: 'Group',
+                description: 'Group of steps',
                 category: 'Flow Control',
+                ignoreInCatalogue: true,
             },
             header: {
                 labelEditable: true,
             },
             constraints: {
                 isGroup: true,
-                blockedChildrenTypes: ['parallel', 'sequential'],
+                blockedChildrenTypes: ['group'],
                 deletable: true,
                 canAdd: true,
+                selectable: false,
+                focusable: false,
             },
             handles: [
                 {
-                    id: 'sequential-target',
+                    id: 'group-target',
                     type: 'target',
                     position: 'top',
                 },
                 {
-                    id: 'sequential-source',
+                    id: 'group-source',
                     type: 'source',
                     position: 'bottom',
                 },
@@ -192,137 +194,14 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     label: {
                         type: 'string',
                         required: true,
-                        default: 'Sequential Group',
+                        default: 'Group',
                         label: 'Label',
                     },
                 },
             },
             defaultData: {
-                nodeType: 'sequential',
-                label: 'Sequential Group',
-            },
-        },
-
-        // Parallel Group
-        parallel: {
-            type: 'parallel',
-            display: {
-                label: 'Parallel Group',
-                description: 'Steps execute simultaneously',
-                category: 'Flow Control',
-            },
-            header: {
-                labelEditable: true,
-            },
-            constraints: {
-                isGroup: true,
-                blockedChildrenTypes: ['parallel', 'sequential'],
-                deletable: true,
-                canAdd: true,
-            },
-            handles: [
-                {
-                    id: 'parallel-target',
-                    type: 'target',
-                    position: 'top',
-                },
-                {
-                    id: 'parallel-source',
-                    type: 'source',
-                    position: 'bottom',
-                },
-            ],
-            dataSchema: {
-                fields: {
-                    label: {
-                        type: 'string',
-                        required: true,
-                        default: 'Parallel Group',
-                        label: 'Label',
-                    },
-                },
-            },
-            defaultData: {
-                nodeType: 'parallel',
-                label: 'Parallel Group',
-            },
-        },
-
-        // Role Approval Step
-        role: {
-            type: 'role',
-            display: {
-                label: 'Role Approval',
-                description: 'Requires approval from a specific role',
-                category: 'Approval Steps',
-            },
-            style: {
-                background: 'bg-gradient-to-br from-purple-50 to-indigo-50',
-                borderRadius: 'rounded-lg',
-                shadow: 'shadow-md',
-                hover: 'hover:shadow-lg',
-            },
-            header: {
-                icon: 'UserCheck',
-                iconBackground: 'bg-gradient-to-br from-purple-500 to-indigo-600',
-                iconColor: 'text-white',
-            },
-            content: {
-                type: 'dynamic',
-                fields: [
-                    {
-                        type: 'keyValue',
-                        sourceField: 'selectedRole',
-                        label: 'Role',
-                        placeholder: 'Select a role',
-                        showIfEmpty: true,
-                        valuePath: 'name',
-                    },
-                ],
-            },
-            handles: [
-                {
-                    id: 'role-target',
-                    type: 'target',
-                    position: 'top',
-                },
-                {
-                    id: 'role-source',
-                    type: 'source',
-                    position: 'bottom',
-                },
-            ],
-            config: {
-                dataSchema: {
-                    fields: {
-                        label: {
-                            type: 'string',
-                            required: true,
-                            label: 'Step Label',
-                            default: 'Role Approval',
-                        },
-                        selectedRole: {
-                            type: 'user',
-                            required: true,
-                            label: 'Select Role',
-                            description: 'Choose the business role that needs to approve',
-                            fetch: {
-                                source: 'businessRoles',
-                                displayField: 'name',
-                                valueField: 'id',
-                                storeFields: ['id', 'name', 'code'],
-                            },
-                        },
-                    },
-                },
-            },
-            constraints: {
-                deletable: true,
-                canAdd: true,
-            },
-            defaultData: {
-                nodeType: 'role',
-                label: 'Role Approval',
+                nodeType: 'group',
+                label: 'Group',
             },
         },
 

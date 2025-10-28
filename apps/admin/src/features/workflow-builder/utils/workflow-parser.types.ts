@@ -5,7 +5,7 @@
 export interface WorkflowNode {
   /** Unique identifier for the node */
   id: string;
-  /** Node type (approval, sequential, parallel, etc.) */
+  /** Node type (approval, group, etc.) */
   type?: string;
   /** Custom node data */
   data: Record<string, unknown>;
@@ -29,7 +29,7 @@ export interface ConditionalNext {
 export interface WorkflowStep {
   /** The node information */
   node: WorkflowNode;
-  /** For group nodes (sequential/parallel): ordered children */
+  /** For group nodes: ordered children */
   children?: WorkflowNode[];
   /** Next step(s) - can be a single ID, array of conditional branches, or null for end */
   next: string | ConditionalNext[] | null;

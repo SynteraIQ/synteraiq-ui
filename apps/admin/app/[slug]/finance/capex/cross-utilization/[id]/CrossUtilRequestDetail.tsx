@@ -21,9 +21,11 @@ import { formatDistanceToNow } from 'date-fns';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchCrossUtilRequest } from '@/src/features/finance/cross-utilization/api/useFetchCrossUtilRequest';
 import { useTransferBudget } from '@/src/features/finance/cross-utilization/api/useTransferBudget';
+import { useAllocateFromProjects } from '@/src/features/finance/cross-utilization/api/useAllocateFromProjects';
 import { CrossUtilStatusBadge } from '@/src/features/finance/cross-utilization/ui/CrossUtilStatusBadge/CrossUtilStatusBadge';
 import { CrossUtilTimeline } from '@/src/features/finance/cross-utilization/ui/CrossUtilTimeline/CrossUtilTimeline';
 import { AllocateBudgetsDialog } from '@/src/features/finance/cross-utilization/ui/AllocateBudgetsDialog/AllocateBudgetsDialog';
+import { ProjectAllocationForm } from '@/src/features/finance/cross-utilization/ui/ProjectAllocationForm';
 import type { CrossUtilizationAllocation } from '@/src/features/finance/cross-utilization/model/types';
 
 interface CrossUtilRequestDetailProps {
@@ -39,10 +41,13 @@ export const CrossUtilRequestDetail = ({
   const { slug } = useRequiredSlug();
   const [comments, setComments] = useState('');
   const [showAllocateDialog, setShowAllocateDialog] = useState(false);
+  const [projectAllocations, setProjectAllocations] = useState<any[]>([]);
+  const [showAllocationForm, setShowAllocationForm] = useState(false);
 
   // Fetch request detail
   const { data, isLoading, error, refetch } = useFetchCrossUtilRequest(requestId);
   const transferMutation = useTransferBudget(requestId);
+  const allocateProjectsMutation = useAllocateFromProjects();
 
   if (isLoading) {
     return (
@@ -84,6 +89,21 @@ export const CrossUtilRequestDetail = ({
   const handleAllocateSuccess = () => {
     refetch();
     setShowAllocateDialog(false);
+  };
+
+  // Handle HOD allocate projects
+  const handleAllocateProjects = async () => {
+    try {
+      await allocateProjectsMutation.mutateAsync({
+        requestId,
+        allocations: projectAllocations,
+      });
+      refetch();
+      setShowAllocationForm(false);
+      setProjectAllocations([]);
+    } catch (error) {
+      console.error('Failed to allocate:', error);
+    }
   };
 
   return (

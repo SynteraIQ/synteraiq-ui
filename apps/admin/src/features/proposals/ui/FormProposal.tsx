@@ -770,15 +770,13 @@ export const FormProposal = ({
     // Removed automatic autofill on attachment upload
     // User must explicitly click the Smart Autofill button
 
-    // In edit mode, show loading while fetching proposal data OR waiting for form to initialize
-    if (isEditMode && (isLoadingProposal || !isFormInitialized)) {
+    // In edit mode, show loading only while fetching proposal data
+    if (isEditMode && isLoadingProposal) {
         return (
             <div className="px-6 py-4 flex items-center justify-center min-h-[400px]">
                 <div className="flex flex-col items-center gap-3">
                     <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                    <p className="text-sm text-muted-foreground">
-                        {isLoadingProposal ? 'Loading proposal...' : 'Initializing form...'}
-                    </p>
+                    <p className="text-sm text-muted-foreground">Loading proposal...</p>
                 </div>
             </div>
         );

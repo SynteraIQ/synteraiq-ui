@@ -221,7 +221,7 @@ export const FormProposal = ({
     }, [isEditMode, existingProposal, isLoadingProposal, isLoadingAOP, reset, refetchAOP, aopProjects.length, proposalIdToEdit]);
 
     // Debug: Log formData.category whenever it changes
-    React.useEffect(() => {
+    useEffect(() => {
         console.log('[FormProposal] formData.category changed to:', formData.category);
     }, [formData.category]);
 

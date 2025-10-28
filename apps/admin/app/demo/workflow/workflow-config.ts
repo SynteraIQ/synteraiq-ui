@@ -107,7 +107,6 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             },
         },
 
-        // Group - Sequential execution only
         group: {
             type: 'group',
             display: {

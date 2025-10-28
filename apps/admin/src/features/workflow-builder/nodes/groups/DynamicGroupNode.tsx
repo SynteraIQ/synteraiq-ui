@@ -1,19 +1,18 @@
+import { Button, cn, Input } from '@synteraiq/design-system';
+import { useReactFlow } from '@xyflow/react';
+import { Check, Grid, Pencil } from 'lucide-react';
 import { memo, useCallback, useState } from 'react';
-import { NodeResizer, useReactFlow } from '@xyflow/react';
-import { DynamicGroupNodeProps } from './dynamic-group-node.types';
-import { ArrowDown, Pencil, Check } from 'lucide-react';
-import { useWorkflowSchemaContext } from '../../providers/use-workflow-schema-context';
-import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
-import { AddNodeButton } from '../../ui/AddNodeButton/AddNodeButton';
-import { NodeOptionsMenu } from '../../ui/NodeOptionsMenu';
-import { NodeExecutionIndicator } from '../../ui/NodeExecutionIndicator/NodeExecutionIndicator';
-import { addNodeToGroup } from './parallel-group-node.utils';
 import { useNodeDeletion } from '../../hooks/use-node-deletion';
-import { NodeExecutionData } from '../../model/workflow-schema.types';
-import { Input, Button } from '@synteraiq/design-system';
-import { cn } from '@synteraiq/design-system';
 import { getConstraintValue } from '../../model/workflow-constants';
+import { NodeExecutionData } from '../../model/workflow-schema.types';
+import { useWorkflowSchemaContext } from '../../providers/use-workflow-schema-context';
+import { AddNodeButton } from '../../ui/AddNodeButton/AddNodeButton';
+import { NodeExecutionIndicator } from '../../ui/NodeExecutionIndicator/NodeExecutionIndicator';
+import { NodeOptionsMenu } from '../../ui/NodeOptionsMenu';
+import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
 import { getExecutionBorderClass } from '../../utils/execution-utils';
+import { DynamicGroupNodeProps } from './dynamic-group-node.types';
+import { addNodeToGroup } from './parallel-group-node.utils';
 
 /**
  * DynamicGroupNode - A group node component for sequential execution
@@ -21,8 +20,6 @@ import { getExecutionBorderClass } from '../../utils/execution-utils';
  * Features:
  * - Visual container for grouping nodes
  * - Can contain approval nodes and other child nodes
- * - Sequential execution (one child at a time)
- * - Resizable to accommodate child nodes
  * - Uses schema-driven handles from workflow schema store
  * - Solid border with ArrowDown icon styling
  */
@@ -134,8 +131,8 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
   const iconColorStyle = 'text-muted-foreground';
 
   // Group icon and label
-  const Icon = ArrowDown;
-  const groupTypeLabel = 'Sequential Execution';
+  const Icon = Grid;
+  const groupTypeLabel = 'Group of steps';
 
   return (
     <div className={cn('h-full w-full flex flex-col rounded-lg p-4 ', borderStyle, bgStyle, executionBorderClass)}>

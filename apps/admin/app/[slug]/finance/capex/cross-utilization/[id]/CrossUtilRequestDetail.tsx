@@ -343,7 +343,10 @@ export const CrossUtilRequestDetail = ({
                 {!showAllocationForm && allocations.length === 0 && (
                   <Button
                     size="sm"
-                    onClick={() => setShowAllocationForm(true)}
+                    onClick={() => {
+                      console.log('🔘 Allocate Budgets clicked!');
+                      setShowAllocationForm(true);
+                    }}
                     className="h-8"
                   >
                     <DollarSign className="h-4 w-4 mr-1" />

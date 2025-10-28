@@ -970,17 +970,14 @@ export const FormProposal = ({
                             value={formData.amount || ''}
                             onChange={(e) => {
                                 const value = e.target.value;
-                                // Parse the value as a float
                                 const numValue = value === '' ? 0 : parseFloat(value);
-                                // Update with the numeric value
-                                updateFormData({ amount: numValue });
+                                setValue('amount', numValue);
                             }}
                             onBlur={(e) => {
-                                // Format on blur if needed
                                 const value = e.target.value;
                                 const numValue = value === '' ? 0 : parseFloat(value);
                                 if (!isNaN(numValue) && numValue > 0) {
-                                    updateFormData({ amount: Math.round(numValue * 100) / 100 });
+                                    setValue('amount', Math.round(numValue * 100) / 100);
                                 }
                             }}
                             required

@@ -48,7 +48,16 @@ export const EditProposalViewComponent = () => {
 
     const handleBack = () => {
         // Go back to proposals list view within same panel
-        updateActiveView("list-proposals");
+        // Update URL to remove edit-specific params
+        const currentParams = new URLSearchParams(searchParams.toString());
+        const playbookId = currentParams.get('playbook_id');
+        
+        // Build clean URL with only playbook_id
+        const url = playbookId 
+            ? `${prefix}/finance/capex/proposals?playbook_id=${playbookId}`
+            : `${prefix}/finance/capex/proposals`;
+        
+        router.push(url);
     };
 
     const handleSuccessSubmit = () => {

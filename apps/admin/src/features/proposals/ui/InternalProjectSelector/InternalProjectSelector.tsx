@@ -100,14 +100,21 @@ export const InternalProjectSelector = ({
     );
   }
 
+  // If no projects, show empty state but don't block (removed validation check)
   if (!projects || projects.length === 0) {
     return (
-      <Alert variant="destructive">
-        <AlertDescription>
-          No projects with available budget found in your department.
-          Please select "External" cross-utilization instead.
-        </AlertDescription>
-      </Alert>
+      <Card className="border-blue-200">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm font-semibold">
+            Select Budget Sources (Same Department)
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-xs text-muted-foreground">
+            No projects with available budget found in your department.
+          </p>
+        </CardContent>
+      </Card>
     );
   }
 

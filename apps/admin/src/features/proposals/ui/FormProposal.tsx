@@ -433,8 +433,6 @@ export const FormProposal = ({
                     description: rest.description || '' // Ensure description is always provided
                 };
 
-                console.log('🔄 UPDATE MODE - Before filtering:', updatePayload);
-
                 // Preserve cross-utilization fields before filtering
                 const crossUtilType = updatePayload.cross_util_type;
                 const crossUtilSelections = updatePayload.cross_util_initiator_selections;
@@ -450,8 +448,6 @@ export const FormProposal = ({
                     (updatePayload as any)['cross_util_initiator_selections'] = crossUtilSelections;
                 }
 
-                console.log('🚀 Sending UPDATE to backend:', updatePayload);
-                
                 // this will throw if response is not ok
                 await updateMutation.mutateAsync(updatePayload);
             } else {
@@ -501,8 +497,6 @@ export const FormProposal = ({
                     // Use files from form data if available
                     capexPayload.files = formData.files;
                 }
-
-                console.log('Sending CapEx payload:', capexPayload);
 
                 // this will throw if response is not ok
                 await createMutation.mutateAsync(capexPayload);
@@ -636,8 +630,6 @@ export const FormProposal = ({
 
     const handleSubmitForApproval = async () => {
         // In edit mode, first update the proposal, then submit it
-        console.log('📝 SUBMIT FOR APPROVAL clicked');
-        
         if (!proposalIdToEdit) {
             toast.error('Proposal ID not found');
             return;
@@ -656,13 +648,8 @@ export const FormProposal = ({
                 cross_util_initiator_selections: formData.cross_util_initiator_selections
             };
             
-            console.log('🔄 SUBMIT FOR APPROVAL - Update payload:', updatePayload);
-            
             if (Object.keys(updateData).length > 0) {
-                console.log('🚀 SUBMIT FOR APPROVAL - Sending update to backend');
                 await updateMutation.mutateAsync(updatePayload as UpdateCapexRequest);
-            } else {
-                console.log('⚠️ SUBMIT FOR APPROVAL - No updates to send (updateData is empty)');
             }
 
             // Step 2: Submit the proposal for approval
@@ -945,15 +932,7 @@ export const FormProposal = ({
                                 type="text"
                                 value={(() => {
                                     const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
-                                    console.log('[Budget Available] Calculating...', {
-                                        aop_project_id: formData.aop_project_id,
-                                        selectedProject: selectedProject?.name,
-                                        planned: selectedProject?.planned,
-                                        total_budget: selectedProject?.total_budget,
-                                        aopProjectsCount: aopProjects.length
-                                    });
                                     if (selectedProject) {
-                                        // Use planned (computed from years) or fall back to total_budget
                                         const budget = selectedProject.planned || selectedProject.total_budget || 0;
                                         return formatCurrency(budget);
                                     }

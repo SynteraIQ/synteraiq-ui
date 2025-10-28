@@ -67,6 +67,14 @@ export const CrossUtilRequestDetail = ({
 
   const { request, allocations } = data;
 
+  // Debug logging
+  console.log('🔍 Cross-util request:', {
+    type: request.type,
+    status: request.status,
+    allocations: allocations.length,
+    showForm: showAllocationForm,
+  });
+
   // Calculate if fully allocated
   const isFullyAllocated = request.total_allocated >= request.requested_amount;
   const canApprove = request.status === 'allocated' && isFullyAllocated;

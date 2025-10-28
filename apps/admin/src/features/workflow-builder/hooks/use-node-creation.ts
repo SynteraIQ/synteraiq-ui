@@ -85,7 +85,7 @@ export const useNodeCreation = (
     handleId: string
 ) => {
     const { setNodes, setEdges, getNode, getEdges, getNodes } = useReactFlow();
-    const { schema, getDefaultData, getDisplayInfo, getHandlesForNode } = useWorkflowSchemaContext();
+    const { schema, getDefaultData, getDisplayInfo, getHandlesForNode, setPendingZoomNodeId } = useWorkflowSchemaContext();
 
     /**
      * Creates a new node and connects it to the source node
@@ -192,6 +192,10 @@ export const useNodeCreation = (
                     return recalculateLayout(nodesWithNew, edges, schema, constrainedNode.id);
                 });
             }
+
+            // Request zoom to the newly created node (reactive zoom in WorkflowBuilder will handle it)
+            console.log(`[useNodeCreation] Setting pending zoom node: ${constrainedNode.id}`);
+            setPendingZoomNodeId(constrainedNode.id);
         },
         [
             sourceNodeId,
@@ -205,6 +209,7 @@ export const useNodeCreation = (
             getDefaultData,
             getDisplayInfo,
             getHandlesForNode,
+            setPendingZoomNodeId,
         ]
     );
 

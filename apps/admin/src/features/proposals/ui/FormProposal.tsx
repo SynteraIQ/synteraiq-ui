@@ -139,10 +139,13 @@ export const FormProposal = ({
     }
 
     // Effect to populate form with existing proposal data when in edit mode
+    // Use ref to track if form has been initialized to prevent re-initialization
+    const [isFormInitialized, setIsFormInitialized] = useState(false);
+
     useEffect(() => {
-        if (isEditMode && !isLoadingProposal && existingProposal) {
-            // Determine if proposal is budgeted (check both category field and is_budgeted for compatibility)
-            const isBudgeted = existingProposal.category === 'budgeted' || existingProposal.is_budgeted === true;
+        if (isEditMode && !isLoadingProposal && existingProposal && !isFormInitialized) {
+            // Determine if proposal is budgeted - prioritize category field over is_budgeted
+            const isBudgeted = existingProposal.category === 'budgeted';
             
             // If it's a budgeted proposal, wait for AOP projects to load
             if (isBudgeted && isLoadingAOP) {
@@ -151,7 +154,7 @@ export const FormProposal = ({
             
             // For budgeted proposals, get the name from the selected AOP project
             let proposalName = existingProposal.name || '';
-            if (isBudgeted && existingProposal.aop_project_id) {
+            if (isBudgeted && existingProposal.aop_project_id && aopProjects.length > 0) {
                 const selectedProject = aopProjects.find(p => p.id === existingProposal.aop_project_id);
                 if (selectedProject) {
                     proposalName = selectedProject.name;
@@ -165,7 +168,7 @@ export const FormProposal = ({
                 amount: typeof existingProposal.amount === 'number' ? existingProposal.amount : parseFloat(existingProposal.amount || existingProposal.total_cost || existingProposal.budget_requested || '0'),
                 description: existingProposal.description || '',
                 aop_project_id: existingProposal.aop_project_id || '',
-                category: (existingProposal.category as 'budgeted' | 'unbudgeted') || (existingProposal.is_budgeted ? 'budgeted' : 'unbudgeted'),
+                category: existingProposal.category as 'budgeted' | 'unbudgeted',  // Use category field directly
                 department_id: existingProposal.department_id || '',
                 justification: existingProposal.justification || '',
                 payback_roi: existingProposal.payback_roi || '',
@@ -179,13 +182,14 @@ export const FormProposal = ({
 
             // Reset form with existing data
             reset(mappedData);
-
-            // If it's a budgeted proposal and we don't have AOP projects yet, fetch them
-            if (existingProposal.is_budgeted && aopProjects.length === 0) {
-                refetchAOP();
-            }
+            setIsFormInitialized(true);  // Mark as initialized
         }
-    }, [isEditMode, existingProposal, isLoadingProposal, isLoadingAOP, reset, refetchAOP, aopProjects.length, proposalIdToEdit]);
+    }, [isEditMode, existingProposal, isLoadingProposal, isLoadingAOP, reset, aopProjects.length, isFormInitialized]);
+
+    // Reset initialization flag when proposal ID changes
+    useEffect(() => {
+        setIsFormInitialized(false);
+    }, [proposalIdToEdit]);
 
 
     const buildConfidenceData = (data: AutofillCapexResponse): Record<string, AutofillFieldGroupData> | undefined => {

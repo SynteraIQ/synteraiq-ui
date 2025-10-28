@@ -433,6 +433,8 @@ export const FormProposal = ({
                     description: rest.description || '' // Ensure description is always provided
                 };
 
+                console.log('🔄 UPDATE MODE - Before filtering:', updatePayload);
+
                 // Preserve cross-utilization fields before filtering
                 const crossUtilType = updatePayload.cross_util_type;
                 const crossUtilSelections = updatePayload.cross_util_initiator_selections;
@@ -448,6 +450,8 @@ export const FormProposal = ({
                     (updatePayload as any)['cross_util_initiator_selections'] = crossUtilSelections;
                 }
 
+                console.log('🚀 Sending UPDATE to backend:', updatePayload);
+                
                 // this will throw if response is not ok
                 await updateMutation.mutateAsync(updatePayload);
             } else {

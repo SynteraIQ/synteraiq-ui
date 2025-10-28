@@ -187,7 +187,7 @@ export const CrossUtilRequestsIQView = () => {
 
   // Row click handler
   const handleRowClick = (request: CrossUtilizationRequest) => {
-    router.push(`/${slug}/finance/cross-utilization/${request.id}`);
+    router.push(`/${slug}/finance/capex/cross-utilization/${request.id}`);
   };
 
   // Loading state

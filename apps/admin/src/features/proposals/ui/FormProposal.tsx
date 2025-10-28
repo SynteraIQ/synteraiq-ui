@@ -914,25 +914,34 @@ export const FormProposal = ({
                     </div>
 
                     {/* Budget Available - Show when Budgeted is selected */}
-                    <div>
-                        <label className="block text-xs font-medium text-foreground mb-1">
-                            Budget Available (from AOP)
-                        </label>
-                        <Input
-                            type="text"
-                            value={(() => {
-                                const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
-                                if (selectedProject) {
-                                    // Use planned (computed from years) or fall back to total_budget
-                                    const budget = selectedProject.planned || selectedProject.total_budget || 0;
-                                    return formatCurrency(budget);
-                                }
-                                return '';
-                            })()}
-                            readOnly
-                            className="h-7 text-xs px-2 py-1 bg-muted"
-                        />
-                    </div>
+                    {formData.category === 'budgeted' && (
+                        <div>
+                            <label className="block text-xs font-medium text-foreground mb-1">
+                                Budget Available (from AOP)
+                            </label>
+                            <Input
+                                type="text"
+                                value={(() => {
+                                    const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
+                                    console.log('[Budget Available] Calculating...', {
+                                        aop_project_id: formData.aop_project_id,
+                                        selectedProject: selectedProject?.name,
+                                        planned: selectedProject?.planned,
+                                        total_budget: selectedProject?.total_budget,
+                                        aopProjectsCount: aopProjects.length
+                                    });
+                                    if (selectedProject) {
+                                        // Use planned (computed from years) or fall back to total_budget
+                                        const budget = selectedProject.planned || selectedProject.total_budget || 0;
+                                        return formatCurrency(budget);
+                                    }
+                                    return '';
+                                })()}
+                                readOnly
+                                className="h-7 text-xs px-2 py-1 bg-muted"
+                            />
+                        </div>
+                    )}
 
                     {/* Budget Requested */}
                     <div>

@@ -151,12 +151,21 @@ export const FormProposal = ({
         // Wait for data to load
         console.log('[FormProposal useEffect] Triggered with:', { 
             isEditMode, 
-            isLoadingProposal, 
+            isLoadingProposal,
+            isLoadingAOP,
             hasExistingProposal: !!existingProposal,
-            existingProposalName: existingProposal?.name 
+            existingProposalName: existingProposal?.name,
+            isBudgeted: existingProposal?.is_budgeted,
+            aopProjectsCount: aopProjects.length
         });
 
         if (isEditMode && !isLoadingProposal && existingProposal) {
+            // If it's a budgeted proposal, wait for AOP projects to load
+            if (existingProposal.is_budgeted && isLoadingAOP) {
+                console.log('[FormProposal useEffect] Waiting for AOP projects to load...');
+                return;
+            }
+            
             console.log('[FormProposal useEffect] Mapping existing proposal to form...');
             
             // Map the existing proposal data to form values
@@ -191,10 +200,10 @@ export const FormProposal = ({
             }
         } else {
             console.log('[FormProposal useEffect] Skipping form population:', {
-                reason: !isEditMode ? 'Not in edit mode' : isLoadingProposal ? 'Still loading' : !existingProposal ? 'No proposal data' : 'Unknown'
+                reason: !isEditMode ? 'Not in edit mode' : isLoadingProposal ? 'Still loading proposal' : !existingProposal ? 'No proposal data' : 'Unknown'
             });
         }
-    }, [isEditMode, existingProposal, isLoadingProposal, reset, refetchAOP, aopProjects.length, proposalIdToEdit]);
+    }, [isEditMode, existingProposal, isLoadingProposal, isLoadingAOP, reset, refetchAOP, aopProjects.length, proposalIdToEdit]);
 
 
     const buildConfidenceData = (data: AutofillCapexResponse): Record<string, AutofillFieldGroupData> | undefined => {

@@ -10,6 +10,7 @@ import React from "react";
 import { WorkflowBadge } from "./WorkflowBadge";
 import { extractStringField } from "@/src/utils/workflow-progress-utils";
 import { useRouter } from 'next/navigation';
+import { useFetchCrossUtilByProposal } from "@/src/features/finance/cross-utilization/api/useFetchCrossUtilByProposal";
 
 function StepIcon({ status }: { status: WorkflowStatus }) {
     const style = getWorkflowStyle(status);
@@ -30,6 +31,13 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
     const steps: WorkflowStep[] = useMemo(() => {
         return buildFormattedWorkflowSteps(workflowResponse?.steps) || [];
     }, [workflowResponse?.steps]);
+
+    // Fetch cross-util request for this proposal (if it exists)
+    const proposalId = workflowResponse?.entity_id;
+    const { data: crossUtilRequest } = useFetchCrossUtilByProposal({
+        proposalId: proposalId || '',
+        enabled: !!proposalId
+    });
 
     if (isLoading) {
         return (
@@ -330,6 +338,26 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                             Parallel Approval
                                         </Badge>
                                     )}
+                                    
+                                    {/* Cross-Utilization Link (for HOD/SPG steps) */}
+                                    {step.metadata?.is_cross_util_step && crossUtilRequest && (
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                const currentPath = window.location.pathname;
+                                                const accountSlug = currentPath.split('/')[1]; // Get account slug from URL
+                                                router.push(`/${accountSlug}/finance/capex/cross-utilization/${crossUtilRequest.id}`);
+                                            }}
+                                            className="h-6 px-2 text-xs text-amber-600 hover:text-amber-700 gap-1 border border-amber-200 bg-amber-50 hover:bg-amber-100"
+                                            title="View cross-utilization request"
+                                        >
+                                            <ExternalLink className="h-3 w-3" />
+                                            <span>Cross-Util #{crossUtilRequest.id.slice(0, 8)}</span>
+                                        </Button>
+                                    )}
+                                    
                                     {/* Workflow URL Link */}
                                     <Button
                                         variant="ghost"

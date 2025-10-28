@@ -12,6 +12,12 @@ export interface UpdateCapexRequest {
   amount: number;
   cost_breakdown?: string;
   status?: string;
+  cross_util_type?: 'internal' | 'external' | 'none';
+  cross_util_initiator_selections?: Array<{
+    project_id: string;
+    project_name: string;
+    amount: number;
+  }>;
 }
 
 export interface UpdateCapexResponse {

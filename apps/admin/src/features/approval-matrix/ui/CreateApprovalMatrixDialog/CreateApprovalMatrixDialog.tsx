@@ -240,7 +240,7 @@ export const CreateApprovalMatrixDialog = ({
 
             <div>
               <Label htmlFor="category">Category *</Label>
-              <Select value={category} onValueChange={(value: 'budgeted' | 'unbudgeted') => setCategory(value)}>
+              <Select value={category} onValueChange={(value) => setCategory(value as 'budgeted' | 'unbudgeted')}>
                 <SelectTrigger id="category">
                   <SelectValue />
                 </SelectTrigger>

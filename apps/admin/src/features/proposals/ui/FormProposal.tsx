@@ -144,13 +144,20 @@ export const FormProposal = ({
 
     useEffect(() => {
         if (isEditMode && !isLoadingProposal && existingProposal && !isFormInitialized) {
-            // Determine if proposal is budgeted - prioritize category field over is_budgeted
+            // Determine if proposal is budgeted
             const isBudgeted = existingProposal.category === 'budgeted';
             
-            // If it's a budgeted proposal, wait for AOP projects to load
+            // For budgeted proposals, wait for AOP projects to load before initializing form
             if (isBudgeted && isLoadingAOP) {
+                console.log('📝 Edit Mode: Waiting for AOP projects to load...');
                 return;
             }
+            
+            console.log('📝 Edit Mode: Initializing form with proposal data', {
+                category: existingProposal.category,
+                isBudgeted,
+                aop_project_id: existingProposal.aop_project_id
+            });
             
             // For budgeted proposals, get the name from the selected AOP project
             let proposalName = existingProposal.name || '';
@@ -158,6 +165,7 @@ export const FormProposal = ({
                 const selectedProject = aopProjects.find(p => p.id === existingProposal.aop_project_id);
                 if (selectedProject) {
                     proposalName = selectedProject.name;
+                    console.log('📝 Using AOP project name:', proposalName);
                 }
             }
             
@@ -168,7 +176,7 @@ export const FormProposal = ({
                 amount: typeof existingProposal.amount === 'number' ? existingProposal.amount : parseFloat(existingProposal.amount || existingProposal.total_cost || existingProposal.budget_requested || '0'),
                 description: existingProposal.description || '',
                 aop_project_id: existingProposal.aop_project_id || '',
-                category: existingProposal.category as 'budgeted' | 'unbudgeted',  // Use category field directly
+                category: existingProposal.category as 'budgeted' | 'unbudgeted',
                 department_id: existingProposal.department_id || '',
                 justification: existingProposal.justification || '',
                 payback_roi: existingProposal.payback_roi || '',
@@ -180,9 +188,11 @@ export const FormProposal = ({
                 cross_util_initiator_selections: existingProposal.cross_util_initiator_selections || []
             };
 
+            console.log('📝 Resetting form with mapped data:', { category: mappedData.category });
+            
             // Reset form with existing data
             reset(mappedData);
-            setIsFormInitialized(true);  // Mark as initialized
+            setIsFormInitialized(true);
         }
     }, [isEditMode, existingProposal, isLoadingProposal, isLoadingAOP, reset, aopProjects.length, isFormInitialized]);
 
@@ -760,13 +770,15 @@ export const FormProposal = ({
     // Removed automatic autofill on attachment upload
     // User must explicitly click the Smart Autofill button
 
-    // In edit mode, show loading only while fetching proposal data
-    if (isEditMode && isLoadingProposal) {
+    // In edit mode, show loading while fetching proposal data OR waiting for form to initialize
+    if (isEditMode && (isLoadingProposal || !isFormInitialized)) {
         return (
             <div className="px-6 py-4 flex items-center justify-center min-h-[400px]">
                 <div className="flex flex-col items-center gap-3">
                     <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                    <p className="text-sm text-muted-foreground">Loading proposal...</p>
+                    <p className="text-sm text-muted-foreground">
+                        {isLoadingProposal ? 'Loading proposal...' : 'Initializing form...'}
+                    </p>
                 </div>
             </div>
         );

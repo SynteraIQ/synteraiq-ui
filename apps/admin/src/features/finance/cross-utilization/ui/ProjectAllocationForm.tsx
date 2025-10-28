@@ -40,6 +40,13 @@ export const ProjectAllocationForm = ({
     enabled: !!departmentId && !!fiscalYear,
   });
 
+  console.log('🔍 ProjectAllocationForm:', {
+    departmentId,
+    fiscalYear,
+    projectsCount: projects.length,
+    isLoading,
+  });
+
   // Calculate totals
   const totalAllocated = useMemo(() => {
     return allocations.reduce((sum, alloc) => sum + (alloc.allocated_amount || 0), 0);

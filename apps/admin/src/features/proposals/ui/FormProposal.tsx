@@ -160,21 +160,21 @@ export const FormProposal = ({
         });
 
         if (isEditMode && !isLoadingProposal && existingProposal) {
+            // Determine if proposal is budgeted (check both category field and is_budgeted for compatibility)
+            const isBudgeted = existingProposal.category === 'budgeted' || existingProposal.is_budgeted === true;
+            
             // If it's a budgeted proposal, wait for AOP projects to load
-            if (existingProposal.is_budgeted && isLoadingAOP) {
+            if (isBudgeted && isLoadingAOP) {
                 console.log('[FormProposal useEffect] Waiting for AOP projects to load...');
                 return;
             }
             
             console.log('[FormProposal useEffect] Mapping existing proposal to form...');
-            
-            // Debug: Check is_budgeted value
-            console.log('[FormProposal useEffect] is_budgeted value:', existingProposal.is_budgeted, typeof existingProposal.is_budgeted);
-            console.log('[FormProposal useEffect] category field:', existingProposal.category);
+            console.log('[FormProposal useEffect] Category:', existingProposal.category, 'is_budgeted:', existingProposal.is_budgeted, 'Resolved:', isBudgeted);
             
             // For budgeted proposals, get the name from the selected AOP project
             let proposalName = existingProposal.name || '';
-            if (existingProposal.is_budgeted && existingProposal.aop_project_id) {
+            if (isBudgeted && existingProposal.aop_project_id) {
                 const selectedProject = aopProjects.find(p => p.id === existingProposal.aop_project_id);
                 if (selectedProject) {
                     proposalName = selectedProject.name;
@@ -189,7 +189,7 @@ export const FormProposal = ({
                 amount: typeof existingProposal.amount === 'number' ? existingProposal.amount : parseFloat(existingProposal.amount || existingProposal.total_cost || existingProposal.budget_requested || '0'),
                 description: existingProposal.description || '',
                 aop_project_id: existingProposal.aop_project_id || '',
-                category: existingProposal.is_budgeted ? 'budgeted' : 'unbudgeted',
+                category: (existingProposal.category as 'budgeted' | 'unbudgeted') || (existingProposal.is_budgeted ? 'budgeted' : 'unbudgeted'),
                 department_id: existingProposal.department_id || '',
                 justification: existingProposal.justification || '',
                 payback_roi: existingProposal.payback_roi || '',

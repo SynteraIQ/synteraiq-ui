@@ -156,12 +156,6 @@ export const FormProposal = ({
             }
             
             // Map the existing proposal data to form values
-            console.log('🔍 Edit Mode - Raw API Response:', {
-                category: existingProposal.category,
-                is_budgeted: existingProposal.is_budgeted,
-                aop_project_id: existingProposal.aop_project_id
-            });
-
             const mappedData: ProposalFormValues = {
                 name: proposalName,
                 proposal_no: existingProposal.proposal_no || '',
@@ -179,8 +173,6 @@ export const FormProposal = ({
                 cross_util_type: existingProposal.cross_util_type || 'none',
                 cross_util_initiator_selections: existingProposal.cross_util_initiator_selections || []
             };
-
-            console.log('📝 Mapped Form Data - category:', mappedData.category);
 
             // Reset form with existing data
             reset(mappedData);

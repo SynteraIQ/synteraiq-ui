@@ -61,6 +61,9 @@ export interface WorkflowSchemaContextValue {
     openPalette: (callback: (nodeType: NodeType) => void, filter?: PaletteFilter) => void;
     closePalette: () => void;
     togglePalette: () => void;
+    // Zoom state management
+    pendingZoomNodeId: string | null;
+    setPendingZoomNodeId: (nodeId: string | null) => void;
 }
 
 export const WorkflowSchemaContext = createContext<WorkflowSchemaContextValue | undefined>(undefined);
@@ -101,6 +104,9 @@ export function WorkflowSchemaProvider({
     const [isPaletteOpen, setIsPaletteOpen] = useState<boolean>(false);
     const [paletteFilter, setPaletteFilter] = useState<PaletteFilter | null>(null);
     const [paletteCallback, setPaletteCallback] = useState<((nodeType: NodeType) => void) | null>(null);
+
+    // Zoom state management
+    const [pendingZoomNodeId, setPendingZoomNodeId] = useState<string | null>(null);
 
     // Wrapper to properly set the callback function
     const setOnNodeClick = useCallback((callback: NodeClickCallback | undefined) => {
@@ -279,6 +285,9 @@ export function WorkflowSchemaProvider({
             openPalette,
             closePalette,
             togglePalette,
+            // Zoom state management
+            pendingZoomNodeId,
+            setPendingZoomNodeId,
         }),
         [
             schema,
@@ -304,6 +313,8 @@ export function WorkflowSchemaProvider({
             openPalette,
             closePalette,
             togglePalette,
+            pendingZoomNodeId,
+            setPendingZoomNodeId,
         ]
     );
 

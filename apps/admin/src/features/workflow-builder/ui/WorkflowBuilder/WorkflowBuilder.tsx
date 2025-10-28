@@ -18,6 +18,7 @@ import {
     useEdgesState,
     useNodesState,
     useReactFlow,
+    useNodes,
     type Node,
     type Edge
 } from '@xyflow/react';
@@ -85,12 +86,78 @@ function getAbsoluteNodePosition(
     return { x, y };
 }
 
+/**
+ * Zoom to a specific node with animation
+ * @param nodeId - The ID of the node to zoom to
+ * @param getNode - Function to get node by ID
+ * @param setCenter - Function to set the center of the viewport
+ * @param delay - Delay in ms before zooming (default: 100ms)
+ * @returns Cleanup function
+ */
+function zoomToNode(
+    nodeId: string,
+    getNode: (id: string) => Node | undefined,
+    setCenter: (x: number, y: number, options?: { zoom?: number; duration?: number }) => void,
+    delay: number = 100
+): () => void {
+    console.log(`[zoomToNode] Called with nodeId: ${nodeId}, delay: ${delay}ms`);
+
+    const timeoutId = setTimeout(() => {
+        console.log(`[zoomToNode] Timeout fired after ${delay}ms, attempting to get node: ${nodeId}`);
+
+        const node = getNode(nodeId);
+        if (!node) {
+            console.error(`[zoomToNode] ERROR: Node not found with ID: ${nodeId}`);
+            return;
+        }
+
+        console.log(`[zoomToNode] Node found:`, {
+            id: node.id,
+            type: node.type,
+            position: node.position,
+            measured: node.measured,
+            width: node.width,
+            height: node.height,
+            parentId: node.parentId
+        });
+
+        // Calculate absolute position (handles nested nodes)
+        const absolutePos = getAbsoluteNodePosition(node, getNode);
+        const x = absolutePos.x;
+        const y = absolutePos.y;
+        const width = node.measured?.width ?? node.width ?? 150;
+        const height = node.measured?.height ?? node.height ?? 40;
+        const centerX = x + width / 2;
+        const centerY = y + height / 2;
+
+        console.log(`[zoomToNode] Calculated zoom position:`, {
+            x, y, width, height, centerX, centerY,
+            absolutePos,
+            relativePos: node.position,
+            hasMeasured: !!node.measured
+        });
+
+        console.log(`[zoomToNode] Calling setCenter(${centerX}, ${centerY}, { zoom: 1.5, duration: 800 })`);
+
+        // Zoom to the node with animation
+        setCenter(centerX, centerY, { zoom: 1.5, duration: 800 });
+
+        console.log(`[zoomToNode] setCenter called successfully`);
+    }, delay);
+
+    // Return cleanup function
+    return () => {
+        console.log(`[zoomToNode] Cleanup called for nodeId: ${nodeId}`);
+        clearTimeout(timeoutId);
+    };
+}
+
 function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, onSaveAsDraft, hideJsonView = false, isSubmitting = false, isSavingDraft = false, onNodeActions, onSelectNode, highlightStep, hideAddStepButton }: WorkflowBuilderProps) {
     // Determine if we're in execution view based on data presence
     const isExecutionView = !!executionStatusData && executionStatusData.length > 0;
 
     // Get palette state and controls from context
-    const { isPaletteOpen, paletteFilter, paletteCallback, togglePalette, closePalette } = useWorkflowSchemaContext();
+    const { isPaletteOpen, paletteFilter, paletteCallback, togglePalette, closePalette, pendingZoomNodeId, setPendingZoomNodeId } = useWorkflowSchemaContext();
 
     // Define custom node types outside component to prevent re-renders
     const nodeTypes = {
@@ -128,12 +195,70 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
     const { isValidConnection } = useConnectionValidation();
     const { setSchema, setReadonly, setOnNodeClick } = useWorkflowSchemaContext();
     const { getNodes, getEdges, getNode, setCenter, setNodes: setNodesFlow, setEdges: setEdgesFlow } = useReactFlow();
+    const reactFlowNodes = useNodes(); // Reactive nodes array for zoom detection
 
     // Initialize history hook (only in builder mode)
     const { canUndo, canRedo, undo, redo, takeSnapshot } = useWorkflowHistory(parsedInitialNodes, template.edges, {
         maxHistorySize: 50,
         debounceMs: 500,
     });
+
+    // Reactive zoom effect - watches for newly added nodes and zooms when they have dimensions
+    useEffect(() => {
+        if (!pendingZoomNodeId) return;
+
+        console.log(`[WorkflowBuilder] Watching for node to be measured: ${pendingZoomNodeId}`);
+
+        // Find the target node in the reactive nodes array
+        const targetNode = reactFlowNodes.find(n => n.id === pendingZoomNodeId);
+
+        if (!targetNode) {
+            console.log(`[WorkflowBuilder] Node not found yet: ${pendingZoomNodeId}`);
+            return;
+        }
+
+        // Check if node has been measured (has dimensions)
+        const hasDimensions = !!(targetNode.measured?.width || targetNode.width);
+
+        console.log(`[WorkflowBuilder] Node found:`, {
+            id: targetNode.id,
+            hasMeasured: !!targetNode.measured,
+            measured: targetNode.measured,
+            width: targetNode.width,
+            height: targetNode.height,
+            hasDimensions
+        });
+
+        if (!hasDimensions) {
+            console.log(`[WorkflowBuilder] Node not measured yet, waiting...`);
+            return;
+        }
+
+        // Node has dimensions, perform zoom!
+        console.log(`[WorkflowBuilder] Node is measured, zooming now!`);
+
+        // Calculate absolute position (handles nested nodes)
+        const absolutePos = getAbsoluteNodePosition(targetNode, getNode);
+        const x = absolutePos.x;
+        const y = absolutePos.y;
+        const width = targetNode.measured?.width ?? targetNode.width ?? 150;
+        const height = targetNode.measured?.height ?? targetNode.height ?? 40;
+        const centerX = x + width / 2;
+        const centerY = y + height / 2;
+
+        console.log(`[WorkflowBuilder] Calculated zoom position:`, {
+            x, y, width, height, centerX, centerY,
+            absolutePos,
+            relativePos: targetNode.position
+        });
+
+        // Zoom to the node with animation
+        setCenter(centerX, centerY, { zoom: 1.5, duration: 800 });
+
+        // Clear the pending zoom state
+        setPendingZoomNodeId(null);
+        console.log(`[WorkflowBuilder] Zoom complete, cleared pending state`);
+    }, [reactFlowNodes, pendingZoomNodeId, getNode, setCenter, setPendingZoomNodeId]);
 
     // Handle node click - open side panel with selected node
     const handleNodeClickInternal = useCallback((node: Node) => {
@@ -193,6 +318,11 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
             _setNodes((nodes) => [...nodes, constrainedNode]);
             toast.success(`Added ${workflowSchemaConfig.nodeSchemas[stepType]?.display.label || stepType}`);
             closePalette();
+
+            // Zoom to the newly added node
+            console.log(`[handleAddStep] PATH 1 (missing handles): About to zoom to node ${constrainedNode.id}`);
+            zoomToNode(constrainedNode.id, getNode, setCenter, 3000);
+
             return;
         }
 
@@ -239,6 +369,11 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
             _setNodes((nodes) => [...nodes, constrainedNode]);
             toast.success(`Added ${workflowSchemaConfig.nodeSchemas[stepType]?.display.label || stepType}`);
             closePalette();
+
+            // Zoom to the newly added node
+            console.log(`[handleAddStep] PATH 2 (no terminal): About to zoom to node ${constrainedNode.id}`);
+            zoomToNode(constrainedNode.id, getNode, setCenter, 500);
+
             return;
         }
 
@@ -254,6 +389,11 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
             _setNodes((nodes) => [...nodes, constrainedNode]);
             toast.success(`Added ${workflowSchemaConfig.nodeSchemas[stepType]?.display.label || stepType}`);
             closePalette();
+
+            // Zoom to the newly added node
+            console.log(`[handleAddStep] PATH 3 (no incoming edge): About to zoom to node ${constrainedNode.id}`);
+            zoomToNode(constrainedNode.id, getNode, setCenter, 3000);
+
             return;
         }
 
@@ -307,7 +447,11 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
 
         // Close the palette after adding a step
         closePalette();
-    }, [getNodes, getEdges, _setNodes, _setEdges, workflowSchemaConfig, closePalette]);
+
+        // Zoom to the newly added node
+        console.log(`[handleAddStep] PATH 4 (main path): About to zoom to node ${constrainedNode.id}`);
+        zoomToNode(constrainedNode.id, getNode, setCenter, 500);
+    }, [getNodes, getEdges, _setNodes, _setEdges, workflowSchemaConfig, closePalette, getNode, setCenter]);
 
     // Use workflow execution hook - enabled when execution data is present
     useWorkflowExecution(executionStatusData, isExecutionView);
@@ -316,38 +460,11 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
     useEffect(() => {
         if (!highlightStep) return;
 
-        let highlightTimeout: NodeJS.Timeout | null = null;
+        // Use the reusable zoomToNode function with a longer delay for initial load
+        const cleanup = zoomToNode(highlightStep, getNode, setCenter, 1000);
 
-        // Delay to ensure React Flow has rendered and calculated positions
-        const initTimeout = setTimeout(() => {
-            const node = getNode(highlightStep);
-            if (!node) {
-                console.warn('Node not found:', highlightStep);
-                return;
-            }
-
-            // Calculate absolute position (handles nested nodes)
-            const absolutePos = getAbsoluteNodePosition(node, getNode);
-            const x = absolutePos.x;
-            const y = absolutePos.y;
-            const width = node.measured?.width ?? node.width ?? 150;
-            const height = node.measured?.height ?? node.height ?? 40;
-            const centerX = x + width / 2;
-            const centerY = y + height / 2;
-
-            console.log('Zooming to node:', highlightStep, { x, y, width, height, centerX, centerY, absolutePos, relativePos: node.position });
-
-            // Zoom to the node with animation
-            setCenter(centerX, centerY, { zoom: 1.5, duration: 800 });
-
-        }, 1000); // 100ms delay to let React Flow initialize
-
-        // Cleanup both timeouts on unmount or when highlightStep changes
-        return () => {
-            clearTimeout(initTimeout);
-            if (highlightTimeout) clearTimeout(highlightTimeout);
-        };
-    }, [highlightStep, template.nodes]);
+        return cleanup;
+    }, [highlightStep, getNode, setCenter]);
 
     // Sync internal state when template prop changes
     useEffect(() => {

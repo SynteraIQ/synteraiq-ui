@@ -205,12 +205,12 @@ export const CrossUtilRequestDetail = ({
               </div>
               <div>
                 <span className="text-muted-foreground">Requested:</span>{' '}
-                <span className="font-semibold">{request.requested_amount.toFixed(1)} L</span>
+                <span className="font-semibold">{parseFloat(request.requested_amount.toString()).toFixed(1)} L</span>
               </div>
               <div>
                 <span className="text-muted-foreground">Allocated:</span>{' '}
                 <span className={`font-semibold ${isFullyAllocated ? 'text-green-600' : 'text-orange-600'}`}>
-                  {request.total_allocated.toFixed(1)} L
+                  {parseFloat(request.total_allocated.toString()).toFixed(1)} L
                 </span>
               </div>
             </div>
@@ -221,14 +221,14 @@ export const CrossUtilRequestDetail = ({
                 <div
                   className={`h-1.5 rounded-full ${isFullyAllocated ? 'bg-green-600' : 'bg-orange-600'}`}
                   style={{
-                    width: `${Math.min((request.total_allocated / request.requested_amount) * 100, 100)}%`,
+                    width: `${Math.min((parseFloat(request.total_allocated.toString()) / parseFloat(request.requested_amount.toString())) * 100, 100)}%`,
                   }}
                 />
               </div>
               <div className="flex justify-between text-xs text-muted-foreground">
-                <span>{((request.total_allocated / request.requested_amount) * 100).toFixed(0)}% allocated</span>
+                <span>{((parseFloat(request.total_allocated.toString()) / parseFloat(request.requested_amount.toString())) * 100).toFixed(0)}% allocated</span>
                 {!isFullyAllocated && (
-                  <span>{(request.requested_amount - request.total_allocated).toFixed(1)} L remaining</span>
+                  <span>{(parseFloat(request.requested_amount.toString()) - parseFloat(request.total_allocated.toString())).toFixed(1)} L remaining</span>
                 )}
               </div>
             </div>

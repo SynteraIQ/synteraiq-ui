@@ -96,105 +96,94 @@ export const ProjectAllocationForm = ({
   }
 
   return (
-    <div className="space-y-2">
-      {/* Compact header */}
-      <div className="flex items-center justify-between p-2 bg-muted/30 rounded text-xs">
+    <div className="space-y-3">
+      {/* Summary bar */}
+      <div className="flex gap-4 text-sm">
         <div>
           <span className="text-muted-foreground">Requested:</span>{' '}
-          <span className="font-semibold">{requestedAmount.toFixed(2)} Lacs</span>
+          <span className="font-medium">{requestedAmount.toFixed(1)} L</span>
         </div>
         <div>
           <span className="text-muted-foreground">Allocated:</span>{' '}
-          <span className={`font-semibold ${isFullyAllocated ? 'text-green-600' : 'text-amber-600'}`}>
-            {totalAllocated.toFixed(2)} Lacs
+          <span className={`font-medium ${isFullyAllocated ? 'text-green-600' : 'text-orange-600'}`}>
+            {totalAllocated.toFixed(1)} L
           </span>
         </div>
         {shortfall > 0 && (
           <div>
             <span className="text-muted-foreground">Shortfall:</span>{' '}
-            <span className="font-semibold text-red-600">{shortfall.toFixed(2)} Lacs</span>
+            <span className="font-medium text-red-600">{shortfall.toFixed(1)} L</span>
           </div>
         )}
       </div>
 
-      {/* Status indicator */}
-      {isFullyAllocated && !hasOverAllocation && (
-        <p className="text-xs text-green-600 flex items-center gap-1">
-          <CheckCircle2 className="h-3 w-3" />
-          Fully allocated - SPG step will auto-complete
-        </p>
-      )}
-      {hasOverAllocation && (
-        <p className="text-xs text-amber-600 flex items-center gap-1">
-          <AlertCircle className="h-3 w-3" />
-          Over-allocated by {(totalAllocated - requestedAmount).toFixed(2)} Lacs
-        </p>
-      )}
-      {shortfall > 0 && (
-        <p className="text-xs text-amber-600 flex items-center gap-1">
-          <AlertCircle className="h-3 w-3" />
-          SPG will allocate remaining {shortfall.toFixed(2)} Lacs
-        </p>
-      )}
+      {/* Table header */}
+      <div className="grid grid-cols-[1fr,100px,32px] gap-2 text-xs text-muted-foreground font-medium pb-1 border-b">
+        <div>AOP Project</div>
+        <div>Amount (Lacs)</div>
+        <div></div>
+      </div>
 
-      {/* Allocation rows */}
-      <div className="space-y-2 max-h-60 overflow-y-auto">
+      {/* Allocation rows - scrollable */}
+      <div className="space-y-1.5 max-h-[180px] overflow-y-auto pr-1">
         {allocations.map((allocation, index) => (
-          <div key={index} className="flex gap-2 items-center p-2 border rounded bg-card">
-            {/* Project selector */}
-            <div className="flex-1 min-w-0">
-              <select
-                value={allocation.aop_project_id}
-                onChange={(e) => handleUpdateAllocation(index, 'aop_project_id', e.target.value)}
-                className="w-full h-8 px-2 text-xs border rounded bg-background"
-              >
-                <option value="">Select Project</option>
-                {projects.map((project) => (
-                  <option key={project.id} value={project.id}>
-                    {project.project_name} ({project.available_budget?.toFixed(1) || 0} Lacs)
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div key={index} className="grid grid-cols-[1fr,100px,32px] gap-2 items-center">
+            {/* Project dropdown */}
+            <select
+              value={allocation.aop_project_id}
+              onChange={(e) => handleUpdateAllocation(index, 'aop_project_id', e.target.value)}
+              className="w-full h-8 px-2 text-sm border rounded"
+            >
+              <option value="">Select project...</option>
+              {projects.map((project) => (
+                <option key={project.id} value={project.id}>
+                  {project.project_name} ({project.available_budget?.toFixed(1) || 0}L)
+                </option>
+              ))}
+            </select>
 
             {/* Amount input */}
-            <div className="w-24">
-              <Input
-                type="number"
-                placeholder="Lacs"
-                value={allocation.allocated_amount || ''}
-                onChange={(e) => handleUpdateAllocation(index, 'allocated_amount', parseFloat(e.target.value) || 0)}
-                className="h-8 text-xs"
-                step="0.01"
-                min="0"
-              />
-            </div>
+            <Input
+              type="number"
+              placeholder="0.0"
+              value={allocation.allocated_amount || ''}
+              onChange={(e) => handleUpdateAllocation(index, 'allocated_amount', parseFloat(e.target.value) || 0)}
+              className="h-8 text-sm"
+              step="0.1"
+              min="0"
+            />
 
-            {/* Remove button */}
-            <Button
-              variant="ghost"
-              size="sm"
+            {/* Remove icon */}
+            <button
+              type="button"
               onClick={() => handleRemoveProject(index)}
-              className="h-8 w-8 p-0"
+              className="h-8 w-8 flex items-center justify-center hover:bg-muted rounded"
               title="Remove"
             >
-              <Trash2 className="h-3 w-3 text-destructive" />
-            </Button>
+              <Trash2 className="h-4 w-4 text-muted-foreground hover:text-destructive" />
+            </button>
           </div>
         ))}
       </div>
 
-      {/* Add project button */}
-      <Button
-        variant="outline"
-        size="sm"
+      {/* Add button */}
+      <button
+        type="button"
         onClick={handleAddProject}
-        className="w-full h-8 text-xs"
         disabled={allocations.length >= projects.length}
+        className="w-full h-8 flex items-center justify-center gap-1.5 text-sm text-muted-foreground hover:text-foreground border border-dashed rounded hover:border-solid hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        <Plus className="h-3 w-3 mr-1" />
+        <Plus className="h-4 w-4" />
         Add Project
-      </Button>
+      </button>
+
+      {/* Status message */}
+      {isFullyAllocated && (
+        <p className="text-xs text-green-600">✓ SPG step will auto-complete</p>
+      )}
+      {shortfall > 0 && (
+        <p className="text-xs text-orange-600">→ SPG must allocate remaining {shortfall.toFixed(1)}L</p>
+      )}
     </div>
   );
 };

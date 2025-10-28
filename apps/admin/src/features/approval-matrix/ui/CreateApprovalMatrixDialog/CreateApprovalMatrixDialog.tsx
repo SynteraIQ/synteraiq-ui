@@ -49,6 +49,7 @@ export const CreateApprovalMatrixDialog = ({
   const [matrixDescription, setMatrixDescription] = useState('');
   const [amountMin, setAmountMin] = useState('');
   const [amountMax, setAmountMax] = useState('');
+  const [category, setCategory] = useState<'budgeted' | 'unbudgeted'>('budgeted');
   const [priority, setPriority] = useState('50');
   const [approvalLevels, setApprovalLevels] = useState<ApprovalLevelData[]>([
     { level: 1, business_role_code: '', sla_hours: 24, can_delegate: false }
@@ -128,6 +129,7 @@ export const CreateApprovalMatrixDialog = ({
     try {
       const conditions: Record<string, any> = {
         amount_min: parseFloat(amountMin),
+        is_budgeted: category === 'budgeted',  // Add category condition
       };
       
       if (amountMax) {
@@ -156,6 +158,7 @@ export const CreateApprovalMatrixDialog = ({
     setMatrixDescription('');
     setAmountMin('');
     setAmountMax('');
+    setCategory('budgeted');
     setPriority('50');
     setApprovalLevels([
       { level: 1, business_role_code: '', sla_hours: 24, can_delegate: false }
@@ -233,6 +236,22 @@ export const CreateApprovalMatrixDialog = ({
                   <p className="text-xs text-red-500 mt-1">{errors.amountMax}</p>
                 )}
               </div>
+            </div>
+
+            <div>
+              <Label htmlFor="category">Category *</Label>
+              <Select value={category} onValueChange={(value: 'budgeted' | 'unbudgeted') => setCategory(value)}>
+                <SelectTrigger id="category">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="budgeted">Budgeted</SelectItem>
+                  <SelectItem value="unbudgeted">Unbudgeted</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground mt-1">
+                Apply this matrix to budgeted or unbudgeted proposals
+              </p>
             </div>
 
             <div>

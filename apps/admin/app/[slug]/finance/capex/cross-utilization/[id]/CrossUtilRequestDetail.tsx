@@ -327,6 +327,64 @@ export const CrossUtilRequestDetail = ({
             )}
           </div>
 
+          {/* HOD Allocation Form (if can allocate and type is external) */}
+          {request.type === 'external' && request.status !== 'approved' && request.status !== 'rejected' && (
+            <div className="border border-border rounded-md p-4 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-base font-semibold">HOD: Allocate from Projects</h2>
+                {!showAllocationForm && allocations.length === 0 && (
+                  <Button
+                    size="sm"
+                    onClick={() => setShowAllocationForm(true)}
+                    className="h-8"
+                  >
+                    <DollarSign className="h-4 w-4 mr-1" />
+                    Allocate Budgets
+                  </Button>
+                )}
+              </div>
+
+              {showAllocationForm ? (
+                <div className="space-y-4">
+                  <ProjectAllocationForm
+                    departmentId={request.requesting_entity_id}
+                    fiscalYear={new Date().getFullYear()}
+                    requestedAmount={parseFloat(request.requested_amount.toString())}
+                    onAllocationsChange={setProjectAllocations}
+                  />
+                  
+                  <div className="flex gap-2 justify-end">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setShowAllocationForm(false);
+                        setProjectAllocations([]);
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      size="sm"
+                      onClick={handleAllocateProjects}
+                      disabled={projectAllocations.length === 0 || allocateProjectsMutation.isPending}
+                    >
+                      {allocateProjectsMutation.isPending ? 'Allocating...' : 'Save Allocations'}
+                    </Button>
+                  </div>
+                </div>
+              ) : allocations.length > 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  Allocations have been saved. Return to approvals to complete the approval action.
+                </p>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  As HOD, allocate budget from your department's AOP projects to fulfill this cross-utilization request.
+                </p>
+              )}
+            </div>
+          )}
+
           {/* Approval Section (if can approve) */}
           {canApprove && (
             <div className="border border-border rounded-md p-4 space-y-4">

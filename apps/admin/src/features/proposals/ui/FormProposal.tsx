@@ -168,9 +168,19 @@ export const FormProposal = ({
             
             console.log('[FormProposal useEffect] Mapping existing proposal to form...');
             
+            // For budgeted proposals, get the name from the selected AOP project
+            let proposalName = existingProposal.name || '';
+            if (existingProposal.is_budgeted && existingProposal.aop_project_id) {
+                const selectedProject = aopProjects.find(p => p.id === existingProposal.aop_project_id);
+                if (selectedProject) {
+                    proposalName = selectedProject.name;
+                    console.log('[FormProposal useEffect] Set proposal name from AOP project:', proposalName);
+                }
+            }
+            
             // Map the existing proposal data to form values
             const mappedData: ProposalFormValues = {
-                name: existingProposal.name || '',
+                name: proposalName,
                 proposal_no: existingProposal.proposal_no || '',
                 amount: typeof existingProposal.amount === 'number' ? existingProposal.amount : parseFloat(existingProposal.amount || existingProposal.total_cost || existingProposal.budget_requested || '0'),
                 description: existingProposal.description || '',
@@ -873,12 +883,13 @@ export const FormProposal = ({
                         />
                     </div>
 
-                    {/* Proposal Name - Editable dropdown when Budgeted is selected */}
+                    {/* AOP Project / Proposal Name - Dropdown for budgeted, text input for unbudgeted */}
                     <div>
                         {formData.category === 'budgeted' ? (
                             <>
                                 <label className="block text-xs font-medium text-foreground mb-1">
-                                    Proposal Name*
+                                    AOP Project*
+                                    <span className="text-xs text-muted-foreground ml-1">(Proposal name will be set from project)</span>
                                 </label>
                                 <Select
                                     value={formData.aop_project_id || ''}

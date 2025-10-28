@@ -37,9 +37,9 @@ export const useFetchWorkflows = (options: UseFetchWorkflowsOptions = {}) => {
         queryFn: async () => {
             const params = new URLSearchParams();
             // Always explicitly send the parameter for clearer FastAPI validation
-            params.append('include_inactive', include_inactive ? 'true' : 'false');
+            // params.append('include_inactive', include_inactive ? 'true' : 'false');
 
-            const response = await fetchClient(`/workflows/list?${params}`);
+            const response = await fetchClient(`/workflows/list`);
 
             if (!response.ok) {
                 const error = await response.json();

@@ -12,5 +12,8 @@ export interface AddNodeButtonProps {
 
     /** Callback when a node type is selected from the catalogue */
     onNodeSelect: (nodeType: NodeType) => void;
+
+    /** Whether to close the palette after selecting a node (default: false) */
+    closeOnSelect?: boolean;
 }
 

@@ -6,6 +6,7 @@ import {
     NodeSchema,
     HandleSchema,
     NodeDataSchema,
+    NodeType,
 } from '../model/workflow-schema.types';
 
 /** Node action definition */
@@ -24,6 +25,13 @@ export type NodeSelectCallback = (node: Node, executionData?: any) => void;
 
 /** Callback when a node is clicked */
 export type NodeClickCallback = (node: Node) => void;
+
+/** Palette filter configuration */
+export interface PaletteFilter {
+    allowedNodeTypes?: NodeType[];
+    blockedNodeTypes?: NodeType[];
+    closeOnSelect?: boolean;
+}
 
 export interface WorkflowSchemaContextValue {
     schema: WorkflowSchema | null;
@@ -46,6 +54,13 @@ export interface WorkflowSchemaContextValue {
     getBlockedChildrenTypes: (nodeType: string) => string[];
     getEmptyStateMessage: (nodeType: string) => string | undefined;
     isLabelEditable: (nodeType: string) => boolean;
+    // Palette state management
+    isPaletteOpen: boolean;
+    paletteFilter: PaletteFilter | null;
+    paletteCallback: ((nodeType: NodeType) => void) | null;
+    openPalette: (callback: (nodeType: NodeType) => void, filter?: PaletteFilter) => void;
+    closePalette: () => void;
+    togglePalette: () => void;
 }
 
 export const WorkflowSchemaContext = createContext<WorkflowSchemaContextValue | undefined>(undefined);
@@ -82,10 +97,39 @@ export function WorkflowSchemaProvider({
     const [readonly, setReadonly] = useState<boolean>(initialReadonly);
     const [onNodeClick, setOnNodeClickState] = useState<NodeClickCallback | undefined>(undefined);
 
+    // Palette state management
+    const [isPaletteOpen, setIsPaletteOpen] = useState<boolean>(false);
+    const [paletteFilter, setPaletteFilter] = useState<PaletteFilter | null>(null);
+    const [paletteCallback, setPaletteCallback] = useState<((nodeType: NodeType) => void) | null>(null);
+
     // Wrapper to properly set the callback function
     const setOnNodeClick = useCallback((callback: NodeClickCallback | undefined) => {
         setOnNodeClickState(() => callback);
     }, []);
+
+    // Palette control methods
+    const openPalette = useCallback((callback: (nodeType: NodeType) => void, filter?: PaletteFilter) => {
+        setPaletteCallback(() => callback);
+        setPaletteFilter(filter || null);
+        setIsPaletteOpen(true);
+    }, []);
+
+    const closePalette = useCallback(() => {
+        setIsPaletteOpen(false);
+        setPaletteFilter(null);
+        setPaletteCallback(null);
+    }, []);
+
+    const togglePalette = useCallback(() => {
+        if (isPaletteOpen) {
+            closePalette();
+        } else {
+            // When toggling open without specific filter/callback, use defaults
+            setPaletteFilter(null);
+            setPaletteCallback(null);
+            setIsPaletteOpen(true);
+        }
+    }, [isPaletteOpen, closePalette]);
 
     // Memoized getter functions to prevent unnecessary re-renders
     const getNodeSchema = useCallback(
@@ -228,6 +272,13 @@ export function WorkflowSchemaProvider({
             getBlockedChildrenTypes,
             getEmptyStateMessage,
             isLabelEditable,
+            // Palette state management
+            isPaletteOpen,
+            paletteFilter,
+            paletteCallback,
+            openPalette,
+            closePalette,
+            togglePalette,
         }),
         [
             schema,
@@ -247,6 +298,12 @@ export function WorkflowSchemaProvider({
             getBlockedChildrenTypes,
             getEmptyStateMessage,
             isLabelEditable,
+            isPaletteOpen,
+            paletteFilter,
+            paletteCallback,
+            openPalette,
+            closePalette,
+            togglePalette,
         ]
     );
 

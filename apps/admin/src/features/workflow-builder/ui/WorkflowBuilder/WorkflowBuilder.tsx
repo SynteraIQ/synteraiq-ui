@@ -89,6 +89,9 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
     // Determine if we're in execution view based on data presence
     const isExecutionView = !!executionStatusData && executionStatusData.length > 0;
 
+    // Get palette state and controls from context
+    const { isPaletteOpen, paletteFilter, paletteCallback, togglePalette, closePalette } = useWorkflowSchemaContext();
+
     // Define custom node types outside component to prevent re-renders
     const nodeTypes = {
         approval: DynamicNode,
@@ -118,7 +121,6 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
     const [outputDialogOpen, setOutputDialogOpen] = useState(false);
     const [selectedNode, setSelectedNode] = useState<Node | null>(null);
     const [isPanelOpen, setIsPanelOpen] = useState(false);
-    const [isPaletteOpen, setIsPaletteOpen] = useState(false);
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
     const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
@@ -191,7 +193,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
             // Fallback: just add the node at the end
             _setNodes((nodes) => [...nodes, constrainedNode]);
             toast.success(`Added ${workflowSchemaConfig.nodeSchemas[stepType]?.display.label || stepType}`);
-            setIsPaletteOpen(false);
+            closePalette();
             return;
         }
 
@@ -237,7 +239,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
 
             _setNodes((nodes) => [...nodes, constrainedNode]);
             toast.success(`Added ${workflowSchemaConfig.nodeSchemas[stepType]?.display.label || stepType}`);
-            setIsPaletteOpen(false);
+            closePalette();
             return;
         }
 
@@ -252,7 +254,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
             // Fallback: add at the end
             _setNodes((nodes) => [...nodes, constrainedNode]);
             toast.success(`Added ${workflowSchemaConfig.nodeSchemas[stepType]?.display.label || stepType}`);
-            setIsPaletteOpen(false);
+            closePalette();
             return;
         }
 
@@ -305,8 +307,8 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
         toast.success(`Added ${workflowSchemaConfig.nodeSchemas[stepType]?.display.label || stepType}`);
 
         // Close the palette after adding a step
-        setIsPaletteOpen(false);
-    }, [getNodes, getEdges, _setNodes, _setEdges, workflowSchemaConfig]);
+        closePalette();
+    }, [getNodes, getEdges, _setNodes, _setEdges, workflowSchemaConfig, closePalette]);
 
     // Use workflow execution hook - enabled when execution data is present
     useWorkflowExecution(executionStatusData, isExecutionView);
@@ -682,7 +684,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                         {/* Add Step Button - only in builder mode */}
                         {!isExecutionView && !hideAddStepButton && (
                             <Button
-                                onClick={() => setIsPaletteOpen(!isPaletteOpen)}
+                                onClick={togglePalette}
                                 size="sm"
                                 variant={isPaletteOpen ? "default" : "outline"}
                                 className="gap-2"
@@ -767,7 +769,12 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
 
                 {/* Step Palette - Show only when isPaletteOpen is true */}
                 {!isExecutionView && isPaletteOpen && !hideAddStepButton && (
-                    <StepPalette onAddStep={handleAddStep} />
+                    <StepPalette
+                        onAddStep={paletteCallback || handleAddStep}
+                        allowedNodeTypes={paletteFilter?.allowedNodeTypes}
+                        blockedNodeTypes={paletteFilter?.blockedNodeTypes}
+                        closeOnSelect={paletteFilter?.closeOnSelect}
+                    />
                 )}
             </div>
 

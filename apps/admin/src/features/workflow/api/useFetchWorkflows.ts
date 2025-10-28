@@ -36,9 +36,8 @@ export const useFetchWorkflows = (options: UseFetchWorkflowsOptions = {}) => {
         queryKey: ['workflows', { include_inactive }],
         queryFn: async () => {
             const params = new URLSearchParams();
-            if (include_inactive) {
-                params.append('include_inactive', 'true');
-            }
+            // Always explicitly send the parameter for clearer FastAPI validation
+            params.append('include_inactive', include_inactive ? 'true' : 'false');
 
             const response = await fetchClient(`/workflows/list?${params}`);
 

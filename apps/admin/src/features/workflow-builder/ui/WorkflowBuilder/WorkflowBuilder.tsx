@@ -678,23 +678,6 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                         </div>
                     )}
 
-                    {/* right side control buttons */}
-                    <div className="absolute top-4 right-4  flex flex-col gap-2">
-                        {/* Add Step Button - only in builder mode */}
-                        {!isExecutionView && !hideAddStepButton && (
-                            <Button
-                                onClick={togglePalette}
-                                size="sm"
-                                variant={isPaletteOpen ? "default" : "outline"}
-                                className="gap-2"
-                            >
-                                <Play className="h-4 w-4" />
-                                {isPaletteOpen ? 'Close Steps' : 'Add Step'}
-                            </Button>
-                        )}
-
-                    </div>
-
                     {/* Bottom action buttons - Save Draft and Submit */}
                     {!isExecutionView && (onSaveAsDraft || onSubmit) && (
                         <div className="absolute bottom-4 right-4 flex gap-2">

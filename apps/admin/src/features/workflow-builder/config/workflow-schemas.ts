@@ -164,6 +164,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 label: 'Group',
                 description: 'Group of steps',
                 category: 'Flow Control',
+                ignoreInCatalogue: true,
             },
             header: {
                 labelEditable: true,

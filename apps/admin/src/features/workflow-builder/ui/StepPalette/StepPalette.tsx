@@ -5,10 +5,14 @@ import { Button } from '@synteraiq/design-system';
 import { Plus } from 'lucide-react';
 import * as LucideIcons from 'lucide-react';
 import { useMemo } from 'react';
-import type { NodeSchema } from '@/src/features/workflow-builder/model/workflow-schema.types';
+import type { NodeSchema, NodeType } from '@/src/features/workflow-builder/model/workflow-schema.types';
+import { getFilteredNodeTypes } from '@/src/features/workflow-builder/utils/workflow-utils';
 
 interface StepPaletteProps {
     onAddStep: (stepType: string) => void;
+    allowedNodeTypes?: NodeType[];
+    blockedNodeTypes?: NodeType[];
+    closeOnSelect?: boolean;
 }
 
 interface StepTypeItem {
@@ -20,10 +24,10 @@ interface GroupedSteps {
     [category: string]: StepTypeItem[];
 }
 
-export function StepPalette({ onAddStep }: StepPaletteProps) {
-    const { schema } = useWorkflowSchemaContext();
+export function StepPalette({ onAddStep, allowedNodeTypes, blockedNodeTypes, closeOnSelect = false }: StepPaletteProps) {
+    const { schema, closePalette } = useWorkflowSchemaContext();
 
-    // Group step types by category
+    // Group step types by category with filtering
     const groupedSteps = useMemo<GroupedSteps>(() => {
         const groups: GroupedSteps = {};
 
@@ -32,7 +36,22 @@ export function StepPalette({ onAddStep }: StepPaletteProps) {
             return groups;
         }
 
-        Object.entries(schema.nodeSchemas).forEach(([type, nodeSchema]) => {
+        // Get all available node types from schema
+        const allNodeTypes = Object.keys(schema.nodeSchemas) as NodeType[];
+
+        // Apply filtering logic
+        const filteredTypes = getFilteredNodeTypes(
+            allowedNodeTypes,
+            blockedNodeTypes,
+            allNodeTypes
+        );
+
+        // Only process filtered types
+        filteredTypes.forEach((type) => {
+            const nodeSchema = schema.nodeSchemas[type];
+
+            if (!nodeSchema) return;
+
             // Skip steps that should be ignored in catalogue
             if (nodeSchema.display.ignoreInCatalogue) {
                 return;
@@ -56,7 +75,7 @@ export function StepPalette({ onAddStep }: StepPaletteProps) {
         });
 
         return groups;
-    }, [schema]);
+    }, [schema, allowedNodeTypes, blockedNodeTypes]);
 
     // Get icon component from schema
     const getIconComponent = (iconName?: string) => {
@@ -96,7 +115,12 @@ export function StepPalette({ onAddStep }: StepPaletteProps) {
                                         key={type}
                                         variant="outline"
                                         className="w-full justify-start gap-3 h-auto py-3 px-3 hover:bg-accent"
-                                        onClick={() => onAddStep(type)}
+                                        onClick={() => {
+                                            onAddStep(type);
+                                            if (closeOnSelect) {
+                                                closePalette();
+                                            }
+                                        }}
                                     >
                                         {/* Icon */}
                                         <div

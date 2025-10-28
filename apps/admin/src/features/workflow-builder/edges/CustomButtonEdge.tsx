@@ -16,7 +16,7 @@ import { useWorkflowSchemaContext } from '../providers/use-workflow-schema-conte
  * Features:
  * - Renders a standard Bezier edge path
  * - Shows a plus button at the edge midpoint
- * - Opens NodeCatalogue popover to select node type
+ * - Opens the Step Palette with filtering to select node type
  * - Automatically inserts node between connected nodes
  */
 export const CustomButtonEdge = memo(({
@@ -82,6 +82,7 @@ export const CustomButtonEdge = memo(({
                             allowedNodeTypes={sourceHandle?.connection?.allowedNodeTypes}
                             blockedNodeTypes={sourceHandle?.connection?.blockedNodeTypes}
                             onNodeSelect={createNode}
+                            closeOnSelect={true}
                         />
                     </div>
                 </EdgeLabelRenderer>

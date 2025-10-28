@@ -341,6 +341,7 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
                         allowedNodeTypes={bottomSourceHandle.connection?.allowedNodeTypes}
                         blockedNodeTypes={bottomSourceHandle.connection?.blockedNodeTypes}
                         onNodeSelect={createNode}
+                        closeOnSelect={true}
                     />
                 </div>
             )}

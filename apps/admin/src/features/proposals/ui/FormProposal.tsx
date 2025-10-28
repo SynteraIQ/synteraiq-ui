@@ -168,6 +168,10 @@ export const FormProposal = ({
             
             console.log('[FormProposal useEffect] Mapping existing proposal to form...');
             
+            // Debug: Check is_budgeted value
+            console.log('[FormProposal useEffect] is_budgeted value:', existingProposal.is_budgeted, typeof existingProposal.is_budgeted);
+            console.log('[FormProposal useEffect] category field:', existingProposal.category);
+            
             // For budgeted proposals, get the name from the selected AOP project
             let proposalName = existingProposal.name || '';
             if (existingProposal.is_budgeted && existingProposal.aop_project_id) {

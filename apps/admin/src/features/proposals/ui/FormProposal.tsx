@@ -901,7 +901,7 @@ export const FormProposal = ({
                             {isEditMode && <span className="text-xs text-muted-foreground ml-1">(Read-only after creation)</span>}
                         </label>
                         <Select
-                            value={formData.category || (isEditMode ? '' : 'unbudgeted')}
+                            value={formData.category || 'unbudgeted'}
                             onValueChange={(value) => handleCategoryChange(value as 'budgeted' | 'unbudgeted')}
                             options={[
                                 { value: 'unbudgeted', label: 'Unbudgeted' },

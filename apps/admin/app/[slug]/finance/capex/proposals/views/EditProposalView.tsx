@@ -62,14 +62,15 @@ export const EditProposalViewComponent = () => {
         // Error toast is already shown by FormProposal
     };
 
-
     useEffect(() => {
         if (!proposalId) {
+            console.warn("EditProposalView: No proposalId found, redirecting to list");
             toast.error("Proposal not found");
             handleBack();
             return;
         }
-    }, [viewProps && !proposalId]);
+        console.log("EditProposalView: Loading proposal with ID:", proposalId);
+    }, [proposalId]);
 
 
     return <IQPanelView quickActions={quickActions}>

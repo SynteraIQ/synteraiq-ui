@@ -1,7 +1,8 @@
 'use client';
 import { WorkflowBuilder } from '@/src/features/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
 import { useFetchWorkflowRunningStatus } from '@/src/features/workflow-builder/api/use-fetch-workflow-running-status';
-import { CAPEX_WORKFLOW_SCHEMA_CONFIG, CAPEX_DRAFT_WORKFLOW_DATA } from './workflow-config';
+import { getSchemaForWorkflowType } from '@/src/features/workflow-builder/config/workflow-schemas';
+import { createEmptyTemplate } from '@/src/features/workflow-builder/utils/template-generator';
 
 /**
  * Demo Workflow Page
@@ -16,10 +17,14 @@ export default function WorkflowPage() {
         enabled: true,
     });
 
+    // Get default schema config and template (same as builder page)
+    const schemaConfig = getSchemaForWorkflowType('capex');
+    const template = createEmptyTemplate();
+
     return (
         <WorkflowBuilder
-            workflowSchemaConfig={CAPEX_WORKFLOW_SCHEMA_CONFIG}
-            template={CAPEX_DRAFT_WORKFLOW_DATA}
+            workflowSchemaConfig={schemaConfig}
+            template={template}
         />
     );
 }

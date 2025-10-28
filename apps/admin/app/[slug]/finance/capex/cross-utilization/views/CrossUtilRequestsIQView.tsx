@@ -176,7 +176,7 @@ export const CrossUtilRequestsIQView = () => {
 
     const query = searchQuery.toLowerCase();
     return requests.filter(
-      (request) =>
+      (request: CrossUtilizationRequest) =>
         request.id.toLowerCase().includes(query) ||
         request.requesting_entity_name?.toLowerCase().includes(query) ||
         request.triggering_entity_name?.toLowerCase().includes(query) ||

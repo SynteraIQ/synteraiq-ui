@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { fetchClient } from '@/src/lib/api-client';
-import { CrossUtilizationRequest } from '../types';
+import { fetchClient } from '@/src/utils/api-client';
+import { CrossUtilizationRequest } from '../model/types';
 
 interface UseFetchCrossUtilByProposalOptions {
   proposalId: string;

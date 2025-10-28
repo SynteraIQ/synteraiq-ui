@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { fetchClient } from '@/src/lib/api-client';
+import { fetchClient } from '@/src/utils/api-client';
 
 interface ProjectAllocation {
   aop_project_id: string;

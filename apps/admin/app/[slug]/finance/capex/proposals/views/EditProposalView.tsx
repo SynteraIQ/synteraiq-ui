@@ -43,7 +43,8 @@ export const EditProposalViewComponent = () => {
         );
     }
 
-    const proposalId = viewProps.proposalId;
+    // Get proposalId from viewProps or URL params
+    const proposalId = viewProps.proposalId || searchParams.get('proposalId');
 
     const handleBack = () => {
         // Go back to proposals list view within same panel

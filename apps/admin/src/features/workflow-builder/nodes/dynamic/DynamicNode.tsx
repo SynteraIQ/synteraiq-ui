@@ -99,6 +99,16 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
         return handles.find(h => h.type === 'source' && h.position === NodePosition.Bottom);
     }, [handles]);
 
+    // Get parent's blocked children types if this node is inside a parent
+    const parentBlockedTypes = useMemo(() => {
+        if (!currentNode?.parentId) return [];
+        const parentNode = nodes.find(n => n.id === currentNode.parentId);
+        if (!parentNode || !parentNode.data?.nodeType) return [];
+        const parentNodeType = String(parentNode.data.nodeType);
+        const parentSchema = schema?.nodeSchemas[parentNodeType];
+        return parentSchema?.constraints?.blockedChildrenTypes || [];
+    }, [currentNode, nodes, schema]);
+
     // Use node creation hook for the bottom handle
     const { createNode } = useNodeCreation(id, bottomSourceHandle?.id || '');
 
@@ -339,7 +349,10 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
                 >
                     <AddNodeButton
                         allowedNodeTypes={bottomSourceHandle.connection?.allowedNodeTypes}
-                        blockedNodeTypes={bottomSourceHandle.connection?.blockedNodeTypes}
+                        blockedNodeTypes={[
+                            ...(bottomSourceHandle.connection?.blockedNodeTypes || []),
+                            ...parentBlockedTypes
+                        ]}
                         onNodeSelect={createNode}
                         closeOnSelect={true}
                     />

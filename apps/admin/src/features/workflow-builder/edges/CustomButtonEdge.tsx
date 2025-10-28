@@ -1,10 +1,11 @@
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import {
     BaseEdge,
     EdgeLabelRenderer,
     getBezierPath,
     type EdgeProps,
     useReactFlow,
+    useNodes,
 } from '@xyflow/react';
 import { AddNodeButton } from '../ui/AddNodeButton/AddNodeButton';
 import { useNodeCreation } from '../hooks/use-node-creation';
@@ -33,6 +34,7 @@ export const CustomButtonEdge = memo(({
 }: EdgeProps) => {
     const { getNode } = useReactFlow();
     const { schema } = useWorkflowSchemaContext();
+    const nodes = useNodes();
 
     // Get the source node to find its handles
     const sourceNode = getNode(source);
@@ -43,6 +45,16 @@ export const CustomButtonEdge = memo(({
         ? schema.nodeSchemas[sourceNodeType]?.handles
         : [];
     const sourceHandle = sourceHandles?.find((h: { id: string | null | undefined }) => h.id === sourceHandleId);
+
+    // Get parent's blocked children types if the source node is inside a parent
+    const parentBlockedTypes = useMemo(() => {
+        if (!sourceNode?.parentId) return [];
+        const parentNode = nodes.find(n => n.id === sourceNode.parentId);
+        if (!parentNode || !parentNode.data?.nodeType) return [];
+        const parentNodeType = String(parentNode.data.nodeType);
+        const parentSchema = schema?.nodeSchemas[parentNodeType];
+        return parentSchema?.constraints?.blockedChildrenTypes || [];
+    }, [sourceNode, nodes, schema]);
 
     // Check if adding nodes is allowed
     const globalCanAdd = schema?.constraints?.canAdd ?? true; // default true
@@ -80,7 +92,10 @@ export const CustomButtonEdge = memo(({
                     >
                         <AddNodeButton
                             allowedNodeTypes={sourceHandle?.connection?.allowedNodeTypes}
-                            blockedNodeTypes={sourceHandle?.connection?.blockedNodeTypes}
+                            blockedNodeTypes={[
+                                ...(sourceHandle?.connection?.blockedNodeTypes || []),
+                                ...parentBlockedTypes
+                            ]}
                             onNodeSelect={createNode}
                             closeOnSelect={true}
                         />

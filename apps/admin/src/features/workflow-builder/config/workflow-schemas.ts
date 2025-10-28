@@ -171,7 +171,6 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             },
             constraints: {
                 isGroup: true,
-                allowedChildrenTypes: ['role', 'autoApproval', 'emailNotification'],
                 blockedChildrenTypes: ['parallel', 'sequential'],
                 deletable: true,
                 canAdd: true,
@@ -568,6 +567,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     id: 'email-source',
                     type: 'source',
                     position: 'bottom',
+
                 },
             ],
             dataSchema: {

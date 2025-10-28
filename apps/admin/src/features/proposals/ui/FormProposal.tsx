@@ -51,12 +51,6 @@ export const FormProposal = ({
         enabled: isEditMode
     });
 
-    // Debug logging for proposal loading
-    console.log('[FormProposal] Edit mode:', isEditMode);
-    console.log('[FormProposal] Proposal ID:', proposalIdToEdit);
-    console.log('[FormProposal] Loading proposal:', isLoadingProposal);
-    console.log('[FormProposal] Existing proposal:', existingProposal);
-    console.log('[FormProposal] Error:', proposalError);
 
     // Fetch AOP projects - can be conditionally enabled if needed
     const { data: aopResponse, isLoading: isLoadingAOP, refetch: refetchAOP } = useFetchAOPProjects()
@@ -143,34 +137,14 @@ export const FormProposal = ({
 
     // Effect to populate form with existing proposal data when in edit mode
     useEffect(() => {
-        console.log('=== EDIT MODE DEBUG ===');
-        console.log('isEditMode:', isEditMode);
-        console.log('existingProposal:', existingProposal);
-        console.log('isLoadingProposal:', isLoadingProposal);
-        
-        // Wait for data to load
-        console.log('[FormProposal useEffect] Triggered with:', { 
-            isEditMode, 
-            isLoadingProposal,
-            isLoadingAOP,
-            hasExistingProposal: !!existingProposal,
-            existingProposalName: existingProposal?.name,
-            isBudgeted: existingProposal?.is_budgeted,
-            aopProjectsCount: aopProjects.length
-        });
-
         if (isEditMode && !isLoadingProposal && existingProposal) {
             // Determine if proposal is budgeted (check both category field and is_budgeted for compatibility)
             const isBudgeted = existingProposal.category === 'budgeted' || existingProposal.is_budgeted === true;
             
             // If it's a budgeted proposal, wait for AOP projects to load
             if (isBudgeted && isLoadingAOP) {
-                console.log('[FormProposal useEffect] Waiting for AOP projects to load...');
                 return;
             }
-            
-            console.log('[FormProposal useEffect] Mapping existing proposal to form...');
-            console.log('[FormProposal useEffect] Category:', existingProposal.category, 'is_budgeted:', existingProposal.is_budgeted, 'Resolved:', isBudgeted);
             
             // For budgeted proposals, get the name from the selected AOP project
             let proposalName = existingProposal.name || '';
@@ -178,7 +152,6 @@ export const FormProposal = ({
                 const selectedProject = aopProjects.find(p => p.id === existingProposal.aop_project_id);
                 if (selectedProject) {
                     proposalName = selectedProject.name;
-                    console.log('[FormProposal useEffect] Set proposal name from AOP project:', proposalName);
                 }
             }
             
@@ -201,29 +174,15 @@ export const FormProposal = ({
                 cross_util_initiator_selections: existingProposal.cross_util_initiator_selections || []
             };
 
-            console.log('[FormProposal useEffect] Mapped data for form:', mappedData);
-            console.log('[FormProposal useEffect] Category in mappedData:', mappedData.category);
-
             // Reset form with existing data
             reset(mappedData);
-            console.log('[FormProposal useEffect] Form reset complete with category:', mappedData.category);
 
             // If it's a budgeted proposal and we don't have AOP projects yet, fetch them
             if (existingProposal.is_budgeted && aopProjects.length === 0) {
-                console.log('[FormProposal useEffect] Fetching AOP projects for budgeted proposal');
                 refetchAOP();
             }
-        } else {
-            console.log('[FormProposal useEffect] Skipping form population:', {
-                reason: !isEditMode ? 'Not in edit mode' : isLoadingProposal ? 'Still loading proposal' : !existingProposal ? 'No proposal data' : 'Unknown'
-            });
         }
     }, [isEditMode, existingProposal, isLoadingProposal, isLoadingAOP, reset, refetchAOP, aopProjects.length, proposalIdToEdit]);
-
-    // Debug: Log formData.category whenever it changes
-    useEffect(() => {
-        console.log('[FormProposal] formData.category changed to:', formData.category);
-    }, [formData.category]);
 
 
     const buildConfidenceData = (data: AutofillCapexResponse): Record<string, AutofillFieldGroupData> | undefined => {

@@ -155,6 +155,15 @@ export const CrossUtilRequestDetail = ({
                   {parseFloat(request.total_allocated.toString()).toFixed(1)} L
                 </span>
               </div>
+              <div className="col-span-2">
+                <span className="text-muted-foreground">Shortfall:</span>{' '}
+                <span className="font-semibold text-red-600">
+                  {parseFloat(request.requested_amount.toString()).toFixed(1)} L
+                </span>
+                <span className="text-xs text-muted-foreground ml-2">
+                  (Amount needed beyond available budget)
+                </span>
+              </div>
             </div>
 
             {/* Compact progress bar */}
@@ -198,10 +207,11 @@ export const CrossUtilRequestDetail = ({
               ) : (
                 <>
                   <ProjectAllocationForm
-                    departmentId={request.requesting_entity_id}
+                    departmentId={undefined} // SPG allocates from ALL departments, not just requesting dept
                     fiscalYear={new Date().getFullYear()}
                     requestedAmount={parseFloat(request.requested_amount.toString())}
                     onAllocationsChange={setProjectAllocations}
+                    isSpgAllocation={true} // Indicate this is SPG cross-department allocation
                   />
                   
                   <Button
@@ -217,16 +227,87 @@ export const CrossUtilRequestDetail = ({
             </div>
           )}
 
+          {/* Allocations List - Show saved allocations */}
+          {allocations.length > 0 && (
+            <div className="p-4 rounded-lg border bg-card space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-semibold">Allocations ({allocations.length})</h3>
+                <span className="text-xs text-muted-foreground">
+                  Total: {parseFloat(request.total_allocated.toString()).toFixed(1)} L
+                </span>
+              </div>
+
+              {/* Allocations Table */}
+              <div className="space-y-2">
+                {/* Table Header */}
+                <div className="grid grid-cols-[1fr,80px,80px] gap-2 text-xs text-muted-foreground font-medium pb-1 border-b">
+                  <div>Source Project</div>
+                  <div className="text-right">Amount</div>
+                  <div className="text-right">Status</div>
+                </div>
+
+                {/* Allocation Rows */}
+                <div className="space-y-1.5 max-h-[200px] overflow-y-auto pr-1">
+                  {allocations.map((allocation) => (
+                    <div
+                      key={allocation.id}
+                      className="grid grid-cols-[1fr,80px,80px] gap-2 items-center text-sm p-2 rounded hover:bg-muted/50"
+                    >
+                      {/* Project Name */}
+                      <div className="truncate" title={allocation.donor_name}>
+                        <span className="font-medium">{allocation.donor_name}</span>
+                        {allocation.donor_code && (
+                          <span className="text-xs text-muted-foreground ml-1">
+                            ({allocation.donor_code})
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Amount */}
+                      <div className="text-right font-semibold text-green-700">
+                        {parseFloat(allocation.allocated_amount.toString()).toFixed(1)} L
+                      </div>
+
+                      {/* Status Badge */}
+                      <div className="text-right">
+                        <span
+                          className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${
+                            allocation.status === 'transferred'
+                              ? 'bg-green-50 text-green-700'
+                              : allocation.status === 'allocated'
+                              ? 'bg-blue-50 text-blue-700'
+                              : 'bg-gray-50 text-gray-700'
+                          }`}
+                        >
+                          {allocation.status === 'transferred' ? 'Done' : allocation.status === 'allocated' ? 'Ready' : allocation.status}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Allocation Summary */}
+              {allocations.length > 0 && (
+                <div className="text-xs text-muted-foreground pt-2 border-t">
+                  <div className="flex items-center justify-between">
+                    <span>Allocated by: {allocations[0]?.allocator?.name || 'System'}</span>
+                    <span>
+                      {allocations[0]?.created_at &&
+                        formatDistanceToNow(new Date(allocations[0].created_at), { addSuffix: true })}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Read-only view when coming from list (no workflow context) */}
-          {!stepAction && request.type === 'external' && (
+          {!stepAction && request.type === 'external' && allocations.length === 0 && (
             <div className="p-4 rounded-lg border bg-muted/30 space-y-2">
               <h3 className="text-sm font-semibold">Cross-Utilization Details</h3>
               <div className="text-sm text-muted-foreground">
-                {allocations.length > 0 ? (
-                  <p>✓ {allocations.length} allocation{allocations.length > 1 ? 's' : ''} made</p>
-                ) : (
-                  <p>No allocations yet</p>
-                )}
+                <p>No allocations yet</p>
               </div>
               <p className="text-xs text-muted-foreground">
                 Go to Approvals to take action on this request.

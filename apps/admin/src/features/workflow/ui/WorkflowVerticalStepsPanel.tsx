@@ -305,6 +305,66 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                         </div>
                                     )}
 
+                                    {/* Cross-Utilization Metadata Display */}
+                                    {(step.context?.metadata?.is_cross_util_step || step.metadata?.is_cross_util_step) && (
+                                        <>
+                                            <div className="col-span-2">
+                                                <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg p-3 space-y-2">
+                                                    <div className="flex items-center gap-2 mb-2">
+                                                        <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
+                                                        <span className="text-sm font-medium text-amber-800 dark:text-amber-200">Cross-Utilization Details</span>
+                                                    </div>
+                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                                                        {(() => {
+                                                            const metadata = step.context?.metadata || step.metadata || {};
+                                                            return (
+                                                                <>
+                                                                    {metadata.required_amount && (
+                                                                        <ListItem label="Required Amount">
+                                                                            <span className="font-medium text-green-700 dark:text-green-400">
+                                                                                {formatCurrency(metadata.required_amount)}
+                                                                            </span>
+                                                                        </ListItem>
+                                                                    )}
+                                                                    {metadata.shortfall_amount !== undefined && metadata.shortfall_amount > 0 && (
+                                                                        <ListItem label="Shortfall Amount">
+                                                                            <span className="font-medium text-red-700 dark:text-red-400">
+                                                                                {formatCurrency(metadata.shortfall_amount)}
+                                                                            </span>
+                                                                        </ListItem>
+                                                                    )}
+                                                                    {metadata.cross_util_action && (
+                                                                        <ListItem label="Action Required">
+                                                                            <span className="font-medium text-blue-700 dark:text-blue-400">
+                                                                                {beautifyText(metadata.cross_util_action)}
+                                                                            </span>
+                                                                        </ListItem>
+                                                                    )}
+                                                                    {metadata.business_role_name && (
+                                                                        <ListItem label="Business Role">
+                                                                            <span className="font-medium">
+                                                                                {metadata.business_role_name}
+                                                                            </span>
+                                                                        </ListItem>
+                                                                    )}
+                                                                    {metadata.description && (
+                                                                        <div className="col-span-2">
+                                                                            <ListItem label="Description">
+                                                                                <span className="text-muted-foreground">
+                                                                                    {metadata.description}
+                                                                                </span>
+                                                                            </ListItem>
+                                                                        </div>
+                                                                    )}
+                                                                </>
+                                                            );
+                                                        })()}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </>
+                                    )}
+
                                     {Object.entries(step.metadata || {}).map(([key, value]) => {
                                         // Skip amount field as it's shown at workflow level
                                         if (key === 'amount') return null;

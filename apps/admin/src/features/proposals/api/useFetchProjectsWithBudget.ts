@@ -17,7 +17,7 @@ export interface ProjectWithBudget {
 }
 
 interface FetchProjectsParams {
-  department_id: string;
+  department_id?: string; // Optional - if not provided, fetches from ALL departments
   fiscal_year: number;
   enabled?: boolean;
 }
@@ -37,20 +37,52 @@ export const useFetchProjectsWithBudget = ({
   enabled = true
 }: FetchProjectsParams) => {
   return useQuery<ProjectWithBudget[]>({
-    queryKey: ['projects-with-budget', department_id, fiscal_year],
+    queryKey: ['projects-with-budget', department_id || 'all', fiscal_year],
     queryFn: async () => {
-      const response = await fetchClient(
-        `/finance/aop/projects/with-budget?department_id=${department_id}&fiscal_year=${fiscal_year}&min_available=0.01`
-      );
+      // Build query params - if no department_id, fetch from all departments
+      const params = new URLSearchParams({
+        fiscal_year: fiscal_year.toString(),
+        min_available: '0', // Show all projects, even with minimal budget
+      });
+      
+      if (department_id) {
+        params.append('department_id', department_id);
+      }
+      
+      const url = `/finance/capex/aop/projects/with-budget?${params.toString()}`;
+      console.log('🔍 Fetching projects with budget:', { url, department_id, fiscal_year });
+      
+      const response = await fetchClient(url);
       
       if (!response.ok) {
-        throw new Error('Failed to fetch projects with budget');
+        const errorBody = await response.text();
+        console.error('❌ Failed to fetch projects:', {
+          status: response.status,
+          statusText: response.statusText,
+          body: errorBody,
+          url: url
+        });
+        
+        try {
+          const errorJson = JSON.parse(errorBody);
+          console.error('❌ Error details:', errorJson);
+        } catch (e) {
+          console.error('❌ Could not parse error response as JSON');
+        }
+        
+        throw new Error(`Failed to fetch projects with budget: ${response.status} ${response.statusText}`);
       }
       
       const data = await response.json();
+      console.log('✅ Projects fetched:', {
+        count: data.data?.length || 0,
+        projects: data.data,
+        rawResponse: data,
+      });
+      
       return data.data as ProjectWithBudget[];
     },
-    enabled: enabled && !!department_id && !!fiscal_year,
+    enabled: enabled && !!fiscal_year, // Only require fiscal_year, department_id is optional
     staleTime: 60 * 1000, // Cache for 1 minute
     retry: false,
   });

@@ -33,18 +33,16 @@ export const CustomButtonEdge = memo(({
     data,
 }: EdgeProps) => {
     const { getNode } = useReactFlow();
-    const { schema } = useWorkflowSchemaContext();
+    const { schema, getHandlesForNode } = useWorkflowSchemaContext();
     const nodes = useNodes();
 
     // Get the source node to find its handles
     const sourceNode = getNode(source);
 
-    // Find the source handle configuration from schema
+    // Find the source handle configuration from schema using generated handles
     const sourceNodeType = sourceNode?.type;
-    const sourceHandles = (sourceNodeType && schema?.nodeSchemas[sourceNodeType])
-        ? schema.nodeSchemas[sourceNodeType]?.handles
-        : [];
-    const sourceHandle = sourceHandles?.find((h: { id: string | null | undefined }) => h.id === sourceHandleId);
+    const sourceHandles = sourceNodeType ? getHandlesForNode(sourceNodeType) : [];
+    const sourceHandle = sourceHandles?.find((h) => h.id === sourceHandleId);
 
     // Get parent's blocked children types if the source node is inside a parent
     const parentBlockedTypes = useMemo(() => {

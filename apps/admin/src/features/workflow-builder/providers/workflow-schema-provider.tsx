@@ -150,7 +150,37 @@ export function WorkflowSchemaProvider({
         (nodeType: string): HandleSchema[] => {
             if (!schema) return [];
             const nodeSchema = schema.nodeSchemas[nodeType];
-            return nodeSchema?.handles || [];
+            const constraints = nodeSchema?.constraints;
+
+            // Auto-generate handles with deterministic IDs
+            const handles: HandleSchema[] = [];
+
+            // Always generate target handle (top position)
+            handles.push({
+                id: `${nodeType}-target`,
+                type: 'target',
+                position: 'top',
+                connection: {
+                    allowedNodeTypes: constraints?.allowedTargetTypes,
+                    blockedNodeTypes: constraints?.blockedTargetTypes,
+                },
+            });
+
+            // Only generate source handle if canAdd is not explicitly false
+            const canAdd = constraints?.canAdd;
+            if (canAdd !== false) {
+                handles.push({
+                    id: `${nodeType}-source`,
+                    type: 'source',
+                    position: 'bottom',
+                    connection: {
+                        allowedNodeTypes: constraints?.allowedSourceTypes,
+                        blockedNodeTypes: constraints?.blockedSourceTypes,
+                    },
+                });
+            }
+
+            return handles;
         },
         [schema]
     );

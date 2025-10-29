@@ -89,13 +89,6 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     },
                 ],
             },
-            handles: [
-                {
-                    id: 'start-source',
-                    type: 'source',
-                    position: 'bottom',
-                },
-            ],
             constraints: {
                 deletable: false,
                 canAdd: true,
@@ -140,16 +133,9 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     },
                 ],
             },
-            handles: [
-                {
-                    id: 'end-target',
-                    type: 'target',
-                    position: 'top',
-                },
-            ],
             constraints: {
                 deletable: false,
-                canAdd: true,
+                canAdd: false,
                 canDuplicate: false,
             },
             defaultData: {
@@ -177,18 +163,6 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 selectable: false,
                 focusable: false,
             },
-            handles: [
-                {
-                    id: 'group-target',
-                    type: 'target',
-                    position: 'top',
-                },
-                {
-                    id: 'group-source',
-                    type: 'source',
-                    position: 'bottom',
-                },
-            ],
             dataSchema: {
                 fields: {
                     label: {
@@ -308,18 +282,6 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     },
                 ],
             },
-            handles: [
-                {
-                    id: 'approval-target',
-                    type: 'target',
-                    position: 'top',
-                },
-                {
-                    id: 'approval-source',
-                    type: 'source',
-                    position: 'bottom',
-                },
-            ],
             config: {
                 dataSchema: {
                     fields: {
@@ -436,19 +398,6 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     },
                 ],
             },
-            handles: [
-                {
-                    id: 'email-target',
-                    type: 'target',
-                    position: 'top',
-                },
-                {
-                    id: 'email-source',
-                    type: 'source',
-                    position: 'bottom',
-
-                },
-            ],
             dataSchema: {
                 fields: {
                     label: {

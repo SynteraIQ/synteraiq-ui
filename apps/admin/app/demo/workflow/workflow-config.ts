@@ -76,16 +76,6 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     },
                 ],
             },
-            handles: [
-                {
-                    id: 'start-source',
-                    type: 'source',
-                    position: 'bottom',
-                    connection: {
-                        allowedNodeTypes: ['group'],
-                    },
-                },
-            ],
             dataSchema: {
                 fields: {
                     label: {
@@ -100,6 +90,7 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             constraints: {
                 deletable: false,
                 canAdd: false,
+                allowedSourceTypes: ['group'],
             },
             defaultData: {
                 nodeType: 'start',
@@ -124,25 +115,10 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 isGroup: true,
                 allowedChildrenTypes: ['role'],
                 blockedChildrenTypes: ['group'],
+                canAdd: false,
+                allowedSourceTypes: ['group'],
+                allowedTargetTypes: ['start', 'group'],
             },
-            handles: [
-                {
-                    id: 'group-target',
-                    type: 'target',
-                    position: 'top',
-                    connection: {
-                        allowedNodeTypes: ['start', 'group'],
-                    },
-                },
-                {
-                    id: 'group-source',
-                    type: 'source',
-                    position: 'bottom',
-                    connection: {
-                        allowedNodeTypes: ['group'],
-                    },
-                },
-            ],
             dataSchema: {
                 fields: {
                     label: {
@@ -196,22 +172,13 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     },
                 ],
             },
-            handles: [
-                {
-                    id: 'end-target',
-                    type: 'target',
-                    position: 'top',
-                    connection: {
-                        allowedNodeTypes: ['start'],
-                    },
-                },
-            ],
             defaultData: {
                 nodeType: 'end',
                 label: 'End',
             },
             constraints: {
                 deletable: false,
+                allowedTargetTypes: ['start'],
             },
         },
 
@@ -256,6 +223,7 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             constraints: {
                 deletable: true,
                 canAdd: true,
+                blockedSourceTypes: ['group'],
             },
             config: {
                 dataSchema: {
@@ -323,22 +291,6 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     },
                 },
             },
-
-            handles: [
-                {
-                    id: 'approval-target',
-                    type: 'target',
-                    position: 'top',
-                },
-                {
-                    id: 'approval-source',
-                    type: 'source',
-                    position: 'bottom',
-                    connection: {
-                        blockedNodeTypes: ['group'],
-                    },
-                },
-            ],
             defaultData: {
                 nodeType: 'approval',
                 label: 'Manual Approver',
@@ -386,6 +338,7 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             constraints: {
                 deletable: true,
                 canAdd: true,
+                allowedSourceTypes: ['role'],
             },
             config: {
                 dataSchema: {
@@ -453,28 +406,11 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     },
                 },
             },
-
-            handles: [
-                {
-                    id: 'role-target',
-                    type: 'target',
-                    position: 'top',
-                },
-                {
-                    id: 'role-source',
-                    type: 'source',
-                    position: 'bottom',
-                    connection: {
-                        allowedNodeTypes: ['role'],
-                    },
-                },
-            ],
             defaultData: {
                 nodeType: 'role',
                 label: 'Approval by Role',
                 selectedRole: undefined,
             },
-
         },
         // Auto Approval Node - Automatic approval
         autoApproval: {
@@ -497,6 +433,7 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             constraints: {
                 deletable: true,
                 canAdd: true,
+                blockedSourceTypes: ['group'],
             },
             style: {
                 background: 'bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-950/30 dark:to-amber-950/30',
@@ -577,29 +514,12 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     },
                 },
             },
-            handles: [
-                {
-                    id: 'autoApproval-target',
-                    type: 'target',
-                    position: 'top',
-                    connection: {},
-                },
-                {
-                    id: 'autoApproval-source',
-                    type: 'source',
-                    position: 'bottom',
-                    connection: {
-                        blockedNodeTypes: ['group'],
-                    },
-                },
-            ],
             defaultData: {
                 nodeType: 'autoApproval',
                 label: 'Auto Approval',
                 amount: 0,
             },
         },
-
 
         // Email Notification Node
         emailNotification: {
@@ -705,21 +625,9 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     },
                 },
             },
-            handles: [
-                {
-                    id: 'emailNotification-target',
-                    type: 'target',
-                    position: 'top',
-                },
-                {
-                    id: 'emailNotification-source',
-                    type: 'source',
-                    position: 'bottom',
-                    connection: {
-                        blockedNodeTypes: ['group'],
-                    },
-                },
-            ],
+            constraints: {
+                blockedSourceTypes: ['group'],
+            },
             defaultData: {
                 nodeType: 'emailNotification',
                 label: 'Email Notification',
@@ -872,22 +780,9 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     },
                 },
             },
-            handles: [
-                {
-                    id: 'conditional-target',
-                    type: 'target',
-                    position: 'top',
-                    connection: {},
-                },
-                {
-                    id: 'conditional-source',
-                    type: 'source',
-                    position: 'bottom',
-                    connection: {
-                        blockedNodeTypes: ['group'],
-                    },
-                },
-            ],
+            constraints: {
+                blockedSourceTypes: ['group'],
+            },
             defaultData: {
                 nodeType: 'conditional',
                 label: 'Conditional',

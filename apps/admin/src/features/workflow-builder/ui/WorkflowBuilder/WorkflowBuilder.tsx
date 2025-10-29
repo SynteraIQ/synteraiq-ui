@@ -1,42 +1,41 @@
 'use client';
-import { useConnectionValidation } from '@/src/features/workflow-builder/hooks/use-connection-validation';
-import { useWorkflowExecution } from '@/src/features/workflow-builder/hooks/use-workflow-execution';
-import { DynamicGroupNode } from '@/src/features/workflow-builder/nodes/groups/DynamicGroupNode';
-import { DynamicNode } from '@/src/features/workflow-builder/nodes/dynamic/DynamicNode';
 import { CustomButtonEdge } from '@/src/features/workflow-builder/edges/CustomButtonEdge';
 import { ExecutionEdge } from '@/src/features/workflow-builder/edges/ExecutionEdge';
+import { useConnectionValidation } from '@/src/features/workflow-builder/hooks/use-connection-validation';
+import { useWorkflowExecution } from '@/src/features/workflow-builder/hooks/use-workflow-execution';
+import { DynamicNode } from '@/src/features/workflow-builder/nodes/dynamic/DynamicNode';
+import { DynamicGroupNode } from '@/src/features/workflow-builder/nodes/groups/DynamicGroupNode';
 import { OutputDialog } from '@/src/features/workflow-builder/ui/OutputDialog/OutputDialog';
-import { StepPalette } from '@/src/features/workflow-builder/ui/StepPalette/StepPalette';
 import { StepDetailsPanel } from '@/src/features/workflow-builder/ui/StepDetailsPanel';
+import { StepPalette } from '@/src/features/workflow-builder/ui/StepPalette/StepPalette';
 import { Button, Input } from '@synteraiq/design-system';
 import { cn } from '@synteraiq/design-system/utils/cn';
 import {
     Background,
     Controls,
-    MiniMap,
     ReactFlow,
     ReactFlowProvider,
     useEdgesState,
+    useNodes,
     useNodesState,
     useReactFlow,
-    useNodes,
-    type Node,
-    type Edge
+    type Edge,
+    type Node
 } from '@xyflow/react';
-import { FileJson, Loader2, Play, Send, Square, Search, ChevronLeft, ChevronRight, X, Undo, Redo, Settings, ZoomIn, ZoomOut, Maximize2 } from 'lucide-react';
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { ChevronLeft, ChevronRight, Loader2, Maximize2, Redo, Search, Send, Square, Undo, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
-import '@xyflow/react/dist/style.css';
+import { WorkflowStepStatus } from '@/src/features/workflow-builder/api/use-fetch-workflow-running-status';
+import { useWorkflowHistory } from '@/src/features/workflow-builder/hooks/use-workflow-history';
+import { applySchemaConstraints } from '@/src/features/workflow-builder/model/schema-parser';
 import { WorkflowSchema } from '@/src/features/workflow-builder/model/workflow-schema.types';
 import { useWorkflowSchemaContext } from '@/src/features/workflow-builder/providers/use-workflow-schema-context';
 import { WorkflowSchemaProvider, type NodeActionsCallback } from '@/src/features/workflow-builder/providers/workflow-schema-provider';
-import { applySchemaConstraints } from '@/src/features/workflow-builder/model/schema-parser';
-import { validateAllNodes } from '@/src/features/workflow-builder/utils/workflow-validation';
-import { WorkflowStepStatus } from '@/src/features/workflow-builder/api/use-fetch-workflow-running-status';
 import { createNodeFromStepType } from '@/src/features/workflow-builder/utils/template-generator';
-import { useWorkflowHistory } from '@/src/features/workflow-builder/hooks/use-workflow-history';
 import { recalculateLayout } from '@/src/features/workflow-builder/utils/workflow-utils';
+import { validateAllNodes } from '@/src/features/workflow-builder/utils/workflow-validation';
+import '@xyflow/react/dist/style.css';
 
 interface WorkflowBuilderProps {
     workflowSchemaConfig: WorkflowSchema;
@@ -218,7 +217,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
         });
     }, [nodes, searchResults, currentSearchIndex]);
     const { isValidConnection } = useConnectionValidation();
-    const { setSchema, setReadonly, setOnNodeClick } = useWorkflowSchemaContext();
+    const { setSchema, setReadonly, setOnNodeClick, getHandlesForNode } = useWorkflowSchemaContext();
     const { getNodes, getEdges, getNode, setCenter, setNodes: setNodesFlow, setEdges: setEdgesFlow, zoomIn, zoomOut, fitView } = useReactFlow();
     const reactFlowNodes = useNodes(); // Reactive nodes array for zoom detection
 
@@ -334,8 +333,9 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
 
         // Get node schemas and handles
         const newNodeSchema = workflowSchemaConfig.nodeSchemas[stepType];
-        const newNodeSourceHandle = newNodeSchema?.handles?.find(h => h.type === 'source');
-        const newNodeTargetHandle = newNodeSchema?.handles?.find(h => h.type === 'target');
+        const newNodeHandles = getHandlesForNode(stepType);
+        const newNodeSourceHandle = newNodeHandles?.find(h => h.type === 'source');
+        const newNodeTargetHandle = newNodeHandles?.find(h => h.type === 'target');
 
         if (!newNodeTargetHandle || !newNodeSourceHandle) {
             console.warn('New node missing required handles');
@@ -374,7 +374,8 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
             if (lastNodeId) {
                 const lastNode = currentNodes.find(n => n.id === lastNodeId);
                 const lastNodeSchema = workflowSchemaConfig.nodeSchemas[lastNode!.type!];
-                const sourceHandle = lastNodeSchema?.handles?.find(h => h.type === 'source');
+                const lastNodeHandles = lastNode?.type ? getHandlesForNode(lastNode.type) : [];
+                const sourceHandle = lastNodeHandles?.find(h => h.type === 'source');
 
                 if (sourceHandle) {
                     // Add edge and node normally
@@ -595,10 +596,10 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                     .join(' ');
 
                 return label.includes(lowerQuery) ||
-                       nodeType.includes(lowerQuery) ||
-                       description.includes(lowerQuery) ||
-                       schemaDisplay.includes(lowerQuery) ||
-                       fieldValues.includes(lowerQuery);
+                    nodeType.includes(lowerQuery) ||
+                    description.includes(lowerQuery) ||
+                    schemaDisplay.includes(lowerQuery) ||
+                    fieldValues.includes(lowerQuery);
             })
             .map(node => node.id);
 

@@ -15,11 +15,16 @@ import type { PlaybookSubNavTab } from '@synteraiq/design-system';
  * Core workflow-focused navigation
  */
 export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
-  ,
   {
     id: 'aop',
     label: 'AOP Upload',
     route: '/aop',
+    type: 'link'
+  },
+  {
+    id: 'approval-matrices',
+    label: 'Approval Matrices',
+    route: '/approval-matrices',
     type: 'link'
   },
   {
@@ -44,12 +49,6 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
     id: 'cross-utilization',
     label: 'Cross-Utilization',
     route: '/cross-utilization',
-    type: 'link'
-  },
-  {
-    id: 'approval-matrices',
-    label: 'Approval Matrices',
-    route: '/approval-matrices',
     type: 'link'
   }
 ];

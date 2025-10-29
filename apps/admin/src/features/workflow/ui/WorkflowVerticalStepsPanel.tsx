@@ -348,11 +348,13 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                     {/* Cross-Utilization Link (for HOD/SPG steps) */}
                                     {console.log('🔍 Step check:', {
                                         stepName: step.name,
-                                        isCrossUtilStep: step.metadata?.is_cross_util_step,
+                                        stepTitle: step.title,
+                                        isCrossUtilStep: step.context?.metadata?.is_cross_util_step,
+                                        crossUtilRequestId: step.context?.metadata?.cross_util_request_id,
                                         hasCrossUtilRequest: !!crossUtilRequest,
-                                        metadata: step.metadata,
+                                        fullStep: step,
                                     })}
-                                    {step.metadata?.is_cross_util_step && crossUtilRequest && (
+                                    {step.context?.metadata?.is_cross_util_step && (
                                         <Button
                                             variant="ghost"
                                             size="sm"
@@ -360,16 +362,22 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                                 e.stopPropagation();
                                                 const currentPath = window.location.pathname;
                                                 const accountSlug = currentPath.split('/')[1]; // Get account slug from URL
+                                                // Get cross_util_request_id from step metadata
+                                                const crossUtilRequestId = step.context?.metadata?.cross_util_request_id;
+                                                if (!crossUtilRequestId) {
+                                                    console.error('No cross_util_request_id in step metadata');
+                                                    return;
+                                                }
                                                 // Pass stepAction from metadata to show correct form (HOD vs SPG)
-                                                const stepAction = step.metadata?.cross_util_action || '';
-                                                const url = `/${accountSlug}/finance/capex/cross-utilization/${crossUtilRequest.id}?stepAction=${stepAction}&stepId=${step.id}`;
+                                                const stepAction = step.context?.metadata?.cross_util_action || '';
+                                                const url = `/${accountSlug}/finance/capex/cross-utilization/${crossUtilRequestId}?stepAction=${stepAction}&stepId=${step.id}`;
                                                 router.push(url);
                                             }}
                                             className="h-6 px-2 text-xs text-amber-600 hover:text-amber-700 gap-1 border border-amber-200 bg-amber-50 hover:bg-amber-100"
                                             title="View cross-utilization request"
                                         >
                                             <ExternalLink className="h-3 w-3" />
-                                            <span>Cross-Util #{crossUtilRequest.id.slice(0, 8)}</span>
+                                            <span>Cross-Util #{(step.context?.metadata?.cross_util_request_id || '').slice(0, 8)}</span>
                                         </Button>
                                     )}
                                     

@@ -2,8 +2,10 @@
 
 import React from 'react';
 import { useRouter, useParams, usePathname } from 'next/navigation';
-import { PlaybookSubNavWithDropdown } from '@synteraiq/design-system';
+import { PlaybookSubNavWithDropdown, getPlaybookColors } from '@synteraiq/design-system';
 import { getPlaybookSubMenuTabsV2 } from '@/src/config/playbook-navigation-v2';
+import { usePlaybookFromRoute } from '@/src/hooks/usePlaybookFromRoute';
+import { Loader2 } from 'lucide-react';
 
 interface PlaybookLayoutProps {
   children: React.ReactNode;
@@ -16,7 +18,8 @@ interface PlaybookLayoutProps {
  *
  * This layout:
  * - Extracts playbook context from URL path (no query params!)
- * - Renders appropriate submenu based on playbook
+ * - Fetches real playbook data from API using slug
+ * - Renders appropriate submenu based on playbook code
  * - Provides clean, bookmarkable URLs
  */
 export default function PlaybookLayout({ children }: PlaybookLayoutProps) {
@@ -25,25 +28,63 @@ export default function PlaybookLayout({ children }: PlaybookLayoutProps) {
   const params = useParams();
 
   const slug = params?.slug as string;
-  const playbookSlug = params?.playbookSlug as string;
 
-  // Map playbook slug to playbook code for submenu lookup
-  // TODO: In PR3, we'll fetch actual playbook data from API
-  // For now, simple mapping from slug to code
-  const playbookCode = getPlaybookCodeFromSlug(playbookSlug);
+  // Fetch playbook data from API using slug from URL
+  const { playbook, playbookSlug, isLoading, error } = usePlaybookFromRoute();
 
-  // Get submenu tabs for this playbook
-  const tabs = getPlaybookSubMenuTabsV2(playbookCode);
+  // Get submenu tabs for this playbook based on its code
+  const tabs = playbook ? getPlaybookSubMenuTabsV2(playbook.code) : [];
 
   // Base href for navigation (no query params needed!)
-  const baseHref = `/${slug}/playbooks/${playbookSlug}`;
+  const baseHref = playbookSlug ? `/${slug}/playbooks/${playbookSlug}` : '';
 
   const handleNavigate = (path: string) => {
     router.push(path);
   };
 
-  // Temporary playbook info (will be replaced with real data in PR3)
-  const playbookInfo = getPlaybookInfo(playbookSlug);
+  // Get playbook colors for UI theming
+  const colors = playbook
+    ? getPlaybookColors(playbook.code.toLowerCase())
+    : getPlaybookColors('default');
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          <p className="text-sm text-muted-foreground">Loading playbook...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error || !playbook) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="text-center max-w-md p-6">
+          <h3 className="text-lg font-semibold mb-2">Playbook Not Found</h3>
+          <p className="text-sm text-muted-foreground mb-4">
+            {error?.message || `Could not find playbook: ${playbookSlug}`}
+          </p>
+          <button
+            onClick={() => router.back()}
+            className="px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm"
+          >
+            Go Back
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Playbook info for submenu
+  const playbookInfo = {
+    name: playbook.name,
+    slug: playbook.slug,
+    color: colors.primary,
+  };
 
   return (
     <div className="flex flex-col h-full">
@@ -64,40 +105,4 @@ export default function PlaybookLayout({ children }: PlaybookLayoutProps) {
       </div>
     </div>
   );
-}
-
-/**
- * Temporary helper: Map slug to playbook code
- * Will be replaced with API lookup in PR3
- */
-function getPlaybookCodeFromSlug(slug: string): string {
-  // Handle both simple slugs and multi-instance slugs
-  // e.g., 'capex' -> 'CAPEX', 'capex-general' -> 'CAPEX'
-  if (slug.startsWith('capex')) return 'CAPEX';
-  if (slug.startsWith('field')) return 'FIELD';
-  if (slug.startsWith('knowledge')) return 'KNOWLEDGE';
-  return slug.toUpperCase();
-}
-
-/**
- * Temporary helper: Get playbook display info
- * Will be replaced with API data in PR3
- */
-function getPlaybookInfo(slug: string) {
-  // Simple mapping for now
-  const code = getPlaybookCodeFromSlug(slug);
-
-  const playbookMap: Record<string, { name: string; color: string }> = {
-    'CAPEX': { name: 'CapExIQ', color: '#8b5cf6' },
-    'FIELD': { name: 'FieldIQ', color: '#3b82f6' },
-    'KNOWLEDGE': { name: 'KnowledgeIQ', color: '#10b981' },
-  };
-
-  const info = playbookMap[code] || { name: code, color: '#6b7280' };
-
-  return {
-    name: info.name,
-    slug: slug,
-    color: info.color,
-  };
 }

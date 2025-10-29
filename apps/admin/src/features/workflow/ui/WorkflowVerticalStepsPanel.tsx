@@ -347,8 +347,8 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                     
                                     {/* Cross-Utilization Link (for HOD/SPG steps) */}
                                     {console.log('🔍 Step check:', {
-                                        stepName: step.name,
-                                        stepTitle: step.title,
+                                        stepName: step.step_name,
+                                        stepId: step.step_id,
                                         isCrossUtilStep: step.context?.metadata?.is_cross_util_step,
                                         crossUtilRequestId: step.context?.metadata?.cross_util_request_id,
                                         hasCrossUtilRequest: !!crossUtilRequest,

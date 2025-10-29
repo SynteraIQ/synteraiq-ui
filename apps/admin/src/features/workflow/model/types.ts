@@ -76,6 +76,14 @@ export interface WorkflowStep {
     comments?: string;
     decision?: string;
     metadata?: Record<string, any>;
+    
+    // Full context from backend (includes metadata, inputs, agent_type, etc.)
+    context?: {
+        metadata?: Record<string, any>;
+        inputs?: Record<string, any>;
+        agent_type?: string;
+        [key: string]: any;
+    };
 
     // Legacy enhanced fields (may be deprecated in favor of above)
     is_overdue?: boolean;  // Whether the step is overdue

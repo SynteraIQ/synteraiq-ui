@@ -93,9 +93,9 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
         : false;
     const showAddButton = canAdd && !hasOutgoingConnections && !readonly;
 
-    // Find the bottom source handle for node creation
-    const bottomSourceHandle = useMemo(() => {
-        return handles.find(h => h.type === 'source' && h.position === NodePosition.Bottom);
+    // Find the source handle for node creation (position depends on layout direction)
+    const sourceHandle = useMemo(() => {
+        return handles.find(h => h.type === 'source');
     }, [handles]);
 
     // Get parent's blocked children types if this node is inside a parent
@@ -110,16 +110,16 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
 
     // Create node using context method
     const createNode = useCallback((nodeType: string, initialData?: Record<string, unknown>) => {
-        if (!bottomSourceHandle) {
-            console.error('[DynamicNode] No bottom source handle found');
+        if (!sourceHandle) {
+            console.error('[DynamicNode] No source handle found');
             return;
         }
         addNode(nodeType, {
             sourceNodeId: id,
-            sourceHandleId: bottomSourceHandle.id,
+            sourceHandleId: sourceHandle.id,
             initialData,
         });
-    }, [id, bottomSourceHandle, addNode]);
+    }, [id, sourceHandle, addNode]);
 
     // Use node deletion hook
     const { deleteNode } = useNodeDeletion();
@@ -344,22 +344,28 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
                 )}
             </div>
 
-            {/* Add Node Button - shown below unconnected nodes */}
-            {showAddButton && bottomSourceHandle && (
+            {/* Add Node Button - position depends on layout direction */}
+            {showAddButton && sourceHandle && (
                 <div
                     style={{
                         position: 'absolute',
-                        left: '50%',
-                        bottom: '-24px',
-                        transform: 'translateX(-50%)',
+                        ...(sourceHandle.position === 'bottom' ? {
+                            left: '50%',
+                            bottom: '-24px',
+                            transform: 'translateX(-50%)',
+                        } : {
+                            right: '-24px',
+                            top: '50%',
+                            transform: 'translateY(-50%)',
+                        }),
                         pointerEvents: 'all',
                     }}
                     className="nodrag nopan"
                 >
                     <AddNodeButton
-                        allowedNodeTypes={bottomSourceHandle.connection?.allowedNodeTypes}
+                        allowedNodeTypes={sourceHandle.connection?.allowedNodeTypes}
                         blockedNodeTypes={[
-                            ...(bottomSourceHandle.connection?.blockedNodeTypes || []),
+                            ...(sourceHandle.connection?.blockedNodeTypes || []),
                             ...parentBlockedTypes
                         ]}
                         onNodeSelect={createNode}

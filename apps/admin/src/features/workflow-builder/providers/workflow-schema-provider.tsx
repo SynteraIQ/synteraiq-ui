@@ -205,14 +205,18 @@ export function WorkflowSchemaProvider({
             const nodeSchema = schema.nodeSchemas[nodeType];
             const constraints = nodeSchema?.constraints;
 
+            // Determine handle positions based on layout direction
+            const targetPosition = layoutDirection === 'down' ? 'top' : 'left';
+            const sourcePosition = layoutDirection === 'down' ? 'bottom' : 'right';
+
             // Auto-generate handles with deterministic IDs
             const handles: HandleSchema[] = [];
 
-            // Always generate target handle (top position)
+            // Always generate target handle (position depends on layout direction)
             handles.push({
                 id: `${nodeType}-target`,
                 type: 'target',
-                position: 'top',
+                position: targetPosition,
                 connection: {
                     allowedNodeTypes: constraints?.allowedTargetTypes,
                     blockedNodeTypes: constraints?.blockedTargetTypes,
@@ -225,7 +229,7 @@ export function WorkflowSchemaProvider({
                 handles.push({
                     id: `${nodeType}-source`,
                     type: 'source',
-                    position: 'bottom',
+                    position: sourcePosition,
                     connection: {
                         allowedNodeTypes: constraints?.allowedSourceTypes,
                         blockedNodeTypes: constraints?.blockedSourceTypes,
@@ -235,7 +239,7 @@ export function WorkflowSchemaProvider({
 
             return handles;
         },
-        [schema]
+        [schema, layoutDirection]
     );
 
     const getConstraints = useCallback(

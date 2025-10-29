@@ -19,6 +19,7 @@ import {
     useNodes,
     useNodesState,
     useReactFlow,
+    useUpdateNodeInternals,
     type Edge,
     type Node
 } from '@xyflow/react';
@@ -219,6 +220,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
     const { isValidConnection } = useConnectionValidation();
     const { setSchema, setReadonly, setOnNodeClick, getHandlesForNode } = useWorkflowSchemaContext();
     const { getNodes, getEdges, getNode, setCenter, setNodes: setNodesFlow, setEdges: setEdgesFlow, zoomIn, zoomOut, fitView } = useReactFlow();
+    const updateNodeInternals = useUpdateNodeInternals();
     const reactFlowNodes = useNodes(); // Reactive nodes array for zoom detection
 
     // Initialize history hook (only in builder mode)
@@ -728,10 +730,15 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                                             variant={layoutDirection === 'down' ? 'default' : 'ghost'}
                                             onClick={() => {
                                                 setLayoutDirection('down');
-                                                // Trigger layout recalculation
+                                                // Recalculate layout with new direction
                                                 setNodes((nodes) => {
                                                     const edges = getEdges();
                                                     return recalculateLayout(nodes, edges, workflowSchemaConfig, 'down');
+                                                });
+                                                // Force React Flow to update handle positions for all nodes
+                                                const allNodes = getNodes();
+                                                allNodes.forEach(node => {
+                                                    updateNodeInternals(node.id);
                                                 });
                                             }}
                                             className="h-7 px-2 rounded-r-none border-r text-xs"
@@ -745,10 +752,15 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                                             variant={layoutDirection === 'right' ? 'default' : 'ghost'}
                                             onClick={() => {
                                                 setLayoutDirection('right');
-                                                // Trigger layout recalculation
+                                                // Recalculate layout with new direction
                                                 setNodes((nodes) => {
                                                     const edges = getEdges();
                                                     return recalculateLayout(nodes, edges, workflowSchemaConfig, 'right');
+                                                });
+                                                // Force React Flow to update handle positions for all nodes
+                                                const allNodes = getNodes();
+                                                allNodes.forEach(node => {
+                                                    updateNodeInternals(node.id);
                                                 });
                                             }}
                                             className="h-7 px-2 rounded-l-none text-xs"

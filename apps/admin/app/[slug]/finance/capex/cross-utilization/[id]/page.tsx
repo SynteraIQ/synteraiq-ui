@@ -20,8 +20,14 @@ interface CrossUtilizationDetailPageProps {
 
 export default function CrossUtilizationDetailPage({
   params,
-}: CrossUtilizationDetailPageProps) {
+  searchParams,
+}: CrossUtilizationDetailPageProps & { searchParams?: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const { id } = use(params);
+  const search = searchParams ? use(searchParams) : {};
+  
+  // Get stepAction and stepId from URL params (passed from workflow)
+  const stepAction = (search.stepAction as 'select_budget_sources' | 'approve_cross_util' | undefined);
+  const workflowStepId = search.stepId as string | undefined;
   
   // TODO: Get current user ID from auth context
   const currentUserId = 'current-user-id'; // Placeholder
@@ -31,7 +37,12 @@ export default function CrossUtilizationDetailPage({
       <IQPanelView
         inputPlaceholder="Ask about this cross-utilization request..."
       >
-        <CrossUtilRequestDetail requestId={id} currentUserId={currentUserId} />
+        <CrossUtilRequestDetail 
+          requestId={id} 
+          currentUserId={currentUserId}
+          stepAction={stepAction}
+          workflowStepId={workflowStepId}
+        />
       </IQPanelView>
     </IQPanelWrapper>
   );

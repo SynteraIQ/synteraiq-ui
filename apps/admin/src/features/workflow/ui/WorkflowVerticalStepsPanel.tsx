@@ -348,7 +348,10 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                                 e.stopPropagation();
                                                 const currentPath = window.location.pathname;
                                                 const accountSlug = currentPath.split('/')[1]; // Get account slug from URL
-                                                router.push(`/${accountSlug}/finance/capex/cross-utilization/${crossUtilRequest.id}`);
+                                                // Pass stepAction from metadata to show correct form (HOD vs SPG)
+                                                const stepAction = step.metadata?.cross_util_action || '';
+                                                const url = `/${accountSlug}/finance/capex/cross-utilization/${crossUtilRequest.id}?stepAction=${stepAction}&stepId=${step.id}`;
+                                                router.push(url);
                                             }}
                                             className="h-6 px-2 text-xs text-amber-600 hover:text-amber-700 gap-1 border border-amber-200 bg-amber-50 hover:bg-amber-100"
                                             title="View cross-utilization request"

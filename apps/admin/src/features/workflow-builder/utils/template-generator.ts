@@ -1,8 +1,8 @@
 import type { Node, Edge } from '@xyflow/react';
 
 /**
- * Creates an empty workflow template with Start and End nodes
- * Users build their workflow by adding steps between them
+ * Creates an empty workflow template with a Start node
+ * Users build their workflow by adding steps after the start
  */
 export function createEmptyTemplate(): { nodes: Node[]; edges: Edge[] } {
     return {
@@ -16,26 +16,8 @@ export function createEmptyTemplate(): { nodes: Node[]; edges: Edge[] } {
                     label: 'Start',
                 },
             },
-            {
-                id: 'end-1',
-                type: 'end',
-                position: { x: 400, y: 400 },
-                data: {
-                    nodeType: 'end',
-                    label: 'End',
-                },
-            },
         ],
-        edges: [
-            {
-                id: 'start-1-end-1',
-                source: 'start-1',
-                target: 'end-1',
-                type: 'buttonEdge',
-                sourceHandle: 'start-source',
-                targetHandle: 'end-target',
-            },
-        ],
+        edges: [],
     };
 }
 
@@ -66,7 +48,6 @@ export function createNodeFromStepType(
 function getDefaultLabelForStepType(stepType: string): string {
     const labels: Record<string, string> = {
         start: 'Start',
-        end: 'End',
         group: 'Group',
         approval: 'Approval',
         autoApproval: 'Auto Approval',

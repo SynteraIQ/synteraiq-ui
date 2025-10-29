@@ -36,7 +36,6 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
     },
     validation: {
         entryPoints: ['start'],
-        exitPoints: ['end'],
     },
     layout: {
         defaultVerticalOffset: 100,
@@ -89,13 +88,6 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     },
                 ],
             },
-            handles: [
-                {
-                    id: 'start-source',
-                    type: 'source',
-                    position: 'bottom',
-                },
-            ],
             constraints: {
                 deletable: false,
                 canAdd: true,
@@ -104,57 +96,6 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             defaultData: {
                 nodeType: 'start',
                 label: 'Start',
-            },
-        },
-
-        // End Step
-        end: {
-            type: 'end',
-            display: {
-                label: 'End',
-                description: 'Final step of the workflow',
-                category: 'Flow Control',
-                ignoreInCatalogue: true, // Don't show in palette
-            },
-            style: {
-                background: 'bg-gradient-to-br from-red-50 to-rose-50',
-                borderRadius: 'rounded-lg',
-                shadow: 'shadow-lg',
-                hover: 'hover:shadow-xl',
-            },
-            header: {
-                icon: 'CircleStop',
-                iconBackground: 'bg-gradient-to-br from-red-500 to-rose-600',
-                iconColor: 'text-white',
-                textColor: 'text-red-900',
-            },
-            content: {
-                type: 'dynamic',
-                fields: [
-                    {
-                        type: 'badge',
-                        sourceField: 'label',
-                        placeholder: 'Workflow End',
-                        showIfEmpty: true,
-                        className: 'bg-red-100/50 text-red-700 font-medium',
-                    },
-                ],
-            },
-            handles: [
-                {
-                    id: 'end-target',
-                    type: 'target',
-                    position: 'top',
-                },
-            ],
-            constraints: {
-                deletable: false,
-                canAdd: true,
-                canDuplicate: false,
-            },
-            defaultData: {
-                nodeType: 'end',
-                label: 'End',
             },
         },
 
@@ -177,18 +118,6 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 selectable: false,
                 focusable: false,
             },
-            handles: [
-                {
-                    id: 'group-target',
-                    type: 'target',
-                    position: 'top',
-                },
-                {
-                    id: 'group-source',
-                    type: 'source',
-                    position: 'bottom',
-                },
-            ],
             dataSchema: {
                 fields: {
                     label: {
@@ -308,18 +237,6 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     },
                 ],
             },
-            handles: [
-                {
-                    id: 'approval-target',
-                    type: 'target',
-                    position: 'top',
-                },
-                {
-                    id: 'approval-source',
-                    type: 'source',
-                    position: 'bottom',
-                },
-            ],
             config: {
                 dataSchema: {
                     fields: {
@@ -436,19 +353,6 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                     },
                 ],
             },
-            handles: [
-                {
-                    id: 'email-target',
-                    type: 'target',
-                    position: 'top',
-                },
-                {
-                    id: 'email-source',
-                    type: 'source',
-                    position: 'bottom',
-
-                },
-            ],
             dataSchema: {
                 fields: {
                     label: {

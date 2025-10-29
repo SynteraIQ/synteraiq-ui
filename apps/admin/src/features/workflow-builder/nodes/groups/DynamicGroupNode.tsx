@@ -12,7 +12,6 @@ import { NodeOptionsMenu } from '../../ui/NodeOptionsMenu';
 import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
 import { getExecutionBorderClass } from '../../utils/execution-utils';
 import { DynamicGroupNodeProps } from './dynamic-group-node.types';
-import { addNodeToGroup } from './parallel-group-node.utils';
 
 /**
  * DynamicGroupNode - A group node component for sequential execution
@@ -28,14 +27,13 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
   const {
     getHandlesForNode,
     schema,
-    getDefaultData,
-    getDisplayInfo,
     getAllowedChildrenTypes,
     getBlockedChildrenTypes,
     getNodeSchema,
     getEmptyStateMessage,
     isLabelEditable: isLabelEditableFn,
-    readonly
+    readonly,
+    addNode
   } = useWorkflowSchemaContext();
 
   const handles = getHandlesForNode(type);
@@ -43,7 +41,7 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
   const emptyStateMessage = getEmptyStateMessage(type);
   const isLabelEditable = isLabelEditableFn(type);
 
-  const { getNodes, getEdges, setNodes } = useReactFlow();
+  const { getNodes, setNodes } = useReactFlow();
   const { deleteNode } = useNodeDeletion();
 
   // Label editing state
@@ -68,17 +66,11 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
       return;
     }
 
-    addNodeToGroup(
-      id, // parent group id
-      nodeType,
-      getNodes(),
-      getEdges(),
-      schema,
-      getDefaultData,
-      getDisplayInfo,
-      setNodes
-    );
-  }, [id, getNodes, getEdges, schema, getDefaultData, getDisplayInfo, setNodes]);
+    // Add node as first child of this group using parentId
+    addNode(nodeType, {
+      parentId: id,
+    });
+  }, [id, schema, addNode]);
 
   // Handle node deletion
   const handleDelete = useCallback(() => {

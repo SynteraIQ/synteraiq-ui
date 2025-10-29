@@ -13,7 +13,6 @@ import { DynamicIcon } from '../../ui/DynamicIcon/DynamicIcon';
 import { NodeOptionsMenu } from '../../ui/NodeOptionsMenu';
 import { AddNodeButton } from '../../ui/AddNodeButton/AddNodeButton';
 import { NodeExecutionIndicator } from '../../ui/NodeExecutionIndicator/NodeExecutionIndicator';
-import { useNodeCreation } from '../../hooks/use-node-creation';
 import { useNodeDeletion } from '../../hooks/use-node-deletion';
 import { NodePosition, NodeExecutionData } from '../../model/workflow-schema.types';
 import { getConstraintValue } from '../../model/workflow-constants';
@@ -60,7 +59,7 @@ import { validateNodeData } from '../../utils/workflow-validation';
 export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     const [dialogOpen, setDialogOpen] = useState(false);
     const { setNodes, getEdges } = useReactFlow();
-    const { schema, getHandlesForNode, getConfigDataSchema, readonly, onNodeActions, onSelectNode, onNodeClick } = useWorkflowSchemaContext();
+    const { schema, getHandlesForNode, getConfigDataSchema, readonly, onNodeActions, onSelectNode, onNodeClick, addNode } = useWorkflowSchemaContext();
     const handles = getHandlesForNode(data.nodeType);
     const dataSchema = getConfigDataSchema(data.nodeType);
     const dimensionClasses = useNodeDimensions(data.nodeType, id);
@@ -94,9 +93,9 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
         : false;
     const showAddButton = canAdd && !hasOutgoingConnections && !readonly;
 
-    // Find the bottom source handle for node creation
-    const bottomSourceHandle = useMemo(() => {
-        return handles.find(h => h.type === 'source' && h.position === NodePosition.Bottom);
+    // Find the source handle for node creation (position depends on layout direction)
+    const sourceHandle = useMemo(() => {
+        return handles.find(h => h.type === 'source');
     }, [handles]);
 
     // Get parent's blocked children types if this node is inside a parent
@@ -109,8 +108,18 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
         return parentSchema?.constraints?.blockedChildrenTypes || [];
     }, [currentNode, nodes, schema]);
 
-    // Use node creation hook for the bottom handle
-    const { createNode } = useNodeCreation(id, bottomSourceHandle?.id || '');
+    // Create node using context method
+    const createNode = useCallback((nodeType: string, initialData?: Record<string, unknown>) => {
+        if (!sourceHandle) {
+            console.error('[DynamicNode] No source handle found');
+            return;
+        }
+        addNode(nodeType, {
+            sourceNodeId: id,
+            sourceHandleId: sourceHandle.id,
+            initialData,
+        });
+    }, [id, sourceHandle, addNode]);
 
     // Use node deletion hook
     const { deleteNode } = useNodeDeletion();
@@ -335,22 +344,28 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
                 )}
             </div>
 
-            {/* Add Node Button - shown below unconnected nodes */}
-            {showAddButton && bottomSourceHandle && (
+            {/* Add Node Button - position depends on layout direction */}
+            {showAddButton && sourceHandle && (
                 <div
                     style={{
                         position: 'absolute',
-                        left: '50%',
-                        bottom: '-24px',
-                        transform: 'translateX(-50%)',
+                        ...(sourceHandle.position === 'bottom' ? {
+                            left: '50%',
+                            bottom: '-24px',
+                            transform: 'translateX(-50%)',
+                        } : {
+                            right: '-24px',
+                            top: '50%',
+                            transform: 'translateY(-50%)',
+                        }),
                         pointerEvents: 'all',
                     }}
                     className="nodrag nopan"
                 >
                     <AddNodeButton
-                        allowedNodeTypes={bottomSourceHandle.connection?.allowedNodeTypes}
+                        allowedNodeTypes={sourceHandle.connection?.allowedNodeTypes}
                         blockedNodeTypes={[
-                            ...(bottomSourceHandle.connection?.blockedNodeTypes || []),
+                            ...(sourceHandle.connection?.blockedNodeTypes || []),
                             ...parentBlockedTypes
                         ]}
                         onNodeSelect={createNode}

@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useState, useMemo, useCallback, type ReactNode } from 'react';
-import type { Node } from '@xyflow/react';
+import { type Node, type Edge, useReactFlow } from '@xyflow/react';
 import {
     WorkflowSchema,
     NodeSchema,
@@ -8,6 +8,21 @@ import {
     NodeDataSchema,
     NodeType,
 } from '../model/workflow-schema.types';
+import { applySchemaConstraints } from '../model/schema-parser';
+import {
+    calculateNodePosition,
+    createNodeWithConstraints,
+    generateNodeId,
+    recalculateLayout
+} from '../utils/workflow-utils';
+import {
+    calculateRequiredGroupWidth,
+    calculateRequiredGroupHeight,
+    getGroupLayoutConfig,
+    getChildNodes,
+    updateGroupDimensionsAndCenter,
+} from '../nodes/groups/group-node.utils';
+import { LayoutDirection } from '../hooks/use-auto-layout';
 
 /** Node action definition */
 export interface NodeAction {
@@ -31,6 +46,31 @@ export interface PaletteFilter {
     allowedNodeTypes?: NodeType[];
     blockedNodeTypes?: NodeType[];
     closeOnSelect?: boolean;
+}
+
+/** Options for adding a node to the workflow */
+export interface AddNodeOptions {
+    // Edge-based addition (workflow nodes)
+    sourceNodeId?: string;      // If provided, connect via edge
+    sourceHandleId?: string;
+
+    // Branching behavior
+    parallelBranch?: boolean;   // If true, create parallel branch instead of series insertion
+
+    // Parent-based addition (first child in group)
+    parentId?: string;          // If provided without sourceNodeId, add as first child
+
+    // Common options
+    position?: { x: number; y: number };
+    initialData?: Record<string, unknown>;
+}
+
+/** Options for creating a group node */
+export interface AddGroupOptions {
+    sourceNodeId?: string;
+    sourceHandleId?: string;
+    position?: { x: number; y: number };
+    label?: string;
 }
 
 export interface WorkflowSchemaContextValue {
@@ -64,6 +104,15 @@ export interface WorkflowSchemaContextValue {
     // Zoom state management
     pendingZoomNodeId: string | null;
     setPendingZoomNodeId: (nodeId: string | null) => void;
+    // Layout direction state management
+    layoutDirection: LayoutDirection;
+    setLayoutDirection: (direction: LayoutDirection) => void;
+    // Node creation methods
+    addNode: (nodeType: NodeType, options?: AddNodeOptions) => void;
+    addGroup: (options?: AddGroupOptions) => void;
+    // Internal methods to inject ReactFlow implementations
+    setAddNode: (impl: (nodeType: NodeType, options?: AddNodeOptions) => void) => void;
+    setAddGroup: (impl: (options?: AddGroupOptions) => void) => void;
 }
 
 export const WorkflowSchemaContext = createContext<WorkflowSchemaContextValue | undefined>(undefined);
@@ -108,6 +157,13 @@ export function WorkflowSchemaProvider({
     // Zoom state management
     const [pendingZoomNodeId, setPendingZoomNodeId] = useState<string | null>(null);
 
+    // Layout direction state management (default: vertical)
+    const [layoutDirection, setLayoutDirection] = useState<LayoutDirection>('down');
+
+    // Node creation methods (will be injected by ReactFlow wrapper)
+    const [addNodeImpl, setAddNodeImpl] = useState<((nodeType: NodeType, options?: AddNodeOptions) => void) | null>(null);
+    const [addGroupImpl, setAddGroupImpl] = useState<((options?: AddGroupOptions) => void) | null>(null);
+
     // Wrapper to properly set the callback function
     const setOnNodeClick = useCallback((callback: NodeClickCallback | undefined) => {
         setOnNodeClickState(() => callback);
@@ -150,9 +206,43 @@ export function WorkflowSchemaProvider({
         (nodeType: string): HandleSchema[] => {
             if (!schema) return [];
             const nodeSchema = schema.nodeSchemas[nodeType];
-            return nodeSchema?.handles || [];
+            const constraints = nodeSchema?.constraints;
+
+            // Determine handle positions based on layout direction
+            const targetPosition = layoutDirection === 'down' ? 'top' : 'left';
+            const sourcePosition = layoutDirection === 'down' ? 'bottom' : 'right';
+
+            // Auto-generate handles with deterministic IDs
+            const handles: HandleSchema[] = [];
+
+            // Always generate target handle (position depends on layout direction)
+            handles.push({
+                id: `${nodeType}-target`,
+                type: 'target',
+                position: targetPosition,
+                connection: {
+                    allowedNodeTypes: constraints?.allowedTargetTypes,
+                    blockedNodeTypes: constraints?.blockedTargetTypes,
+                },
+            });
+
+            // Only generate source handle if canAdd is not explicitly false
+            const canAdd = constraints?.canAdd;
+            if (canAdd !== false) {
+                handles.push({
+                    id: `${nodeType}-source`,
+                    type: 'source',
+                    position: sourcePosition,
+                    connection: {
+                        allowedNodeTypes: constraints?.allowedSourceTypes,
+                        blockedNodeTypes: constraints?.blockedSourceTypes,
+                    },
+                });
+            }
+
+            return handles;
         },
-        [schema]
+        [schema, layoutDirection]
     );
 
     const getConstraints = useCallback(
@@ -255,6 +345,32 @@ export function WorkflowSchemaProvider({
         [schema]
     );
 
+    // Wrap node creation methods with fallback
+    const addNode = useCallback((nodeType: NodeType, options?: AddNodeOptions) => {
+        if (addNodeImpl) {
+            addNodeImpl(nodeType, options);
+        } else {
+            console.error('[WorkflowSchemaProvider] addNode called before implementation was injected');
+        }
+    }, [addNodeImpl]);
+
+    const addGroup = useCallback((options?: AddGroupOptions) => {
+        if (addGroupImpl) {
+            addGroupImpl(options);
+        } else {
+            console.error('[WorkflowSchemaProvider] addGroup called before implementation was injected');
+        }
+    }, [addGroupImpl]);
+
+    // Setter methods to inject implementations (used by ReactFlow wrapper)
+    const setAddNode = useCallback((impl: (nodeType: NodeType, options?: AddNodeOptions) => void) => {
+        setAddNodeImpl(() => impl);
+    }, []);
+
+    const setAddGroup = useCallback((impl: (options?: AddGroupOptions) => void) => {
+        setAddGroupImpl(() => impl);
+    }, []);
+
     // Memoize the context value to prevent unnecessary re-renders
     const value = useMemo(
         () => ({
@@ -288,6 +404,14 @@ export function WorkflowSchemaProvider({
             // Zoom state management
             pendingZoomNodeId,
             setPendingZoomNodeId,
+            // Layout direction state management
+            layoutDirection,
+            setLayoutDirection,
+            // Node creation methods
+            addNode,
+            addGroup,
+            setAddNode,
+            setAddGroup,
         }),
         [
             schema,
@@ -315,6 +439,12 @@ export function WorkflowSchemaProvider({
             togglePalette,
             pendingZoomNodeId,
             setPendingZoomNodeId,
+            layoutDirection,
+            setLayoutDirection,
+            addNode,
+            addGroup,
+            setAddNode,
+            setAddGroup,
         ]
     );
 

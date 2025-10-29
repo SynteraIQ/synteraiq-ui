@@ -161,32 +161,6 @@ export function useFetchWorkflowRunningStatus(
                             sla_status: 'on_track'
                         }
                     }
-                },
-
-                // End node - still pending workflow completion
-                {
-                    status: WorkflowStatus.PENDING,
-                    stepId: 'end-1', // Node ID from template (matches node.id in workflow)
-
-                    data: {
-                        proposal_id: 'prop-12345',
-                        proposal_no: 'CAPEX-2025-042',
-                        proposal_name: 'Data Center Expansion - Phase 2',
-                        status: ProposalStatus.PENDING_APPROVAL,
-                        status_display: 'Pending Approval',
-                        amount: 2500000,
-                        amount_display: '₹25,00,000',
-                        requester_name: 'Rajesh Kumar',
-                        department_name: 'IT Infrastructure',
-                        priority: 'high',
-                        priority_display: 'High',
-                        current_step_name: 'Finance Manager Approval',
-                        tat_metrics: {
-                            total_elapsed_days: 4,
-                            days_at_current_stage: 1,
-                            sla_status: 'on_track'
-                        }
-                    }
                 }
             ];
         },

@@ -58,8 +58,8 @@ export interface WorkflowSchema {
     minNodes?: number;
     /** Valid entry point node types */
     entryPoints: string[];
-    /** Valid exit point node types */
-    exitPoints: string[];
+    /** Valid exit point node types (optional) */
+    exitPoints?: string[];
     /** Required node types that must exist (optional) */
     requiredNodeTypes?: string[];
   };
@@ -208,10 +208,16 @@ export interface NodeSchema {
     allowedChildrenTypes?: string[];
     /** Blocked child node types (cannot be added as children) */
     blockedChildrenTypes?: string[];
-  };
 
-  /** Connection handle schemas (can be empty array) */
-  handles: HandleSchema[];
+    /** Node types that can connect TO this node's source handle */
+    allowedSourceTypes?: string[];
+    /** Node types that are blocked from connecting TO this node's source handle */
+    blockedSourceTypes?: string[];
+    /** Node types that can connect FROM this node's target handle */
+    allowedTargetTypes?: string[];
+    /** Node types that are blocked from connecting FROM this node's target handle */
+    blockedTargetTypes?: string[];
+  };
 
   /** Data schema for this node type */
   dataSchema?: NodeDataSchema;
@@ -234,6 +240,7 @@ export interface NodeSchema {
 
 /**
  * Schema for a connection handle (source or target)
+ * Generated automatically by the system based on node constraints
  */
 export interface HandleSchema {
   /** Unique identifier for this handle */
@@ -253,8 +260,6 @@ export interface HandleSchema {
 
     /** Is this handle currently connectable */
     connectable?: boolean;
-
-
   };
 
   /** Visual styling for connections (optional - uses defaults if not specified) */

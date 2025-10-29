@@ -1,42 +1,43 @@
 'use client';
-import { useConnectionValidation } from '@/src/features/workflow-builder/hooks/use-connection-validation';
-import { useWorkflowExecution } from '@/src/features/workflow-builder/hooks/use-workflow-execution';
-import { DynamicGroupNode } from '@/src/features/workflow-builder/nodes/groups/DynamicGroupNode';
-import { DynamicNode } from '@/src/features/workflow-builder/nodes/dynamic/DynamicNode';
 import { CustomButtonEdge } from '@/src/features/workflow-builder/edges/CustomButtonEdge';
 import { ExecutionEdge } from '@/src/features/workflow-builder/edges/ExecutionEdge';
+import { useConnectionValidation } from '@/src/features/workflow-builder/hooks/use-connection-validation';
+import { useWorkflowExecution } from '@/src/features/workflow-builder/hooks/use-workflow-execution';
+import { DynamicNode } from '@/src/features/workflow-builder/nodes/dynamic/DynamicNode';
+import { DynamicGroupNode } from '@/src/features/workflow-builder/nodes/groups/DynamicGroupNode';
 import { OutputDialog } from '@/src/features/workflow-builder/ui/OutputDialog/OutputDialog';
-import { StepPalette } from '@/src/features/workflow-builder/ui/StepPalette/StepPalette';
 import { StepDetailsPanel } from '@/src/features/workflow-builder/ui/StepDetailsPanel';
+import { StepPalette } from '@/src/features/workflow-builder/ui/StepPalette/StepPalette';
 import { Button, Input } from '@synteraiq/design-system';
 import { cn } from '@synteraiq/design-system/utils/cn';
 import {
     Background,
     Controls,
-    MiniMap,
     ReactFlow,
     ReactFlowProvider,
     useEdgesState,
+    useNodes,
     useNodesState,
     useReactFlow,
-    useNodes,
-    type Node,
-    type Edge
+    useUpdateNodeInternals,
+    type Edge,
+    type Node
 } from '@xyflow/react';
-import { FileJson, Loader2, Play, Send, Square, Search, ChevronLeft, ChevronRight, X, Undo, Redo, Settings, ZoomIn, ZoomOut, Maximize2 } from 'lucide-react';
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Loader2, Maximize2, Redo, Search, Send, Square, Undo, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
-import '@xyflow/react/dist/style.css';
+import { WorkflowStepStatus } from '@/src/features/workflow-builder/api/use-fetch-workflow-running-status';
+import { useWorkflowHistory } from '@/src/features/workflow-builder/hooks/use-workflow-history';
+import { applySchemaConstraints } from '@/src/features/workflow-builder/model/schema-parser';
 import { WorkflowSchema } from '@/src/features/workflow-builder/model/workflow-schema.types';
 import { useWorkflowSchemaContext } from '@/src/features/workflow-builder/providers/use-workflow-schema-context';
 import { WorkflowSchemaProvider, type NodeActionsCallback } from '@/src/features/workflow-builder/providers/workflow-schema-provider';
-import { applySchemaConstraints } from '@/src/features/workflow-builder/model/schema-parser';
+import { WorkflowNodeCreator } from '@/src/features/workflow-builder/providers/workflow-node-creator';
 import { validateAllNodes } from '@/src/features/workflow-builder/utils/workflow-validation';
-import { WorkflowStepStatus } from '@/src/features/workflow-builder/api/use-fetch-workflow-running-status';
-import { createNodeFromStepType } from '@/src/features/workflow-builder/utils/template-generator';
-import { useWorkflowHistory } from '@/src/features/workflow-builder/hooks/use-workflow-history';
 import { recalculateLayout } from '@/src/features/workflow-builder/utils/workflow-utils';
+import '@xyflow/react/dist/style.css';
+import { LayoutDirection } from '../../hooks/use-auto-layout';
 
 interface WorkflowBuilderProps {
     workflowSchemaConfig: WorkflowSchema;
@@ -162,7 +163,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
     const isExecutionView = !!executionStatusData && executionStatusData.length > 0;
 
     // Get palette state and controls from context
-    const { isPaletteOpen, paletteFilter, paletteCallback, togglePalette, closePalette, pendingZoomNodeId, setPendingZoomNodeId } = useWorkflowSchemaContext();
+    const { isPaletteOpen, paletteFilter, paletteCallback, togglePalette, closePalette, pendingZoomNodeId, setPendingZoomNodeId, layoutDirection, setLayoutDirection } = useWorkflowSchemaContext();
 
     // Define custom node types outside component to prevent re-renders
     const nodeTypes = {
@@ -170,7 +171,6 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
         group: DynamicGroupNode,
         start: DynamicNode,
         role: DynamicNode,
-        end: DynamicNode,
         autoApproval: DynamicNode,
         roleApproval: DynamicNode,
         emailNotification: DynamicNode,
@@ -187,7 +187,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
     // Apply schema constraints to template nodes
     const parsedInitialNodes = useMemo(() => applySchemaConstraints(template.nodes, workflowSchemaConfig), [template.nodes, workflowSchemaConfig]);
 
-    const [nodes, _setNodes, onNodesChange] = useNodesState(parsedInitialNodes);
+    const [nodes, setNodes, onNodesChange] = useNodesState(parsedInitialNodes);
     const [edges, _setEdges, onEdgesChange] = useEdgesState(template.edges);
     const [outputDialogOpen, setOutputDialogOpen] = useState(false);
     const [selectedNode, setSelectedNode] = useState<Node | null>(null);
@@ -218,8 +218,9 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
         });
     }, [nodes, searchResults, currentSearchIndex]);
     const { isValidConnection } = useConnectionValidation();
-    const { setSchema, setReadonly, setOnNodeClick } = useWorkflowSchemaContext();
+    const { setSchema, setReadonly, setOnNodeClick, getHandlesForNode } = useWorkflowSchemaContext();
     const { getNodes, getEdges, getNode, setCenter, setNodes: setNodesFlow, setEdges: setEdgesFlow, zoomIn, zoomOut, fitView } = useReactFlow();
+    const updateNodeInternals = useUpdateNodeInternals();
     const reactFlowNodes = useNodes(); // Reactive nodes array for zoom detection
 
     // Initialize history hook (only in builder mode)
@@ -318,165 +319,6 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
         setTimeout(() => setSelectedNode(null), 300);
     }, []);
 
-    // Handle adding a step from the palette
-    const handleAddStep = useCallback((stepType: string) => {
-        const currentNodes = getNodes();
-        const currentEdges = getEdges();
-
-        // Create new node with temporary position (will be recalculated)
-        const newNode = createNodeFromStepType(stepType, {
-            x: 400,
-            y: 200,
-        });
-
-        // Apply schema constraints to the new node
-        const constrainedNode = applySchemaConstraints([newNode], workflowSchemaConfig)[0];
-
-        // Get node schemas and handles
-        const newNodeSchema = workflowSchemaConfig.nodeSchemas[stepType];
-        const newNodeSourceHandle = newNodeSchema?.handles?.find(h => h.type === 'source');
-        const newNodeTargetHandle = newNodeSchema?.handles?.find(h => h.type === 'target');
-
-        if (!newNodeTargetHandle || !newNodeSourceHandle) {
-            console.warn('New node missing required handles');
-            // Fallback: just add the node at the end
-            _setNodes((nodes) => [...nodes, constrainedNode]);
-            toast.success(`Added ${workflowSchemaConfig.nodeSchemas[stepType]?.display.label || stepType}`);
-            closePalette();
-
-            // Zoom to the newly added node
-            console.log(`[handleAddStep] PATH 1 (missing handles): About to zoom to node ${constrainedNode.id}`);
-            zoomToNode(constrainedNode.id, getNode, setCenter, 3000);
-
-            return;
-        }
-
-        // Find terminal node: a node that is a target but not a source (has incoming but no outgoing edges)
-        const sourceNodeIds = new Set(currentEdges.map(e => e.source));
-        const targetNodeIds = new Set(currentEdges.map(e => e.target));
-
-        // Terminal nodes are those that appear as targets but never as sources
-        const terminalNodeIds = Array.from(targetNodeIds).filter(id => !sourceNodeIds.has(id));
-
-        if (terminalNodeIds.length === 0) {
-            // No terminal node found - either empty workflow or all nodes connect forward
-            // Add node at the end of the longest chain
-            let maxY = 100;
-            let lastNodeId: string | null = null;
-            currentNodes.forEach(node => {
-                const nodeBottom = node.position.y + (node.height || 100);
-                if (nodeBottom > maxY) {
-                    maxY = nodeBottom;
-                    lastNodeId = node.id;
-                }
-            });
-
-            if (lastNodeId) {
-                const lastNode = currentNodes.find(n => n.id === lastNodeId);
-                const lastNodeSchema = workflowSchemaConfig.nodeSchemas[lastNode!.type!];
-                const sourceHandle = lastNodeSchema?.handles?.find(h => h.type === 'source');
-
-                if (sourceHandle) {
-                    // Add edge and node normally
-                    const newEdge: Edge = {
-                        id: `e-${lastNodeId}-${constrainedNode.id}`,
-                        source: lastNodeId,
-                        target: constrainedNode.id,
-                        type: 'buttonEdge',
-                        sourceHandle: sourceHandle.id,
-                        targetHandle: newNodeTargetHandle.id,
-                    };
-
-                    _setEdges((edges) => [...edges, newEdge]);
-                }
-            }
-
-            _setNodes((nodes) => [...nodes, constrainedNode]);
-            toast.success(`Added ${workflowSchemaConfig.nodeSchemas[stepType]?.display.label || stepType}`);
-            closePalette();
-
-            // Zoom to the newly added node
-            console.log(`[handleAddStep] PATH 2 (no terminal): About to zoom to node ${constrainedNode.id}`);
-            zoomToNode(constrainedNode.id, getNode, setCenter, 500);
-
-            return;
-        }
-
-        // Use the first terminal node found
-        const terminalNodeId = terminalNodeIds[0];
-
-        // Find the edge connecting to the terminal node
-        const edgeToTerminal = currentEdges.find(e => e.target === terminalNodeId);
-
-        if (!edgeToTerminal) {
-            console.warn('Terminal node has no incoming edge');
-            // Fallback: add at the end
-            _setNodes((nodes) => [...nodes, constrainedNode]);
-            toast.success(`Added ${workflowSchemaConfig.nodeSchemas[stepType]?.display.label || stepType}`);
-            closePalette();
-
-            // Zoom to the newly added node
-            console.log(`[handleAddStep] PATH 3 (no incoming edge): About to zoom to node ${constrainedNode.id}`);
-            zoomToNode(constrainedNode.id, getNode, setCenter, 3000);
-
-            return;
-        }
-
-        const beforeLastNodeId = edgeToTerminal.source;
-
-        console.log('🔄 Inserting node before terminal', {
-            terminalNodeId,
-            beforeLastNodeId,
-            newNodeId: constrainedNode.id,
-        });
-
-        // Update edges: remove old edge and create two new edges
-        _setEdges((edges) => {
-            // Remove the old edge (beforeLast -> terminal)
-            const filteredEdges = edges.filter(e => e.id !== edgeToTerminal.id);
-
-            // Create edge: beforeLast -> newNode
-            const edge1: Edge = {
-                id: `e-${beforeLastNodeId}-${constrainedNode.id}`,
-                source: beforeLastNodeId,
-                target: constrainedNode.id,
-                type: 'buttonEdge',
-                sourceHandle: edgeToTerminal.sourceHandle,
-                targetHandle: newNodeTargetHandle.id,
-            };
-
-            // Create edge: newNode -> terminal
-            const edge2: Edge = {
-                id: `e-${constrainedNode.id}-${terminalNodeId}`,
-                source: constrainedNode.id,
-                target: terminalNodeId,
-                type: 'buttonEdge',
-                sourceHandle: newNodeSourceHandle.id,
-                targetHandle: edgeToTerminal.targetHandle,
-            };
-
-            const updatedEdges = [...filteredEdges, edge1, edge2];
-
-            // Update nodes with recalculated layout
-            _setNodes((nodes) => {
-                const nodesWithNew = [...nodes, constrainedNode];
-
-                // Recalculate entire layout to fix positions
-                return recalculateLayout(nodesWithNew, updatedEdges, workflowSchemaConfig, constrainedNode.id);
-            });
-
-            return updatedEdges;
-        });
-
-        toast.success(`Added ${workflowSchemaConfig.nodeSchemas[stepType]?.display.label || stepType}`);
-
-        // Close the palette after adding a step
-        closePalette();
-
-        // Zoom to the newly added node
-        console.log(`[handleAddStep] PATH 4 (main path): About to zoom to node ${constrainedNode.id}`);
-        zoomToNode(constrainedNode.id, getNode, setCenter, 500);
-    }, [getNodes, getEdges, _setNodes, _setEdges, workflowSchemaConfig, closePalette, getNode, setCenter]);
 
     // Use workflow execution hook - enabled when execution data is present
     useWorkflowExecution(executionStatusData, isExecutionView);
@@ -493,8 +335,8 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
 
     // Sync internal state when template prop changes
     useEffect(() => {
-        _setNodes(parsedInitialNodes);
-    }, [parsedInitialNodes, _setNodes]);
+        setNodes(parsedInitialNodes);
+    }, [parsedInitialNodes, setNodes]);
 
     useEffect(() => {
         _setEdges(template.edges);
@@ -595,10 +437,10 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                     .join(' ');
 
                 return label.includes(lowerQuery) ||
-                       nodeType.includes(lowerQuery) ||
-                       description.includes(lowerQuery) ||
-                       schemaDisplay.includes(lowerQuery) ||
-                       fieldValues.includes(lowerQuery);
+                    nodeType.includes(lowerQuery) ||
+                    description.includes(lowerQuery) ||
+                    schemaDisplay.includes(lowerQuery) ||
+                    fieldValues.includes(lowerQuery);
             })
             .map(node => node.id);
 
@@ -712,6 +554,14 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [isExecutionView, handleUndo, handleRedo]);
+
+    const updateLayoutDirection = (direction: LayoutDirection) => {
+        setLayoutDirection(direction);
+        let newNodes = recalculateLayout(reactFlowNodes, edges, workflowSchemaConfig, direction);
+        setNodes(newNodes);
+        updateNodeInternals(newNodes.map(node => node.id));
+        fitView({ duration: 400, padding: 0.2 });
+    };
 
     return (
         <div className="border border-border rounded-lg h-full w-full relative flex flex-col">
@@ -880,6 +730,36 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                                     </Button>
                                 </div>
 
+                                {/* Layout direction toggle */}
+                                {!isExecutionView && (
+                                    <div className="bg-background/95 backdrop-blur-sm rounded-md border border-border flex items-center shadow-sm">
+                                        <Button
+                                            size="sm"
+                                            variant={layoutDirection === 'down' ? 'default' : 'ghost'}
+                                            onClick={() => {
+                                                updateLayoutDirection('down');
+                                            }}
+                                            className="h-7 px-2 rounded-r-none border-r text-xs"
+                                            title="Vertical Layout"
+                                        >
+                                            <ArrowDown className="h-3.5 w-3.5 mr-1" />
+                                            Vertical
+                                        </Button>
+                                        <Button
+                                            size="sm"
+                                            variant={layoutDirection === 'right' ? 'default' : 'ghost'}
+                                            onClick={() => {
+                                                updateLayoutDirection('right');
+                                            }}
+                                            className="h-7 px-2 rounded-l-none text-xs"
+                                            title="Horizontal Layout"
+                                        >
+                                            <ArrowRight className="h-3.5 w-3.5 mr-1" />
+                                            Horizontal
+                                        </Button>
+                                    </div>
+                                )}
+
                                 {/* Workflow info */}
                                 {(workflowName || workflowType) && (
                                     <div className="bg-background/95 backdrop-blur-sm px-3 py-1.5 rounded-md border border-border shadow-sm">
@@ -963,7 +843,9 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                 {/* Step Palette - Show only when isPaletteOpen is true */}
                 {!isExecutionView && isPaletteOpen && !hideAddStepButton && (
                     <StepPalette
-                        onAddStep={paletteCallback || handleAddStep}
+                        onAddStep={paletteCallback || ((nodeType) => {
+                            console.log('[WorkflowBuilder] StepPalette fallback - this should not be used');
+                        })}
                         allowedNodeTypes={paletteFilter?.allowedNodeTypes}
                         blockedNodeTypes={paletteFilter?.blockedNodeTypes}
                         closeOnSelect={paletteFilter?.closeOnSelect}
@@ -981,7 +863,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
     );
 }
 
-// Wrap Flow with ReactFlowProvider and WorkflowSchemaProvider
+// Wrap Flow with ReactFlowProvider, WorkflowSchemaProvider, and WorkflowNodeCreator
 export function WorkflowBuilder(props: WorkflowBuilderProps) {
     return (
         <ReactFlowProvider>
@@ -991,7 +873,9 @@ export function WorkflowBuilder(props: WorkflowBuilderProps) {
                 onNodeActions={props.onNodeActions}
                 onSelectNode={props.onSelectNode}
             >
-                <Flow {...props} />
+                <WorkflowNodeCreator>
+                    <Flow {...props} />
+                </WorkflowNodeCreator>
             </WorkflowSchemaProvider>
         </ReactFlowProvider>
     );

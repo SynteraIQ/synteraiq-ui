@@ -36,7 +36,7 @@ export function validateNodeData(
     }
 
     // If the node type has no dataSchema, consider it valid
-    // (e.g., start/end nodes that don't require configuration)
+    // (e.g., start nodes that don't require configuration)
     if (!nodeSchema.dataSchema) {
         return true;
     }
@@ -52,7 +52,7 @@ export function validateNodeData(
  * Validates all nodes in a workflow
  * 
  * Checks each node's data against its schema definition and returns true only if
- * ALL nodes are valid. Nodes without a dataSchema (like start/end nodes) are
+ * ALL nodes are valid. Nodes without a dataSchema (like start nodes) are
  * automatically considered valid.
  * 
  * @param nodes - Array of workflow nodes to validate
@@ -64,7 +64,7 @@ export function validateNodeData(
  * const nodes = [
  *   { id: 'start-1', type: 'start', data: { label: 'Start' } },
  *   { id: 'approval-1', type: 'approval', data: { label: 'CFO', selectedUser: {...} } },
- *   { id: 'end-1', type: 'end', data: { label: 'End' } }
+ *   { id: 'approval-2', type: 'approval', data: { label: 'CEO', selectedUser: {...} } }
  * ];
  * 
  * const isValid = validateAllNodes(nodes, workflowSchema);

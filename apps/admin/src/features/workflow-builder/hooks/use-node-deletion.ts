@@ -99,7 +99,7 @@ function reconnectEdgesForDeletedNode(
  */
 export const useNodeDeletion = () => {
     const { setNodes, setEdges, getNode, getEdges, getNodes } = useReactFlow();
-    const { schema, getNodeSchema } = useWorkflowSchemaContext();
+    const { schema, getNodeSchema, layoutDirection } = useWorkflowSchemaContext();
 
     /**
      * Deletes a node and reconnects edges to maintain workflow continuity
@@ -162,8 +162,8 @@ export const useNodeDeletion = () => {
                         console.log(`📦 Node was inside parent ${parentId}, resizing parent group`);
 
                         // Calculate new parent dimensions after child deletion
-                        const newWidth = calculateRequiredGroupWidth(parentId, nodesWithoutDeleted, updatedEdges, schema!);
-                        const newHeight = calculateRequiredGroupHeight(parentId, nodesWithoutDeleted, updatedEdges, schema!);
+                        const newWidth = calculateRequiredGroupWidth(parentId, nodesWithoutDeleted, updatedEdges, schema!, layoutDirection);
+                        const newHeight = calculateRequiredGroupHeight(parentId, nodesWithoutDeleted, updatedEdges, schema!, layoutDirection);
 
                         console.log(`📏 New parent dimensions: ${newWidth}x${newHeight}`);
 
@@ -179,7 +179,8 @@ export const useNodeDeletion = () => {
                         return recalculateLayout(
                             nodesWithResizedParent,
                             updatedEdges,
-                            schema
+                            schema,
+                            layoutDirection
                         );
                     }
 
@@ -192,6 +193,7 @@ export const useNodeDeletion = () => {
                             nodesWithoutDeleted,
                             updatedEdges,
                             schema,
+                            layoutDirection,
                             incomingEdge.source
                         );
                     }
@@ -214,6 +216,7 @@ export const useNodeDeletion = () => {
             setEdges,
             schema,
             getNodeSchema,
+            layoutDirection,
         ]
     );
 

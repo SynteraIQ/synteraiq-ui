@@ -5,8 +5,9 @@ import { useFetchCapexProposals } from '@/src/features/proposals/api/useFetchCap
 import { Proposal, ProposalStatus } from '@/src/features/proposals/model/types';
 import { useIQContext } from '@/src/hooks/useIQContext';
 import { getCurrentFiscalYear } from '@/src/features/budget/utils/budget-utils';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, usePathname } from 'next/navigation';
 import { usePlaybooks } from '@/src/hooks/usePlaybooks';
+import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
 
 interface ProposalIQContextType {
   proposals: Proposal[];
@@ -40,24 +41,37 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   const [pageSize, setPageSize] = useState(100); // Max allowed by backend for client-side filtering (Linear-style)
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const [fiscalYear, setFiscalYear] = useState<string>(getCurrentFiscalYear());
-  
-  // Get playbook_id from URL or playbooks API
+
+  const pathname = usePathname();
+  const isNewRouting = pathname.includes('/playbooks/');
+
+  // New path-based routing: Get playbook from route context
+  const { playbook: playbookFromRoute } = usePlaybookRoute();
+
+  // Legacy query param routing (for backward compatibility during migration)
   const searchParams = useSearchParams();
   const playbookIdFromUrl = searchParams?.get('playbook_id');
   const { playbooks } = usePlaybooks();
-  
-  // Get CapEx playbook ID (either from URL or from playbooks list)
+
+  // Get playbook ID - prefer new routing, fall back to legacy
   const playbookId = useMemo(() => {
+    // New routing: use playbook from route context
+    if (isNewRouting && playbookFromRoute) {
+      return playbookFromRoute.id;
+    }
+
+    // Legacy routing: use query param or playbooks lookup
     if (playbookIdFromUrl) return playbookIdFromUrl;
-    
-    // Find CapEx playbook
-    const capexPlaybook = playbooks.find((p: any) => 
-      p.code === 'capex-iq' || 
+
+    // Find CapEx playbook as fallback
+    const capexPlaybook = playbooks.find((p: any) =>
+      p.code === 'CAPEX' ||
+      p.code === 'capex-iq' ||
       p.route_base === 'finance/capex'
     );
     return capexPlaybook?.id;
-  }, [playbookIdFromUrl, playbooks]);
-  
+  }, [isNewRouting, playbookFromRoute, playbookIdFromUrl, playbooks]);
+
   // Fetch proposals with pagination and playbook filter
   const { data: proposalsResponse, isLoading, refetch } = useFetchCapexProposals({
     page: currentPage,

@@ -8,7 +8,7 @@
 
 import { useState, useMemo } from 'react';
 import { useRouter, usePathname, useParams, useSearchParams } from 'next/navigation';
-import { LinearTable, type LinearTableColumn as Column, IQPanelView, PlaybookSubNavWithDropdown, getPlaybookColors } from '@synteraiq/design-system';
+import { LinearTable, type LinearTableColumn as Column, IQPanelView, PlaybookSubNavWithDropdown, getPlaybookColors, useIqPanel } from '@synteraiq/design-system';
 import { DollarSign } from 'lucide-react';
 import { formatCurrency } from '@/src/utils/format';
 import { formatDistanceToNow } from 'date-fns';
@@ -18,6 +18,8 @@ import { CrossUtilStatusBadge } from '@/src/features/finance/cross-utilization/u
 import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
 import type { CrossUtilizationRequest } from '@/src/features/finance/cross-utilization/model/types';
 import { usePlaybooks } from '@/src/hooks/usePlaybooks';
+import { useCrossUtilIQ } from '@/src/providers/CrossUtilIQContext';
+import { CrossUtilDetailsSidebar } from '../sidebars/CrossUtilDetailsSidebar';
 
 export const CrossUtilRequestsIQView = () => {
   const router = useRouter();
@@ -28,6 +30,8 @@ export const CrossUtilRequestsIQView = () => {
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
   const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
   const colors = getPlaybookColors('capex');
+  const { setIsSidebarOpen } = useIqPanel();
+  const { selectedRequest, setSelectedRequest } = useCrossUtilIQ();
   
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -176,7 +180,7 @@ export const CrossUtilRequestsIQView = () => {
 
     const query = searchQuery.toLowerCase();
     return requests.filter(
-      (request) =>
+      (request: CrossUtilizationRequest) =>
         request.id.toLowerCase().includes(query) ||
         request.requesting_entity_name?.toLowerCase().includes(query) ||
         request.triggering_entity_name?.toLowerCase().includes(query) ||
@@ -185,9 +189,11 @@ export const CrossUtilRequestsIQView = () => {
     );
   }, [requests, searchQuery]);
 
-  // Row click handler
+  // Row click handler - show in sidebar instead of navigating
   const handleRowClick = (request: CrossUtilizationRequest) => {
-    router.push(`/${slug}/finance/cross-utilization/${request.id}`);
+    console.log('🔍 Row clicked:', request.id);
+    setSelectedRequest(request);
+    setIsSidebarOpen(true); // Ensure sidebar opens
   };
 
   // Loading state
@@ -208,10 +214,16 @@ export const CrossUtilRequestsIQView = () => {
     );
   }
 
+  const sidebarTabs = [
+    { id: 'details', label: 'Details', component: <CrossUtilDetailsSidebar /> },
+  ];
+
   return (
     <IQPanelView
       quickActions={quickActions}
       inputPlaceholder="Ask about budget reallocation, cross-utilization process, or approval workflows..."
+      isSidebarOpenByDefault={true}
+      sidebarTabs={sidebarTabs}
     >
       <PlaybookSubNavWithDropdown
         playbook={{
@@ -226,23 +238,16 @@ export const CrossUtilRequestsIQView = () => {
         onNavigate={(path) => router.push(path)}
       />
       
-      <div className="space-y-4">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-base font-semibold">Cross-Utilization Requests</h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              Budget reallocation requests are created from Proposal pages
-            </p>
-          </div>
-        </div>
-
-        {/* Table */}
+      <div className="px-6 py-4">
         <LinearTable
           data={filteredRequests}
           columns={columns}
           searchFields={['id', 'requesting_entity_name', 'type', 'status']}
+          searchPlaceholder="Search cross-utilization requests..."
+          itemName="cross-utilization requests"
           onRowClick={handleRowClick}
+          selectedItem={selectedRequest}
+          getItemId={(req) => req.id}
         />
       </div>
     </IQPanelView>

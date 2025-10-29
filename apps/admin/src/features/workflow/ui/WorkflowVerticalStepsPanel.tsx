@@ -10,6 +10,7 @@ import React from "react";
 import { WorkflowBadge } from "./WorkflowBadge";
 import { extractStringField } from "@/src/utils/workflow-progress-utils";
 import { useRouter } from 'next/navigation';
+import { useFetchCrossUtilByProposal } from "@/src/features/finance/cross-utilization/api/useFetchCrossUtilByProposal";
 
 function StepIcon({ status }: { status: WorkflowStatus }) {
     const style = getWorkflowStyle(status);
@@ -30,6 +31,19 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
     const steps: WorkflowStep[] = useMemo(() => {
         return buildFormattedWorkflowSteps(workflowResponse?.steps) || [];
     }, [workflowResponse?.steps]);
+
+    // Fetch cross-util request for this proposal (if it exists)
+    const proposalId = workflowResponse?.entity_id;
+    const { data: crossUtilRequest } = useFetchCrossUtilByProposal({
+        proposalId: proposalId || '',
+        enabled: !!proposalId
+    });
+
+    console.log('🔍 WorkflowPanel:', {
+        proposalId,
+        hasCrossUtilRequest: !!crossUtilRequest,
+        crossUtilRequestId: crossUtilRequest?.id,
+    });
 
     if (isLoading) {
         return (
@@ -330,6 +344,43 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                             Parallel Approval
                                         </Badge>
                                     )}
+                                    
+                                    {/* Cross-Utilization Link (for HOD/SPG steps) */}
+                                    {console.log('🔍 Step check:', {
+                                        stepName: step.step_name,
+                                        stepId: step.step_id,
+                                        isCrossUtilStep: step.context?.metadata?.is_cross_util_step,
+                                        crossUtilRequestId: step.context?.metadata?.cross_util_request_id,
+                                        hasCrossUtilRequest: !!crossUtilRequest,
+                                        fullStep: step,
+                                    })}
+                                    {step.context?.metadata?.is_cross_util_step && (
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                const currentPath = window.location.pathname;
+                                                const accountSlug = currentPath.split('/')[1]; // Get account slug from URL
+                                                // Get cross_util_request_id from step metadata
+                                                const crossUtilRequestId = step.context?.metadata?.cross_util_request_id;
+                                                if (!crossUtilRequestId) {
+                                                    console.error('No cross_util_request_id in step metadata');
+                                                    return;
+                                                }
+                                                // Pass stepAction from metadata to show correct form (HOD vs SPG)
+                                                const stepAction = step.context?.metadata?.cross_util_action || '';
+                                                const url = `/${accountSlug}/finance/capex/cross-utilization/${crossUtilRequestId}?stepAction=${stepAction}&stepId=${step.id}`;
+                                                router.push(url);
+                                            }}
+                                            className="h-6 px-2 text-xs text-amber-600 hover:text-amber-700 gap-1 border border-amber-200 bg-amber-50 hover:bg-amber-100"
+                                            title="View cross-utilization request"
+                                        >
+                                            <ExternalLink className="h-3 w-3" />
+                                            <span>Cross-Util #{(step.context?.metadata?.cross_util_request_id || '').slice(0, 8)}</span>
+                                        </Button>
+                                    )}
+                                    
                                     {/* Workflow URL Link */}
                                     <Button
                                         variant="ghost"

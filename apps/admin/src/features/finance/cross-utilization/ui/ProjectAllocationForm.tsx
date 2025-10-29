@@ -1,0 +1,197 @@
+'use client';
+
+import { useState, useMemo } from 'react';
+import { Button, Input, Badge } from '@synteraiq/design-system';
+import { Plus, Trash2, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { useFetchProjectsWithBudget } from '@/src/features/proposals/api/useFetchProjectsWithBudget';
+
+interface ProjectAllocation {
+  aop_project_id: string;
+  allocated_amount: number;
+  project_name?: string;
+}
+
+interface ProjectAllocationFormProps {
+  departmentId: string;
+  fiscalYear: number;
+  requestedAmount: number;
+  onAllocationsChange: (allocations: ProjectAllocation[]) => void;
+}
+
+/**
+ * HOD Project Allocation Form
+ * 
+ * Clean Linear style form for HOD to allocate budgets from department's AOP projects.
+ * Shows available projects, allows selecting multiple with amounts.
+ * Displays running total vs requested amount.
+ */
+export const ProjectAllocationForm = ({
+  departmentId,
+  fiscalYear,
+  requestedAmount,
+  onAllocationsChange,
+}: ProjectAllocationFormProps) => {
+  const [allocations, setAllocations] = useState<ProjectAllocation[]>([]);
+
+  // Fetch available projects with budget
+  const { data: projects = [], isLoading } = useFetchProjectsWithBudget({
+    department_id: departmentId,
+    fiscal_year: fiscalYear,
+    enabled: !!departmentId && !!fiscalYear,
+  });
+
+  console.log('🔍 ProjectAllocationForm:', {
+    departmentId,
+    fiscalYear,
+    projectsCount: projects.length,
+    isLoading,
+  });
+
+  // Calculate totals
+  const totalAllocated = useMemo(() => {
+    return allocations.reduce((sum, alloc) => sum + (alloc.allocated_amount || 0), 0);
+  }, [allocations]);
+
+  const shortfall = Math.max(0, requestedAmount - totalAllocated);
+  const isFullyAllocated = totalAllocated >= requestedAmount;
+  const hasOverAllocation = totalAllocated > requestedAmount;
+
+  // Add new allocation row
+  const handleAddProject = () => {
+    setAllocations([
+      ...allocations,
+      { aop_project_id: '', allocated_amount: 0 },
+    ]);
+  };
+
+  // Remove allocation row
+  const handleRemoveProject = (index: number) => {
+    const newAllocations = allocations.filter((_, i) => i !== index);
+    setAllocations(newAllocations);
+    onAllocationsChange(newAllocations);
+  };
+
+  // Update allocation
+  const handleUpdateAllocation = (index: number, field: keyof ProjectAllocation, value: any) => {
+    const newAllocations = [...allocations];
+    newAllocations[index] = { ...newAllocations[index], [field]: value };
+    
+    // If project selected, add name
+    if (field === 'aop_project_id' && value) {
+      const project = projects.find(p => p.id === value);
+      if (project) {
+        newAllocations[index].project_name = project.project_name;
+      }
+    }
+    
+    setAllocations(newAllocations);
+    onAllocationsChange(newAllocations);
+  };
+
+  if (isLoading) {
+    return <div className="text-sm text-muted-foreground">Loading available projects...</div>;
+  }
+
+  if (projects.length === 0) {
+    return (
+      <div className="p-4 border border-amber-200 bg-amber-50 rounded-md">
+        <p className="text-sm text-amber-800">
+          No projects with available budget found in this department.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {/* Summary bar */}
+      <div className="flex gap-4 text-sm">
+        <div>
+          <span className="text-muted-foreground">Requested:</span>{' '}
+          <span className="font-medium">{requestedAmount.toFixed(1)} L</span>
+        </div>
+        <div>
+          <span className="text-muted-foreground">Allocated:</span>{' '}
+          <span className={`font-medium ${isFullyAllocated ? 'text-green-600' : 'text-orange-600'}`}>
+            {totalAllocated.toFixed(1)} L
+          </span>
+        </div>
+        {shortfall > 0 && (
+          <div>
+            <span className="text-muted-foreground">Shortfall:</span>{' '}
+            <span className="font-medium text-red-600">{shortfall.toFixed(1)} L</span>
+          </div>
+        )}
+      </div>
+
+      {/* Table header */}
+      <div className="grid grid-cols-[1fr,100px,32px] gap-2 text-xs text-muted-foreground font-medium pb-1 border-b">
+        <div>AOP Project</div>
+        <div>Amount (Lacs)</div>
+        <div></div>
+      </div>
+
+      {/* Allocation rows - scrollable */}
+      <div className="space-y-1.5 max-h-[180px] overflow-y-auto pr-1">
+        {allocations.map((allocation, index) => (
+          <div key={index} className="grid grid-cols-[1fr,100px,32px] gap-2 items-center">
+            {/* Project dropdown */}
+            <select
+              value={allocation.aop_project_id}
+              onChange={(e) => handleUpdateAllocation(index, 'aop_project_id', e.target.value)}
+              className="w-full h-8 px-2 text-sm border rounded"
+            >
+              <option value="">Select project...</option>
+              {projects.map((project) => (
+                <option key={project.id} value={project.id}>
+                  {project.project_name} ({project.available_budget?.toFixed(1) || 0}L)
+                </option>
+              ))}
+            </select>
+
+            {/* Amount input */}
+            <Input
+              type="number"
+              placeholder="0.0"
+              value={allocation.allocated_amount || ''}
+              onChange={(e) => handleUpdateAllocation(index, 'allocated_amount', parseFloat(e.target.value) || 0)}
+              className="h-8 text-sm"
+              step="0.1"
+              min="0"
+            />
+
+            {/* Remove icon */}
+            <button
+              type="button"
+              onClick={() => handleRemoveProject(index)}
+              className="h-8 w-8 flex items-center justify-center hover:bg-muted rounded"
+              title="Remove"
+            >
+              <Trash2 className="h-4 w-4 text-muted-foreground hover:text-destructive" />
+            </button>
+          </div>
+        ))}
+      </div>
+
+      {/* Add button */}
+      <button
+        type="button"
+        onClick={handleAddProject}
+        disabled={allocations.length >= projects.length}
+        className="w-full h-8 flex items-center justify-center gap-1.5 text-sm text-muted-foreground hover:text-foreground border border-dashed rounded hover:border-solid hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <Plus className="h-4 w-4" />
+        Add Project
+      </button>
+
+      {/* Status message */}
+      {isFullyAllocated && (
+        <p className="text-xs text-green-600">✓ SPG step will auto-complete</p>
+      )}
+      {shortfall > 0 && (
+        <p className="text-xs text-orange-600">→ SPG must allocate remaining {shortfall.toFixed(1)}L</p>
+      )}
+    </div>
+  );
+};
+

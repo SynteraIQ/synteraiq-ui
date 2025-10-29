@@ -35,12 +35,17 @@ export const useFetchCrossUtilRequest = (
         throw new Error('Failed to fetch cross-utilization request');
       }
 
-      const data: {
-        request: CrossUtilizationRequest;
-        allocations: CrossUtilizationAllocation[];
-      } = await response.json();
-
-      return data;
+      const json = await response.json();
+      
+      // Backend returns: { data: { ...request fields, allocations: [...] }, message: "..." }
+      // Transform to: { request: {...}, allocations: [...] }
+      const responseData = json.data;
+      const { allocations, ...requestFields } = responseData;
+      
+      return {
+        request: requestFields as CrossUtilizationRequest,
+        allocations: (allocations || []) as CrossUtilizationAllocation[],
+      };
     },
     enabled: enabled && !!requestId,
     staleTime: 10 * 1000, // 10 seconds

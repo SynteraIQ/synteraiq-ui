@@ -144,13 +144,20 @@ export const FormProposal = ({
 
     useEffect(() => {
         if (isEditMode && !isLoadingProposal && existingProposal && !isFormInitialized) {
-            // Determine if proposal is budgeted - prioritize category field over is_budgeted
+            // Determine if proposal is budgeted
             const isBudgeted = existingProposal.category === 'budgeted';
             
-            // If it's a budgeted proposal, wait for AOP projects to load
+            // For budgeted proposals, wait for AOP projects to load before initializing form
             if (isBudgeted && isLoadingAOP) {
+                console.log('📝 Edit Mode: Waiting for AOP projects to load...');
                 return;
             }
+            
+            console.log('📝 Edit Mode: Initializing form with proposal data', {
+                category: existingProposal.category,
+                isBudgeted,
+                aop_project_id: existingProposal.aop_project_id
+            });
             
             // For budgeted proposals, get the name from the selected AOP project
             let proposalName = existingProposal.name || '';
@@ -158,6 +165,7 @@ export const FormProposal = ({
                 const selectedProject = aopProjects.find(p => p.id === existingProposal.aop_project_id);
                 if (selectedProject) {
                     proposalName = selectedProject.name;
+                    console.log('📝 Using AOP project name:', proposalName);
                 }
             }
             
@@ -168,7 +176,7 @@ export const FormProposal = ({
                 amount: typeof existingProposal.amount === 'number' ? existingProposal.amount : parseFloat(existingProposal.amount || existingProposal.total_cost || existingProposal.budget_requested || '0'),
                 description: existingProposal.description || '',
                 aop_project_id: existingProposal.aop_project_id || '',
-                category: existingProposal.category as 'budgeted' | 'unbudgeted',  // Use category field directly
+                category: existingProposal.category as 'budgeted' | 'unbudgeted',
                 department_id: existingProposal.department_id || '',
                 justification: existingProposal.justification || '',
                 payback_roi: existingProposal.payback_roi || '',
@@ -180,11 +188,20 @@ export const FormProposal = ({
                 cross_util_initiator_selections: existingProposal.cross_util_initiator_selections || []
             };
 
+            console.log('📝 Resetting form with mapped data:', { category: mappedData.category });
+            
             // Reset form with existing data
             reset(mappedData);
-            setIsFormInitialized(true);  // Mark as initialized
+            
+            // Explicitly set category to ensure it updates (workaround for React Hook Form race condition)
+            if (mappedData.category) {
+                setValue('category', mappedData.category);
+                console.log('📝 Explicitly set category to:', mappedData.category);
+            }
+            
+            setIsFormInitialized(true);
         }
-    }, [isEditMode, existingProposal, isLoadingProposal, isLoadingAOP, reset, aopProjects.length, isFormInitialized]);
+    }, [isEditMode, existingProposal, isLoadingProposal, isLoadingAOP, reset, setValue, aopProjects.length, isFormInitialized]);
 
     // Reset initialization flag when proposal ID changes
     useEffect(() => {
@@ -636,7 +653,7 @@ export const FormProposal = ({
     };
 
     const handleSubmitForApproval = async () => {
-        // In edit mode, first update the proposal, then submit it
+        // Submit a draft proposal for approval (edit mode only)
         if (!proposalIdToEdit) {
             toast.error('Proposal ID not found');
             return;
@@ -645,21 +662,8 @@ export const FormProposal = ({
         try {
             setIsLoading(true);
 
-            // Step 1: Update the proposal with current form data (if there are changes)
-            const { autofill_context, attachments, files, ...updateData } = formData;
-            
-            // Include cross_util fields in update
-            const updatePayload = {
-                ...updateData,
-                cross_util_type: formData.cross_util_type,
-                cross_util_initiator_selections: formData.cross_util_initiator_selections
-            };
-            
-            if (Object.keys(updateData).length > 0) {
-                await updateMutation.mutateAsync(updatePayload as UpdateCapexRequest);
-            }
-
-            // Step 2: Submit the proposal for approval
+            // For draft proposals, directly submit for approval
+            // The backend will handle any necessary updates during submission
             await submitMutation.mutateAsync({ 
                 proposalId: proposalIdToEdit,
                 notes: 'Submitted for approval'
@@ -891,7 +895,7 @@ export const FormProposal = ({
                             {isEditMode && <span className="text-xs text-muted-foreground ml-1">(Read-only after creation)</span>}
                         </label>
                         <Select
-                            value={formData.category || (isEditMode ? '' : 'unbudgeted')}
+                            value={watch('category') || 'unbudgeted'}
                             onValueChange={(value) => handleCategoryChange(value as 'budgeted' | 'unbudgeted')}
                             options={[
                                 { value: 'unbudgeted', label: 'Unbudgeted' },
@@ -1200,15 +1204,18 @@ export const FormProposal = ({
                             >
                                 Update
                             </Button>
-                            <Button
-                                type="button"
-                                disabled={isLoading || workflowError}
-                                className="h-9 text-sm"
-                                onClick={handleSubmitForApproval}
-                                title={workflowError ? "Please configure the workflow before submitting" : "Update and submit proposal for approval workflow"}
-                            >
-                                Submit for Approval
-                            </Button>
+                            {/* Only show "Submit for Approval" button if proposal is in draft status */}
+                            {existingProposal?.status === 'draft' && (
+                                <Button
+                                    type="button"
+                                    disabled={isLoading || workflowError}
+                                    className="h-9 text-sm"
+                                    onClick={handleSubmitForApproval}
+                                    title={workflowError ? "Please configure the workflow before submitting" : "Update and submit proposal for approval workflow"}
+                                >
+                                    Submit for Approval
+                                </Button>
+                            )}
                         </>
                     )}
                 </div>

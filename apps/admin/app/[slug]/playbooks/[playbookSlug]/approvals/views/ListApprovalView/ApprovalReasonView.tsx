@@ -1,0 +1,82 @@
+import { ApprovalActions } from '@/src/features/approvals/model/types';
+import { FormApprovalReason } from '@/src/features/approvals/ui/FormApprovalReason/FormApprovalReason';
+import { showErrorToast } from '@/src/utils/error-handler';
+import { Card, CardContent, Header, IQPanelView, useIqPanel, When } from '@synteraiq/design-system';
+import { ShieldQuestionMark } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { toast } from 'sonner';
+import { ApprovalInsightsSidebar } from '../../sidebars/ApprovalInsightsSidebar';
+import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar';
+import { ApprovalDetailsSidebar } from '../../sidebars/ApprovalDetailsSidebar';
+import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { PERMISSIONS } from '@synteraiq/compliance-iq';
+
+export const ApprovalReasonViewComponent = () => {
+    const router = useRouter();
+
+    const { viewProps, updateActiveView } = useIqPanel();
+
+    const action = viewProps.action;
+    const approvalId = viewProps.approvalId;
+
+    const handleGoBack = () => {
+        updateActiveView('list-approvals');
+    };
+
+    const isActionValid = (action?: string | null) => {
+        if (!action) return false;
+
+        const validActions = [ApprovalActions.REJECT, ApprovalActions.HOLD, ApprovalActions.RELEASE];
+
+        return validActions.map(a => a.toString()).includes(action);
+    }
+
+    const handleSuccessSubmit = () => {
+        toast.success('Approval action executed successfully');
+        handleGoBack();
+    };
+
+    const handleErrorSubmit = (error: any) => {
+        showErrorToast(error);
+    };
+
+    useEffect(() => {
+        if (!isActionValid(action) || !approvalId) {
+            toast.error('The action is not valid');
+            handleGoBack();
+        }
+    }, [action, approvalId]);
+
+    return (
+        <IQPanelView
+            sidebarTabs={[
+                { id: 'insights', label: 'Insights', component: <ApprovalInsightsSidebar /> },
+                { id: 'workflow', label: 'Workflow', component: <ApprovalWorkflowSidebar /> },
+                { id: 'details', label: 'Details', component: <ApprovalDetailsSidebar /> },
+            ]}
+        >
+            <Header
+                backButton
+                onBack={handleGoBack}
+                title="Reason"
+                description="Give a reason for the action"
+                icon={<ShieldQuestionMark className="h-4 w-4 text-blue-600" />}
+            />
+            <When condition={isActionValid(action) && !!approvalId}>
+                <Card className="p-4">
+                    <CardContent>
+                        <FormApprovalReason
+                            action={action as typeof ApprovalActions[keyof typeof ApprovalActions]}
+                            approvalId={approvalId as string}
+                            onSuccess={handleSuccessSubmit}
+                            onError={handleErrorSubmit}
+                        />
+                    </CardContent>
+                </Card>
+            </When>
+        </IQPanelView>
+    );
+}
+
+export const ApprovalReasonView = exportWithPermissions(ApprovalReasonViewComponent, [PERMISSIONS.CAPEX_APPROVAL.APPROVE, PERMISSIONS.CAPEX_APPROVAL.REJECT, PERMISSIONS.CAPEX_APPROVAL.HOLD, PERMISSIONS.CAPEX_APPROVAL.RELEASE]);

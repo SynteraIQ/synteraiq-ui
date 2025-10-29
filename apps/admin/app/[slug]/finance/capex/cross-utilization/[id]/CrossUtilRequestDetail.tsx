@@ -31,11 +31,15 @@ import type { CrossUtilizationAllocation } from '@/src/features/finance/cross-ut
 interface CrossUtilRequestDetailProps {
   requestId: string;
   currentUserId: string;
+  workflowStepId?: string;  // Optional - only present when coming from approvals
+  stepAction?: 'select_budget_sources' | 'approve_cross_util';  // HOD or SPG action
 }
 
 export const CrossUtilRequestDetail = ({
   requestId,
   currentUserId,
+  workflowStepId,
+  stepAction,
 }: CrossUtilRequestDetailProps) => {
   const router = useRouter();
   const { slug } = useRequiredSlug();
@@ -182,10 +186,10 @@ export const CrossUtilRequestDetail = ({
 
         {/* Right Column */}
         <div className="space-y-4">
-          {/* HOD Allocation Form (if can allocate and type is external) */}
-          {request.type === 'external' && request.status !== 'approved' && request.status !== 'rejected' && (
+          {/* HOD Allocation Form - only show when coming from workflow with HOD step */}
+          {stepAction === 'select_budget_sources' && (
             <div className="p-4 rounded-lg border bg-card space-y-3">
-              <h3 className="text-sm font-semibold">Allocate from Projects</h3>
+              <h3 className="text-sm font-semibold">HOD: Allocate from Projects</h3>
 
               {allocations.length > 0 ? (
                 <div className="text-xs text-green-600">
@@ -210,6 +214,46 @@ export const CrossUtilRequestDetail = ({
                   </Button>
                 </>
               )}
+            </div>
+          )}
+
+          {/* SPG Review Form - only show when coming from workflow with SPG step */}
+          {stepAction === 'approve_cross_util' && (
+            <div className="p-4 rounded-lg border bg-card space-y-3">
+              <h3 className="text-sm font-semibold">SPG: Review Allocations</h3>
+              
+              {allocations.length > 0 ? (
+                <div className="space-y-2">
+                  <div className="text-sm">
+                    <span className="text-muted-foreground">Allocated:</span>{' '}
+                    <span className="font-medium">{allocations.length} project{allocations.length > 1 ? 's' : ''}</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Review the allocations made by HOD and approve or request changes.
+                  </p>
+                </div>
+              ) : (
+                <div className="text-sm text-muted-foreground">
+                  Waiting for HOD to allocate budget sources.
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Read-only view when coming from list (no workflow context) */}
+          {!stepAction && request.type === 'external' && (
+            <div className="p-4 rounded-lg border bg-muted/30 space-y-2">
+              <h3 className="text-sm font-semibold">Cross-Utilization Details</h3>
+              <div className="text-sm text-muted-foreground">
+                {allocations.length > 0 ? (
+                  <p>✓ {allocations.length} allocation{allocations.length > 1 ? 's' : ''} made</p>
+                ) : (
+                  <p>No allocations yet</p>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Go to Approvals to take action on this request.
+              </p>
             </div>
           )}
         </div>

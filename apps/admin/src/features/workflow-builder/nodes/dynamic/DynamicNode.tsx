@@ -13,7 +13,6 @@ import { DynamicIcon } from '../../ui/DynamicIcon/DynamicIcon';
 import { NodeOptionsMenu } from '../../ui/NodeOptionsMenu';
 import { AddNodeButton } from '../../ui/AddNodeButton/AddNodeButton';
 import { NodeExecutionIndicator } from '../../ui/NodeExecutionIndicator/NodeExecutionIndicator';
-import { useNodeCreation } from '../../hooks/use-node-creation';
 import { useNodeDeletion } from '../../hooks/use-node-deletion';
 import { NodePosition, NodeExecutionData } from '../../model/workflow-schema.types';
 import { getConstraintValue } from '../../model/workflow-constants';
@@ -60,7 +59,7 @@ import { validateNodeData } from '../../utils/workflow-validation';
 export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     const [dialogOpen, setDialogOpen] = useState(false);
     const { setNodes, getEdges } = useReactFlow();
-    const { schema, getHandlesForNode, getConfigDataSchema, readonly, onNodeActions, onSelectNode, onNodeClick } = useWorkflowSchemaContext();
+    const { schema, getHandlesForNode, getConfigDataSchema, readonly, onNodeActions, onSelectNode, onNodeClick, addNode } = useWorkflowSchemaContext();
     const handles = getHandlesForNode(data.nodeType);
     const dataSchema = getConfigDataSchema(data.nodeType);
     const dimensionClasses = useNodeDimensions(data.nodeType, id);
@@ -109,8 +108,18 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
         return parentSchema?.constraints?.blockedChildrenTypes || [];
     }, [currentNode, nodes, schema]);
 
-    // Use node creation hook for the bottom handle
-    const { createNode } = useNodeCreation(id, bottomSourceHandle?.id || '');
+    // Create node using context method
+    const createNode = useCallback((nodeType: string, initialData?: Record<string, unknown>) => {
+        if (!bottomSourceHandle) {
+            console.error('[DynamicNode] No bottom source handle found');
+            return;
+        }
+        addNode(nodeType, {
+            sourceNodeId: id,
+            sourceHandleId: bottomSourceHandle.id,
+            initialData,
+        });
+    }, [id, bottomSourceHandle, addNode]);
 
     // Use node deletion hook
     const { deleteNode } = useNodeDeletion();

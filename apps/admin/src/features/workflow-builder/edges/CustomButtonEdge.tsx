@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react';
+import { memo, useMemo, useCallback } from 'react';
 import {
     BaseEdge,
     EdgeLabelRenderer,
@@ -8,7 +8,6 @@ import {
     useNodes,
 } from '@xyflow/react';
 import { AddNodeButton } from '../ui/AddNodeButton/AddNodeButton';
-import { useNodeCreation } from '../hooks/use-node-creation';
 import { useWorkflowSchemaContext } from '../providers/use-workflow-schema-context';
 
 /**
@@ -33,7 +32,7 @@ export const CustomButtonEdge = memo(({
     data,
 }: EdgeProps) => {
     const { getNode } = useReactFlow();
-    const { schema, getHandlesForNode } = useWorkflowSchemaContext();
+    const { schema, getHandlesForNode, addNode } = useWorkflowSchemaContext();
     const nodes = useNodes();
 
     // Get the source node to find its handles
@@ -61,8 +60,18 @@ export const CustomButtonEdge = memo(({
         : globalCanAdd;
     const canAddNode = nodeCanAdd;
 
-    // Use node creation hook
-    const { createNode } = useNodeCreation(source, sourceHandleId || '');
+    // Create node using context method
+    const createNode = useCallback((nodeType: string, initialData?: Record<string, unknown>) => {
+        if (!sourceHandleId) {
+            console.error('[CustomButtonEdge] No source handle ID');
+            return;
+        }
+        addNode(nodeType, {
+            sourceNodeId: source,
+            sourceHandleId: sourceHandleId,
+            initialData,
+        });
+    }, [source, sourceHandleId, addNode]);
 
     // Calculate edge path and label position
     const [edgePath, labelX, labelY] = getBezierPath({

@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useState, useMemo, useCallback, type ReactNode } from 'react';
-import type { Node } from '@xyflow/react';
+import { type Node, type Edge, useReactFlow } from '@xyflow/react';
 import {
     WorkflowSchema,
     NodeSchema,
@@ -8,6 +8,20 @@ import {
     NodeDataSchema,
     NodeType,
 } from '../model/workflow-schema.types';
+import { applySchemaConstraints } from '../model/schema-parser';
+import {
+    calculateNodePosition,
+    createNodeWithConstraints,
+    generateNodeId,
+    recalculateLayout
+} from '../utils/workflow-utils';
+import {
+    calculateRequiredGroupWidth,
+    calculateRequiredGroupHeight,
+    getGroupLayoutConfig,
+    getChildNodes,
+    updateGroupDimensionsAndCenter,
+} from '../nodes/groups/group-node.utils';
 
 /** Node action definition */
 export interface NodeAction {
@@ -31,6 +45,28 @@ export interface PaletteFilter {
     allowedNodeTypes?: NodeType[];
     blockedNodeTypes?: NodeType[];
     closeOnSelect?: boolean;
+}
+
+/** Options for adding a node to the workflow */
+export interface AddNodeOptions {
+    // Edge-based addition (workflow nodes)
+    sourceNodeId?: string;      // If provided, connect via edge
+    sourceHandleId?: string;
+
+    // Parent-based addition (first child in group)
+    parentId?: string;          // If provided without sourceNodeId, add as first child
+
+    // Common options
+    position?: { x: number; y: number };
+    initialData?: Record<string, unknown>;
+}
+
+/** Options for creating a group node */
+export interface AddGroupOptions {
+    sourceNodeId?: string;
+    sourceHandleId?: string;
+    position?: { x: number; y: number };
+    label?: string;
 }
 
 export interface WorkflowSchemaContextValue {
@@ -64,6 +100,12 @@ export interface WorkflowSchemaContextValue {
     // Zoom state management
     pendingZoomNodeId: string | null;
     setPendingZoomNodeId: (nodeId: string | null) => void;
+    // Node creation methods
+    addNode: (nodeType: NodeType, options?: AddNodeOptions) => void;
+    addGroup: (options?: AddGroupOptions) => void;
+    // Internal methods to inject ReactFlow implementations
+    setAddNode: (impl: (nodeType: NodeType, options?: AddNodeOptions) => void) => void;
+    setAddGroup: (impl: (options?: AddGroupOptions) => void) => void;
 }
 
 export const WorkflowSchemaContext = createContext<WorkflowSchemaContextValue | undefined>(undefined);
@@ -107,6 +149,10 @@ export function WorkflowSchemaProvider({
 
     // Zoom state management
     const [pendingZoomNodeId, setPendingZoomNodeId] = useState<string | null>(null);
+
+    // Node creation methods (will be injected by ReactFlow wrapper)
+    const [addNodeImpl, setAddNodeImpl] = useState<((nodeType: NodeType, options?: AddNodeOptions) => void) | null>(null);
+    const [addGroupImpl, setAddGroupImpl] = useState<((options?: AddGroupOptions) => void) | null>(null);
 
     // Wrapper to properly set the callback function
     const setOnNodeClick = useCallback((callback: NodeClickCallback | undefined) => {
@@ -285,6 +331,32 @@ export function WorkflowSchemaProvider({
         [schema]
     );
 
+    // Wrap node creation methods with fallback
+    const addNode = useCallback((nodeType: NodeType, options?: AddNodeOptions) => {
+        if (addNodeImpl) {
+            addNodeImpl(nodeType, options);
+        } else {
+            console.error('[WorkflowSchemaProvider] addNode called before implementation was injected');
+        }
+    }, [addNodeImpl]);
+
+    const addGroup = useCallback((options?: AddGroupOptions) => {
+        if (addGroupImpl) {
+            addGroupImpl(options);
+        } else {
+            console.error('[WorkflowSchemaProvider] addGroup called before implementation was injected');
+        }
+    }, [addGroupImpl]);
+
+    // Setter methods to inject implementations (used by ReactFlow wrapper)
+    const setAddNode = useCallback((impl: (nodeType: NodeType, options?: AddNodeOptions) => void) => {
+        setAddNodeImpl(() => impl);
+    }, []);
+
+    const setAddGroup = useCallback((impl: (options?: AddGroupOptions) => void) => {
+        setAddGroupImpl(() => impl);
+    }, []);
+
     // Memoize the context value to prevent unnecessary re-renders
     const value = useMemo(
         () => ({
@@ -318,6 +390,11 @@ export function WorkflowSchemaProvider({
             // Zoom state management
             pendingZoomNodeId,
             setPendingZoomNodeId,
+            // Node creation methods
+            addNode,
+            addGroup,
+            setAddNode,
+            setAddGroup,
         }),
         [
             schema,
@@ -345,6 +422,10 @@ export function WorkflowSchemaProvider({
             togglePalette,
             pendingZoomNodeId,
             setPendingZoomNodeId,
+            addNode,
+            addGroup,
+            setAddNode,
+            setAddGroup,
         ]
     );
 

@@ -1089,7 +1089,7 @@ export const FormProposal = ({
                                         onClick={() => setShowInternalDialog(true)}
                                         className="h-8 text-xs"
                                     >
-                                        {formData.cross_util_initiator_selections?.length > 0 ? 'Edit Selections' : 'Select Projects'}
+                                        {formData.cross_util_initiator_selections && formData.cross_util_initiator_selections.length > 0 ? 'Edit Selections' : 'Select Projects'}
                                     </Button>
                                 </div>
                                 

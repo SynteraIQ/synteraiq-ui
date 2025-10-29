@@ -2,6 +2,7 @@ import dagre from '@dagrejs/dagre';
 import { Node, Edge } from '@xyflow/react';
 import { WorkflowSchema } from '../model/workflow-schema.types';
 import { WORKFLOW_DEFAULTS } from '../model/workflow-constants';
+import { getGroupLayoutConfig, getNodeDimensions } from '../nodes/groups/group-node.utils';
 
 /**
  * Layout direction for workflow visualization
@@ -42,6 +43,11 @@ export function applyAutoLayout(
         return nodes;
     }
 
+    console.log('[layout] Applying dagre auto-layout:', {
+        direction,
+        schema,
+    });
+
     // Create a new dagre graph
     const dagreGraph = new dagre.graphlib.Graph();
     dagreGraph.setDefaultEdgeLabel(() => ({}));
@@ -63,26 +69,13 @@ export function applyAutoLayout(
     const topLevelNodes = nodes.filter(node => !node.parentId);
     const childNodes = nodes.filter(node => node.parentId);
 
-    console.log(`🎨 Applying dagre auto-layout (${direction}):`, {
-        totalNodes: nodes.length,
-        topLevelNodes: topLevelNodes.length,
-        childNodes: childNodes.length,
-        direction,
-        rankdir,
-    });
+
 
     // Add only top-level nodes to dagre graph
     topLevelNodes.forEach(node => {
         // Get node dimensions (prioritize measured > style > schema defaults)
-        const width = node.measured?.width
-            || (typeof node.style?.width === 'number' ? node.style.width : undefined)
-            || schema.layout?.defaultNodeSize?.width
-            || WORKFLOW_DEFAULTS.node.layout.width;
-
-        const height = node.measured?.height
-            || (typeof node.style?.height === 'number' ? node.style.height : undefined)
-            || schema.layout?.defaultNodeSize?.height
-            || WORKFLOW_DEFAULTS.node.layout.height;
+        const width = getNodeDimensions(node, schema).width;
+        const height = getNodeDimensions(node, schema).height;
 
         dagreGraph.setNode(node.id, { width, height });
     });
@@ -138,6 +131,136 @@ export function applyAutoLayout(
     console.log('✅ Dagre auto-layout complete');
 
     return layoutedNodes;
+}
+
+/**
+ * Apply dagre auto-layout to children within a group node
+ * 
+ * This function:
+ * - Filters nodes to only children of the specified parent
+ * - Applies dagre layout to those children
+ * - Adjusts positions to be relative to group's top-left corner (including padding and header)
+ * - Returns all nodes with updated child positions
+ * 
+ * @param parentId - The ID of the parent group node
+ * @param nodes - Array of all nodes in the workflow
+ * @param edges - Array of all edges in the workflow
+ * @param direction - Layout direction ('down' for vertical, 'right' for horizontal)
+ * @param schema - Workflow schema containing layout configuration
+ * @returns Updated nodes array with repositioned group children
+ * 
+ * @example
+ * ```ts
+ * const updated = applyAutoLayoutToGroupChildren('group-1', nodes, edges, 'down', schema);
+ * setNodes(updated);
+ * ```
+ */
+export function applyAutoLayoutToGroupChildren(
+    parentId: string,
+    nodes: Node[],
+    edges: Edge[],
+    direction: LayoutDirection,
+    schema: WorkflowSchema | null
+): Node[] {
+    if (!schema?.layout) {
+        console.warn('Schema layout configuration missing, returning nodes unchanged');
+        return nodes;
+    }
+
+    // Filter to only children of this group
+    const childNodes = nodes.filter(n => n.parentId === parentId);
+
+    if (childNodes.length === 0) {
+        console.log(`⚠️ No children found for group ${parentId}`);
+        return nodes;
+    }
+
+    // Filter edges to only those between children of this group
+    const childEdges = edges.filter(e => {
+        const source = nodes.find(n => n.id === e.source);
+        const target = nodes.find(n => n.id === e.target);
+        return source?.parentId === parentId && target?.parentId === parentId;
+    });
+
+    console.log(`🎨 Applying dagre to group ${parentId} children (${direction}):`, {
+        children: childNodes.length,
+        edges: childEdges.length,
+    });
+
+    // Create dagre graph for children
+    const dagreGraph = new dagre.graphlib.Graph();
+    dagreGraph.setDefaultEdgeLabel(() => ({}));
+
+    // Configure graph layout
+    const rankdir = direction === 'down' ? 'TB' : 'LR';
+    const nodesep = schema.layout.groupNodeLayout?.spacingX ?? WORKFLOW_DEFAULTS.group.layout.groupNodeLayout.spacingX;
+    const ranksep = schema.layout.defaultVerticalOffset ?? WORKFLOW_DEFAULTS.global.layout.defaultVerticalOffset;
+
+    dagreGraph.setGraph({
+        rankdir,
+        nodesep,
+        ranksep,
+        marginx: 0,
+        marginy: 0,
+    });
+
+    // Add child nodes to dagre graph
+    childNodes.forEach(node => {
+        const width = getNodeDimensions(node, schema).width;
+
+        const height = getNodeDimensions(node, schema).height;
+
+        dagreGraph.setNode(node.id, { width, height });
+    });
+
+    // Add edges between children
+    childEdges.forEach(edge => {
+        dagreGraph.setEdge(edge.source, edge.target);
+    });
+
+    // Run dagre layout
+    dagre.layout(dagreGraph);
+
+    // Get group layout configuration
+    const { paddingX, paddingY, headerHeight } = getGroupLayoutConfig(schema);
+
+    // Extract positions from dagre and adjust for group offset
+    const layoutedPositions = new Map<string, { x: number; y: number }>();
+
+    childNodes.forEach(node => {
+        const nodeWithPosition = dagreGraph.node(node.id);
+        if (nodeWithPosition) {
+            // Dagre returns center position, convert to top-left
+            // Then add group padding and header offset
+            layoutedPositions.set(node.id, {
+                x: nodeWithPosition.x - nodeWithPosition.width / 2 + paddingX,
+                y: nodeWithPosition.y - nodeWithPosition.height / 2 + paddingY + headerHeight,
+            });
+        }
+    });
+
+    // Apply new positions to child nodes
+    const updatedNodes = nodes.map(node => {
+        // Only update children of this specific group
+        if (node.parentId !== parentId) {
+            return node;
+        }
+
+        const newPosition = layoutedPositions.get(node.id);
+        if (newPosition) {
+            console.log(`📍 Repositioning child ${node.id} to (${newPosition.x}, ${newPosition.y})`);
+            return {
+                ...node,
+                position: newPosition,
+            };
+        }
+
+        return node;
+    });
+
+    console.log('✅ Group children layout complete');
+
+    return updatedNodes;
 }
 
 /**

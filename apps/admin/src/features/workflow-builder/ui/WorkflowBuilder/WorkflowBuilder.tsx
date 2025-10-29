@@ -37,6 +37,7 @@ import { WorkflowNodeCreator } from '@/src/features/workflow-builder/providers/w
 import { validateAllNodes } from '@/src/features/workflow-builder/utils/workflow-validation';
 import { recalculateLayout } from '@/src/features/workflow-builder/utils/workflow-utils';
 import '@xyflow/react/dist/style.css';
+import { LayoutDirection } from '../../hooks/use-auto-layout';
 
 interface WorkflowBuilderProps {
     workflowSchemaConfig: WorkflowSchema;
@@ -555,6 +556,14 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [isExecutionView, handleUndo, handleRedo]);
 
+    const updateLayoutDirection = (direction: LayoutDirection) => {
+        setLayoutDirection(direction);
+        let newNodes = recalculateLayout(reactFlowNodes, edges, workflowSchemaConfig, direction);
+        setNodes(newNodes);
+        updateNodeInternals(newNodes.map(node => node.id));
+        fitView({ duration: 400, padding: 0.2 });
+    };
+
     return (
         <div className="border border-border rounded-lg h-full w-full relative flex flex-col">
             {/* Main Content: Canvas + Palette */}
@@ -729,17 +738,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                                             size="sm"
                                             variant={layoutDirection === 'down' ? 'default' : 'ghost'}
                                             onClick={() => {
-                                                setLayoutDirection('down');
-                                                // Recalculate layout with new direction
-                                                setNodes((nodes) => {
-                                                    const edges = getEdges();
-                                                    return recalculateLayout(nodes, edges, workflowSchemaConfig, 'down');
-                                                });
-                                                // Force React Flow to update handle positions for all nodes
-                                                const allNodes = getNodes();
-                                                allNodes.forEach(node => {
-                                                    updateNodeInternals(node.id);
-                                                });
+                                                updateLayoutDirection('down');
                                             }}
                                             className="h-7 px-2 rounded-r-none border-r text-xs"
                                             title="Vertical Layout"
@@ -751,17 +750,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                                             size="sm"
                                             variant={layoutDirection === 'right' ? 'default' : 'ghost'}
                                             onClick={() => {
-                                                setLayoutDirection('right');
-                                                // Recalculate layout with new direction
-                                                setNodes((nodes) => {
-                                                    const edges = getEdges();
-                                                    return recalculateLayout(nodes, edges, workflowSchemaConfig, 'right');
-                                                });
-                                                // Force React Flow to update handle positions for all nodes
-                                                const allNodes = getNodes();
-                                                allNodes.forEach(node => {
-                                                    updateNodeInternals(node.id);
-                                                });
+                                                updateLayoutDirection('right');
                                             }}
                                             className="h-7 px-2 rounded-l-none text-xs"
                                             title="Horizontal Layout"

@@ -2,6 +2,7 @@ import { Node, Edge, getNodesBounds } from '@xyflow/react';
 import { NodeType, WorkflowSchema } from '../../model/workflow-schema.types';
 import { getNodeDimensionsHelper } from '../../utils/workflow-utils';
 import { WORKFLOW_DEFAULTS, getGroupLayoutConfig as getGroupLayoutConfigFromConstants, getLayoutDimensions } from '../../model/workflow-constants';
+import { LayoutDirection } from '../../hooks/use-auto-layout';
 
 /**
  * Get group node layout configuration from schema with fallback defaults
@@ -168,46 +169,50 @@ export function getNodeDimensions(
         defaultGroupSize
     );
 
-    // Priority: measured > style > schema
-    const width = node.measured?.width
-        || (typeof node.style?.width === 'number' ? node.style.width : undefined)
+    // Priority: style > measured > schema
+    const width =
+        node.style?.width
+        || node.measured?.width
         || schemaDimensions.width;
 
-    const height = node.measured?.height
-        || (typeof node.style?.height === 'number' ? node.style.height : undefined)
+    const height =
+        node.style?.height
+        || node.measured?.height
         || schemaDimensions.height;
 
-    return { width, height };
+    return { width: Number(width), height: Number(height) };
 }
 
 /**
  * Calculate the required width for a group node to fit all its children
  * 
- * For sequential groups, the width is determined by the widest child node
- * plus horizontal padding on both sides.
- * 
- * Formula: paddingX + max_child_width + paddingX
+ * The calculation depends on layout direction:
+ * - Vertical (down): Width = widest child + padding
+ * - Horizontal (right): Width = sum of widths + spacing + padding
  * 
  * @param parentId - The ID of the parent group node
  * @param allNodes - Array of all nodes in the workflow
  * @param allEdges - Array of all edges in the workflow
  * @param schema - The workflow schema containing layout configuration
+ * @param layoutDirection - Layout direction ('down' for vertical, 'right' for horizontal)
  * @returns The required width in pixels
  * 
  * @example
  * ```typescript
- * const width = calculateRequiredGroupWidth('group-1', nodes, edges, schema);
- * // paddingX + max(child widths) + paddingX
+ * const width = calculateRequiredGroupWidth('group-1', nodes, edges, schema, 'down');
+ * // Vertical: paddingX + max(child widths) + paddingX
+ * // Horizontal: paddingX + sum(child widths) + spacing + paddingX
  * ```
  */
 export function calculateRequiredGroupWidth(
     parentId: string,
     allNodes: Node[],
     allEdges: Edge[],
-    schema: WorkflowSchema
+    schema: WorkflowSchema,
+    layoutDirection: LayoutDirection = 'down'
 ): number {
     // Get group layout configuration from schema
-    const { paddingX } = getGroupLayoutConfig(schema);
+    const { paddingX, spacingX } = getGroupLayoutConfig(schema);
 
     // Get sequential children
     const children = getSequentialChildren(parentId, allNodes, allEdges);
@@ -217,47 +222,55 @@ export function calculateRequiredGroupWidth(
         return paddingX * 2 + 300; // Padding + minimum content width
     }
 
-    // Find the widest child
-    const maxChildWidth = children.reduce((maxWidth, child) => {
-        const { width } = getNodeDimensions(child, schema);
-        return Math.max(maxWidth, width);
-    }, 0);
+    if (layoutDirection === 'down') {
+        // Vertical layout: width = widest child + padding
+        const maxChildWidth = children.reduce((maxWidth, child) => {
+            const { width } = getNodeDimensions(child, schema);
+            return Math.max(maxWidth, width);
+        }, 0);
 
-    // Total width = left padding + widest child + right padding
-    return paddingX + maxChildWidth + paddingX;
+        return paddingX + maxChildWidth + paddingX;
+    } else {
+        // Horizontal layout: width = sum of widths + spacing + padding
+        const totalChildWidth = children.reduce((sum, child) => {
+            const { width } = getNodeDimensions(child, schema);
+            return sum + width;
+        }, 0);
+
+        // Add spacing between nodes (n nodes = n-1 spacings)
+        const totalSpacing = (children.length - 1) * paddingX;
+
+        return paddingX + totalChildWidth + totalSpacing + paddingX;
+    }
 }
 
 /**
  * Calculate the required height for a group node to fit all its children
  * 
- * For sequential groups, children are stacked vertically, so the height is
- * the sum of all child heights plus spacing between them, plus header and padding.
- * 
- * This function:
- * 1. Gets all sequential children
- * 2. Calculates vertical space: sum of all node heights + spacing between them
- * 3. Adds header height, top padding, and bottom padding
- * 
- * Note: Uses schema.layout.defaultVerticalOffset for spacing between sequential nodes
+ * The calculation depends on layout direction:
+ * - Vertical (down): Height = sum of heights + spacing + padding
+ * - Horizontal (right): Height = tallest child + padding
  * 
  * @param parentId - The ID of the parent group node
  * @param allNodes - Array of all nodes in the workflow
  * @param allEdges - Array of all edges in the workflow
  * @param schema - The workflow schema containing layout configuration
+ * @param layoutDirection - Layout direction ('down' for vertical, 'right' for horizontal)
  * @returns The required height in pixels
  * 
  * @example
  * ```typescript
- * const height = calculateRequiredGroupHeight('group-1', nodes, edges, schema);
- * // If 3 children and defaultVerticalOffset = 100:
- * // headerHeight + paddingY + (3 * node_height + 2 * 100) + paddingY
+ * const height = calculateRequiredGroupHeight('group-1', nodes, edges, schema, 'down');
+ * // Vertical: headerHeight + paddingY + sum(heights) + spacing + paddingY
+ * // Horizontal: headerHeight + paddingY + max(heights) + paddingY
  * ```
  */
 export function calculateRequiredGroupHeight(
     parentId: string,
     allNodes: Node[],
     allEdges: Edge[],
-    schema: WorkflowSchema
+    schema: WorkflowSchema,
+    layoutDirection: LayoutDirection = 'down'
 ): number {
     // Get group layout configuration from schema
     const { paddingY, headerHeight } = getGroupLayoutConfig(schema);
@@ -273,17 +286,26 @@ export function calculateRequiredGroupHeight(
         return headerHeight + paddingY + 200 + paddingY;
     }
 
-    // Sum heights of all children
-    const totalNodeHeight = children.reduce((sum, child) => {
-        const { height } = getNodeDimensions(child, schema);
-        return sum + height;
-    }, 0);
+    if (layoutDirection === 'down') {
+        // Vertical layout: height = sum of heights + spacing + padding
+        const totalNodeHeight = children.reduce((sum, child) => {
+            const { height } = getNodeDimensions(child, schema);
+            return sum + height;
+        }, 0);
 
-    // Add spacing between nodes using defaultVerticalOffset (n nodes = n-1 spacings)
-    const totalSpacing = (children.length - 1) * verticalOffset;
+        // Add spacing between nodes (n nodes = n-1 spacings)
+        const totalSpacing = (children.length - 1) * verticalOffset;
 
-    // Total height = header height + top padding + children heights + spacing + bottom padding
-    return headerHeight + paddingY + totalNodeHeight + totalSpacing + paddingY;
+        return headerHeight + paddingY + totalNodeHeight + totalSpacing + paddingY;
+    } else {
+        // Horizontal layout: height = tallest child + padding
+        const maxChildHeight = children.reduce((maxHeight, child) => {
+            const { height } = getNodeDimensions(child, schema);
+            return Math.max(maxHeight, height);
+        }, 0);
+
+        return headerHeight + paddingY + maxChildHeight + paddingY;
+    }
 }
 
 /**

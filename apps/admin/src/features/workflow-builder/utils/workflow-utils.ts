@@ -1,9 +1,9 @@
 import { Node, Edge } from '@xyflow/react';
 import { NodeType, WorkflowSchema } from '../model/workflow-schema.types';
 import { applySchemaConstraints } from '../model/schema-parser';
-import { calculateRequiredGroupWidth, calculateRequiredGroupHeight, getGroupLayoutConfig } from '../nodes/groups/group-node.utils';
+import { calculateRequiredGroupWidth, calculateRequiredGroupHeight, getGroupLayoutConfig, updateGroupDimensionsAndCenter } from '../nodes/groups/group-node.utils';
 import { getLayoutDimensions, WORKFLOW_DEFAULTS } from '../model/workflow-constants';
-import { applyAutoLayout, LayoutDirection } from '../hooks/use-auto-layout';
+import { applyAutoLayout, applyAutoLayoutToGroupChildren, LayoutDirection } from '../hooks/use-auto-layout';
 
 /**
  * Helper function to get dimensions for a specific node type
@@ -456,7 +456,8 @@ function resizeAllAncestorGroups(
     nodeId: string,
     nodes: Node[],
     edges: Edge[],
-    schema: WorkflowSchema
+    schema: WorkflowSchema,
+    layoutDirection: LayoutDirection
 ): Node[] {
     // Get all ancestor parent IDs
     const ancestorIds = getAncestorParentIds(nodeId, nodes);
@@ -484,9 +485,9 @@ function resizeAllAncestorGroups(
         console.log(`📦 Resizing group ${ancestor.id} at depth ${ancestor.depth}`);
 
         // Import the calculation functions from group-node.utils
-        // These are already imported at the top, we just need to use them
-        const newWidth = calculateRequiredGroupWidth(ancestor.id, updatedNodes, edges, schema);
-        const newHeight = calculateRequiredGroupHeight(ancestor.id, updatedNodes, edges, schema);
+        // Calculate new dimensions based on layout direction
+        const newWidth = calculateRequiredGroupWidth(ancestor.id, updatedNodes, edges, schema, layoutDirection);
+        const newHeight = calculateRequiredGroupHeight(ancestor.id, updatedNodes, edges, schema, layoutDirection);
 
         // Update this ancestor's dimensions
         updatedNodes = updatedNodes.map(node => {
@@ -585,114 +586,35 @@ function buildSequentialOrderWithinGroup(
 }
 
 /**
- * Reposition nodes within a parent group based on their sequential connections
+ * Reposition nodes within a parent group using dagre auto-layout
  * 
- * This function repositions child nodes within a group container, maintaining their
- * relative positions based on edge connections. Nodes are positioned relative to
- * their source nodes within the same group.
+ * This function repositions child nodes within a group container using the dagre
+ * layout algorithm. The layout direction (vertical/horizontal) is respected.
  * 
  * @param parentId - The ID of the parent group node
  * @param nodes - Current array of all nodes
  * @param edges - Current array of edges
  * @param schema - Workflow schema with layout configuration
+ * @param layoutDirection - Layout direction ('down' for vertical, 'right' for horizontal)
  * @returns Updated nodes array with repositioned children
  * 
  * @example
  * ```ts
- * const updated = repositionNodesWithinParent('group-1', nodes, edges, schema);
- * // All children of group-1 are repositioned relative to each other
+ * const updated = repositionNodesWithinParent('group-1', nodes, edges, schema, 'down');
+ * // All children of group-1 are repositioned using dagre
  * ```
  */
 function repositionNodesWithinParent(
     parentId: string,
     nodes: Node[],
     edges: Edge[],
-    schema: WorkflowSchema
+    schema: WorkflowSchema,
+    layoutDirection: LayoutDirection
 ): Node[] {
-    console.log(`📦 Repositioning nodes within parent ${parentId}`);
+    console.log(`📦 Repositioning nodes within parent ${parentId} using dagre (${layoutDirection})`);
 
-    // Build sequential order for nodes within this group
-    const sequentialOrder = buildSequentialOrderWithinGroup(parentId, edges, nodes);
-
-    if (sequentialOrder.length === 0) {
-        console.log(`⚠️ No nodes found within parent ${parentId}`);
-        return nodes;
-    }
-
-    // Create a map for quick node lookup
-    const nodeMap = new Map(nodes.map(node => [node.id, { ...node }]));
-
-    // Get group layout config for positioning root nodes
-    const { paddingX, paddingY, spacingX, headerHeight } = getGroupLayoutConfig(schema);
-
-    // Separate root nodes from connected nodes
-    const rootNodes = sequentialOrder.filter(item => !item.sourceNodeId);
-    const connectedNodes = sequentialOrder.filter(item => item.sourceNodeId);
-
-    console.log(`📊 Found ${rootNodes.length} root nodes and ${connectedNodes.length} connected nodes`);
-
-    // Position root nodes horizontally
-    if (rootNodes.length > 0) {
-        // Sort root nodes by their current X position to maintain relative ordering
-        const sortedRootNodes = rootNodes
-            .map(item => ({
-                item,
-                node: nodeMap.get(item.nodeId)!,
-            }))
-            .filter(({ node }) => node) // Filter out any missing nodes
-            .sort((a, b) => a.node.position.x - b.node.position.x);
-
-        // Position them horizontally with proper spacing
-        const yPosition = headerHeight + paddingY;
-        let currentX = paddingX;
-
-        sortedRootNodes.forEach(({ item, node }, index) => {
-            const newPosition = {
-                x: currentX,
-                y: yPosition,
-            };
-
-            console.log(`🏠 Positioning root node ${item.nodeId} (${index + 1}/${sortedRootNodes.length}) at`, newPosition);
-            node.position = newPosition;
-
-            // Calculate width for spacing to next node
-            const defaultNodeSize = schema.layout?.defaultNodeSize;
-            const defaultGroupSize = schema.layout?.defaultGroupSize;
-            if (!defaultNodeSize || !defaultGroupSize) {
-                console.warn('Missing default node or group size in schema');
-                currentX += 300; // fallback spacing
-                return;
-            }
-            const nodeDimensions = getNodeDimensionsHelper(node.type as NodeType, schema, defaultNodeSize, defaultGroupSize);
-            const nodeWidth = (typeof node.style?.width === 'number' ? node.style.width : undefined)
-                || node.measured?.width
-                || nodeDimensions.width;
-
-            currentX += nodeWidth + spacingX;
-        });
-    }
-
-    // Position connected nodes based on their source
-    connectedNodes.forEach(item => {
-        const currentNode = nodeMap.get(item.nodeId);
-        const sourceNode = nodeMap.get(item.sourceNodeId!);
-
-        if (!currentNode || !sourceNode) return;
-
-        console.log(`🔍 Positioning ${item.nodeId} relative to source ${item.sourceNodeId} within group`);
-
-        // Calculate new position relative to source node
-        const newPosition = calculateNodePosition(
-            sourceNode,
-            currentNode.type as NodeType,
-            schema
-        );
-
-        console.log(`✅ Repositioning ${item.nodeId} within group from ${JSON.stringify(currentNode.position)} to ${JSON.stringify(newPosition)}`);
-        currentNode.position = newPosition;
-    });
-
-    return Array.from(nodeMap.values());
+    // Use dagre auto-layout for group children
+    return applyAutoLayoutToGroupChildren(parentId, nodes, edges, layoutDirection, schema);
 }
 
 /**
@@ -731,18 +653,7 @@ export function recalculateLayout(
 ): Node[] {
     if (!schema?.layout) return nodes;
 
-    console.log('🔄 recalculateLayout called', { triggerNodeId });
-
     let updatedNodes = [...nodes];
-
-    // Phase 1: If a trigger node is provided, resize all its ancestor groups bottom-up
-    if (triggerNodeId) {
-        const triggerNode = updatedNodes.find(n => n.id === triggerNodeId);
-        if (triggerNode?.parentId) {
-            console.log('📦 Phase 1: Resizing ancestor groups');
-            updatedNodes = resizeAllAncestorGroups(triggerNodeId, updatedNodes, edges, schema);
-        }
-    }
 
     // Phase 2: Reposition nodes within their parent groups
     console.log('📦 Phase 2: Repositioning nodes within parent groups');
@@ -756,10 +667,30 @@ export function recalculateLayout(
 
     console.log(`Found ${parentIds.size} parent groups with children`);
 
-    // Reposition children within each parent group
+    console.log('📐 Phase 2.5: Recalculating group dimensions based on repositioned children');
     for (const parentId of parentIds) {
-        updatedNodes = repositionNodesWithinParent(parentId, updatedNodes, edges, schema);
+        const newWidth = calculateRequiredGroupWidth(parentId, updatedNodes, edges, schema, layoutDirection);
+        const newHeight = calculateRequiredGroupHeight(parentId, updatedNodes, edges, schema, layoutDirection);
+
+        console.log(`📏 Updating group ${parentId} dimensions to ${newWidth}x${newHeight}`);
+
+        updatedNodes = updatedNodes.map(node => {
+            if (node.id === parentId) {
+                return updateGroupDimensionsAndCenter(node, newWidth, newHeight);
+            }
+            return node;
+        });
     }
+
+
+
+
+    // Reposition children within each parent group using dagre
+    for (const parentId of parentIds) {
+        updatedNodes = repositionNodesWithinParent(parentId, updatedNodes, edges, schema, layoutDirection);
+    }
+
+
 
     // Phase 3: Apply dagre auto-layout to top-level nodes
     console.log('📍 Phase 3: Applying dagre auto-layout to top-level nodes');

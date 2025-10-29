@@ -301,23 +301,16 @@ export const CrossUtilRequestsIQView = () => {
         onNavigate={(path) => router.push(path)}
       />
       
-      <div className="space-y-4">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-base font-semibold">Cross-Utilization Requests</h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              Budget reallocation requests are created from Proposal pages
-            </p>
-          </div>
-        </div>
-
-        {/* Table */}
+      <div className="px-6 py-4">
         <LinearTable
           data={filteredRequests}
           columns={columns}
           searchFields={['id', 'requesting_entity_name', 'type', 'status']}
+          searchPlaceholder="Search cross-utilization requests..."
+          itemName="cross-utilization requests"
           onRowClick={handleRowClick}
+          selectedItem={selectedRequest}
+          getItemId={(req) => req.id}
         />
       </div>
     </IQPanelView>

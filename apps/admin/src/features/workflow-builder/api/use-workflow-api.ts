@@ -261,3 +261,135 @@ export const useMutateUpdateWorkflow = (workflowId: string) => {
     });
 };
 
+/**
+ * Saves a workflow as draft (create)
+ */
+export const useMutateSaveDraft = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation<SubmitWorkflowResponse, Error, SubmitWorkflowRequest>({
+        mutationKey: ['save-draft-workflow'],
+        mutationFn: async (data): Promise<SubmitWorkflowResponse> => {
+            console.log('💾 Saving workflow draft to backend:', {
+                name: data.name,
+                workflow_type: data.workflow_type,
+                node_count: data.react_flow.nodes.length,
+                edge_count: data.react_flow.edges.length
+            });
+
+            const response = await fetchClient('/workflows/draft', {
+                method: 'POST',
+                body: JSON.stringify({
+                    name: data.name,
+                    description: data.description,
+                    workflow_type: data.workflow_type,
+                    react_flow_data: {
+                        nodes: data.react_flow.nodes,
+                        edges: data.react_flow.edges,
+                    },
+                }),
+            });
+
+            console.log('📡 Draft save response status:', response.status, response.statusText);
+
+            if (!response.ok) {
+                let errorMessage = 'Failed to save draft';
+                try {
+                    const errorData = await response.json();
+                    console.error('❌ Backend error response:', errorData);
+
+                    if (typeof errorData.message === 'string') {
+                        errorMessage = errorData.message;
+                    } else if (errorData.errors && Array.isArray(errorData.errors)) {
+                        errorMessage = errorData.errors.join(', ');
+                    } else if (errorData.detail) {
+                        errorMessage = errorData.detail;
+                    }
+                } catch (e) {
+                    console.error('Failed to parse error response:', e);
+                }
+                throw new Error(errorMessage);
+            }
+
+            const result = await response.json();
+            console.log('✅ Draft saved to backend:', result);
+
+            return {
+                id: result.data.id,
+                nodes: result.data.nodes || data.react_flow.nodes,
+                edges: result.data.edges || data.react_flow.edges,
+                created_at: result.data.created_at,
+            };
+        },
+        onSuccess: (response) => {
+            queryClient.invalidateQueries({ queryKey: ['workflows'] });
+            queryClient.invalidateQueries({ queryKey: ['workflow', response.id] });
+            console.log(`✅ Draft ${response.id} saved successfully`);
+        },
+        onError: (error) => {
+            console.error('Failed to save draft:', error);
+        },
+    });
+};
+
+/**
+ * Updates an existing draft workflow
+ */
+export const useMutateUpdateDraft = (workflowId: string) => {
+    const queryClient = useQueryClient();
+
+    return useMutation<UpdateWorkflowResponse, Error, UpdateWorkflowRequest>({
+        mutationKey: ['update-draft-workflow', workflowId],
+        mutationFn: async (data): Promise<UpdateWorkflowResponse> => {
+            console.log('💾 Updating workflow draft:', workflowId);
+
+            const response = await fetchClient(`/workflows/draft/${workflowId}`, {
+                method: 'PUT',
+                body: JSON.stringify({
+                    react_flow_data: {
+                        nodes: data.nodes,
+                        edges: data.edges,
+                    },
+                }),
+            });
+
+            if (!response.ok) {
+                let errorMessage = 'Failed to update draft';
+                try {
+                    const errorData = await response.json();
+                    console.error('❌ Backend error response:', errorData);
+
+                    if (typeof errorData.message === 'string') {
+                        errorMessage = errorData.message;
+                    } else if (errorData.errors && Array.isArray(errorData.errors)) {
+                        errorMessage = errorData.errors.join(', ');
+                    } else if (errorData.detail) {
+                        errorMessage = errorData.detail;
+                    }
+                } catch (e) {
+                    console.error('Failed to parse error response:', e);
+                }
+                throw new Error(errorMessage);
+            }
+
+            const result = await response.json();
+            console.log('✅ Draft updated:', result);
+
+            return {
+                id: result.data.id,
+                nodes: result.data.nodes || data.nodes,
+                edges: result.data.edges || data.edges,
+                updated_at: result.data.updated_at,
+            };
+        },
+        onSuccess: (response) => {
+            queryClient.invalidateQueries({ queryKey: ['workflows'] });
+            queryClient.invalidateQueries({ queryKey: ['workflow', workflowId] });
+            console.log(`✅ Draft ${response.id} updated successfully`);
+        },
+        onError: (error) => {
+            console.error('Failed to update draft:', error);
+        },
+    });
+};
+

@@ -15,10 +15,6 @@ import type { PlaybookSubNavTab } from '@synteraiq/design-system';
  * Core workflow-focused navigation
  */
 export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
-  // Hidden: AI Insights (route: '')
-  // Hidden: Upload (route: '/upload')
-  // Hidden: Ask AI (moved to Configuration dropdown, then hidden)
-
   {
     id: 'projects',
     label: 'Projects',
@@ -44,36 +40,16 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
     type: 'link'
   },
   {
-    id: 'configuration',
-    label: 'Configuration',
-    type: 'dropdown',
-    items: [
-      {
-        id: 'aop',
-        label: 'AOP Upload',
-        route: '/aop',
-        description: 'Annual operating plan'
-      },
-      {
-        id: 'approval-matrices',
-        label: 'Approval Matrices',
-        route: '/approval-matrices',
-        description: 'Approval rules & workflows'
-      },
-      {
-        id: 'workflow-definitions',
-        label: 'Workflows',
-        route: '/workflows',
-        description: 'Workflow templates'
-      },
-      {
-        id: 'workflow-runs',
-        label: 'Runs',
-        route: '/runs',
-        description: 'Execution history'
-      }
-      // Hidden: Ask AI
-    ]
+    id: 'aop',
+    label: 'AOP Upload',
+    route: '/aop',
+    type: 'link'
+  },
+  {
+    id: 'approval-matrices',
+    label: 'Approval Matrices',
+    route: '/approval-matrices',
+    type: 'link'
   }
 ];
 

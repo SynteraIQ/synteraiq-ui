@@ -14,6 +14,8 @@ interface BudgetShortfallAlertProps {
   shortfall: number;
   crossUtilType: 'none' | 'internal' | 'external';
   onCrossUtilTypeChange: (type: 'none' | 'internal' | 'external') => void;
+  onInternalSelected?: () => void; // Callback to open dialog
+  departmentId?: string; // For validation
 }
 
 export const BudgetShortfallAlert = ({
@@ -21,7 +23,9 @@ export const BudgetShortfallAlert = ({
   requestedAmount,
   shortfall,
   crossUtilType,
-  onCrossUtilTypeChange
+  onCrossUtilTypeChange,
+  onInternalSelected,
+  departmentId,
 }: BudgetShortfallAlertProps) => {
   const formatCurrency = (amount: number) => {
     // Amount is already in lacs from backend (AOPMapper converts it)
@@ -64,13 +68,41 @@ export const BudgetShortfallAlert = ({
           </p>
           <RadioGroup
             value={crossUtilType}
-            onValueChange={(value) => onCrossUtilTypeChange(value as 'none' | 'internal' | 'external')}
+            onValueChange={(value) => {
+              const newType = value as 'none' | 'internal' | 'external';
+              onCrossUtilTypeChange(newType);
+              
+              // If internal is selected, validate department and trigger dialog
+              if (newType === 'internal') {
+                if (!departmentId) {
+                  // Show error - department not selected
+                  alert('Please select a department first before choosing internal cross-utilization');
+                  onCrossUtilTypeChange('none'); // Reset
+                  return;
+                }
+                
+                if (onInternalSelected) {
+                  onInternalSelected();
+                }
+              }
+            }}
             className="flex gap-4"
           >
             <div className="flex items-center space-x-2">
-              <RadioGroupItem value="internal" id="cross-util-internal" className="h-4 w-4" />
-              <Label htmlFor="cross-util-internal" className="text-xs font-normal text-amber-900 cursor-pointer">
+              <RadioGroupItem 
+                value="internal" 
+                id="cross-util-internal" 
+                className="h-4 w-4"
+                disabled={!departmentId}
+              />
+              <Label 
+                htmlFor="cross-util-internal" 
+                className={`text-xs font-normal cursor-pointer ${
+                  !departmentId ? 'text-muted-foreground' : 'text-amber-900'
+                }`}
+              >
                 Internal - Use budget from other projects in my department
+                {!departmentId && <span className="text-red-600 ml-1">*</span>}
               </Label>
             </div>
             <div className="flex items-center space-x-2">
@@ -80,6 +112,12 @@ export const BudgetShortfallAlert = ({
               </Label>
             </div>
           </RadioGroup>
+          
+          {!departmentId && (
+            <div className="mt-3 text-xs text-amber-700 bg-amber-100/50 p-2 rounded">
+              ℹ️ Please select a <strong>Department</strong> above to enable internal cross-utilization
+            </div>
+          )}
         </div>
       </AlertDescription>
     </Alert>

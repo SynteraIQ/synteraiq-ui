@@ -19,6 +19,7 @@ import { useMutateSubmitProposal } from '../api/useMutateSubmitProposal';
 import { getCurrentFiscalYear } from '@/src/utils/fiscal-year';
 import { BudgetShortfallAlert } from './BudgetShortfallAlert';
 import { InternalProjectSelector, ProjectSelection } from './InternalProjectSelector/InternalProjectSelector';
+import { InternalCrossUtilDialog, InternalProjectSelection } from './InternalCrossUtilDialog/InternalCrossUtilDialog';
 
 export const FormProposal = ({
     onSuccessSubmit,
@@ -65,6 +66,7 @@ export const FormProposal = ({
     const [isLoading, setIsLoading] = useState(false)
     const [isAutofilling, setIsAutofilling] = useState(false)
     const [autofillFieldData, setAutofillFieldData] = useState<Record<string, AutofillFieldGroupData>>({})
+    const [showInternalDialog, setShowInternalDialog] = useState(false)
     const proposalDetailsRef = useRef<HTMLDivElement>(null)
     const initialValues: ProposalFormValues = {
         name: '',
@@ -359,7 +361,12 @@ export const FormProposal = ({
             return [];
         }
 
-        return aopProjects.map(project => {
+        // Filter projects by selected department (if department is selected)
+        const filteredProjects = formData.department_id 
+            ? aopProjects.filter((p: any) => p.department_id === formData.department_id)
+            : aopProjects;
+
+        return filteredProjects.map(project => {
             // Use planned (computed from years) or fall back to total_budget
             const totalBudget = project.planned || project.total_budget || 0;
             return {
@@ -367,7 +374,7 @@ export const FormProposal = ({
                 label: `${project.name} - ${project.project_no} (Budget: ${formatCurrency(totalBudget)})`
             };
         });
-    }, [isLoadingAOP, aopProjects]);
+    }, [isLoadingAOP, aopProjects, formData.department_id]);
 
     // Client-side budget check for budgeted proposals
     const budgetCheck = useMemo(() => {
@@ -447,6 +454,11 @@ export const FormProposal = ({
             setIsLoading(true);
             setSubmitError(null); // Clear any previous errors
 
+            console.log('═══════════════════════════════════════════════════════════');
+            console.log('📤 SUBMITTING PROPOSAL');
+            console.log('═══════════════════════════════════════════════════════════');
+            console.log('Form Data:', data);
+
             // Maps the formData to the payload
             const { autofill_context, attachments, ...rest } = data  // Remove attachments from payload
 
@@ -522,8 +534,17 @@ export const FormProposal = ({
                     capexPayload.files = formData.files;
                 }
 
+                console.log('Creating/submitting proposal with payload:', capexPayload);
+                console.log('Cross-Util Type:', capexPayload.cross_util_type);
+                console.log('Cross-Util Selections:', capexPayload.cross_util_initiator_selections);
+
                 // this will throw if response is not ok
                 await createMutation.mutateAsync(capexPayload);
+                
+                console.log('✓ Proposal created/submitted successfully');
+                console.log('═══════════════════════════════════════════════════════════');
+                console.log('✅ PROPOSAL SUBMISSION COMPLETE');
+                console.log('═══════════════════════════════════════════════════════════');
             }
 
             // Only reset and close on success
@@ -885,8 +906,29 @@ export const FormProposal = ({
                     </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* Department field hidden for now - will auto-populate from user profile */}
-                    {/* TODO: Get department_id from useAuth().user.department_id */}
+                    {/* Department Selector */}
+                    <div>
+                        <label className="block text-xs font-medium text-foreground mb-1">
+                            Department*
+                            {isEditMode && <span className="text-xs text-muted-foreground ml-1">(Read-only after creation)</span>}
+                        </label>
+                        <Select
+                            value={formData.department_id || undefined}
+                            onValueChange={(value) => setValue('department_id', value)}
+                            options={departments.map((dept: any) => ({
+                                value: dept.id,
+                                label: dept.name || dept.department_name || 'Unknown'
+                            }))}
+                            placeholder="Select Department..."
+                            size="sm"
+                            disabled={isEditMode || isLoadingDepartments}
+                        />
+                        {!formData.department_id && (
+                            <Description className="text-xs text-muted-foreground mt-1">
+                                Required for internal cross-utilization
+                            </Description>
+                        )}
+                    </div>
                     
                     {/* Category - Budgeted/Unbudgeted */}
                     <div>
@@ -1025,21 +1067,60 @@ export const FormProposal = ({
                                     shortfall={budgetCheck?.shortfall || 0}
                                     crossUtilType={formData.cross_util_type || 'none'}
                                     onCrossUtilTypeChange={(type) => setValue('cross_util_type', type)}
+                                    onInternalSelected={() => setShowInternalDialog(true)}
+                                    departmentId={formData.department_id}
                                 />
                             )}
                         </div>
                     )}
 
-                    {/* Internal Project Selector - Show when internal cross-util is selected */}
-                    {formData.cross_util_type === 'internal' && formData.department_id && (
+                    {/* Internal Cross-Util - Show selections summary */}
+                    {formData.cross_util_type === 'internal' && (
                         <div className="col-span-2">
-                            <InternalProjectSelector
-                                departmentId={formData.department_id}
-                                fiscalYear={getCurrentFiscalYear()}
-                                requiredAmount={budgetCheck?.shortfall || formData.amount}
-                                value={formData.cross_util_initiator_selections || []}
-                                onChange={(selections) => setValue('cross_util_initiator_selections', selections)}
-                            />
+                            <div className="p-4 bg-blue-50 border border-blue-200 rounded-md space-y-3">
+                                <div className="flex items-center justify-between">
+                                    <h3 className="text-sm font-semibold text-blue-900">
+                                        Internal Cross-Utilization
+                                    </h3>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => setShowInternalDialog(true)}
+                                        className="h-8 text-xs"
+                                    >
+                                        {formData.cross_util_initiator_selections?.length > 0 ? 'Edit Selections' : 'Select Projects'}
+                                    </Button>
+                                </div>
+                                
+                                {formData.cross_util_initiator_selections && formData.cross_util_initiator_selections.length > 0 ? (
+                                    <div className="space-y-2">
+                                        <p className="text-xs text-blue-700">
+                                            ✓ {formData.cross_util_initiator_selections.length} project(s) selected
+                                        </p>
+                                        <div className="space-y-1">
+                                            {formData.cross_util_initiator_selections.map((sel: any, idx: number) => (
+                                                <div key={idx} className="flex items-center justify-between text-xs bg-white rounded px-2 py-1.5">
+                                                    <span className="text-blue-900 font-medium">{sel.project_name}</span>
+                                                    <span className="text-blue-700 font-semibold">{sel.amount.toFixed(1)} L</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <div className="pt-2 border-t border-blue-200">
+                                            <div className="flex items-center justify-between text-sm">
+                                                <span className="text-blue-800 font-medium">Total:</span>
+                                                <span className="text-blue-900 font-bold">
+                                                    {formData.cross_util_initiator_selections.reduce((sum: number, s: any) => sum + s.amount, 0).toFixed(1)} L
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <p className="text-xs text-blue-700">
+                                        Click "Select Projects" to choose budget sources from your department
+                                    </p>
+                                )}
+                            </div>
                         </div>
                     )}
 
@@ -1220,6 +1301,31 @@ export const FormProposal = ({
                     )}
                 </div>
             </form>
+            
+            {/* Internal Cross-Util Dialog */}
+            <InternalCrossUtilDialog
+                isOpen={showInternalDialog}
+                onClose={() => setShowInternalDialog(false)}
+                projects={
+                    // Filter AOP projects to only show those from selected department
+                    // Exclude the currently selected project (can't allocate from itself)
+                    aopProjects.filter((p: any) => 
+                        p.department_id === formData.department_id && 
+                        p.id !== formData.aop_project_id
+                    ).map((p: any) => ({
+                        id: p.id,
+                        project_name: p.name || p.project_name,
+                        project_no: p.project_no,
+                        available_budget: p.planned || p.total_budget || 0,
+                        department_id: p.department_id
+                    }))
+                }
+                shortfallAmount={budgetCheck?.shortfall || 0}
+                onConfirm={(selections) => {
+                    setValue('cross_util_initiator_selections', selections);
+                    setShowInternalDialog(false);
+                }}
+            />
         </div>
     )
 }

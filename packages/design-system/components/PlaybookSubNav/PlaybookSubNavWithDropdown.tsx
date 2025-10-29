@@ -137,8 +137,8 @@ export const PlaybookSubNavWithDropdown: React.FC<PlaybookSubNavWithDropdownProp
   };
 
   return (
-    <div className="border-b border-border bg-background sticky top-0 z-10">
-      <div className="flex items-center h-10 px-4 gap-1">
+    <div className="border-b border-border bg-background">
+      <div className="flex items-center h-9 px-4 gap-1">
         {tabs.map((tab) => {
           const isActive = isTabActive(tab);
           const isDropdown = tab.type === 'dropdown';

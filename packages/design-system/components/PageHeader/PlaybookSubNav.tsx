@@ -66,8 +66,8 @@ export function PlaybookSubNav({ playbook, tabs, baseHref, currentPath, onNaviga
   };
 
   return (
-    <div className="border-b border-border/60 bg-background sticky top-0 z-20">
-      <div className="px-6">
+    <div className="border-b border-border/60 bg-background">
+      <div className="px-6 py-2">
         <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
           {/* Tabs */}
           <div className="flex items-center gap-1.5">

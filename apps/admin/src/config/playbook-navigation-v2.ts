@@ -12,47 +12,39 @@ import type { PlaybookSubNavTab } from '@synteraiq/design-system';
 
 /**
  * CapExIQ Submenu Tabs (V2 - Grouped)
- * Reduced from 12 tabs to 7 with configuration dropdown
+ * Core workflow-focused navigation
  */
 export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
-  { 
-    id: 'insights', 
-    label: 'AI Insights', 
-    route: '',
-    type: 'link'
-  },
-  { 
-    id: 'projects', 
-    label: 'Projects', 
+  // Hidden: AI Insights (route: '')
+  // Hidden: Upload (route: '/upload')
+  // Hidden: Ask AI (moved to Configuration dropdown, then hidden)
+
+  {
+    id: 'projects',
+    label: 'Projects',
     route: '/projects',
     type: 'link'
   },
-  { 
-    id: 'proposals', 
-    label: 'Proposals', 
+  {
+    id: 'proposals',
+    label: 'Proposals',
     route: '/proposals',
     type: 'link'
   },
-  { 
-    id: 'approvals', 
-    label: 'Approvals', 
+  {
+    id: 'approvals',
+    label: 'Approvals',
     route: '/approvals',
     type: 'link'
   },
-  { 
-    id: 'cross-utilization', 
-    label: 'Cross-Utilization', 
+  {
+    id: 'cross-utilization',
+    label: 'Cross-Utilization',
     route: '/cross-utilization',
     type: 'link'
   },
-  { 
-    id: 'upload', 
-    label: 'Upload', 
-    route: '/upload',
-    type: 'link'
-  },
-  { 
-    id: 'configuration', 
+  {
+    id: 'configuration',
     label: 'Configuration',
     type: 'dropdown',
     items: [
@@ -79,13 +71,8 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
         label: 'Runs',
         route: '/runs',
         description: 'Execution history'
-      },
-      {
-        id: 'ask',
-        label: 'Ask AI',
-        route: '/ask',
-        description: 'AI assistant'
       }
+      // Hidden: Ask AI
     ]
   }
 ];

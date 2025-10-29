@@ -9,6 +9,7 @@
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, type IQPanelViewType } from '@synteraiq/design-system';
 import { CrossUtilRequestsIQView } from './views/CrossUtilRequestsIQView';
+import { CrossUtilIQProvider } from '@/src/providers/CrossUtilIQContext';
 
 export default function CrossUtilizationPage() {
   const views: IQPanelViewType[] = [
@@ -20,7 +21,9 @@ export default function CrossUtilizationPage() {
 
   return (
     <IQPanelWrapper>
-      <IQPanel views={views} />
+      <CrossUtilIQProvider>
+        <IQPanel views={views} />
+      </CrossUtilIQProvider>
     </IQPanelWrapper>
   );
 }

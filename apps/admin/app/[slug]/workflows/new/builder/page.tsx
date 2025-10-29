@@ -8,7 +8,7 @@ import { IQPanel, IQPanelView, type IQPanelViewType } from '@synteraiq/design-sy
 import { WorkflowBuilder } from '@/src/features/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
 import { getSchemaForWorkflowType } from '@/src/features/workflow-builder/config/workflow-schemas';
 import { createEmptyTemplate } from '@/src/features/workflow-builder/utils/template-generator';
-import { useMutateSubmitWorkflow } from '@/src/features/workflow-builder/api/use-workflow-api';
+import { useMutateSubmitWorkflow, useMutateSaveDraft, useMutateUpdateDraft } from '@/src/features/workflow-builder/api/use-workflow-api';
 import { toast } from 'sonner';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 
@@ -19,13 +19,16 @@ export default function NewWorkflowBuilderPage() {
         name: string;
         description: string;
         workflow_type: string;
+        draft_id?: string;  // ID of saved draft
         nodes?: Node[];
         edges?: Edge[];
         last_saved?: string;
     } | null>(null);
 
-    // Mutation for creating workflow
+    // Mutations for creating/updating workflow
     const submitMutation = useMutateSubmitWorkflow();
+    const saveDraftMutation = useMutateSaveDraft();
+    const updateDraftMutation = useMutateUpdateDraft(workflowMeta?.draft_id || '');
 
     // Load workflow metadata from session storage
     useEffect(() => {
@@ -105,15 +108,18 @@ export default function NewWorkflowBuilderPage() {
         [workflowMeta, submitMutation, router, slug]
     );
 
-    // Handle save as draft (updates sessionStorage only)
+    // Handle save as draft (hybrid: sessionStorage + backend)
     const handleSaveAsDraft = useCallback(
-        (nodes: Node[], edges: Edge[]) => {
-            if (!workflowMeta) return;
+        async (nodes: Node[], edges: Edge[]) => {
+            if (!workflowMeta) {
+                console.error('❌ Cannot save draft: workflowMeta is null');
+                return;
+            }
 
             // Check if we're in the browser
             if (typeof window === 'undefined') return;
 
-            // Save workflow state to sessionStorage
+            // Step 1: Immediate local save (fast feedback)
             const draftData = {
                 ...workflowMeta,
                 nodes,
@@ -122,9 +128,42 @@ export default function NewWorkflowBuilderPage() {
             };
 
             sessionStorage.setItem('new-workflow-data', JSON.stringify(draftData));
-            toast.success('Draft saved locally');
+
+            // Step 2: Save to backend (persistent)
+            try {
+                if (workflowMeta.draft_id) {
+                    // Update existing draft
+                    console.log('💾 Updating existing draft:', workflowMeta.draft_id);
+                    await updateDraftMutation.mutateAsync({
+                        nodes,
+                        edges,
+                    });
+                } else {
+                    // Create new draft
+                    console.log('💾 Creating new draft');
+                    const response = await saveDraftMutation.mutateAsync({
+                        name: workflowMeta.name,
+                        description: workflowMeta.description,
+                        workflow_type: workflowMeta.workflow_type,
+                        react_flow: { nodes, edges },
+                    });
+
+                    // Store draft_id for future updates
+                    const updatedMeta = {
+                        ...draftData,
+                        draft_id: response.id,
+                    };
+                    setWorkflowMeta(updatedMeta);
+                    sessionStorage.setItem('new-workflow-data', JSON.stringify(updatedMeta));
+                }
+
+                toast.success('Draft saved');
+            } catch (error) {
+                console.error('Failed to save draft to backend:', error);
+                toast.warning('Draft saved locally only - will sync when online');
+            }
         },
-        [workflowMeta]
+        [workflowMeta, saveDraftMutation, updateDraftMutation]
     );
 
     if (!workflowMeta) {
@@ -171,6 +210,7 @@ export default function NewWorkflowBuilderPage() {
                             onSubmit={handlePublish}
                             onSaveAsDraft={handleSaveAsDraft}
                             isSubmitting={submitMutation.isPending}
+                            isSavingDraft={saveDraftMutation.isPending || updateDraftMutation.isPending}
                             workflowName={workflowMeta.name}
                             workflowType={workflowMeta.workflow_type}
                         />

@@ -7,9 +7,6 @@ import { exportWithPermissions } from "@/src/features/compliance/hoc/export-with
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
 import { useRouter, usePathname, useParams, useSearchParams } from 'next/navigation';
 import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
-import { useRequiredPlaybookContext } from '@/src/hooks/usePlaybookContext';
-import { PlaybookRequiredError } from '@/src/components/PlaybookRequired';
-// Workflow is now handled automatically by autonomous agents
 import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
 
 export const CreateProposalViewComponent = () => {
@@ -22,23 +19,7 @@ export const CreateProposalViewComponent = () => {
     const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
     const colors = getPlaybookColors('capex');
 
-    // Require playbook context
-    let playbookId: string | null = null;
-    try {
-        const context = useRequiredPlaybookContext();
-        playbookId = context.playbookId;
-    } catch (error) {
-        return (
-            <PlaybookRequiredError
-                entityName="Proposals"
-                tabs={CAPEX_SUBMENU_TABS_V2}
-                pathname={pathname}
-                searchParams={searchParams}
-                prefix={prefix}
-            />
-        );
-    }
-
+    // Playbook context is guaranteed by layout - no need to check
     const { updateActiveView, SidebarButton } = useIqPanel();
     const quickActions = useFilteredQuickActions('proposal');
 

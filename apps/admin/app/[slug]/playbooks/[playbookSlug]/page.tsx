@@ -1,10 +1,12 @@
 'use client';
 
 import React from 'react';
-import { useParams } from 'next/navigation';
-import { IQPanel, IQPanelViewType, getPlaybookColors } from '@synteraiq/design-system';
+import { useParams, usePathname, useRouter } from 'next/navigation';
+import { IQPanel, IQPanelViewType, IQPanelView, getPlaybookColors, PlaybookSubNavWithDropdown } from '@synteraiq/design-system';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { Sparkles, Zap, TrendingUp } from 'lucide-react';
+import { getPlaybookSubMenuTabsV2 } from '@/src/config/playbook-navigation-v2';
+import { usePlaybookFromRoute } from '@/src/hooks/usePlaybookFromRoute';
 
 /**
  * Playbook Landing/Dashboard Page
@@ -19,15 +21,42 @@ import { Sparkles, Zap, TrendingUp } from 'lucide-react';
  */
 export default function PlaybookDashboard() {
   const params = useParams();
+  const pathname = usePathname();
+  const router = useRouter();
   const playbookSlug = params?.playbookSlug as string;
+  const slug = params?.slug as string;
+
+  // Get playbook data
+  const { playbook } = usePlaybookFromRoute();
 
   // Get playbook-specific colors
-  const colors = getPlaybookColors(playbookSlug.split('-')[0]); // e.g., 'capex-general' -> 'capex'
+  const colors = playbook ? getPlaybookColors(playbook.code.toLowerCase()) : getPlaybookColors('default');
+
+  // Get tabs for submenu
+  const tabs = playbook ? getPlaybookSubMenuTabsV2(playbook.code) : [];
 
   const views: IQPanelViewType[] = [
     {
       id: 'dashboard',
-      mainComponent: <DashboardContent playbookSlug={playbookSlug} colors={colors} />,
+      mainComponent: (
+        <IQPanelView>
+          {/* Playbook Submenu */}
+          {tabs.length > 0 && playbook && (
+            <PlaybookSubNavWithDropdown
+              playbook={{
+                name: playbook.name,
+                slug: playbook.slug,
+                color: colors.hex,
+              }}
+              tabs={tabs}
+              baseHref={`/${slug}/playbooks/${playbookSlug}`}
+              currentPath={pathname}
+              onNavigate={(path) => router.push(path)}
+            />
+          )}
+          <DashboardContent playbookSlug={playbookSlug} colors={colors} />
+        </IQPanelView>
+      ),
     },
   ];
 

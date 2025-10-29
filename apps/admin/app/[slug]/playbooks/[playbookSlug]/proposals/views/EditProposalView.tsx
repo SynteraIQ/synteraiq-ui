@@ -8,8 +8,6 @@ import { useRouter, usePathname, useParams, useSearchParams } from "next/navigat
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
-import { useRequiredPlaybookContext } from '@/src/hooks/usePlaybookContext';
-import { PlaybookRequiredError } from '@/src/components/PlaybookRequired';
 import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
 
 export const EditProposalViewComponent = () => {
@@ -22,26 +20,9 @@ export const EditProposalViewComponent = () => {
     const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
     const colors = getPlaybookColors('capex');
 
-    // Call all hooks first (before any conditional returns)
+    // Playbook context is guaranteed by layout - no need to check
     const { SidebarButton, viewProps, updateActiveView } = useIqPanel();
     const quickActions = useFilteredQuickActions('proposal');
-
-    // Require playbook context (check AFTER all hooks)
-    let playbookId: string | null = null;
-    try {
-        const context = useRequiredPlaybookContext();
-        playbookId = context.playbookId;
-    } catch (error) {
-        return (
-            <PlaybookRequiredError
-                entityName="Proposals"
-                tabs={CAPEX_SUBMENU_TABS_V2}
-                pathname={pathname}
-                searchParams={searchParams}
-                prefix={prefix}
-            />
-        );
-    }
 
     // Get proposalId from viewProps or URL params
     const proposalId = viewProps.proposalId || searchParams.get('proposalId');

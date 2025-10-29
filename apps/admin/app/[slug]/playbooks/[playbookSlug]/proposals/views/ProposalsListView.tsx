@@ -13,8 +13,6 @@ import { ProposalInsightsSidebar } from '../sidebars/ProposalInsightsSidebar';
 import { ProposalWorkflowSidebar } from '../sidebars/ProposalWorkflowSidebar';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
-import { useRequiredPlaybookContext } from '@/src/hooks/usePlaybookContext';
-import { PlaybookRequiredError } from '@/src/components/PlaybookRequired';
 import { useMemo } from 'react';
 
 export const ProposalsListViewComponent = () => {
@@ -27,23 +25,7 @@ export const ProposalsListViewComponent = () => {
     const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
     const colors = getPlaybookColors('capex');
 
-    // Require playbook context
-    let playbookId: string | null = null;
-    try {
-        const context = useRequiredPlaybookContext();
-        playbookId = context.playbookId;
-    } catch (error) {
-        return (
-            <PlaybookRequiredError
-                entityName="Proposals"
-                tabs={CAPEX_SUBMENU_TABS_V2}
-                pathname={pathname}
-                searchParams={searchParams}
-                prefix={prefix}
-            />
-        );
-    }
-
+    // Playbook context is guaranteed by layout - no need to check
     const {
         paginatedProposals,
         selectedProposal,
@@ -105,9 +87,8 @@ export const ProposalsListViewComponent = () => {
                     color: colors.hex
                 }}
                 tabs={CAPEX_SUBMENU_TABS_V2}
-                baseHref={prefix + '/finance/capex'}
+                baseHref={`/${slug}/playbooks/capex`}
                 currentPath={pathname}
-                queryParams={searchParams}
                 onNavigate={(path) => router.push(path)}
             />
 

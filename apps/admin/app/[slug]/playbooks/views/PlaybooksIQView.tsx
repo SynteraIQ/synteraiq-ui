@@ -327,7 +327,10 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                             searchFields={['name', 'code', 'description', 'domain']}
                             searchPlaceholder="Search playbooks..."
                             itemName="playbooks"
-                            onRowClick={setSelectedPlaybook}
+                            onRowClick={(playbook) => {
+                                // Navigate to playbook using new path-based routing
+                                router.push(`/${slug}/playbooks/${playbook.slug}`);
+                            }}
                             selectedItem={selectedPlaybook}
                             getItemId={(playbook) => playbook.id}
                             renderRowActions={(playbook) => (

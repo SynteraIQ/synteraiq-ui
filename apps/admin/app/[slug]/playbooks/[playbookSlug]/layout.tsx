@@ -59,21 +59,35 @@ export default function PlaybookLayout({ children }: PlaybookLayoutProps) {
     );
   }
 
-  // Error state
+  // Error state - Playbook Required or Not Found
   if (error || !playbook) {
     return (
-      <div className="flex items-center justify-center h-full">
-        <div className="text-center max-w-md p-6">
-          <h3 className="text-lg font-semibold mb-2">Playbook Not Found</h3>
-          <p className="text-sm text-muted-foreground mb-4">
+      <div className="flex flex-col items-center justify-center h-full p-6">
+        <div className="text-center max-w-md space-y-4">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted mb-2">
+            <Loader2 className="w-8 h-8 text-muted-foreground/50" />
+          </div>
+          <h3 className="text-lg font-semibold">Playbook Required</h3>
+          <p className="text-sm text-muted-foreground">
             {error?.message || `Could not find playbook: ${playbookSlug}`}
           </p>
-          <button
-            onClick={() => router.back()}
-            className="px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm"
-          >
-            Go Back
-          </button>
+          <p className="text-xs text-muted-foreground">
+            This page requires a valid playbook context. Please select a playbook from the main navigation.
+          </p>
+          <div className="flex gap-2 justify-center pt-2">
+            <button
+              onClick={() => router.push(`/${slug}`)}
+              className="px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm hover:bg-primary/90 transition-colors"
+            >
+              Go to Home
+            </button>
+            <button
+              onClick={() => router.back()}
+              className="px-4 py-2 border border-border rounded-md text-sm hover:bg-muted transition-colors"
+            >
+              Go Back
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -87,22 +101,9 @@ export default function PlaybookLayout({ children }: PlaybookLayoutProps) {
   };
 
   return (
-    <div className="flex flex-col h-full">
-      {/* Playbook Submenu */}
-      {tabs.length > 0 && (
-        <PlaybookSubNavWithDropdown
-          playbook={playbookInfo}
-          tabs={tabs}
-          baseHref={baseHref}
-          currentPath={pathname}
-          onNavigate={handleNavigate}
-        />
-      )}
-
-      {/* Page Content */}
-      <div className="flex-1 overflow-auto">
-        {children}
-      </div>
-    </div>
+    <>
+      {/* Submenu is rendered by individual view components (ProposalsListView, etc.) */}
+      {children}
+    </>
   );
 }

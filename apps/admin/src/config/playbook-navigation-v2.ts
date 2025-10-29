@@ -93,15 +93,21 @@ export const KNOWLEDGE_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [];
  * Get submenu tabs for a playbook by code (V2)
  */
 export const getPlaybookSubMenuTabsV2 = (playbookCode: string): PlaybookSubNavTab[] => {
-  switch (playbookCode.toUpperCase()) {
-    case 'CAPEX':
-      return CAPEX_SUBMENU_TABS_V2;
-    case 'FIELD':
-      return FIELD_SUBMENU_TABS_V2;
-    case 'KNOWLEDGE':
-      return KNOWLEDGE_SUBMENU_TABS_V2;
-    default:
-      return [];
+  const normalizedCode = playbookCode.toUpperCase();
+
+  // Handle both 'CAPEX' and 'CAPEX-IQ' codes
+  if (normalizedCode === 'CAPEX' || normalizedCode === 'CAPEX-IQ') {
+    return CAPEX_SUBMENU_TABS_V2;
   }
+
+  if (normalizedCode === 'FIELD' || normalizedCode === 'FIELD-IQ') {
+    return FIELD_SUBMENU_TABS_V2;
+  }
+
+  if (normalizedCode === 'KNOWLEDGE' || normalizedCode === 'KNOWLEDGE-IQ') {
+    return KNOWLEDGE_SUBMENU_TABS_V2;
+  }
+
+  return [];
 };
 

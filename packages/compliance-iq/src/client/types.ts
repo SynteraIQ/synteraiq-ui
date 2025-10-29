@@ -365,6 +365,7 @@ export interface PlaybookManifest {
 export interface Playbook {
     id: string;
     code: string;
+    slug: string;
     name: string;
     version: string;
     domain: string | null;

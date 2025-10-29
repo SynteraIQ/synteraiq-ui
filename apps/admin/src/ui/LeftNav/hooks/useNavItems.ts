@@ -216,8 +216,8 @@ export function useNavItems({
               label: getNavName(playbook.name),
               fullLabel: playbook.name,
               description: playbook.description,
-              // Use route_base directly (already includes full path like 'finance/capex')
-              href: `${baseHref}/${playbook.route_base}?playbook_id=${playbook.id}&playbook_version=${playbook.version}`,
+              // NEW: Use path-based routing instead of query params
+              href: `${baseHref}/playbooks/${playbook.slug}`,
               iconName: playbook.icon,
               playbookSlug: playbook.slug,
               playbook, // Include full playbook object for smart routing
@@ -239,7 +239,8 @@ export function useNavItems({
               label: getNavName(playbook.name),
               fullLabel: playbook.name,
               description: playbook.description,
-              href: `${baseHref}/${playbook.route_base || playbook.slug}?playbook_id=${playbook.id}&playbook_version=${playbook.version}`,
+              // NEW: Use path-based routing instead of query params
+              href: `${baseHref}/playbooks/${playbook.slug}`,
               iconName: playbook.icon,
               playbookSlug: playbook.slug,
               playbook, // Include full playbook object for smart routing

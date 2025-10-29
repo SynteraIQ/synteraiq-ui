@@ -600,24 +600,26 @@ Document Reference: PROP-${Date.now()}`
     };
 
     return (
-        <IQPanelProvider 
-            handleFetch={handleFetch} 
+        <IQPanelProvider
+            handleFetch={handleFetch}
             onNavigate={onNavigate}
             onNewChat={handleNewChat} // Pass new chat handler to IQ Panel
         >
             <InnerIQPanel>
-                <div className="flex h-full">
-                    {/* Left nav: always expanded */}
-                    <div className="hidden md:flex flex-col flex-shrink-0 border-r border-border/60 w-52">
-                        <div className="flex-1 overflow-y-auto">
+                <div className="flex flex-col h-full">
+                    <div className="flex flex-1 overflow-hidden">
+                        {/* Left nav: always expanded */}
+                        <div className="hidden md:flex flex-col flex-shrink-0 border-r border-border/60 w-52">
+                            <div className="flex-1 overflow-y-auto">
+                                <LeftNav />
+                            </div>
+                        </div>
+                        <div className="block md:hidden w-52 flex-shrink-0 border-r border-border/60">
                             <LeftNav />
                         </div>
-                    </div>
-                    <div className="block md:hidden w-52 flex-shrink-0 border-r border-border/60">
-                        <LeftNav />
-                    </div>
-                    <div className="flex-1 overflow-hidden">
-                        {children}
+                        <div className="flex-1 overflow-hidden">
+                            {children}
+                        </div>
                     </div>
                 </div>
             </InnerIQPanel>

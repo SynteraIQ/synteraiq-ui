@@ -137,8 +137,8 @@ export const PlaybookSubNavWithDropdown: React.FC<PlaybookSubNavWithDropdownProp
   };
 
   return (
-    <div className="border-b border-border bg-background">
-      <div className="flex items-center h-9 px-4 gap-1">
+    <div className="border-b border-border/30 bg-background w-full -mt-1">
+      <div className="flex items-center h-6 pl-0 pr-6 py-0 gap-0.5 w-full">
         {tabs.map((tab) => {
           const isActive = isTabActive(tab);
           const isDropdown = tab.type === 'dropdown';
@@ -149,11 +149,11 @@ export const PlaybookSubNavWithDropdown: React.FC<PlaybookSubNavWithDropdownProp
               <button
                 onClick={() => handleTabClick(tab)}
                 className={cn(
-                  'h-8 px-3 rounded-md text-[13px] font-medium',
+                  'h-5 px-2 rounded-sm text-[13px] font-medium',
                   'transition-colors duration-150',
-                  'flex items-center gap-1.5',
-                  'hover:bg-muted',
-                  isActive && 'bg-muted text-foreground',
+                  'flex items-center gap-1',
+                  'hover:bg-muted/50',
+                  isActive && 'bg-muted/70 text-foreground',
                   !isActive && 'text-muted-foreground'
                 )}
               >
@@ -217,4 +217,7 @@ export const PlaybookSubNavWithDropdown: React.FC<PlaybookSubNavWithDropdownProp
     </div>
   );
 };
+
+// Add displayName so IQPanelView can detect and handle special positioning
+PlaybookSubNavWithDropdown.displayName = 'PlaybookSubNav';
 

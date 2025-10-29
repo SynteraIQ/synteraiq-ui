@@ -63,6 +63,7 @@ export const usePlaybookFromRoute = (
         throw new Error('No playbook slug found in route');
       }
 
+      console.log('[usePlaybookFromRoute] Fetching playbook:', playbookSlug);
       const response = await fetchClient(`/core/playbooks/by-slug/${playbookSlug}`, {
         method: 'GET',
         headers: {
@@ -71,15 +72,18 @@ export const usePlaybookFromRoute = (
       });
 
       if (!response.ok) {
+        console.error('[usePlaybookFromRoute] Failed to fetch:', response.status, response.statusText);
         throw new Error(`Failed to fetch playbook with slug: ${playbookSlug}`);
       }
 
       const result: { success: boolean; data: Playbook } = await response.json();
+      console.log('[usePlaybookFromRoute] API Response:', result);
 
       if (!result.success || !result.data) {
         throw new Error(`Playbook not found: ${playbookSlug}`);
       }
 
+      console.log('[usePlaybookFromRoute] Playbook loaded:', result.data.code, result.data.slug);
       return result.data;
     },
     enabled: enabled && !!playbookSlug,

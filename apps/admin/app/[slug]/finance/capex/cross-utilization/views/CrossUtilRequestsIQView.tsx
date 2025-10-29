@@ -8,7 +8,7 @@
 
 import { useState, useMemo } from 'react';
 import { useRouter, usePathname, useParams, useSearchParams } from 'next/navigation';
-import { LinearTable, type LinearTableColumn as Column, IQPanelView, PlaybookSubNavWithDropdown, getPlaybookColors } from '@synteraiq/design-system';
+import { LinearTable, type LinearTableColumn as Column, IQPanelView, PlaybookSubNavWithDropdown, getPlaybookColors, useIqPanel } from '@synteraiq/design-system';
 import { DollarSign } from 'lucide-react';
 import { formatCurrency } from '@/src/utils/format';
 import { formatDistanceToNow } from 'date-fns';
@@ -28,6 +28,7 @@ export const CrossUtilRequestsIQView = () => {
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
   const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
   const colors = getPlaybookColors('capex');
+  const { setIsSidebarOpen } = useIqPanel();
   
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRequest, setSelectedRequest] = useState<CrossUtilizationRequest | null>(null);
@@ -188,7 +189,9 @@ export const CrossUtilRequestsIQView = () => {
 
   // Row click handler - show in sidebar instead of navigating
   const handleRowClick = (request: CrossUtilizationRequest) => {
+    console.log('🔍 Row clicked:', request.id);
     setSelectedRequest(request);
+    setIsSidebarOpen(true); // Ensure sidebar opens
   };
 
   // Loading state
@@ -211,33 +214,35 @@ export const CrossUtilRequestsIQView = () => {
 
   // Sidebar component
   const CrossUtilSidebar = () => {
+    console.log('🔍 Sidebar rendering, selectedRequest:', selectedRequest?.id);
+    
     if (!selectedRequest) {
       return (
-        <div className="p-4 text-sm text-muted-foreground">
-          Select a request to view details
+        <div className="p-4 text-sm text-muted-foreground text-center">
+          <p>Select a cross-utilization request to view details</p>
         </div>
       );
     }
 
-    const requestedAmt = parseFloat(selectedRequest.requested_amount.toString());
-    const allocatedAmt = parseFloat(selectedRequest.total_allocated.toString());
-    const progress = (allocatedAmt / requestedAmt) * 100;
+    const requestedAmt = parseFloat(selectedRequest.requested_amount?.toString() || '0');
+    const allocatedAmt = parseFloat(selectedRequest.total_allocated?.toString() || '0');
+    const progress = requestedAmt > 0 ? (allocatedAmt / requestedAmt) * 100 : 0;
 
     return (
       <div className="p-4 space-y-4">
         <div>
-          <h3 className="text-sm font-semibold mb-2">Request Details</h3>
+          <h3 className="text-sm font-semibold mb-3">Request Details</h3>
           <div className="space-y-2 text-sm">
             <div>
               <span className="text-muted-foreground">From:</span>{' '}
-              <span className="font-medium">{selectedRequest.requesting_entity_name}</span>
+              <span className="font-medium">{selectedRequest.requesting_entity_name || 'Unknown'}</span>
             </div>
             <div>
               <span className="text-muted-foreground">Type:</span>{' '}
               <span className="font-medium capitalize">{selectedRequest.type}</span>
             </div>
-            <div>
-              <span className="text-muted-foreground">Status:</span>{' '}
+            <div className="flex items-center gap-2">
+              <span className="text-muted-foreground">Status:</span>
               <CrossUtilStatusBadge status={selectedRequest.status} />
             </div>
             <div>
@@ -246,12 +251,14 @@ export const CrossUtilRequestsIQView = () => {
             </div>
             <div>
               <span className="text-muted-foreground">Allocated:</span>{' '}
-              <span className="font-semibold text-green-600">{allocatedAmt.toFixed(1)} L</span>
+              <span className={`font-semibold ${allocatedAmt > 0 ? 'text-green-600' : 'text-muted-foreground'}`}>
+                {allocatedAmt.toFixed(1)} L
+              </span>
             </div>
             <div className="pt-2">
               <div className="w-full bg-gray-200 rounded-full h-1.5">
                 <div
-                  className="h-1.5 rounded-full bg-green-600"
+                  className={`h-1.5 rounded-full ${progress >= 100 ? 'bg-green-600' : 'bg-orange-600'}`}
                   style={{ width: `${Math.min(progress, 100)}%` }}
                 />
               </div>
@@ -269,7 +276,18 @@ export const CrossUtilRequestsIQView = () => {
 
         <div className="pt-3 border-t">
           <button
-            onClick={() => router.push(`/${slug}/finance/capex/approvals`)}
+            onClick={() => {
+              const playbookId = searchParams?.get('playbook_id');
+              const playbookVersion = searchParams?.get('playbook_version');
+              const params = new URLSearchParams();
+              if (playbookId) {
+                params.set('playbook_id', playbookId);
+                if (playbookVersion) {
+                  params.set('playbook_version', playbookVersion);
+                }
+              }
+              router.push(`/${slug}/finance/capex/approvals${params.toString() ? `?${params.toString()}` : ''}`);
+            }}
             className="w-full text-sm text-blue-600 hover:text-blue-700 hover:underline"
           >
             → Go to Approvals to take action

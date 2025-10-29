@@ -26,7 +26,7 @@ export default function CrossUtilizationDetailPage({
   const search = searchParams ? use(searchParams) : {};
   
   // Get stepAction and stepId from URL params (passed from workflow)
-  const stepAction = (search.stepAction as 'select_budget_sources' | 'approve_cross_util' | undefined);
+  const stepAction = (search.stepAction as 'allocate_budget_sources' | undefined);
   const workflowStepId = search.stepId as string | undefined;
   
   // TODO: Get current user ID from auth context

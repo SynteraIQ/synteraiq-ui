@@ -85,6 +85,105 @@ export function getSequentialChildren(
 }
 
 /**
+ * Group child nodes by their level (depth from root) in the graph
+ * Nodes at the same level are parallel branches
+ * 
+ * @param parentId - The ID of the parent group node
+ * @param allNodes - Array of all nodes in the workflow
+ * @param allEdges - Array of all edges in the workflow
+ * @returns Array of levels, where each level is an array of nodes
+ * 
+ * @example
+ * ```typescript
+ * const levels = groupChildrenByLevel('group-1', nodes, edges);
+ * // Returns: [[node1], [node2, node3], [node4]] - parallel nodes at same level
+ * ```
+ */
+export function groupChildrenByLevel(
+    parentId: string,
+    allNodes: Node[],
+    allEdges: Edge[]
+): Node[][] {
+    const children = getChildNodes(parentId, allNodes);
+
+    if (children.length === 0) {
+        return [];
+    }
+
+    // Find root nodes (nodes with no incoming edges from siblings)
+    const childIds = new Set(children.map(n => n.id));
+    const roots = children.filter(child => {
+        const incomingEdges = allEdges.filter(e =>
+            e.target === child.id && childIds.has(e.source)
+        );
+        return incomingEdges.length === 0;
+    });
+
+    // BFS to assign levels
+    const levels: Node[][] = [];
+    const visited = new Set<string>();
+    let currentLevel = roots;
+
+    while (currentLevel.length > 0) {
+        levels.push(currentLevel);
+        currentLevel.forEach(n => visited.add(n.id));
+
+        // Find next level (children of current level nodes)
+        const nextLevel: Node[] = [];
+        currentLevel.forEach(node => {
+            const outgoingEdges = allEdges.filter(e =>
+                e.source === node.id && childIds.has(e.target)
+            );
+            outgoingEdges.forEach(edge => {
+                const targetNode = children.find(n => n.id === edge.target);
+                if (targetNode && !visited.has(targetNode.id) && !nextLevel.includes(targetNode)) {
+                    nextLevel.push(targetNode);
+                }
+            });
+        });
+
+        currentLevel = nextLevel;
+    }
+
+    return levels;
+}
+
+/**
+ * Get the maximum number of nodes that appear in parallel at any single level
+ * 
+ * @param parentId - The ID of the parent group node
+ * @param allNodes - Array of all nodes in the workflow
+ * @param allEdges - Array of all edges in the workflow
+ * @returns Maximum number of parallel nodes at any level
+ */
+export function getMaxParallelNodesAtAnyLevel(
+    parentId: string,
+    allNodes: Node[],
+    allEdges: Edge[]
+): number {
+    const levels = groupChildrenByLevel(parentId, allNodes, allEdges);
+    if (levels.length === 0) return 0;
+    return Math.max(...levels.map(level => level.length));
+}
+
+/**
+ * Get the number of levels in the node hierarchy
+ * 
+ * @param parentId - The ID of the parent group node
+ * @param allNodes - Array of all nodes in the workflow
+ * @param allEdges - Array of all edges in the workflow
+ * @returns Number of distinct levels
+ */
+export function getLevelCount(
+    parentId: string,
+    allNodes: Node[],
+    allEdges: Edge[]
+): number {
+    const levels = groupChildrenByLevel(parentId, allNodes, allEdges);
+    return levels.length;
+}
+
+/**
  * Recursively calculate the depth (number of levels) below a node
  * 
  * The depth represents how many levels of descendant nodes exist below this node.
@@ -211,36 +310,41 @@ export function calculateRequiredGroupWidth(
     schema: WorkflowSchema,
     layoutDirection: LayoutDirection = 'down'
 ): number {
-    // Get group layout configuration from schema
     const { paddingX, spacingX } = getGroupLayoutConfig(schema);
+    const children = getChildNodes(parentId, allNodes);
 
-    // Get sequential children
-    const children = getSequentialChildren(parentId, allNodes, allEdges);
-
-    // If no children, return minimum width
     if (children.length === 0) {
-        return paddingX * 2 + 300; // Padding + minimum content width
+        return paddingX * 2 + 300;
     }
 
+    const levels = groupChildrenByLevel(parentId, allNodes, allEdges);
+
     if (layoutDirection === 'down') {
-        // Vertical layout: width = widest child + padding
-        const maxChildWidth = children.reduce((maxWidth, child) => {
-            const { width } = getNodeDimensions(child, schema);
-            return Math.max(maxWidth, width);
-        }, 0);
-
-        return paddingX + maxChildWidth + paddingX;
+        // Vertical: parallel branches are horizontal
+        // Find the level with most nodes, sum their widths
+        let maxLevelWidth = 0;
+        for (const level of levels) {
+            const levelWidth = level.reduce((sum, node) => {
+                const { width } = getNodeDimensions(node, schema);
+                return sum + width;
+            }, 0);
+            const levelSpacing = (level.length - 1) * spacingX;
+            maxLevelWidth = Math.max(maxLevelWidth, levelWidth + levelSpacing);
+        }
+        return paddingX + maxLevelWidth + paddingX;
     } else {
-        // Horizontal layout: width = sum of widths + spacing + padding
-        const totalChildWidth = children.reduce((sum, child) => {
-            const { width } = getNodeDimensions(child, schema);
-            return sum + width;
-        }, 0);
-
-        // Add spacing between nodes (n nodes = n-1 spacings)
-        const totalSpacing = (children.length - 1) * paddingX;
-
-        return paddingX + totalChildWidth + totalSpacing + paddingX;
+        // Horizontal: flow is left-to-right
+        // Each level takes space = widest node in that level
+        let totalWidth = 0;
+        for (const level of levels) {
+            const maxWidthInLevel = Math.max(...level.map(node => {
+                const { width } = getNodeDimensions(node, schema);
+                return width;
+            }));
+            totalWidth += maxWidthInLevel;
+        }
+        const levelSpacing = (levels.length - 1) * spacingX;
+        return paddingX + totalWidth + levelSpacing + paddingX;
     }
 }
 
@@ -272,39 +376,42 @@ export function calculateRequiredGroupHeight(
     schema: WorkflowSchema,
     layoutDirection: LayoutDirection = 'down'
 ): number {
-    // Get group layout configuration from schema
-    const { paddingY, headerHeight } = getGroupLayoutConfig(schema);
-
-    // Get vertical offset from schema layout (used for sequential node spacing)
+    const { paddingY, headerHeight, spacingY } = getGroupLayoutConfig(schema);
     const verticalOffset = schema.layout?.defaultVerticalOffset ?? 100;
+    const children = getChildNodes(parentId, allNodes);
 
-    // Get sequential children
-    const children = getSequentialChildren(parentId, allNodes, allEdges);
-
-    // If no children, return minimum height
     if (children.length === 0) {
         return headerHeight + paddingY + 200 + paddingY;
     }
 
+    const levels = groupChildrenByLevel(parentId, allNodes, allEdges);
+
     if (layoutDirection === 'down') {
-        // Vertical layout: height = sum of heights + spacing + padding
-        const totalNodeHeight = children.reduce((sum, child) => {
-            const { height } = getNodeDimensions(child, schema);
-            return sum + height;
-        }, 0);
-
-        // Add spacing between nodes (n nodes = n-1 spacings)
-        const totalSpacing = (children.length - 1) * verticalOffset;
-
-        return headerHeight + paddingY + totalNodeHeight + totalSpacing + paddingY;
+        // Vertical: flow is top-to-bottom
+        // Each level takes space = tallest node in that level
+        let totalHeight = 0;
+        for (const level of levels) {
+            const maxHeightInLevel = Math.max(...level.map(node => {
+                const { height } = getNodeDimensions(node, schema);
+                return height;
+            }));
+            totalHeight += maxHeightInLevel;
+        }
+        const levelSpacing = (levels.length - 1) * verticalOffset;
+        return headerHeight + paddingY + totalHeight + levelSpacing + paddingY;
     } else {
-        // Horizontal layout: height = tallest child + padding
-        const maxChildHeight = children.reduce((maxHeight, child) => {
-            const { height } = getNodeDimensions(child, schema);
-            return Math.max(maxHeight, height);
-        }, 0);
-
-        return headerHeight + paddingY + maxChildHeight + paddingY;
+        // Horizontal: parallel branches are vertical
+        // Find the level with most nodes, sum their heights
+        let maxLevelHeight = 0;
+        for (const level of levels) {
+            const levelHeight = level.reduce((sum, node) => {
+                const { height } = getNodeDimensions(node, schema);
+                return sum + height;
+            }, 0);
+            const levelSpacing = (level.length - 1) * spacingY;
+            maxLevelHeight = Math.max(maxLevelHeight, levelHeight + levelSpacing);
+        }
+        return headerHeight + paddingY + maxLevelHeight + paddingY;
     }
 }
 

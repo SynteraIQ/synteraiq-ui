@@ -139,25 +139,28 @@ export function WorkflowNodeCreator({ children }: WorkflowNodeCreatorProps) {
         if (firstTargetHandle) {
             // Update edges first
             setEdges((edges) => {
-                const updatedEdges = reconnectEdgesForInsertedNode(
-                    edges,
-                    options.sourceNodeId!,
-                    options.sourceHandleId!,
-                    constrainedNode.id,
-                    firstSourceHandle?.id,
-                    firstTargetHandle.id
-                );
+                // Skip reconnection if parallelBranch is true
+                if (!options.parallelBranch) {
+                    const updatedEdges = reconnectEdgesForInsertedNode(
+                        edges,
+                        options.sourceNodeId!,
+                        options.sourceHandleId!,
+                        constrainedNode.id,
+                        firstSourceHandle?.id,
+                        firstTargetHandle.id
+                    );
 
-                if (updatedEdges.length !== edges.length) {
-                    // Edges were reconnected
-                    setNodes((currentNodes) => {
-                        const nodesWithNew = [...currentNodes, constrainedNode];
-                        return recalculateLayout(nodesWithNew, updatedEdges, schema, layoutDirection, constrainedNode.id);
-                    });
-                    return updatedEdges;
+                    if (updatedEdges.length !== edges.length) {
+                        // Edges were reconnected (series insertion)
+                        setNodes((currentNodes) => {
+                            const nodesWithNew = [...currentNodes, constrainedNode];
+                            return recalculateLayout(nodesWithNew, updatedEdges, schema, layoutDirection, constrainedNode.id);
+                        });
+                        return updatedEdges;
+                    }
                 }
 
-                // No reconnection needed, just add edge
+                // Parallel branch: just add edge from source to new node
                 const newEdge = {
                     id: `e-${options.sourceNodeId}-${options.sourceHandleId}-${constrainedNode.id}`,
                     source: options.sourceNodeId!,

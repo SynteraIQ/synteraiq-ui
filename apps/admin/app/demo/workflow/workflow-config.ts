@@ -16,8 +16,6 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
     },
     validation: {
         entryPoints: ['start'],
-        exitPoints: ['end'],
-
     },
     layout: {
         defaultVerticalOffset: 100,
@@ -89,7 +87,7 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             },
             constraints: {
                 deletable: false,
-                canAdd: false,
+                canAdd: true,
                 allowedSourceTypes: ['group'],
             },
             defaultData: {
@@ -132,53 +130,6 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             },
             defaultData: {
                 label: 'Group',
-            },
-        },
-
-        // End Step - Exit point
-        end: {
-            type: 'end',
-            display: {
-                label: 'End Step',
-                description: 'Exit point that marks workflow completion',
-                ignoreInCatalogue: true,
-            },
-            metadata: {
-                "agent": {
-                    "agent_id": "end"
-                }
-            },
-            style: {
-                background: 'bg-gradient-to-br from-red-50 to-rose-50',
-                borderRadius: 'rounded-lg',
-                shadow: 'shadow-lg',
-                hover: 'hover:shadow-xl',
-            },
-            header: {
-                icon: 'Flag',
-                iconBackground: 'bg-gradient-to-br from-red-500 to-rose-600',
-                iconColor: 'text-white',
-                textColor: 'text-red-900',
-            },
-            content: {
-                type: 'dynamic',
-                fields: [
-                    {
-                        type: 'badge',
-                        sourceField: 'label',
-                        placeholder: 'Workflow End',
-                        showIfEmpty: true,
-                        className: 'bg-red-100/50 text-red-700 font-medium',
-                    },
-                ],
-            },
-            defaultData: {
-                nodeType: 'end',
-                label: 'End',
-            },
-            constraints: {
-                deletable: false,
-                allowedTargetTypes: ['start'],
             },
         },
 
@@ -825,32 +776,6 @@ export const CAPEX_DRAFT_WORKFLOW_DATA: { nodes: Node[], edges: Edge[] } = {
             "focusable": false
         },
         {
-            "id": "end-1",
-            "type": "end",
-            "position": {
-                "x": 401.93037849848065,
-                "y": 1164
-            },
-            "data": {
-                "nodeType": "end",
-                "label": "End",
-                "metadata": {
-                    "agent": {
-                        "agent_id": "end"
-                    }
-                }
-            },
-            "draggable": false,
-            "deletable": false,
-            "measured": {
-                "width": 300,
-                "height": 100
-            },
-            "connectable": false,
-            "selectable": true,
-            "focusable": false
-        },
-        {
             "id": "group-1761064942181-kbp9b",
             "type": "group",
             "position": {
@@ -976,14 +901,6 @@ export const CAPEX_DRAFT_WORKFLOW_DATA: { nodes: Node[], edges: Edge[] } = {
             "sourceHandle": "start-source",
             "target": "group-1761064942181-kbp9b",
             "targetHandle": "group-target",
-            "type": "buttonEdge",
-            "data": {}
-        },
-        {
-            "id": "e-group-1761064942181-kbp9b-end-1",
-            "source": "group-1761064942181-kbp9b",
-            "sourceHandle": "group-source",
-            "target": "end-1",
             "type": "buttonEdge",
             "data": {}
         },

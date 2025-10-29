@@ -69,6 +69,7 @@ export const CustomButtonEdge = memo(({
         addNode(nodeType, {
             sourceNodeId: source,
             sourceHandleId: sourceHandleId,
+            parallelBranch: true,  // Create parallel branch, not series insertion
             initialData,
         });
     }, [source, sourceHandleId, addNode]);

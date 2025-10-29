@@ -54,6 +54,9 @@ export interface AddNodeOptions {
     sourceNodeId?: string;      // If provided, connect via edge
     sourceHandleId?: string;
 
+    // Branching behavior
+    parallelBranch?: boolean;   // If true, create parallel branch instead of series insertion
+
     // Parent-based addition (first child in group)
     parentId?: string;          // If provided without sourceNodeId, add as first child
 

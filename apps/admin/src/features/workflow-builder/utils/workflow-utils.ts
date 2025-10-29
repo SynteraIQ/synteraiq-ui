@@ -719,20 +719,20 @@ export function recalculateLayout(
  * @example
  * ```ts
  * // No restrictions - returns all types
- * getFilteredNodeTypes(undefined, undefined, ['approval', 'end', 'start']);
- * // ['approval', 'end', 'start']
+ * getFilteredNodeTypes(undefined, undefined, ['approval', 'role', 'start']);
+ * // ['approval', 'role', 'start']
  * 
  * // Only allowed types
- * getFilteredNodeTypes(['approval', 'end'], undefined, ['approval', 'end', 'start']);
- * // ['approval', 'end']
+ * getFilteredNodeTypes(['approval', 'role'], undefined, ['approval', 'role', 'start']);
+ * // ['approval', 'role']
  * 
  * // All types except blocked
- * getFilteredNodeTypes(undefined, ['start'], ['approval', 'end', 'start']);
- * // ['approval', 'end']
+ * getFilteredNodeTypes(undefined, ['start'], ['approval', 'role', 'start']);
+ * // ['approval', 'role']
  * 
  * // Allowed types with some blocked
- * getFilteredNodeTypes(['approval', 'end', 'start'], ['start'], ['approval', 'end', 'start']);
- * // ['approval', 'end']
+ * getFilteredNodeTypes(['approval', 'role', 'start'], ['start'], ['approval', 'role', 'start']);
+ * // ['approval', 'role']
  * ```
  */
 export function getFilteredNodeTypes(

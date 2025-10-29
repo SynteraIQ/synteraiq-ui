@@ -171,7 +171,6 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
         group: DynamicGroupNode,
         start: DynamicNode,
         role: DynamicNode,
-        end: DynamicNode,
         autoApproval: DynamicNode,
         roleApproval: DynamicNode,
         emailNotification: DynamicNode,

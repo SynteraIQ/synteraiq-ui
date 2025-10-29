@@ -58,8 +58,8 @@ export interface WorkflowSchema {
     minNodes?: number;
     /** Valid entry point node types */
     entryPoints: string[];
-    /** Valid exit point node types */
-    exitPoints: string[];
+    /** Valid exit point node types (optional) */
+    exitPoints?: string[];
     /** Required node types that must exist (optional) */
     requiredNodeTypes?: string[];
   };

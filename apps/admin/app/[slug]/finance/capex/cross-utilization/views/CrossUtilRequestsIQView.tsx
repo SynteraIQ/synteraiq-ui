@@ -30,6 +30,7 @@ export const CrossUtilRequestsIQView = () => {
   const colors = getPlaybookColors('capex');
   
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedRequest, setSelectedRequest] = useState<CrossUtilizationRequest | null>(null);
 
   // Get playbook_id from URL or playbooks API
   const playbookIdFromUrl = searchParams?.get('playbook_id');
@@ -185,9 +186,9 @@ export const CrossUtilRequestsIQView = () => {
     );
   }, [requests, searchQuery]);
 
-  // Row click handler
+  // Row click handler - show in sidebar instead of navigating
   const handleRowClick = (request: CrossUtilizationRequest) => {
-    router.push(`/${slug}/finance/capex/cross-utilization/${request.id}`);
+    setSelectedRequest(request);
   };
 
   // Loading state
@@ -208,10 +209,84 @@ export const CrossUtilRequestsIQView = () => {
     );
   }
 
+  // Sidebar component
+  const CrossUtilSidebar = () => {
+    if (!selectedRequest) {
+      return (
+        <div className="p-4 text-sm text-muted-foreground">
+          Select a request to view details
+        </div>
+      );
+    }
+
+    const requestedAmt = parseFloat(selectedRequest.requested_amount.toString());
+    const allocatedAmt = parseFloat(selectedRequest.total_allocated.toString());
+    const progress = (allocatedAmt / requestedAmt) * 100;
+
+    return (
+      <div className="p-4 space-y-4">
+        <div>
+          <h3 className="text-sm font-semibold mb-2">Request Details</h3>
+          <div className="space-y-2 text-sm">
+            <div>
+              <span className="text-muted-foreground">From:</span>{' '}
+              <span className="font-medium">{selectedRequest.requesting_entity_name}</span>
+            </div>
+            <div>
+              <span className="text-muted-foreground">Type:</span>{' '}
+              <span className="font-medium capitalize">{selectedRequest.type}</span>
+            </div>
+            <div>
+              <span className="text-muted-foreground">Status:</span>{' '}
+              <CrossUtilStatusBadge status={selectedRequest.status} />
+            </div>
+            <div>
+              <span className="text-muted-foreground">Requested:</span>{' '}
+              <span className="font-semibold">{requestedAmt.toFixed(1)} L</span>
+            </div>
+            <div>
+              <span className="text-muted-foreground">Allocated:</span>{' '}
+              <span className="font-semibold text-green-600">{allocatedAmt.toFixed(1)} L</span>
+            </div>
+            <div className="pt-2">
+              <div className="w-full bg-gray-200 rounded-full h-1.5">
+                <div
+                  className="h-1.5 rounded-full bg-green-600"
+                  style={{ width: `${Math.min(progress, 100)}%` }}
+                />
+              </div>
+              <div className="text-xs text-muted-foreground mt-1">{progress.toFixed(0)}% allocated</div>
+            </div>
+          </div>
+        </div>
+
+        {selectedRequest.justification && (
+          <div>
+            <h3 className="text-sm font-semibold mb-2">Justification</h3>
+            <p className="text-sm text-muted-foreground">{selectedRequest.justification}</p>
+          </div>
+        )}
+
+        <div className="pt-3 border-t">
+          <button
+            onClick={() => router.push(`/${slug}/finance/capex/approvals`)}
+            className="w-full text-sm text-blue-600 hover:text-blue-700 hover:underline"
+          >
+            → Go to Approvals to take action
+          </button>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <IQPanelView
       quickActions={quickActions}
       inputPlaceholder="Ask about budget reallocation, cross-utilization process, or approval workflows..."
+      isSidebarOpenByDefault={true}
+      sidebarTabs={[
+        { id: 'details', label: 'Details', component: <CrossUtilSidebar /> },
+      ]}
     >
       <PlaybookSubNavWithDropdown
         playbook={{

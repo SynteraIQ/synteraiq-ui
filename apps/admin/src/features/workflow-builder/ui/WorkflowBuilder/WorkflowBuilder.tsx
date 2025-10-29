@@ -9,6 +9,7 @@ import { OutputDialog } from '@/src/features/workflow-builder/ui/OutputDialog/Ou
 import { StepPalette } from '@/src/features/workflow-builder/ui/StepPalette/StepPalette';
 import { StepDetailsPanel } from '@/src/features/workflow-builder/ui/StepDetailsPanel';
 import { Button, Input } from '@synteraiq/design-system';
+import { cn } from '@synteraiq/design-system/utils/cn';
 import {
     Background,
     Controls,
@@ -22,7 +23,7 @@ import {
     type Node,
     type Edge
 } from '@xyflow/react';
-import { FileJson, Loader2, Play, Send, Square, Search, ChevronLeft, ChevronRight, X, Undo, Redo } from 'lucide-react';
+import { FileJson, Loader2, Play, Send, Square, Search, ChevronLeft, ChevronRight, X, Undo, Redo, Settings, ZoomIn, ZoomOut, Maximize2 } from 'lucide-react';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { toast } from 'sonner';
 
@@ -60,6 +61,10 @@ interface WorkflowBuilderProps {
     onSelectNode?: (node: Node, executionData?: WorkflowStepStatus) => void;
     /** Node ID to zoom to and highlight temporarily */
     highlightStep?: string;
+    /** Optional workflow name to display in canvas header */
+    workflowName?: string;
+    /** Optional workflow type to display in canvas header */
+    workflowType?: string;
 }
 
 /**
@@ -152,7 +157,7 @@ function zoomToNode(
     };
 }
 
-function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, onSaveAsDraft, hideJsonView = false, isSubmitting = false, isSavingDraft = false, onNodeActions, onSelectNode, highlightStep, hideAddStepButton }: WorkflowBuilderProps) {
+function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, onSaveAsDraft, hideJsonView = false, isSubmitting = false, isSavingDraft = false, onNodeActions, onSelectNode, highlightStep, hideAddStepButton, workflowName, workflowType }: WorkflowBuilderProps) {
     // Determine if we're in execution view based on data presence
     const isExecutionView = !!executionStatusData && executionStatusData.length > 0;
 
@@ -192,9 +197,29 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
     const [searchQuery, setSearchQuery] = useState('');
     const [searchResults, setSearchResults] = useState<string[]>([]);
     const [currentSearchIndex, setCurrentSearchIndex] = useState(0);
+    const [showSettings, setShowSettings] = useState(false);
+
+    // Highlight search results by updating node classes
+    const highlightedNodes = useMemo(() => {
+        if (searchResults.length === 0) return nodes;
+
+        return nodes.map(node => {
+            const isMatch = searchResults.includes(node.id);
+            const isCurrent = searchResults[currentSearchIndex] === node.id;
+
+            return {
+                ...node,
+                className: cn(
+                    node.className,
+                    isMatch && 'ring-2 ring-primary/50',
+                    isCurrent && 'ring-2 ring-primary shadow-lg'
+                )
+            };
+        });
+    }, [nodes, searchResults, currentSearchIndex]);
     const { isValidConnection } = useConnectionValidation();
     const { setSchema, setReadonly, setOnNodeClick } = useWorkflowSchemaContext();
-    const { getNodes, getEdges, getNode, setCenter, setNodes: setNodesFlow, setEdges: setEdgesFlow } = useReactFlow();
+    const { getNodes, getEdges, getNode, setCenter, setNodes: setNodesFlow, setEdges: setEdgesFlow, zoomIn, zoomOut, fitView } = useReactFlow();
     const reactFlowNodes = useNodes(); // Reactive nodes array for zoom detection
 
     // Initialize history hook (only in builder mode)
@@ -541,7 +566,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
         }
     }, [isExecutionView, onSaveAsDraft, hasUnsavedChanges, isSavingDraft, handleSaveAsDraft]);
 
-    // Search functionality
+    // Enhanced search functionality
     const handleSearch = useCallback((query: string) => {
         setSearchQuery(query);
 
@@ -554,12 +579,26 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
         const currentNodes = getNodes();
         const lowerQuery = query.toLowerCase();
 
-        // Search by label or node type
+        // Enhanced search: label, node type, description, and field values
         const matches = currentNodes
             .filter(node => {
                 const label = String(node.data?.label || '').toLowerCase();
                 const nodeType = String(node.data?.nodeType || node.type || '').toLowerCase();
-                return label.includes(lowerQuery) || nodeType.includes(lowerQuery);
+                const description = String(node.data?.description || '').toLowerCase();
+
+                // Search in node schema display name
+                const schemaDisplay = workflowSchemaConfig.nodeSchemas[node.type!]?.display?.label?.toLowerCase() || '';
+
+                // Search in field values
+                const fieldValues = Object.values(node.data?.fields || {})
+                    .map(v => String(v || '').toLowerCase())
+                    .join(' ');
+
+                return label.includes(lowerQuery) ||
+                       nodeType.includes(lowerQuery) ||
+                       description.includes(lowerQuery) ||
+                       schemaDisplay.includes(lowerQuery) ||
+                       fieldValues.includes(lowerQuery);
             })
             .map(node => node.id);
 
@@ -570,10 +609,15 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
         if (matches.length > 0) {
             const firstMatch = getNode(matches[0]);
             if (firstMatch) {
-                setCenter(firstMatch.position.x + 150, firstMatch.position.y + 50, { zoom: 1.5, duration: 800 });
+                const absolutePos = getAbsoluteNodePosition(firstMatch, getNode);
+                const width = firstMatch.measured?.width ?? firstMatch.width ?? 150;
+                const height = firstMatch.measured?.height ?? firstMatch.height ?? 40;
+                setCenter(absolutePos.x + width / 2, absolutePos.y + height / 2, { zoom: 1.5, duration: 800 });
             }
+        } else {
+            toast.info(`No results found for "${query}"`, { duration: 2000 });
         }
-    }, [getNodes, getNode, setCenter]);
+    }, [getNodes, getNode, setCenter, workflowSchemaConfig]);
 
     // Navigate to next search result
     const handleNextResult = useCallback(() => {
@@ -584,7 +628,10 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
 
         const targetNode = getNode(searchResults[nextIndex]);
         if (targetNode) {
-            setCenter(targetNode.position.x + 150, targetNode.position.y + 50, { zoom: 1.5, duration: 800 });
+            const absolutePos = getAbsoluteNodePosition(targetNode, getNode);
+            const width = targetNode.measured?.width ?? targetNode.width ?? 150;
+            const height = targetNode.measured?.height ?? targetNode.height ?? 40;
+            setCenter(absolutePos.x + width / 2, absolutePos.y + height / 2, { zoom: 1.5, duration: 600 });
         }
     }, [searchResults, currentSearchIndex, getNode, setCenter]);
 
@@ -597,7 +644,10 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
 
         const targetNode = getNode(searchResults[prevIndex]);
         if (targetNode) {
-            setCenter(targetNode.position.x + 150, targetNode.position.y + 50, { zoom: 1.5, duration: 800 });
+            const absolutePos = getAbsoluteNodePosition(targetNode, getNode);
+            const width = targetNode.measured?.width ?? targetNode.width ?? 150;
+            const height = targetNode.measured?.height ?? targetNode.height ?? 40;
+            setCenter(absolutePos.x + width / 2, absolutePos.y + height / 2, { zoom: 1.5, duration: 600 });
         }
     }, [searchResults, currentSearchIndex, getNode, setCenter]);
 
@@ -666,11 +716,11 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
     return (
         <div className="border border-border rounded-lg h-full w-full relative flex flex-col">
             {/* Main Content: Canvas + Palette */}
-            <div className="flex-1 flex min-h-0">
+            <div className="flex-1 flex min-h-0 overflow-hidden">
                 {/* Main Canvas */}
                 <div className="flex-1 relative">
                     <ReactFlow
-                        nodes={nodes}
+                        nodes={highlightedNodes}
                         edges={edges}
                         onNodesChange={onNodesChange}
                         onEdgesChange={onEdgesChange}
@@ -692,106 +742,162 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                         <Background />
                     </ReactFlow>
 
-                    {/* Top bar - Auto-save indicator */}
+                    {/* Unified Top Toolbar - Compact layout */}
                     {!isExecutionView && (
-                        <div className="absolute top-4 left-4  bg-background/80 backdrop-blur-sm px-3 py-1.5 rounded-md border border-border text-xs flex items-center gap-2">
-                            {hasUnsavedChanges ? (
-                                <>
-                                    <div className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
-                                    <span className="text-muted-foreground">Unsaved changes</span>
-                                </>
-                            ) : lastSavedAt ? (
-                                <>
-                                    <div className="h-2 w-2 rounded-full bg-green-500" />
-                                    <span className="text-muted-foreground">
-                                        Saved {new Date(lastSavedAt).toLocaleTimeString()}
-                                    </span>
-                                </>
-                            ) : null}
-                        </div>
-                    )}
+                        <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-3">
+                            {/* Left section: Auto-save + Undo/Redo */}
+                            <div className="flex items-center gap-2">
+                                {/* Auto-save indicator */}
+                                <div className="bg-background/95 backdrop-blur-sm px-2.5 py-1 rounded-md border border-border text-xs flex items-center gap-1.5 shadow-sm">
+                                    {hasUnsavedChanges ? (
+                                        <>
+                                            <div className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+                                            <span className="text-muted-foreground">Unsaved</span>
+                                        </>
+                                    ) : lastSavedAt ? (
+                                        <>
+                                            <div className="h-1.5 w-1.5 rounded-full bg-green-500" />
+                                            <span className="text-muted-foreground">
+                                                {new Date(lastSavedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                            </span>
+                                        </>
+                                    ) : null}
+                                </div>
 
-                    {/* Undo/Redo buttons - Top left after auto-save indicator */}
-                    {!isExecutionView && (
-                        <div className="absolute top-4 left-64 flex items-center gap-1">
-                            <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={handleUndo}
-                                disabled={!canUndo}
-                                className="h-8 w-8 p-0"
-                                title="Undo (Ctrl+Z)"
-                            >
-                                <Undo className="h-4 w-4" />
-                            </Button>
-                            <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={handleRedo}
-                                disabled={!canRedo}
-                                className="h-8 w-8 p-0"
-                                title="Redo (Ctrl+Shift+Z)"
-                            >
-                                <Redo className="h-4 w-4" />
-                            </Button>
-                        </div>
-                    )}
+                                {/* Undo/Redo buttons */}
+                                <div className="bg-background/95 backdrop-blur-sm rounded-md border border-border flex items-center shadow-sm">
+                                    <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        onClick={handleUndo}
+                                        disabled={!canUndo}
+                                        className="h-7 w-7 p-0 rounded-r-none border-r"
+                                        title="Undo (Ctrl+Z)"
+                                    >
+                                        <Undo className="h-3.5 w-3.5" />
+                                    </Button>
+                                    <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        onClick={handleRedo}
+                                        disabled={!canRedo}
+                                        className="h-7 w-7 p-0 rounded-l-none"
+                                        title="Redo (Ctrl+Shift+Z)"
+                                    >
+                                        <Redo className="h-3.5 w-3.5" />
+                                    </Button>
+                                </div>
+                            </div>
 
-                    {/* Search bar - Top center */}
-                    {!isExecutionView && (
-                        <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-background/80 backdrop-blur-sm rounded-md border border-border flex items-center gap-1 px-2 py-1">
-                            <Search className="h-4 w-4 text-muted-foreground" />
-                            <Input
-                                data-search-input
-                                type="text"
-                                placeholder="Search nodes... (Ctrl+F)"
-                                value={searchQuery}
-                                onChange={(e) => handleSearch(e.target.value)}
-                                className="h-8 w-64 border-0 focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent"
-                            />
-                            {searchQuery && (
-                                <>
-                                    <div className="flex items-center gap-1 px-2 py-0.5 bg-muted rounded text-xs text-muted-foreground">
-                                        {searchResults.length > 0 ? (
-                                            <span>{currentSearchIndex + 1} / {searchResults.length}</span>
-                                        ) : (
-                                            <span>0 results</span>
-                                        )}
+                            {/* Center section: Search bar */}
+                            <div className="flex-1 max-w-md">
+                                <div className="bg-background/95 backdrop-blur-sm rounded-md border border-border flex items-center gap-1.5 px-2.5 py-1 shadow-sm">
+                                    <Search className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+                                    <Input
+                                        data-search-input
+                                        type="text"
+                                        placeholder="Search by name, type, or field values... (Ctrl+F)"
+                                        value={searchQuery}
+                                        onChange={(e) => handleSearch(e.target.value)}
+                                        className="h-7 flex-1 min-w-0 border-0 focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent text-sm px-0 placeholder:text-muted-foreground/60"
+                                    />
+                                    {searchQuery && (
+                                        <>
+                                            <div className="flex items-center gap-1 px-1.5 py-0.5 bg-muted rounded text-xs text-muted-foreground flex-shrink-0">
+                                                {searchResults.length > 0 ? (
+                                                    <span>{currentSearchIndex + 1}/{searchResults.length}</span>
+                                                ) : (
+                                                    <span>0</span>
+                                                )}
+                                            </div>
+                                            <div className="flex items-center gap-0.5 flex-shrink-0">
+                                                <Button
+                                                    size="sm"
+                                                    variant="ghost"
+                                                    onClick={handlePrevResult}
+                                                    disabled={searchResults.length === 0}
+                                                    className="h-6 w-6 p-0"
+                                                >
+                                                    <ChevronLeft className="h-3 w-3" />
+                                                </Button>
+                                                <Button
+                                                    size="sm"
+                                                    variant="ghost"
+                                                    onClick={handleNextResult}
+                                                    disabled={searchResults.length === 0}
+                                                    className="h-6 w-6 p-0"
+                                                >
+                                                    <ChevronRight className="h-3 w-3" />
+                                                </Button>
+                                                <Button
+                                                    size="sm"
+                                                    variant="ghost"
+                                                    onClick={() => {
+                                                        setSearchQuery('');
+                                                        setSearchResults([]);
+                                                        setCurrentSearchIndex(0);
+                                                    }}
+                                                    className="h-6 w-6 p-0"
+                                                >
+                                                    <X className="h-3 w-3" />
+                                                </Button>
+                                            </div>
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Right section: Workflow info + Controls */}
+                            <div className="flex items-center gap-2">
+                                {/* Zoom controls */}
+                                <div className="bg-background/95 backdrop-blur-sm rounded-md border border-border flex items-center shadow-sm">
+                                    <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        onClick={() => zoomOut({ duration: 200 })}
+                                        className="h-7 w-7 p-0 rounded-r-none border-r"
+                                        title="Zoom Out"
+                                    >
+                                        <ZoomOut className="h-3.5 w-3.5" />
+                                    </Button>
+                                    <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        onClick={() => zoomIn({ duration: 200 })}
+                                        className="h-7 w-7 p-0 rounded-none border-r"
+                                        title="Zoom In"
+                                    >
+                                        <ZoomIn className="h-3.5 w-3.5" />
+                                    </Button>
+                                    <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        onClick={() => fitView({ duration: 400, padding: 0.2 })}
+                                        className="h-7 w-7 p-0 rounded-l-none"
+                                        title="Fit to View"
+                                    >
+                                        <Maximize2 className="h-3.5 w-3.5" />
+                                    </Button>
+                                </div>
+
+                                {/* Workflow info */}
+                                {(workflowName || workflowType) && (
+                                    <div className="bg-background/95 backdrop-blur-sm px-3 py-1.5 rounded-md border border-border shadow-sm">
+                                        <div className="flex flex-col items-end gap-0.5">
+                                            {workflowName && (
+                                                <span className="text-sm font-medium text-foreground truncate max-w-[200px]" title={workflowName}>
+                                                    {workflowName}
+                                                </span>
+                                            )}
+                                            {workflowType && (
+                                                <span className="text-xs text-muted-foreground">
+                                                    {workflowType}
+                                                </span>
+                                            )}
+                                        </div>
                                     </div>
-                                    <div className="flex items-center gap-0.5">
-                                        <Button
-                                            size="sm"
-                                            variant="ghost"
-                                            onClick={handlePrevResult}
-                                            disabled={searchResults.length === 0}
-                                            className="h-7 w-7 p-0"
-                                        >
-                                            <ChevronLeft className="h-3.5 w-3.5" />
-                                        </Button>
-                                        <Button
-                                            size="sm"
-                                            variant="ghost"
-                                            onClick={handleNextResult}
-                                            disabled={searchResults.length === 0}
-                                            className="h-7 w-7 p-0"
-                                        >
-                                            <ChevronRight className="h-3.5 w-3.5" />
-                                        </Button>
-                                        <Button
-                                            size="sm"
-                                            variant="ghost"
-                                            onClick={() => {
-                                                setSearchQuery('');
-                                                setSearchResults([]);
-                                                setCurrentSearchIndex(0);
-                                            }}
-                                            className="h-7 w-7 p-0"
-                                        >
-                                            <X className="h-3.5 w-3.5" />
-                                        </Button>
-                                    </div>
-                                </>
-                            )}
+                                )}
+                            </div>
                         </div>
                     )}
 

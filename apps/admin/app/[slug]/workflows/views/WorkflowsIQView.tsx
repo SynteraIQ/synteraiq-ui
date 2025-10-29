@@ -46,15 +46,16 @@ export const WorkflowsIQViewComponent = ({ accountSlug }: WorkflowsIQViewProps) 
     // Get workflow-specific quick actions filtered by permissions
     const baseQuickActions = useFilteredQuickActions('workflow');
 
-    // Add create workflow action to quick actions (like departments page)
-    const quickActions: QuickAction[] = hasPermissions(PERMISSIONS.WORKFLOW.CREATE) ? [
-        {
-            id: 'create-workflow',
-            label: 'Create Workflow',
-            onClick: () => setIsCreateDialogOpen(true)
-        },
-        ...baseQuickActions
-    ] : baseQuickActions;
+    // Override the create-workflow action with custom onClick handler
+    const quickActions: QuickAction[] = baseQuickActions.map(action => {
+        if (action.id === 'create-workflow') {
+            return {
+                ...action,
+                onClick: () => setIsCreateDialogOpen(true)
+            };
+        }
+        return action;
+    });
 
     const columns = [
         {

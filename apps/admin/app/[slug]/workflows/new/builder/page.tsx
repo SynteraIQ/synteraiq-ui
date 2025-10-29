@@ -63,7 +63,18 @@ export default function NewWorkflowBuilderPage() {
     // Handle workflow publish (with validation)
     const handlePublish = useCallback(
         (nodes: Node[], edges: Edge[]) => {
-            if (!workflowMeta) return;
+            if (!workflowMeta) {
+                console.error('❌ Cannot publish: workflowMeta is null');
+                toast.error('Workflow metadata is missing. Please try again.');
+                return;
+            }
+
+            console.log('📤 Publishing workflow:', {
+                name: workflowMeta.name,
+                type: workflowMeta.workflow_type,
+                nodes: nodes.length,
+                edges: edges.length
+            });
 
             submitMutation.mutate(
                 {
@@ -77,6 +88,7 @@ export default function NewWorkflowBuilderPage() {
                 },
                 {
                     onSuccess: (response) => {
+                        console.log('✅ Workflow published successfully:', response);
                         toast.success('Workflow published successfully!');
                         // Clear session storage
                         sessionStorage.removeItem('new-workflow-data');
@@ -84,6 +96,7 @@ export default function NewWorkflowBuilderPage() {
                         router.push(`/${slug}/workflows`);
                     },
                     onError: (error) => {
+                        console.error('❌ Failed to publish workflow:', error);
                         toast.error(`Failed to publish workflow: ${error.message}`);
                     },
                 }
@@ -151,30 +164,17 @@ export default function NewWorkflowBuilderPage() {
             id: 'workflow-builder',
             mainComponent: (
                 <IQPanelView className="h-full flex flex-col" showChat={false}>
-                    <>
-                        {/* Header with workflow name */}
-                        <div className="px-6 py-4 border-b border-border bg-muted/30">
-                            <h1 className="text-xl font-semibold">{workflowMeta.name}</h1>
-                            {workflowMeta.description && (
-                                <p className="text-sm text-muted-foreground mt-1">
-                                    {workflowMeta.description}
-                                </p>
-                            )}
-                            <p className="text-xs text-amber-600 mt-2">
-                                ⚠️ Draft - not yet published
-                            </p>
-                        </div>
-
-                        {/* Workflow Builder */}
-                        <div className="flex-1">
-                            <WorkflowBuilder
-                                workflowSchemaConfig={schemaConfig}
-                                template={template}
-                                onSubmit={handlePublish}
-                                onSaveAsDraft={handleSaveAsDraft}
-                                isSubmitting={submitMutation.isPending}
-                            />
-                        </div></>
+                    <div className="flex-1 min-h-0">
+                        <WorkflowBuilder
+                            workflowSchemaConfig={schemaConfig}
+                            template={template}
+                            onSubmit={handlePublish}
+                            onSaveAsDraft={handleSaveAsDraft}
+                            isSubmitting={submitMutation.isPending}
+                            workflowName={workflowMeta.name}
+                            workflowType={workflowMeta.workflow_type}
+                        />
+                    </div>
                 </IQPanelView>
             ),
         },

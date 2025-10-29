@@ -118,6 +118,13 @@ export const useMutateSubmitWorkflow = () => {
     return useMutation<SubmitWorkflowResponse, Error, SubmitWorkflowRequest>({
         mutationKey: ['submit-workflow'],
         mutationFn: async (data): Promise<SubmitWorkflowResponse> => {
+            console.log('🚀 Submitting workflow to backend:', {
+                name: data.name,
+                workflow_type: data.workflow_type,
+                node_count: data.react_flow.nodes.length,
+                edge_count: data.react_flow.edges.length
+            });
+
             const response = await fetchClient('/workflows/from-builder', {
                 method: 'POST',
                 body: JSON.stringify({
@@ -131,15 +138,29 @@ export const useMutateSubmitWorkflow = () => {
                 }),
             });
 
+            console.log('📡 Backend response status:', response.status, response.statusText);
+
             if (!response.ok) {
-                const errorData = await response.json();
-                const errorMessage = typeof errorData.message === 'string'
-                    ? errorData.message
-                    : 'Failed to submit workflow';
+                let errorMessage = 'Failed to submit workflow';
+                try {
+                    const errorData = await response.json();
+                    console.error('❌ Backend error response:', errorData);
+
+                    if (typeof errorData.message === 'string') {
+                        errorMessage = errorData.message;
+                    } else if (errorData.errors && Array.isArray(errorData.errors)) {
+                        errorMessage = errorData.errors.join(', ');
+                    } else if (errorData.detail) {
+                        errorMessage = errorData.detail;
+                    }
+                } catch (e) {
+                    console.error('Failed to parse error response:', e);
+                }
                 throw new Error(errorMessage);
             }
 
             const result = await response.json();
+            console.log('✅ Backend response data:', result);
 
             // Handle response structure: { success: true, data: { success: false, errors: [...] } }
             if (result.success && result.data) {

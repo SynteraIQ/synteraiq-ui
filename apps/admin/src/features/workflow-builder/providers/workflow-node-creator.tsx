@@ -39,6 +39,7 @@ export function WorkflowNodeCreator({ children }: WorkflowNodeCreatorProps) {
         setPendingZoomNodeId,
         setAddNode,
         setAddGroup,
+        layoutDirection,
     } = useWorkflowSchemaContext();
 
     // Inject addNode implementation
@@ -152,7 +153,7 @@ export function WorkflowNodeCreator({ children }: WorkflowNodeCreatorProps) {
                         // Edges were reconnected
                         setNodes((currentNodes) => {
                             const nodesWithNew = [...currentNodes, constrainedNode];
-                            return recalculateLayout(nodesWithNew, updatedEdges, schema, constrainedNode.id);
+                            return recalculateLayout(nodesWithNew, updatedEdges, schema, layoutDirection, constrainedNode.id);
                         });
                         return updatedEdges;
                     }
@@ -171,7 +172,7 @@ export function WorkflowNodeCreator({ children }: WorkflowNodeCreatorProps) {
 
                     setNodes((nodes) => {
                         const nodesWithNew = [...nodes, constrainedNode];
-                        return recalculateLayout(nodesWithNew, edgesWithNew, schema, constrainedNode.id);
+                        return recalculateLayout(nodesWithNew, edgesWithNew, schema, layoutDirection, constrainedNode.id);
                     });
 
                     return edgesWithNew;
@@ -181,7 +182,7 @@ export function WorkflowNodeCreator({ children }: WorkflowNodeCreatorProps) {
                 setNodes((nodes) => {
                     const nodesWithNew = [...nodes, constrainedNode];
                     const edges = getEdges();
-                    return recalculateLayout(nodesWithNew, edges, schema, constrainedNode.id);
+                    return recalculateLayout(nodesWithNew, edges, schema, layoutDirection, constrainedNode.id);
                 });
             }
 
@@ -260,14 +261,26 @@ export function WorkflowNodeCreator({ children }: WorkflowNodeCreatorProps) {
                 parentId: options.parentId,
             };
 
-            // Apply schema constraints
+            // Apply schema constraints (only if schema is available)
+            if (!schema) {
+                setNodes((nodes) => [...nodes, newNode]);
+                setPendingZoomNodeId(newNode.id);
+                return;
+            }
+            
             const constrainedNodes = applySchemaConstraints([newNode], schema);
             const constrainedNode = constrainedNodes[0];
 
             // Add new node to nodes array
             const updatedNodes = [...nodes, constrainedNode];
 
-            // Calculate new group dimensions
+            // Calculate new group dimensions (only if schema is available)
+            if (!schema) {
+                setNodes(updatedNodes);
+                setPendingZoomNodeId(constrainedNode.id);
+                return;
+            }
+
             const newWidth = calculateRequiredGroupWidth(options.parentId, updatedNodes, edges, schema);
             const newHeight = calculateRequiredGroupHeight(options.parentId, updatedNodes, edges, schema);
 
@@ -350,6 +363,7 @@ export function WorkflowNodeCreator({ children }: WorkflowNodeCreatorProps) {
         getHandlesForNode,
         setPendingZoomNodeId,
         setAddNode,
+        layoutDirection,
     ]);
 
     // Inject addGroup implementation
@@ -437,7 +451,7 @@ export function WorkflowNodeCreator({ children }: WorkflowNodeCreatorProps) {
                 setNodes((nodes) => {
                     const nodesWithNew = [...nodes, constrainedNode];
                     const edges = getEdges();
-                    return recalculateLayout(nodesWithNew, edges, schema, constrainedNode.id);
+                    return recalculateLayout(nodesWithNew, edges, schema, layoutDirection, constrainedNode.id);
                 });
 
                 setPendingZoomNodeId(constrainedNode.id);
@@ -491,6 +505,7 @@ export function WorkflowNodeCreator({ children }: WorkflowNodeCreatorProps) {
         getHandlesForNode,
         setPendingZoomNodeId,
         setAddGroup,
+        layoutDirection,
     ]);
 
     return <>{children}</>;

@@ -3,6 +3,7 @@ import { NodeType, WorkflowSchema } from '../model/workflow-schema.types';
 import { applySchemaConstraints } from '../model/schema-parser';
 import { calculateRequiredGroupWidth, calculateRequiredGroupHeight, getGroupLayoutConfig } from '../nodes/groups/group-node.utils';
 import { getLayoutDimensions, WORKFLOW_DEFAULTS } from '../model/workflow-constants';
+import { applyAutoLayout, LayoutDirection } from '../hooks/use-auto-layout';
 
 /**
  * Helper function to get dimensions for a specific node type
@@ -700,7 +701,7 @@ function repositionNodesWithinParent(
  * This function performs a complete layout recalculation in three phases:
  * 1. Bottom-up resize: If a trigger node is provided, resize all its ancestor groups
  * 2. Group-level positioning: Reposition nodes within their parent groups
- * 3. Top-level positioning: Reposition all top-level nodes based on their connections
+ * 3. Top-level positioning: Use dagre auto-layout to position top-level nodes
  * 
  * This ensures that nested group structures are properly sized before positioning,
  * and that the entire workflow layout is consistent.
@@ -708,22 +709,24 @@ function repositionNodesWithinParent(
  * @param nodes - Current array of all nodes
  * @param edges - Current array of edges
  * @param schema - Workflow schema with layout configuration
+ * @param layoutDirection - Layout direction ('down' for vertical, 'right' for horizontal)
  * @param triggerNodeId - Optional ID of the node that triggered recalculation (for ancestor resizing)
  * @returns Updated nodes array with recalculated layout
  * 
  * @example
  * ```ts
  * // Recalculate after adding a node inside a nested group
- * const updatedNodes = recalculateLayout(nodes, edges, schema, 'new-approval-1');
+ * const updatedNodes = recalculateLayout(nodes, edges, schema, 'down', 'new-approval-1');
  * 
  * // General recalculation without specific trigger
- * const updatedNodes = recalculateLayout(nodes, edges, schema);
+ * const updatedNodes = recalculateLayout(nodes, edges, schema, 'down');
  * ```
  */
 export function recalculateLayout(
     nodes: Node[],
     edges: Edge[],
     schema: WorkflowSchema | null,
+    layoutDirection: LayoutDirection = 'down',
     triggerNodeId?: string
 ): Node[] {
     if (!schema?.layout) return nodes;
@@ -758,62 +761,11 @@ export function recalculateLayout(
         updatedNodes = repositionNodesWithinParent(parentId, updatedNodes, edges, schema);
     }
 
-    // Phase 3: Reposition top-level nodes based on their connections
-    console.log('📍 Phase 3: Repositioning top-level nodes');
+    // Phase 3: Apply dagre auto-layout to top-level nodes
+    console.log('📍 Phase 3: Applying dagre auto-layout to top-level nodes');
+    updatedNodes = applyAutoLayout(updatedNodes, edges, layoutDirection, schema);
 
-    // Build sequential order (only top-level nodes)
-    const sequentialOrder = buildSequentialOrder(edges, updatedNodes);
-
-    console.log('📋 Sequential order:', sequentialOrder);
-
-    // Create a map for quick node lookup
-    const nodeMap = new Map(updatedNodes.map(node => [node.id, { ...node }]));
-
-    // Position each node based on its source
-    sequentialOrder.forEach(item => {
-        const currentNode = nodeMap.get(item.nodeId);
-        if (!currentNode) return;
-
-        // Root nodes (no source) keep their current position
-        if (!item.sourceNodeId) {
-            console.log(`🏠 Root node ${item.nodeId} keeps position`, currentNode.position);
-            return;
-        }
-
-        let sourceNode = nodeMap.get(item.sourceNodeId);
-        if (!sourceNode) return;
-
-        console.log(`🔍 Source node for ${item.nodeId}:`, {
-            id: sourceNode.id,
-            type: sourceNode.type,
-            position: sourceNode.position,
-            style: sourceNode.style,
-            measured: sourceNode.measured,
-            parentId: sourceNode.parentId
-        });
-
-        // If source node has a parent, use the parent for positioning
-        // This ensures we position below the entire group, not just the child
-        if (sourceNode.parentId) {
-            const parentNode = nodeMap.get(sourceNode.parentId);
-            if (parentNode) {
-                console.log(`📦 Using parent ${sourceNode.parentId} for positioning ${item.nodeId}`);
-                sourceNode = parentNode;
-            }
-        }
-
-        // Calculate new position
-        const newPosition = calculateNodePosition(
-            sourceNode,
-            currentNode.type as NodeType,
-            schema
-        );
-
-        console.log(`✅ Repositioning ${item.nodeId} from ${JSON.stringify(currentNode.position)} to ${JSON.stringify(newPosition)}`);
-        currentNode.position = newPosition;
-    });
-
-    return Array.from(nodeMap.values());
+    return updatedNodes;
 }
 
 /**

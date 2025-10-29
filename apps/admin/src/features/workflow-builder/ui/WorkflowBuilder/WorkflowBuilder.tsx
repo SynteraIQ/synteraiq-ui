@@ -22,7 +22,7 @@ import {
     type Edge,
     type Node
 } from '@xyflow/react';
-import { ChevronLeft, ChevronRight, Loader2, Maximize2, Redo, Search, Send, Square, Undo, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Loader2, Maximize2, Redo, Search, Send, Square, Undo, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -34,6 +34,7 @@ import { useWorkflowSchemaContext } from '@/src/features/workflow-builder/provid
 import { WorkflowSchemaProvider, type NodeActionsCallback } from '@/src/features/workflow-builder/providers/workflow-schema-provider';
 import { WorkflowNodeCreator } from '@/src/features/workflow-builder/providers/workflow-node-creator';
 import { validateAllNodes } from '@/src/features/workflow-builder/utils/workflow-validation';
+import { recalculateLayout } from '@/src/features/workflow-builder/utils/workflow-utils';
 import '@xyflow/react/dist/style.css';
 
 interface WorkflowBuilderProps {
@@ -160,7 +161,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
     const isExecutionView = !!executionStatusData && executionStatusData.length > 0;
 
     // Get palette state and controls from context
-    const { isPaletteOpen, paletteFilter, paletteCallback, togglePalette, closePalette, pendingZoomNodeId, setPendingZoomNodeId } = useWorkflowSchemaContext();
+    const { isPaletteOpen, paletteFilter, paletteCallback, togglePalette, closePalette, pendingZoomNodeId, setPendingZoomNodeId, layoutDirection, setLayoutDirection } = useWorkflowSchemaContext();
 
     // Define custom node types outside component to prevent re-renders
     const nodeTypes = {
@@ -185,7 +186,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
     // Apply schema constraints to template nodes
     const parsedInitialNodes = useMemo(() => applySchemaConstraints(template.nodes, workflowSchemaConfig), [template.nodes, workflowSchemaConfig]);
 
-    const [nodes, _setNodes, onNodesChange] = useNodesState(parsedInitialNodes);
+    const [nodes, setNodes, onNodesChange] = useNodesState(parsedInitialNodes);
     const [edges, _setEdges, onEdgesChange] = useEdgesState(template.edges);
     const [outputDialogOpen, setOutputDialogOpen] = useState(false);
     const [selectedNode, setSelectedNode] = useState<Node | null>(null);
@@ -332,8 +333,8 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
 
     // Sync internal state when template prop changes
     useEffect(() => {
-        _setNodes(parsedInitialNodes);
-    }, [parsedInitialNodes, _setNodes]);
+        setNodes(parsedInitialNodes);
+    }, [parsedInitialNodes, setNodes]);
 
     useEffect(() => {
         _setEdges(template.edges);
@@ -718,6 +719,46 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                                         <Maximize2 className="h-3.5 w-3.5" />
                                     </Button>
                                 </div>
+
+                                {/* Layout direction toggle */}
+                                {!isExecutionView && (
+                                    <div className="bg-background/95 backdrop-blur-sm rounded-md border border-border flex items-center shadow-sm">
+                                        <Button
+                                            size="sm"
+                                            variant={layoutDirection === 'down' ? 'default' : 'ghost'}
+                                            onClick={() => {
+                                                setLayoutDirection('down');
+                                                // Trigger layout recalculation
+                                                setNodes((nodes) => {
+                                                    const edges = getEdges();
+                                                    return recalculateLayout(nodes, edges, workflowSchemaConfig, 'down');
+                                                });
+                                            }}
+                                            className="h-7 px-2 rounded-r-none border-r text-xs"
+                                            title="Vertical Layout"
+                                        >
+                                            <ArrowDown className="h-3.5 w-3.5 mr-1" />
+                                            Vertical
+                                        </Button>
+                                        <Button
+                                            size="sm"
+                                            variant={layoutDirection === 'right' ? 'default' : 'ghost'}
+                                            onClick={() => {
+                                                setLayoutDirection('right');
+                                                // Trigger layout recalculation
+                                                setNodes((nodes) => {
+                                                    const edges = getEdges();
+                                                    return recalculateLayout(nodes, edges, workflowSchemaConfig, 'right');
+                                                });
+                                            }}
+                                            className="h-7 px-2 rounded-l-none text-xs"
+                                            title="Horizontal Layout"
+                                        >
+                                            <ArrowRight className="h-3.5 w-3.5 mr-1" />
+                                            Horizontal
+                                        </Button>
+                                    </div>
+                                )}
 
                                 {/* Workflow info */}
                                 {(workflowName || workflowType) && (

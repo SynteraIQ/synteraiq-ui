@@ -22,6 +22,7 @@ import {
     getChildNodes,
     updateGroupDimensionsAndCenter,
 } from '../nodes/groups/group-node.utils';
+import { LayoutDirection } from '../hooks/use-auto-layout';
 
 /** Node action definition */
 export interface NodeAction {
@@ -100,6 +101,9 @@ export interface WorkflowSchemaContextValue {
     // Zoom state management
     pendingZoomNodeId: string | null;
     setPendingZoomNodeId: (nodeId: string | null) => void;
+    // Layout direction state management
+    layoutDirection: LayoutDirection;
+    setLayoutDirection: (direction: LayoutDirection) => void;
     // Node creation methods
     addNode: (nodeType: NodeType, options?: AddNodeOptions) => void;
     addGroup: (options?: AddGroupOptions) => void;
@@ -149,6 +153,9 @@ export function WorkflowSchemaProvider({
 
     // Zoom state management
     const [pendingZoomNodeId, setPendingZoomNodeId] = useState<string | null>(null);
+
+    // Layout direction state management (default: vertical)
+    const [layoutDirection, setLayoutDirection] = useState<LayoutDirection>('down');
 
     // Node creation methods (will be injected by ReactFlow wrapper)
     const [addNodeImpl, setAddNodeImpl] = useState<((nodeType: NodeType, options?: AddNodeOptions) => void) | null>(null);
@@ -390,6 +397,9 @@ export function WorkflowSchemaProvider({
             // Zoom state management
             pendingZoomNodeId,
             setPendingZoomNodeId,
+            // Layout direction state management
+            layoutDirection,
+            setLayoutDirection,
             // Node creation methods
             addNode,
             addGroup,
@@ -422,6 +432,8 @@ export function WorkflowSchemaProvider({
             togglePalette,
             pendingZoomNodeId,
             setPendingZoomNodeId,
+            layoutDirection,
+            setLayoutDirection,
             addNode,
             addGroup,
             setAddNode,

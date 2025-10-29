@@ -39,6 +39,12 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
         enabled: !!proposalId
     });
 
+    console.log('🔍 WorkflowPanel:', {
+        proposalId,
+        hasCrossUtilRequest: !!crossUtilRequest,
+        crossUtilRequestId: crossUtilRequest?.id,
+    });
+
     if (isLoading) {
         return (
             <div className="flex items-center justify-center h-full">

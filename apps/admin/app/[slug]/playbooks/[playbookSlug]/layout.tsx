@@ -83,7 +83,7 @@ export default function PlaybookLayout({ children }: PlaybookLayoutProps) {
   const playbookInfo = {
     name: playbook.name,
     slug: playbook.slug,
-    color: colors.primary,
+    color: colors.hex,
   };
 
   return (

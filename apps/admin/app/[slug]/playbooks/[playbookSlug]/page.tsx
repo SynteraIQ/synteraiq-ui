@@ -41,7 +41,7 @@ export default function PlaybookDashboard() {
 /**
  * Dashboard Content Component
  */
-function DashboardContent({ playbookSlug, colors }: { playbookSlug: string; colors: any }) {
+function DashboardContent({ playbookSlug, colors }: { playbookSlug: string; colors: import('@synteraiq/design-system').PlaybookColorScheme }) {
   return (
     <div className="p-6 space-y-6">
       {/* Welcome Section */}
@@ -64,21 +64,21 @@ function DashboardContent({ playbookSlug, colors }: { playbookSlug: string; colo
           title="Active Workflows"
           value="Coming Soon"
           description="Real-time workflow status"
-          color={colors.primary}
+          color={colors.hex}
         />
         <QuickStatCard
           icon={<TrendingUp className="w-5 h-5" />}
           title="Recent Activity"
           value="Coming Soon"
           description="Latest updates and actions"
-          color={colors.primary}
+          color={colors.hex}
         />
         <QuickStatCard
           icon={<Sparkles className="w-5 h-5" />}
           title="AI Insights"
           value="Coming Soon"
           description="Intelligent recommendations"
-          color={colors.primary}
+          color={colors.hex}
         />
       </div>
 

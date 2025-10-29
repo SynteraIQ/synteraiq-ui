@@ -2,7 +2,8 @@
 
 import React from 'react';
 import { useParams } from 'next/navigation';
-import { IQPanel, IQPanelView, getPlaybookColors } from '@synteraiq/design-system';
+import { IQPanel, IQPanelViewType, getPlaybookColors } from '@synteraiq/design-system';
+import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { Sparkles, Zap, TrendingUp } from 'lucide-react';
 
 /**
@@ -23,71 +24,71 @@ export default function PlaybookDashboard() {
   // Get playbook-specific colors
   const colors = getPlaybookColors(playbookSlug.split('-')[0]); // e.g., 'capex-general' -> 'capex'
 
+  const views: IQPanelViewType[] = [
+    {
+      id: 'dashboard',
+      mainComponent: <DashboardContent playbookSlug={playbookSlug} colors={colors} />,
+    },
+  ];
+
   return (
-    <div className="h-full">
-      <IQPanel
-        mode="panel"
-        size="lg"
-        showHeader={true}
-        icon={<Sparkles className="w-5 h-5" />}
-        title={`${formatPlaybookName(playbookSlug)} Dashboard`}
-        description="Overview and quick access to key features"
-        styles={{
-          header: {
-            background: `linear-gradient(135deg, ${colors.gradient.from} 0%, ${colors.gradient.to} 100%)`,
-          },
-        }}
-      >
-        <IQPanelView viewType="default">
-          <div className="p-6 space-y-6">
-            {/* Welcome Section */}
-            <div className="text-center py-8">
-              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
-                <Sparkles className="w-8 h-8 text-primary" />
-              </div>
-              <h2 className="text-2xl font-semibold mb-2">
-                Welcome to {formatPlaybookName(playbookSlug)}
-              </h2>
-              <p className="text-muted-foreground max-w-md mx-auto">
-                Your AI-powered assistant for streamlined workflows and intelligent automation.
-              </p>
-            </div>
+    <IQPanelWrapper>
+      <IQPanel views={views} />
+    </IQPanelWrapper>
+  );
+}
 
-            {/* Quick Stats Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <QuickStatCard
-                icon={<Zap className="w-5 h-5" />}
-                title="Active Workflows"
-                value="Coming Soon"
-                description="Real-time workflow status"
-                color={colors.primary}
-              />
-              <QuickStatCard
-                icon={<TrendingUp className="w-5 h-5" />}
-                title="Recent Activity"
-                value="Coming Soon"
-                description="Latest updates and actions"
-                color={colors.primary}
-              />
-              <QuickStatCard
-                icon={<Sparkles className="w-5 h-5" />}
-                title="AI Insights"
-                value="Coming Soon"
-                description="Intelligent recommendations"
-                color={colors.primary}
-              />
-            </div>
+/**
+ * Dashboard Content Component
+ */
+function DashboardContent({ playbookSlug, colors }: { playbookSlug: string; colors: any }) {
+  return (
+    <div className="p-6 space-y-6">
+      {/* Welcome Section */}
+      <div className="text-center py-8">
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
+          <Sparkles className="w-8 h-8 text-primary" />
+        </div>
+        <h2 className="text-2xl font-semibold mb-2">
+          Welcome to {formatPlaybookName(playbookSlug)}
+        </h2>
+        <p className="text-muted-foreground max-w-md mx-auto">
+          Your AI-powered assistant for streamlined workflows and intelligent automation.
+        </p>
+      </div>
 
-            {/* Navigation Helper */}
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <p className="text-sm text-muted-foreground">
-                <strong>Note:</strong> This is a new path-based routing structure. Use the navigation
-                tabs above to access different sections of {formatPlaybookName(playbookSlug)}.
-              </p>
-            </div>
-          </div>
-        </IQPanelView>
-      </IQPanel>
+      {/* Quick Stats Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <QuickStatCard
+          icon={<Zap className="w-5 h-5" />}
+          title="Active Workflows"
+          value="Coming Soon"
+          description="Real-time workflow status"
+          color={colors.primary}
+        />
+        <QuickStatCard
+          icon={<TrendingUp className="w-5 h-5" />}
+          title="Recent Activity"
+          value="Coming Soon"
+          description="Latest updates and actions"
+          color={colors.primary}
+        />
+        <QuickStatCard
+          icon={<Sparkles className="w-5 h-5" />}
+          title="AI Insights"
+          value="Coming Soon"
+          description="Intelligent recommendations"
+          color={colors.primary}
+        />
+      </div>
+
+      {/* Navigation Helper */}
+      <div className="bg-muted/50 rounded-lg p-4 border border-border">
+        <p className="text-sm text-muted-foreground">
+          <strong>Note:</strong> This is a new path-based routing structure. Use the navigation
+          tabs above to access different sections of {formatPlaybookName(playbookSlug)}.
+        </p>
+      </div>
     </div>
   );
 }

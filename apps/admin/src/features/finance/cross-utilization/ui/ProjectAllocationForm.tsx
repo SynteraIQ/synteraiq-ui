@@ -12,10 +12,11 @@ interface ProjectAllocation {
 }
 
 interface ProjectAllocationFormProps {
-  departmentId: string;
+  departmentId?: string; // Optional - if not provided, shows all departments' projects
   fiscalYear: number;
   requestedAmount: number;
   onAllocationsChange: (allocations: ProjectAllocation[]) => void;
+  isSpgAllocation?: boolean; // Indicates SPG allocating from all departments
 }
 
 /**
@@ -30,14 +31,16 @@ export const ProjectAllocationForm = ({
   fiscalYear,
   requestedAmount,
   onAllocationsChange,
+  isSpgAllocation = false,
 }: ProjectAllocationFormProps) => {
   const [allocations, setAllocations] = useState<ProjectAllocation[]>([]);
 
   // Fetch available projects with budget
+  // If isSpgAllocation, don't filter by department (fetch all)
   const { data: projects = [], isLoading } = useFetchProjectsWithBudget({
-    department_id: departmentId,
+    department_id: isSpgAllocation ? undefined : departmentId,
     fiscal_year: fiscalYear,
-    enabled: !!departmentId && !!fiscalYear,
+    enabled: !!fiscalYear,
   });
 
   console.log('🔍 ProjectAllocationForm:', {
@@ -45,6 +48,8 @@ export const ProjectAllocationForm = ({
     fiscalYear,
     projectsCount: projects.length,
     isLoading,
+    isSpgAllocation,
+    fetchingFromAllDepartments: isSpgAllocation && !departmentId,
   });
 
   // Calculate totals
@@ -96,7 +101,9 @@ export const ProjectAllocationForm = ({
     return (
       <div className="p-4 border border-amber-200 bg-amber-50 rounded-md">
         <p className="text-sm text-amber-800">
-          No projects with available budget found in this department.
+          {isSpgAllocation 
+            ? 'No AOP projects with available budget found across all departments.'
+            : 'No projects with available budget found in this department.'}
         </p>
       </div>
     );
@@ -104,6 +111,13 @@ export const ProjectAllocationForm = ({
 
   return (
     <div className="space-y-3">
+      {/* SPG Mode Indicator */}
+      {isSpgAllocation && (
+        <div className="text-xs text-muted-foreground bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded px-2 py-1.5">
+          📊 Selecting from all departments' AOP projects
+        </div>
+      )}
+      
       {/* Summary bar */}
       <div className="flex gap-4 text-sm">
         <div>

@@ -150,6 +150,8 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
             can_comment: step.can_comment,
             can_delegate: step.can_delegate,
 
+            // Preserve the original context from backend
+            context: step.context,
             metadata: {
               role: step.role,
               timeout_hours: step.timeout_hours,

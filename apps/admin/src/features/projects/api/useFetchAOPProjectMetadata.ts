@@ -1,14 +1,26 @@
 import { fetchClient } from '@/src/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
-// Import types from centralized location
 import type { AOPProjectMetadata } from '@/src/features/projects/model/types';
 
-export const useFetchAOPProjectMetadata = () => {
+interface FetchAOPProjectMetadataParams {
+  playbookSlug: string;  // Required for path-based routing
+  workspaceSlug?: string;  // Optional workspace scoping
+}
+
+export const useFetchAOPProjectMetadata = (params: FetchAOPProjectMetadataParams) => {
+  const { playbookSlug, workspaceSlug } = params;
+
   return useQuery<AOPProjectMetadata>({
-    queryKey: ['project', 'metadata'],
+    queryKey: ['project', 'metadata', playbookSlug, workspaceSlug],
     queryFn: async () => {
-      // Real API call
-      const response = await fetchClient('/finance/capex/aop/metadata');
+      // Build path-based URL: /playbooks/{playbook_slug}/aop/metadata
+      const searchParams = new URLSearchParams();
+      if (workspaceSlug) {
+        searchParams.set('workspace_slug', workspaceSlug);
+      }
+
+      const url = `/playbooks/${playbookSlug}/aop/metadata${searchParams.toString() ? '?' + searchParams.toString() : ''}`;
+      const response = await fetchClient(url);
 
       if (!response.ok) {
         throw new Error('Failed to fetch project metadata');

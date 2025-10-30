@@ -3,18 +3,28 @@ import { fetchClient } from '@/src/utils/api-client';
 import { AopProject } from '@/types/aop';
 
 interface UseFetchAOPProjectsOptions {
+  playbookSlug: string;  // Required for path-based routing
+  workspaceSlug?: string;  // Optional workspace scoping
   enabled?: boolean;
 }
 
-export const useFetchAOPProjects = (options?: UseFetchAOPProjectsOptions) => {
-  const { enabled = true } = options || {};
-  
+export const useFetchAOPProjects = (options: UseFetchAOPProjectsOptions) => {
+  const { playbookSlug, workspaceSlug, enabled = true } = options;
+
   return useQuery<AopProject[]>({
-    queryKey: ['aop-projects'],
+    queryKey: ['aop-projects', playbookSlug, workspaceSlug],
     enabled,
     queryFn: async () => {
       console.log('Fetching AOP projects...');
-      const response = await fetchClient('/finance/capex/aop/projects', {
+
+      // Build path-based URL: /playbooks/{playbook_slug}/aop/projects
+      const searchParams = new URLSearchParams();
+      if (workspaceSlug) {
+        searchParams.set('workspace_slug', workspaceSlug);
+      }
+
+      const url = `/playbooks/${playbookSlug}/aop/projects${searchParams.toString() ? '?' + searchParams.toString() : ''}`;
+      const response = await fetchClient(url, {
         timeout: 25000, // 25 second timeout for AOP projects
       });
 

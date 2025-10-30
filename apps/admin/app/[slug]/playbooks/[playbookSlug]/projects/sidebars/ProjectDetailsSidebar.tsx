@@ -6,7 +6,12 @@ import {
   TrendingUp,
   Clock,
   CheckCircle,
-  Activity
+  Activity,
+  MapPin,
+  FileText,
+  XCircle,
+  Calendar,
+  DollarSign
 } from 'lucide-react';
 import { useProjectIQ } from '@/src/providers/ProjectIQContext';
 
@@ -64,11 +69,16 @@ export function ProjectDetailsSidebar() {
             )}
           </div>
 
-          {/* Project Details Grid */}
+          {/* Project Details Grid - ALL EXCEL FIELDS */}
           <div className="grid grid-cols-2 gap-2">
             <div className="bg-muted/30 rounded-lg p-2">
               <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Project No</p>
               <p className="text-xs font-medium">{selectedProject.project_no || '-'}</p>
+            </div>
+            
+            <div className="bg-muted/30 rounded-lg p-2">
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Fiscal Year</p>
+              <p className="text-xs font-medium">{selectedProject.fiscal_year || '-'}</p>
             </div>
             
             <div className="bg-muted/30 rounded-lg p-2">
@@ -77,13 +87,20 @@ export function ProjectDetailsSidebar() {
             </div>
             
             <div className="bg-muted/30 rounded-lg p-2">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Priority</p>
-              <p className="text-xs font-medium capitalize">{selectedProject.priority?.toLowerCase() || 'Medium'}</p>
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Type</p>
+              <p className="text-xs font-medium">{selectedProject.type || '-'}</p>
+            </div>
+
+            <div className="bg-muted/30 rounded-lg p-2">
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Nature</p>
+              <p className="text-xs font-medium">{selectedProject.nature || '-'}</p>
             </div>
             
             <div className="bg-muted/30 rounded-lg p-2">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Type</p>
-              <p className="text-xs font-medium">{selectedProject.type || '-'}</p>
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Priority</p>
+              <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+                {selectedProject.priority || 'Medium'}
+              </Badge>
             </div>
 
             {selectedProject.category && (
@@ -93,12 +110,86 @@ export function ProjectDetailsSidebar() {
               </div>
             )}
             
-            {selectedProject.nature && (
+            {selectedProject.location && (
               <div className="bg-muted/30 rounded-lg p-2 col-span-2">
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Nature</p>
-                <p className="text-xs font-medium">{selectedProject.nature}</p>
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5 flex items-center gap-1">
+                  <MapPin className="h-2.5 w-2.5" />
+                  Location
+                </p>
+                <p className="text-xs font-medium">{selectedProject.location}</p>
               </div>
             )}
+          </div>
+
+          {/* WBS Information */}
+          <div className="space-y-2">
+            <h2 className="text-xs font-semibold text-foreground tracking-wider uppercase flex items-center gap-1.5">
+              <FileText className="h-3 w-3" />
+              WBS Information
+            </h2>
+            
+            <div className="grid grid-cols-2 gap-2">
+              <div className="bg-muted/30 rounded-lg p-2 col-span-2">
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">IO/WBS Issued</p>
+                <div className="flex items-center gap-1.5">
+                  {selectedProject.io_wbs_issued ? (
+                    <>
+                      <CheckCircle className="h-3 w-3 text-green-600" />
+                      <p className="text-xs font-medium">Yes</p>
+                    </>
+                  ) : (
+                    <>
+                      <XCircle className="h-3 w-3 text-gray-400" />
+                      <p className="text-xs font-medium text-muted-foreground">No</p>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {selectedProject.wbs_number && (
+                <div className="bg-muted/30 rounded-lg p-2 col-span-2">
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">WBS Number</p>
+                  <p className="text-xs font-medium">{selectedProject.wbs_number}</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Planning Information */}
+          <div className="space-y-2">
+            <h2 className="text-xs font-semibold text-foreground tracking-wider uppercase flex items-center gap-1.5">
+              <Calendar className="h-3 w-3" />
+              Planning
+            </h2>
+            
+            <div className="grid grid-cols-2 gap-2">
+              <div className="bg-muted/30 rounded-lg p-2 col-span-2">
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Covered in MYTP</p>
+                <div className="flex items-center gap-1.5">
+                  {selectedProject.covered_in_mytp ? (
+                    <>
+                      <CheckCircle className="h-3 w-3 text-green-600" />
+                      <p className="text-xs font-medium">Yes</p>
+                    </>
+                  ) : (
+                    <>
+                      <XCircle className="h-3 w-3 text-gray-400" />
+                      <p className="text-xs font-medium text-muted-foreground">No</p>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {selectedProject.currency && (
+                <div className="bg-muted/30 rounded-lg p-2 col-span-2">
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5 flex items-center gap-1">
+                    <DollarSign className="h-2.5 w-2.5" />
+                    Currency
+                  </p>
+                  <p className="text-xs font-medium">{selectedProject.currency}</p>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Budget Information */}

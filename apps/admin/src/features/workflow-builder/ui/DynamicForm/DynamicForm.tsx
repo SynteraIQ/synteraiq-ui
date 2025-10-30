@@ -12,6 +12,8 @@ import {
     RadioField,
     FetchField,
     MultiselectField,
+    DateField,
+    TimeField,
 } from './fields';
 
 /**
@@ -160,6 +162,12 @@ export function DynamicForm({
 
             case 'multiselect':
                 return <MultiselectField {...fieldProps} />;
+
+            case 'date':
+                return <DateField {...fieldProps} />;
+
+            case 'time':
+                return <TimeField {...fieldProps} />;
 
             default:
                 return (

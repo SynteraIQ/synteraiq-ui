@@ -13,6 +13,7 @@ import { DynamicIcon } from '../../ui/DynamicIcon/DynamicIcon';
 import { NodeOptionsMenu } from '../../ui/NodeOptionsMenu';
 import { AddNodeButton } from '../../ui/AddNodeButton/AddNodeButton';
 import { NodeExecutionIndicator } from '../../ui/NodeExecutionIndicator/NodeExecutionIndicator';
+import { ManualTriggerButton } from '../../ui/ManualTriggerButton/ManualTriggerButton';
 import { useNodeDeletion } from '../../hooks/use-node-deletion';
 import { NodePosition, NodeExecutionData } from '../../model/workflow-schema.types';
 import { getConstraintValue } from '../../model/workflow-constants';
@@ -59,7 +60,7 @@ import { validateNodeData } from '../../utils/workflow-validation';
 export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     const [dialogOpen, setDialogOpen] = useState(false);
     const { setNodes, getEdges } = useReactFlow();
-    const { schema, getHandlesForNode, getConfigDataSchema, readonly, onNodeActions, onSelectNode, onNodeClick, addNode } = useWorkflowSchemaContext();
+    const { schema, getHandlesForNode, getConfigDataSchema, readonly, onNodeActions, onSelectNode, onNodeClick, onManualTrigger, addNode } = useWorkflowSchemaContext();
     const handles = getHandlesForNode(data.nodeType);
     const dataSchema = getConfigDataSchema(data.nodeType);
     const dimensionClasses = useNodeDimensions(data.nodeType, id);
@@ -313,10 +314,26 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
                     {contentFields.length > 0 ? (
                         <div className="pl-7">
                             <DynamicNodeContent data={data} fields={contentFields} />
+                            {/* Manual trigger button - shown only for manual trigger nodes */}
+                            {data.nodeType === 'manualTrigger' && !readonly && (
+                                <ManualTriggerButton
+                                    nodeData={data}
+                                    onManualTrigger={onManualTrigger}
+                                />
+                            )}
                         </div>
                     ) : (
                         <div className="text-xs text-muted-foreground pl-7 italic">
                             {dataSchema ? 'Click to configure' : 'No configuration available'}
+                            {/* Manual trigger button - shown even when no content fields */}
+                            {data.nodeType === 'manualTrigger' && !readonly && (
+                                <div className="mt-2">
+                                    <ManualTriggerButton
+                                        nodeData={data}
+                                        onManualTrigger={onManualTrigger}
+                                    />
+                                </div>
+                            )}
                         </div>
                     )}
                 </div>

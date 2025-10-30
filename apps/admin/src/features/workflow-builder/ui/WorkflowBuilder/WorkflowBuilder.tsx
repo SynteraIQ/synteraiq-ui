@@ -23,7 +23,7 @@ import {
     type Edge,
     type Node
 } from '@xyflow/react';
-import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Loader2, Maximize2, Redo, Search, Send, Square, Undo, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Loader2, Maximize2, Redo, Search, Send, Square, Undo, X, Zap, ZoomIn, ZoomOut } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -60,6 +60,8 @@ interface WorkflowBuilderProps {
     onNodeActions?: NodeActionsCallback;
     /** Callback when a node is selected (receives node and execution data) */
     onSelectNode?: (node: Node, executionData?: WorkflowStepStatus) => void;
+    /** Callback when manual trigger is activated */
+    onManualTrigger?: (nodeData: Record<string, unknown>) => void;
     /** Node ID to zoom to and highlight temporarily */
     highlightStep?: string;
     /** Optional workflow name to display in canvas header */
@@ -158,25 +160,29 @@ function zoomToNode(
     };
 }
 
-function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, onSaveAsDraft, hideJsonView = false, isSubmitting = false, isSavingDraft = false, onNodeActions, onSelectNode, highlightStep, hideAddStepButton, workflowName, workflowType }: WorkflowBuilderProps) {
+function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, onSaveAsDraft, hideJsonView = false, isSubmitting = false, isSavingDraft = false, onNodeActions, onSelectNode, onManualTrigger, highlightStep, hideAddStepButton, workflowName, workflowType }: WorkflowBuilderProps) {
     // Determine if we're in execution view based on data presence
     const isExecutionView = !!executionStatusData && executionStatusData.length > 0;
 
     // Get palette state and controls from context
-    const { isPaletteOpen, paletteFilter, paletteCallback, togglePalette, closePalette, pendingZoomNodeId, setPendingZoomNodeId, layoutDirection, setLayoutDirection } = useWorkflowSchemaContext();
+    const { isPaletteOpen, paletteFilter, paletteCallback, togglePalette, closePalette, pendingZoomNodeId, setPendingZoomNodeId, layoutDirection, setLayoutDirection, openPalette, addNode } = useWorkflowSchemaContext();
 
     // Define custom node types outside component to prevent re-renders
     const nodeTypes = {
         approval: DynamicNode,
         group: DynamicGroupNode,
-        start: DynamicNode,
         role: DynamicNode,
         autoApproval: DynamicNode,
         roleApproval: DynamicNode,
         emailNotification: DynamicNode,
         conditional: DynamicNode,
         resizableExample: DynamicNode,
-        parentExample: DynamicNode
+        parentExample: DynamicNode,
+        // Trigger nodes
+        manualTrigger: DynamicNode,
+        eventsTrigger: DynamicNode,
+        scheduledTrigger: DynamicNode,
+        webhookTrigger: DynamicNode,
     };
 
     // Define custom edge types - switch based on execution data presence
@@ -563,6 +569,30 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
         fitView({ duration: 400, padding: 0.2 });
     };
 
+    // Handler to open palette with only trigger nodes
+    const handleAddTrigger = useCallback(() => {
+        // Get all trigger node types from schema
+        const triggerNodeTypes = Object.keys(workflowSchemaConfig.nodeSchemas)
+            .filter(nodeType => {
+                const nodeSchema = workflowSchemaConfig.nodeSchemas[nodeType];
+                return nodeSchema?.display?.category === 'Triggers';
+            });
+
+        // Open palette with only trigger nodes
+        openPalette(
+            (nodeType) => {
+                // Create node at center of canvas
+                addNode(nodeType, {
+                    position: { x: 300, y: 200 },
+                });
+            },
+            {
+                allowedNodeTypes: triggerNodeTypes,
+                closeOnSelect: true,
+            }
+        );
+    }, [workflowSchemaConfig, openPalette, addNode]);
+
     useEffect(() => {
         console.log('\n\n[WorkflowBuilder2] Nodes and edges changed:');
         console.log('[WorkflowBuilder2]', { nodes: highlightedNodes, edges });
@@ -593,9 +623,42 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                             focusable: false,
                         }}
                     >
-                        <Controls showInteractive={false} showFitView={false} />
                         <Background />
                     </ReactFlow>
+
+                    {/* Empty State - Show when no nodes exist */}
+                    {!isExecutionView && nodes.length === 0 && (
+                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <div className="bg-background/95 backdrop-blur-sm border border-border rounded-lg shadow-lg p-8 max-w-md pointer-events-auto">
+                                <div className="flex flex-col items-center text-center space-y-4">
+                                    {/* Icon */}
+                                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+                                        <Zap className="h-8 w-8 text-white" />
+                                    </div>
+
+                                    {/* Heading */}
+                                    <div className="space-y-2">
+                                        <h2 className="text-xl font-semibold text-foreground">
+                                            Add a Trigger to Start
+                                        </h2>
+                                        <p className="text-sm text-muted-foreground">
+                                            Triggers define when your workflow runs. Choose from manual, event-based, scheduled, or webhook triggers.
+                                        </p>
+                                    </div>
+
+                                    {/* Button */}
+                                    <Button
+                                        size="lg"
+                                        onClick={handleAddTrigger}
+                                        className="gap-2 bg-gradient-to-br from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white"
+                                    >
+                                        <Zap className="h-4 w-4" />
+                                        Choose Trigger
+                                    </Button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
 
                     {/* Unified Top Toolbar - Compact layout */}
                     {!isExecutionView && (
@@ -877,6 +940,7 @@ export function WorkflowBuilder(props: WorkflowBuilderProps) {
                 initialReadonly={false}
                 onNodeActions={props.onNodeActions}
                 onSelectNode={props.onSelectNode}
+                onManualTrigger={props.onManualTrigger}
             >
                 <WorkflowNodeCreator>
                     <Flow {...props} />

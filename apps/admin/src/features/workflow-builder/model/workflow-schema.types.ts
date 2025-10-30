@@ -51,13 +51,13 @@ export interface WorkflowSchema {
   };
 
   /** Workflow-level validation rules */
-  validation: {
+  validation?: {
     /** Maximum number of nodes allowed - total (optional) */
     maxNodes?: number;
     /** Minimum number of nodes required (optional) */
     minNodes?: number;
     /** Valid entry point node types */
-    entryPoints: string[];
+    entryPoints?: string[];
     /** Valid exit point node types (optional) */
     exitPoints?: string[];
     /** Required node types that must exist (optional) */
@@ -376,6 +376,7 @@ export type DataFieldType =
   | 'number'
   | 'boolean'
   | 'date'
+  | 'time'
   | 'array'
   | 'object'
   | 'user'

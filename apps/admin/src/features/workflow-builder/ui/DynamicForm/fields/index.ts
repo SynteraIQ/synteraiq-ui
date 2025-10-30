@@ -9,5 +9,7 @@ export { SelectField } from './SelectField';
 export { RadioField } from './RadioField';
 export { FetchField } from './FetchField';
 export { MultiselectField } from './MultiselectField';
+export { DateField } from './DateField';
+export { TimeField } from './TimeField';
 export type { BaseFieldProps } from './field.types';
 

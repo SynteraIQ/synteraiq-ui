@@ -22,15 +22,15 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
     type: 'link'
   },
   {
-    id: 'approval-matrices',
-    label: 'Approval Matrices',
-    route: '/approval-matrices',
-    type: 'link'
-  },
-  {
     id: 'projects',
     label: 'Projects',
     route: '/projects',
+    type: 'link'
+  },
+  {
+    id: 'approval-matrices',
+    label: 'Approval Matrices',
+    route: '/approval-matrices',
     type: 'link'
   },
   {

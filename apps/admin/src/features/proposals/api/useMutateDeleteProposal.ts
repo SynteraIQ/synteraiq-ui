@@ -1,16 +1,33 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
+import { buildProposalEndpoint } from '@/src/utils/api-url-builder';
+import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
 
 export interface DeleteProposalParams {
   proposalId: string;
+  playbookSlug?: string;
+  workspaceSlug?: string;
 }
 
 export const useMutateDeleteProposal = () => {
   const queryClient = useQueryClient();
 
+  // Get playbook context from route
+  const { playbookSlug: contextPlaybookSlug } = usePlaybookRoute();
+
   return useMutation<void, Error, DeleteProposalParams>({
-    mutationFn: async ({ proposalId }) => {
-      const response = await fetchClient(`/finance/capex/proposals/${proposalId}`, {
+    mutationFn: async ({ proposalId, playbookSlug: overridePlaybookSlug, workspaceSlug }) => {
+      // Use override if provided, otherwise use context
+      const playbookSlug = overridePlaybookSlug || contextPlaybookSlug;
+
+      if (!playbookSlug) {
+        throw new Error('playbookSlug is required to delete a proposal');
+      }
+
+      // Build slug-based endpoint
+      const endpoint = buildProposalEndpoint(playbookSlug, proposalId, workspaceSlug);
+
+      const response = await fetchClient(endpoint, {
         method: 'DELETE',
       });
 

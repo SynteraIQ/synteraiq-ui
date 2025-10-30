@@ -22,7 +22,7 @@ export interface UseAopFileUploadReturn {
   handleDragOver: (e: React.DragEvent) => void;
   handleDragLeave: (e: React.DragEvent) => void;
   handleDrop: (e: React.DragEvent) => void;
-  handleUpload: (playbookId: string, onSuccess?: () => void) => Promise<void>;  // NEW: playbookId parameter
+  handleUpload: (playbookSlug: string, workspaceSlug?: string, onSuccess?: () => void) => Promise<void>;
   handleCancelUpload: () => void;
   validateFile: (file: File) => boolean;
 }
@@ -119,15 +119,15 @@ export const useAopFileUpload = (defaultPlaybookId?: string): UseAopFileUploadRe
     }
   };
 
-  const handleUpload = async (playbookId: string, onSuccess?: () => void) => {
+  const handleUpload = async (playbookSlug: string, workspaceSlug?: string, onSuccess?: () => void) => {
     if (!selectedFile || !financialYear) {
       toast.error('Please select a file and financial year');
       return;
     }
-    
-    if (!playbookId) {
+
+    if (!playbookSlug) {
       toast.error('Playbook Required', {
-        description: 'Please provide a playbook ID to upload AOP projects.',
+        description: 'Please provide a playbook slug to upload AOP projects.',
         duration: 7000,
       });
       return;
@@ -175,7 +175,8 @@ export const useAopFileUpload = (defaultPlaybookId?: string): UseAopFileUploadRe
       
       const result = await uploadMutation.mutateAsync({
         file: selectedFile,
-        playbookId: playbookId,  // NEW: Pass playbook_id
+        playbookSlug: playbookSlug,  // Path-based routing with slug
+        workspaceSlug: workspaceSlug, // Optional workspace scoping
         fiscalYear: parseInt(financialYear),
         versionNote: `AOP Upload for FY ${financialYear}`,
       });

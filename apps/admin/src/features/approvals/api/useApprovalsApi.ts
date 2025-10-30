@@ -221,50 +221,93 @@ export const useApprovalList = (params: ApprovalsListParams = {}) => {
 };
 
 /**
- * Hook to approve/reject an approval
+ * Hook to approve/reject an approval using Temporal workflow signals
+ * 
+ * CRITICAL: This uses the NEW agent-based approval flow via Temporal signals
  */
 export const useApprovalAction = () => {
   const queryClient = useQueryClient();
   
   return useMutation({
     mutationFn: async ({ 
-      approvalId, 
+      approvalId,       // Keep for backward compatibility
+      workflow_run_id,  // 🆕 REQUIRED for Temporal signal
+      step_id,          // 🆕 REQUIRED for Temporal signal
       action, 
       reason,
       comment,
       ...additionalFields
     }: { 
       approvalId: string; 
+      workflow_run_id?: string;  // 🆕 From approval object
+      step_id?: string;           // 🆕 From approval object
       action: 'approve' | 'reject' | 'hold' | 'release';
       reason?: string;
       comment?: string;
-      [key: string]: any; // Allow additional fields
+      [key: string]: any;
     }) => {
-      // Prepare request body with reason as primary field
+      
+      // 🆕 NEW: Use Temporal workflow signal endpoint for approve/reject
+      if ((action === 'approve' || action === 'reject') && workflow_run_id && step_id) {
+        console.log('🚀 Sending approval signal to Temporal:', {
+          workflow_run_id,
+          step_id,
+          action
+        });
+        
+        const response = await fetchClient(
+          `/workflows/${workflow_run_id}/signal/approval`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              step_id: step_id,
+              decision: action === 'approve' ? 'approved' : 'rejected',
+              comment: comment || reason || ''
+            }),
+          }
+        );
+        
+        if (!response.ok) {
+          const error = await parseErrorResponse(
+            response, 
+            `Failed to ${action} approval`
+          );
+          throw error;
+        }
+        
+        return response.json();
+      }
+      
+      // FALLBACK: Use old endpoint for hold/release or if workflow info missing
+      console.warn('⚠️  Using legacy approval endpoint (hold/release or missing workflow info)');
+      
       const requestBody: Record<string, any> = {};
       
-      // Use reason as the primary field (backend expects this)
       if (reason) {
         requestBody.reason = reason;
       } else if (comment) {
-        // Fallback to comment if reason not provided (backward compatibility)
         requestBody.reason = comment;
       }
       
-      // Include any additional fields that might be ignored by backend
       Object.keys(additionalFields).forEach(key => {
         if (additionalFields[key] !== undefined) {
           requestBody[key] = additionalFields[key];
         }
       });
       
-      const response = await fetchClient(`/finance/capex/approvals/${approvalId}/${action}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(requestBody),
-      });
+      const response = await fetchClient(
+        `/finance/capex/approvals/${approvalId}/${action}`, 
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(requestBody),
+        }
+      );
       
       if (!response.ok) {
         const error = await parseErrorResponse(response, `Failed to ${action} approval`);
@@ -277,10 +320,15 @@ export const useApprovalAction = () => {
       // Invalidate and refetch approvals list
       queryClient.invalidateQueries({ queryKey: ['approvals'] });
       
-      // Also invalidate workflow details to refresh workflow steps
+      // Invalidate workflow details to refresh workflow steps
+      if (variables.workflow_run_id) {
+        queryClient.invalidateQueries({ queryKey: ['workflow', 'detail', variables.workflow_run_id] });
+        queryClient.invalidateQueries({ queryKey: ['workflow-running-status', variables.workflow_run_id] });
+      }
+      
+      // Also invalidate by approvalId for backward compatibility
       if (variables.approvalId) {
         queryClient.invalidateQueries({ queryKey: ['workflow', 'detail', variables.approvalId] });
-        queryClient.invalidateQueries({ queryKey: ['workflow-running-status', variables.approvalId] });
       }
     },
   });

@@ -19,6 +19,8 @@ export const ApprovalReasonViewComponent = () => {
 
     const action = viewProps.action;
     const approvalId = viewProps.approvalId;
+    const workflow_run_id = viewProps.workflow_run_id;  // 🆕 Get from view props
+    const step_id = viewProps.step_id;                  // 🆕 Get from view props
 
     const handleGoBack = () => {
         updateActiveView('list-approvals');
@@ -69,6 +71,8 @@ export const ApprovalReasonViewComponent = () => {
                         <FormApprovalReason
                             action={action as typeof ApprovalActions[keyof typeof ApprovalActions]}
                             approvalId={approvalId as string}
+                            workflow_run_id={workflow_run_id as string}  // 🆕 Pass workflow info
+                            step_id={step_id as string}                  // 🆕 Pass step info
                             onSuccess={handleSuccessSubmit}
                             onError={handleErrorSubmit}
                         />

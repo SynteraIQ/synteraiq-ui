@@ -59,6 +59,7 @@ export interface Approval {
     project_name?: string;
     workflow_id?: string;
     workflow_run_id?: string;
+    step_id?: string;  // 🆕 For Temporal approval signal
     proposal_name?: string;
     department: string;
     amount: number;

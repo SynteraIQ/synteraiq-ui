@@ -20,12 +20,14 @@ import { useForm } from 'react-hook-form';
 interface FormApprovalReasonProps {
     action: ApprovalAction;
     approvalId: string;
+    workflow_run_id?: string;  // 🆕 For Temporal signal
+    step_id?: string;           // 🆕 For Temporal signal
     isLoading?: boolean;
     onSuccess?: () => void;
     onError?: (error: Error) => void;
 }
 
-export const FormApprovalReason = ({ action, approvalId, onSuccess, onError }: FormApprovalReasonProps) => {
+export const FormApprovalReason = ({ action, approvalId, workflow_run_id, step_id, onSuccess, onError }: FormApprovalReasonProps) => {
 
     const { mutateAsync: executeApprovalAction, isPending: isLoading } = useApprovalAction();
 
@@ -96,9 +98,11 @@ export const FormApprovalReason = ({ action, approvalId, onSuccess, onError }: F
         try {
             await executeApprovalAction({
                 approvalId: values.id,
+                workflow_run_id: workflow_run_id,  // 🆕 Pass workflow info for signal
+                step_id: step_id,                  // 🆕 Pass step info for signal
                 action: values.action as 'approve' | 'reject' | 'hold' | 'release',
                 reason: values.reason ? getReasonDisplayText(values.reason) : '',
-                usernote: values.note || ''
+                comment: values.note || ''
             });
             reset();
             onSuccess?.();

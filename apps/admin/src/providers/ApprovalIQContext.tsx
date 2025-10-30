@@ -175,7 +175,9 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     if (action === ApprovalActions.REJECT || action === ApprovalActions.HOLD || action === ApprovalActions.RELEASE) {
       updateActiveView('approval-reason', {
         action,
-        approvalId: approval.id
+        approvalId: approval.id,
+        workflow_run_id: approval.workflow_run_id,  // 🆕 Pass workflow info
+        step_id: approval.step_id                    // 🆕 Pass step info
       });
       return
     }
@@ -184,9 +186,11 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     try {
       await executeApprovalAction({
         approvalId: approval.id,
+        workflow_run_id: approval.workflow_run_id,  // 🆕 For Temporal signal
+        step_id: approval.step_id,                  // 🆕 For Temporal signal
         action,
         reason: 'Approved',
-        usernote: 'Approved via UI'
+        comment: 'Approved via UI'
       });
       toast.success('Approval action executed successfully');
     } catch (error: any) {

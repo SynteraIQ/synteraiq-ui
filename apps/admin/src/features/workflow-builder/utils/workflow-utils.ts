@@ -1,7 +1,7 @@
 import { Node, Edge } from '@xyflow/react';
 import { NodeType, WorkflowSchema } from '../model/workflow-schema.types';
 import { applySchemaConstraints } from '../model/schema-parser';
-import { calculateRequiredGroupWidth, calculateRequiredGroupHeight, getGroupLayoutConfig, updateGroupDimensionsAndCenter } from '../nodes/groups/group-node.utils';
+import { getGroupLayoutConfig, updateGroupDimensionsAndCenter } from '../nodes/groups/group-node.utils';
 import { getLayoutDimensions, WORKFLOW_DEFAULTS } from '../model/workflow-constants';
 import { applyAutoLayout, applyAutoLayoutToGroupChildren, LayoutDirection } from '../hooks/use-auto-layout';
 
@@ -614,7 +614,17 @@ function repositionNodesWithinParent(
     console.log(`📦 Repositioning nodes within parent ${parentId} using dagre (${layoutDirection})`);
 
     // Use dagre auto-layout for group children
-    return applyAutoLayoutToGroupChildren(parentId, nodes, edges, layoutDirection, schema);
+    const result = applyAutoLayoutToGroupChildren(parentId, nodes, edges, layoutDirection, schema);
+
+    // Update the parent group dimensions based on actual dagre output
+    const updatedNodes = result.nodes.map(node => {
+        if (node.id === parentId) {
+            return updateGroupDimensionsAndCenter(node, result.groupDimensions.width, result.groupDimensions.height);
+        }
+        return node;
+    });
+
+    return updatedNodes;
 }
 
 /**
@@ -667,25 +677,9 @@ export function recalculateLayout(
 
     console.log(`Found ${parentIds.size} parent groups with children`);
 
-    console.log('📐 Phase 2.5: Recalculating group dimensions based on repositioned children');
-    for (const parentId of parentIds) {
-        const newWidth = calculateRequiredGroupWidth(parentId, updatedNodes, edges, schema, layoutDirection);
-        const newHeight = calculateRequiredGroupHeight(parentId, updatedNodes, edges, schema, layoutDirection);
-
-        console.log(`📏 Updating group ${parentId} dimensions to ${newWidth}x${newHeight}`);
-
-        updatedNodes = updatedNodes.map(node => {
-            if (node.id === parentId) {
-                return updateGroupDimensionsAndCenter(node, newWidth, newHeight);
-            }
-            return node;
-        });
-    }
-
-
-
-
     // Reposition children within each parent group using dagre
+    // This now also updates group dimensions based on actual dagre output
+    console.log('📦 Phase 2.5: Repositioning nodes and calculating group dimensions from dagre');
     for (const parentId of parentIds) {
         updatedNodes = repositionNodesWithinParent(parentId, updatedNodes, edges, schema, layoutDirection);
     }

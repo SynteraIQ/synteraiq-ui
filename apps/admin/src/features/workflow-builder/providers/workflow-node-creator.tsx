@@ -12,11 +12,8 @@ import {
     recalculateLayout,
 } from '../utils/workflow-utils';
 import {
-    calculateRequiredGroupWidth,
-    calculateRequiredGroupHeight,
     getGroupLayoutConfig,
     getChildNodes,
-    updateGroupDimensionsAndCenter,
 } from '../nodes/groups/group-node.utils';
 
 interface WorkflowNodeCreatorProps {
@@ -276,26 +273,11 @@ export function WorkflowNodeCreator({ children }: WorkflowNodeCreatorProps) {
         // Add new node to nodes array
         const updatedNodes = [...nodes, constrainedNode];
 
-        // Calculate new group dimensions (only if schema is available)
-        if (!schema) {
-            setNodes(updatedNodes);
-            setPendingZoomNodeId(constrainedNode.id);
-            return;
-        }
-
-        const newWidth = calculateRequiredGroupWidth(options.parentId, updatedNodes, edges, schema, layoutDirection);
-        const newHeight = calculateRequiredGroupHeight(options.parentId, updatedNodes, edges, schema, layoutDirection);
-
-        // Update parent node's dimensions and center it
-        const updatedNodesWithResize = updatedNodes.map(node => {
-            if (node.id === options.parentId) {
-                return updateGroupDimensionsAndCenter(node, newWidth, newHeight);
-            }
-            return node;
-        });
+        // Recalculate layout to properly position nodes and calculate group dimensions from dagre
+        const layoutedNodes = recalculateLayout(updatedNodes, edges, schema, layoutDirection, constrainedNode.id);
 
         // Update nodes in ReactFlow
-        setNodes(updatedNodesWithResize);
+        setNodes(layoutedNodes);
 
         // Request zoom to the newly created node
         console.log(`[addNodeAsFirstChild] Setting pending zoom node: ${constrainedNode.id}`);

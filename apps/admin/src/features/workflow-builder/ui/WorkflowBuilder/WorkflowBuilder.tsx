@@ -563,6 +563,11 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
         fitView({ duration: 400, padding: 0.2 });
     };
 
+    useEffect(() => {
+        console.log('\n\n[WorkflowBuilder2] Nodes and edges changed:');
+        console.log('[WorkflowBuilder2]', { nodes: highlightedNodes, edges });
+    }, [highlightedNodes, edges]);
+
     return (
         <div className="border border-border rounded-lg h-full w-full relative flex flex-col">
             {/* Main Content: Canvas + Palette */}

@@ -140,19 +140,21 @@ export function applyAutoLayout(
  * - Filters nodes to only children of the specified parent
  * - Applies dagre layout to those children
  * - Adjusts positions to be relative to group's top-left corner (including padding and header)
- * - Returns all nodes with updated child positions
+ * - Calculates required group dimensions based on actual dagre output
+ * - Returns all nodes with updated child positions and calculated dimensions
  * 
  * @param parentId - The ID of the parent group node
  * @param nodes - Array of all nodes in the workflow
  * @param edges - Array of all edges in the workflow
  * @param direction - Layout direction ('down' for vertical, 'right' for horizontal)
  * @param schema - Workflow schema containing layout configuration
- * @returns Updated nodes array with repositioned group children
+ * @returns Object with updated nodes and calculated group dimensions
  * 
  * @example
  * ```ts
- * const updated = applyAutoLayoutToGroupChildren('group-1', nodes, edges, 'down', schema);
- * setNodes(updated);
+ * const result = applyAutoLayoutToGroupChildren('group-1', nodes, edges, 'down', schema);
+ * setNodes(result.nodes);
+ * // Use result.groupDimensions.width and result.groupDimensions.height
  * ```
  */
 export function applyAutoLayoutToGroupChildren(
@@ -161,10 +163,16 @@ export function applyAutoLayoutToGroupChildren(
     edges: Edge[],
     direction: LayoutDirection,
     schema: WorkflowSchema | null
-): Node[] {
+): { nodes: Node[]; groupDimensions: { width: number; height: number } } {
     if (!schema?.layout) {
         console.warn('Schema layout configuration missing, returning nodes unchanged');
-        return nodes;
+        return {
+            nodes,
+            groupDimensions: {
+                width: WORKFLOW_DEFAULTS.group.layout.width,
+                height: WORKFLOW_DEFAULTS.group.layout.height
+            }
+        };
     }
 
     // Filter to only children of this group
@@ -172,7 +180,19 @@ export function applyAutoLayoutToGroupChildren(
 
     if (childNodes.length === 0) {
         console.log(`⚠️ No children found for group ${parentId}`);
-        return nodes;
+        const { paddingX, paddingY, headerHeight } = getGroupLayoutConfig(schema);
+
+        // Use default node dimensions as minimum content dimensions
+        const minContentWidth = WORKFLOW_DEFAULTS.node.layout.width;
+        const minContentHeight = WORKFLOW_DEFAULTS.node.layout.height * 2; // Space for at least 2 nodes vertically
+
+        return {
+            nodes,
+            groupDimensions: {
+                width: paddingX * 2 + minContentWidth,
+                height: paddingY * 2 + headerHeight + minContentHeight
+            }
+        };
     }
 
     // Filter edges to only those between children of this group
@@ -193,8 +213,13 @@ export function applyAutoLayoutToGroupChildren(
 
     // Configure graph layout
     const rankdir = direction === 'down' ? 'TB' : 'LR';
-    const nodesep = schema.layout.groupNodeLayout?.spacingX ?? WORKFLOW_DEFAULTS.group.layout.groupNodeLayout.spacingX;
-    const ranksep = schema.layout.defaultVerticalOffset ?? WORKFLOW_DEFAULTS.global.layout.defaultVerticalOffset;
+    const verticalOffset = schema.layout.defaultVerticalOffset ?? WORKFLOW_DEFAULTS.global.layout.defaultVerticalOffset;
+    const spacingX = schema.layout.groupNodeLayout?.spacingX ?? WORKFLOW_DEFAULTS.group.layout.groupNodeLayout.spacingX;
+
+    // Use consistent larger spacing (verticalOffset) for node separation in vertical mode
+    // Use spacingX for node separation in horizontal mode
+    const nodesep = direction === 'down' ? verticalOffset : spacingX;
+    const ranksep = direction === 'down' ? verticalOffset : verticalOffset;
 
     dagreGraph.setGraph({
         rankdir,
@@ -223,6 +248,39 @@ export function applyAutoLayoutToGroupChildren(
 
     // Get group layout configuration
     const { paddingX, paddingY, headerHeight } = getGroupLayoutConfig(schema);
+
+    // Calculate actual bounding box from dagre-positioned nodes
+    let minX = Infinity, maxX = -Infinity;
+    let minY = Infinity, maxY = -Infinity;
+
+    childNodes.forEach(node => {
+        const nodeWithPosition = dagreGraph.node(node.id);
+        if (nodeWithPosition) {
+            const nodeLeft = nodeWithPosition.x - nodeWithPosition.width / 2;
+            const nodeRight = nodeWithPosition.x + nodeWithPosition.width / 2;
+            const nodeTop = nodeWithPosition.y - nodeWithPosition.height / 2;
+            const nodeBottom = nodeWithPosition.y + nodeWithPosition.height / 2;
+
+            minX = Math.min(minX, nodeLeft);
+            maxX = Math.max(maxX, nodeRight);
+            minY = Math.min(minY, nodeTop);
+            maxY = Math.max(maxY, nodeBottom);
+        }
+    });
+
+    // Calculate required dimensions based on actual bounding box
+    const contentWidth = maxX - minX;
+    const contentHeight = maxY - minY;
+    const requiredWidth = paddingX * 2 + contentWidth;
+    const requiredHeight = paddingY * 2 + headerHeight + contentHeight;
+
+    console.log(`📐 Calculated group dimensions from dagre:`, {
+        contentWidth,
+        contentHeight,
+        requiredWidth,
+        requiredHeight,
+        boundingBox: { minX, maxX, minY, maxY }
+    });
 
     // Extract positions from dagre and adjust for group offset
     const layoutedPositions = new Map<string, { x: number; y: number }>();
@@ -260,7 +318,13 @@ export function applyAutoLayoutToGroupChildren(
 
     console.log('✅ Group children layout complete');
 
-    return updatedNodes;
+    return {
+        nodes: updatedNodes,
+        groupDimensions: {
+            width: requiredWidth,
+            height: requiredHeight
+        }
+    };
 }
 
 /**

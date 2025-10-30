@@ -1,7 +1,7 @@
 'use client';
-import { WorkflowBuilder } from '@/src/features/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
 import { useFetchWorkflowRunningStatus } from '@/src/features/workflow-builder/api/use-fetch-workflow-running-status';
 import { getSchemaForWorkflowType } from '@/src/features/workflow-builder/config/workflow-schemas';
+import { WorkflowBuilder } from '@/src/features/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
 import { createEmptyTemplate } from '@/src/features/workflow-builder/utils/template-generator';
 
 /**

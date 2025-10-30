@@ -33,6 +33,7 @@ export const AddNodeButton = memo(({
     blockedNodeTypes,
     onNodeSelect,
     closeOnSelect = false,
+    blockedNodeCategories,
 }: AddNodeButtonProps) => {
     const { openPalette, schema } = useWorkflowSchemaContext();
 
@@ -55,8 +56,8 @@ export const AddNodeButton = memo(({
 
     const handleAddStep = useCallback((e: React.MouseEvent) => {
         e.stopPropagation();
-        openPalette(onNodeSelect, { allowedNodeTypes, blockedNodeTypes, closeOnSelect });
-    }, [openPalette, onNodeSelect, allowedNodeTypes, blockedNodeTypes, closeOnSelect]);
+        openPalette(onNodeSelect, { allowedNodeTypes, blockedNodeTypes, closeOnSelect, blockedNodeCategories });
+    }, [openPalette, onNodeSelect, allowedNodeTypes, blockedNodeTypes, closeOnSelect, blockedNodeCategories]);
 
     const handleAddGroup = useCallback((e: React.MouseEvent) => {
         e.stopPropagation();

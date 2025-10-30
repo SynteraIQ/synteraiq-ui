@@ -5,6 +5,10 @@ import {
     DropdownMenuItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
 } from '@synteraiq/design-system';
 import { cn } from '@synteraiq/design-system';
 import type { NodeAction } from '../../providers/workflow-schema-provider';
@@ -19,6 +23,16 @@ interface NodeOptionsMenuProps {
      * Whether the node can be deleted
      */
     isDeletable?: boolean;
+
+    /**
+     * Whether the delete button should be disabled (but still visible)
+     */
+    isDeleteDisabled?: boolean;
+
+    /**
+     * Reason why delete is disabled (shown in tooltip)
+     */
+    deleteDisabledReason?: string;
 
     /**
      * Custom label for the delete action
@@ -55,6 +69,8 @@ interface NodeOptionsMenuProps {
 export function NodeOptionsMenu({
     onDelete,
     isDeletable = true,
+    isDeleteDisabled = false,
+    deleteDisabledReason,
     deleteLabel = 'Delete',
     className = '',
     customActions = [],
@@ -65,17 +81,18 @@ export function NodeOptionsMenu({
     }
 
     return (
-        <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <button
-                    className={`flex-shrink-0 p-1 hover:bg-accent/10 rounded transition-colors ${className} cursor-pointer pointer-events-auto `}
-                    title="Options"
-                    onClick={(e) => e.stopPropagation()}
-                >
-                    <MoreVertical className="h-3.5 w-3.5 text-muted-foreground" />
-                </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
+        <TooltipProvider>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <button
+                        className={`flex-shrink-0 p-1 hover:bg-accent/10 rounded transition-colors ${className} cursor-pointer pointer-events-auto `}
+                        title="Options"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <MoreVertical className="h-3.5 w-3.5 text-muted-foreground" />
+                    </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
                 {/* Render custom actions first */}
                 {customActions.map((action, index) => (
                     <DropdownMenuItem
@@ -99,19 +116,36 @@ export function NodeOptionsMenu({
 
                 {/* Render delete action if deletable */}
                 {isDeletable && (
-                    <DropdownMenuItem
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onDelete();
-                        }}
-                        className="text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
-                    >
-                        <Trash2 className="mr-2 h-4 w-4" />
-                        <span>{deleteLabel}</span>
-                    </DropdownMenuItem>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <div>
+                                <DropdownMenuItem
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        if (!isDeleteDisabled) {
+                                            onDelete();
+                                        }
+                                    }}
+                                    disabled={isDeleteDisabled}
+                                    className={cn(
+                                        "cursor-pointer",
+                                        isDeleteDisabled && "opacity-50 cursor-not-allowed",
+                                        "text-destructive focus:text-destructive focus:bg-destructive/10"
+                                    )}
+                                >
+                                    <Trash2 className="mr-2 h-4 w-4" />
+                                    <span>{deleteLabel}</span>
+                                </DropdownMenuItem>
+                            </div>
+                        </TooltipTrigger>
+                        {isDeleteDisabled && deleteDisabledReason && (
+                            <TooltipContent>{deleteDisabledReason}</TooltipContent>
+                        )}
+                    </Tooltip>
                 )}
             </DropdownMenuContent>
         </DropdownMenu>
+        </TooltipProvider>
     );
 }
 

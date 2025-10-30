@@ -106,6 +106,7 @@ export const CustomButtonEdge = memo(({
                             ]}
                             onNodeSelect={createNode}
                             closeOnSelect={true}
+                            blockedNodeCategories={['Triggers']}
                         />
                     </div>
                 </EdgeLabelRenderer>

@@ -12,6 +12,10 @@ import {
     RadioField,
     FetchField,
     MultiselectField,
+    DateField,
+    TimeField,
+    UrlField,
+    JsonField,
 } from './fields';
 
 /**
@@ -21,7 +25,7 @@ import {
  * - Renders form fields based on NodeDataSchema
  * - Custom validation based on DataFieldSchema rules
  * - Inline error display below each field
- * - Supports string, number, boolean, email, and user field types
+ * - Supports string, number, boolean, email, url, json, select, radio, multiselect, date, time, and user field types
  */
 export function DynamicForm({
     dataSchema,
@@ -161,6 +165,18 @@ export function DynamicForm({
             case 'multiselect':
                 return <MultiselectField {...fieldProps} />;
 
+            case 'date':
+                return <DateField {...fieldProps} />;
+
+            case 'time':
+                return <TimeField {...fieldProps} />;
+
+            case 'url':
+                return <UrlField {...fieldProps} />;
+
+            case 'json':
+                return <JsonField {...fieldProps} />;
+
             default:
                 return (
                     <div key={fieldName}>
@@ -176,7 +192,7 @@ export function DynamicForm({
         <div className="space-y-4 py-4">
             {/* Render all fields */}
             {Object.entries(dataSchema.fields).map(([fieldName, fieldSchema]) => (
-                <div key={fieldName}>
+                <div key={fieldName} className="px-1">
                     {renderField(fieldName, fieldSchema)}
                 </div>
             ))}

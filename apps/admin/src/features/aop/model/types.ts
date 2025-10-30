@@ -3,7 +3,8 @@ import { BaseResponse } from '@/types/fetch';
 // Upload params and response types for AOP
 export interface UploadAopProjectParams {
   file: File;
-  playbookId: string;  // NEW: Required playbook_id
+  playbookSlug: string;  // Playbook slug for path-based routing
+  workspaceSlug?: string; // Optional workspace slug for scoping
   versionNote?: string;
   fiscalYear?: number;
 }

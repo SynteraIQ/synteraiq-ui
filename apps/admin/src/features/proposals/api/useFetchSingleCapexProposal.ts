@@ -1,6 +1,8 @@
 import { Proposal } from '@/src/features/proposals/model/types';
 import { fetchClient } from '@/src/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
+import { buildProposalEndpoint } from '@/src/utils/api-url-builder';
+import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
 
 interface GetSingleCapexProposalResponse {
   proposal: Proposal;
@@ -8,17 +10,28 @@ interface GetSingleCapexProposalResponse {
 
 export interface GetSingleCapexProposalParams {
   id: string;
+  playbookSlug?: string; // Optional override for playbook slug
+  workspaceSlug?: string; // Optional workspace slug
 }
 
 
 export const useFetchSingleCapexProposal = (params: GetSingleCapexProposalParams & { enabled?: boolean }) => {
-  const { id, enabled = true } = params;
+  const { id, playbookSlug: overridePlaybookSlug, workspaceSlug, enabled = true } = params;
+
+  // Get playbook context from route
+  const { playbookSlug: contextPlaybookSlug } = usePlaybookRoute();
+
+  // Use override if provided, otherwise use context
+  const playbookSlug = overridePlaybookSlug || contextPlaybookSlug;
 
   return useQuery<Proposal>({
-    queryKey: ['capex-proposal', id],
-    enabled: enabled && !!id,
+    queryKey: ['capex-proposal', playbookSlug, id],
+    enabled: enabled && !!id && !!playbookSlug,
     queryFn: async () => {
-      const response = await fetchClient(`/finance/capex/proposals/${id}`);
+      // Build slug-based endpoint
+      const endpoint = buildProposalEndpoint(playbookSlug, id, workspaceSlug);
+
+      const response = await fetchClient(endpoint);
 
 
       if (!response.ok) {

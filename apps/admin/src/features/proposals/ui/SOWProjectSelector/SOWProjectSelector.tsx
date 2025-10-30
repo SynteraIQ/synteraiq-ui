@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useParams } from 'next/navigation';
 import { Button, Card, Label, Input, cn, formatCurrency } from '@synteraiq/design-system';
 import { FileText, Loader2, ArrowRight, Building2, CreditCard, CheckCircle, Plus } from 'lucide-react';
 import { useFetchProjects } from '@/src/features/projects/api/useFetchProjects';
@@ -11,14 +12,20 @@ interface SOWProjectSelectorProps {
 }
 
 export function SOWProjectSelector({ onProjectSelect }: SOWProjectSelectorProps) {
+  const params = useParams();
+  const playbookSlug = (params?.playbookSlug as string) || 'capex';
+  const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
   const [customProjectName, setCustomProjectName] = useState<string>('');
   const [customBudget, setCustomBudget] = useState<string>('');
   const [isUnbudgeted, setIsUnbudgeted] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
-  
+
   // Fetch projects for dropdown
   const { data: projectsResponse, isLoading } = useFetchProjects({
+    playbookSlug,
+    workspaceSlug,
     page: 1,
     page_size: 100
   });

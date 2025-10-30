@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState } from 'react';
+import { useParams } from 'next/navigation';
 import { useFetchAOPUploadHistory } from '@/src/features/aop/api/useFetchAOPUploadHistory';
 import { useIqPanel } from '@synteraiq/design-system';
 import { AopUploadHistory } from '@/src/features/aop/model/types';
@@ -37,16 +38,22 @@ interface AopIQProviderProps {
 }
 
 export function AopIQProvider({ children }: AopIQProviderProps) {
+  const params = useParams();
+  const playbookSlug = (params?.playbookSlug as string) || 'capex'; // Fallback to 'capex' for legacy routes
+  const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+
   const { setActiveSidebarTabById, setIsSidebarOpen } = useIqPanel();
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(100); // Max allowed by backend for client-side filtering (Linear-style)
-  
+
   // Debounce search query
   const debouncedSearch = useDebounce(searchQuery, 300);
-  
-  // Pass search parameter to the fetch hook
+
+  // Pass search parameter and playbook slug to the fetch hook
   const { data: historyData, refetch, isLoading } = useFetchAOPUploadHistory({
+    playbookSlug,
+    workspaceSlug,
     page: currentPage,
     page_size: pageSize,
     search: debouncedSearch

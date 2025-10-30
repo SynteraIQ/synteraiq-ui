@@ -90,6 +90,10 @@ export type { FollowUpQuestionsProps } from './faq/FollowUpQuestions';
 export { MultiSelector } from '../ui/MultiSelector';
 export { RadioGroupField } from './form/RadioGroupField/RadioGroupField';
 export type { RadioGroupFieldProps, RadioOption } from './form/RadioGroupField/RadioGroupField';
+export { FormField } from './form/FormField';
+export type { FormFieldProps } from './form/FormField';
+export { FormSection } from './form/FormSection';
+export type { FormSectionProps } from './form/FormSection';
 
 // Tile Grid components
 export { TileGrid, Tile } from './TileGrid/TileGrid';

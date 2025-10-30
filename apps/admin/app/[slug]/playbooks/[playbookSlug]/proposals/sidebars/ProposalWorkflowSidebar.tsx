@@ -21,12 +21,17 @@ import { extractWorkflowProgress, extractStringField } from "@/src/utils/workflo
 import { isApprovalMatrixError } from "@/src/features/proposals/api/useMutateSubmitProposal";
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@synteraiq/design-system";
+import { useRouter, useParams } from 'next/navigation';
 
 
 export const ProposalWorkflowSidebar = () => {
     const { selectedProposal, setSelectedProposal } = useProposalIQ();
     const submitMutation = useMutateSubmitProposal();
-    
+    const router = useRouter();
+    const params = useParams();
+    const slug = params?.slug as string;
+    const playbookSlug = params?.playbookSlug as string;
+
     // Fetch workflow status to show overall workflow state
     const { data: workflowData } = useFetchWorkflowSteps(selectedProposal?.workflow_run_id);
 
@@ -50,8 +55,8 @@ export const ProposalWorkflowSidebar = () => {
                     action: {
                         label: 'Configure',
                         onClick: () => {
-                            // Navigate to approval matrix configuration
-                            window.location.href = `/finance/settings/approval-matrices`;
+                            // Navigate to approval matrix configuration using new path-based routing
+                            router.push(`/${slug}/playbooks/${playbookSlug}/approval-matrices`);
                         }
                     }
                 });

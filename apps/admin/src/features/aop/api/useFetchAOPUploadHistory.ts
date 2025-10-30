@@ -4,6 +4,8 @@ import { AopUploadHistory } from '@/src/features/aop/model/types';
 import { PaginatedResponse } from '@/src/utils/pagination-utils';
 
 interface FetchAOPUploadHistoryParams {
+  playbookSlug: string;  // Required for path-based routing
+  workspaceSlug?: string;  // Optional workspace scoping
   page?: number;
   page_size?: number;
   search?: string;
@@ -12,25 +14,31 @@ interface FetchAOPUploadHistoryParams {
 // Use common PaginatedResponse type
 type FetchAOPUploadHistoryResponse = PaginatedResponse<AopUploadHistory>;
 
-export const useFetchAOPUploadHistory = (params?: FetchAOPUploadHistoryParams) => {
-  const { page = 1, page_size = 5, search } = params || {};
-  
+export const useFetchAOPUploadHistory = (params: FetchAOPUploadHistoryParams) => {
+  const { playbookSlug, workspaceSlug, page = 1, page_size = 5, search } = params;
+
   return useQuery<FetchAOPUploadHistoryResponse>({
-    queryKey: ['aop-upload-history', page, page_size, search],
+    queryKey: ['aop-upload-history', playbookSlug, workspaceSlug, page, page_size, search],
     queryFn: async () => {
-      // Always use search endpoint - it works with empty query for listing all
+      // Build path-based URL: /playbooks/{playbook_slug}/aop/uploads/search
       const searchParams = new URLSearchParams();
       searchParams.set('page', page.toString());
       searchParams.set('page_size', page_size.toString());
       searchParams.set('sort_by', 'uploaded_at');
       searchParams.set('sort_order', 'desc');
-      
+
+      // Add workspace_slug as query parameter if provided
+      if (workspaceSlug) {
+        searchParams.set('workspace_slug', workspaceSlug);
+      }
+
       // Add search parameter if provided
       if (search) {
         searchParams.set('search', search);
       }
-      
-      const response = await fetchClient(`/finance/capex/aop/uploads/search?${searchParams.toString()}`, {
+
+      const url = `/playbooks/${playbookSlug}/aop/uploads/search?${searchParams.toString()}`;
+      const response = await fetchClient(url, {
         timeout: 20000, // 20 second timeout for AOP upload history
       });
 

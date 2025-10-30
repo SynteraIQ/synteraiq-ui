@@ -6,6 +6,8 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
+import { buildPlaybookEndpoint } from '@/src/utils/api-url-builder';
+import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
 import type {
   CreateCrossUtilRequestInput,
   CrossUtilizationRequest,
@@ -13,10 +15,18 @@ import type {
 
 export const useCreateCrossUtilRequest = () => {
   const queryClient = useQueryClient();
+  const { playbookSlug } = usePlaybookRoute();
 
   return useMutation({
     mutationFn: async (data: CreateCrossUtilRequestInput) => {
-      const response = await fetchClient('/finance/cross-utilization', {
+      if (!playbookSlug) {
+        throw new Error('playbookSlug is required to create cross-utilization request');
+      }
+
+      // Build slug-based endpoint: /playbooks/{playbook_slug}/cross-utilization
+      const endpoint = buildPlaybookEndpoint(playbookSlug, 'cross-utilization');
+
+      const response = await fetchClient(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -33,7 +43,7 @@ export const useCreateCrossUtilRequest = () => {
     },
     onSuccess: () => {
       // Invalidate requests list
-      queryClient.invalidateQueries({ queryKey: ['cross-util-requests'] });
+      queryClient.invalidateQueries({ queryKey: ['cross-util-requests', playbookSlug] });
     },
   });
 };

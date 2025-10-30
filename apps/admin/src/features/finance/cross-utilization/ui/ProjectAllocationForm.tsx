@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { useParams } from 'next/navigation';
 import { Button, Input, Badge } from '@synteraiq/design-system';
 import { Plus, Trash2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useFetchProjectsWithBudget } from '@/src/features/proposals/api/useFetchProjectsWithBudget';
@@ -21,7 +22,7 @@ interface ProjectAllocationFormProps {
 
 /**
  * HOD Project Allocation Form
- * 
+ *
  * Clean Linear style form for HOD to allocate budgets from department's AOP projects.
  * Shows available projects, allows selecting multiple with amounts.
  * Displays running total vs requested amount.
@@ -33,11 +34,17 @@ export const ProjectAllocationForm = ({
   onAllocationsChange,
   isSpgAllocation = false,
 }: ProjectAllocationFormProps) => {
+  const params = useParams();
+  const playbookSlug = (params?.playbookSlug as string) || 'capex';
+  const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+
   const [allocations, setAllocations] = useState<ProjectAllocation[]>([]);
 
   // Fetch available projects with budget
   // If isSpgAllocation, don't filter by department (fetch all)
   const { data: projects = [], isLoading } = useFetchProjectsWithBudget({
+    playbookSlug,
+    workspaceSlug,
     department_id: isSpgAllocation ? undefined : departmentId,
     fiscal_year: fiscalYear,
     enabled: !!fiscalYear,

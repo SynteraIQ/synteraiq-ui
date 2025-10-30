@@ -53,7 +53,9 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   const playbookIdFromUrl = searchParams?.get('playbook_id');
   const { playbooks } = usePlaybooks();
 
-  // Get playbook ID - prefer new routing, fall back to legacy
+  // Note: playbookId logic kept for backward compatibility with legacy routes
+  // In new slug-based routing, useFetchCapexProposals automatically gets playbookSlug from usePlaybookRoute()
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const playbookId = useMemo(() => {
     // New routing: use playbook from route context
     if (isNewRouting && playbookFromRoute) {
@@ -73,10 +75,10 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   }, [isNewRouting, playbookFromRoute, playbookIdFromUrl, playbooks]);
 
   // Fetch proposals with pagination and playbook filter
-  const { data: proposalsResponse, isLoading, refetch } = useFetchCapexProposals({
+  // Note: playbookSlug is automatically retrieved from usePlaybookRoute() inside useFetchCapexProposals
+  const { data: proposalsResponse, isLoading } = useFetchCapexProposals({
     page: currentPage,
-    page_size: pageSize,
-    playbook_id: playbookId
+    page_size: pageSize
   });
   
   const proposals = proposalsResponse?.items ?? [];

@@ -1,5 +1,7 @@
 import { fetchClient } from '@/src/utils/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { buildProposalEndpoint } from '@/src/utils/api-url-builder';
+import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
 
 /**
  * Approval Matrix Error type
@@ -30,12 +32,34 @@ export function isApprovalMatrixError(error: any): error is ApprovalMatrixError 
 export const useMutateSubmitProposal = () => {
   const queryClient = useQueryClient();
 
-  return useMutation<any, Error, { proposalId: string; notes?: string }>({
+  // Get playbook context from route
+  const { playbookSlug: contextPlaybookSlug } = usePlaybookRoute();
+
+  return useMutation<any, Error, { proposalId: string; notes?: string; playbookSlug?: string; workspaceSlug?: string; cross_util_initiator_selections?: Array<{project_id: string; amount: number; project_name: string}> }>({
     mutationKey: ['submit-proposal'],
-    mutationFn: async ({ proposalId, notes }) => {
-      const response = await fetchClient(`/finance/capex/proposals/${proposalId}/submit`, {
+    mutationFn: async ({ proposalId, notes, playbookSlug: overridePlaybookSlug, workspaceSlug, cross_util_initiator_selections }) => {
+      // Use override if provided, otherwise use context
+      const playbookSlug = overridePlaybookSlug || contextPlaybookSlug;
+
+      if (!playbookSlug) {
+        throw new Error('playbookSlug is required to submit a proposal');
+      }
+
+      // Build slug-based endpoint
+      const endpoint = buildProposalEndpoint(playbookSlug, `${proposalId}/submit`, workspaceSlug);
+
+      // Prepare submission payload
+      const submissionPayload: any = {};
+      if (notes) {
+        submissionPayload.notes = notes;
+      }
+      if (cross_util_initiator_selections && cross_util_initiator_selections.length > 0) {
+        submissionPayload.cross_util_initiator_selections = cross_util_initiator_selections;
+      }
+
+      const response = await fetchClient(endpoint, {
         method: 'POST',
-        body: notes ? JSON.stringify({ notes }) : undefined,
+        body: Object.keys(submissionPayload).length > 0 ? JSON.stringify(submissionPayload) : undefined,
       });
 
       if (!response.ok) {

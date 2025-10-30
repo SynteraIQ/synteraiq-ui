@@ -2,10 +2,18 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
 import { AutofillCapexRequest, AutofillCapexResponse } from '@/types/capex/autofill-capex';
 import { appendToFormData } from '@synteraiq/design-system';
+import { buildPlaybookEndpoint } from '@/src/utils/api-url-builder';
+import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
 
 export const useMutateCapexAutofill = () => {
+  const { playbookSlug } = usePlaybookRoute();
+
   return useMutation<AutofillCapexResponse, Error, AutofillCapexRequest>({
     mutationFn: async (data: AutofillCapexRequest): Promise<AutofillCapexResponse> => {
+      if (!playbookSlug) {
+        throw new Error('playbookSlug is required for autofill');
+      }
+
       const formData = new FormData();
 
       // Handle files separately since they need special treatment
@@ -17,7 +25,9 @@ export const useMutateCapexAutofill = () => {
       const { files, ...restData } = data;
       appendToFormData(formData, restData, { priority: 'medium' });
 
-      const response = await fetchClient('/finance/capex/autofill', {
+      // Build slug-based endpoint: /playbooks/{playbook_slug}/autofill
+      const endpoint = buildPlaybookEndpoint(playbookSlug, 'autofill');
+      const response = await fetchClient(endpoint, {
         method: 'POST',
         body: formData,
         silentError: true, // Don't log network errors aggressively for autofill

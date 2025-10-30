@@ -1,19 +1,33 @@
 /**
  * useDeleteApprovalMatrix Hook
- * 
+ *
  * React Query hook to delete an approval matrix
+ * Uses slug-based routing
  */
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
 import { toast } from 'sonner';
 
+interface DeleteApprovalMatrixParams {
+  playbookSlug: string;
+  workspaceSlug?: string;
+  id: string;
+}
+
 export const useDeleteApprovalMatrix = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (id: string) => {
-      await fetchClient(`/finance/approval-matrices/${id}`, {
+    mutationFn: async ({ playbookSlug, workspaceSlug, id }: DeleteApprovalMatrixParams) => {
+      // Build path-based URL: /playbooks/{playbook_slug}/approval-matrices/{id}
+      const searchParams = new URLSearchParams();
+      if (workspaceSlug) {
+        searchParams.set('workspace_slug', workspaceSlug);
+      }
+
+      const url = `/playbooks/${playbookSlug}/approval-matrices/${id}${searchParams.toString() ? '?' + searchParams.toString() : ''}`;
+      await fetchClient(url, {
         method: 'DELETE',
       });
     },

@@ -6,6 +6,7 @@
  */
 
 import { useState, useEffect } from 'react';
+import { useParams } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, Checkbox, Input, Label, Alert, AlertDescription } from '@synteraiq/design-system';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { useFetchProjectsWithBudget } from '../../api/useFetchProjectsWithBudget';
@@ -31,7 +32,13 @@ export const InternalProjectSelector = ({
   value: selections,
   onChange
 }: InternalProjectSelectorProps) => {
+  const params = useParams();
+  const playbookSlug = (params?.playbookSlug as string) || 'capex';
+  const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+
   const { data: projects, isLoading } = useFetchProjectsWithBudget({
+    playbookSlug,
+    workspaceSlug,
     department_id: departmentId,
     fiscal_year: fiscalYear,
     enabled: !!departmentId && !!fiscalYear

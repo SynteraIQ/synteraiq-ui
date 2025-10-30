@@ -6,6 +6,8 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
+import { buildPlaybookEndpoint } from '@/src/utils/api-url-builder';
+import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
 import type {
   TransferBudgetInput,
   CrossUtilizationRequest,
@@ -13,10 +15,18 @@ import type {
 
 export const useTransferBudget = (requestId: string) => {
   const queryClient = useQueryClient();
+  const { playbookSlug } = usePlaybookRoute();
 
   return useMutation({
     mutationFn: async (data: TransferBudgetInput) => {
-      const response = await fetchClient(`/finance/cross-utilization/${requestId}/transfer`, {
+      if (!playbookSlug) {
+        throw new Error('playbookSlug is required to transfer budget');
+      }
+
+      // Build slug-based endpoint: /playbooks/{playbook_slug}/cross-utilization/{requestId}/transfer
+      const endpoint = buildPlaybookEndpoint(playbookSlug, 'cross-utilization', `${requestId}/transfer`);
+
+      const response = await fetchClient(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -33,8 +43,8 @@ export const useTransferBudget = (requestId: string) => {
     },
     onSuccess: () => {
       // Invalidate request detail and list
-      queryClient.invalidateQueries({ queryKey: ['cross-util-request', requestId] });
-      queryClient.invalidateQueries({ queryKey: ['cross-util-requests'] });
+      queryClient.invalidateQueries({ queryKey: ['cross-util-request', playbookSlug, requestId] });
+      queryClient.invalidateQueries({ queryKey: ['cross-util-requests', playbookSlug] });
       queryClient.invalidateQueries({ queryKey: ['available-budgets'] });
     },
   });

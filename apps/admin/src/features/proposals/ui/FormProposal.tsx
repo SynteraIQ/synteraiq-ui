@@ -11,7 +11,7 @@ import { AlertCircle, CheckCircle2, Loader2, Sparkles, X, XCircle } from "lucide
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useParams, useRouter } from 'next/navigation';
 import { useFetchSingleCapexProposal } from '../api/useFetchSingleCapexProposal';
 import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitProposal';
 import { UpdateCapexRequest, useMutateUpdateCapex } from '../api/useMutateUpdateProposal';
@@ -42,6 +42,11 @@ export const FormProposal = ({
 
     // Get playbook_id - first from URL searchParams, then from CapEx playbook
     const searchParams = useSearchParams();
+    const router = useRouter();
+    const params = useParams();
+    const slug = params?.slug as string;
+    const playbookSlug = (params?.playbookSlug as string) || 'capex'; // Fallback to 'capex' for legacy routes
+    const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
     const {  playbooks } = usePlaybooks();
     const capexPlaybook = playbooks.find((p: any) => p.code === 'capex-iq' || p.domain === 'finance');
     const playbookId = searchParams?.get('playbook_id') || capexPlaybook?.id || '';
@@ -57,7 +62,10 @@ export const FormProposal = ({
 
 
     // Fetch AOP projects - can be conditionally enabled if needed
-    const { data: aopResponse, isLoading: isLoadingAOP, refetch: refetchAOP } = useFetchAOPProjects()
+    const { data: aopResponse, isLoading: isLoadingAOP, refetch: refetchAOP } = useFetchAOPProjects({
+        playbookSlug,
+        workspaceSlug
+    })
     const aopProjects = aopResponse || []
     
     // Fetch departments for department selector
@@ -570,8 +578,11 @@ export const FormProposal = ({
                 errorMessage = error.message;
                 showActionButton = true;
                 actionLabel = 'Configure Approval Matrix';
-                actionUrl = '/finance/settings/approval-matrices';
-                
+                // Use new path-based routing if available, fallback to old route
+                actionUrl = (slug && playbookSlug)
+                    ? `/${slug}/playbooks/${playbookSlug}/approval-matrices`
+                    : '/finance/settings/approval-matrices';
+
                 // Show more detailed toast for configuration errors
                 toast.error('Configuration Required', {
                     description: error.errors?.suggestion || errorMessage,
@@ -579,7 +590,11 @@ export const FormProposal = ({
                     action: {
                         label: actionLabel,
                         onClick: () => {
-                            window.location.href = actionUrl;
+                            if (slug && playbookSlug) {
+                                router.push(actionUrl);
+                            } else {
+                                window.location.href = actionUrl;
+                            }
                         }
                     }
                 });

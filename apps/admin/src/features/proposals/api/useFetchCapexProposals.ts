@@ -2,6 +2,8 @@ import { fetchClient } from '@/src/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { Proposal } from '@/src/features/proposals/model/types';
 import { PaginatedResponse, buildQueryParams } from '@/src/utils/pagination-utils';
+import { buildProposalEndpoint } from '@/src/utils/api-url-builder';
+import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
 
 export interface FetchCapexProposalsParams {
   id?: string;
@@ -12,7 +14,8 @@ export interface FetchCapexProposalsParams {
   department?: string;
   priority?: string;
   type?: string;
-  playbook_id?: string; // Filter by playbook
+  playbookSlug?: string; // Optional override for playbook slug
+  workspaceSlug?: string; // Optional workspace slug for filtering
 }
 
 // Backend response wrapper
@@ -42,11 +45,21 @@ export interface FetchCapexProposalsResponse extends PaginatedResponse<Proposal>
 
 
 export const useFetchCapexProposals = (params: FetchCapexProposalsParams = {}) => {
-  const { page = 1, page_size = 5, status, search, department, priority, type, playbook_id } = params;
+  const { page = 1, page_size = 5, status, search, department, priority, type, playbookSlug: overridePlaybookSlug, workspaceSlug } = params;
+
+  // Get playbook context from route
+  const { playbookSlug: contextPlaybookSlug } = usePlaybookRoute();
+
+  // Use override if provided, otherwise use context
+  const playbookSlug = overridePlaybookSlug || contextPlaybookSlug;
 
   return useQuery<FetchCapexProposalsResponse>({
-    queryKey: ['capex-proposals', page, page_size, status, search, department, priority, type, playbook_id],
+    queryKey: ['capex-proposals', playbookSlug, workspaceSlug, page, page_size, status, search, department, priority, type],
+    enabled: !!playbookSlug, // Only run query if we have a playbook slug
     queryFn: async () => {
+      // Build slug-based endpoint
+      const endpoint = buildProposalEndpoint(playbookSlug, 'search', workspaceSlug);
+
       // Use common utility to build query params
       const queryParams = buildQueryParams({
         page,
@@ -56,13 +69,12 @@ export const useFetchCapexProposals = (params: FetchCapexProposalsParams = {}) =
         department,
         priority,
         type,
-        playbook_id,
         sort_by: 'created_at',
         sort_order: 'desc'
       });
 
       // Always use search endpoint for consistency
-      const response = await fetchClient(`/finance/capex/proposals/search?${queryParams}`);
+      const response = await fetchClient(`${endpoint}?${queryParams}`);
 
       if (!response.ok) {
         throw new Error('Failed to fetch CAPEX proposals');

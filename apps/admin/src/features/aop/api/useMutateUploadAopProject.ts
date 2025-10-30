@@ -6,16 +6,10 @@ export const useMutateUploadAopProject = () => {
   const queryClient = useQueryClient();
 
   return useMutation<UploadAopProjectResponse, Error, UploadAopProjectParams>({
-    mutationFn: async ({ file, versionNote, fiscalYear, playbookId }) => {
+    mutationFn: async ({ file, versionNote, fiscalYear, playbookSlug, workspaceSlug }) => {
       const formData = new FormData();
       formData.append('file', file);
-      
-      // NEW: playbook_id is required
-      if (!playbookId) {
-        throw new Error('playbook_id is required. Please provide a Playbook ID.');
-      }
-      formData.append('playbook_id', playbookId);
-      
+
       if (versionNote) {
         formData.append('version_note', versionNote);
       }
@@ -23,7 +17,16 @@ export const useMutateUploadAopProject = () => {
         formData.append('fiscal_year', fiscalYear.toString());
       }
 
-      const response = await fetchClient('/finance/capex/aop/upload', {
+      // Build URL with path-based routing: /playbooks/{playbook_slug}/aop/upload
+      // Add workspace_slug as query parameter if provided
+      const queryParams = new URLSearchParams();
+      if (workspaceSlug) {
+        queryParams.append('workspace_slug', workspaceSlug);
+      }
+      const queryString = queryParams.toString();
+      const url = `/playbooks/${playbookSlug}/aop/upload${queryString ? `?${queryString}` : ''}`;
+
+      const response = await fetchClient(url, {
         method: 'POST',
         body: formData,
         timeout: 120000, // 2 minute timeout for file uploads (longer timeout for large files)

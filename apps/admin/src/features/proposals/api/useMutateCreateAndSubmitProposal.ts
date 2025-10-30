@@ -1,6 +1,8 @@
 import { fetchClient } from '@/src/utils/api-client';
 import { getErrorMessage } from '@synteraiq/design-system';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { buildProposalEndpoint } from '@/src/utils/api-url-builder';
+import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
 
 /**
  * Creates FormData for the CapEx proposals API endpoint
@@ -77,6 +79,9 @@ export interface CreateAndSubmitCapexRequest extends CreateCapexRequest {
   notes?: string; // Optional notes for submission
   submit_immediately?: boolean; // Flag to control if we submit after creation
   files?: File[]; // Optional files to upload with the proposal
+  playbookSlug?: string; // Optional override for playbook slug
+  workspaceSlug?: string; // Optional workspace slug
+  cross_util_initiator_selections?: Array<{project_id: string; amount: number; project_name: string}>; // For internal cross-util
 }
 
 export interface CreateAndSubmitCapexResponse {
@@ -104,15 +109,28 @@ export interface CreateAndSubmitCapexResponse {
 export const useMutateCreateAndSubmitCapex = () => {
   const queryClient = useQueryClient();
 
+  // Get playbook context from route
+  const { playbookSlug: contextPlaybookSlug } = usePlaybookRoute();
+
   return useMutation<CreateAndSubmitCapexResponse, Error, CreateAndSubmitCapexRequest>({
     mutationKey: ['create-and-submit-capex'],
     mutationFn: async (data): Promise<CreateAndSubmitCapexResponse> => {
-      const { submit_immediately = true, notes, files, ...createData } = data;
+      const { submit_immediately = true, notes, files, playbookSlug: overridePlaybookSlug, workspaceSlug, cross_util_initiator_selections, ...createData } = data;
+
+      // Use override if provided, otherwise use context
+      const playbookSlug = overridePlaybookSlug || contextPlaybookSlug;
+
+      if (!playbookSlug) {
+        throw new Error('playbookSlug is required to create a proposal');
+      }
 
       // Step 1: Create the proposal - always use multipart/form-data as per API spec
       const formData = createProposalFormData(createData, files);
 
-      const createResponse = await fetchClient('/finance/capex/proposals', {
+      // Build slug-based endpoint for creation
+      const createEndpoint = buildProposalEndpoint(playbookSlug, undefined, workspaceSlug);
+
+      const createResponse = await fetchClient(createEndpoint, {
         method: 'POST',
         body: formData,
         // Don't set Content-Type header - let the browser set it with boundary
@@ -143,11 +161,24 @@ export const useMutateCreateAndSubmitCapex = () => {
 
       // Step 2: Submit if requested (default behavior)
       if (submit_immediately) {
+        // Build slug-based endpoint for submission
+        const submitEndpoint = buildProposalEndpoint(playbookSlug, `${createdProposal.data.proposal.id}/submit`, workspaceSlug);
+
+        // Prepare submission payload
+        const submissionPayload: any = {
+          notes: notes || 'Submitted via CapEx IQ'
+        };
+
+        // Include cross-util selections if provided
+        if (cross_util_initiator_selections && cross_util_initiator_selections.length > 0) {
+          submissionPayload.cross_util_initiator_selections = cross_util_initiator_selections;
+        }
+
         const submitResponse = await fetchClient(
-          `/finance/capex/proposals/${createdProposal.data.proposal.id}/submit`,
+          submitEndpoint,
           {
             method: 'POST',
-            body: JSON.stringify({ notes: notes || 'Submitted via CapEx IQ' }),
+            body: JSON.stringify(submissionPayload),
           }
         );
 

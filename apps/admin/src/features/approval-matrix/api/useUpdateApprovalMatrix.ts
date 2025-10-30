@@ -1,7 +1,8 @@
 /**
  * useUpdateApprovalMatrix Hook
- * 
+ *
  * React Query hook to update an approval matrix
+ * Uses slug-based routing
  */
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -9,18 +10,29 @@ import { fetchClient } from '@/src/utils/api-client';
 import { toast } from 'sonner';
 import type { ApprovalMatrix, ApprovalMatrixUpdateRequest } from '../model/types';
 
+interface UpdateApprovalMatrixParams {
+  playbookSlug: string;
+  workspaceSlug?: string;
+  id: string;
+  data: ApprovalMatrixUpdateRequest;
+}
+
 export const useUpdateApprovalMatrix = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: ApprovalMatrixUpdateRequest }) => {
-      const response = await fetchClient(
-        `/finance/approval-matrices/${id}`,
-        {
-          method: 'PUT',
-          body: JSON.stringify(data),
-        }
-      );
+    mutationFn: async ({ playbookSlug, workspaceSlug, id, data }: UpdateApprovalMatrixParams) => {
+      // Build path-based URL: /playbooks/{playbook_slug}/approval-matrices/{id}
+      const searchParams = new URLSearchParams();
+      if (workspaceSlug) {
+        searchParams.set('workspace_slug', workspaceSlug);
+      }
+
+      const url = `/playbooks/${playbookSlug}/approval-matrices/${id}${searchParams.toString() ? '?' + searchParams.toString() : ''}`;
+      const response = await fetchClient(url, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+      });
       
       if (!response.ok) {
         throw new Error('Failed to update approval matrix');

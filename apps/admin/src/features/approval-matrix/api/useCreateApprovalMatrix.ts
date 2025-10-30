@@ -1,7 +1,8 @@
 /**
  * useCreateApprovalMatrix Hook
- * 
+ *
  * React Query hook to create a new approval matrix
+ * Uses slug-based routing
  */
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -9,18 +10,28 @@ import { fetchClient } from '@/src/utils/api-client';
 import { toast } from 'sonner';
 import type { ApprovalMatrix, ApprovalMatrixCreateRequest } from '../model/types';
 
+interface CreateApprovalMatrixParams {
+  playbookSlug: string;
+  workspaceSlug?: string;
+  data: ApprovalMatrixCreateRequest;
+}
+
 export const useCreateApprovalMatrix = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (data: ApprovalMatrixCreateRequest) => {
-      const response = await fetchClient(
-        '/finance/approval-matrices',
-        {
-          method: 'POST',
-          body: JSON.stringify(data),
-        }
-      );
+    mutationFn: async ({ playbookSlug, workspaceSlug, data }: CreateApprovalMatrixParams) => {
+      // Build path-based URL: /playbooks/{playbook_slug}/approval-matrices
+      const searchParams = new URLSearchParams();
+      if (workspaceSlug) {
+        searchParams.set('workspace_slug', workspaceSlug);
+      }
+
+      const url = `/playbooks/${playbookSlug}/approval-matrices${searchParams.toString() ? '?' + searchParams.toString() : ''}`;
+      const response = await fetchClient(url, {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
       
       if (!response.ok) {
         throw new Error('Failed to create approval matrix');

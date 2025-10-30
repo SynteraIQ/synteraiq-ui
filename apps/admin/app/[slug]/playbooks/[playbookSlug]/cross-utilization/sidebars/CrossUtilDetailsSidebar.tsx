@@ -2,14 +2,14 @@
 
 import { CrossUtilStatusBadge } from '@/src/features/finance/cross-utilization/ui/CrossUtilStatusBadge/CrossUtilStatusBadge';
 import { useCrossUtilIQ } from '@/src/providers/CrossUtilIQContext';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { useRouter, useParams } from 'next/navigation';
 
 export function CrossUtilDetailsSidebar() {
   const { selectedRequest } = useCrossUtilIQ();
   const router = useRouter();
-  const { slug } = useRequiredSlug();
-  const searchParams = useSearchParams();
+  const params = useParams();
+  const slug = params?.slug as string;
+  const playbookSlug = params?.playbookSlug as string;
 
   if (!selectedRequest) {
     return (
@@ -24,16 +24,8 @@ export function CrossUtilDetailsSidebar() {
   const progress = requestedAmt > 0 ? (allocatedAmt / requestedAmt) * 100 : 0;
 
   const handleGoToApprovals = () => {
-    const playbookId = searchParams?.get('playbook_id');
-    const playbookVersion = searchParams?.get('playbook_version');
-    const params = new URLSearchParams();
-    if (playbookId) {
-      params.set('playbook_id', playbookId);
-      if (playbookVersion) {
-        params.set('playbook_version', playbookVersion);
-      }
-    }
-    router.push(`/${slug}/finance/capex/approvals${params.toString() ? `?${params.toString()}` : ''}`);
+    // Use path-based routing instead of query params
+    router.push(`/${slug}/playbooks/${playbookSlug}/approvals`);
   };
 
   return (

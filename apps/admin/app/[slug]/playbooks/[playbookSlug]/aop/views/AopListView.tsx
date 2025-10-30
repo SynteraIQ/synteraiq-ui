@@ -6,7 +6,7 @@ import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploa
 import { AopUploadHistoryList } from '@/src/features/aop/ui/AopUploadHistoryList';
 import { useAopIQ } from '@/src/providers/AopIQContext';
 import { Button, Card, Input, IQPanelView, useIqPanel, When, PlaybookSubNavWithDropdown, getPlaybookColors, linearTokens } from '@synteraiq/design-system';
-import { useRouter, usePathname, useParams, useSearchParams } from 'next/navigation';
+import { useRouter, usePathname, useParams } from 'next/navigation';
 import { ChartBar, FileText, FileUp, Search, Upload, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -15,12 +15,13 @@ import { AopInsightsSidebar } from '../sidebars/AopInsightsSidebar';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
+import { usePlaybookFromRoute } from '@/src/hooks/usePlaybookFromRoute';
 
 export const AopListViewComponent = () => {
-    // Playbook context is guaranteed by layout - no need to check
+    // Get playbook from route context
+    const { playbook } = usePlaybookFromRoute();
     const router = useRouter();
     const pathname = usePathname();
-    const searchParams = useSearchParams();
     const params = useParams();
     const slug = params?.slug as string;
     const playbookSlug = params?.playbookSlug as string;
@@ -206,24 +207,10 @@ export const AopListViewComponent = () => {
                 setUploadProgressValue(0);
             }, 150000); // 2.5 minutes - slightly longer than API timeout
 
-            // TODO: Get playbook_id from context
-            // For now, show error to user to create playbook first
-            const playbookId = searchParams?.get('playbook_id') || '';
-            
-            if (!playbookId) {
-                toast.error('Playbook Required', {
-                    id: uploadToastId,
-                    description: 'Please create a CapExIQ playbook in the admin UI first, then navigate to this page with ?playbook_id=<uuid> in the URL.',
-                    duration: 10000,
-                });
-                setIsProcessing(false);
-                setUploadProgressValue(0);
-                return;
-            }
-            
+            // Use playbook from route context (guaranteed by layout)
             const result = await uploadMutation.mutateAsync({
                 file: selectedFile,
-                playbookId: playbookId,
+                playbookId: playbook!.id,
                 fiscalYear: parseInt(financialYear),
                 versionNote: `AOP Upload for FY ${financialYear}`,
             });

@@ -7,7 +7,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useSearchParams } from 'next/navigation';
 import {
   Dialog,
   DialogContent,
@@ -27,6 +26,7 @@ import {
 import { Plus, X } from 'lucide-react';
 import { useCreateApprovalMatrix } from '../../api/useCreateApprovalMatrix';
 import { useFetchBusinessRoles } from '@/src/features/business-roles/api/useFetchBusinessRoles';
+import { usePlaybookFromRoute } from '@/src/hooks/usePlaybookFromRoute';
 import type { ApprovalLevelData } from '../../model/types';
 
 interface CreateApprovalMatrixDialogProps {
@@ -38,9 +38,7 @@ export const CreateApprovalMatrixDialog = ({
   isOpen,
   onClose,
 }: CreateApprovalMatrixDialogProps) => {
-  const searchParams = useSearchParams();
-  const playbookId = searchParams?.get('playbook_id');
-
+  const { playbook } = usePlaybookFromRoute();
   const { data: businessRoles } = useFetchBusinessRoles();
 
   // Form state
@@ -115,7 +113,7 @@ export const CreateApprovalMatrixDialog = ({
       await createMatrixMutation.mutateAsync({
         name: matrixName,
         description: matrixDescription || undefined,
-        playbook_id: playbookId || undefined,
+        playbook_id: playbook?.id || undefined,
         conditions,
         approval_levels: approvalLevels,
         priority: parseInt(priority),

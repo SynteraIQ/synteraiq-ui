@@ -37,19 +37,20 @@ export const ApprovalMatricesIQView = () => {
   const pathname = usePathname();
   const params = useParams();
   const slug = params?.slug as string;
-  const playbookSlug = params?.playbookSlug as string;
+  const playbookSlug = (params?.playbookSlug as string) || 'capex';
+  const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
   const colors = getPlaybookColors('capex');
 
   // Playbook context is guaranteed by layout
   const { playbook } = usePlaybookRoute();
-  const playbookId = playbook?.id || null;
 
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [matrixToEdit, setMatrixToEdit] = useState<ApprovalMatrix | null>(null);
 
   // Fetch matrices with playbook filter
   const { data, isLoading, error } = useFetchApprovalMatrices({
-    playbook_id: playbookId,
+    playbookSlug,
+    workspaceSlug,
     is_active: true,
     page: 1,
     page_size: 100,
@@ -170,7 +171,11 @@ export const ApprovalMatricesIQView = () => {
   // Handle delete
   const handleDelete = async (matrix: ApprovalMatrix) => {
     if (confirm(`Delete approval matrix "${matrix.name}"?`)) {
-      await deleteMutation.mutateAsync(matrix.id);
+      await deleteMutation.mutateAsync({
+        playbookSlug,
+        workspaceSlug,
+        id: matrix.id
+      });
     }
   };
 

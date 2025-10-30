@@ -7,6 +7,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useParams } from 'next/navigation';
 import {
   Dialog,
   DialogContent,
@@ -38,6 +39,10 @@ export const CreateApprovalMatrixDialog = ({
   isOpen,
   onClose,
 }: CreateApprovalMatrixDialogProps) => {
+  const params = useParams();
+  const playbookSlug = (params?.playbookSlug as string) || 'capex';
+  const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+
   const { playbook } = usePlaybookFromRoute();
   const { data: businessRoles } = useFetchBusinessRoles();
 
@@ -111,13 +116,17 @@ export const CreateApprovalMatrixDialog = ({
       }
 
       await createMatrixMutation.mutateAsync({
-        name: matrixName,
-        description: matrixDescription || undefined,
-        playbook_id: playbook?.id || undefined,
-        conditions,
-        approval_levels: approvalLevels,
-        priority: parseInt(priority),
-        is_active: true,
+        playbookSlug,
+        workspaceSlug,
+        data: {
+          name: matrixName,
+          description: matrixDescription || undefined,
+          playbook_id: playbook?.id || undefined,
+          conditions,
+          approval_levels: approvalLevels,
+          priority: parseInt(priority),
+          is_active: true,
+        }
       });
 
       handleClose();

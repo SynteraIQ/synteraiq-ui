@@ -7,6 +7,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useParams } from 'next/navigation';
 import {
   Dialog,
   DialogContent,
@@ -39,6 +40,10 @@ export const EditApprovalMatrixDialog = ({
   isOpen,
   onClose,
 }: EditApprovalMatrixDialogProps) => {
+  const params = useParams();
+  const playbookSlug = (params?.playbookSlug as string) || 'capex';
+  const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+
   const { data: businessRoles } = useFetchBusinessRoles();
 
   const [name, setName] = useState('');
@@ -129,6 +134,8 @@ export const EditApprovalMatrixDialog = ({
       }
 
       await updateMutation.mutateAsync({
+        playbookSlug,
+        workspaceSlug,
         id: matrix.id,
         data: {
           name,

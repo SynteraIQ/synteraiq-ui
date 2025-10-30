@@ -85,7 +85,7 @@ export const AOPProjectDetailView = ({ projectId }: AOPProjectDetailViewProps) =
           <CardContent className="space-y-3">
             <InfoRow label="Type" value={project.type} badge />
             <InfoRow label="Nature" value={project.nature} badge />
-            <InfoRow label="Priority" value={project.priority} badge variant={getPriorityVariant(project.priority)} />
+            <InfoRow label="Priority" value={project.priority} badge variant={getPriorityVariant(project.priority || 'Medium')} />
             {project.category && (
               <InfoRow label="Category" value={project.category} />
             )}

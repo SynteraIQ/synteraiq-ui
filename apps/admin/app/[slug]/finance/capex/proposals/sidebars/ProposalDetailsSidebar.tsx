@@ -189,6 +189,15 @@ export function ProposalDetailsSidebar() {
                     {selectedProposal.workspace_name || '-'}
                   </p>
                 </div>
+
+                {selectedProposal.pm_name && (
+                  <div className="space-y-1">
+                    <p className="text-xs text-muted-foreground">Project Manager</p>
+                    <p className="text-sm font-medium">
+                      {selectedProposal.pm_name}
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -208,12 +217,21 @@ export function ProposalDetailsSidebar() {
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground">Budget Base</p>
                 <p className="text-sm font-semibold">
-                  {selectedProposal.is_budgeted ? 
-                    `₹${formatCurrencyDisplay(selectedProposal.budget_base)}L` : 
+                  {selectedProposal.is_budgeted ?
+                    `₹${formatCurrencyDisplay(selectedProposal.budget_base)}L` :
                     'Unbudgeted'
                   }
                 </p>
               </div>
+
+              {selectedProposal.total_budget != null && (
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground">Total Project Budget</p>
+                  <p className="text-sm font-semibold">
+                    ₹{formatCurrencyDisplay(selectedProposal.total_budget)}L
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 
@@ -269,14 +287,14 @@ export function ProposalDetailsSidebar() {
           <div className="space-y-4">
             <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">TIMELINE</h2>
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-x-8">
+              <div className="grid grid-cols-2 gap-x-8 gap-y-5">
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">Created On</p>
                   <p className="text-sm font-medium">
                     {formatDateDisplay(selectedProposal.created_at)}
                   </p>
                 </div>
-                
+
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">Updated On</p>
                   <p className="text-sm font-medium">
@@ -298,6 +316,24 @@ export function ProposalDetailsSidebar() {
                     <p className="text-xs text-muted-foreground">Approved On</p>
                     <p className="text-sm font-medium text-green-600 dark:text-green-400">
                       {formatDateDisplay(selectedProposal.approved_at)}
+                    </p>
+                  </div>
+                )}
+
+                {selectedProposal.proposed_start_date && (
+                  <div className="space-y-1">
+                    <p className="text-xs text-muted-foreground">Proposed Start</p>
+                    <p className="text-sm font-medium">
+                      {formatDateDisplay(selectedProposal.proposed_start_date)}
+                    </p>
+                  </div>
+                )}
+
+                {selectedProposal.proposed_end_date && (
+                  <div className="space-y-1">
+                    <p className="text-xs text-muted-foreground">Proposed End</p>
+                    <p className="text-sm font-medium">
+                      {formatDateDisplay(selectedProposal.proposed_end_date)}
                     </p>
                   </div>
                 )}

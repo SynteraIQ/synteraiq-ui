@@ -14,6 +14,7 @@ interface Playbook {
   workspace_id?: string;
   name: string;
   code: string;
+  slug?: string;
   version: string;
   domain: string;
   description?: string;

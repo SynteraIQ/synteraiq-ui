@@ -29,6 +29,7 @@ import { useSlug } from '@/src/providers/SlugContext';
 import { useEffect, useState } from 'react';
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
+import { useFetchPlaybookByCode } from '@/src/hooks/useFetchPlaybookByCode';
 
 interface SidebarProps {
   user?: {
@@ -57,6 +58,10 @@ export default function Sidebar({ user }: SidebarProps) {
   const { user: authUser, logout, isAzureAuthenticated, isBackendAuthenticated } = useAuth();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const { hasPermissions, WithPermissions } = usePermissions();
+
+  // Fetch CapEx playbook to get dynamic slug
+  const { data: capexPlaybook } = useFetchPlaybookByCode('CAPEX');
+
   // Get account slug from localStorage
   useEffect(() => {
     if (authUser) {
@@ -91,9 +96,19 @@ export default function Sidebar({ user }: SidebarProps) {
 
   // Build sidebar items dynamically to ensure paths are updated
   const capexPrefix = buildPath('/finance/capex');
+  // Get dynamic playbook slug, fallback to 'capex' if not loaded
+  const capexPlaybookSlug = capexPlaybook?.slug || 'capex';
+
+  console.log('[Sidebar] CapEx Playbook:', {
+    id: capexPlaybook?.id,
+    slug: capexPlaybook?.slug,
+    name: capexPlaybook?.name,
+    fallbackUsed: !capexPlaybook?.slug
+  });
+
   const capexSidebarItems: SidebarItem[] = [
     // { name: "Chats", icon: <MessagesSquare className="w-5 h-5" />, href: "/chats" }, // Hidden - redundant with IQ modules
-    { name: "Intelligence Hub", icon: <Bot className="w-5 h-5" />, href: buildPath("/") },
+    { name: "AI CapEx Assistant", icon: <Bot className="w-5 h-5" />, href: buildPath(`/playbooks/${capexPlaybookSlug}`) },
     { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: buildPath("/finance/capex/aop") },
     { name: "Projects", icon: <FolderKanban className="w-5 h-5" />, href: buildPath("/finance/capex/projects") },
     { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: buildPath("/finance/capex/proposals") },

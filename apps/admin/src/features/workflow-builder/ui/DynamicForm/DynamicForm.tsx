@@ -184,7 +184,7 @@ export function DynamicForm({
         <div className="space-y-4 py-4">
             {/* Render all fields */}
             {Object.entries(dataSchema.fields).map(([fieldName, fieldSchema]) => (
-                <div key={fieldName}>
+                <div key={fieldName} className="px-1">
                     {renderField(fieldName, fieldSchema)}
                 </div>
             ))}

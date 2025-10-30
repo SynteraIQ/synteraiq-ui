@@ -207,10 +207,11 @@ export const AopListViewComponent = () => {
                 setUploadProgressValue(0);
             }, 150000); // 2.5 minutes - slightly longer than API timeout
 
-            // Use playbook from route context (guaranteed by layout)
+            // Use playbook slug from URL params (path-based routing)
             const result = await uploadMutation.mutateAsync({
                 file: selectedFile,
-                playbookId: playbook!.id,
+                playbookSlug: playbookSlug,
+                workspaceSlug: undefined, // TODO: Get from workspace context if needed
                 fiscalYear: parseInt(financialYear),
                 versionNote: `AOP Upload for FY ${financialYear}`,
             });

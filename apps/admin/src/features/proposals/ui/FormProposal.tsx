@@ -45,7 +45,8 @@ export const FormProposal = ({
     const router = useRouter();
     const params = useParams();
     const slug = params?.slug as string;
-    const playbookSlug = params?.playbookSlug as string;
+    const playbookSlug = (params?.playbookSlug as string) || 'capex'; // Fallback to 'capex' for legacy routes
+    const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
     const {  playbooks } = usePlaybooks();
     const capexPlaybook = playbooks.find((p: any) => p.code === 'capex-iq' || p.domain === 'finance');
     const playbookId = searchParams?.get('playbook_id') || capexPlaybook?.id || '';
@@ -61,7 +62,10 @@ export const FormProposal = ({
 
 
     // Fetch AOP projects - can be conditionally enabled if needed
-    const { data: aopResponse, isLoading: isLoadingAOP, refetch: refetchAOP } = useFetchAOPProjects()
+    const { data: aopResponse, isLoading: isLoadingAOP, refetch: refetchAOP } = useFetchAOPProjects({
+        playbookSlug,
+        workspaceSlug
+    })
     const aopProjects = aopResponse || []
     
     // Fetch departments for department selector

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import { useParams } from 'next/navigation';
 import { useFetchProjects } from '@/src/features/projects/api/useFetchProjects';
 import { AopProject } from '@/src/features/projects/model/types';
 import { useIQContext } from '@/src/hooks/useIQContext';
@@ -35,16 +36,22 @@ interface ProjectIQProviderProps {
 }
 
 export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
+    const params = useParams();
+    const playbookSlug = (params?.playbookSlug as string) || 'capex'; // Fallback to 'capex' for legacy routes
+    const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+
     const { setIsSidebarOpen } = useIqPanel();
     const [searchQuery, setSearchQuery] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(100); // Max allowed by backend for client-side filtering (Linear-style)
-    
+
     // Debounce search query
     const debouncedSearch = useDebounce(searchQuery, 300);
-    
+
     // Fetch projects with search and pagination
     const { data: projectsResponse, isLoading, refetch } = useFetchProjects({
+        playbookSlug,
+        workspaceSlug,
         page: currentPage,
         page_size: pageSize,
         search: debouncedSearch

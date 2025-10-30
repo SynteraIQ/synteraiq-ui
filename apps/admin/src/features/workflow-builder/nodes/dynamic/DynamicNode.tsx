@@ -16,7 +16,7 @@ import { NodeExecutionIndicator } from '../../ui/NodeExecutionIndicator/NodeExec
 import { ManualTriggerButton } from '../../ui/ManualTriggerButton/ManualTriggerButton';
 import { useNodeDeletion } from '../../hooks/use-node-deletion';
 import { NodePosition, NodeExecutionData } from '../../model/workflow-schema.types';
-import { getConstraintValue } from '../../model/workflow-constants';
+import { getConstraintValue, getDeletableConstraintValue } from '../../model/workflow-constants';
 import { getExecutionBorderClass } from '../../utils/execution-utils';
 import {
     getNodeStyleClasses,
@@ -164,8 +164,24 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
         createNode(data.nodeType, cleanedData);
     }, [currentNode, data, createNode]);
 
-    // Check if node is deletable from header config
-    const isDeletable = getConstraintValue('deletable', nodeSchema, schema);
+    // Calculate if node can be deleted based on connections
+    const deletableConstraint = getDeletableConstraintValue(nodeSchema, schema);
+
+    let canShowDelete = false;
+    let isDeleteDisabled = false;
+    let deleteDisabledReason: string | undefined;
+
+    if (deletableConstraint === "true") {
+        canShowDelete = true;
+    } else if (deletableConstraint === "if-disconnected") {
+        canShowDelete = true; // Show button always
+        if (hasOutgoingConnections) {
+            isDeleteDisabled = true;
+            deleteDisabledReason = "Cannot delete node with outgoing connections";
+        }
+    }
+    // if deletableConstraint === "false", canShowDelete remains false
+
     // Check if node is duplicable from schema config
     const canDuplicate = getConstraintValue('canDuplicate', nodeSchema, schema);
 
@@ -304,7 +320,9 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
                         {/* Options menu with delete */}
                         <NodeOptionsMenu
                             onDelete={handleDelete}
-                            isDeletable={isDeletable && !readonly}
+                            isDeletable={canShowDelete && !readonly}
+                            isDeleteDisabled={isDeleteDisabled}
+                            deleteDisabledReason={deleteDisabledReason}
                             deleteLabel="Delete node"
                             customActions={executableActions}
                         />

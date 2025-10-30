@@ -27,7 +27,7 @@ export function getSchemaForWorkflowType(workflowType: string): WorkflowSchema {
 export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
     constraints: {
         draggable: false,
-        deletable: true,
+        deletable: "if-disconnected",
         canAdd: true,
         canDuplicate: true,
         connectable: true,
@@ -67,7 +67,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             constraints: {
                 isGroup: true,
                 blockedChildrenTypes: ['group'],
-                deletable: true,
+                deletable: "true",
                 canAdd: true,
                 selectable: false,
                 focusable: false,
@@ -263,7 +263,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 },
             },
             constraints: {
-                deletable: true,
+                deletable: "true",
                 canAdd: true,
             },
             defaultData: {
@@ -328,7 +328,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 },
             },
             constraints: {
-                deletable: true,
+                deletable: "true",
                 canAdd: true,
             },
             defaultData: {
@@ -387,7 +387,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 },
             },
             constraints: {
-                deletable: true,
+                deletable: "if-disconnected",
                 canAdd: true,
                 canDuplicate: false,
             },
@@ -458,7 +458,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 },
             },
             constraints: {
-                deletable: true,
+                deletable: "if-disconnected",
                 canAdd: true,
                 canDuplicate: false,
             },
@@ -606,7 +606,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 },
             },
             constraints: {
-                deletable: true,
+                deletable: "if-disconnected",
                 canAdd: true,
                 canDuplicate: false,
             },
@@ -709,7 +709,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 },
             },
             constraints: {
-                deletable: true,
+                deletable: "if-disconnected",
                 canAdd: true,
                 canDuplicate: false,
             },

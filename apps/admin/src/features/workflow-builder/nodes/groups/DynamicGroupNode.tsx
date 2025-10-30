@@ -1,9 +1,9 @@
 import { Button, cn, Input } from '@synteraiq/design-system';
-import { useReactFlow } from '@xyflow/react';
+import { useReactFlow, getOutgoers, useNodes, useEdges } from '@xyflow/react';
 import { Check, Grid, Pencil } from 'lucide-react';
-import { memo, useCallback, useState } from 'react';
+import { memo, useCallback, useState, useMemo } from 'react';
 import { useNodeDeletion } from '../../hooks/use-node-deletion';
-import { getConstraintValue } from '../../model/workflow-constants';
+import { getDeletableConstraintValue } from '../../model/workflow-constants';
 import { NodeExecutionData } from '../../model/workflow-schema.types';
 import { useWorkflowSchemaContext } from '../../providers/use-workflow-schema-context';
 import { AddNodeButton } from '../../ui/AddNodeButton/AddNodeButton';
@@ -44,6 +44,10 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
   const { getNodes, setNodes } = useReactFlow();
   const { deleteNode } = useNodeDeletion();
 
+  // Get reactive nodes and edges arrays
+  const nodes = useNodes();
+  const edges = useEdges();
+
   // Label editing state
   const [isEditingLabel, setIsEditingLabel] = useState(false);
   const [editedLabel, setEditedLabel] = useState(data.label);
@@ -52,8 +56,29 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
   const allowedNodeTypes = getAllowedChildrenTypes(type);
   const blockedNodeTypes = getBlockedChildrenTypes(type);
 
-  // Check if this node is deletable
-  const isDeletable = getConstraintValue('deletable', nodeSchema, schema);
+  // Get current node object
+  const currentNode = useMemo(() => nodes.find(n => n.id === id), [nodes, id]);
+
+  // Calculate if node can be deleted based on connections
+  const deletableConstraint = getDeletableConstraintValue(nodeSchema, schema);
+  const hasOutgoingConnections = currentNode
+      ? getOutgoers(currentNode, nodes, edges).length > 0
+      : false;
+
+  let canShowDelete = false;
+  let isDeleteDisabled = false;
+  let deleteDisabledReason: string | undefined;
+
+  if (deletableConstraint === "true") {
+      canShowDelete = true;
+  } else if (deletableConstraint === "if-disconnected") {
+      canShowDelete = true; // Show button always
+      if (hasOutgoingConnections) {
+          isDeleteDisabled = true;
+          deleteDisabledReason = "Cannot delete group with outgoing connections";
+      }
+  }
+  // if deletableConstraint === "false", canShowDelete remains false
 
   // Get child nodes count - only show add button when empty (sequential behavior)
   const childNodes = getNodes().filter(node => node.parentId === id);
@@ -187,7 +212,9 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
         {/* Options menu with delete */}
         <NodeOptionsMenu
           onDelete={handleDelete}
-          isDeletable={isDeletable && !readonly}
+          isDeletable={canShowDelete && !readonly}
+          isDeleteDisabled={isDeleteDisabled}
+          deleteDisabledReason={deleteDisabledReason}
           deleteLabel="Delete group and all children"
         />
       </div>

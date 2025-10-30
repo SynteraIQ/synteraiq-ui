@@ -3,7 +3,7 @@ import { useReactFlow, type Edge } from '@xyflow/react';
 import { useWorkflowSchemaContext } from '../providers/use-workflow-schema-context';
 import { recalculateLayout } from '../utils/workflow-utils';
 import { NodeType } from '../model/workflow-schema.types';
-import { getConstraintValue } from '../model/workflow-constants';
+import { getDeletableConstraintValue } from '../model/workflow-constants';
 
 /**
  * Reconnects edges when deleting a node between existing connections
@@ -119,9 +119,21 @@ export const useNodeDeletion = () => {
 
             // Check if node can be deleted
             const nodeSchema = getNodeSchema(node.type as NodeType);
-            if (getConstraintValue('deletable', nodeSchema, schema) === false) {
+            const deletableValue = getDeletableConstraintValue(nodeSchema, schema);
+            
+            if (deletableValue === "false") {
                 console.warn('Node cannot be deleted:', nodeId);
                 return;
+            }
+
+            // Check for outgoing connections if conditionally deletable
+            if (deletableValue === "if-disconnected") {
+                const currentEdges = getEdges();
+                const hasOutgoing = currentEdges.some(e => e.source === nodeId);
+                if (hasOutgoing) {
+                    console.warn('Node cannot be deleted - has outgoing connections:', nodeId);
+                    return;
+                }
             }
 
             console.log(`🗑️ Starting deletion of node ${nodeId}`);

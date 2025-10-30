@@ -26,7 +26,7 @@ export interface WorkflowSchema {
     selectable?: boolean;
 
     /** Can nodes be deleted globally */
-    deletable?: boolean;
+    deletable?: "true" | "false" | "if-disconnected";
 
     /** Can nodes be focused globally */
     focusable?: boolean;
@@ -184,7 +184,7 @@ export interface NodeSchema {
     /** Can this node type be selected */
     selectable?: boolean;
     /** Can this node type be deleted */
-    deletable?: boolean;
+    deletable?: "true" | "false" | "if-disconnected";
     /** Can this node type be focused */
     focusable?: boolean;
     /** Can this node type be resized */

@@ -72,7 +72,7 @@ export const AOPProjectDetailView = ({ projectId }: AOPProjectDetailViewProps) =
             {project.description && (
               <InfoRow label="Description" value={project.description} multiline />
             )}
-            <InfoRow label="Department" value={project.department_id} />
+            <InfoRow label="Department" value={project.department_id || '-'} />
             <InfoRow label="Fiscal Year" value={project.fiscal_year} />
           </CardContent>
         </Card>

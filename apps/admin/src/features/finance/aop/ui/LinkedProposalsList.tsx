@@ -177,7 +177,6 @@ export const LinkedProposalsList = ({ proposals, isLoading }: LinkedProposalsLis
         columns={columns}
         data={proposals}
         onRowClick={handleProposalClick}
-        emptyMessage="No linked proposals found"
       />
     </div>
   );

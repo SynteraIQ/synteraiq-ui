@@ -22,7 +22,9 @@ export interface AopProject {
   status: string;
   statusSemantic?: 'success' | 'error' | 'warning' | 'info' | 'processing' | 'neutral'; // Backend semantic status
   statusLabel?: string; // Backend display label
+  fiscal_year?: number; // 🆕 Fiscal year
   category?: string; // Project category
+  location?: string; // 🆕 Project location
   currency?: string; // Currency code (e.g., "INR")
   amount_unit?: string; // Amount unit (e.g., "actual")
   wbs_number?: string | null; // WBS number

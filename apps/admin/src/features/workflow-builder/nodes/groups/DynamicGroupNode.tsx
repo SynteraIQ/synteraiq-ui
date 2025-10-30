@@ -206,6 +206,7 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
             blockedNodeTypes={blockedNodeTypes}
             onNodeSelect={handleAddNode}
             closeOnSelect={true}
+            blockedNodeCategories={['Triggers']}
           />
         )}
 

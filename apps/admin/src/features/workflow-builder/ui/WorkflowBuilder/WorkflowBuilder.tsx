@@ -917,6 +917,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                         allowedNodeTypes={paletteFilter?.allowedNodeTypes}
                         blockedNodeTypes={paletteFilter?.blockedNodeTypes}
                         closeOnSelect={paletteFilter?.closeOnSelect}
+                        blockedNodeCategories={paletteFilter?.blockedNodeCategories}
                     />
                 )}
             </div>

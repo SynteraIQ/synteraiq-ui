@@ -49,6 +49,7 @@ export interface PaletteFilter {
     allowedNodeTypes?: NodeType[];
     blockedNodeTypes?: NodeType[];
     closeOnSelect?: boolean;
+    blockedNodeCategories?: string[];
 }
 
 /** Options for adding a node to the workflow */

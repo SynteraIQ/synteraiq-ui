@@ -405,6 +405,7 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
                         ]}
                         onNodeSelect={createNode}
                         closeOnSelect={true}
+                        blockedNodeCategories={['Triggers']}
                     />
                 </div>
             )}

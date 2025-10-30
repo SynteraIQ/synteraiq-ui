@@ -11,6 +11,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
 import { parseErrorResponse } from '@/src/utils/error-handler';
 import { buildQueryParams, PaginatedResponse } from '@/src/utils/pagination-utils';
+import { buildPlaybookEndpoint } from '@/src/utils/api-url-builder';
+import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
 
 import type { paths, components } from '../model/generated-types';
 import { Approval, ApprovalListItem } from '../model/types';
@@ -154,15 +156,19 @@ const convertApprovalListItem = (item: ApprovalListItem): Approval => {
  * Hook to fetch approvals metadata (filter options)
  */
 export const useApprovalMetadata = () => {
+  const { playbookSlug } = usePlaybookRoute();
+
   return useQuery<ApprovalsMetadata>({
-    queryKey: ['approvals', 'metadata'],
+    queryKey: ['approvals', 'metadata', playbookSlug],
+    enabled: !!playbookSlug,
     queryFn: async () => {
-      const response = await fetchClient('/finance/capex/approvals/metadata');
-      
+      const endpoint = buildPlaybookEndpoint(playbookSlug, 'approvals', 'metadata');
+      const response = await fetchClient(endpoint);
+
       if (!response.ok) {
         throw new Error('Failed to fetch approvals metadata');
       }
-      
+
       return response.json();
     },
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
@@ -175,10 +181,12 @@ export const useApprovalMetadata = () => {
  * Hook to fetch approvals list with filters
  */
 export const useApprovalList = (params: ApprovalsListParams = {}) => {
-  const queryKey = ['approvals', 'list', params];
-  
+  const { playbookSlug } = usePlaybookRoute();
+  const queryKey = ['approvals', 'list', playbookSlug, params];
+
   return useQuery<ApprovalsListResponse>({
     queryKey,
+    enabled: !!playbookSlug,
     queryFn: async () => {
       // Use common utility to build query params
       const queryParams = buildQueryParams({
@@ -192,9 +200,10 @@ export const useApprovalList = (params: ApprovalsListParams = {}) => {
         sort_by: 'started_at',
         sort_order: 'desc'
       });
-      
-      // Always use search endpoint for consistency
-      const response = await fetchClient(`/finance/capex/approvals/search?${queryParams}`);
+
+      // Build slug-based endpoint: /playbooks/{playbook_slug}/approvals/search
+      const endpoint = buildPlaybookEndpoint(playbookSlug, 'approvals', 'search');
+      const response = await fetchClient(`${endpoint}?${queryParams}`);
       
       if (!response.ok) {
         throw new Error('Failed to fetch approvals');
@@ -225,24 +234,29 @@ export const useApprovalList = (params: ApprovalsListParams = {}) => {
  */
 export const useApprovalAction = () => {
   const queryClient = useQueryClient();
-  
+  const { playbookSlug } = usePlaybookRoute();
+
   return useMutation({
-    mutationFn: async ({ 
-      approvalId, 
-      action, 
+    mutationFn: async ({
+      approvalId,
+      action,
       reason,
       comment,
       ...additionalFields
-    }: { 
-      approvalId: string; 
+    }: {
+      approvalId: string;
       action: 'approve' | 'reject' | 'hold' | 'release';
       reason?: string;
       comment?: string;
       [key: string]: any; // Allow additional fields
     }) => {
+      if (!playbookSlug) {
+        throw new Error('playbookSlug is required for approval actions');
+      }
+
       // Prepare request body with reason as primary field
       const requestBody: Record<string, any> = {};
-      
+
       // Use reason as the primary field (backend expects this)
       if (reason) {
         requestBody.reason = reason;
@@ -250,15 +264,17 @@ export const useApprovalAction = () => {
         // Fallback to comment if reason not provided (backward compatibility)
         requestBody.reason = comment;
       }
-      
+
       // Include any additional fields that might be ignored by backend
       Object.keys(additionalFields).forEach(key => {
         if (additionalFields[key] !== undefined) {
           requestBody[key] = additionalFields[key];
         }
       });
-      
-      const response = await fetchClient(`/finance/capex/approvals/${approvalId}/${action}`, {
+
+      // Build slug-based endpoint: /playbooks/{playbook_slug}/approvals/{approvalId}/{action}
+      const endpoint = buildPlaybookEndpoint(playbookSlug, 'approvals', `${approvalId}/${action}`);
+      const response = await fetchClient(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

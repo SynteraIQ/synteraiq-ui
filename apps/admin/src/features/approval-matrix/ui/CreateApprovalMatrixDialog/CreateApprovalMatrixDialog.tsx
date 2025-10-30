@@ -20,7 +20,9 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue
+  SelectValue,
+  FormField,
+  FormSection
 } from '@synteraiq/design-system';
 import { Plus, X } from 'lucide-react';
 import { useCreateApprovalMatrix } from '../../api/useCreateApprovalMatrix';
@@ -151,11 +153,12 @@ export const CreateApprovalMatrixDialog = ({
         {/* Content */}
         <div className="px-6 py-4 space-y-6 max-h-[calc(90vh-140px)] overflow-y-auto">
           {/* Basic Info */}
-          <div className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="matrixName" className="text-xs font-medium text-muted-foreground">
-                Matrix Name
-              </Label>
+          <FormSection>
+            <FormField
+              id="matrixName"
+              label="Matrix Name"
+              error={errors.matrixName}
+            >
               <Input
                 id="matrixName"
                 value={matrixName}
@@ -163,15 +166,13 @@ export const CreateApprovalMatrixDialog = ({
                 placeholder="e.g., ₹5L-10L Budgeted"
                 className={`h-8 text-sm ${errors.matrixName ? 'border-destructive' : ''}`}
               />
-              {errors.matrixName && (
-                <p className="text-[11px] text-destructive">{errors.matrixName}</p>
-              )}
-            </div>
+            </FormField>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="matrixDescription" className="text-xs font-medium text-muted-foreground">
-                Description <span className="text-muted-foreground/50">(optional)</span>
-              </Label>
+            <FormField
+              id="matrixDescription"
+              label="Description"
+              optional
+            >
               <Input
                 id="matrixDescription"
                 value={matrixDescription}
@@ -179,18 +180,17 @@ export const CreateApprovalMatrixDialog = ({
                 placeholder="Brief description of this approval rule"
                 className="h-8 text-sm"
               />
-            </div>
-          </div>
+            </FormField>
+          </FormSection>
 
           {/* Conditions */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-semibold text-foreground">Conditions</h4>
-
+          <FormSection title="Conditions">
             <div className="grid grid-cols-3 gap-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="amountMin" className="text-xs font-medium text-muted-foreground">
-                  Min Amount
-                </Label>
+              <FormField
+                id="amountMin"
+                label="Min Amount"
+                error={errors.amountMin}
+              >
                 <div className="relative">
                   <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">₹</span>
                   <Input
@@ -202,15 +202,14 @@ export const CreateApprovalMatrixDialog = ({
                     className={`h-8 text-sm pl-6 ${errors.amountMin ? 'border-destructive' : ''}`}
                   />
                 </div>
-                {errors.amountMin && (
-                  <p className="text-[11px] text-destructive">{errors.amountMin}</p>
-                )}
-              </div>
+              </FormField>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="amountMax" className="text-xs font-medium text-muted-foreground">
-                  Max Amount <span className="text-muted-foreground/50">(optional)</span>
-                </Label>
+              <FormField
+                id="amountMax"
+                label="Max Amount"
+                optional
+                error={errors.amountMax}
+              >
                 <div className="relative">
                   <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">₹</span>
                   <Input
@@ -222,15 +221,12 @@ export const CreateApprovalMatrixDialog = ({
                     className={`h-8 text-sm pl-6 ${errors.amountMax ? 'border-destructive' : ''}`}
                   />
                 </div>
-                {errors.amountMax && (
-                  <p className="text-[11px] text-destructive">{errors.amountMax}</p>
-                )}
-              </div>
+              </FormField>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="category" className="text-xs font-medium text-muted-foreground">
-                  Category
-                </Label>
+              <FormField
+                id="category"
+                label="Category"
+              >
                 <Select value={category} onValueChange={(value) => setCategory(value as 'budgeted' | 'unbudgeted')}>
                   <SelectTrigger id="category" className="h-8 text-sm">
                     <SelectValue />
@@ -240,14 +236,16 @@ export const CreateApprovalMatrixDialog = ({
                     <SelectItem value="unbudgeted">Unbudgeted</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
+              </FormField>
             </div>
 
             <div className="grid grid-cols-3 gap-3">
-              <div className="space-y-1.5 col-span-1">
-                <Label htmlFor="priority" className="text-xs font-medium text-muted-foreground">
-                  Priority
-                </Label>
+              <FormField
+                id="priority"
+                label="Priority"
+                helpText="1-100, higher checked first"
+                className="col-span-1"
+              >
                 <Input
                   id="priority"
                   type="number"
@@ -258,10 +256,9 @@ export const CreateApprovalMatrixDialog = ({
                   max="100"
                   className="h-8 text-sm"
                 />
-                <p className="text-[11px] text-muted-foreground">1-100, higher checked first</p>
-              </div>
+              </FormField>
             </div>
-          </div>
+          </FormSection>
 
           {/* Approval Levels */}
           <div className="space-y-3">

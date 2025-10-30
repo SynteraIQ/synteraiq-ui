@@ -1,7 +1,7 @@
 import { Node, Edge } from '@xyflow/react';
 import { NodeType, WorkflowSchema } from '../model/workflow-schema.types';
 import { applySchemaConstraints } from '../model/schema-parser';
-import { getGroupLayoutConfig, updateGroupDimensionsAndCenter } from '../nodes/groups/group-node.utils';
+import { getGroupLayoutConfig, updateGroupDimensionsAndCenter, calculateRequiredGroupWidth, calculateRequiredGroupHeight } from '../nodes/groups/group-node.utils';
 import { getLayoutDimensions, WORKFLOW_DEFAULTS } from '../model/workflow-constants';
 import { applyAutoLayout, applyAutoLayoutToGroupChildren, LayoutDirection } from '../hooks/use-auto-layout';
 

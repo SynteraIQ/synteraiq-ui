@@ -86,6 +86,15 @@ export function validateField(
         }
     }
 
+    // Type-specific validation for JSON
+    if (schema.type === 'json' && typeof value === 'string' && value) {
+        try {
+            JSON.parse(value);
+        } catch (err) {
+            return `${schema.label} must be valid JSON`;
+        }
+    }
+
     return null;
 }
 

@@ -111,13 +111,17 @@ export function getHeaderConfig(
     nodeType: NodeType
 ): NonNullable<NodeSchema['header']> & { deletable: boolean } {
     const nodeSchema = schema?.nodeSchemas[nodeType];
+    
+    // Get constraint value and convert to boolean
+    const deletableValue = getConstraintValue('deletable', nodeSchema, schema);
+    const deletable = typeof deletableValue === 'boolean' ? deletableValue : deletableValue === 'true';
 
     return {
         icon: nodeSchema?.header?.icon,
         iconBackground: nodeSchema?.header?.iconBackground || 'bg-primary',
         iconColor: nodeSchema?.header?.iconColor || 'text-primary-foreground',
         textColor: nodeSchema?.header?.textColor || 'text-foreground',
-        deletable: getConstraintValue('deletable', nodeSchema, schema),
+        deletable,
     };
 }
 

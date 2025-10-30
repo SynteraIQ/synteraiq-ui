@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
+import { buildPlaybookEndpoint } from '@/src/utils/api-url-builder';
+import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
 
 interface ProjectAllocation {
   aop_project_id: string;
@@ -22,27 +24,32 @@ interface AllocateFromProjectsResponse {
 
 /**
  * Hook for HOD to allocate budgets from AOP projects to cross-util request.
- * 
+ *
  * Used during approval action - HOD selects projects and amounts.
  * Backend creates CrossUtilizationAllocation records.
- * 
+ *
  * If total >= requested: should_auto_complete_spg = true
  */
 export const useAllocateFromProjects = () => {
   const queryClient = useQueryClient();
+  const { playbookSlug } = usePlaybookRoute();
 
   return useMutation({
     mutationFn: async ({ requestId, allocations }: AllocateFromProjectsRequest) => {
-      const response = await fetchClient(
-        `/finance/cross-utilization/${requestId}/allocate-from-projects`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(allocations),
-        }
-      );
+      if (!playbookSlug) {
+        throw new Error('playbookSlug is required to allocate from projects');
+      }
+
+      // Build slug-based endpoint: /playbooks/{playbook_slug}/cross-utilization/{requestId}/allocate-from-projects
+      const endpoint = buildPlaybookEndpoint(playbookSlug, 'cross-utilization', `${requestId}/allocate-from-projects`);
+
+      const response = await fetchClient(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(allocations),
+      });
 
       if (!response.ok) {
         const error = await response.json();
@@ -54,8 +61,8 @@ export const useAllocateFromProjects = () => {
     },
     onSuccess: (data, variables) => {
       // Invalidate cross-util request to refresh allocations
-      queryClient.invalidateQueries({ queryKey: ['cross-util-request', variables.requestId] });
-      queryClient.invalidateQueries({ queryKey: ['cross-util-requests'] });
+      queryClient.invalidateQueries({ queryKey: ['cross-util-request', playbookSlug, variables.requestId] });
+      queryClient.invalidateQueries({ queryKey: ['cross-util-requests', playbookSlug] });
     },
   });
 };

@@ -6,6 +6,8 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
+import { buildPlaybookEndpoint } from '@/src/utils/api-url-builder';
+import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
 import type {
   CrossUtilizationRequest,
   CrossUtilizationAllocation,
@@ -20,11 +22,15 @@ export const useFetchCrossUtilRequest = (
   options: UseFetchCrossUtilRequestOptions = {}
 ) => {
   const { enabled = true } = options;
+  const { playbookSlug } = usePlaybookRoute();
 
   return useQuery({
-    queryKey: ['cross-util-request', requestId],
+    queryKey: ['cross-util-request', playbookSlug, requestId],
     queryFn: async () => {
-      const response = await fetchClient(`/finance/cross-utilization/${requestId}`, {
+      // Build slug-based endpoint: /playbooks/{playbook_slug}/cross-utilization/{requestId}
+      const endpoint = buildPlaybookEndpoint(playbookSlug, 'cross-utilization', requestId);
+
+      const response = await fetchClient(endpoint, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -47,7 +53,7 @@ export const useFetchCrossUtilRequest = (
         allocations: (allocations || []) as CrossUtilizationAllocation[],
       };
     },
-    enabled: enabled && !!requestId,
+    enabled: enabled && !!requestId && !!playbookSlug,
     staleTime: 10 * 1000, // 10 seconds
     gcTime: 5 * 60 * 1000, // 5 minutes
   });

@@ -38,7 +38,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
         defaultVerticalOffset: 100,
         defaultNodeSize: {
             width: 300,
-            height: 100,
+            height: 120,
         },
         defaultGroupSize: {
             width: 500,

@@ -41,11 +41,15 @@ export type NodeSelectCallback = (node: Node, executionData?: any) => void;
 /** Callback when a node is clicked */
 export type NodeClickCallback = (node: Node) => void;
 
+/** Callback when manual trigger is activated */
+export type ManualTriggerCallback = (nodeData: Record<string, unknown>) => void;
+
 /** Palette filter configuration */
 export interface PaletteFilter {
     allowedNodeTypes?: NodeType[];
     blockedNodeTypes?: NodeType[];
     closeOnSelect?: boolean;
+    blockedNodeCategories?: string[];
 }
 
 /** Options for adding a node to the workflow */
@@ -79,6 +83,7 @@ export interface WorkflowSchemaContextValue {
     onNodeActions?: NodeActionsCallback;
     onSelectNode?: NodeSelectCallback;
     onNodeClick?: NodeClickCallback;
+    onManualTrigger?: ManualTriggerCallback;
     setSchema: (schema: WorkflowSchema) => void;
     setReadonly: (readonly: boolean) => void;
     setOnNodeClick: (callback: NodeClickCallback | undefined) => void;
@@ -123,6 +128,7 @@ interface WorkflowSchemaProviderProps {
     initialReadonly?: boolean;
     onNodeActions?: NodeActionsCallback;
     onSelectNode?: NodeSelectCallback;
+    onManualTrigger?: ManualTriggerCallback;
 }
 
 /**
@@ -144,6 +150,7 @@ export function WorkflowSchemaProvider({
     initialReadonly = false,
     onNodeActions,
     onSelectNode,
+    onManualTrigger,
 }: WorkflowSchemaProviderProps) {
     const [schema, setSchema] = useState<WorkflowSchema | null>(initialSchema);
     const [readonly, setReadonly] = useState<boolean>(initialReadonly);
@@ -379,6 +386,7 @@ export function WorkflowSchemaProvider({
             onNodeActions,
             onSelectNode,
             onNodeClick,
+            onManualTrigger,
             setSchema,
             setReadonly,
             setOnNodeClick,
@@ -419,6 +427,7 @@ export function WorkflowSchemaProvider({
             onNodeActions,
             onSelectNode,
             onNodeClick,
+            onManualTrigger,
             getNodeSchema,
             getHandlesForNode,
             getConstraints,

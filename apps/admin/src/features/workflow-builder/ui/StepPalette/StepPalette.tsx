@@ -13,6 +13,7 @@ interface StepPaletteProps {
     allowedNodeTypes?: NodeType[];
     blockedNodeTypes?: NodeType[];
     closeOnSelect?: boolean;
+    blockedNodeCategories?: string[];
 }
 
 interface StepTypeItem {
@@ -24,7 +25,7 @@ interface GroupedSteps {
     [category: string]: StepTypeItem[];
 }
 
-export function StepPalette({ onAddStep, allowedNodeTypes, blockedNodeTypes, closeOnSelect = false }: StepPaletteProps) {
+export function StepPalette({ onAddStep, allowedNodeTypes, blockedNodeTypes, closeOnSelect = false, blockedNodeCategories }: StepPaletteProps) {
     const { schema, closePalette } = useWorkflowSchemaContext();
 
     // Group step types by category with filtering
@@ -74,8 +75,15 @@ export function StepPalette({ onAddStep, allowedNodeTypes, blockedNodeTypes, clo
             });
         });
 
+        // Filter out blocked categories
+        if (blockedNodeCategories && blockedNodeCategories.length > 0) {
+            blockedNodeCategories.forEach(cat => {
+                delete groups[cat];
+            });
+        }
+
         return groups;
-    }, [schema, allowedNodeTypes, blockedNodeTypes]);
+    }, [schema, allowedNodeTypes, blockedNodeTypes, blockedNodeCategories]);
 
     // Get icon component from schema
     const getIconComponent = (iconName?: string) => {

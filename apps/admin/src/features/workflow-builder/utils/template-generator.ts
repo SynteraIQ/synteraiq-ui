@@ -7,15 +7,7 @@ import type { Node, Edge } from '@xyflow/react';
 export function createEmptyTemplate(): { nodes: Node[]; edges: Edge[] } {
     return {
         nodes: [
-            {
-                id: 'start-1',
-                type: 'start',
-                position: { x: 400, y: 100 },
-                data: {
-                    nodeType: 'start',
-                    label: 'Start',
-                },
-            },
+
         ],
         edges: [],
     };

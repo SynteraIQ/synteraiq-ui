@@ -51,6 +51,16 @@ interface AOPProjectDetail {
   priority?: string;
   status?: string;
   fiscal_year?: number;
+  // 🆕 Additional fields from Excel
+  category?: string;
+  location?: string;
+  io_wbs_issued?: boolean;
+  wbs_number?: string;
+  covered_in_mytp?: boolean;
+  currency?: string;
+  created_at?: string;
+  updated_at?: string;
+  // Relationships
   years: AOPProjectYear[];
   budget_summary?: BudgetSummary;  // 🆕 Enhancement 4
   linked_proposals?: LinkedProposal[];  // 🆕 Enhancement 3

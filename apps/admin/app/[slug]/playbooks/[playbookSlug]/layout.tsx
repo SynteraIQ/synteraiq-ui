@@ -74,7 +74,7 @@ export default function PlaybookLayout({ children }: PlaybookLayoutProps) {
     <>
       {/* Playbook Submenu Navigation */}
       <PlaybookSubNavWithDropdown
-        playbookInfo={playbookInfo}
+        playbook={playbookInfo}
         tabs={submenuTabs}
         currentPath={pathname}
         onNavigate={handleNavigate}

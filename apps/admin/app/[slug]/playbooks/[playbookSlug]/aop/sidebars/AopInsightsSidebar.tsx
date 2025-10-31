@@ -19,19 +19,22 @@ import { useAopIQ } from '@/src/providers/AopIQContext';
 export function AopInsightsSidebar() {
   const { uploadHistory, paginatedUploads, selectedUpload, totalCount } = useAopIQ();
 
+  // Ensure paginatedUploads is always an array
+  const safeUploads = Array.isArray(paginatedUploads) ? paginatedUploads : [];
+
   // Calculate insights from current page results (dynamic with search)
-  const totalUploadsOnPage = paginatedUploads?.length || 0;
-  const successfulUploads = paginatedUploads?.filter(u => {
+  const totalUploadsOnPage = safeUploads.length;
+  const successfulUploads = safeUploads.filter(u => {
     const semantic = u.status_semantic || u.statusSemantic;
     return semantic === 'success' || u.status === 'SUCCESS' || u.status === 'success' || u.status === 'active';
-  }).length || 0;
-  const failedUploads = paginatedUploads?.filter(u => {
+  }).length;
+  const failedUploads = safeUploads.filter(u => {
     const semantic = u.status_semantic || u.statusSemantic;
     return semantic === 'error' || u.status === 'FAILED' || u.status === 'failed';
-  }).length || 0;
+  }).length;
   const successRate = totalUploadsOnPage > 0 ? Math.round((successfulUploads / totalUploadsOnPage) * 100) : 0;
-  const recentUploads = paginatedUploads?.slice(0, 3) || [];
-  
+  const recentUploads = safeUploads.slice(0, 3);
+
   // Total count from backend (includes all search results across pages)
   const totalUploads = totalCount || 0;
 

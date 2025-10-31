@@ -5,14 +5,13 @@ import { ProposalsList } from '@/src/features/proposals/ui/ProposalsList/Proposa
 import { useAuth } from '@/src/providers/AuthContext';
 import { useProposalIQ } from '@/src/providers/ProposalIQContext';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
-import { Button, IQPanelView, useIqPanel, PlaybookSubNavWithDropdown, getPlaybookColors, linearTokens } from '@synteraiq/design-system';
+import { Button, IQPanelView, useIqPanel, linearTokens } from '@synteraiq/design-system';
 import { PlusIcon } from 'lucide-react';
 import { usePathname, useRouter, useParams, useSearchParams } from 'next/navigation';
 import { ProposalDetailsSidebar } from '../sidebars/ProposalDetailsSidebar';
 import { ProposalInsightsSidebar } from '../sidebars/ProposalInsightsSidebar';
 import { ProposalWorkflowSidebar } from '../sidebars/ProposalWorkflowSidebar';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
-import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
 import { useMemo } from 'react';
 
 export const ProposalsListViewComponent = () => {
@@ -23,7 +22,6 @@ export const ProposalsListViewComponent = () => {
     const slug = params?.slug as string;
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
     const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
-    const colors = getPlaybookColors('capex');
 
     // Playbook context is guaranteed by layout - no need to check
     const {
@@ -80,17 +78,7 @@ export const ProposalsListViewComponent = () => {
 
     return (
         <IQPanelView quickActions={quickActions} sidebarTabs={sidebarTabs} inputPlaceholder="Ask about proposals, templates, workflows, or get best practices..." >
-            <PlaybookSubNavWithDropdown
-                playbook={{
-                    name: 'AI CapEx Assistant',
-                    slug: 'capex',
-                    color: colors.hex
-                }}
-                tabs={CAPEX_SUBMENU_TABS_V2}
-                baseHref={`/${slug}/playbooks/capex`}
-                currentPath={pathname}
-                onNavigate={(path) => router.push(path)}
-            />
+            {/* Submenu is rendered by layout - no need to render here */}
 
             <ProposalsList
                 proposals={paginatedProposals}

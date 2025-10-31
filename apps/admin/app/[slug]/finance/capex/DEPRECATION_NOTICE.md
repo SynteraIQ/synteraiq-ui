@@ -1,37 +1,42 @@
 # CapEx Account-Level Routes - Deprecation Notice
 
-## Status: DEPRECATED (Phase 1 Cleanup Complete)
+## Status: DEPRECATED (Phase 1 & 2A Complete)
 
 The routes under `/[slug]/finance/capex/` are being phased out in favor of playbook-level routes at `/[slug]/playbooks/[playbookSlug]/`.
 
 ---
 
-## Phase 1 Cleanup (COMPLETED)
+## Phase 1 Cleanup (✅ COMPLETED)
 
 ### Deleted Routes
 - ✅ `left-sidebar-example/` - Example code, no longer needed
 - ✅ `iowbs/` - Old IO/WBS route, no longer maintained
 - ✅ `upload/` - Redundant with AOP upload functionality
 
+**Impact:** Removed 8 files, ~1,678 lines of code
+
 ---
 
-## Phase 2 Migration (PENDING)
+## Phase 2A: Remove Duplicates (✅ COMPLETED)
 
-### Duplicate Routes (to be removed)
-These routes are **exact duplicates** of playbook-level functionality:
+### Deleted Duplicate Routes
+These routes were **exact duplicates** of playbook-level functionality and have been removed:
 
-| Account-Level Route | Playbook-Level Route | Status |
-|---------------------|---------------------|--------|
-| `/finance/capex/aop/` | `/playbooks/capex/aop/` | ✅ Playbook version active |
-| `/finance/capex/approvals/` | `/playbooks/capex/approvals/` | ✅ Playbook version active |
-| `/finance/capex/projects/` | `/playbooks/capex/projects/` | ✅ Playbook version active |
-| `/finance/capex/proposals/` | `/playbooks/capex/proposals/` | ✅ Playbook version active |
-| `/finance/capex/cross-utilization/` | `/playbooks/capex/cross-utilization/` | ✅ Playbook version active |
+- ✅ `aop/` → Use `/playbooks/capex/aop/`
+- ✅ `approvals/` → Use `/playbooks/capex/approvals/`
+- ✅ `projects/` → Use `/playbooks/capex/projects/`
+- ✅ `proposals/` → Use `/playbooks/capex/proposals/`
+- ✅ `cross-utilization/` → Use `/playbooks/capex/cross-utilization/`
 
-**Action Required:** Remove these duplicate directories once migration is complete.
+**Impact:** Removed 29 files, ~5,000+ lines of duplicate code
 
-### Unique Routes (to be migrated)
-These routes have unique functionality that needs to be moved to playbook level:
+---
+
+## Phase 2B: Migrate Unique Features (PENDING)
+
+## Remaining Routes
+
+These routes have unique functionality that need to be moved to playbook level:
 
 | Route | Purpose | Migration Status |
 |-------|---------|------------------|
@@ -91,5 +96,23 @@ rm -rf apps/admin/app/[slug]/finance/capex/
 
 ---
 
+## Summary
+
+### Completed
+- ✅ Phase 1: Removed example code and unused routes (8 files, ~1,678 lines)
+- ✅ Phase 2A: Removed duplicate routes (29 files, ~5,000+ lines)
+
+### Total Impact
+- **37 files deleted**
+- **~6,678 lines of code removed**
+- **Zero functionality loss** - All features available at playbook level
+
+### Remaining Work (Phase 2B)
+- 6 unique routes to migrate (analytics, ask, runs, workflow, landing page, components)
+- Update hardcoded URLs in config files
+- Add redirects for backward compatibility
+
+---
+
 **Last Updated:** 2025-10-31
-**Status:** Phase 1 Complete, Phase 2 Pending
+**Status:** Phase 1 & 2A Complete, Phase 2B Pending

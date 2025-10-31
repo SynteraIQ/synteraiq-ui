@@ -231,6 +231,9 @@ export interface NodeSchema {
     [key: string]: unknown;
   };
 
+  /** Conditional branching configuration (optional) */
+  conditionals?: ConditionalsConfig;
+
 }
 
 
@@ -272,6 +275,8 @@ export interface HandleSchema {
     strokeColor?: string;
     /** Animated connection line (optional) */
     animated?: boolean;
+    /** Position offset for multiple handles (optional) */
+    offset?: { x: number; y: number };
   };
 
   /** Label for the handle (optional - visual enhancement) */
@@ -386,6 +391,99 @@ export type DataFieldType =
   | 'select'
   | 'radio'
   | 'multiselect';
+
+// ============================================================================
+// CONDITIONAL BRANCHING
+// ============================================================================
+
+/**
+ * Schema definition for a conditional field
+ * Defines what fields are available for conditional rules
+ */
+export interface ConditionalFieldSchema {
+  /** Field key (e.g., 'budget_value') */
+  key: string;
+
+  /** Human-readable label */
+  label: string;
+
+  /** Field data type */
+  type: DataFieldType;
+
+  /** Minimum value (optional - for number types) */
+  min?: number;
+
+  /** Maximum value (optional - for number types) */
+  max?: number;
+
+  /** Custom conditions (optional - uses defaults if not provided) */
+  conditions?: string[];
+}
+
+/**
+ * Configuration for conditional branching on a node type
+ * Defined in the node schema to enable conditional logic
+ */
+export interface ConditionalsConfig {
+  /** Allow multiple AND conditions within a group */
+  allowMultipleAnds: boolean;
+
+  /** Allow multiple OR groups */
+  allowMultipleOrs: boolean;
+
+  /** Allow users to add custom dynamic conditions beyond predefined fields */
+  allowDynamicConditions: boolean;
+
+  /** Available fields for conditional rules */
+  fields: ConditionalFieldSchema[];
+}
+
+/**
+ * Default condition operators for conditional logic
+ */
+export type ConditionOperator =
+  | 'equals'
+  | 'not_equals'
+  | 'greater_than'
+  | 'less_than'
+  | 'greater_than_or_equal'
+  | 'less_than_or_equal'
+  | 'contains'
+  | 'not_contains'
+  | 'is_empty'
+  | 'is_not_empty';
+
+/**
+ * Instance-level condition data stored in node.data
+ * Represents the actual configured conditional rules for a node instance
+ */
+export interface ConditionalInstance {
+  /** OR groups - at least one group must evaluate to true */
+  groups: ConditionalGroup[];
+}
+
+/**
+ * A group of conditions combined with AND logic
+ * All conditions in the group must evaluate to true
+ */
+export interface ConditionalGroup {
+  /** AND conditions within this group */
+  conditions: Condition[];
+}
+
+/**
+ * A single condition rule
+ */
+export interface Condition {
+  /** Field key from ConditionalFieldSchema */
+  field: string;
+
+  /** Comparison operator */
+  operator: ConditionOperator | string;
+
+  /** Value to compare against */
+  value: any;
+}
 
 
 

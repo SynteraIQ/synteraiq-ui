@@ -1,7 +1,7 @@
 import { memo, useCallback, useState, useMemo } from 'react';
 import { useReactFlow, NodeResizer, useNodes, useEdges, getOutgoers, type Node as ReactFlowNode } from '@xyflow/react';
 import { cn } from '@synteraiq/design-system';
-import { Copy } from 'lucide-react';
+import { Copy, Workflow } from 'lucide-react';
 import { DynamicNodeProps } from './dynamic-node.types';
 import { useWorkflowSchemaContext } from '../../providers/use-workflow-schema-context';
 import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
@@ -60,8 +60,7 @@ import { validateNodeData } from '../../utils/workflow-validation';
 export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     const [dialogOpen, setDialogOpen] = useState(false);
     const { setNodes, getEdges } = useReactFlow();
-    const { schema, getHandlesForNode, getConfigDataSchema, readonly, onNodeActions, onSelectNode, onNodeClick, onManualTrigger, addNode } = useWorkflowSchemaContext();
-    const handles = getHandlesForNode(data.nodeType);
+    const { schema, getHandlesForNode, getHandlesForNodeInstance, getConfigDataSchema, readonly, onNodeActions, onSelectNode, onNodeClick, onManualTrigger, addNode, openConditionalPanel } = useWorkflowSchemaContext();
     const dataSchema = getConfigDataSchema(data.nodeType);
     const dimensionClasses = useNodeDimensions(data.nodeType, id);
 
@@ -79,24 +78,65 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     // Get current node object
     const currentNode = useMemo(() => nodes.find(n => n.id === id), [nodes, id]);
 
+    // Get handles - use instance-aware method to support conditional branching
+    const handles = useMemo(() => {
+        if (currentNode) {
+            return getHandlesForNodeInstance(currentNode);
+        }
+        return getHandlesForNode(data.nodeType);
+    }, [currentNode, getHandlesForNodeInstance, getHandlesForNode, data.nodeType]);
+
     // Validate node data (only in builder mode, not execution view)
     const isValid = useMemo(() => {
         if (!currentNode || !schema || readonly) return true;
         return validateNodeData(currentNode, schema);
     }, [currentNode, schema, readonly]);
 
-    // Check if canAdd is enabled and node has no outgoing connections
+    // Check if canAdd is enabled
     const canAdd = getConstraintValue('canAdd', nodeSchema, schema);
 
-    // Check for outgoing connections using getOutgoers utility
-    const hasOutgoingConnections = currentNode
-        ? getOutgoers(currentNode, nodes, edges).length > 0
-        : false;
-    const showAddButton = canAdd && !hasOutgoingConnections && !readonly;
+    // Check if this node has conditionals configured
+    const hasConditionals = !!currentNode?.data.conditionals;
 
-    // Find the source handle for node creation (position depends on layout direction)
+    // Check for outgoing connections - different logic for conditional vs non-conditional nodes
+    const hasOutgoingConnections = useMemo(() => {
+        if (!currentNode) return false;
+        return getOutgoers(currentNode, nodes, edges).length > 0;
+    }, [currentNode, nodes, edges]);
+
+    // For conditional nodes, check each handle separately
+    const hasTrueConnection = useMemo(() => {
+        if (!currentNode || !hasConditionals) return false;
+        return edges.some(edge => 
+            edge.source === currentNode.id && 
+            edge.sourceHandle?.includes('-true')
+        );
+    }, [currentNode, edges, hasConditionals]);
+
+    const hasFalseConnection = useMemo(() => {
+        if (!currentNode || !hasConditionals) return false;
+        return edges.some(edge => 
+            edge.source === currentNode.id && 
+            edge.sourceHandle?.includes('-false')
+        );
+    }, [currentNode, edges, hasConditionals]);
+
+    // Show add button logic
+    const showAddButton = canAdd && !hasOutgoingConnections && !readonly && !hasConditionals;
+    const showTrueAddButton = canAdd && !hasTrueConnection && !readonly && hasConditionals;
+    const showFalseAddButton = canAdd && !hasFalseConnection && !readonly && hasConditionals;
+
+    // Find the source handles for node creation
     const sourceHandle = useMemo(() => {
-        return handles.find(h => h.type === 'source');
+        return handles.find(h => h.type === 'source' && !h.id.includes('-true') && !h.id.includes('-false'));
+    }, [handles]);
+
+    const trueSourceHandle = useMemo(() => {
+        return handles.find(h => h.type === 'source' && h.id.includes('-true'));
+    }, [handles]);
+
+    const falseSourceHandle = useMemo(() => {
+        return handles.find(h => h.type === 'source' && h.id.includes('-false'));
     }, [handles]);
 
     // Get parent's blocked children types if this node is inside a parent
@@ -121,6 +161,32 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
             initialData,
         });
     }, [id, sourceHandle, addNode]);
+
+    // Create node from True handle
+    const createNodeFromTrue = useCallback((nodeType: string, initialData?: Record<string, unknown>) => {
+        if (!trueSourceHandle) {
+            console.error('[DynamicNode] No true source handle found');
+            return;
+        }
+        addNode(nodeType, {
+            sourceNodeId: id,
+            sourceHandleId: trueSourceHandle.id,
+            initialData,
+        });
+    }, [id, trueSourceHandle, addNode]);
+
+    // Create node from False handle
+    const createNodeFromFalse = useCallback((nodeType: string, initialData?: Record<string, unknown>) => {
+        if (!falseSourceHandle) {
+            console.error('[DynamicNode] No false source handle found');
+            return;
+        }
+        addNode(nodeType, {
+            sourceNodeId: id,
+            sourceHandleId: falseSourceHandle.id,
+            initialData,
+        });
+    }, [id, falseSourceHandle, addNode]);
 
     // Use node deletion hook
     const { deleteNode } = useNodeDeletion();
@@ -202,6 +268,17 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     const executableActions = useMemo(() => {
         const actions = [];
 
+        // Add "Configure/Edit Conditionals" action (only in builder mode and if conditionals are configured)
+        if (!readonly && currentNode && nodeSchema?.conditionals && openConditionalPanel) {
+            const hasConditionals = !!currentNode.data.conditionals;
+            actions.push({
+                label: hasConditionals ? 'Edit Conditionals' : 'Configure Conditionals',
+                icon: <Workflow className="h-4 w-4" />,
+                onClick: () => openConditionalPanel(id),
+                variant: 'default' as const,
+            });
+        }
+
         // Add duplicate action (only in builder mode and if allowed)
         if (!readonly && currentNode && canDuplicate) {
             actions.push({
@@ -218,7 +295,7 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
         }
 
         return actions;
-    }, [onNodeActions, currentNode, proposalExecutionData, readonly, handleDuplicate, canDuplicate]);
+    }, [onNodeActions, currentNode, proposalExecutionData, readonly, handleDuplicate, canDuplicate, nodeSchema, openConditionalPanel, id]);
 
     /**
      * Handle form cancel
@@ -262,6 +339,10 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
             console.log('[DynamicNode] No action taken - missing dataSchema or in readonly mode');
         }
     }, [onNodeClick, currentNode, data.nodeType, onSelectNode, proposalExecutionData, dataSchema, readonly, id]);
+
+    // Extract offsets from handle styles for dynamic button positioning
+    const getTrueOffset = () => trueSourceHandle?.style?.offset || { x: 0, y: 0 };
+    const getFalseOffset = () => falseSourceHandle?.style?.offset || { x: 0, y: 0 };
 
     return (
         <>
@@ -404,6 +485,71 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
                             ...parentBlockedTypes
                         ]}
                         onNodeSelect={createNode}
+                        closeOnSelect={true}
+                        blockedNodeCategories={['Triggers']}
+                    />
+                </div>
+            )}
+
+            {/* Conditional Add Buttons - True and False branches */}
+            {showTrueAddButton && trueSourceHandle && (
+                <div
+                    style={{
+                        position: 'absolute',
+                        ...(trueSourceHandle.position === 'bottom' ? {
+                            // Vertical: center on handle, push further down below label
+                            left: `calc(50% + ${getTrueOffset().x}px)`,
+                            bottom: '-52px',  // Further down to be below label
+                            transform: 'translateX(-50%)',
+                        } : {
+                            // Horizontal: push further right in front of label
+                            right: '-52px',  // Further right to be in front of label
+                            top: `calc(50% + ${getTrueOffset().y}px)`,
+                            transform: 'translateY(-50%)',
+                        }),
+                        pointerEvents: 'all',
+                    }}
+                    className="nodrag nopan"
+                >
+                    <AddNodeButton
+                        allowedNodeTypes={trueSourceHandle.connection?.allowedNodeTypes}
+                        blockedNodeTypes={[
+                            ...(trueSourceHandle.connection?.blockedNodeTypes || []),
+                            ...parentBlockedTypes
+                        ]}
+                        onNodeSelect={createNodeFromTrue}
+                        closeOnSelect={true}
+                        blockedNodeCategories={['Triggers']}
+                    />
+                </div>
+            )}
+
+            {showFalseAddButton && falseSourceHandle && (
+                <div
+                    style={{
+                        position: 'absolute',
+                        ...(falseSourceHandle.position === 'bottom' ? {
+                            // Vertical: center on handle, push further down below label
+                            left: `calc(50% + ${getFalseOffset().x}px)`,
+                            bottom: '-52px',  // Further down to be below label
+                            transform: 'translateX(-50%)',
+                        } : {
+                            // Horizontal: push further right in front of label
+                            right: '-52px',  // Further right to be in front of label
+                            top: `calc(50% + ${getFalseOffset().y}px)`,
+                            transform: 'translateY(-50%)',
+                        }),
+                        pointerEvents: 'all',
+                    }}
+                    className="nodrag nopan"
+                >
+                    <AddNodeButton
+                        allowedNodeTypes={falseSourceHandle.connection?.allowedNodeTypes}
+                        blockedNodeTypes={[
+                            ...(falseSourceHandle.connection?.blockedNodeTypes || []),
+                            ...parentBlockedTypes
+                        ]}
+                        onNodeSelect={createNodeFromFalse}
                         closeOnSelect={true}
                         blockedNodeCategories={['Triggers']}
                     />

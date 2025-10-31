@@ -266,6 +266,26 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 deletable: "true",
                 canAdd: true,
             },
+            conditionals: {
+                allowMultipleAnds: true,
+                allowMultipleOrs: true,
+                allowDynamicConditions: true,
+                fields: [
+                    {
+                        key: 'budget_value',
+                        label: 'Budget Value',
+                        type: 'number',
+                        min: 0,
+                        conditions: ['greater_than', 'less_than', 'equals', 'greater_than_or_equal', 'less_than_or_equal'],
+                    },
+                    {
+                        key: 'urgency',
+                        label: 'Urgency Level',
+                        type: 'select',
+                        conditions: ['equals', 'not_equals'],
+                    },
+                ],
+            },
             defaultData: {
                 nodeType: 'approval',
                 label: 'Approval',

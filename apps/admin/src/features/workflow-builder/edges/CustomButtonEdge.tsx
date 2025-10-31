@@ -32,7 +32,7 @@ export const CustomButtonEdge = memo(({
     data,
 }: EdgeProps) => {
     const { getNode } = useReactFlow();
-    const { schema, getHandlesForNode, addNode } = useWorkflowSchemaContext();
+    const { schema, getHandlesForNode, addNode, openConditionalPanel } = useWorkflowSchemaContext();
     const nodes = useNodes();
 
     // Get the source node to find its handles
@@ -74,6 +74,9 @@ export const CustomButtonEdge = memo(({
         });
     }, [source, sourceHandleId, addNode]);
 
+    // Determine if this is a conditional edge (True/False)
+    const isConditionalEdge = sourceHandleId?.includes('-true') || sourceHandleId?.includes('-false');
+
     // Calculate edge path and label position
     const [edgePath, labelX, labelY] = getBezierPath({
         sourceX,
@@ -86,8 +89,11 @@ export const CustomButtonEdge = memo(({
 
     return (
         <>
-            <BaseEdge id={id} path={edgePath} />
-            {canAddNode && (
+            <BaseEdge 
+                id={id} 
+                path={edgePath}
+            />
+            {canAddNode && !isConditionalEdge && (
                 <EdgeLabelRenderer>
                     <div
                         style={{

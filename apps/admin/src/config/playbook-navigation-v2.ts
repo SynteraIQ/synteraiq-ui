@@ -22,6 +22,12 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
     type: 'link'
   },
   {
+    id: 'budget',
+    label: 'Budget',
+    route: '/budget',
+    type: 'link'
+  },
+  {
     id: 'projects',
     label: 'Projects',
     route: '/projects',

@@ -17,11 +17,6 @@ import {
   Input,
   Label,
   Textarea,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
 } from '@synteraiq/design-system';
 import { useCreateBusinessRole } from '../../api/useCreateBusinessRole';
 import type { BusinessRoleScope, BusinessRoleCategory } from '../../model/types';
@@ -39,7 +34,7 @@ export const CreateBusinessRoleDialog = ({
 
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
-  const [scope, setScope] = useState<BusinessRoleScope>('department');
+  const [scope, setScope] = useState<BusinessRoleScope>('account');
   const [category, setCategory] = useState<BusinessRoleCategory>('approval');
   const [description, setDescription] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -92,7 +87,7 @@ export const CreateBusinessRoleDialog = ({
       // Reset and close
       setCode('');
       setName('');
-      setScope('department');
+      setScope('account');
       setCategory('approval');
       setDescription('');
       setErrors({});
@@ -160,41 +155,8 @@ export const CreateBusinessRoleDialog = ({
             </p>
           </div>
 
-          {/* Scope */}
-          <div className="space-y-2">
-            <Label htmlFor="scope">Scope</Label>
-            <Select value={scope} onValueChange={(value) => setScope(value as BusinessRoleScope)}>
-              <SelectTrigger className="h-9">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="account">Account</SelectItem>
-                <SelectItem value="workspace">Workspace</SelectItem>
-                <SelectItem value="department">Department</SelectItem>
-                <SelectItem value="project">Project</SelectItem>
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground">
-              Where this role operates (most roles are Department-level)
-            </p>
-          </div>
-
-          {/* Category */}
-          <div className="space-y-2">
-            <Label htmlFor="category">Category</Label>
-            <Select value={category} onValueChange={(value) => setCategory(value as BusinessRoleCategory)}>
-              <SelectTrigger className="h-9">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="approval">Approval</SelectItem>
-                <SelectItem value="finance">Finance</SelectItem>
-                <SelectItem value="operations">Operations</SelectItem>
-                <SelectItem value="technical">Technical</SelectItem>
-                <SelectItem value="executive">Executive</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          {/* Scope - Hidden, defaults to 'account' */}
+          {/* Category - Hidden, defaults to 'approval' */}
 
           {/* Description */}
           <div className="space-y-2">

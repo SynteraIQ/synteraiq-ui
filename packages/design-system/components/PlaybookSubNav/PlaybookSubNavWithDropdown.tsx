@@ -153,9 +153,13 @@ export const PlaybookSubNavWithDropdown: React.FC<PlaybookSubNavWithDropdownProp
                   'transition-colors duration-150',
                   'flex items-center gap-1',
                   'hover:bg-muted/50',
-                  isActive && 'bg-muted/70 text-foreground',
+                  isActive && 'bg-muted/70',
                   !isActive && 'text-muted-foreground'
                 )}
+                style={isActive ? {
+                  color: playbook.color,
+                  backgroundColor: `${playbook.color}15`
+                } : undefined}
               >
                 {tab.label}
                 {isDropdown && (
@@ -164,6 +168,7 @@ export const PlaybookSubNavWithDropdown: React.FC<PlaybookSubNavWithDropdownProp
                       'h-3.5 w-3.5 transition-transform duration-200',
                       isOpen && 'rotate-180'
                     )}
+                    style={isActive ? { color: playbook.color } : undefined}
                   />
                 )}
               </button>
@@ -193,9 +198,13 @@ export const PlaybookSubNavWithDropdown: React.FC<PlaybookSubNavWithDropdownProp
                           'text-[13px] font-medium',
                           'transition-colors duration-150',
                           'hover:bg-muted',
-                          itemActive && 'bg-muted text-foreground',
+                          itemActive && 'bg-muted',
                           !itemActive && 'text-muted-foreground'
                         )}
+                        style={itemActive ? {
+                          color: playbook.color,
+                          backgroundColor: `${playbook.color}10`
+                        } : undefined}
                       >
                         <div className="flex flex-col">
                           <span>{item.label}</span>

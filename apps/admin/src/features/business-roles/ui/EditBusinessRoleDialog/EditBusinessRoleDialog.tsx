@@ -17,11 +17,6 @@ import {
   Input,
   Label,
   Textarea,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
 } from '@synteraiq/design-system';
 import { useUpdateBusinessRole } from '../../api/useUpdateBusinessRole';
 import type { BusinessRole, BusinessRoleCategory } from '../../model/types';
@@ -118,19 +113,7 @@ export const EditBusinessRoleDialog = ({
             </p>
           </div>
 
-          {/* Scope (Read-only) */}
-          <div className="space-y-2">
-            <Label htmlFor="scope">Scope</Label>
-            <Input
-              id="scope"
-              className="h-9 bg-muted capitalize"
-              value={role.scope}
-              disabled
-            />
-            <p className="text-xs text-muted-foreground">
-              Scope cannot be changed after creation
-            </p>
-          </div>
+          {/* Scope - Hidden */}
 
           {/* Name */}
           <div className="space-y-2">
@@ -149,25 +132,7 @@ export const EditBusinessRoleDialog = ({
             )}
           </div>
 
-          {/* Category */}
-          <div className="space-y-2">
-            <Label htmlFor="category">Category</Label>
-            <Select 
-              value={category || 'approval'} 
-              onValueChange={(value) => setCategory(value as BusinessRoleCategory)}
-            >
-              <SelectTrigger className="h-9">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="approval">Approval</SelectItem>
-                <SelectItem value="finance">Finance</SelectItem>
-                <SelectItem value="operations">Operations</SelectItem>
-                <SelectItem value="technical">Technical</SelectItem>
-                <SelectItem value="executive">Executive</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          {/* Category - Hidden */}
 
           {/* Description */}
           <div className="space-y-2">

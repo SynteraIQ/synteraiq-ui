@@ -67,9 +67,21 @@ export default function PlaybookLayout({ children }: PlaybookLayoutProps) {
     color: effectiveColors.hex,
   };
 
+  // Get submenu tabs based on playbook code
+  const submenuTabs = getPlaybookSubMenuTabsV2(effectivePlaybook.code.toLowerCase());
+
   return (
     <>
-      {/* Submenu is rendered by individual view components (ProposalsListView, etc.) */}
+      {/* Playbook Submenu Navigation */}
+      <PlaybookSubNavWithDropdown
+        playbookInfo={playbookInfo}
+        tabs={submenuTabs}
+        currentPath={pathname}
+        onNavigate={handleNavigate}
+        baseHref={baseHref}
+      />
+
+      {/* Page Content */}
       {children}
     </>
   );

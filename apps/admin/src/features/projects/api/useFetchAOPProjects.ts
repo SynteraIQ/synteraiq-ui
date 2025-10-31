@@ -15,8 +15,6 @@ export const useFetchAOPProjects = (options: UseFetchAOPProjectsOptions) => {
     queryKey: ['aop-projects', playbookSlug, workspaceSlug],
     enabled,
     queryFn: async () => {
-      console.log('Fetching AOP projects...');
-
       // Build path-based URL: /playbooks/{playbook_slug}/aop/projects
       const searchParams = new URLSearchParams();
       if (workspaceSlug) {
@@ -30,12 +28,10 @@ export const useFetchAOPProjects = (options: UseFetchAOPProjectsOptions) => {
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error('Failed to fetch AOP projects:', response.status, errorText);
         throw new Error(`Failed to fetch AOP projects: ${response.status}`);
       }
 
       const data = await response.json();
-      console.log('AOP projects response:', data);
 
       // Handle different response structures
       // Backend returns response in format: {success: true, data: Array, message: string}
@@ -64,7 +60,6 @@ export const useFetchAOPProjects = (options: UseFetchAOPProjectsOptions) => {
       // Don't retry on timeout or client errors (4xx)
       if (error instanceof Error) {
         if (error.message.includes('timeout') || error.message.includes('4')) {
-          console.warn('Not retrying AOP projects fetch due to timeout or client error:', error.message);
           return false;
         }
       }

@@ -224,14 +224,7 @@ export function WorkspacesList({
                 <div className="flex items-center gap-2">
                     <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
                     <p className={linearTokens.text.body.small}>
-                        {totalFilteredCount === totalCount 
-                            ? `${totalCount} workspaces` 
-                            : `Showing ${totalFilteredCount} of ${totalCount} workspaces`}
-                        {searchQuery && (
-                            <span className="text-primary ml-1">
-                                • 1 filter active
-                            </span>
-                        )}
+                        {totalCount} workspaces
                     </p>
                 </div>
                 
@@ -322,7 +315,7 @@ export function WorkspacesList({
                     {/* Summary */}
                     <div className="flex justify-center">
                         <span className={linearTokens.text.body.small}>
-                            Showing {displayedWorkspaces.length} of {totalFilteredCount} workspaces
+                            Showing {displayedWorkspaces.length} of {totalCount} workspaces
                         </span>
                     </div>
                 </div>

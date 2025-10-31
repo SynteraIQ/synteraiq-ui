@@ -268,14 +268,7 @@ export function ProposalsList({
         <div className="flex items-center gap-2">
           <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
           <p className={linearTokens.text.body.small}>
-            {totalFilteredCount === totalCount 
-              ? `${totalCount} proposals` 
-              : `Showing ${totalFilteredCount} of ${totalCount} proposals`}
-            {(statusFilter || categoryFilter || timeFilter !== '30' || searchQuery) && (
-              <span className="text-primary ml-1">
-                • {[statusFilter, categoryFilter, timeFilter !== '30' ? true : null, searchQuery ? true : null].filter(Boolean).length} filter(s) active
-              </span>
-            )}
+            {totalCount} proposals
           </p>
         </div>
         
@@ -432,7 +425,7 @@ export function ProposalsList({
           {/* Summary */}
           <div className="flex justify-center">
             <span className={linearTokens.text.body.small}>
-              Showing {displayedProposals.length} of {totalFilteredCount} proposals
+              Showing {displayedProposals.length} of {totalCount} proposals
             </span>
           </div>
         </div>

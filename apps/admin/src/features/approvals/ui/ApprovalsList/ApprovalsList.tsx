@@ -282,14 +282,7 @@ export function ApprovalsList({
         <div className="flex items-center gap-2">
           <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
           <p className={linearTokens.text.body.small}>
-            {totalFilteredCount === totalCount 
-              ? `${totalCount} approvals` 
-              : `Showing ${totalFilteredCount} of ${totalCount} approvals`}
-            {(statusFilter || categoryFilter || timeFilter !== '30' || searchQuery) && (
-              <span className="text-primary ml-1">
-                • {[statusFilter, categoryFilter, timeFilter !== '30' ? true : null, searchQuery ? true : null].filter(Boolean).length} filter(s) active
-              </span>
-            )}
+            {totalCount} approvals
           </p>
         </div>
         
@@ -423,7 +416,7 @@ export function ApprovalsList({
           {/* Summary */}
           <div className="flex justify-center">
             <span className={linearTokens.text.body.small}>
-              Showing {displayedApprovals.length} of {totalFilteredCount} approvals
+              Showing {displayedApprovals.length} of {totalCount} approvals
             </span>
           </div>
         </div>

@@ -205,7 +205,7 @@ export function AopUploadHistoryList({
           {/* Summary */}
           <div className="flex justify-center">
             <span className={linearTokens.text.body.small}>
-              Showing {displayedUploads.length} of {totalFilteredCount} uploads
+              Showing {displayedUploads.length} of {totalCount} uploads
             </span>
           </div>
         </div>

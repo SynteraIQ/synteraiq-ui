@@ -82,14 +82,7 @@ export function ProjectList({
         <div className="flex items-center gap-2">
           <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
           <p className={linearTokens.text.body.small}>
-            {totalFilteredCount === totalCount 
-              ? `${totalCount} projects` 
-              : `Showing ${totalFilteredCount} of ${totalCount} projects`}
-            {(statusFilter || typeFilter || timeFilter !== '30' || searchQuery) && (
-              <span className="text-primary ml-1">
-                • {[statusFilter, typeFilter, timeFilter !== '30' ? true : null, searchQuery ? true : null].filter(Boolean).length} filter(s) active
-              </span>
-            )}
+            {totalCount} projects
           </p>
         </div>
         
@@ -221,7 +214,7 @@ export function ProjectList({
           {/* Summary */}
           <div className="flex justify-center">
             <span className={linearTokens.text.body.small}>
-              Showing {displayedProjects.length} of {totalFilteredCount} projects
+              Showing {displayedProjects.length} of {totalCount} projects
             </span>
           </div>
         </div>

@@ -7,12 +7,12 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { useRouter, useParams, useSearchParams } from 'next/navigation';
+import { useRouter, usePathname, useParams, useSearchParams } from 'next/navigation';
 import { 
   LinearTable, 
   type LinearTableColumn, 
   IQPanelView, 
-  
+  PlaybookSubNavWithDropdown, 
   getPlaybookColors,
   AddButton,
   Badge,
@@ -28,6 +28,7 @@ import { useFetchApprovalMatrices } from '@/src/features/approval-matrix/api/use
 import { useDeleteApprovalMatrix } from '@/src/features/approval-matrix/api/useDeleteApprovalMatrix';
 import { CreateApprovalMatrixDialog } from '@/src/features/approval-matrix/ui/CreateApprovalMatrixDialog/CreateApprovalMatrixDialog';
 import { EditApprovalMatrixDialog } from '@/src/features/approval-matrix/ui/EditApprovalMatrixDialog/EditApprovalMatrixDialog';
+import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
 import type { ApprovalMatrix } from '@/src/features/approval-matrix/model/types';
 import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
 
@@ -201,7 +202,17 @@ export const ApprovalMatricesIQView = () => {
       quickActions={quickActions}
       inputPlaceholder="Ask about approval matrices, configuration, or role mapping..."
     >
-      {/* Submenu is rendered by layout - no need to render here */}
+      <PlaybookSubNavWithDropdown
+        playbook={{
+          name: 'AI CapEx Assistant',
+          slug: 'capex',
+          color: colors.hex
+        }}
+        tabs={CAPEX_SUBMENU_TABS_V2}
+        baseHref={`/${slug}/playbooks/${playbookSlug}`}
+        currentPath={pathname}
+        onNavigate={(path) => router.push(path)}
+      />
 
       <div className="space-y-4">
         {/* Header */}

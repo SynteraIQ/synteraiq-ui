@@ -1,20 +1,23 @@
 'use client';
 
 import { FormProposal } from "@/src/features/proposals/ui/FormProposal";
-import { useIqPanel, IQPanelView } from "@synteraiq/design-system";
+import { useIqPanel, IQPanelView, PlaybookSubNavWithDropdown, getPlaybookColors } from "@synteraiq/design-system";
 import { toast } from "sonner";
 import { exportWithPermissions } from "@/src/features/compliance/hoc/export-with-permissions";
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
-import { useRouter, useParams, useSearchParams } from 'next/navigation';
+import { useRouter, usePathname, useParams, useSearchParams } from 'next/navigation';
 import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
+import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
 
 export const CreateProposalViewComponent = () => {
     const router = useRouter();
+    const pathname = usePathname();
     const searchParams = useSearchParams();
     const params = useParams();
     const slug = params?.slug as string;
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
     const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
+    const colors = getPlaybookColors('capex');
 
     // Playbook context is guaranteed by layout - no need to check
     const { updateActiveView, SidebarButton } = useIqPanel();
@@ -39,7 +42,18 @@ export const CreateProposalViewComponent = () => {
     };
 
     return <IQPanelView quickActions={quickActions}>
-        {/* Submenu is rendered by layout - no need to render here */}
+        <PlaybookSubNavWithDropdown
+            playbook={{
+                name: 'AI CapEx Assistant',
+                slug: 'capex',
+                color: colors.hex
+            }}
+            tabs={CAPEX_SUBMENU_TABS_V2}
+            baseHref={prefix + '/finance/capex'}
+            currentPath={pathname}
+            queryParams={searchParams}
+            onNavigate={(path) => router.push(path)}
+        />
 
         {/* Workflow is now handled automatically by autonomous agents */}
 

@@ -1,13 +1,14 @@
 import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
 import { ApprovalsList } from '@/src/features/approvals/ui/ApprovalsList/ApprovalsList';
-import { IQPanelView, useIqPanel, linearTokens } from '@synteraiq/design-system';
-import { useRouter, useParams, useSearchParams } from 'next/navigation';
+import { IQPanelView, useIqPanel, PlaybookSubNavWithDropdown, getPlaybookColors, linearTokens } from '@synteraiq/design-system';
+import { useRouter, usePathname, useParams, useSearchParams } from 'next/navigation';
 import { ApprovalDetailsSidebar } from '../../sidebars/ApprovalDetailsSidebar';
 import { ApprovalInsightsSidebar } from '../../sidebars/ApprovalInsightsSidebar';
 import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar';
 import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
+import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
 
 export const ApprovalsListViewComponent = () => {
     // Playbook context is guaranteed by layout - no need to check
@@ -69,7 +70,17 @@ export const ApprovalsListViewComponent = () => {
             ]}
 
         >
-            {/* Submenu is rendered by layout - no need to render here */}
+            <PlaybookSubNavWithDropdown
+                playbook={{
+                    name: 'AI CapEx Assistant',
+                    slug: 'capex',
+                    color: colors.hex
+                }}
+                tabs={CAPEX_SUBMENU_TABS_V2}
+                baseHref={`/${slug}/playbooks/${playbookSlug}`}
+                currentPath={pathname}
+                onNavigate={(path) => router.push(path)}
+            />
 
             <ApprovalsList
                 approvals={approvals}

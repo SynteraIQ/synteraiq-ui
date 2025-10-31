@@ -1,4 +1,4 @@
-import { IQPanelView, linearTokens } from '@synteraiq/design-system';
+import { IQPanelView, PlaybookSubNavWithDropdown, getPlaybookColors, linearTokens } from '@synteraiq/design-system';
 import { ProjectList } from '@/src/features/projects/ui/ProjectList';
 import { useProjectIQ } from '@/src/providers/ProjectIQContext';
 import { ProjectDetailsTabWrapper } from '../sidebars/ProjectDetailsTabWrapper';
@@ -6,16 +6,19 @@ import { ProjectInsightsSidebar } from '../sidebars/ProjectInsightsSidebar';
 import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
-import { useRouter, useParams, useSearchParams } from 'next/navigation';
+import { useRouter, usePathname, useParams, useSearchParams } from 'next/navigation';
+import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
 
 export const ProjectListViewComponent = () => {
     const router = useRouter();
+    const pathname = usePathname();
     const searchParams = useSearchParams();
     const params = useParams();
     const slug = params?.slug as string;
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
     const playbookSlug = params?.playbookSlug as string;
     const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
+    const colors = getPlaybookColors('capex');
 
     // Playbook context is guaranteed by layout - no need to check
     const {
@@ -36,7 +39,17 @@ export const ProjectListViewComponent = () => {
                 { id: 'details', label: 'Details', component: <ProjectDetailsTabWrapper /> },
             ]}
         >
-            {/* Submenu is rendered by layout - no need to render here */}
+            <PlaybookSubNavWithDropdown
+                playbook={{
+                    name: 'AI CapEx Assistant',
+                    slug: 'capex',
+                    color: colors.hex
+                }}
+                tabs={CAPEX_SUBMENU_TABS_V2}
+                baseHref={`/${slug}/playbooks/${playbookSlug}`}
+                currentPath={pathname}
+                onNavigate={(path) => router.push(path)}
+            />
 
             <ProjectList
                 project={projects}

@@ -111,7 +111,7 @@ export function ProjectList({
       label: 'Budget',
       render: (project: AopProject) => (
         <span className="text-sm font-medium text-foreground">
-          {project.budgetDisplay || formatCurrency(project.total_budget || 0)}
+          {project.total_budget_display || project.budgetDisplay || formatCurrency(project.total_budget || 0)}
         </span>
       )
     },

@@ -55,12 +55,18 @@ export function ProjectInsightsSidebar() {
 
 
 
-  // Format budget in Crores (values are already in Lacs, so divide by 100)
+  // Format budget in Crores (values are absolute rupees)
   const formatBudget = (amount: number) => {
-    if (!amount || amount === 0) return '0 Cr';
-    const crores = amount / 100; // Convert Lacs to Crores (100 Lacs = 1 Crore)
-    // Always show full number without abbreviations
-    return `${Math.round(crores).toLocaleString('en-IN')} Cr`;
+    if (!amount || amount === 0) return '₹0';
+    if (amount >= 10000000) {
+      const crores = amount / 10000000;
+      return `₹${crores.toFixed(2)} Cr`;
+    } else if (amount >= 100000) {
+      const lakhs = amount / 100000;
+      return `₹${lakhs.toFixed(2)} L`;
+    } else {
+      return `₹${amount.toLocaleString('en-IN')}`;
+    }
   };
 
 

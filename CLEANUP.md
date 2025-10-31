@@ -84,27 +84,27 @@ const effectivePlaybook = playbook || {
 
 ## Navigation & Routing
 
-### Dual Navigation Systems
+### ~~Dual Navigation Systems~~ ✅ RESOLVED
 
-**Issue:** Two separate navigation systems exist
+**Issue:** ~~Two separate navigation systems exist~~ **FIXED**
 
-**Systems:**
-1. **Old Sidebar**: `apps/admin/src/ui/Sidebar.tsx`
-2. **New LeftNav**: `apps/admin/src/ui/LeftNav/LeftNav.tsx`
+**Solution Implemented (2025-10-31):**
+- ✅ Audited both navigation systems
+- ✅ Confirmed old Sidebar.tsx was NOT being used
+- ✅ Removed `apps/admin/src/ui/Sidebar.tsx` (253 lines)
+- ✅ Removed `apps/admin/src/providers/SidebarContext.tsx` (unused context)
+- ✅ LeftNav is the canonical navigation system
 
 **Current State:**
-- Both rendering in different contexts
-- LeftNav is more feature-rich with sections
-- Sidebar is simpler but still used in some flows
+- Single navigation system: LeftNav
+- Used in IQPanelWrapper for all pages
+- Clean, no duplication
 
-**Recommendation:**
-1. Audit where each navigation is used
-2. Choose one canonical navigation system
-3. Migrate all usage to chosen system
-4. Remove deprecated navigation
-5. Consolidate navigation state management
+**Files Removed:**
+- `apps/admin/src/ui/Sidebar.tsx`
+- `apps/admin/src/providers/SidebarContext.tsx`
 
-**Priority:** High (confusing codebase, maintenance burden)
+**Priority:** ~~High~~ **COMPLETED**
 
 ### Workspaces Hidden But Still Accessible
 

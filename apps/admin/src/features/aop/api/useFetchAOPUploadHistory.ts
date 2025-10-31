@@ -48,11 +48,11 @@ export const useFetchAOPUploadHistory = (params: FetchAOPUploadHistoryParams) =>
 
       const result = await response.json();
 
-      // Handle the backend response structure with meta.pagination
-      // Backend returns: { data: [...], meta: { pagination: { page, page_size, total, total_pages } } }
-      
+      // Handle the backend response structure
+      // Backend returns: { success: true, data: { items: [...], total, page, page_size, total_pages }, message, timestamp }
+
       // Check if backend returns error or empty response
-      if (!result) {
+      if (!result || !result.data) {
         return {
           items: [],
           total: 0,
@@ -62,16 +62,15 @@ export const useFetchAOPUploadHistory = (params: FetchAOPUploadHistoryParams) =>
         };
       }
 
-      // Handle both success response and direct data response
-      const data = result.data || [];
-      const pagination = result.meta?.pagination;
-      
+      // Extract data from the new response structure
+      const responseData = result.data;
+
       return {
-        items: data,
-        total: pagination?.total || data.length,
-        page: pagination?.page || page,
-        page_size: pagination?.page_size || page_size,
-        total_pages: pagination?.total_pages || Math.ceil((pagination?.total || data.length) / page_size),
+        items: responseData.items || [],
+        total: responseData.total || 0,
+        page: responseData.page || page,
+        page_size: responseData.page_size || page_size,
+        total_pages: responseData.total_pages || 1,
       };
     },
     retry: (failureCount, error) => {

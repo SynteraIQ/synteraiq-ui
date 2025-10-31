@@ -7,14 +7,13 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { useRouter, usePathname, useParams } from 'next/navigation';
-import { LinearTable, type LinearTableColumn as Column, IQPanelView, PlaybookSubNavWithDropdown, getPlaybookColors, useIqPanel } from '@synteraiq/design-system';
+import { useRouter, useParams } from 'next/navigation';
+import { LinearTable, type LinearTableColumn as Column, IQPanelView, useIqPanel } from '@synteraiq/design-system';
 import { DollarSign } from 'lucide-react';
 import { formatCurrency } from '@/src/utils/format';
 import { formatDistanceToNow } from 'date-fns';
 import { useFetchCrossUtilRequests } from '@/src/features/finance/cross-utilization/api/useFetchCrossUtilRequests';
 import { CrossUtilStatusBadge } from '@/src/features/finance/cross-utilization/ui/CrossUtilStatusBadge/CrossUtilStatusBadge';
-import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
 import type { CrossUtilizationRequest } from '@/src/features/finance/cross-utilization/model/types';
 import { useCrossUtilIQ } from '@/src/providers/CrossUtilIQContext';
 import { CrossUtilDetailsSidebar } from '../sidebars/CrossUtilDetailsSidebar';
@@ -208,18 +207,8 @@ export const CrossUtilRequestsIQView = () => {
       isSidebarOpenByDefault={true}
       sidebarTabs={sidebarTabs}
     >
-      <PlaybookSubNavWithDropdown
-        playbook={{
-          name: 'AI CapEx Assistant',
-          slug: 'capex',
-          color: colors.hex
-        }}
-        tabs={CAPEX_SUBMENU_TABS_V2}
-        baseHref={`/${slug}/playbooks/${playbookSlug}`}
-        currentPath={pathname}
-        onNavigate={(path) => router.push(path)}
-      />
-      
+      {/* Submenu is rendered by layout - no need to render here */}
+
       <div className="px-6 py-4">
         <LinearTable
           data={filteredRequests}

@@ -97,9 +97,9 @@ export const useFetchAOPProjectDetail = ({
         params.append('workspace_slug', workspaceSlug);
       }
 
-      // Use playbook-based routing: /playbooks/{playbook_slug}/projects/{id}
+      // Use playbook-based routing: /playbooks/{playbook_slug}/aop/projects/{id}
       const response = await fetchClient(
-        `/playbooks/${playbookSlug}/projects/${projectId}?${params.toString()}`
+        `/playbooks/${playbookSlug}/aop/projects/${projectId}?${params.toString()}`
       );
 
       if (!response.ok) {

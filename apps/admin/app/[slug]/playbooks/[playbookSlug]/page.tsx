@@ -2,10 +2,11 @@
 
 import React from 'react';
 import { useParams } from 'next/navigation';
-import { IQPanel, IQPanelViewType, IQPanelView, getPlaybookColors } from '@synteraiq/design-system';
+import { IQPanel, IQPanelViewType, getPlaybookColors } from '@synteraiq/design-system';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { Sparkles, Zap, TrendingUp } from 'lucide-react';
 import { usePlaybookFromRoute } from '@/src/hooks/usePlaybookFromRoute';
+import { PlaybookIQPanelView } from './components/PlaybookIQPanelView';
 
 /**
  * Playbook Landing/Dashboard Page
@@ -35,10 +36,9 @@ export default function PlaybookDashboard() {
     {
       id: 'dashboard',
       mainComponent: (
-        <IQPanelView>
-          {/* Submenu is rendered by layout - no need to render here */}
+        <PlaybookIQPanelView>
           <DashboardContent playbookSlug={playbookSlug} colors={colors} />
-        </IQPanelView>
+        </PlaybookIQPanelView>
       ),
     },
   ];

@@ -1,9 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useRouter, useParams, usePathname } from 'next/navigation';
-import { PlaybookSubNavWithDropdown, getPlaybookColors } from '@synteraiq/design-system';
-import { getPlaybookSubMenuTabsV2 } from '@/src/config/playbook-navigation-v2';
+import { useRouter, useParams } from 'next/navigation';
 import { usePlaybookFromRoute } from '@/src/hooks/usePlaybookFromRoute';
 import { Loader2 } from 'lucide-react';
 
@@ -19,25 +17,17 @@ interface PlaybookLayoutProps {
  * This layout:
  * - Extracts playbook context from URL path (no query params!)
  * - Fetches real playbook data from API using slug
- * - Renders submenu once for all child views (DRY principle)
  * - Provides clean, bookmarkable URLs
+ * - Submenu is rendered by PlaybookIQPanelView wrapper component
  */
 export default function PlaybookLayout({ children }: PlaybookLayoutProps) {
   const router = useRouter();
-  const pathname = usePathname();
   const params = useParams();
   const slug = params?.slug as string;
 
   // Fetch playbook data from API using slug from URL
   // Uses placeholderData to prevent flash during navigation
   const { playbook, playbookSlug, isLoading, error } = usePlaybookFromRoute();
-
-  // Base href for navigation
-  const baseHref = playbookSlug ? `/${slug}/playbooks/${playbookSlug}` : '';
-
-  const handleNavigate = (path: string) => {
-    router.push(path);
-  };
 
   // Loading state - show only on initial load, not during navigation
   if (isLoading && !playbook) {
@@ -82,34 +72,7 @@ export default function PlaybookLayout({ children }: PlaybookLayoutProps) {
     );
   }
 
-  // Get playbook-specific colors and submenu tabs
-  const colors = getPlaybookColors(playbook.code.toLowerCase());
-  const tabs = getPlaybookSubMenuTabsV2(playbook.code.toLowerCase());
-
-  // Playbook info for submenu
-  const playbookInfo = {
-    name: playbook.name,
-    slug: playbook.slug,
-    color: colors.hex,
-  };
-
-  return (
-    <div className="flex flex-col h-full">
-      {/* Playbook Submenu - Rendered once for all child views */}
-      {tabs.length > 0 && (
-        <PlaybookSubNavWithDropdown
-          playbook={playbookInfo}
-          tabs={tabs}
-          baseHref={baseHref}
-          currentPath={pathname}
-          onNavigate={handleNavigate}
-        />
-      )}
-
-      {/* Page Content */}
-      <div className="flex-1 overflow-auto">
-        {children}
-      </div>
-    </div>
-  );
+  // Submenu is now rendered by PlaybookIQPanelView wrapper component
+  // This ensures proper positioning as first child of IQPanelView
+  return <>{children}</>;
 }

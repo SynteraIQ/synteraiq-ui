@@ -5,7 +5,8 @@ import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions'
 import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploadAopProject';
 import { AopUploadHistoryList } from '@/src/features/aop/ui/AopUploadHistoryList';
 import { useAopIQ } from '@/src/providers/AopIQContext';
-import { Button, Card, Input, IQPanelView, useIqPanel, When, linearTokens } from '@synteraiq/design-system';
+import { Button, Card, Input, useIqPanel, When, linearTokens } from '@synteraiq/design-system';
+import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { useRouter, useParams } from 'next/navigation';
 import { ChartBar, FileText, FileUp, Search, Upload, X } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -275,12 +276,11 @@ export const AopListViewComponent = () => {
 
 
     return (
-        <IQPanelView
+        <PlaybookIQPanelView
             quickActions={quickActions}
             sidebarTabs={sidebarTabs}
             inputPlaceholder="Ask about budgets, variance analysis, reallocations, or generate reports..."
         >
-            {/* Submenu is rendered by layout - no need to render here */}
 
             {/* Main Content */}
             <div className="flex-1 overflow-auto">
@@ -425,7 +425,7 @@ export const AopListViewComponent = () => {
                     onSelectUpload={handleUploadClick}
                 />
             </div>
-        </IQPanelView>
+        </PlaybookIQPanelView>
     );
 };
 

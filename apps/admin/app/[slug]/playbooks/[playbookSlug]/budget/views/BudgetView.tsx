@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { IQPanelView } from '@synteraiq/design-system';
+import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { useRouter, useParams } from 'next/navigation';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@synteraiq/design-system/shadcn/tabs';
 import { BudgetAllocationsView } from './BudgetAllocationsView';
@@ -16,8 +17,7 @@ export function BudgetView() {
   const [activeTab, setActiveTab] = useState('allocations');
 
   return (
-    <IQPanelView>
-      {/* Submenu is rendered by layout - no need to render here */}
+    <PlaybookIQPanelView>
 
       <div className="px-6 pt-2 pb-4">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -45,6 +45,6 @@ export function BudgetView() {
           </TabsContent>
         </Tabs>
       </div>
-    </IQPanelView>
+    </PlaybookIQPanelView>
   );
 }

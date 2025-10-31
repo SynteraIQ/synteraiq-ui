@@ -3,7 +3,8 @@
 import { exportWithPermissions } from "@/src/features/compliance/hoc/export-with-permissions";
 import { FormProposal } from "@/src/features/proposals/ui/FormProposal";
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
-import { IQPanelView, useIqPanel } from "@synteraiq/design-system";
+import { useIqPanel } from "@synteraiq/design-system";
+import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
@@ -60,8 +61,7 @@ export const EditProposalViewComponent = () => {
     }, [proposalId]);
 
 
-    return <IQPanelView quickActions={quickActions}>
-        {/* Submenu is rendered by layout - no need to render here */}
+    return <PlaybookIQPanelView quickActions={quickActions}>
 
         <FormProposal
             key={proposalId || 'new'}
@@ -70,7 +70,7 @@ export const EditProposalViewComponent = () => {
             onCancel={handleBack}
             proposalIdToEdit={proposalId}
         />
-    </IQPanelView>
+    </PlaybookIQPanelView>
 };
 
 export const EditProposalView = exportWithPermissions(EditProposalViewComponent, [PERMISSIONS.CAPEX_PROPOSAL.UPDATE]);

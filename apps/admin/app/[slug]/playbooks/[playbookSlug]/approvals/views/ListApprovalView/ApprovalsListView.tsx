@@ -1,6 +1,7 @@
 import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
 import { ApprovalsList } from '@/src/features/approvals/ui/ApprovalsList/ApprovalsList';
-import { IQPanelView, useIqPanel, linearTokens } from '@synteraiq/design-system';
+import { useIqPanel, linearTokens } from '@synteraiq/design-system';
+import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { ApprovalDetailsSidebar } from '../../sidebars/ApprovalDetailsSidebar';
 import { ApprovalInsightsSidebar } from '../../sidebars/ApprovalInsightsSidebar';
@@ -54,7 +55,7 @@ export const ApprovalsListViewComponent = () => {
     const quickActions = useFilteredQuickActions('approval');
 
     return (
-        <IQPanelView
+        <PlaybookIQPanelView
 
             inputPlaceholder="Ask about pending approvals, delegation, escalations, or bulk actions..."
 
@@ -69,7 +70,6 @@ export const ApprovalsListViewComponent = () => {
             ]}
 
         >
-            {/* Submenu is rendered by layout - no need to render here */}
 
             <ApprovalsList
                 approvals={approvals}
@@ -79,7 +79,7 @@ export const ApprovalsListViewComponent = () => {
                 isLoading={isLoading}
                 onAskAboutApproval={handleAskAboutApproval}
             />
-        </IQPanelView>
+        </PlaybookIQPanelView>
     );
 }
 

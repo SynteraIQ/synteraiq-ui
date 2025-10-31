@@ -5,7 +5,8 @@ import { ProposalsList } from '@/src/features/proposals/ui/ProposalsList/Proposa
 import { useAuth } from '@/src/providers/AuthContext';
 import { useProposalIQ } from '@/src/providers/ProposalIQContext';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
-import { Button, IQPanelView, useIqPanel, linearTokens } from '@synteraiq/design-system';
+import { Button, useIqPanel, linearTokens } from '@synteraiq/design-system';
+import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { PlusIcon } from 'lucide-react';
 import { usePathname, useRouter, useParams, useSearchParams } from 'next/navigation';
 import { ProposalDetailsSidebar } from '../sidebars/ProposalDetailsSidebar';
@@ -77,16 +78,14 @@ export const ProposalsListViewComponent = () => {
     ];
 
     return (
-        <IQPanelView quickActions={quickActions} sidebarTabs={sidebarTabs} inputPlaceholder="Ask about proposals, templates, workflows, or get best practices..." >
-            {/* Submenu is rendered by layout - no need to render here */}
-
+        <PlaybookIQPanelView quickActions={quickActions} sidebarTabs={sidebarTabs} inputPlaceholder="Ask about proposals, templates, workflows, or get best practices..." >
             <ProposalsList
                 proposals={paginatedProposals}
                 selectedProposal={selectedProposal}
                 onSelectProposal={handleProposalClick}
                 onAskAboutProposal={handleAskAboutProposal}
             />
-        </IQPanelView>
+        </PlaybookIQPanelView>
     );
 }
 

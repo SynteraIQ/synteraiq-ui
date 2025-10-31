@@ -1,7 +1,8 @@
 'use client';
 
 import { FormProposal } from "@/src/features/proposals/ui/FormProposal";
-import { useIqPanel, IQPanelView } from "@synteraiq/design-system";
+import { useIqPanel } from "@synteraiq/design-system";
+import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { toast } from "sonner";
 import { exportWithPermissions } from "@/src/features/compliance/hoc/export-with-permissions";
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
@@ -38,8 +39,7 @@ export const CreateProposalViewComponent = () => {
         // Error toast is already shown by FormProposal
     };
 
-    return <IQPanelView quickActions={quickActions}>
-        {/* Submenu is rendered by layout - no need to render here */}
+    return <PlaybookIQPanelView quickActions={quickActions}>
 
         {/* Workflow is now handled automatically by autonomous agents */}
 
@@ -50,7 +50,7 @@ export const CreateProposalViewComponent = () => {
             workflowError={false}
             workflowId={undefined}
         />
-    </IQPanelView>
+    </PlaybookIQPanelView>
 };
 
 export const CreateProposalView = exportWithPermissions(CreateProposalViewComponent, [PERMISSIONS.CAPEX_PROPOSAL.CREATE]);

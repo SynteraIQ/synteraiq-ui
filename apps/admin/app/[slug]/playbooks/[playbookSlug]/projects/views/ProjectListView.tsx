@@ -1,4 +1,5 @@
-import { IQPanelView, linearTokens } from '@synteraiq/design-system';
+import { linearTokens } from '@synteraiq/design-system';
+import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { ProjectList } from '@/src/features/projects/ui/ProjectList';
 import { useProjectIQ } from '@/src/providers/ProjectIQContext';
 import { ProjectDetailsTabWrapper } from '../sidebars/ProjectDetailsTabWrapper';
@@ -28,7 +29,7 @@ export const ProjectListViewComponent = () => {
     const quickActions = useFilteredQuickActions('project');
 
     return (
-        <IQPanelView
+        <PlaybookIQPanelView
             inputPlaceholder="Ask about projects, budgets, timelines, or get insights..."
             quickActions={quickActions} isSidebarOpenByDefault={true}
             sidebarTabs={[
@@ -36,14 +37,13 @@ export const ProjectListViewComponent = () => {
                 { id: 'details', label: 'Details', component: <ProjectDetailsTabWrapper /> },
             ]}
         >
-            {/* Submenu is rendered by layout - no need to render here */}
 
             <ProjectList
                 project={projects}
                 selectedProject={selectedProject}
                 onSelectProject={handleProjectClick}
             />
-        </IQPanelView>
+        </PlaybookIQPanelView>
     );
 }
 

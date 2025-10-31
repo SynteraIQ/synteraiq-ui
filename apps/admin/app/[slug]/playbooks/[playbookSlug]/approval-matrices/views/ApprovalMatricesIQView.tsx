@@ -11,7 +11,7 @@ import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { 
   LinearTable, 
   type LinearTableColumn, 
-  IQPanelView, 
+  
   
   getPlaybookColors,
   AddButton,
@@ -197,11 +197,10 @@ export const ApprovalMatricesIQView = () => {
   }
 
   return (
-    <IQPanelView
+    <PlaybookIQPanelView
       quickActions={quickActions}
       inputPlaceholder="Ask about approval matrices, configuration, or role mapping..."
     >
-      {/* Submenu is rendered by layout - no need to render here */}
 
       <div className="space-y-4">
         {/* Header */}
@@ -279,7 +278,7 @@ export const ApprovalMatricesIQView = () => {
         isOpen={!!matrixToEdit}
         onClose={() => setMatrixToEdit(null)}
       />
-    </IQPanelView>
+    </PlaybookIQPanelView>
   );
 };
 

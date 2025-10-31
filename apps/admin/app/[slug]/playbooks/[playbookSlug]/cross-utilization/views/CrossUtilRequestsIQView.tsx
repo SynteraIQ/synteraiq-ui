@@ -8,7 +8,8 @@
 
 import { useState, useMemo } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { LinearTable, type LinearTableColumn as Column, IQPanelView, useIqPanel } from '@synteraiq/design-system';
+import { LinearTable, type LinearTableColumn as Column, useIqPanel } from '@synteraiq/design-system';
+import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { DollarSign } from 'lucide-react';
 import { formatCurrency } from '@/src/utils/format';
 import { formatDistanceToNow } from 'date-fns';
@@ -201,13 +202,12 @@ export const CrossUtilRequestsIQView = () => {
   ];
 
   return (
-    <IQPanelView
+    <PlaybookIQPanelView
       quickActions={quickActions}
       inputPlaceholder="Ask about budget reallocation, cross-utilization process, or approval workflows..."
       isSidebarOpenByDefault={true}
       sidebarTabs={sidebarTabs}
     >
-      {/* Submenu is rendered by layout - no need to render here */}
 
       <div className="px-6 py-4">
         <LinearTable
@@ -221,7 +221,7 @@ export const CrossUtilRequestsIQView = () => {
           getItemId={(req) => req.id}
         />
       </div>
-    </IQPanelView>
+    </PlaybookIQPanelView>
   );
 };
 

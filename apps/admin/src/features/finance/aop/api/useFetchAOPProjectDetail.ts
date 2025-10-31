@@ -69,6 +69,8 @@ interface AOPProjectDetail {
 
 interface UseFetchAOPProjectDetailParams {
   projectId: string;
+  playbookSlug?: string;  // Added for playbook-based routing
+  workspaceSlug?: string;  // Optional workspace context
   includeBudgetSummary?: boolean;
   includeLinkedProposals?: boolean;
   enabled?: boolean;
@@ -76,12 +78,14 @@ interface UseFetchAOPProjectDetailParams {
 
 export const useFetchAOPProjectDetail = ({
   projectId,
+  playbookSlug = 'capex',  // Default to capex for backward compatibility
+  workspaceSlug,
   includeBudgetSummary = true,
   includeLinkedProposals = true,
   enabled = true
 }: UseFetchAOPProjectDetailParams) => {
   return useQuery<AOPProjectDetail>({
-    queryKey: ['aop-project', projectId, { includeBudgetSummary, includeLinkedProposals }],
+    queryKey: ['aop-project', projectId, playbookSlug, workspaceSlug, { includeBudgetSummary, includeLinkedProposals }],
     enabled: enabled && !!projectId,
     queryFn: async () => {
       const params = new URLSearchParams({
@@ -89,8 +93,13 @@ export const useFetchAOPProjectDetail = ({
         include_linked_proposals: includeLinkedProposals.toString()
       });
 
+      if (workspaceSlug) {
+        params.append('workspace_slug', workspaceSlug);
+      }
+
+      // Use playbook-based routing: /playbooks/{playbook_slug}/projects/{id}
       const response = await fetchClient(
-        `/finance/capex/aop/projects/${projectId}?${params.toString()}`
+        `/playbooks/${playbookSlug}/projects/${projectId}?${params.toString()}`
       );
 
       if (!response.ok) {

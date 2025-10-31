@@ -14,11 +14,15 @@ import { BudgetIndicator } from './BudgetIndicator';
 
 interface AOPProjectDetailViewProps {
   projectId: string;
+  playbookSlug?: string;
+  workspaceSlug?: string;
 }
 
-export const AOPProjectDetailView = ({ projectId }: AOPProjectDetailViewProps) => {
+export const AOPProjectDetailView = ({ projectId, playbookSlug = 'capex', workspaceSlug }: AOPProjectDetailViewProps) => {
   const { data: project, isLoading, error } = useFetchAOPProjectDetail({
     projectId,
+    playbookSlug,
+    workspaceSlug,
     includeBudgetSummary: true,
     includeLinkedProposals: true
   });

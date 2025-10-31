@@ -69,15 +69,22 @@ export const useFetchProjects = (params: FetchProjectsParams) => {
         throw new Error('Failed to fetch AOP projects');
       }
 
-      const data = await response.json();
+      const result = await response.json();
 
-      // Backend returns snake_case: total, total_pages, page_size
+      // Backend returns: { success, data: { items: [...], total }, message, timestamp }
+      const responseData = result.data || {};
+      const items = responseData.items || [];
+      const total = responseData.total || 0;
+
+      // Calculate pagination from total and page_size
+      const totalPages = Math.ceil(total / page_size) || 1;
+
       return {
-        items: data.data || [],
-        total: data.meta?.pagination?.total || 0,
-        page: data.meta?.pagination?.page || 1,
-        page_size: data.meta?.pagination?.page_size || 5,
-        total_pages: data.meta?.pagination?.total_pages || 1,
+        items: Array.isArray(items) ? items : [],
+        total,
+        page,
+        page_size,
+        total_pages: totalPages,
       };
     },
     staleTime: 30 * 1000, // Consider data fresh for 30 seconds

@@ -1,8 +1,7 @@
 import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
 import { ApprovalsList } from '@/src/features/approvals/ui/ApprovalsList/ApprovalsList';
-import { useIqPanel, linearTokens } from '@synteraiq/design-system';
+import { useIqPanel } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
-import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { ApprovalDetailsSidebar } from '../../sidebars/ApprovalDetailsSidebar';
 import { ApprovalInsightsSidebar } from '../../sidebars/ApprovalInsightsSidebar';
 import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar';
@@ -11,24 +10,14 @@ import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 
 export const ApprovalsListViewComponent = () => {
-    // Playbook context is guaranteed by layout - no need to check
-
-    const { SidebarButton, handleActionExecution } = useIqPanel();
+    const { handleActionExecution } = useIqPanel();
     const {
-        approvals, // Use all approvals for client-side filtering
+        approvals,
         selectedApproval,
         handleApprovalClick,
         handleApprovalAction,
         isLoading,
     } = useApprovalIQ();
-
-    const router = useRouter();
-    const pathname = usePathname();
-    const params = useParams();
-    const searchParams = useSearchParams();
-    const slug = params?.slug as string;
-    const playbookSlug = params?.playbookSlug as string;
-    const colors = getPlaybookColors('capex');
 
     const handleAskAboutApproval = (approval: any) => {
         // Select the approval to show its details
@@ -56,21 +45,15 @@ export const ApprovalsListViewComponent = () => {
 
     return (
         <PlaybookIQPanelView
-
             inputPlaceholder="Ask about pending approvals, delegation, escalations, or bulk actions..."
-
             quickActions={quickActions}
-
             isSidebarOpenByDefault={true}
-            // Avoid passing props to these components. Use the provider instead
             sidebarTabs={[
                 { id: 'insights', label: 'Insights', component: <ApprovalInsightsSidebar /> },
                 { id: 'workflow', label: 'Workflow', component: <ApprovalWorkflowSidebar /> },
                 { id: 'details', label: 'Details', component: <ApprovalDetailsSidebar /> },
             ]}
-
         >
-
             <ApprovalsList
                 approvals={approvals}
                 selectedApproval={selectedApproval}

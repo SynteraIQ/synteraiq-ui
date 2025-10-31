@@ -3,22 +3,20 @@
 import { exportWithPermissions } from "@/src/features/compliance/hoc/export-with-permissions";
 import { FormProposal } from "@/src/features/proposals/ui/FormProposal";
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
-import { IQPanelView, useIqPanel, PlaybookSubNavWithDropdown, getPlaybookColors } from "@synteraiq/design-system";
-import { useRouter, usePathname, useParams, useSearchParams } from "next/navigation";
+import { useIqPanel } from "@synteraiq/design-system";
+import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
+import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
-import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
 
 export const EditProposalViewComponent = () => {
     const router = useRouter();
-    const pathname = usePathname();
     const searchParams = useSearchParams();
     const params = useParams();
     const slug = params?.slug as string;
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
     const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
-    const colors = getPlaybookColors('capex');
 
     // Playbook context is guaranteed by layout - no need to check
     const { SidebarButton, viewProps, updateActiveView } = useIqPanel();
@@ -32,12 +30,12 @@ export const EditProposalViewComponent = () => {
         // Update URL to show list view
         const currentParams = new URLSearchParams(searchParams.toString());
         const playbookId = currentParams.get('playbook_id');
-        
+
         // Build URL with list-proposals view
-        const url = playbookId 
+        const url = playbookId
             ? `${prefix}/finance/capex/proposals?view=list-proposals&playbook_id=${playbookId}`
             : `${prefix}/finance/capex/proposals?view=list-proposals`;
-        
+
         router.push(url);
     };
 
@@ -63,19 +61,8 @@ export const EditProposalViewComponent = () => {
     }, [proposalId]);
 
 
-    return <IQPanelView quickActions={quickActions}>
-        <PlaybookSubNavWithDropdown
-            playbook={{
-                name: 'AI CapEx Assistant',
-                slug: 'capex',
-                color: colors.hex
-            }}
-            tabs={CAPEX_SUBMENU_TABS_V2}
-            baseHref={prefix + '/finance/capex'}
-            currentPath={pathname}
-            queryParams={searchParams}
-            onNavigate={(path) => router.push(path)}
-        />
+    return <PlaybookIQPanelView quickActions={quickActions}>
+
         <FormProposal
             key={proposalId || 'new'}
             onSuccessSubmit={handleSuccessSubmit}
@@ -83,7 +70,7 @@ export const EditProposalViewComponent = () => {
             onCancel={handleBack}
             proposalIdToEdit={proposalId}
         />
-    </IQPanelView>
+    </PlaybookIQPanelView>
 };
 
 export const EditProposalView = exportWithPermissions(EditProposalViewComponent, [PERMISSIONS.CAPEX_PROPOSAL.UPDATE]);

@@ -1,12 +1,12 @@
 'use client';
 
 import React from 'react';
-import { useParams, usePathname, useRouter } from 'next/navigation';
-import { IQPanel, IQPanelViewType, IQPanelView, getPlaybookColors, PlaybookSubNavWithDropdown } from '@synteraiq/design-system';
+import { useParams } from 'next/navigation';
+import { IQPanel, IQPanelViewType, getPlaybookColors } from '@synteraiq/design-system';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { Sparkles, Zap, TrendingUp } from 'lucide-react';
-import { getPlaybookSubMenuTabsV2 } from '@/src/config/playbook-navigation-v2';
 import { usePlaybookFromRoute } from '@/src/hooks/usePlaybookFromRoute';
+import { PlaybookIQPanelView } from './components/PlaybookIQPanelView';
 
 /**
  * Playbook Landing/Dashboard Page
@@ -21,59 +21,24 @@ import { usePlaybookFromRoute } from '@/src/hooks/usePlaybookFromRoute';
  */
 export default function PlaybookDashboard() {
   const params = useParams();
-  const pathname = usePathname();
-  const router = useRouter();
   const playbookSlug = params?.playbookSlug as string;
-  const slug = params?.slug as string;
 
-  // Get playbook data
+  // Get playbook data - no fallback needed, layout handles loading/error
   const { playbook } = usePlaybookFromRoute();
 
-  // Use fetched playbook or fallback to CapEx default
-  // This prevents submenu from disappearing when API is slow or fails
-  const effectivePlaybook = playbook || {
-    id: 'capex-fallback',
-    account_id: '',
-    name: 'AI CapEx Assistant',
-    code: 'CAPEX',
-    slug: 'capex',
-    version: '1.0',
-    domain: 'finance',
-    description: 'Capital Expenditure Management',
-    is_custom: false,
-    status: 'active',
-    manifest: {},
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  };
+  // If no playbook, layout will handle it - this shouldn't render
+  if (!playbook) return null;
 
-  // Get playbook-specific colors
-  const colors = getPlaybookColors(effectivePlaybook.code.toLowerCase());
-
-  // Get tabs for submenu
-  const tabs = getPlaybookSubMenuTabsV2(effectivePlaybook.code);
+  // Get playbook-specific colors for dashboard content
+  const colors = getPlaybookColors(playbook.code.toLowerCase());
 
   const views: IQPanelViewType[] = [
     {
       id: 'dashboard',
       mainComponent: (
-        <IQPanelView>
-          {/* Playbook Submenu */}
-          {tabs.length > 0 && (
-            <PlaybookSubNavWithDropdown
-              playbook={{
-                name: effectivePlaybook.name,
-                slug: effectivePlaybook.slug,
-                color: colors.hex,
-              }}
-              tabs={tabs}
-              baseHref={`/${slug}/playbooks/${playbookSlug}`}
-              currentPath={pathname}
-              onNavigate={(path) => router.push(path)}
-            />
-          )}
+        <PlaybookIQPanelView>
           <DashboardContent playbookSlug={playbookSlug} colors={colors} />
-        </IQPanelView>
+        </PlaybookIQPanelView>
       ),
     },
   ];

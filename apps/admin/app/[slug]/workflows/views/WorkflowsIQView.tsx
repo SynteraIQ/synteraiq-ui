@@ -3,7 +3,7 @@
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { IQPanelView, LinearTable, Badge, Button } from '@synteraiq/design-system';
-import { PlayCircle, FileCode, Trash2, Eye, RotateCw, AlertCircle } from 'lucide-react';
+import { PlayCircle, FileCode, Trash2, Eye, RotateCw, AlertCircle, Edit2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { CreateWorkflowDialog } from '@/src/features/workflow/ui/CreateWorkflowDialog';
@@ -166,6 +166,26 @@ export const WorkflowsIQViewComponent = ({ accountSlug }: WorkflowsIQViewProps) 
                         searchFields={['name', 'description', 'workflow_type']}
                         searchPlaceholder="Search workflows..."
                         itemName="workflows"
+                        onRowClick={(workflow) => {
+                            // Navigate to workflow builder on row click
+                            router.push(`/${accountSlug}/workflows/${workflow.id}/builder`);
+                        }}
+                        renderRowActions={(workflow) => (
+                            <div className="flex items-center gap-1">
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-7 px-2 text-xs"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        router.push(`/${accountSlug}/workflows/${workflow.id}/builder`);
+                                    }}
+                                >
+                                    <Edit2 className="h-3.5 w-3.5 mr-1" />
+                                    Edit
+                                </Button>
+                            </div>
+                        )}
                     />
                 )}
             </div>

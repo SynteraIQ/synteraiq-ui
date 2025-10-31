@@ -266,6 +266,26 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 deletable: "true",
                 canAdd: true,
             },
+            conditionals: {
+                allowMultipleAnds: true,
+                allowMultipleOrs: true,
+                allowDynamicConditions: true,
+                fields: [
+                    {
+                        key: 'budget_value',
+                        label: 'Budget Value',
+                        type: 'number',
+                        min: 0,
+                        conditions: ['greater_than', 'less_than', 'equals', 'greater_than_or_equal', 'less_than_or_equal'],
+                    },
+                    {
+                        key: 'urgency',
+                        label: 'Urgency Level',
+                        type: 'select',
+                        conditions: ['equals', 'not_equals'],
+                    },
+                ],
+            },
             defaultData: {
                 nodeType: 'approval',
                 label: 'Approval',
@@ -391,6 +411,12 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 canAdd: true,
                 canDuplicate: false,
             },
+            conditionals: {
+                allowMultipleAnds: true,
+                allowMultipleOrs: true,
+                allowDynamicConditions: true,
+                // fields omitted - only dynamic conditions allowed
+            },
             defaultData: {
                 nodeType: 'manualTrigger',
                 label: 'Manual Trigger',
@@ -422,15 +448,34 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 fields: [
                     {
                         type: 'keyValue',
-                        sourceField: 'eventType',
-                        label: 'Event',
-                        placeholder: 'Select event',
+                        sourceField: 'entity',
+                        label: 'Entity',
+                        placeholder: 'Select entity',
                         showIfEmpty: true,
                         valueFormatter: (value: any) => {
                             const options: Record<string, string> = {
-                                'proposal.created': 'Proposal Created',
+                                'proposal': 'Proposal',
+                                'document': 'Document',
                             };
                             return options[value] || value;
+                        },
+                    },
+                    {
+                        type: 'keyValue',
+                        sourceField: 'proposalEvent',
+                        label: 'Event',
+                        placeholder: 'Select event',
+                        showIfEmpty: true,
+                        valueFormatter: (value: any, nodeData: any) => {
+                            // Get event from the appropriate field based on entity
+                            const eventValue = nodeData?.proposalEvent || nodeData?.documentEvent || value;
+                            const options: Record<string, string> = {
+                                'create': 'Create',
+                                'upload': 'Upload',
+                                'delete': 'Delete',
+                                'submit': 'Submit',
+                            };
+                            return options[eventValue] || eventValue;
                         },
                     },
                 ],
@@ -445,14 +490,48 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                             label: 'Label',
                             description: 'The label displayed on the trigger',
                         },
-                        eventType: {
+                        entity: {
                             type: 'select',
                             required: true,
-                            label: 'Event Type',
+                            label: 'Entity',
+                            description: 'The entity type to monitor',
+                            options: [
+                                { value: 'proposal', label: 'Proposal' },
+                                { value: 'document', label: 'Document' },
+                            ],
+                        },
+                        proposalEvent: {
+                            type: 'select',
+                            required: false,
+                            label: 'Event',
                             description: 'The event that triggers the workflow',
                             options: [
-                                { value: 'proposal.created', label: 'Proposal Created' },
+                                { value: 'create', label: 'Create' },
+                                { value: 'upload', label: 'Upload' },
+                                { value: 'delete', label: 'Delete' },
+                                { value: 'submit', label: 'Submit' },
                             ],
+                            ui: {
+                                visibleWhen: {
+                                    field: 'entity',
+                                    value: 'proposal',
+                                },
+                            },
+                        },
+                        documentEvent: {
+                            type: 'select',
+                            required: false,
+                            label: 'Event',
+                            description: 'The event that triggers the workflow',
+                            options: [
+                                { value: 'upload', label: 'Upload' },
+                            ],
+                            ui: {
+                                visibleWhen: {
+                                    field: 'entity',
+                                    value: 'document',
+                                },
+                            },
                         },
                     },
                 },
@@ -462,9 +541,16 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 canAdd: true,
                 canDuplicate: false,
             },
+            conditionals: {
+                allowMultipleAnds: true,
+                allowMultipleOrs: true,
+                allowDynamicConditions: true,
+                // fields omitted - only dynamic conditions allowed
+            },
             defaultData: {
                 nodeType: 'eventsTrigger',
                 label: 'Events Trigger',
+                entity: '',
             },
         },
 
@@ -610,6 +696,12 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 canAdd: true,
                 canDuplicate: false,
             },
+            conditionals: {
+                allowMultipleAnds: true,
+                allowMultipleOrs: true,
+                allowDynamicConditions: true,
+                // fields omitted - only dynamic conditions allowed
+            },
             defaultData: {
                 nodeType: 'scheduledTrigger',
                 label: 'Scheduled Execution',
@@ -712,6 +804,12 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 deletable: "if-disconnected",
                 canAdd: true,
                 canDuplicate: false,
+            },
+            conditionals: {
+                allowMultipleAnds: true,
+                allowMultipleOrs: true,
+                allowDynamicConditions: true,
+                // fields omitted - only dynamic conditions allowed
             },
             defaultData: {
                 nodeType: 'webhookTrigger',

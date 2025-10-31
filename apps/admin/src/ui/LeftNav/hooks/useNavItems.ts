@@ -69,7 +69,7 @@ export function useNavItems({
           {
             key: 'playbooks',
             moduleId: 'playbooks',
-            label: 'Playbooks',
+            label: 'AI Assistants',
             href: `/${slug}/playbooks`,
             perm: PERMISSIONS.PLAYBOOK.READ,
           },
@@ -115,13 +115,13 @@ export function useNavItems({
         section: 'ai-governance',
         heading: 'AI GOVERNANCE',
         items: [
-          {
-            key: 'workspaces',
-            moduleId: 'business-units',
-            label: workspacePlural,
-            href: `/${slug}/workspaces`,
-            perm: PERMISSIONS.WORKSPACE.READ,
-          },
+          // {
+          //   key: 'workspaces',
+          //   moduleId: 'business-units',
+          //   label: workspacePlural,
+          //   href: `/${slug}/workspaces`,
+          //   perm: PERMISSIONS.WORKSPACE.READ,
+          // },
           {
             key: 'departments',
             moduleId: 'departments',

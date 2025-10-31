@@ -89,6 +89,8 @@ export const usePlaybookFromRoute = (
     enabled: enabled && !!playbookSlug,
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 10 * 60 * 1000, // 10 minutes
+    // Keep previous data during navigation to prevent flash of missing content
+    placeholderData: (previousData) => previousData,
   });
 
   return {

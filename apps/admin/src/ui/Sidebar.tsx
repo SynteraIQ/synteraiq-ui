@@ -114,8 +114,8 @@ export default function Sidebar({ user }: SidebarProps) {
     { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: buildPath(`/playbooks/${capexPlaybookSlug}/approvals`) },
     // { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: `/analytics` }, // Coming Soon
     { name: "Account", icon: <Settings className="w-5 h-5" />, href: buildPath("/account") },
-    { name: "Workspaces", icon: <Building2 className="w-5 h-5" />, href: buildPath("/workspaces") },
-    { name: "Playbooks", icon: <BookOpen className="w-5 h-5" />, href: buildPath("/playbooks") },
+    // { name: "Workspaces", icon: <Building2 className="w-5 h-5" />, href: buildPath("/workspaces") }, // Hidden
+    { name: "AI Assistants", icon: <BookOpen className="w-5 h-5" />, href: buildPath("/playbooks") },
     { name: "Governance", icon: <ShieldCheck className="w-5 h-5" />, href: buildPath("/governance") },
   ];
 

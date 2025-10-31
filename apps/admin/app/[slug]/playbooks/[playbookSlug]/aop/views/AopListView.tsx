@@ -5,8 +5,9 @@ import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions'
 import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploadAopProject';
 import { AopUploadHistoryList } from '@/src/features/aop/ui/AopUploadHistoryList';
 import { useAopIQ } from '@/src/providers/AopIQContext';
-import { Button, Card, Input, IQPanelView, useIqPanel, When, PlaybookSubNavWithDropdown, getPlaybookColors, linearTokens } from '@synteraiq/design-system';
-import { useRouter, usePathname, useParams } from 'next/navigation';
+import { Button, Card, Input, useIqPanel, When, linearTokens } from '@synteraiq/design-system';
+import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
+import { useRouter, useParams } from 'next/navigation';
 import { ChartBar, FileText, FileUp, Search, Upload, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -14,18 +15,12 @@ import { AopDetailsSidebar } from '../sidebars/AopDetailsSidebar';
 import { AopInsightsSidebar } from '../sidebars/AopInsightsSidebar';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
-import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
-import { usePlaybookFromRoute } from '@/src/hooks/usePlaybookFromRoute';
 
 export const AopListViewComponent = () => {
-    // Get playbook from route context
-    const { playbook } = usePlaybookFromRoute();
     const router = useRouter();
-    const pathname = usePathname();
     const params = useParams();
     const slug = params?.slug as string;
     const playbookSlug = params?.playbookSlug as string;
-    const colors = getPlaybookColors('capex');
 
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [financialYear, setFinancialYear] = useState<string>(new Date().getFullYear().toString());
@@ -281,22 +276,11 @@ export const AopListViewComponent = () => {
 
 
     return (
-        <IQPanelView
+        <PlaybookIQPanelView
             quickActions={quickActions}
             sidebarTabs={sidebarTabs}
             inputPlaceholder="Ask about budgets, variance analysis, reallocations, or generate reports..."
         >
-            <PlaybookSubNavWithDropdown
-                playbook={{
-                    name: 'AI CapEx Assistant',
-                    slug: 'capex',
-                    color: colors.hex
-                }}
-                tabs={CAPEX_SUBMENU_TABS_V2}
-                baseHref={`/${slug}/playbooks/${playbookSlug}`}
-                currentPath={pathname}
-                onNavigate={(path) => router.push(path)}
-            />
 
             {/* Main Content */}
             <div className="flex-1 overflow-auto">
@@ -441,7 +425,7 @@ export const AopListViewComponent = () => {
                     onSelectUpload={handleUploadClick}
                 />
             </div>
-        </IQPanelView>
+        </PlaybookIQPanelView>
     );
 };
 

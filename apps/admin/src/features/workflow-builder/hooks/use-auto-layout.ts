@@ -80,6 +80,19 @@ export function applyAutoLayout(
         dagreGraph.setNode(node.id, { width, height });
     });
 
+    // Group nodes by their branch (true/false) for proper positioning
+    const trueBranchNodes = new Set<string>();
+    const falseBranchNodes = new Set<string>();
+
+    // First pass: identify which nodes belong to which branch
+    edges.forEach(edge => {
+        if (edge.sourceHandle?.includes('-true')) {
+            trueBranchNodes.add(edge.target);
+        } else if (edge.sourceHandle?.includes('-false')) {
+            falseBranchNodes.add(edge.target);
+        }
+    });
+
     // Add only edges between top-level nodes
     edges.forEach(edge => {
         const sourceNode = nodes.find(n => n.id === edge.source);
@@ -87,7 +100,17 @@ export function applyAutoLayout(
 
         // Only add edge if both source and target are top-level nodes
         if (sourceNode && targetNode && !sourceNode.parentId && !targetNode.parentId) {
-            dagreGraph.setEdge(edge.source, edge.target);
+            // Add edge with weight hint for conditional branches
+            const edgeConfig: any = {};
+
+            // Add weight to encourage proper left/right positioning
+            if (edge.sourceHandle?.includes('-true')) {
+                edgeConfig.weight = 2;  // Higher weight for true branches
+            } else if (edge.sourceHandle?.includes('-false')) {
+                edgeConfig.weight = 2;  // Higher weight for false branches
+            }
+
+            dagreGraph.setEdge(edge.source, edge.target, edgeConfig);
         }
     });
 
@@ -110,7 +133,7 @@ export function applyAutoLayout(
     });
 
     // Apply new positions to nodes
-    const layoutedNodes = nodes.map(node => {
+    let layoutedNodes = nodes.map(node => {
         // Only update top-level nodes, preserve child node positions (handled by group layout)
         if (node.parentId) {
             return node;
@@ -126,6 +149,73 @@ export function applyAutoLayout(
         }
 
         return node;
+    });
+
+    // Fix conditional branch ordering based on layout direction
+    // Vertical (down): True should be left, False should be right (swap X)
+    // Horizontal (right): True should be top, False should be bottom (swap Y)
+    edges.forEach(edge => {
+        if (edge.sourceHandle?.includes('-true') || edge.sourceHandle?.includes('-false')) {
+            const sourceNode = layoutedNodes.find(n => n.id === edge.source);
+            if (!sourceNode) return;
+
+            // Find both True and False children of this source
+            const trueEdge = edges.find(e =>
+                e.source === edge.source && e.sourceHandle?.includes('-true')
+            );
+            const falseEdge = edges.find(e =>
+                e.source === edge.source && e.sourceHandle?.includes('-false')
+            );
+
+            if (trueEdge && falseEdge) {
+                const trueChildIndex = layoutedNodes.findIndex(n => n.id === trueEdge.target);
+                const falseChildIndex = layoutedNodes.findIndex(n => n.id === falseEdge.target);
+
+                if (trueChildIndex >= 0 && falseChildIndex >= 0) {
+                    const trueChild = layoutedNodes[trueChildIndex];
+                    const falseChild = layoutedNodes[falseChildIndex];
+
+                    // Only swap if both are top-level
+                    if (!trueChild.parentId && !falseChild.parentId) {
+                        if (direction === 'down') {
+                            // Vertical layout: check X positions (left/right)
+                            if (falseChild.position.x < trueChild.position.x) {
+                                console.log(`🔄 Swapping X positions for branches from ${sourceNode.id}:`);
+                                console.log(`   True: ${trueChild.position.x} ↔️ False: ${falseChild.position.x}`);
+
+                                // Swap X positions
+                                const tempX = trueChild.position.x;
+                                layoutedNodes[trueChildIndex] = {
+                                    ...trueChild,
+                                    position: { ...trueChild.position, x: falseChild.position.x }
+                                };
+                                layoutedNodes[falseChildIndex] = {
+                                    ...falseChild,
+                                    position: { ...falseChild.position, x: tempX }
+                                };
+                            }
+                        } else {
+                            // Horizontal layout: check Y positions (top/bottom)
+                            if (falseChild.position.y < trueChild.position.y) {
+                                console.log(`🔄 Swapping Y positions for branches from ${sourceNode.id}:`);
+                                console.log(`   True: ${trueChild.position.y} ↔️ False: ${falseChild.position.y}`);
+
+                                // Swap Y positions
+                                const tempY = trueChild.position.y;
+                                layoutedNodes[trueChildIndex] = {
+                                    ...trueChild,
+                                    position: { ...trueChild.position, y: falseChild.position.y }
+                                };
+                                layoutedNodes[falseChildIndex] = {
+                                    ...falseChild,
+                                    position: { ...falseChild.position, y: tempY }
+                                };
+                            }
+                        }
+                    }
+                }
+            }
+        }
     });
 
     console.log('✅ Dagre auto-layout complete');

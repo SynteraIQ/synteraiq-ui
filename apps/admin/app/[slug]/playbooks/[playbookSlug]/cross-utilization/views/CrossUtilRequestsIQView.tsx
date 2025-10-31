@@ -6,33 +6,23 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
-import { useRouter, usePathname, useParams } from 'next/navigation';
-import { LinearTable, type LinearTableColumn as Column, IQPanelView, PlaybookSubNavWithDropdown, getPlaybookColors, useIqPanel } from '@synteraiq/design-system';
+import { useMemo } from 'react';
+import { LinearTable, type LinearTableColumn as Column, useIqPanel } from '@synteraiq/design-system';
+import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { DollarSign } from 'lucide-react';
 import { formatCurrency } from '@/src/utils/format';
 import { formatDistanceToNow } from 'date-fns';
 import { useFetchCrossUtilRequests } from '@/src/features/finance/cross-utilization/api/useFetchCrossUtilRequests';
 import { CrossUtilStatusBadge } from '@/src/features/finance/cross-utilization/ui/CrossUtilStatusBadge/CrossUtilStatusBadge';
-import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
 import type { CrossUtilizationRequest } from '@/src/features/finance/cross-utilization/model/types';
 import { useCrossUtilIQ } from '@/src/providers/CrossUtilIQContext';
 import { CrossUtilDetailsSidebar } from '../sidebars/CrossUtilDetailsSidebar';
 import { usePlaybookFromRoute } from '@/src/hooks/usePlaybookFromRoute';
 
 export const CrossUtilRequestsIQView = () => {
-  // Get playbook from route context (guaranteed by layout)
   const { playbook } = usePlaybookFromRoute();
-  const router = useRouter();
-  const pathname = usePathname();
-  const params = useParams();
-  const slug = params?.slug as string;
-  const playbookSlug = params?.playbookSlug as string;
-  const colors = getPlaybookColors('capex');
   const { setIsSidebarOpen } = useIqPanel();
   const { selectedRequest, setSelectedRequest } = useCrossUtilIQ();
-
-  const [searchQuery, setSearchQuery] = useState('');
 
   // Fetch requests with playbook filter
   const { data, isLoading, error } = useFetchCrossUtilRequests({
@@ -157,72 +147,43 @@ export const CrossUtilRequestsIQView = () => {
     },
   ];
 
-  // Search filter
-  const filteredRequests = useMemo(() => {
-    if (!searchQuery) return requests;
-
-    const query = searchQuery.toLowerCase();
-    return requests.filter(
-      (request: CrossUtilizationRequest) =>
-        request.id.toLowerCase().includes(query) ||
-        request.requesting_entity_name?.toLowerCase().includes(query) ||
-        request.triggering_entity_name?.toLowerCase().includes(query) ||
-        request.type.toLowerCase().includes(query) ||
-        request.status.toLowerCase().includes(query)
-    );
-  }, [requests, searchQuery]);
-
   // Row click handler - show in sidebar instead of navigating
   const handleRowClick = (request: CrossUtilizationRequest) => {
     console.log('🔍 Row clicked:', request.id);
     setSelectedRequest(request);
-    setIsSidebarOpen(true); // Ensure sidebar opens
+    setIsSidebarOpen(true);
   };
-
-  // Loading state
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-sm text-muted-foreground">Loading requests...</div>
-      </div>
-    );
-  }
-
-  // Error state
-  if (error) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-sm text-destructive">Failed to load requests</div>
-      </div>
-    );
-  }
 
   const sidebarTabs = [
     { id: 'details', label: 'Details', component: <CrossUtilDetailsSidebar /> },
   ];
 
   return (
-    <IQPanelView
+    <PlaybookIQPanelView
       quickActions={quickActions}
       inputPlaceholder="Ask about budget reallocation, cross-utilization process, or approval workflows..."
       isSidebarOpenByDefault={true}
       sidebarTabs={sidebarTabs}
     >
-      <PlaybookSubNavWithDropdown
-        playbook={{
-          name: 'AI CapEx Assistant',
-          slug: 'capex',
-          color: colors.hex
-        }}
-        tabs={CAPEX_SUBMENU_TABS_V2}
-        baseHref={`/${slug}/playbooks/${playbookSlug}`}
-        currentPath={pathname}
-        onNavigate={(path) => router.push(path)}
-      />
-      
-      <div className="px-6 py-4">
-        <LinearTable
-          data={filteredRequests}
+      {/* Loading state */}
+      {isLoading && (
+        <div className="flex items-center justify-center h-64">
+          <div className="text-sm text-muted-foreground">Loading requests...</div>
+        </div>
+      )}
+
+      {/* Error state */}
+      {error && (
+        <div className="flex items-center justify-center h-64">
+          <div className="text-sm text-destructive">Failed to load requests</div>
+        </div>
+      )}
+
+      {/* Content */}
+      {!isLoading && !error && (
+        <div className="px-6 py-4">
+          <LinearTable
+            data={requests}
           columns={columns}
           searchFields={['id', 'requesting_entity_name', 'type', 'status']}
           searchPlaceholder="Search cross-utilization requests..."
@@ -231,8 +192,9 @@ export const CrossUtilRequestsIQView = () => {
           selectedItem={selectedRequest}
           getItemId={(req) => req.id}
         />
-      </div>
-    </IQPanelView>
+        </div>
+      )}
+    </PlaybookIQPanelView>
   );
 };
 

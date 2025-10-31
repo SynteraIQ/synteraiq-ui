@@ -62,7 +62,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
   
   // Client-side filtering (ALL filters applied here)
   const filteredEvents = useMemo(() => {
-    let filtered = allEvents;
+    let filtered = allEvents || [];
     
     // Filter by time period
     if (timeFilter !== 'all') {

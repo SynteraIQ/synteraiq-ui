@@ -26,7 +26,6 @@ import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigat
 import { useCallback, useEffect, useState, useMemo } from 'react';
 import { toast } from 'sonner';
 import { useRequiredPlaybookContext } from '@/src/hooks/usePlaybookContext';
-import { PlaybookRequiredError } from '@/src/components/PlaybookRequired';
 
 // ============================================================================
 // MAIN VIEW COMPONENT
@@ -40,27 +39,12 @@ export const CapexWorkflowViewComponent = () => {
     const searchParams = useSearchParams();
     const workflowId = searchParams.get('workflow_run_id') ?? undefined;
     const highlightStep = searchParams.get('step_id') ?? undefined;
-    console.log('highlightStep url:', highlightStep);
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
     const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
     const colors = getPlaybookColors('capex');
 
-    // Require playbook context
-    let playbookId: string | null = null;
-    try {
-        const context = useRequiredPlaybookContext();
-        playbookId = context.playbookId;
-    } catch (error) {
-        return (
-            <PlaybookRequiredError
-                entityName="Workflow Definitions"
-                tabs={CAPEX_SUBMENU_TABS_V2}
-                pathname={pathname}
-                searchParams={searchParams}
-                prefix={prefix}
-            />
-        );
-    }
+    // Get playbook context (always available in playbook routes)
+    const { playbookId } = useRequiredPlaybookContext();
 
     // Fetch Capex workflow definition
     const { data: workflowData, isLoading, isError, error } = useFetchCapexWorkflow();

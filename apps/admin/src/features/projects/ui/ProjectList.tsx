@@ -16,82 +16,14 @@ export function ProjectList({
 }: ProjectListProps) {
   // Infinite scroll state (Linear-style)
   const [itemsToShow, setItemsToShow] = useState<number>(50);
-  
-  // Filter state
-  const [timeFilter, setTimeFilter] = useState<string>('30');
-  const [statusFilter, setStatusFilter] = useState<string | null>(null);
-  const [typeFilter, setTypeFilter] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  
-  // Client-side filtering
-  const filteredProjects = useMemo(() => {
-    let filtered = project;
-    
-    // Time filter (if created_at exists)
-    if (timeFilter !== 'all') {
-      const daysAgo = parseInt(timeFilter);
-      const cutoff = new Date();
-      cutoff.setDate(cutoff.getDate() - daysAgo);
-      filtered = filtered.filter(p => {
-        if (!p.created_at) return true; // Include if no date
-        // Parse DD/MM/YYYY format from backend
-        let createdDate = new Date();
-        const parts = p.created_at.split('/');
-        if (parts.length === 3) {
-          createdDate = new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
-        }
-        return createdDate >= cutoff;
-      });
-    }
-    
-    // Status filter
-    if (statusFilter) {
-      filtered = filtered.filter(p => p.status === statusFilter);
-    }
-    
-    // Type filter
-    if (typeFilter) {
-      filtered = filtered.filter(p => p.type === typeFilter);
-    }
-    
-    // Search filter
-    if (searchQuery) {
-      filtered = filtered.filter(p =>
-        p.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.project_no?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.department_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.department?.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }
-    
-    return filtered;
-  }, [project, timeFilter, statusFilter, typeFilter, searchQuery]);
-  
+
   // Infinite scroll
   const displayedProjects = useMemo(() => {
-    return filteredProjects.slice(0, itemsToShow);
-  }, [filteredProjects, itemsToShow]);
-  
-  const hasMore = displayedProjects.length < filteredProjects.length;
+    return project.slice(0, itemsToShow);
+  }, [project, itemsToShow]);
+
+  const hasMore = displayedProjects.length < project.length;
   const totalCount = project.length;
-  const totalFilteredCount = filteredProjects.length;
-  
-  // Reset scroll when filters change
-  const resetScroll = () => setItemsToShow(50);
-  
-  // Extract unique values
-  const uniqueStatuses = useMemo(() => {
-    return Array.from(new Set(project.map(p => p.status))).filter(Boolean);
-  }, [project]);
-  
-  const uniqueTypes = useMemo(() => {
-    return Array.from(new Set(project.map(p => p.type))).filter(Boolean);
-  }, [project]);
-  
-  // Format status for display
-  const formatStatus = (status: string) => {
-    return status.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
-  };
 
   const columns: LinearTableColumn<AopProject>[] = [
     {

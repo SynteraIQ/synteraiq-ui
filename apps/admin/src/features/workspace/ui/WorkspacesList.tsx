@@ -68,44 +68,21 @@ export function WorkspacesList({
 }: WorkspacesListProps) {
     // Infinite scroll state (Linear-style)
     const [itemsToShow, setItemsToShow] = useState<number>(50);
-    
-    // Filter state
-    const [searchQuery, setSearchQuery] = useState<string>('');
-    
+
     // Delete dialog state
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [workspaceToDelete, setWorkspaceToDelete] = useState<Workspace | null>(null);
     const [validationError, setValidationError] = useState<string | null>(null);
     const { mutate: deleteWorkspace, isPending: isDeleting } = useMutateDeleteWorkspace();
     const { mutate: validateDeletion, isPending: isValidating } = useValidateWorkspaceDeletion();
-    
-    // Client-side filtering
-    const filteredWorkspaces = useMemo(() => {
-        let filtered = workspaces;
-        
-        // Search filter
-        if (searchQuery) {
-            filtered = filtered.filter(w =>
-                w.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                w.slug?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                w.description?.toLowerCase().includes(searchQuery.toLowerCase())
-            );
-        }
-        
-        return filtered;
-    }, [workspaces, searchQuery]);
-    
+
     // Infinite scroll
     const displayedWorkspaces = useMemo(() => {
-        return filteredWorkspaces.slice(0, itemsToShow);
-    }, [filteredWorkspaces, itemsToShow]);
-    
-    const hasMore = displayedWorkspaces.length < filteredWorkspaces.length;
+        return workspaces.slice(0, itemsToShow);
+    }, [workspaces, itemsToShow]);
+
+    const hasMore = displayedWorkspaces.length < workspaces.length;
     const totalCount = workspaces.length;
-    const totalFilteredCount = filteredWorkspaces.length;
-    
-    // Reset scroll when filters change
-    const resetScroll = () => setItemsToShow(50);
     
 
     const handleDeleteClick = async (workspace: Workspace) => {

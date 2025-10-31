@@ -32,71 +32,14 @@ export function ProposalsList({
   
   // Infinite scroll state (Linear-style)
   const [itemsToShow, setItemsToShow] = useState<number>(50);
-  
-  // Filter state
-  const [timeFilter, setTimeFilter] = useState<string>('30'); // Last 30 days default
-  const [statusFilter, setStatusFilter] = useState<string | null>(null);
-  const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  
-  // Client-side filtering (Linear-style)
-  const filteredProposals = React.useMemo(() => {
-    let filtered = proposals;
-    
-    // Time filter
-    if (timeFilter !== 'all') {
-      const daysAgo = parseInt(timeFilter);
-      const cutoff = new Date();
-      cutoff.setDate(cutoff.getDate() - daysAgo);
-      filtered = filtered.filter(p => {
-        const createdDate = p.created_at ? new Date(p.created_at) : new Date();
-        return createdDate >= cutoff;
-      });
-    }
-    
-    // Status filter
-    if (statusFilter) {
-      filtered = filtered.filter(p => p.status === statusFilter);
-    }
-    
-    // Category filter
-    if (categoryFilter) {
-      filtered = filtered.filter(p => p.category === categoryFilter);
-    }
-    
-    // Search filter
-    if (searchQuery) {
-      filtered = filtered.filter(p =>
-        p.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.proposal_no?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.submitter_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.department_name?.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }
-    
-    return filtered;
-  }, [proposals, timeFilter, statusFilter, categoryFilter, searchQuery]);
-  
+
   // Infinite scroll
   const displayedProposals = React.useMemo(() => {
-    return filteredProposals.slice(0, itemsToShow);
-  }, [filteredProposals, itemsToShow]);
-  
-  const hasMore = displayedProposals.length < filteredProposals.length;
+    return proposals.slice(0, itemsToShow);
+  }, [proposals, itemsToShow]);
+
+  const hasMore = displayedProposals.length < proposals.length;
   const totalCount = proposals.length;
-  const totalFilteredCount = filteredProposals.length;
-  
-  // Reset scroll when filters change
-  const resetScroll = () => setItemsToShow(50);
-  
-  // Extract unique values for filters
-  const uniqueStatuses = React.useMemo(() => {
-    return Array.from(new Set(proposals.map(p => p.status))).filter(Boolean);
-  }, [proposals]);
-  
-  const uniqueCategories = React.useMemo(() => {
-    return Array.from(new Set(proposals.map(p => p.category))).filter(Boolean);
-  }, [proposals]);
 
   const handleNavigateToApproval = (proposalId: string) => {
     // Get playbook_id from current URL to preserve it

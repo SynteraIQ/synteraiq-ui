@@ -30,67 +30,14 @@ export function AopUploadHistoryList({
 }: AopUploadHistoryListProps) {
   // Infinite scroll state (Linear-style)
   const [itemsToShow, setItemsToShow] = useState<number>(50);
-  
-  // Filter state
-  const [timeFilter, setTimeFilter] = useState<string>('30');
-  const [statusFilter, setStatusFilter] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  
-  // Client-side filtering
-  const filteredUploads = useMemo(() => {
-    let filtered = uploads;
-    
-    // Time filter
-    if (timeFilter !== 'all') {
-      const daysAgo = parseInt(timeFilter);
-      const cutoff = new Date();
-      cutoff.setDate(cutoff.getDate() - daysAgo);
-      filtered = filtered.filter(u => {
-        if (!u.uploaded_at) return true;
-        // Parse DD/MM/YYYY format
-        let uploadDate = new Date();
-        const parts = u.uploaded_at.split('/');
-        if (parts.length === 3) {
-          uploadDate = new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
-        }
-        return uploadDate >= cutoff;
-      });
-    }
-    
-    // Status filter
-    if (statusFilter) {
-      filtered = filtered.filter(u => u.status === statusFilter);
-    }
-    
-    // Search filter
-    if (searchQuery) {
-      filtered = filtered.filter(u =>
-        u.filename?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        u.fileName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        u.uploaded_by_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        u.uploadedByName?.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }
-    
-    return filtered;
-  }, [uploads, timeFilter, statusFilter, searchQuery]);
-  
+
   // Infinite scroll
   const displayedUploads = useMemo(() => {
-    return filteredUploads.slice(0, itemsToShow);
-  }, [filteredUploads, itemsToShow]);
-  
-  const hasMore = displayedUploads.length < filteredUploads.length;
+    return uploads.slice(0, itemsToShow);
+  }, [uploads, itemsToShow]);
+
+  const hasMore = displayedUploads.length < uploads.length;
   const totalCount = uploads.length;
-  const totalFilteredCount = filteredUploads.length;
-  
-  // Reset scroll when filters change
-  const resetScroll = () => setItemsToShow(50);
-  
-  // Extract unique values
-  const uniqueStatuses = useMemo(() => {
-    return Array.from(new Set(uploads.map(u => u.status))).filter(Boolean);
-  }, [uploads]);
   
   // Format status for display
   const formatStatus = (status: string) => {
@@ -184,82 +131,25 @@ export function AopUploadHistoryList({
         <div className="flex items-center gap-2">
           <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
           <p className={linearTokens.text.body.small}>
-            {totalFilteredCount === totalCount 
-              ? `${totalCount} uploads` 
-              : `Showing ${totalFilteredCount} of ${totalCount} uploads`}
-            {(statusFilter || timeFilter !== '30' || searchQuery) && (
-              <span className="text-primary ml-1">
-                • {[statusFilter, timeFilter !== '30' ? true : null, searchQuery ? true : null].filter(Boolean).length} filter(s) active
-              </span>
-            )}
+            {totalCount} uploads
           </p>
         </div>
         
-        {/* Right: Filters */}
+        {/* Right: Stats */}
         <div className="flex items-center gap-2">
-          {/* Search */}
-          <input
-            type="text"
-            placeholder="Search..."
-            value={searchQuery}
-            onChange={(e) => { setSearchQuery(e.target.value); resetScroll(); }}
-            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors w-48"
-          />
-          
-          {/* Time Filter */}
-          <select
-            value={timeFilter}
-            onChange={(e) => { setTimeFilter(e.target.value); resetScroll(); }}
-            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
-          >
-            <option value="7">Last 7 days</option>
-            <option value="30">Last 30 days</option>
-            <option value="90">Last 90 days</option>
-            <option value="all">All time</option>
-          </select>
-          
-          {/* Status Filter */}
-          <select
-            value={statusFilter || 'all'}
-            onChange={(e) => { setStatusFilter(e.target.value === 'all' ? null : e.target.value); resetScroll(); }}
-            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
-          >
-            <option value="all">All Status</option>
-            {uniqueStatuses.map((status) => (
-              <option key={status} value={status}>{formatStatus(status)}</option>
-            ))}
-          </select>
-          
-          {/* Clear Button */}
-          {(statusFilter || timeFilter !== '30' || searchQuery) && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setTimeFilter('30');
-                setStatusFilter(null);
-                setSearchQuery('');
-                resetScroll();
-              }}
-              className="h-8 text-xs"
-            >
-              Clear
-            </Button>
-          )}
+          {/* Removed filter UI - filtering now handled by backend */}
         </div>
       </div>
 
       {/* Upload History Table */}
-      {filteredUploads.length === 0 ? (
+      {uploads.length === 0 ? (
         <div className="p-16 text-center">
           <FileSpreadsheet className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
           <h3 className={`${linearTokens.text.body.primary} mb-2`}>
-            {searchQuery || statusFilter ? 'No uploads match your filters' : 'No uploads yet'}
+            No uploads yet
           </h3>
           <p className={linearTokens.text.body.secondary}>
-            {searchQuery || statusFilter 
-              ? 'Try adjusting your filters' 
-              : 'Upload your first AOP file to get started'}
+            Upload your first AOP file to get started
           </p>
         </div>
       ) : (

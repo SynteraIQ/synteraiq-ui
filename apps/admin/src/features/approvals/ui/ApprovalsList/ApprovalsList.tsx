@@ -35,84 +35,14 @@ export function ApprovalsList({
   
   // Infinite scroll state (Linear-style)
   const [itemsToShow, setItemsToShow] = useState<number>(50);
-  
-  // Filter state
-  const [timeFilter, setTimeFilter] = useState<string>('30');
-  const [statusFilter, setStatusFilter] = useState<string | null>(null);
-  const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  
-  // Client-side filtering
-  const filteredApprovals = useMemo(() => {
-    let filtered = approvals;
-    
-    // Time filter
-    if (timeFilter !== 'all') {
-      const daysAgo = parseInt(timeFilter);
-      const cutoff = new Date();
-      cutoff.setDate(cutoff.getDate() - daysAgo);
-      filtered = filtered.filter(a => {
-        // Parse DD/MM/YYYY format from backend
-        let createdDate = new Date();
-        if (a.created_at) {
-          const parts = a.created_at.split('/');
-          if (parts.length === 3) {
-            // Format is DD/MM/YYYY, convert to YYYY-MM-DD for proper parsing
-            createdDate = new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
-          }
-        }
-        return createdDate >= cutoff;
-      });
-    }
-    
-    // Status filter
-    if (statusFilter) {
-      filtered = filtered.filter(a => a.status === statusFilter);
-    }
-    
-    // Category filter (from proposal_details)
-    if (categoryFilter) {
-      filtered = filtered.filter(a => a.proposal_details?.category === categoryFilter);
-    }
-    
-    // Search filter
-    if (searchQuery) {
-      filtered = filtered.filter(a =>
-        a.proposal_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        a.proposal_details?.proposal_no?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        a.requester_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        a.department?.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }
-    
-    return filtered;
-  }, [approvals, timeFilter, statusFilter, categoryFilter, searchQuery]);
-  
+
   // Infinite scroll
   const displayedApprovals = useMemo(() => {
-    return filteredApprovals.slice(0, itemsToShow);
-  }, [filteredApprovals, itemsToShow]);
-  
-  const hasMore = displayedApprovals.length < filteredApprovals.length;
+    return approvals.slice(0, itemsToShow);
+  }, [approvals, itemsToShow]);
+
+  const hasMore = displayedApprovals.length < approvals.length;
   const totalCount = approvals.length;
-  const totalFilteredCount = filteredApprovals.length;
-  
-  // Reset scroll when filters change
-  const resetScroll = () => setItemsToShow(50);
-  
-  // Extract unique values
-  const uniqueStatuses = useMemo(() => {
-    return Array.from(new Set(approvals.map(a => a.status))).filter(Boolean);
-  }, [approvals]);
-  
-  const uniqueCategories = useMemo(() => {
-    return Array.from(new Set(approvals.map(a => a.proposal_details?.category).filter(Boolean)));
-  }, [approvals]);
-  
-  // Format status for display
-  const formatStatus = (status: string) => {
-    return status.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
-  };
 
   const handleAction = (approval: Approval, action: ApprovalAction) => {
     onHandleAction?.(approval, action);

@@ -85,85 +85,17 @@ export function ProjectList({
             {totalCount} projects
           </p>
         </div>
-        
-        {/* Right: Filters */}
-        <div className="flex items-center gap-2">
-          {/* Search */}
-          <input
-            type="text"
-            placeholder="Search..."
-            value={searchQuery}
-            onChange={(e) => { setSearchQuery(e.target.value); resetScroll(); }}
-            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors w-48"
-          />
-          
-          {/* Time Filter */}
-          <select
-            value={timeFilter}
-            onChange={(e) => { setTimeFilter(e.target.value); resetScroll(); }}
-            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
-          >
-            <option value="7">Last 7 days</option>
-            <option value="30">Last 30 days</option>
-            <option value="90">Last 90 days</option>
-            <option value="all">All time</option>
-          </select>
-          
-          {/* Status Filter */}
-          <select
-            value={statusFilter || 'all'}
-            onChange={(e) => { setStatusFilter(e.target.value === 'all' ? null : e.target.value); resetScroll(); }}
-            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
-          >
-            <option value="all">All Status</option>
-            {uniqueStatuses.map((status) => (
-              <option key={status} value={status}>{formatStatus(status)}</option>
-            ))}
-          </select>
-          
-          {/* Type Filter */}
-          <select
-            value={typeFilter || 'all'}
-            onChange={(e) => { setTypeFilter(e.target.value === 'all' ? null : e.target.value); resetScroll(); }}
-            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
-          >
-            <option value="all">All Types</option>
-            {uniqueTypes.map((type) => (
-              <option key={type || 'unknown'} value={type || 'unknown'}>{formatStatus(type || 'unknown')}</option>
-            ))}
-          </select>
-          
-          {/* Clear Button */}
-          {(statusFilter || typeFilter || timeFilter !== '30' || searchQuery) && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setTimeFilter('30');
-                setStatusFilter(null);
-                setTypeFilter(null);
-                setSearchQuery('');
-                resetScroll();
-              }}
-              className="h-8 text-xs"
-            >
-              Clear
-            </Button>
-          )}
-        </div>
       </div>
 
       {/* Projects Table */}
-      {filteredProjects.length === 0 ? (
+      {safeProjects.length === 0 ? (
         <div className="p-16 text-center">
           <FolderOpen className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
           <h3 className={`${linearTokens.text.body.primary} mb-2`}>
-            {searchQuery || statusFilter || typeFilter ? 'No projects match your filters' : 'No projects yet'}
+            No projects yet
           </h3>
           <p className={linearTokens.text.body.secondary}>
-            {searchQuery || statusFilter || typeFilter 
-              ? 'Try adjusting your filters' 
-              : 'Projects will appear here when uploaded'}
+            Projects will appear here when uploaded
           </p>
         </div>
       ) : (
@@ -206,7 +138,7 @@ export function ProjectList({
                 onClick={() => setItemsToShow(prev => prev + 50)}
                 className="h-9 text-sm"
               >
-                Load more ({filteredProjects.length - displayedProjects.length} remaining)
+                Load more ({safeProjects.length - displayedProjects.length} remaining)
               </Button>
             </div>
           )}

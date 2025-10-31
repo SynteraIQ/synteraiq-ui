@@ -227,46 +227,17 @@ export function WorkspacesList({
                         {totalCount} workspaces
                     </p>
                 </div>
-                
-                {/* Right: Filters */}
-                <div className="flex items-center gap-2">
-                    {/* Search */}
-                    <input
-                        type="text"
-                        placeholder="Search..."
-                        value={searchQuery}
-                        onChange={(e) => { setSearchQuery(e.target.value); resetScroll(); }}
-                        className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors w-48"
-                    />
-                    
-                    {/* Clear Button */}
-                    {searchQuery && (
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                                setSearchQuery('');
-                                resetScroll();
-                            }}
-                            className="h-8 text-xs"
-                        >
-                            Clear
-                        </Button>
-                    )}
-                </div>
             </div>
 
             {/* Workspaces Table */}
-            {filteredWorkspaces.length === 0 ? (
+            {safeWorkspaces.length === 0 ? (
                 <div className="p-16 text-center">
                     <Building2 className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
                     <h3 className={`${linearTokens.text.body.primary} mb-2`}>
-                        {searchQuery ? 'No workspaces match your search' : 'No workspaces yet'}
+                        No workspaces yet
                     </h3>
                     <p className={linearTokens.text.body.secondary}>
-                        {searchQuery 
-                            ? 'Try adjusting your search terms' 
-                            : 'Create your first workspace to get started'}
+                        Create your first workspace to get started
                     </p>
                 </div>
             ) : (
@@ -307,7 +278,7 @@ export function WorkspacesList({
                                 onClick={() => setItemsToShow(prev => prev + 50)}
                                 className="h-9 text-sm"
                             >
-                                Load more ({filteredWorkspaces.length - displayedWorkspaces.length} remaining)
+                                Load more ({safeWorkspaces.length - displayedWorkspaces.length} remaining)
                             </Button>
                         </div>
                     )}

@@ -197,7 +197,7 @@ export function AopUploadHistoryList({
                 onClick={() => setItemsToShow(prev => prev + 50)}
                 className="h-9 text-sm"
               >
-                Load more ({filteredUploads.length - displayedUploads.length} remaining)
+                Load more ({safeUploads.length - displayedUploads.length} remaining)
               </Button>
             </div>
           )}

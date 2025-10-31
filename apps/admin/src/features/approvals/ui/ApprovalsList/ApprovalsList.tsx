@@ -285,85 +285,17 @@ export function ApprovalsList({
             {totalCount} approvals
           </p>
         </div>
-        
-        {/* Right: Filters */}
-        <div className="flex items-center gap-2">
-          {/* Search */}
-          <input
-            type="text"
-            placeholder="Search..."
-            value={searchQuery}
-            onChange={(e) => { setSearchQuery(e.target.value); resetScroll(); }}
-            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors w-48"
-          />
-          
-          {/* Time Filter */}
-          <select
-            value={timeFilter}
-            onChange={(e) => { setTimeFilter(e.target.value); resetScroll(); }}
-            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
-          >
-            <option value="7">Last 7 days</option>
-            <option value="30">Last 30 days</option>
-            <option value="90">Last 90 days</option>
-            <option value="all">All time</option>
-          </select>
-          
-          {/* Status Filter */}
-          <select
-            value={statusFilter || 'all'}
-            onChange={(e) => { setStatusFilter(e.target.value === 'all' ? null : e.target.value); resetScroll(); }}
-            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
-          >
-            <option value="all">All Status</option>
-            {uniqueStatuses.map((status) => (
-              <option key={status} value={status}>{formatStatus(status)}</option>
-            ))}
-          </select>
-          
-          {/* Category Filter */}
-          <select
-            value={categoryFilter || 'all'}
-            onChange={(e) => { setCategoryFilter(e.target.value === 'all' ? null : e.target.value); resetScroll(); }}
-            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
-          >
-            <option value="all">All Categories</option>
-            {uniqueCategories.map((category) => (
-              <option key={category || 'unknown'} value={category || 'unknown'}>{formatStatus(category || 'unknown')}</option>
-            ))}
-          </select>
-          
-          {/* Clear Button */}
-          {(statusFilter || categoryFilter || timeFilter !== '30' || searchQuery) && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setTimeFilter('30');
-                setStatusFilter(null);
-                setCategoryFilter(null);
-                setSearchQuery('');
-                resetScroll();
-              }}
-              className="h-8 text-xs"
-            >
-              Clear
-            </Button>
-          )}
-        </div>
       </div>
 
       {/* Approvals Table */}
-      {filteredApprovals.length === 0 ? (
+      {safeApprovals.length === 0 ? (
         <div className="p-16 text-center">
           <FileText className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
           <h3 className={`${linearTokens.text.body.primary} mb-2`}>
-            {searchQuery || statusFilter || categoryFilter ? 'No approvals match your filters' : 'No approvals yet'}
+            No approvals yet
           </h3>
           <p className={linearTokens.text.body.secondary}>
-            {searchQuery || statusFilter || categoryFilter 
-              ? 'Try adjusting your filters' 
-              : 'Approvals will appear here when proposals are submitted'}
+            Approvals will appear here when proposals are submitted
           </p>
         </div>
       ) : (
@@ -408,7 +340,7 @@ export function ApprovalsList({
                 onClick={() => setItemsToShow(prev => prev + 50)}
                 className="h-9 text-sm"
               >
-                Load more ({filteredApprovals.length - displayedApprovals.length} remaining)
+                Load more ({safeApprovals.length - displayedApprovals.length} remaining)
               </Button>
             </div>
           )}

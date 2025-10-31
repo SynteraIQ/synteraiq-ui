@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, formatCurrencyCompact, getStatusBadgeVariant, type SemanticStatus, MetricCard } from '@synteraiq/design-system';
+import { Badge, getStatusBadgeVariant, type SemanticStatus, MetricCard, Loading } from '@synteraiq/design-system';
 import {
   Building2,
   TrendingUp,
@@ -14,9 +14,18 @@ import {
   DollarSign
 } from 'lucide-react';
 import { useProjectIQ } from '@/src/providers/ProjectIQContext';
+import { useFetchAOPProjectDetail } from '@/src/features/finance/aop/api/useFetchAOPProjectDetail';
 
 export function ProjectDetailsSidebar() {
   const { selectedProject } = useProjectIQ();
+  
+  // Fetch full project details with budget summary (formatted display fields)
+  const { data: projectDetail, isLoading: isLoadingDetail } = useFetchAOPProjectDetail({
+    projectId: selectedProject?.id || '',
+    includeBudgetSummary: true,
+    includeLinkedProposals: false,
+    enabled: !!selectedProject?.id
+  });
 
   if (!selectedProject) {
     return (
@@ -196,39 +205,51 @@ export function ProjectDetailsSidebar() {
           <div className="space-y-2">
             <h2 className="text-xs font-semibold text-foreground tracking-wider uppercase">Budget</h2>
             
-            <div className="grid grid-cols-2 gap-2">
-              <MetricCard
-                title="Total Budget"
-                value={`₹${formatCurrencyCompact(selectedProject.total_budget || 0)}`}
-                icon={TrendingUp}
-                color="info"
-                className="col-span-2 md:col-span-1"
-              />
-              
-              <MetricCard
-                title="Planned"
-                value={`₹${formatCurrencyCompact(selectedProject.total_planned || 0)}`}
-                icon={CheckCircle}
-                color="success"
-                className="col-span-2 md:col-span-1"
-              />
+            {isLoadingDetail ? (
+              <div className="flex items-center justify-center py-8">
+                <Loading size="sm" />
+              </div>
+            ) : projectDetail?.budget_summary ? (
+              // ✅ Use backend pre-formatted display fields (with 2 decimal precision)
+              <div className="grid grid-cols-2 gap-2">
+                <MetricCard
+                  title="Total Budget"
+                  value={projectDetail.budget_summary.total_budget_display}
+                  icon={TrendingUp}
+                  color="info"
+                  className="col-span-2 md:col-span-1"
+                />
+                
+                <MetricCard
+                  title="Approved"
+                  value={projectDetail.budget_summary.approved_budget_display}
+                  icon={CheckCircle}
+                  color="success"
+                  className="col-span-2 md:col-span-1"
+                />
 
-              <MetricCard
-                title="Actuals"
-                value={`₹${formatCurrencyCompact(selectedProject.total_actuals || 0)}`}
-                icon={Activity}
-                color="default"
-                className="col-span-2 md:col-span-1"
-              />
+                <MetricCard
+                  title="Pending"
+                  value={projectDetail.budget_summary.pending_budget_display}
+                  icon={Clock}
+                  color="warning"
+                  className="col-span-2 md:col-span-1"
+                />
 
-              <MetricCard
-                title="Balance"
-                value={`₹${formatCurrencyCompact(selectedProject.balance || 0)}`}
-                icon={Clock}
-                color="warning"
-                className="col-span-2 md:col-span-1"
-              />
-            </div>
+                <MetricCard
+                  title="Available"
+                  value={projectDetail.budget_summary.available_budget_display}
+                  icon={Activity}
+                  color="default"
+                  className="col-span-2 md:col-span-1"
+                />
+              </div>
+            ) : (
+              // Fallback if budget summary not available
+              <div className="text-sm text-muted-foreground text-center py-4">
+                Budget information not available
+              </div>
+            )}
           </div>
 
           {/* Metadata */}

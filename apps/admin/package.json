@@ -65,6 +65,7 @@
     "@tanstack/react-query-devtools": "^5.84.2",
     "@types/eventsource": "^1.1.15",
     "@types/node": "^20.10.0",
+    "@types/react-calendar": "^3.9.0",
     "@types/react-speech-recognition": "^3.9.6",
     "eslint": "^8.56.0",
     "eslint-config-next": "^15.4.4",

@@ -1,4 +1,3 @@
-import { linearTokens } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { ProjectList } from '@/src/features/projects/ui/ProjectList';
 import { useProjectIQ } from '@/src/providers/ProjectIQContext';
@@ -7,20 +6,10 @@ import { ProjectInsightsSidebar } from '../sidebars/ProjectInsightsSidebar';
 import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
-import { useRouter, useParams, useSearchParams } from 'next/navigation';
 
 export const ProjectListViewComponent = () => {
-    const router = useRouter();
-    const searchParams = useSearchParams();
-    const params = useParams();
-    const slug = params?.slug as string;
-    const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
-    const playbookSlug = params?.playbookSlug as string;
-    const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
-
-    // Playbook context is guaranteed by layout - no need to check
     const {
-        projects, // Use all projects for client-side filtering
+        projects,
         selectedProject,
         handleProjectClick,
     } = useProjectIQ();

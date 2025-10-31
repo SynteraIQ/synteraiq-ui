@@ -6,19 +6,10 @@ import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { toast } from "sonner";
 import { exportWithPermissions } from "@/src/features/compliance/hoc/export-with-permissions";
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
-import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
 
 export const CreateProposalViewComponent = () => {
-    const router = useRouter();
-    const searchParams = useSearchParams();
-    const params = useParams();
-    const slug = params?.slug as string;
-    const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
-    const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
-
-    // Playbook context is guaranteed by layout - no need to check
-    const { updateActiveView, SidebarButton } = useIqPanel();
+    const { updateActiveView } = useIqPanel();
     const quickActions = useFilteredQuickActions('proposal');
 
     // Workflow is now handled automatically by autonomous agents - no need to check

@@ -1,19 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { IQPanelView } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
-import { useRouter, useParams } from 'next/navigation';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@synteraiq/design-system/shadcn/tabs';
 import { BudgetAllocationsView } from './BudgetAllocationsView';
 import { BudgetMovementsView } from './BudgetMovementsView';
 
 export function BudgetView() {
-  const router = useRouter();
-  const params = useParams();
-  const slug = params?.slug as string;
-  const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
-
   const [activeTab, setActiveTab] = useState('allocations');
 
   return (

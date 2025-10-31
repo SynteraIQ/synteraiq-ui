@@ -18,8 +18,7 @@ export const EditProposalViewComponent = () => {
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
     const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
 
-    // Playbook context is guaranteed by layout - no need to check
-    const { SidebarButton, viewProps, updateActiveView } = useIqPanel();
+    const { viewProps, updateActiveView } = useIqPanel();
     const quickActions = useFilteredQuickActions('proposal');
 
     // Get proposalId from viewProps or URL params

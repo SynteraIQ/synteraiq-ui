@@ -5,9 +5,9 @@ import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions'
 import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploadAopProject';
 import { AopUploadHistoryList } from '@/src/features/aop/ui/AopUploadHistoryList';
 import { useAopIQ } from '@/src/providers/AopIQContext';
-import { Button, Card, Input, useIqPanel, When, linearTokens } from '@synteraiq/design-system';
+import { Button, Card, Input, useIqPanel, When } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
-import { useRouter, useParams } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { ChartBar, FileText, FileUp, Search, Upload, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -17,9 +17,7 @@ import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 
 export const AopListViewComponent = () => {
-    const router = useRouter();
     const params = useParams();
-    const slug = params?.slug as string;
     const playbookSlug = params?.playbookSlug as string;
 
     const [selectedFile, setSelectedFile] = useState<File | null>(null);

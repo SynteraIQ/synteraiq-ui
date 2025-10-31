@@ -2,13 +2,22 @@
 
 **Focus Areas:** Code Duplication & Architecture Decisions
 
+**Last Updated:** 2025-10-31
+**Status:** ✅ COMPLETED - All critical tasks resolved
+
 ---
 
-## 🔴 CRITICAL: Code Duplication
+## ✅ COMPLETED: Code Duplication
 
-### 1. Playbook Fallback Logic (DUPLICATE CODE)
+### 1. ~~Playbook Fallback Logic~~ (FIXED)
 
-**Problem:** Same fallback object hardcoded in 2+ locations
+**Problem:** ~~Same fallback object hardcoded in 2+ locations~~ **RESOLVED**
+
+**Solution Implemented:**
+- ✅ Removed hardcoded fallback logic
+- ✅ Added `placeholderData` to React Query in `usePlaybookFromRoute`
+- ✅ Proper loading/error states in layout
+- ✅ No more masking of real errors
 
 **Duplicated in:**
 1. `apps/admin/app/[slug]/playbooks/[playbookSlug]/layout.tsx:44-58`
@@ -84,11 +93,18 @@ export function usePlaybookWithFallback() {
 
 ---
 
-## 🔴 CRITICAL: Submenu Rendering Architecture
+## ✅ COMPLETED: Submenu Rendering Architecture
 
-### 2. Decide: Layout vs Views Render Submenu?
+### 2. ~~Decide: Layout vs Views Render Submenu?~~ (FIXED)
 
-**Problem:** Unclear responsibility - who should render PlaybookSubNavWithDropdown?
+**Problem:** ~~Unclear responsibility - who should render PlaybookSubNavWithDropdown?~~ **RESOLVED**
+
+**Solution Implemented:**
+- ✅ Created `PlaybookIQPanelView` wrapper component
+- ✅ Wrapper automatically injects submenu as first child of IQPanelView
+- ✅ Ensures proper positioning without overlap with LeftNav
+- ✅ All 9 view files updated to use wrapper
+- ✅ Eliminated code duplication across views
 
 **Current State:**
 

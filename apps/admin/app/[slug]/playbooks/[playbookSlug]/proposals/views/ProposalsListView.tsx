@@ -5,10 +5,10 @@ import { ProposalsList } from '@/src/features/proposals/ui/ProposalsList/Proposa
 import { useAuth } from '@/src/providers/AuthContext';
 import { useProposalIQ } from '@/src/providers/ProposalIQContext';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
-import { Button, useIqPanel, linearTokens } from '@synteraiq/design-system';
+import { Button, useIqPanel } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { PlusIcon } from 'lucide-react';
-import { usePathname, useRouter, useParams, useSearchParams } from 'next/navigation';
+import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { ProposalDetailsSidebar } from '../sidebars/ProposalDetailsSidebar';
 import { ProposalInsightsSidebar } from '../sidebars/ProposalInsightsSidebar';
 import { ProposalWorkflowSidebar } from '../sidebars/ProposalWorkflowSidebar';
@@ -17,14 +17,10 @@ import { useMemo } from 'react';
 
 export const ProposalsListViewComponent = () => {
     const router = useRouter();
-    const pathname = usePathname();
     const searchParams = useSearchParams();
     const params = useParams();
     const slug = params?.slug as string;
-    const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
-    const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
 
-    // Playbook context is guaranteed by layout - no need to check
     const {
         paginatedProposals,
         selectedProposal,
@@ -38,13 +34,9 @@ export const ProposalsListViewComponent = () => {
     } = useProposalIQ();
     const { user } = useAuth();
     const { hasPermissions } = usePermissions();
-    const { updateActiveView, SidebarButton, handleActionExecution, setActiveSidebarTabById, setIsSidebarOpen } = useIqPanel();
-
+    const { updateActiveView, handleActionExecution, setActiveSidebarTabById, setIsSidebarOpen } = useIqPanel();
 
     const handleGoBack = () => {
-        // Extract slug from pathname
-        const pathSegments = pathname?.split('/').filter(Boolean) || [];
-        const slug = pathSegments[0];
         router.push(`/${slug}/finance/capex`);
     };
 

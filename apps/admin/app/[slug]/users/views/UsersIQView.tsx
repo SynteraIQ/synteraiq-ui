@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import {
     IQPanelView,
     Button,
@@ -40,7 +40,8 @@ import {
     AlertCircle,
     ShieldCheck,
     Info,
-    MoreVertical
+    MoreVertical,
+    UserCheck
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
@@ -56,6 +57,7 @@ import { useMutateCreateUser } from '@/src/features/users/api/use-mutate-create-
 import { useMutateInviteUser } from '@/src/features/users/api/useMutateInviteUser';
 import { useMutateUpdateUser } from '@/src/features/users/api/use-mutate-update-user';
 import { UserRolesDialog } from './UserRolesDialog';
+import { fetchClient } from '@/src/utils/api-client';
 
 
 interface UsersIQViewProps {
@@ -82,6 +84,8 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     const [selectedUser, setSelectedUser] = useState<User | null>(null);
     const [showRolesDialog, setShowRolesDialog] = useState(false);
     const [userForRoles, setUserForRoles] = useState<User | null>(null);
+    const [userBusinessRoles, setUserBusinessRoles] = useState<Record<string, any[]>>({});
+    const [loadingBusinessRoles, setLoadingBusinessRoles] = useState(false);
 
     const { updateActiveView } = useIqPanel();
     
@@ -108,6 +112,46 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     const { data: usersResponse, isLoading, error, refetch } = useFetchUsers(queryParams);
     const users = usersResponse?.data || [];
     const pagination = usersResponse?.meta?.pagination;
+
+    // Fetch business roles for all visible users
+    useEffect(() => {
+        const fetchBusinessRoles = async () => {
+            if (!users || users.length === 0) return;
+
+            setLoadingBusinessRoles(true);
+            const rolesMap: Record<string, any[]> = {};
+
+            try {
+                const promises = users.map(async (user) => {
+                    try {
+                        const response = await fetchClient(
+                            `/core/role-maps/user/${user.id}`,
+                            { method: 'GET', authRequired: true }
+                        );
+
+                        if (response.ok) {
+                            const result = await response.json();
+                            rolesMap[user.id] = result.data || [];
+                        } else {
+                            rolesMap[user.id] = [];
+                        }
+                    } catch (err) {
+                        console.error(`Failed to fetch business roles for user ${user.id}:`, err);
+                        rolesMap[user.id] = [];
+                    }
+                });
+
+                await Promise.all(promises);
+                setUserBusinessRoles(rolesMap);
+            } catch (err) {
+                console.error('Failed to fetch business roles:', err);
+            } finally {
+                setLoadingBusinessRoles(false);
+            }
+        };
+
+        fetchBusinessRoles();
+    }, [users]);
 
     // Workspaces removed - users are at account level only
 
@@ -308,7 +352,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         },
         {
             key: 'roles',
-            label: 'Roles',
+            label: 'Platform Roles',
             render: (user: User) => {
                 if (!user.roles || user.roles.length === 0) {
                     return <span className="text-xs text-muted-foreground/60 italic">No roles</span>;
@@ -326,6 +370,37 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                         })}
                         {user.roles.length > 2 && (
                             <span className="text-xs text-muted-foreground">+{user.roles.length - 2}</span>
+                        )}
+                    </div>
+                );
+            }
+        },
+        {
+            key: 'business_roles',
+            label: 'Business Roles',
+            render: (user: User) => {
+                const businessRoles = userBusinessRoles[user.id] || [];
+
+                if (loadingBusinessRoles && !userBusinessRoles[user.id]) {
+                    return <span className="text-xs text-muted-foreground/60 italic">Loading...</span>;
+                }
+
+                if (businessRoles.length === 0) {
+                    return <span className="text-xs text-muted-foreground/60 italic">None</span>;
+                }
+
+                return (
+                    <div className="flex flex-wrap gap-1">
+                        {businessRoles.slice(0, 2).map((roleMap, index) => {
+                            const roleDisplay = roleMap.role_name || roleMap.role_code || 'Unknown';
+                            return (
+                                <span key={`${user.id}-${roleMap.role_id}-${index}`} className="text-sm text-foreground/80">
+                                    {roleDisplay}{index < Math.min(businessRoles.length, 2) - 1 ? ', ' : ''}
+                                </span>
+                            );
+                        })}
+                        {businessRoles.length > 2 && (
+                            <span className="text-xs text-muted-foreground">+{businessRoles.length - 2}</span>
                         )}
                     </div>
                 );

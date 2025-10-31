@@ -173,6 +173,18 @@ export const BusinessRolesIQView = () => {
       ),
     },
     {
+      key: 'user_count',
+      label: 'Users',
+      render: (role: BusinessRole) => (
+        <div className="flex items-center gap-1.5">
+          <Users className="h-3.5 w-3.5 text-muted-foreground" />
+          <span className="text-sm font-medium">
+            {role.user_count ?? 0}
+          </span>
+        </div>
+      ),
+    },
+    {
       key: 'scope',
       label: 'Scope',
       render: (role: BusinessRole) => (

@@ -17,6 +17,7 @@ export interface BusinessRole {
   scope: BusinessRoleScope;
   category?: BusinessRoleCategory;
   description?: string;
+  user_count?: number;
   created_at: string;
   updated_at: string;
   // Relationships (from joins)

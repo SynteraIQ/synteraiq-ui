@@ -50,8 +50,12 @@ export function ProjectInsightsSidebar() {
   const totalBudget = displayProjects.reduce((total, project) => {
     const amount = project.total_budget || 0;
     const budget = typeof amount === 'string' ? parseFloat(amount) : amount;
+    console.log('Project budget:', project.name, 'amount:', amount, 'parsed:', budget);
     return total + budget;
   }, 0);
+  
+  console.log('Total Budget (absolute):', totalBudget);
+  console.log('Formatted:', formatBudget(totalBudget));
 
 
 

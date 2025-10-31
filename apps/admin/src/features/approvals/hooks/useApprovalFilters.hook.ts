@@ -65,7 +65,7 @@ export function useApprovalFilters(
     }
     
     // Otherwise use provided approvals with local filters
-    let filtered = approvals;
+    let filtered = approvals || [];
     
     // Apply department filter locally
     if (departmentFilter !== 'all') {

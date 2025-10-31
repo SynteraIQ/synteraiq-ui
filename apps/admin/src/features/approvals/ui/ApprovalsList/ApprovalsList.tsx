@@ -44,7 +44,7 @@ export function ApprovalsList({
   
   // Client-side filtering
   const filteredApprovals = useMemo(() => {
-    let filtered = approvals;
+    let filtered = approvals || [];
     
     // Time filter
     if (timeFilter !== 'all') {

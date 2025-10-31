@@ -41,7 +41,7 @@ export function ProposalsList({
   
   // Client-side filtering (Linear-style)
   const filteredProposals = React.useMemo(() => {
-    let filtered = proposals;
+    let filtered = proposals || [];
     
     // Time filter
     if (timeFilter !== 'all') {

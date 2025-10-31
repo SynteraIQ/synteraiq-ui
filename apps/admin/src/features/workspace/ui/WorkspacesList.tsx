@@ -81,7 +81,7 @@ export function WorkspacesList({
     
     // Client-side filtering
     const filteredWorkspaces = useMemo(() => {
-        let filtered = workspaces;
+        let filtered = workspaces || [];
         
         // Search filter
         if (searchQuery) {

@@ -28,7 +28,7 @@ export const ProposalListFilter = ({
         
         // Simulate small delay for UX
         setTimeout(() => {
-            let filtered = [...proposals];
+            let filtered = [...(proposals || [])];
             
             // Apply search filter
             if (searchQuery.trim()) {

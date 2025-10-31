@@ -25,7 +25,7 @@ export function ProjectList({
   
   // Client-side filtering
   const filteredProjects = useMemo(() => {
-    let filtered = project;
+    let filtered = project || [];
     
     // Time filter (if created_at exists)
     if (timeFilter !== 'all') {

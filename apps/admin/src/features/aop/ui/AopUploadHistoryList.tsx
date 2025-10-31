@@ -38,7 +38,7 @@ export function AopUploadHistoryList({
   
   // Client-side filtering
   const filteredUploads = useMemo(() => {
-    let filtered = uploads;
+    let filtered = uploads || [];
     
     // Time filter
     if (timeFilter !== 'all') {

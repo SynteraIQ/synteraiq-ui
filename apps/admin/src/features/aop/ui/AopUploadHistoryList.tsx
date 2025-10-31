@@ -142,7 +142,7 @@ export function AopUploadHistoryList({
       </div>
 
       {/* Upload History Table */}
-      {uploads.length === 0 ? (
+      {(uploads || []).length === 0 ? (
         <div className="p-16 text-center">
           <FileSpreadsheet className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
           <h3 className={`${linearTokens.text.body.primary} mb-2`}>

@@ -45,6 +45,7 @@
     "pdfjs-dist": "^5.4.149",
     "postcss": "^8.4.32",
     "react": "^19.1.0",
+    "react-calendar": "^6.0.0",
     "react-dom": "^19.1.0",
     "react-dropzone": "^14.3.8",
     "react-hook-form": "^7.62.0",

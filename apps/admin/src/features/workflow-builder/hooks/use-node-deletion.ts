@@ -2,9 +2,8 @@ import { useCallback } from 'react';
 import { useReactFlow, type Edge } from '@xyflow/react';
 import { useWorkflowSchemaContext } from '../providers/use-workflow-schema-context';
 import { recalculateLayout } from '../utils/workflow-utils';
-import { calculateRequiredGroupWidth, calculateRequiredGroupHeight, updateGroupDimensionsAndCenter } from '../nodes/groups/group-node.utils';
 import { NodeType } from '../model/workflow-schema.types';
-import { getConstraintValue } from '../model/workflow-constants';
+import { getDeletableConstraintValue } from '../model/workflow-constants';
 
 /**
  * Reconnects edges when deleting a node between existing connections
@@ -120,9 +119,21 @@ export const useNodeDeletion = () => {
 
             // Check if node can be deleted
             const nodeSchema = getNodeSchema(node.type as NodeType);
-            if (getConstraintValue('deletable', nodeSchema, schema) === false) {
+            const deletableValue = getDeletableConstraintValue(nodeSchema, schema);
+            
+            if (deletableValue === "false") {
                 console.warn('Node cannot be deleted:', nodeId);
                 return;
+            }
+
+            // Check for outgoing connections if conditionally deletable
+            if (deletableValue === "if-disconnected") {
+                const currentEdges = getEdges();
+                const hasOutgoing = currentEdges.some(e => e.source === nodeId);
+                if (hasOutgoing) {
+                    console.warn('Node cannot be deleted - has outgoing connections:', nodeId);
+                    return;
+                }
             }
 
             console.log(`🗑️ Starting deletion of node ${nodeId}`);
@@ -156,28 +167,14 @@ export const useNodeDeletion = () => {
                     // Remove the deleted node
                     const nodesWithoutDeleted = currentNodes.filter(n => n.id !== nodeId);
 
-                    // If the node was inside a parent group, we need to explicitly resize the parent
-                    // and then recalculate layout for repositioning (matching addParallelNodeToGroup pattern)
+                    // If the node was inside a parent group, recalculate layout
+                    // which will automatically reposition children and resize the parent group from dagre output
                     if (parentId) {
-                        console.log(`📦 Node was inside parent ${parentId}, resizing parent group`);
+                        console.log(`📦 Node was inside parent ${parentId}, recalculating layout`);
 
-                        // Calculate new parent dimensions after child deletion
-                        const newWidth = calculateRequiredGroupWidth(parentId, nodesWithoutDeleted, updatedEdges, schema!, layoutDirection);
-                        const newHeight = calculateRequiredGroupHeight(parentId, nodesWithoutDeleted, updatedEdges, schema!, layoutDirection);
-
-                        console.log(`📏 New parent dimensions: ${newWidth}x${newHeight}`);
-
-                        // Update parent dimensions explicitly and center it
-                        const nodesWithResizedParent = nodesWithoutDeleted.map(n => {
-                            if (n.id === parentId) {
-                                return updateGroupDimensionsAndCenter(n, newWidth, newHeight);
-                            }
-                            return n;
-                        });
-
-                        // Then recalculate full layout for repositioning children and downstream nodes
+                        // Recalculate full layout for repositioning children and resizing parent group
                         return recalculateLayout(
-                            nodesWithResizedParent,
+                            nodesWithoutDeleted,
                             updatedEdges,
                             schema,
                             layoutDirection

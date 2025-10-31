@@ -93,7 +93,13 @@ export interface Proposal {
     completed_steps?: number;    // Number of completed steps
     progress_percentage?: number; // Backend-calculated progress percentage
     cost_breakdown?: Record<string, Record<string, number>> | null;
-    
+
+    // Project Management fields (NEW)
+    pm_name?: string | null; // Project Manager name
+    proposed_start_date?: string | null; // Proposed start date (ISO 8601)
+    proposed_end_date?: string | null; // Proposed end date (ISO 8601)
+    total_budget?: number | null; // Total project budget
+
     // TAT metrics
     tat?: any; // Raw TAT data from backend
     tat_metrics?: TATMetrics | null; // Processed TAT metrics

@@ -11,7 +11,7 @@ import type { Node, Edge } from '@xyflow/react';
 export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
     constraints: {
         draggable: false,
-        deletable: false,
+        deletable: "false",
         canAdd: false
     },
     validation: {
@@ -86,7 +86,7 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 },
             },
             constraints: {
-                deletable: false,
+                deletable: "false",
                 canAdd: true,
                 allowedSourceTypes: ['group'],
             },
@@ -172,7 +172,7 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 ],
             },
             constraints: {
-                deletable: true,
+                deletable: "true",
                 canAdd: true,
                 blockedSourceTypes: ['group'],
             },
@@ -287,7 +287,7 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 ],
             },
             constraints: {
-                deletable: true,
+                deletable: "true",
                 canAdd: true,
                 allowedSourceTypes: ['role'],
             },
@@ -382,7 +382,7 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
 
             },
             constraints: {
-                deletable: true,
+                deletable: "true",
                 canAdd: true,
                 blockedSourceTypes: ['group'],
             },

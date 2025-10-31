@@ -19,7 +19,7 @@ export const WORKFLOW_DEFAULTS = {
             draggable: false,      // From schema-parser.ts default
             connectable: false,    // From schema-parser.ts default
             selectable: false,     // From schema-parser.ts default
-            deletable: true,      // From schema-parser.ts default
+            deletable: "true",     // From schema-parser.ts default
             focusable: false,      // From schema-parser.ts default
             resizable: false,      // From node-utils.ts line 37
             canAdd: true,          // From DynamicNode.tsx line 71
@@ -35,7 +35,7 @@ export const WORKFLOW_DEFAULTS = {
         constraints: {
             isGroup: false,
             selectable: true,
-            deletable: true,       // From node-utils.ts line 131 (header config)
+            deletable: "true",     // From node-utils.ts line 131 (header config)
             canDuplicate: true,    // Allow node duplication by default
         },
         layout: {
@@ -58,7 +58,7 @@ export const WORKFLOW_DEFAULTS = {
             selectable: false,
             focusable: false,
             isGroup: true,
-            deletable: true,      // From DynamicGroupNode.tsx line 53
+            deletable: "true",    // From DynamicGroupNode.tsx line 53
             canDuplicate: true,    // Allow group node duplication by default
             allowedChildrenTypes: [] as string[],
             blockedChildrenTypes: [] as string[],
@@ -103,26 +103,26 @@ export function getConstraintValue(
     constraintName: keyof typeof WORKFLOW_DEFAULTS.global.constraints,
     nodeSchema: NodeSchema | undefined,
     globalSchema: WorkflowSchema | null
-): boolean {
+): boolean | "true" | "false" | "if-disconnected" {
     const isGroup = nodeSchema?.constraints?.isGroup ?? false;
     const typeDefaults = isGroup ? WORKFLOW_DEFAULTS.group : WORKFLOW_DEFAULTS.node;
 
     // Check node-specific constraints first (safe access)
     const nodeConstraintValue = nodeSchema?.constraints?.[constraintName as keyof typeof nodeSchema.constraints];
     if (nodeConstraintValue !== undefined) {
-        return nodeConstraintValue as boolean;
+        return nodeConstraintValue as boolean | "true" | "false" | "if-disconnected";
     }
 
     // Check global schema constraints (only if property exists)
     const globalConstraintValue = globalSchema?.constraints?.[constraintName as keyof typeof globalSchema.constraints];
     if (globalConstraintValue !== undefined) {
-        return globalConstraintValue as boolean;
+        return globalConstraintValue as boolean | "true" | "false" | "if-disconnected";
     }
 
     // Check type defaults (safe access)
     const typeDefaultValue = typeDefaults.constraints[constraintName as keyof typeof typeDefaults.constraints];
     if (typeDefaultValue !== undefined) {
-        return typeDefaultValue as boolean;
+        return typeDefaultValue as boolean | "true" | "false" | "if-disconnected";
     }
 
 
@@ -132,6 +132,36 @@ export function getConstraintValue(
         throw new Error(`Constraint ${constraintName} not found in global defaults`);
     }
     return constraintValue;
+}
+
+/**
+ * Get deletable constraint value with proper fallback priority
+ * 
+ * Specialized getter for the deletable constraint which returns string literals
+ * instead of boolean to support three-state deletion logic.
+ * 
+ * @param nodeSchema - The schema for the specific node type
+ * @param globalSchema - The global workflow schema
+ * @returns The deletable constraint value: "true" | "false" | "if-disconnected"
+ * 
+ * @example
+ * ```typescript
+ * const deletableState = getDeletableConstraintValue(nodeSchema, schema);
+ * if (deletableState === "if-disconnected") {
+ *   // Check for connections before allowing deletion
+ * }
+ * ```
+ */
+export function getDeletableConstraintValue(
+    nodeSchema: NodeSchema | undefined,
+    globalSchema: WorkflowSchema | null
+): "true" | "false" | "if-disconnected" {
+    const value = getConstraintValue('deletable', nodeSchema, globalSchema);
+    // Handle legacy boolean values
+    if (typeof value === 'boolean') {
+        return value ? "true" : "false";
+    }
+    return value as "true" | "false" | "if-disconnected";
 }
 
 /**

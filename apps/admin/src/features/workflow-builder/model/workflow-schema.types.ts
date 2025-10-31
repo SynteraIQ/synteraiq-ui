@@ -26,7 +26,7 @@ export interface WorkflowSchema {
     selectable?: boolean;
 
     /** Can nodes be deleted globally */
-    deletable?: boolean;
+    deletable?: "true" | "false" | "if-disconnected";
 
     /** Can nodes be focused globally */
     focusable?: boolean;
@@ -51,13 +51,13 @@ export interface WorkflowSchema {
   };
 
   /** Workflow-level validation rules */
-  validation: {
+  validation?: {
     /** Maximum number of nodes allowed - total (optional) */
     maxNodes?: number;
     /** Minimum number of nodes required (optional) */
     minNodes?: number;
     /** Valid entry point node types */
-    entryPoints: string[];
+    entryPoints?: string[];
     /** Valid exit point node types (optional) */
     exitPoints?: string[];
     /** Required node types that must exist (optional) */
@@ -184,7 +184,7 @@ export interface NodeSchema {
     /** Can this node type be selected */
     selectable?: boolean;
     /** Can this node type be deleted */
-    deletable?: boolean;
+    deletable?: "true" | "false" | "if-disconnected";
     /** Can this node type be focused */
     focusable?: boolean;
     /** Can this node type be resized */
@@ -376,6 +376,7 @@ export type DataFieldType =
   | 'number'
   | 'boolean'
   | 'date'
+  | 'time'
   | 'array'
   | 'object'
   | 'user'

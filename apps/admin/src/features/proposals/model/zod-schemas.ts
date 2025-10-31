@@ -4,7 +4,7 @@ import * as z from "zod";
 export const proposalFormSchema = z.object({
     name: z.string().min(1, "Proposal name is required"),
     proposal_no: z.string().optional(),  // Changed from proposal_number
-    amount: z.number().min(0.01, "Budget must be greater than 0").max(10000000, "Budget must be less than 10000000"),
+    amount: z.number().min(1, "Budget must be at least 1").max(10000000, "Budget must be less than 10000000"),
     description: z.string().min(10, "Description must be at least 10 characters long"),
     aop_project_id: z.string().optional(),
     category: z.enum(['budgeted', 'unbudgeted']),
@@ -15,7 +15,18 @@ export const proposalFormSchema = z.object({
     attachments: z.array(z.any()).optional(),
     autofill_context: z.string().optional(),
     files: z.array(z.instanceof(File)).optional(), // Add files field for file uploads
-    
+
+    // New fields
+    pm_name: z.string().optional(),
+    proposed_start_date: z.string().optional(),
+    proposed_end_date: z.string().optional(),
+    total_budget: z.union([
+        z.number().min(1, "Total budget must be at least 1"),
+        z.literal(0),
+        z.null(),
+        z.undefined()
+    ]).optional(),
+
     // Cross-utilization fields (new)
     cross_util_type: z.enum(['internal', 'external', 'none']).optional(),
     cross_util_initiator_selections: z.array(z.object({

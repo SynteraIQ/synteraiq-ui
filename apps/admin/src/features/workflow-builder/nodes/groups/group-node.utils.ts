@@ -322,19 +322,23 @@ export function calculateRequiredGroupWidth(
     if (layoutDirection === 'down') {
         // Vertical: parallel branches are horizontal
         // Find the level with most nodes, sum their widths
+        // Use verticalOffset (ranksep) for consistent spacing
+        const verticalOffset = schema.layout?.defaultVerticalOffset ?? WORKFLOW_DEFAULTS.global.layout.defaultVerticalOffset;
         let maxLevelWidth = 0;
         for (const level of levels) {
             const levelWidth = level.reduce((sum, node) => {
                 const { width } = getNodeDimensions(node, schema);
                 return sum + width;
             }, 0);
-            const levelSpacing = (level.length - 1) * spacingX;
+            const levelSpacing = (level.length - 1) * verticalOffset;
             maxLevelWidth = Math.max(maxLevelWidth, levelWidth + levelSpacing);
         }
         return paddingX + maxLevelWidth + paddingX;
     } else {
-        // Horizontal: flow is left-to-right
+        // Horizontal: flow is left-to-right (sequential)
         // Each level takes space = widest node in that level
+        // Use verticalOffset (ranksep) for spacing between sequential levels
+        const verticalOffset = schema.layout?.defaultVerticalOffset ?? WORKFLOW_DEFAULTS.global.layout.defaultVerticalOffset;
         let totalWidth = 0;
         for (const level of levels) {
             const maxWidthInLevel = Math.max(...level.map(node => {
@@ -343,7 +347,7 @@ export function calculateRequiredGroupWidth(
             }));
             totalWidth += maxWidthInLevel;
         }
-        const levelSpacing = (levels.length - 1) * spacingX;
+        const levelSpacing = (levels.length - 1) * verticalOffset;
         return paddingX + totalWidth + levelSpacing + paddingX;
     }
 }
@@ -376,7 +380,7 @@ export function calculateRequiredGroupHeight(
     schema: WorkflowSchema,
     layoutDirection: LayoutDirection = 'down'
 ): number {
-    const { paddingY, headerHeight, spacingY } = getGroupLayoutConfig(schema);
+    const { paddingY, headerHeight, spacingY, spacingX } = getGroupLayoutConfig(schema);
     const verticalOffset = schema.layout?.defaultVerticalOffset ?? 100;
     const children = getChildNodes(parentId, allNodes);
 
@@ -402,13 +406,14 @@ export function calculateRequiredGroupHeight(
     } else {
         // Horizontal: parallel branches are vertical
         // Find the level with most nodes, sum their heights
+        // Use spacingX (nodesep) for spacing between parallel nodes
         let maxLevelHeight = 0;
         for (const level of levels) {
             const levelHeight = level.reduce((sum, node) => {
                 const { height } = getNodeDimensions(node, schema);
                 return sum + height;
             }, 0);
-            const levelSpacing = (level.length - 1) * spacingY;
+            const levelSpacing = (level.length - 1) * spacingX;
             maxLevelHeight = Math.max(maxLevelHeight, levelHeight + levelSpacing);
         }
         return headerHeight + paddingY + maxLevelHeight + paddingY;

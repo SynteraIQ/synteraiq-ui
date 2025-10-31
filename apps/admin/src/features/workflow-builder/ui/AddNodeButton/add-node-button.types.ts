@@ -15,5 +15,8 @@ export interface AddNodeButtonProps {
 
     /** Whether to close the palette after selecting a node (default: false) */
     closeOnSelect?: boolean;
+
+    /** Node categories that are blocked from being shown in the palette */
+    blockedNodeCategories?: string[];
 }
 

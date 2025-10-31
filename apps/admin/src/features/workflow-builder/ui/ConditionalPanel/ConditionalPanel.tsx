@@ -388,22 +388,31 @@ export function ConditionalPanel({
 
                                                 {/* Condition Row */}
                                                 <div className="flex gap-2 items-start">
-                                                    {/* Field Selector */}
-                                                    <Select
-                                                        value={condition.field}
-                                                        onValueChange={(value) => updateCondition(groupIndex, conditionIndex, 'field', value)}
-                                                    >
-                                                        <SelectTrigger className="flex-1 h-9 text-sm">
-                                                            <SelectValue placeholder="Choose field..." />
-                                                        </SelectTrigger>
-                                                        <SelectContent>
-                                                            {conditionalsConfig.fields.map((field) => (
-                                                                <SelectItem key={field.key} value={field.key}>
-                                                                    {field.label}
-                                                                </SelectItem>
-                                                            ))}
-                                                        </SelectContent>
-                                                    </Select>
+                                                    {/* Field Selector or Input (for dynamic conditions) */}
+                                                    {conditionalsConfig.fields && conditionalsConfig.fields.length > 0 ? (
+                                                        <Select
+                                                            value={condition.field}
+                                                            onValueChange={(value) => updateCondition(groupIndex, conditionIndex, 'field', value)}
+                                                        >
+                                                            <SelectTrigger className="flex-1 h-9 text-sm">
+                                                                <SelectValue placeholder="Choose field..." />
+                                                            </SelectTrigger>
+                                                            <SelectContent>
+                                                                {conditionalsConfig.fields.map((field) => (
+                                                                    <SelectItem key={field.key} value={field.key}>
+                                                                        {field.label}
+                                                                    </SelectItem>
+                                                                ))}
+                                                            </SelectContent>
+                                                        </Select>
+                                                    ) : (
+                                                        <Input
+                                                            placeholder="Field name..."
+                                                            value={condition.field}
+                                                            onChange={(e) => updateCondition(groupIndex, conditionIndex, 'field', e.target.value)}
+                                                            className="flex-1 h-9 text-sm"
+                                                        />
+                                                    )}
 
                                                     {/* Operator Selector */}
                                                     <Select
@@ -415,7 +424,7 @@ export function ConditionalPanel({
                                                         </SelectTrigger>
                                                         <SelectContent>
                                                             {getOperatorsForField(
-                                                                conditionalsConfig.fields.find(f => f.key === condition.field)
+                                                                conditionalsConfig.fields?.find(f => f.key === condition.field)
                                                             ).map((op) => (
                                                                 <SelectItem key={op} value={op}>
                                                                     {getOperatorLabel(op)}

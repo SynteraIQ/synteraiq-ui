@@ -434,8 +434,8 @@ export interface ConditionalsConfig {
   /** Allow users to add custom dynamic conditions beyond predefined fields */
   allowDynamicConditions: boolean;
 
-  /** Available fields for conditional rules */
-  fields: ConditionalFieldSchema[];
+  /** Available fields for conditional rules (optional - omit to allow only dynamic conditions) */
+  fields?: ConditionalFieldSchema[];
 }
 
 /**

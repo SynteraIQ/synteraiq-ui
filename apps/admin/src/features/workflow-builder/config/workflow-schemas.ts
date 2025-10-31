@@ -411,6 +411,12 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 canAdd: true,
                 canDuplicate: false,
             },
+            conditionals: {
+                allowMultipleAnds: true,
+                allowMultipleOrs: true,
+                allowDynamicConditions: true,
+                // fields omitted - only dynamic conditions allowed
+            },
             defaultData: {
                 nodeType: 'manualTrigger',
                 label: 'Manual Trigger',
@@ -481,6 +487,12 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 deletable: "if-disconnected",
                 canAdd: true,
                 canDuplicate: false,
+            },
+            conditionals: {
+                allowMultipleAnds: true,
+                allowMultipleOrs: true,
+                allowDynamicConditions: true,
+                // fields omitted - only dynamic conditions allowed
             },
             defaultData: {
                 nodeType: 'eventsTrigger',
@@ -630,6 +642,12 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 canAdd: true,
                 canDuplicate: false,
             },
+            conditionals: {
+                allowMultipleAnds: true,
+                allowMultipleOrs: true,
+                allowDynamicConditions: true,
+                // fields omitted - only dynamic conditions allowed
+            },
             defaultData: {
                 nodeType: 'scheduledTrigger',
                 label: 'Scheduled Execution',
@@ -732,6 +750,12 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 deletable: "if-disconnected",
                 canAdd: true,
                 canDuplicate: false,
+            },
+            conditionals: {
+                allowMultipleAnds: true,
+                allowMultipleOrs: true,
+                allowDynamicConditions: true,
+                // fields omitted - only dynamic conditions allowed
             },
             defaultData: {
                 nodeType: 'webhookTrigger',

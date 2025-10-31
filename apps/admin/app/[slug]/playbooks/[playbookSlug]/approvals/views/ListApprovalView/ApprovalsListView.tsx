@@ -1,7 +1,7 @@
 import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
 import { ApprovalsList } from '@/src/features/approvals/ui/ApprovalsList/ApprovalsList';
 import { useIqPanel } from '@synteraiq/design-system';
-import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
+import { PlaybookIQPanelView } from '../../../components/PlaybookIQPanelView';
 import { ApprovalDetailsSidebar } from '../../sidebars/ApprovalDetailsSidebar';
 import { ApprovalInsightsSidebar } from '../../sidebars/ApprovalInsightsSidebar';
 import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar';

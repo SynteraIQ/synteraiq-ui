@@ -6,6 +6,7 @@ import { useReactFlow } from '@xyflow/react';
 import { Button, ScrollArea, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@synteraiq/design-system';
 import { X, ChevronRight, Plus, Trash2, Workflow } from 'lucide-react';
 import { cn } from '@synteraiq/design-system';
+import { toast } from 'sonner';
 import { useWorkflowSchemaContext } from '../../providers/use-workflow-schema-context';
 import { ConditionalPanelProps } from './conditional-panel.types';
 import type { Condition, ConditionalGroup, ConditionalInstance, ConditionOperator, ConditionalFieldSchema } from '../../model/workflow-schema.types';
@@ -187,9 +188,53 @@ export function ConditionalPanel({
         });
     }, []);
 
+    // Validate conditionals before saving
+    const validateConditionals = useCallback(() => {
+        const errors: string[] = [];
+        
+        conditionalData.groups.forEach((group, groupIndex) => {
+            group.conditions.forEach((condition, conditionIndex) => {
+                const ruleNum = conditionalData.groups.length > 1 
+                    ? `Rule ${groupIndex + 1}, Condition ${conditionIndex + 1}`
+                    : `Condition ${conditionIndex + 1}`;
+                
+                // Check if field is selected
+                if (!condition.field || condition.field.trim() === '') {
+                    errors.push(`${ruleNum}: Please select a field`);
+                }
+                
+                // Check if operator is selected
+                if (!condition.operator || condition.operator.trim() === '') {
+                    errors.push(`${ruleNum}: Please select an operator`);
+                }
+                
+                // Check if value is provided (not needed for is_empty/is_not_empty)
+                const operatorNeedsValue = !['is_empty', 'is_not_empty'].includes(condition.operator);
+                if (operatorNeedsValue && (!condition.value || String(condition.value).trim() === '')) {
+                    errors.push(`${ruleNum}: Please enter a value`);
+                }
+            });
+        });
+        
+        return errors;
+    }, [conditionalData]);
+
     // Save conditionals to node
     const handleSave = useCallback(() => {
         if (!selectedNode) return;
+
+        // Validate before saving
+        const errors = validateConditionals();
+        
+        if (errors.length > 0) {
+            // Show first error as toast
+            toast.error(errors[0], {
+                description: errors.length > 1 
+                    ? `${errors.length - 1} more validation error(s)` 
+                    : undefined
+            });
+            return;
+        }
 
         setNodes((nodes) =>
             nodes.map((node) =>
@@ -198,8 +243,10 @@ export function ConditionalPanel({
                     : node
             )
         );
+        
+        toast.success('Conditionals saved successfully');
         onClose();
-    }, [selectedNode, conditionalData, setNodes, onClose]);
+    }, [selectedNode, conditionalData, setNodes, onClose, validateConditionals]);
 
     // Clear conditionals from node
     const handleClear = useCallback(() => {

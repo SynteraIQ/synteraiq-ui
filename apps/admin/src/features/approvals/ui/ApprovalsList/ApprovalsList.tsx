@@ -32,17 +32,20 @@ export function ApprovalsList({
   const router = useRouter();
   const searchParams = useSearchParams();
   const { WithPermissions, hasPermissions } = usePermissions();
-  
+
+  // Ensure approvals is always an array
+  const safeApprovals = Array.isArray(approvals) ? approvals : [];
+
   // Infinite scroll state (Linear-style)
   const [itemsToShow, setItemsToShow] = useState<number>(50);
 
   // Infinite scroll
   const displayedApprovals = useMemo(() => {
-    return (approvals || []).slice(0, itemsToShow);
-  }, [approvals, itemsToShow]);
+    return safeApprovals.slice(0, itemsToShow);
+  }, [safeApprovals, itemsToShow]);
 
-  const hasMore = displayedApprovals.length < (approvals || []).length;
-  const totalCount = (approvals || []).length;
+  const hasMore = displayedApprovals.length < safeApprovals.length;
+  const totalCount = safeApprovals.length;
 
   const handleAction = (approval: Approval, action: ApprovalAction) => {
     onHandleAction?.(approval, action);

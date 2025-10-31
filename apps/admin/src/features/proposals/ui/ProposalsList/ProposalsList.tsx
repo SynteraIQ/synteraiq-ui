@@ -29,17 +29,20 @@ export function ProposalsList({
   const router = useRouter();
   const { sendMessage, setIsOpen, setIsFloating } = useChat();
   const deleteMutation = useMutateDeleteProposal();
-  
+
+  // Ensure proposals is always an array
+  const safeProposals = Array.isArray(proposals) ? proposals : [];
+
   // Infinite scroll state (Linear-style)
   const [itemsToShow, setItemsToShow] = useState<number>(50);
 
   // Infinite scroll
   const displayedProposals = React.useMemo(() => {
-    return (proposals || []).slice(0, itemsToShow);
-  }, [proposals, itemsToShow]);
+    return safeProposals.slice(0, itemsToShow);
+  }, [safeProposals, itemsToShow]);
 
-  const hasMore = displayedProposals.length < (proposals || []).length;
-  const totalCount = (proposals || []).length;
+  const hasMore = displayedProposals.length < safeProposals.length;
+  const totalCount = safeProposals.length;
 
   const handleNavigateToApproval = (proposalId: string) => {
     // Get playbook_id from current URL to preserve it

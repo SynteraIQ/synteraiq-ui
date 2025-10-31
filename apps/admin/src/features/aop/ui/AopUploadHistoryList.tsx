@@ -28,16 +28,19 @@ export function AopUploadHistoryList({
   onSelectUpload,
   isLoading = false,
 }: AopUploadHistoryListProps) {
+  // Ensure uploads is always an array
+  const safeUploads = Array.isArray(uploads) ? uploads : [];
+
   // Infinite scroll state (Linear-style)
   const [itemsToShow, setItemsToShow] = useState<number>(50);
 
   // Infinite scroll
   const displayedUploads = useMemo(() => {
-    return (uploads || []).slice(0, itemsToShow);
-  }, [uploads, itemsToShow]);
+    return safeUploads.slice(0, itemsToShow);
+  }, [safeUploads, itemsToShow]);
 
-  const hasMore = displayedUploads.length < (uploads || []).length;
-  const totalCount = (uploads || []).length;
+  const hasMore = displayedUploads.length < safeUploads.length;
+  const totalCount = safeUploads.length;
   
   // Format status for display
   const formatStatus = (status: string) => {
@@ -142,7 +145,7 @@ export function AopUploadHistoryList({
       </div>
 
       {/* Upload History Table */}
-      {(uploads || []).length === 0 ? (
+      {safeUploads.length === 0 ? (
         <div className="p-16 text-center">
           <FileSpreadsheet className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
           <h3 className={`${linearTokens.text.body.primary} mb-2`}>

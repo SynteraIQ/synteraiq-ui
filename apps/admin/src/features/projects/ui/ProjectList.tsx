@@ -14,16 +14,19 @@ export function ProjectList({
     selectedProject,
     onSelectProject,
 }: ProjectListProps) {
+  // Ensure project is always an array
+  const safeProjects = Array.isArray(project) ? project : [];
+
   // Infinite scroll state (Linear-style)
   const [itemsToShow, setItemsToShow] = useState<number>(50);
 
   // Infinite scroll
   const displayedProjects = useMemo(() => {
-    return (project || []).slice(0, itemsToShow);
-  }, [project, itemsToShow]);
+    return safeProjects.slice(0, itemsToShow);
+  }, [safeProjects, itemsToShow]);
 
-  const hasMore = displayedProjects.length < (project || []).length;
-  const totalCount = (project || []).length;
+  const hasMore = displayedProjects.length < safeProjects.length;
+  const totalCount = safeProjects.length;
 
   const columns: LinearTableColumn<AopProject>[] = [
     {

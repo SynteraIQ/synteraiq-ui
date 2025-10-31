@@ -66,6 +66,9 @@ export function WorkspacesList({
     onSelectWorkspace,
     onEditWorkspace,
 }: WorkspacesListProps) {
+    // Ensure workspaces is always an array
+    const safeWorkspaces = Array.isArray(workspaces) ? workspaces : [];
+
     // Infinite scroll state (Linear-style)
     const [itemsToShow, setItemsToShow] = useState<number>(50);
 
@@ -78,11 +81,11 @@ export function WorkspacesList({
 
     // Infinite scroll
     const displayedWorkspaces = useMemo(() => {
-        return (workspaces || []).slice(0, itemsToShow);
-    }, [workspaces, itemsToShow]);
+        return safeWorkspaces.slice(0, itemsToShow);
+    }, [safeWorkspaces, itemsToShow]);
 
-    const hasMore = displayedWorkspaces.length < (workspaces || []).length;
-    const totalCount = (workspaces || []).length;
+    const hasMore = displayedWorkspaces.length < safeWorkspaces.length;
+    const totalCount = safeWorkspaces.length;
     
 
     const handleDeleteClick = async (workspace: Workspace) => {

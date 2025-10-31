@@ -1,7 +1,8 @@
 import { Badge, beautifyText, cn, getStatusBadgeVariant, getStatusStyle, type SemanticStatus } from '@synteraiq/design-system';
 import { Proposal, ProposalStatus } from '@/src/features/proposals/model/types';
+import { ComponentPropsWithoutRef } from 'react';
 
-export const ProposalBadge = ({ proposal, className, ...props }: { proposal: Proposal, className?: string, props?: any }) => {
+export const ProposalBadge = ({ proposal, className, ...props }: { proposal: Proposal, className?: string } & ComponentPropsWithoutRef<typeof Badge>) => {
 
     // Use semantic status from backend if available, otherwise use frontend styling
     const semantic: SemanticStatus = proposal.statusSemantic || 'neutral';

@@ -16,6 +16,24 @@ import { AttachmentsList } from '@/src/features/proposals/ui/AttachmentsList/Att
 import { extractWorkflowProgress, extractStringField } from '@/src/utils/workflow-progress-utils';
 import { authStorage } from '@/src/features/auth/utils/auth-storage';
 
+interface ApprovalComment {
+  author?: string;
+  date?: string;
+  text?: string;
+}
+
+interface Attachment {
+  id?: string;
+  file_name: string;
+  file_extension: string;
+  file_size?: number;
+  attachment_type: string;
+  description?: string | null;
+  download_url?: string | null;
+  preview_url?: string | null;
+  uploaded_at?: string;
+}
+
 export function ApprovalDetailsSidebar() {
   const { selectedApproval } = useApprovalIQ();
 
@@ -63,7 +81,7 @@ export function ApprovalDetailsSidebar() {
       <div className="px-6 py-4 border-b">
         <div className="flex items-center justify-between">
           <h1 className="text-base font-semibold text-foreground">Approval Request</h1>
-          <ProposalBadge proposal={selectedApproval as any} />
+          <ProposalBadge proposal={selectedApproval as never} />
         </div>
       </div>
 
@@ -73,8 +91,8 @@ export function ApprovalDetailsSidebar() {
 
           {/* Attachments - With individual view/download */}
           {(() => {
-            const attachments = selectedApproval.proposal_details?.attachments || (selectedApproval as any).attachments;
-            const attachmentCount = (selectedApproval as any).attachment_count || selectedApproval.proposal_details?.attachment_count;
+            const attachments = selectedApproval.proposal_details?.attachments || (selectedApproval as { attachments?: Attachment[] }).attachments;
+            const attachmentCount = selectedApproval.attachment_count || selectedApproval.proposal_details?.attachment_count;
 
             if (attachments && attachments.length > 0) {
               return (
@@ -199,7 +217,7 @@ export function ApprovalDetailsSidebar() {
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground">Requested Amount</p>
                 <p className="text-sm font-semibold">
-                  {(selectedApproval as any).amount_display || `₹${formatCurrencyDisplay(selectedApproval.amount)}L`}
+                  {(selectedApproval as { amount_display?: string }).amount_display || `₹${formatCurrencyDisplay(selectedApproval.amount)}L`}
                 </p>
               </div>
 
@@ -345,7 +363,7 @@ export function ApprovalDetailsSidebar() {
             <div className="space-y-4">
               <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">COMMENTS</h2>
               <div className="space-y-3">
-                {selectedApproval.comments.map((comment: any, index: number) => (
+                {(selectedApproval.comments as ApprovalComment[]).map((comment: ApprovalComment, index: number) => (
                   <div key={index} className="p-3 bg-muted/30 rounded-lg">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs font-medium">{comment.author || 'Anonymous'}</span>

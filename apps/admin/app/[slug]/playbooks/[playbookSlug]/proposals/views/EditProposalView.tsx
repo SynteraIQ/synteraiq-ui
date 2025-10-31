@@ -10,12 +10,18 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
 
+interface RouteParams {
+    slug?: string;
+    playbookSlug?: string;
+    workspaceSlug?: string;
+}
+
 export const EditProposalViewComponent = () => {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const params = useParams();
-    const slug = params?.slug as string;
-    const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+    const params = useParams() as RouteParams;
+    const slug = params.slug as string;
+    const workspaceSlug = params.workspaceSlug;
     const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
 
     const { viewProps, updateActiveView } = useIqPanel();

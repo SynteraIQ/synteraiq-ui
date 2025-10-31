@@ -115,6 +115,7 @@ export interface Approval {
     current_stage?: string;
     current_step_name?: string;
     description?: string;
+    attachment_count?: number;
     attachments?: any[];
     comments?: any[];
     approvers?: any[];

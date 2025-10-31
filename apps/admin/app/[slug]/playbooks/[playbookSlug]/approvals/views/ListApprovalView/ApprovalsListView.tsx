@@ -8,6 +8,7 @@ import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar'
 import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
+import type { Approval } from '@/src/features/approvals/model/types';
 
 export const ApprovalsListViewComponent = () => {
     const { handleActionExecution } = useIqPanel();
@@ -19,7 +20,7 @@ export const ApprovalsListViewComponent = () => {
         isLoading,
     } = useApprovalIQ();
 
-    const handleAskAboutApproval = (approval: any) => {
+    const handleAskAboutApproval = (approval: Approval) => {
         // Select the approval to show its details
         handleApprovalClick(approval);
 

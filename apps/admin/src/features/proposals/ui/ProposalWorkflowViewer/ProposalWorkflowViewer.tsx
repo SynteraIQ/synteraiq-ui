@@ -5,6 +5,7 @@ import { Button, Card, Select, SelectContent, SelectItem, SelectTrigger, SelectV
 import { TrendingUp, Loader2, GitBranch, FileText, Calendar, IndianRupee } from 'lucide-react';
 import { useFetchCapexProposals } from '@/src/features/proposals/api/useFetchCapexProposals';
 import { useFetchProposalWorkflow } from '@/src/features/proposals/api/useFetchProposalWorkflow';
+import { Proposal } from '@/src/features/proposals/model/types';
 
 interface ProposalWorkflowViewerProps {
   onViewWorkflow?: (proposalId: string, proposalName: string) => void;
@@ -100,8 +101,8 @@ export function ProposalWorkflowViewer({ onViewWorkflow, initialProposalName, co
     );
     
     const { sendMessage } = useChat();
-    
-    const handleProposalClick = async (proposal: any) => {
+
+    const handleProposalClick = async (proposal: Proposal) => {
       const message = `approval status for ${proposal.name}`;
       await sendMessage(message);
     };

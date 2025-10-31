@@ -239,14 +239,14 @@ export const AopListViewComponent = () => {
                     duration: 7000,
                 });
             }
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error('Upload error:', error);
 
             // Clear timeouts and intervals on error
             if (progressInterval) clearInterval(progressInterval);
             if (uploadTimeout) clearTimeout(uploadTimeout);
 
-            const errorMessage = error?.response?.data?.message || error?.message || 'Unknown error occurred';
+            const errorMessage = (error as any)?.response?.data?.message || (error as Error)?.message || 'Unknown error occurred';
 
             // Handle specific timeout errors
             if (errorMessage.includes('timeout') || errorMessage.includes('AbortError')) {

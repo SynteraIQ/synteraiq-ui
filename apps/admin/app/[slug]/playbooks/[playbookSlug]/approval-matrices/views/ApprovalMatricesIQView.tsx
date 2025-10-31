@@ -28,12 +28,18 @@ import { CreateApprovalMatrixDialog } from '@/src/features/approval-matrix/ui/Cr
 import { EditApprovalMatrixDialog } from '@/src/features/approval-matrix/ui/EditApprovalMatrixDialog/EditApprovalMatrixDialog';
 import type { ApprovalMatrix } from '@/src/features/approval-matrix/model/types';
 
+interface RouteParams {
+  slug?: string;
+  playbookSlug?: string;
+  workspaceSlug?: string;
+}
+
 export const ApprovalMatricesIQView = () => {
   const router = useRouter();
-  const params = useParams();
-  const slug = params?.slug as string;
-  const playbookSlug = (params?.playbookSlug as string) || 'capex';
-  const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+  const params = useParams() as RouteParams;
+  const slug = params.slug as string;
+  const playbookSlug = params.playbookSlug || 'capex';
+  const workspaceSlug = params.workspaceSlug;
 
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [matrixToEdit, setMatrixToEdit] = useState<ApprovalMatrix | null>(null);

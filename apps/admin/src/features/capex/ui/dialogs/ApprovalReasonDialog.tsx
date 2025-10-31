@@ -31,7 +31,7 @@ import {
     When
 } from '@synteraiq/design-system';
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, FieldErrors } from 'react-hook-form';
 
 interface ApprovalReasonDialogProps {
     isOpen: boolean;
@@ -126,7 +126,7 @@ export const ApprovalReasonDialog = ({
         reset();
     };
 
-    const onFormError = (errors: any) => {
+    const onFormError = (errors: FieldErrors<ApprovalActionFormData>) => {
         console.error('[ApprovalReasonDialog] Form validation errors:', errors);
     };
 

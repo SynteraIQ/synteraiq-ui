@@ -125,9 +125,10 @@ export function ProposalsList({
     try {
       await deleteMutation.mutateAsync({ proposalId });
       toast.success('Proposal deleted successfully');
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'An error occurred';
       toast.error('Failed to delete proposal', {
-        description: error.message || 'An error occurred'
+        description: errorMessage
       });
     }
   };

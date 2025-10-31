@@ -2,16 +2,15 @@ import { Button } from "@synteraiq/design-system";
 import { cn } from "@synteraiq/design-system/utils";
 import { getProposalStyle } from "@/src/features/proposals/utils/style";
 import { ProposalStatus } from "../model/types";
-import React from "react";
+import React, { ComponentPropsWithoutRef } from "react";
 
 
-interface ProposalButtonProps {
+interface ProposalButtonProps extends Omit<ComponentPropsWithoutRef<typeof Button>, 'status'> {
     status: ProposalStatus;
     children?: React.ReactNode;
     className?: string;
     useIcon?: boolean;
     iconClasses?: string;
-    [key: string]: any;
 }
 
 export const ProposalButton = ({ status, children, className, useIcon, iconClasses, ...props }: ProposalButtonProps) => {

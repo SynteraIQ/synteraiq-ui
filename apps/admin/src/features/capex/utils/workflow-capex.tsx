@@ -305,7 +305,7 @@ function getWorkflowStatusVariant(status: WorkflowStatus): string {
  * Builds multi-line tooltips from proposal/approval context
  */
 function createTooltipFromData(
-    data: any,
+    data: Record<string, unknown> | undefined,
     status: WorkflowStatus,
     nodeType?: string
 ): { variant: 'success' | 'error' | 'warning' | 'info' | 'neutral'; message: string[] } | undefined {
@@ -316,12 +316,12 @@ function createTooltipFromData(
     // For role nodes, add approval-specific context
     if (nodeType === 'role') {
         // Add approver information
-        if (data.approver_name) {
+        if (typeof data.approver_name === 'string') {
             tooltipLines.push(`Approver: ${data.approver_name}`);
         }
 
         // Add approval date
-        if (data.approved_at) {
+        if (typeof data.approved_at === 'string') {
             const date = new Date(data.approved_at).toLocaleDateString('en-IN', {
                 day: '2-digit',
                 month: 'short',
@@ -331,29 +331,30 @@ function createTooltipFromData(
         }
 
         // Add approval notes
-        if (data.approval_notes) {
+        if (typeof data.approval_notes === 'string') {
             tooltipLines.push(`Notes: ${data.approval_notes}`);
         }
 
         // Add rejection reason
-        if (data.rejection_reason) {
+        if (typeof data.rejection_reason === 'string') {
             tooltipLines.push(`Reason: ${data.rejection_reason}`);
         }
 
         // Add current step information for pending approvals
-        if (status === WorkflowStatus.PENDING && data.current_step_name) {
+        if (status === WorkflowStatus.PENDING && typeof data.current_step_name === 'string') {
             tooltipLines.push(`Current Step: ${data.current_step_name}`);
         }
     }
 
     // Add TAT metrics if available
-    if (data.tat_metrics) {
-        if (data.tat_metrics.days_at_current_stage !== undefined) {
-            tooltipLines.push(`Days at stage: ${data.tat_metrics.days_at_current_stage}`);
+    if (data.tat_metrics && typeof data.tat_metrics === 'object' && data.tat_metrics !== null) {
+        const tatMetrics = data.tat_metrics as Record<string, unknown>;
+        if (typeof tatMetrics.days_at_current_stage === 'number') {
+            tooltipLines.push(`Days at stage: ${tatMetrics.days_at_current_stage}`);
         }
-        if (data.tat_metrics.sla_status) {
-            const slaLabel = data.tat_metrics.sla_status === 'on_track' ? 'On Track' :
-                data.tat_metrics.sla_status === 'at_risk' ? 'At Risk' : 'Breached';
+        if (typeof tatMetrics.sla_status === 'string') {
+            const slaLabel = tatMetrics.sla_status === 'on_track' ? 'On Track' :
+                tatMetrics.sla_status === 'at_risk' ? 'At Risk' : 'Breached';
             tooltipLines.push(`SLA: ${slaLabel}`);
         }
     }

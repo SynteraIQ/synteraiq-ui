@@ -18,7 +18,7 @@ import { toast } from "sonner";
 import { useProposalIQ } from "@/src/providers/ProposalIQContext";
 import { ProposalBadge } from "@/src/features/proposals/ui/ProposalBadge";
 import { extractWorkflowProgress, extractStringField } from "@/src/utils/workflow-progress-utils";
-import { isApprovalMatrixError } from "@/src/features/proposals/api/useMutateSubmitProposal";
+import { isApprovalMatrixError, ApprovalMatrixError } from "@/src/features/proposals/api/useMutateSubmitProposal";
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@synteraiq/design-system";
 import { useRouter, useParams } from 'next/navigation';
@@ -44,13 +44,16 @@ export const ProposalWorkflowSidebar = () => {
             });
             toast.success('Proposal submitted for approval');
             setSelectedProposal(null);
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error('Submit error:', error);
-            
+
+            // Type assertion for error handling
+            const typedError = error as Error | ApprovalMatrixError;
+
             // Handle approval matrix configuration errors specially
-            if (isApprovalMatrixError(error)) {
+            if (isApprovalMatrixError(typedError)) {
                 toast.error('Configuration Required', {
-                    description: error.errors?.suggestion || error.message,
+                    description: (typedError as ApprovalMatrixError).errors?.suggestion || typedError.message,
                     duration: 8000,
                     action: {
                         label: 'Configure',
@@ -61,7 +64,7 @@ export const ProposalWorkflowSidebar = () => {
                     }
                 });
             } else {
-                showErrorToast(error, { duration: 5000 });
+                showErrorToast(typedError, { duration: 5000 });
             }
         }
     };

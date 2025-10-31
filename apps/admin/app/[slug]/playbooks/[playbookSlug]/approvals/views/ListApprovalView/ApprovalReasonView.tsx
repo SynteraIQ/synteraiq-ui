@@ -39,7 +39,7 @@ export const ApprovalReasonViewComponent = () => {
         handleGoBack();
     };
 
-    const handleErrorSubmit = (error: any) => {
+    const handleErrorSubmit = (error: Error) => {
         showErrorToast(error);
     };
 

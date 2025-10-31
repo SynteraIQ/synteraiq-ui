@@ -17,11 +17,17 @@ import { useParams } from 'next/navigation';
 import { useProjectIQ } from '@/src/providers/ProjectIQContext';
 import { useFetchAOPProjectDetail } from '@/src/features/finance/aop/api/useFetchAOPProjectDetail';
 
+interface RouteParams {
+  slug?: string;
+  playbookSlug?: string;
+  workspaceSlug?: string;
+}
+
 export function ProjectDetailsSidebar() {
   const { selectedProject } = useProjectIQ();
-  const params = useParams();
-  const playbookSlug = (params?.playbookSlug as string) || 'capex';
-  const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+  const params = useParams() as RouteParams;
+  const playbookSlug = params.playbookSlug || 'capex';
+  const workspaceSlug = params.workspaceSlug;
 
   // Fetch full project details with budget summary (formatted display fields)
   const { data: projectDetail, isLoading: isLoadingDetail } = useFetchAOPProjectDetail({

@@ -36,7 +36,7 @@ export function BudgetOverviewCard({ data, className, compact = false }: BudgetO
     }
   };
 
-  const getStatusBadgeVariant = (level?: BudgetStatusLevel): any => {
+  const getStatusBadgeVariant = (level?: BudgetStatusLevel): 'destructive' | 'warning' | 'success' | 'default' => {
     switch (level) {
       case 'critical': return 'destructive';
       case 'warning': return 'warning';

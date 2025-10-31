@@ -22,6 +22,17 @@ import {
 } from 'lucide-react';
 import { useAopIQ } from '@/src/providers/AopIQContext';
 
+interface ErrorDetail {
+  row?: number;
+  message?: string;
+  field?: string;
+}
+
+interface ProcessingDetails {
+  duration?: string;
+  validationStatus?: string;
+}
+
 export function AopDetailsSidebar() {
   const { selectedUpload } = useAopIQ();
 
@@ -204,27 +215,27 @@ export function AopDetailsSidebar() {
           </div>
 
           {/* Processing Details */}
-          {(selectedUpload as any).processingDetails && (
+          {(selectedUpload as { processingDetails?: ProcessingDetails }).processingDetails && (
             <div className="space-y-4">
               <div className="flex items-center gap-2">
                 <Info className="h-4 w-4 text-primary" />
                 <h2 className="text-xs font-semibold text-foreground tracking-wider uppercase">Processing Details</h2>
               </div>
-              
+
               <div className="space-y-3">
-                {(selectedUpload as any).processingDetails.duration && (
+                {(selectedUpload as { processingDetails?: ProcessingDetails }).processingDetails?.duration && (
                   <div className="grid grid-cols-2 gap-x-8">
                     <div className="space-y-1">
                       <p className="text-xs text-muted-foreground">Processing Time</p>
                       <p className="text-sm font-medium">
-                        {(selectedUpload as any).processingDetails.duration}
+                        {(selectedUpload as { processingDetails?: ProcessingDetails }).processingDetails?.duration}
                       </p>
                     </div>
-                    
+
                     <div className="space-y-1">
                       <p className="text-xs text-muted-foreground">Validation Status</p>
                       <p className="text-sm font-medium">
-                        {(selectedUpload as any).processingDetails.validationStatus || 'Completed'}
+                        {(selectedUpload as { processingDetails?: ProcessingDetails }).processingDetails?.validationStatus || 'Completed'}
                       </p>
                     </div>
                   </div>
@@ -239,20 +250,20 @@ export function AopDetailsSidebar() {
               <h2 className="text-xs font-semibold text-muted-foreground tracking-wider uppercase">Error Details</h2>
               
               <div className="space-y-2">
-                {errorDetails?.slice(0, 5).map((error: any, index) => (
+                {errorDetails?.slice(0, 5).map((error: ErrorDetail | string, index: number) => (
                   <div key={index} className={linearTokens.sidebar.infoCard.container}>
                     <div className="flex items-start gap-2">
                       <XCircle className="h-4 w-4 text-destructive mt-0.5 flex-shrink-0" />
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-medium text-foreground mb-1">
-                          Row {error?.row || index + 1}
+                          Row {typeof error === 'object' ? error.row || index + 1 : index + 1}
                         </p>
                         <p className="text-sm text-muted-foreground">
-                          {error?.message || error}
+                          {typeof error === 'object' ? error.message || '' : error}
                         </p>
-                        {error?.field && (
+                        {typeof error === 'object' && error.field && (
                           <p className="text-xs text-muted-foreground mt-1">
-                            Field: {error?.field}
+                            Field: {error.field}
                           </p>
                         )}
                       </div>

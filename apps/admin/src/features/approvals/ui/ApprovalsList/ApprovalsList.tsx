@@ -237,7 +237,7 @@ export function ApprovalsList({
                 title="Approve"
                 size="icon"
                 disabled={isLoading}
-                onClick={(e: any) => {
+                onClick={(e: React.MouseEvent) => {
                   e.stopPropagation();
                   handleAction(approval, 'approve');
                 }}
@@ -255,7 +255,7 @@ export function ApprovalsList({
                 title="Reject"
                 size="icon"
                 disabled={isLoading}
-                onClick={(e: any) => {
+                onClick={(e: React.MouseEvent) => {
                   e.stopPropagation();
                   handleAction(approval, 'reject');
                 }}
@@ -272,7 +272,7 @@ export function ApprovalsList({
                 title="Hold"
                 size="icon"
                 disabled={isLoading}
-                onClick={(e: any) => {
+                onClick={(e: React.MouseEvent) => {
                   e.stopPropagation();
                   handleAction(approval, 'hold');
                 }}
@@ -290,7 +290,7 @@ export function ApprovalsList({
             title="Release"
             size="icon"
             disabled={isLoading}
-            onClick={(e: any) => {
+            onClick={(e: React.MouseEvent) => {
               e.stopPropagation();
               handleAction(approval, 'release');
             }}

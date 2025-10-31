@@ -22,7 +22,7 @@ export interface NodeExecutionIndicatorProps {
     content?: {
         primary?: string;
         secondary?: string;
-        details?: Record<string, any>;
+        details?: Record<string, unknown>;
     };
     /** Tooltip configuration with variant and message */
     tooltip?: {
@@ -34,7 +34,7 @@ export interface NodeExecutionIndicatorProps {
         message: string;
     };
     /** Full proposal/approval context data */
-    data?: any;
+    data?: Record<string, unknown>;
     /** Compact mode for smaller displays */
     compact?: boolean;
     /** Additional CSS classes */

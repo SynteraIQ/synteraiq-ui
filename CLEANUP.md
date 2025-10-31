@@ -14,23 +14,25 @@ This document tracks technical debt, temporary solutions, and areas requiring re
 
 ## Terminology & Naming
 
-### Frontend vs Backend Terminology Mismatch
+### ✅ DECISION: Keep "Playbook" as Technical Term
 
-**Issue:** Frontend uses "AI Assistants" but backend still uses "playbooks" terminology
+**Status:** Resolved - No action needed
 
-**Files Affected:**
-- `apps/admin/src/ui/LeftNav/hooks/useNavItems.ts` (uses `playbook` internally)
-- `apps/admin/app/[slug]/playbooks/views/PlaybooksIQView.tsx` (uses Playbook types)
+**Decision:**
+- **User-facing labels**: "AI Assistants" (in navigation, buttons, dialogs)
+- **Technical/Code**: "playbook" (types, API endpoints, database, internal logic)
+- **URL structure**: Keep `/playbooks/*` (established, no need to change)
+
+This follows common practice of having user-friendly UI labels while maintaining consistent technical terminology in the codebase.
+
+**Files maintaining playbook terminology:**
+- All TypeScript types and interfaces
 - All API hooks in `apps/admin/src/features/playbooks/api/`
-- Backend: `/api_gateway/routers/playbooks/` (entire directory)
+- Backend routes: `/api_gateway/routers/playbooks/`
+- Database tables and models
+- URL routes: `/playbooks/{slug}`
 
-**Recommendation:**
-1. Create alias types: `type AIAssistant = Playbook`
-2. Gradually migrate backend terminology
-3. Update API documentation
-4. Consider URL structure: `/playbooks/*` → `/assistants/*` (breaking change)
-
-**Priority:** Medium (cosmetic but important for consistency)
+**No changes needed - this is the correct approach.**
 
 ---
 

@@ -95,7 +95,6 @@ export default function Sidebar({ user }: SidebarProps) {
   };
 
   // Build sidebar items dynamically to ensure paths are updated
-  const capexPrefix = buildPath('/finance/capex');
   // Get dynamic playbook slug, fallback to 'capex' if not loaded
   const capexPlaybookSlug = capexPlaybook?.slug || 'capex';
 
@@ -109,10 +108,10 @@ export default function Sidebar({ user }: SidebarProps) {
   const capexSidebarItems: SidebarItem[] = [
     // { name: "Chats", icon: <MessagesSquare className="w-5 h-5" />, href: "/chats" }, // Hidden - redundant with IQ modules
     { name: "AI CapEx Assistant", icon: <Bot className="w-5 h-5" />, href: buildPath(`/playbooks/${capexPlaybookSlug}`) },
-    { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: buildPath("/finance/capex/aop") },
-    { name: "Projects", icon: <FolderKanban className="w-5 h-5" />, href: buildPath("/finance/capex/projects") },
-    { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: buildPath("/finance/capex/proposals") },
-    { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: buildPath("/finance/capex/approvals") },
+    { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: buildPath(`/playbooks/${capexPlaybookSlug}/aop`) },
+    { name: "Projects", icon: <FolderKanban className="w-5 h-5" />, href: buildPath(`/playbooks/${capexPlaybookSlug}/projects`) },
+    { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: buildPath(`/playbooks/${capexPlaybookSlug}/proposals`) },
+    { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: buildPath(`/playbooks/${capexPlaybookSlug}/approvals`) },
     // { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: `/analytics` }, // Coming Soon
     { name: "Account", icon: <Settings className="w-5 h-5" />, href: buildPath("/account") },
     { name: "Workspaces", icon: <Building2 className="w-5 h-5" />, href: buildPath("/workspaces") },

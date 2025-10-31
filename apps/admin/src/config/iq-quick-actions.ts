@@ -96,14 +96,6 @@ export const commonQuickActions: Record<string, QuickAction> = {
     category: 'view' as const,
     description: 'Browse capital projects',
     requiredPermissions: PERMISSIONS.CAPEX_PROJECT.READ,
-  },
-  uploadAop: {
-    id: 'upload-aop',
-    label: '📤 Upload AOP Data',
-    icon: '📊',
-    category: 'create' as const,
-    description: 'Import Annual Operating Plan data',
-    requiredPermissions: PERMISSIONS.CAPEX_PROJECT.UPLOAD,
   }
 };
 
@@ -205,20 +197,44 @@ export const approvalQuickActions: QuickAction[] = [
 // AOP IQ specific quick actions
 export const aopQuickActions: QuickAction[] = [
   {
-    id: 'view-projects',
-    label: '📁 View Projects',
-    icon: '🗂️',
-    href: '/finance/capex/projects',
-    category: 'view',
-    description: 'View all imported projects'
+    id: 'upload-aop-data',
+    label: '📤 Upload AOP Data',
+    icon: '📊',
+    category: 'create',
+    description: 'Import Annual Operating Plan data',
+    requiredPermissions: PERMISSIONS.CAPEX_PROJECT.UPLOAD,
   },
   {
     id: 'upload-insights',
     label: '📊 Upload Insights',
     icon: '💡',
-    userPrompt: 'Show upload insights',
+    userPrompt: 'Show upload insights and summary',
     category: 'analysis',
     description: 'View upload summary and metrics'
+  },
+  {
+    id: 'budget-analysis',
+    label: '📈 Budget Analysis',
+    icon: '📊',
+    userPrompt: 'Show budget analysis and variance',
+    category: 'analysis',
+    description: 'Analyze budgets and variances'
+  },
+  {
+    id: 'compare-fiscal-years',
+    label: '🔄 Compare Fiscal Years',
+    icon: '📊',
+    userPrompt: 'Compare budgets across fiscal years',
+    category: 'analysis',
+    description: 'Compare budget allocations year-over-year'
+  },
+  {
+    id: 'view-upload-history',
+    label: '📋 Upload History',
+    icon: '📄',
+    userPrompt: 'Show AOP upload history',
+    category: 'view',
+    description: 'View all AOP upload records'
   },
 ];
 

@@ -115,7 +115,13 @@ export const IntegrationsIQViewComponent = ({ accountSlug }: IntegrationsIQViewP
                 toast.success(`Connected to ${service.displayName}`, {
                     description: `Connected as ${result.email}`,
                 });
-                await loadIntegrationsData(); // Refresh data
+                
+                // Optimistically update the state instead of full refresh
+                setMicrosoftServices(prev => prev.map(s => 
+                    s.id === service.id 
+                        ? { ...s, connected: true, email: result.email, connected_at: new Date().toISOString() }
+                        : s
+                ));
             } else if (result.error && !result.error.includes('cancelled')) {
                 // Check for popup blocker error
                 if (result.error.includes('popup') || result.error.includes('window') || result.error.includes('POPUP_BLOCKED')) {
@@ -163,7 +169,13 @@ export const IntegrationsIQViewComponent = ({ accountSlug }: IntegrationsIQViewP
         try {
             await outlookConnectionService.disconnectMicrosoftService(service);
             toast.success(`Disconnected from ${service.displayName}`);
-            await loadIntegrationsData(); // Refresh data
+            
+            // Optimistically update the state instead of full refresh
+            setMicrosoftServices(prev => prev.map(s => 
+                s.id === service.id 
+                    ? { ...s, connected: false, email: undefined, connected_at: undefined }
+                    : s
+            ));
         } catch (error: any) {
             console.error('[Integrations View] Service disconnect failed:', error);
             toast.error(`Failed to disconnect from ${service.displayName}`);
@@ -199,7 +211,9 @@ export const IntegrationsIQViewComponent = ({ accountSlug }: IntegrationsIQViewP
             }
             
             toast.success(`Disconnected from ${provider.display_name}`);
-            await loadIntegrationsData(); // Refresh data
+            
+            // Optimistically update the state instead of full refresh
+            setUserIntegrations(prev => prev.filter(i => i.id !== integration.id));
         } catch (error: any) {
             console.error('[Integrations View] Disconnect failed:', error);
             toast.error(`Failed to disconnect from ${provider.display_name}`);
@@ -339,9 +353,6 @@ export const IntegrationsIQViewComponent = ({ accountSlug }: IntegrationsIQViewP
                                 <CheckCircle2 className="w-3 h-3" />
                                 Connected
                             </Badge>
-                            {row.email && (
-                                <span className="text-xs text-gray-600">{row.email}</span>
-                            )}
                         </>
                     ) : (
                         <Badge variant="secondary" className="w-fit flex items-center gap-1">

@@ -58,8 +58,8 @@ export const useFetchProjectsWithBudget = ({
         params.append('department_id', department_id);
       }
 
-      // Build path-based URL: /playbooks/{playbook_slug}/aop/projects/with-budget
-      const url = `/playbooks/${playbookSlug}/aop/projects/with-budget?${params.toString()}`;
+      // Build path-based URL: /playbooks/{playbook_slug}/budget/projects/available
+      const url = `/playbooks/${playbookSlug}/budget/projects/available?${params.toString()}`;
       console.log('🔍 Fetching projects with budget:', { url, playbookSlug, workspaceSlug, department_id, fiscal_year });
       
       const response = await fetchClient(url);

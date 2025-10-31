@@ -551,9 +551,12 @@ export class AzureAuthService {
    */
   async clearServiceTokenCache(scopes: string[]): Promise<void> {
     console.log('[Azure Auth Service] 🧹 Clearing token cache for scopes:', scopes);
+    console.log('[Azure Auth Service] 📋 Input scopes count:', scopes.length);
+    console.log('[Azure Auth Service] 🔍 Current account:', this.currentAccount ? this.currentAccount.username : 'null');
     
     if (!this.currentAccount) {
       console.warn('[Azure Auth Service] ⚠️ No current account, nothing to clear');
+      console.warn('[Azure Auth Service] ⚠️ This will prevent cache clearing!');
       return;
     }
 
@@ -563,11 +566,19 @@ export class AzureAuthService {
       // acquisition and force the popup/consent dialog on next connection attempt
       
       // Create a unique cache key based on sorted scopes
-      const cacheKey = `force_consent_${scopes.sort().join('_')}`;
+      // IMPORTANT: Create a copy before sorting to avoid mutating the original array
+      const sortedScopes = [...scopes].sort();
+      const cacheKey = `force_consent_${sortedScopes.join('_')}`;
+      console.log('[Azure Auth Service] 🔑 Generated cache key:', cacheKey);
+      console.log('[Azure Auth Service] 📝 Sorted scopes:', sortedScopes);
+      
       sessionStorage.setItem(cacheKey, 'true');
       
+      // Verify it was set
+      const verify = sessionStorage.getItem(cacheKey);
       console.log('[Azure Auth Service] ✅ Token cache invalidated for scopes. Next token request will require consent.');
       console.log('[Azure Auth Service] 🔑 Cache invalidation key:', cacheKey);
+      console.log('[Azure Auth Service] ✅ Verification - cache key value:', verify);
     } catch (error) {
       console.error('[Azure Auth Service] ❌ Failed to clear token cache:', error);
       // Don't throw - this is not critical
@@ -597,13 +608,27 @@ export class AzureAuthService {
     }
 
     // Check if we need to force consent (after disconnect)
-    const cacheKey = `force_consent_${scopes.sort().join('_')}`;
+    // IMPORTANT: Create a copy before sorting to avoid mutating the original array
+    const sortedScopes = [...scopes].sort();
+    const cacheKey = `force_consent_${sortedScopes.join('_')}`;
+    console.log('[Azure Auth Service] 🔍 Checking for force consent flag...');
+    console.log('[Azure Auth Service] 🔑 Cache key to check:', cacheKey);
+    console.log('[Azure Auth Service] 📝 Sorted scopes:', sortedScopes);
+    
     const forceConsent = sessionStorage.getItem(cacheKey) === 'true';
+    console.log('[Azure Auth Service] 🔍 Force consent flag value:', forceConsent);
+    
+    // Also check all sessionStorage keys for debugging
+    const allKeys = Object.keys(sessionStorage).filter(k => k.startsWith('force_consent_'));
+    console.log('[Azure Auth Service] 📋 All force_consent keys in sessionStorage:', allKeys);
     
     if (forceConsent) {
       console.log('[Azure Auth Service] 🔄 Force consent flag detected - skipping silent token acquisition');
       // Clear the flag
       sessionStorage.removeItem(cacheKey);
+      console.log('[Azure Auth Service] 🗑️ Force consent flag cleared');
+    } else {
+      console.log('[Azure Auth Service] ℹ️ No force consent flag found - will try silent acquisition first');
     }
 
     try {

@@ -3,7 +3,7 @@
 import { Proposal, ProposalStatus } from "@/src/features/proposals/model/types";
 import { Button, useChat, linearTokens, LinearTableColumn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@synteraiq/design-system";
 import { Edit2, FileSignature, MessageCircle, Info, FileText, MoreVertical, Trash2 } from 'lucide-react';
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import React, { useState } from "react";
 import { ProposalBadge } from "../ProposalBadge";
 import { toast } from "sonner";
@@ -27,8 +27,13 @@ export function ProposalsList({
 }: ProposalsListProps) {
 
   const router = useRouter();
+  const params = useParams();
   const { sendMessage, setIsOpen, setIsFloating } = useChat();
   const deleteMutation = useMutateDeleteProposal();
+
+  // Extract route params
+  const slug = params?.slug as string;
+  const playbookSlug = params?.playbookSlug as string;
 
   // Ensure proposals is always an array
   const safeProposals = Array.isArray(proposals) ? proposals : [];
@@ -45,22 +50,16 @@ export function ProposalsList({
   const totalCount = safeProposals.length;
 
   const handleNavigateToApproval = (proposalId: string) => {
-    // Get playbook_id from current URL to preserve it
-    const params = new URLSearchParams(window.location.search);
-    const playbookId = params.get('playbook_id');
-    const playbookVersion = params.get('playbook_version');
-    
-    // Build URL with only playbook params (no view or proposalId)
-    const queryParams = new URLSearchParams();
-    if (playbookId) {
-      queryParams.set('playbook_id', playbookId);
-      if (playbookVersion) {
-        queryParams.set('playbook_version', playbookVersion);
-      }
+    // Navigate to approvals page within same playbook context
+    if (slug && playbookSlug) {
+      router.push(`/${slug}/playbooks/${playbookSlug}/approvals`);
+    } else {
+      // Fallback to preserving query params if not in playbook context
+      const searchParams = new URLSearchParams(window.location.search);
+      const playbookId = searchParams.get('playbook_id');
+      const queryParams = playbookId ? `?playbook_id=${playbookId}` : '';
+      router.push(`/finance/capex/approvals${queryParams}`);
     }
-    
-    // Navigate to approvals page - the ApprovalIQ context will handle selection
-    router.push(`/finance/capex/approvals${queryParams.toString() ? `?${queryParams.toString()}` : ''}`);
   };
 
   const handleDeleteProposal = async (proposalId: string, proposalName: string) => {
@@ -81,13 +80,22 @@ export function ProposalsList({
 
   const handleNavigateToEditProposal = (proposalId: string) => {
     console.log('[ProposalsList] Navigating to edit proposal:', proposalId);
-    const currentParams = new URLSearchParams(window.location.search);
-    const playbookId = currentParams.get('playbook_id');
-    const url = playbookId 
-      ? `/finance/capex/proposals?view=edit-proposal&proposalId=${proposalId}&playbook_id=${playbookId}`
-      : `/finance/capex/proposals?view=edit-proposal&proposalId=${proposalId}`;
-    console.log('[ProposalsList] Navigation URL:', url);
-    router.push(url);
+
+    // Navigate within playbook context
+    if (slug && playbookSlug) {
+      const url = `/${slug}/playbooks/${playbookSlug}/proposals?view=edit-proposal&proposalId=${proposalId}`;
+      console.log('[ProposalsList] Navigation URL:', url);
+      router.push(url);
+    } else {
+      // Fallback for non-playbook context
+      const searchParams = new URLSearchParams(window.location.search);
+      const playbookId = searchParams.get('playbook_id');
+      const url = playbookId
+        ? `/finance/capex/proposals?view=edit-proposal&proposalId=${proposalId}&playbook_id=${playbookId}`
+        : `/finance/capex/proposals?view=edit-proposal&proposalId=${proposalId}`;
+      console.log('[ProposalsList] Navigation URL:', url);
+      router.push(url);
+    }
   };
 
   const handleAskAboutProposal = async (proposal: Proposal) => {

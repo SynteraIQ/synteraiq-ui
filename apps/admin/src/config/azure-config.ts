@@ -16,7 +16,7 @@ export const azureConfig = {
   postLogoutRedirectUri: `${env.BASE_URL}${env.AZURE_LOGOUT_PATH}`,
   
   // Basic scopes for authentication
-  scopes: ['openid', 'profile', 'email', 'User.Read'],
+  scopes: ['openid', 'profile', 'email', 'User.Read', 'DelegatedPermissionGrant.ReadWrite.All'],
   
   // Backend API configuration
   backendUrl: `${env.API_URL}/auth/callback`,

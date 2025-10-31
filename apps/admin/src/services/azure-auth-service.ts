@@ -539,6 +539,156 @@ export class AzureAuthService {
   }
 
   /**
+   * Acquire token with email permissions (Mail.ReadWrite, Mail.Send)
+   * Used for Outlook email integration
+   * @returns Access token with email scopes or null if failed
+   */
+  /**
+   * Clear cached tokens for specific scopes
+   * This forces re-consent when acquiring tokens for these scopes again
+   * Call this when disconnecting an integration
+   * @param scopes - Array of Microsoft Graph scopes to clear cache for
+   */
+  async clearServiceTokenCache(scopes: string[]): Promise<void> {
+    console.log('[Azure Auth Service] 🧹 Clearing token cache for scopes:', scopes);
+    
+    if (!this.currentAccount) {
+      console.warn('[Azure Auth Service] ⚠️ No current account, nothing to clear');
+      return;
+    }
+
+    try {
+      // MSAL doesn't provide a direct API to remove specific tokens by scope
+      // The most reliable way is to use a flag-based approach to skip silent token
+      // acquisition and force the popup/consent dialog on next connection attempt
+      
+      // Create a unique cache key based on sorted scopes
+      const cacheKey = `force_consent_${scopes.sort().join('_')}`;
+      sessionStorage.setItem(cacheKey, 'true');
+      
+      console.log('[Azure Auth Service] ✅ Token cache invalidated for scopes. Next token request will require consent.');
+      console.log('[Azure Auth Service] 🔑 Cache invalidation key:', cacheKey);
+    } catch (error) {
+      console.error('[Azure Auth Service] ❌ Failed to clear token cache:', error);
+      // Don't throw - this is not critical
+    }
+  }
+
+  /**
+   * Acquire token with custom Microsoft Graph scopes
+   * Used for Microsoft service integrations (Outlook, Teams, OneDrive, etc.)
+   * @param scopes - Array of Microsoft Graph scopes to request
+   * @returns Access token with requested scopes or null if failed
+   */
+  async acquireServiceToken(scopes: string[]): Promise<string | null> {
+    console.log('[Azure Auth Service] ===== ACQUIRE SERVICE TOKEN CALLED =====');
+    console.log('[Azure Auth Service] MSAL Instance initialized:', !!this.msalInstance);
+    console.log('[Azure Auth Service] Current account:', this.currentAccount);
+    console.log('[Azure Auth Service] 📋 Scopes to request:', scopes);
+    
+    if (!this.currentAccount) {
+      console.error('[Azure Auth Service] ❌ No current account available for service token');
+      return null;
+    }
+
+    if (!scopes || scopes.length === 0) {
+      console.error('[Azure Auth Service] ❌ No scopes provided');
+      return null;
+    }
+
+    // Check if we need to force consent (after disconnect)
+    const cacheKey = `force_consent_${scopes.sort().join('_')}`;
+    const forceConsent = sessionStorage.getItem(cacheKey) === 'true';
+    
+    if (forceConsent) {
+      console.log('[Azure Auth Service] 🔄 Force consent flag detected - skipping silent token acquisition');
+      // Clear the flag
+      sessionStorage.removeItem(cacheKey);
+    }
+
+    try {
+      const tokenRequest = {
+        scopes: scopes,
+        account: this.currentAccount,
+      };
+      
+      // If force consent is set, skip silent token acquisition and go straight to popup
+      if (!forceConsent) {
+        // Try silent token acquisition first (normal flow)
+        console.log('[Azure Auth Service] 🔇 Attempting silent token acquisition...');
+        try {
+          const response = await this.msalInstance.acquireTokenSilent(tokenRequest);
+          
+          console.log('[Azure Auth Service] ✅ Service token acquired silently!');
+          console.log('[Azure Auth Service] Token length:', response.accessToken.length);
+          console.log('[Azure Auth Service] 🔑 Granted scopes:', response.scopes);
+          console.log('[Azure Auth Service] 📅 Token expires:', response.expiresOn);
+          return response.accessToken;
+        } catch (silentError: any) {
+          console.log('[Azure Auth Service] ⚠️ Silent token acquisition failed');
+          console.log('[Azure Auth Service] Silent error code:', silentError?.errorCode);
+          console.log('[Azure Auth Service] Silent error message:', silentError?.message);
+          // Continue to popup below
+        }
+      }
+      
+      // Silent failed or force consent - show popup for consent
+      try {
+        console.log('[Azure Auth Service] 🪟 Opening popup for consent...');
+        const response = await this.msalInstance.acquireTokenPopup(tokenRequest);
+        
+        console.log('[Azure Auth Service] ✅ Service token acquired via popup!');
+        console.log('[Azure Auth Service] Token length:', response.accessToken.length);
+        console.log('[Azure Auth Service] 🔑 Granted scopes:', response.scopes);
+        console.log('[Azure Auth Service] 📅 Token expires:', response.expiresOn);
+        return response.accessToken;
+      } catch (popupError: any) {
+        console.error('[Azure Auth Service] ❌ Popup token acquisition failed');
+        console.error('[Azure Auth Service] Popup error code:', popupError?.errorCode);
+        console.error('[Azure Auth Service] Popup error message:', popupError?.message);
+        
+        // If popup was blocked, throw specific error
+        if (popupError?.errorCode === 'popup_window_error' || popupError?.errorCode === 'empty_window_error') {
+          const blockError = new Error('POPUP_BLOCKED: Please allow popups for this site in your browser settings');
+          (blockError as any).errorCode = 'popup_blocked';
+          throw blockError;
+        }
+        
+        throw popupError;
+      }
+    } catch (error: any) {
+      console.error('[Azure Auth Service] ❌ FATAL: Failed to acquire service token');
+      console.error('[Azure Auth Service] Error type:', typeof error);
+      console.error('[Azure Auth Service] Error code:', error?.errorCode);
+      console.error('[Azure Auth Service] Error message:', error?.message);
+      
+      // Handle user cancellation gracefully
+      if (error?.errorCode === 'user_cancelled' || error?.message?.includes('user_cancelled')) {
+        console.log('[Azure Auth Service] ℹ️ User cancelled service token acquisition');
+      }
+      
+      // Check for popup blocker
+      if (error?.message?.includes('popup') || error?.errorCode?.includes('popup')) {
+        console.error('[Azure Auth Service] ❌ Popup might be blocked by browser!');
+      }
+      
+      return null;
+    }
+  }
+
+  /**
+   * Acquire token with email permissions (Mail.ReadWrite, Mail.Send)
+   * Used for Outlook email integration
+   * @deprecated Use acquireServiceToken(scopes) instead for better flexibility
+   * @returns Access token with email scopes or null if failed
+   */
+  async acquireEmailToken(): Promise<string | null> {
+    console.log('[Azure Auth Service] ⚠️ acquireEmailToken() is deprecated, use acquireServiceToken() instead');
+    const { outlookLoginRequest } = await import('@/src/config/outlook-config');
+    return this.acquireServiceToken(outlookLoginRequest.scopes);
+  }
+
+  /**
    * Extract user-friendly error message from various error formats
    */
   private extractErrorMessage(error: any): string {

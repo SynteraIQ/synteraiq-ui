@@ -17,7 +17,7 @@ interface Column<T> {
 }
 
 interface WorkspacesListProps {
-    workspaces: Workspace[];
+    workspaces?: Workspace[];
     selectedWorkspace: Workspace | null;
     onSelectWorkspace: (workspace: Workspace) => void;
     onEditWorkspace?: (workspace: Workspace) => void;
@@ -61,7 +61,7 @@ function getWorkspaceTypeLabel(type?: string) {
 }
 
 export function WorkspacesList({
-    workspaces,
+    workspaces = [],
     selectedWorkspace,
     onSelectWorkspace,
     onEditWorkspace,
@@ -81,7 +81,7 @@ export function WorkspacesList({
     
     // Client-side filtering
     const filteredWorkspaces = useMemo(() => {
-        let filtered = workspaces || [];
+        let filtered = workspaces;
         
         // Search filter
         if (searchQuery) {

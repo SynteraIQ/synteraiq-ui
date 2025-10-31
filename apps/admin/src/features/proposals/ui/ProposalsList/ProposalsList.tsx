@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { useMutateDeleteProposal } from "../../api/useMutateDeleteProposal";
 
 interface ProposalsListProps {
-  proposals: Proposal[];
+  proposals?: Proposal[];
   selectedProposal: Proposal | null;
   onSelectProposal: (proposal: Proposal) => void;
   isLoading?: boolean;
@@ -19,7 +19,7 @@ interface ProposalsListProps {
 }
 
 export function ProposalsList({
-  proposals,
+  proposals = [],
   selectedProposal,
   onSelectProposal,
   actions,
@@ -41,7 +41,7 @@ export function ProposalsList({
   
   // Client-side filtering (Linear-style)
   const filteredProposals = React.useMemo(() => {
-    let filtered = proposals || [];
+    let filtered = proposals;
     
     // Time filter
     if (timeFilter !== 'all') {

@@ -4,12 +4,12 @@ import { Input } from "@synteraiq/design-system";
 import { Search } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 
-export const ProposalListFilter = ({ 
-  proposals, 
-  onFilterProposals 
-}: { 
-  proposals: Proposal[]; 
-  onFilterProposals: (filteredProposals: Proposal[]) => void 
+export const ProposalListFilter = ({
+  proposals = [],
+  onFilterProposals
+}: {
+  proposals?: Proposal[];
+  onFilterProposals: (filteredProposals: Proposal[]) => void
 }) => {
 
     const [searchQuery, setSearchQuery] = useState('');
@@ -28,7 +28,7 @@ export const ProposalListFilter = ({
         
         // Simulate small delay for UX
         setTimeout(() => {
-            let filtered = [...(proposals || [])];
+            let filtered = [...proposals];
             
             // Apply search filter
             if (searchQuery.trim()) {

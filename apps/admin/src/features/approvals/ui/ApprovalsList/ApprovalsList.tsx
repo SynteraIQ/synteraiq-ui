@@ -13,7 +13,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useState, useMemo } from 'react';
 
 interface ApprovalsListProps {
-  approvals: Approval[];
+  approvals?: Approval[];
   selectedApproval: Approval | null;
   onSelectApproval: (approval: Approval) => void;
   onHandleAction?: (approval: Approval, action: ApprovalAction) => void;
@@ -22,7 +22,7 @@ interface ApprovalsListProps {
 }
 
 export function ApprovalsList({
-  approvals,
+  approvals = [],
   selectedApproval,
   onSelectApproval,
   onHandleAction,
@@ -44,7 +44,7 @@ export function ApprovalsList({
   
   // Client-side filtering
   const filteredApprovals = useMemo(() => {
-    let filtered = approvals || [];
+    let filtered = approvals;
     
     // Time filter
     if (timeFilter !== 'all') {

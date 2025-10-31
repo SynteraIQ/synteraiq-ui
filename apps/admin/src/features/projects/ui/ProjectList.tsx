@@ -4,13 +4,13 @@ import { FolderOpen, Info } from 'lucide-react';
 import React, { useState, useMemo } from 'react';
 
 interface ProjectListProps {
-    project: AopProject[];
+    project?: AopProject[];
     selectedProject: AopProject | null;
     onSelectProject: (project: AopProject) => void;
 }
 
 export function ProjectList({
-    project,
+    project = [],
     selectedProject,
     onSelectProject,
 }: ProjectListProps) {
@@ -25,7 +25,7 @@ export function ProjectList({
   
   // Client-side filtering
   const filteredProjects = useMemo(() => {
-    let filtered = project || [];
+    let filtered = project;
     
     // Time filter (if created_at exists)
     if (timeFilter !== 'all') {

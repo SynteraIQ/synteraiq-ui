@@ -198,9 +198,9 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
     };
 
     const handleDeletePlaybook = (playbook: Playbook) => {
-        // Don't allow deleting native playbooks
+        // Don't allow deleting native assistants
         if (!playbook.is_custom) {
-            toast.error('Native playbooks cannot be deleted');
+            toast.error('Native assistants cannot be deleted');
             return;
         }
 
@@ -227,7 +227,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
     const columns: LinearTableColumn<Playbook>[] = [
         {
             key: 'name',
-            label: 'Playbook',
+            label: 'Assistant',
             render: (playbook: Playbook) => (
                 <div className="flex items-center gap-2.5">
                     <div className="flex-shrink-0 w-5 h-5 rounded flex items-center justify-center bg-muted/50">
@@ -286,19 +286,19 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
     const quickActions = [
         {
             id: 'seed-playbooks',
-            label: 'Seed Native Playbooks',
+            label: 'Seed Native Assistants',
             onClick: handleSeedPlaybooks
         },
         {
             id: 'add-playbook',
-            label: 'Create Custom Playbook',
+            label: 'Create Custom Assistant',
             onClick: handleAddPlaybook
         }
     ];
 
     return (
         <IQPanelView
-            inputPlaceholder="Ask about playbooks, templates, or configurations..."
+            inputPlaceholder="Ask about assistants, templates, or configurations..."
             quickActions={quickActions}
         >
             <div className="px-6 py-4 space-y-3">
@@ -310,7 +310,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                                 <BookOpen className="h-6 w-6 text-destructive" />
                             </div>
                             <div>
-                                <p className="font-medium text-sm mb-1">Failed to load playbooks</p>
+                                <p className="font-medium text-sm mb-1">Failed to load assistants</p>
                                 <p className="text-xs text-muted-foreground">Please try again or contact support</p>
                             </div>
                             <Button onClick={() => refetch()} variant="outline" size="sm" className="mt-2">
@@ -325,8 +325,8 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                             data={playbooks}
                             columns={columns}
                             searchFields={['name', 'code', 'description', 'domain']}
-                            searchPlaceholder="Search playbooks..."
-                            itemName="playbooks"
+                            searchPlaceholder="Search assistants..."
+                            itemName="assistants"
                             onRowClick={(playbook) => {
                                 // Navigate to playbook using new path-based routing
                                 router.push(`/${slug}/playbooks/${playbook.slug}`);
@@ -368,7 +368,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                                                         className="text-xs cursor-pointer text-destructive focus:text-destructive"
                                                     >
                                                         <Trash2 className="h-3 w-3 mr-2" />
-                                                        Delete Playbook
+                                                        Delete Assistant
                                                     </DropdownMenuItem>
                                                 </>
                                             )}
@@ -378,7 +378,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                                                     className="text-xs cursor-not-allowed"
                                                 >
                                                     <Package className="h-3 w-3 mr-2" />
-                                                    Native Playbook
+                                                    Native Assistant
                                                 </DropdownMenuItem>
                                             )}
                                         </DropdownMenuContent>
@@ -394,7 +394,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
             <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Delete Playbook</DialogTitle>
+                        <DialogTitle>Delete Assistant</DialogTitle>
                         <DialogDescription>
                             Are you sure you want to delete "{playbookToDelete?.name}"?
                             This action cannot be undone.
@@ -419,7 +419,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                 </DialogContent>
             </Dialog>
 
-            {/* Seed Playbooks Dialog */}
+            {/* Seed Assistants Dialog */}
             <Dialog open={isSeedDialogOpen} onOpenChange={setIsSeedDialogOpen}>
                 <DialogContent className="sm:max-w-[500px]">
                     <DialogHeader>
@@ -427,10 +427,10 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
                                 <Sparkles className="h-5 w-5 text-primary" />
                             </div>
-                            <DialogTitle>Seed Native Playbooks</DialogTitle>
+                            <DialogTitle>Seed Native Assistants</DialogTitle>
                         </div>
                         <DialogDescription className="pt-3">
-                            This will create or update native playbook templates for your account.
+                            This will create or update native AI assistant templates for your account.
                             This operation is idempotent and safe to run multiple times.
                         </DialogDescription>
                     </DialogHeader>
@@ -438,7 +438,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                     {!seedResult ? (
                         <div className="py-4">
                             <div className="rounded-lg bg-muted p-4 text-sm space-y-3">
-                                <p className="font-medium">Native playbooks to be seeded:</p>
+                                <p className="font-medium">Native assistants to be seeded:</p>
                                 <ul className="list-disc list-inside space-y-2 text-muted-foreground">
                                     <li>
                                         <strong>CapExIQ</strong> - Capital expenditure management
@@ -498,7 +498,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                                     ) : (
                                         <>
                                             <Sparkles className="h-4 w-4 mr-2" />
-                                            Seed Playbooks
+                                            Seed Assistants
                                         </>
                                     )}
                                 </Button>
@@ -515,7 +515,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                 </DialogContent>
             </Dialog>
 
-            {/* Create Playbook Dialog */}
+            {/* Create Assistant Dialog */}
             <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
                 <DialogContent className="sm:max-w-[550px]">
                     <DialogHeader>
@@ -523,10 +523,10 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
                                 <BookOpen className="h-5 w-5 text-primary" />
                             </div>
-                            <DialogTitle>Create Custom Playbook</DialogTitle>
+                            <DialogTitle>Create Custom Assistant</DialogTitle>
                         </div>
                         <DialogDescription className="pt-2">
-                            Create a custom playbook based on a template. You can customize it later.
+                            Create a custom AI assistant based on a template. You can customize it later.
                         </DialogDescription>
                     </DialogHeader>
 
@@ -560,7 +560,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                         <div className="space-y-2">
                             <label className="text-sm font-medium">Code *</label>
                             <Input
-                                placeholder="e.g., my-custom-playbook"
+                                placeholder="e.g., my-custom-assistant"
                                 value={formCode}
                                 onChange={(e) => setFormCode(e.target.value)}
                                 required
@@ -575,7 +575,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                         <div className="space-y-2">
                             <label className="text-sm font-medium">Name *</label>
                             <Input
-                                placeholder="e.g., My Custom Playbook"
+                                placeholder="e.g., My Custom Assistant"
                                 value={formName}
                                 onChange={(e) => setFormName(e.target.value)}
                                 required

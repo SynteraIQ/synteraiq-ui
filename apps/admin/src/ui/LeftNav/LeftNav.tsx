@@ -287,12 +287,12 @@ function LeftNavInner() {
           {/* Playbooks at the end of account level - After all account items */}
           {isAccountLevel && (
             <div className="space-y-0.5">
-              {/* Only show AI PLAYBOOKS section if playbooks actually exist (not just loading) */}
+              {/* Only show AI ASSISTANTS section if playbooks actually exist (not just loading) */}
               {(standardProducts.length > 0 || customPlaybooks.length > 0) && (
                 <>
                   <div className="my-2 border-t border-border/60" />
 
-                  {/* AI PLAYBOOKS Section Header - Collapsible */}
+                  {/* AI ASSISTANTS Section Header - Collapsible */}
                   <button
                     onClick={() => toggleSection('ai-playbooks')}
                     className="w-full px-2 py-1.5 mb-1 flex items-center gap-1.5 hover:bg-muted/30 rounded-md transition-colors group"
@@ -304,7 +304,7 @@ function LeftNavInner() {
                     />
                     {getSectionIcon('ai-playbooks')}
                     <h3 className="text-[10px] font-semibold tracking-wider text-muted-foreground/60 uppercase group-hover:text-muted-foreground/80">
-                      AI PLAYBOOKS
+                      AI ASSISTANTS
                     </h3>
                   </button>
 

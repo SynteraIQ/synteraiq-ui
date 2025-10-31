@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
+import { getAllWorkflowsFromLocalStorage } from '@/src/features/workflow-builder/utils/workflow-local-storage';
 
 interface Workflow {
     id: string;
@@ -50,6 +51,22 @@ export const useFetchWorkflows = (options: UseFetchWorkflowsOptions = {}) => {
 
             if (!result.success) {
                 throw new Error(result.message || 'Failed to fetch workflows');
+            }
+
+            // TODO: Remove localStorage fallback once backend is fully implemented
+            // If backend returns empty workflows, check localStorage for saved workflows
+            if (result.data.total === 0 || result.data.workflows.length === 0) {
+                console.log('📦 Backend returned no workflows, checking localStorage...');
+                const localWorkflows = getAllWorkflowsFromLocalStorage();
+                
+                if (localWorkflows.length > 0) {
+                    console.log(`✅ Found ${localWorkflows.length} workflow(s) in localStorage`);
+                    return {
+                        workflows: localWorkflows,
+                        total: localWorkflows.length,
+                        workspace_id: result.data.workspace_id || null,
+                    };
+                }
             }
 
             return result.data;

@@ -78,11 +78,11 @@ export function WorkspacesList({
 
     // Infinite scroll
     const displayedWorkspaces = useMemo(() => {
-        return workspaces.slice(0, itemsToShow);
+        return (workspaces || []).slice(0, itemsToShow);
     }, [workspaces, itemsToShow]);
 
-    const hasMore = displayedWorkspaces.length < workspaces.length;
-    const totalCount = workspaces.length;
+    const hasMore = displayedWorkspaces.length < (workspaces || []).length;
+    const totalCount = (workspaces || []).length;
     
 
     const handleDeleteClick = async (workspace: Workspace) => {

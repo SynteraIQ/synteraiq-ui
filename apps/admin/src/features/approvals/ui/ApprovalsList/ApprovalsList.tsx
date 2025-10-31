@@ -38,11 +38,11 @@ export function ApprovalsList({
 
   // Infinite scroll
   const displayedApprovals = useMemo(() => {
-    return approvals.slice(0, itemsToShow);
+    return (approvals || []).slice(0, itemsToShow);
   }, [approvals, itemsToShow]);
 
-  const hasMore = displayedApprovals.length < approvals.length;
-  const totalCount = approvals.length;
+  const hasMore = displayedApprovals.length < (approvals || []).length;
+  const totalCount = (approvals || []).length;
 
   const handleAction = (approval: Approval, action: ApprovalAction) => {
     onHandleAction?.(approval, action);

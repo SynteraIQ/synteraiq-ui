@@ -33,11 +33,11 @@ export function AopUploadHistoryList({
 
   // Infinite scroll
   const displayedUploads = useMemo(() => {
-    return uploads.slice(0, itemsToShow);
+    return (uploads || []).slice(0, itemsToShow);
   }, [uploads, itemsToShow]);
 
-  const hasMore = displayedUploads.length < uploads.length;
-  const totalCount = uploads.length;
+  const hasMore = displayedUploads.length < (uploads || []).length;
+  const totalCount = (uploads || []).length;
   
   // Format status for display
   const formatStatus = (status: string) => {

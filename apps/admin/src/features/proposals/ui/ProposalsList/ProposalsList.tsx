@@ -35,11 +35,11 @@ export function ProposalsList({
 
   // Infinite scroll
   const displayedProposals = React.useMemo(() => {
-    return proposals.slice(0, itemsToShow);
+    return (proposals || []).slice(0, itemsToShow);
   }, [proposals, itemsToShow]);
 
-  const hasMore = displayedProposals.length < proposals.length;
-  const totalCount = proposals.length;
+  const hasMore = displayedProposals.length < (proposals || []).length;
+  const totalCount = (proposals || []).length;
 
   const handleNavigateToApproval = (proposalId: string) => {
     // Get playbook_id from current URL to preserve it

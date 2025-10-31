@@ -19,11 +19,11 @@ export function ProjectList({
 
   // Infinite scroll
   const displayedProjects = useMemo(() => {
-    return project.slice(0, itemsToShow);
+    return (project || []).slice(0, itemsToShow);
   }, [project, itemsToShow]);
 
-  const hasMore = displayedProjects.length < project.length;
-  const totalCount = project.length;
+  const hasMore = displayedProjects.length < (project || []).length;
+  const totalCount = (project || []).length;
 
   const columns: LinearTableColumn<AopProject>[] = [
     {

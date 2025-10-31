@@ -6,8 +6,7 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
-import { useRouter, useParams } from 'next/navigation';
+import { useMemo } from 'react';
 import { LinearTable, type LinearTableColumn as Column, useIqPanel } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { DollarSign } from 'lucide-react';
@@ -21,18 +20,9 @@ import { CrossUtilDetailsSidebar } from '../sidebars/CrossUtilDetailsSidebar';
 import { usePlaybookFromRoute } from '@/src/hooks/usePlaybookFromRoute';
 
 export const CrossUtilRequestsIQView = () => {
-  // Get playbook from route context (guaranteed by layout)
   const { playbook } = usePlaybookFromRoute();
-  const router = useRouter();
-  const pathname = usePathname();
-  const params = useParams();
-  const slug = params?.slug as string;
-  const playbookSlug = params?.playbookSlug as string;
-  const colors = getPlaybookColors('capex');
   const { setIsSidebarOpen } = useIqPanel();
   const { selectedRequest, setSelectedRequest } = useCrossUtilIQ();
-
-  const [searchQuery, setSearchQuery] = useState('');
 
   // Fetch requests with playbook filter
   const { data, isLoading, error } = useFetchCrossUtilRequests({
@@ -157,45 +147,12 @@ export const CrossUtilRequestsIQView = () => {
     },
   ];
 
-  // Search filter
-  const filteredRequests = useMemo(() => {
-    if (!searchQuery) return requests;
-
-    const query = searchQuery.toLowerCase();
-    return requests.filter(
-      (request: CrossUtilizationRequest) =>
-        request.id.toLowerCase().includes(query) ||
-        request.requesting_entity_name?.toLowerCase().includes(query) ||
-        request.triggering_entity_name?.toLowerCase().includes(query) ||
-        request.type.toLowerCase().includes(query) ||
-        request.status.toLowerCase().includes(query)
-    );
-  }, [requests, searchQuery]);
-
   // Row click handler - show in sidebar instead of navigating
   const handleRowClick = (request: CrossUtilizationRequest) => {
     console.log('🔍 Row clicked:', request.id);
     setSelectedRequest(request);
-    setIsSidebarOpen(true); // Ensure sidebar opens
+    setIsSidebarOpen(true);
   };
-
-  // Loading state
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-sm text-muted-foreground">Loading requests...</div>
-      </div>
-    );
-  }
-
-  // Error state
-  if (error) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-sm text-destructive">Failed to load requests</div>
-      </div>
-    );
-  }
 
   const sidebarTabs = [
     { id: 'details', label: 'Details', component: <CrossUtilDetailsSidebar /> },
@@ -208,10 +165,25 @@ export const CrossUtilRequestsIQView = () => {
       isSidebarOpenByDefault={true}
       sidebarTabs={sidebarTabs}
     >
+      {/* Loading state */}
+      {isLoading && (
+        <div className="flex items-center justify-center h-64">
+          <div className="text-sm text-muted-foreground">Loading requests...</div>
+        </div>
+      )}
 
-      <div className="px-6 py-4">
-        <LinearTable
-          data={filteredRequests}
+      {/* Error state */}
+      {error && (
+        <div className="flex items-center justify-center h-64">
+          <div className="text-sm text-destructive">Failed to load requests</div>
+        </div>
+      )}
+
+      {/* Content */}
+      {!isLoading && !error && (
+        <div className="px-6 py-4">
+          <LinearTable
+            data={requests}
           columns={columns}
           searchFields={['id', 'requesting_entity_name', 'type', 'status']}
           searchPlaceholder="Search cross-utilization requests..."
@@ -220,7 +192,8 @@ export const CrossUtilRequestsIQView = () => {
           selectedItem={selectedRequest}
           getItemId={(req) => req.id}
         />
-      </div>
+        </div>
+      )}
     </PlaybookIQPanelView>
   );
 };

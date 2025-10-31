@@ -61,7 +61,9 @@ export function AopIQProvider({ children }: AopIQProviderProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
 
-  const uploadHistory = historyData?.items ?? [];
+  // Ensure uploadHistory is always an array
+  const items = historyData?.items;
+  const uploadHistory = Array.isArray(items) ? items : [];
   const totalPages = historyData?.total_pages ?? 1;
   const totalCount = historyData?.total ?? 0;
 

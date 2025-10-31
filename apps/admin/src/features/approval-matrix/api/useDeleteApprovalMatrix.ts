@@ -30,9 +30,14 @@ export const useDeleteApprovalMatrix = () => {
       await fetchClient(url, {
         method: 'DELETE',
       });
+      return { playbookSlug, workspaceSlug };
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['approval-matrices'] });
+    onSuccess: ({ playbookSlug, workspaceSlug }) => {
+      // More targeted invalidation - only invalidate queries for this specific playbook/workspace
+      queryClient.invalidateQueries({
+        queryKey: ['approval-matrices', playbookSlug, workspaceSlug],
+        exact: false
+      });
       toast.success('Approval matrix deleted successfully');
     },
     onError: (error: any) => {

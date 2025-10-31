@@ -33,16 +33,20 @@ export const useUpdateApprovalMatrix = () => {
         method: 'PUT',
         body: JSON.stringify(data),
       });
-      
+
       if (!response.ok) {
         throw new Error('Failed to update approval matrix');
       }
-      
+
       const result = await response.json();
-      return result.data as ApprovalMatrix;
+      return { data: result.data as ApprovalMatrix, playbookSlug, workspaceSlug };
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['approval-matrices'] });
+    onSuccess: ({ playbookSlug, workspaceSlug }) => {
+      // More targeted invalidation - only invalidate queries for this specific playbook/workspace
+      queryClient.invalidateQueries({
+        queryKey: ['approval-matrices', playbookSlug, workspaceSlug],
+        exact: false
+      });
       toast.success('Approval matrix updated successfully');
     },
     onError: (error: any) => {

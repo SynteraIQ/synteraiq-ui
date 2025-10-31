@@ -257,17 +257,26 @@ export async function disconnectMicrosoftService(service: MicrosoftService): Pro
     // Step 2: Clear MSAL token cache for this service's scopes
     // This ensures next connection will show consent dialog again
     console.log(`[MS Service Connection] 🧹 Clearing token cache for ${service.displayName} scopes...`);
+    console.log(`[DEBUG] Service scopes before clearing:`, service.scopes);
+    console.log(`[DEBUG] Service scopes sorted:`, [...service.scopes].sort());
+    const sortedScopes = [...service.scopes].sort();
+    const expectedCacheKey = `force_consent_${sortedScopes.join('_')}`;
+    console.log(`[DEBUG] Expected cache key:`, expectedCacheKey);
     await azureAuthService.clearServiceTokenCache(service.scopes);
+    console.log(`[DEBUG] After clearServiceTokenCache call`);
+    console.log(`[DEBUG] SessionStorage keys:`, Object.keys(sessionStorage));
+    const actualCacheKey = sessionStorage.getItem(expectedCacheKey);
+    console.log(`[DEBUG] Cache key value in sessionStorage:`, actualCacheKey);
     
-    // Step 3: Clear local storage for Outlook (backward compatibility)
-    if (service.id === 'outlook') {
-      const disconnectedStatus: OutlookConnectionStatus = {
-        connected: false,
-        email: null,
-        connectedAt: null,
-      };
-      saveOutlookConnectionStatus(disconnectedStatus);
-    }
+    // // Step 3: Clear local storage for Outlook (backward compatibility)
+    // if (service.id === 'outlook') {
+    //   const disconnectedStatus: OutlookConnectionStatus = {
+    //     connected: false,
+    //     email: null,
+    //     connectedAt: null,
+    //   };
+    //   saveOutlookConnectionStatus(disconnectedStatus);
+    // }
     
     console.log(`[MS Service Connection] ✅ Fully disconnected from ${service.displayName}`);
   } catch (error) {

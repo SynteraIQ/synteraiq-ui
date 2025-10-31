@@ -448,15 +448,34 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 fields: [
                     {
                         type: 'keyValue',
-                        sourceField: 'eventType',
-                        label: 'Event',
-                        placeholder: 'Select event',
+                        sourceField: 'entity',
+                        label: 'Entity',
+                        placeholder: 'Select entity',
                         showIfEmpty: true,
                         valueFormatter: (value: any) => {
                             const options: Record<string, string> = {
-                                'proposal.created': 'Proposal Created',
+                                'proposal': 'Proposal',
+                                'document': 'Document',
                             };
                             return options[value] || value;
+                        },
+                    },
+                    {
+                        type: 'keyValue',
+                        sourceField: 'proposalEvent',
+                        label: 'Event',
+                        placeholder: 'Select event',
+                        showIfEmpty: true,
+                        valueFormatter: (value: any, nodeData: any) => {
+                            // Get event from the appropriate field based on entity
+                            const eventValue = nodeData?.proposalEvent || nodeData?.documentEvent || value;
+                            const options: Record<string, string> = {
+                                'create': 'Create',
+                                'upload': 'Upload',
+                                'delete': 'Delete',
+                                'submit': 'Submit',
+                            };
+                            return options[eventValue] || eventValue;
                         },
                     },
                 ],
@@ -471,14 +490,48 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                             label: 'Label',
                             description: 'The label displayed on the trigger',
                         },
-                        eventType: {
+                        entity: {
                             type: 'select',
                             required: true,
-                            label: 'Event Type',
+                            label: 'Entity',
+                            description: 'The entity type to monitor',
+                            options: [
+                                { value: 'proposal', label: 'Proposal' },
+                                { value: 'document', label: 'Document' },
+                            ],
+                        },
+                        proposalEvent: {
+                            type: 'select',
+                            required: false,
+                            label: 'Event',
                             description: 'The event that triggers the workflow',
                             options: [
-                                { value: 'proposal.created', label: 'Proposal Created' },
+                                { value: 'create', label: 'Create' },
+                                { value: 'upload', label: 'Upload' },
+                                { value: 'delete', label: 'Delete' },
+                                { value: 'submit', label: 'Submit' },
                             ],
+                            ui: {
+                                visibleWhen: {
+                                    field: 'entity',
+                                    value: 'proposal',
+                                },
+                            },
+                        },
+                        documentEvent: {
+                            type: 'select',
+                            required: false,
+                            label: 'Event',
+                            description: 'The event that triggers the workflow',
+                            options: [
+                                { value: 'upload', label: 'Upload' },
+                            ],
+                            ui: {
+                                visibleWhen: {
+                                    field: 'entity',
+                                    value: 'document',
+                                },
+                            },
                         },
                     },
                 },
@@ -497,6 +550,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             defaultData: {
                 nodeType: 'eventsTrigger',
                 label: 'Events Trigger',
+                entity: '',
             },
         },
 

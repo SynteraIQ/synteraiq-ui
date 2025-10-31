@@ -46,19 +46,6 @@ export function ProjectInsightsSidebar() {
     delayed: '#ef4444',
   };
 
-  // Calculate total budget - same as list page uses project.total_budget
-  const totalBudget = displayProjects.reduce((total, project) => {
-    const amount = project.total_budget || 0;
-    const budget = typeof amount === 'string' ? parseFloat(amount) : amount;
-    console.log('Project budget:', project.name, 'amount:', amount, 'parsed:', budget);
-    return total + budget;
-  }, 0);
-  
-  console.log('Total Budget (absolute):', totalBudget);
-  console.log('Formatted:', formatBudget(totalBudget));
-
-
-
   // Format budget in Crores (values are absolute rupees)
   const formatBudget = (amount: number) => {
     if (!amount || amount === 0) return '₹0';
@@ -72,6 +59,17 @@ export function ProjectInsightsSidebar() {
       return `₹${amount.toLocaleString('en-IN')}`;
     }
   };
+
+  // Calculate total budget - same as list page uses project.total_budget
+  const totalBudget = displayProjects.reduce((total, project) => {
+    const amount = project.total_budget || 0;
+    const budget = typeof amount === 'string' ? parseFloat(amount) : amount;
+    console.log('Project budget:', project.name, 'amount:', amount, 'parsed:', budget);
+    return total + budget;
+  }, 0);
+  
+  console.log('Total Budget (absolute):', totalBudget);
+  console.log('Formatted:', formatBudget(totalBudget));
 
 
   // Department budget breakdown

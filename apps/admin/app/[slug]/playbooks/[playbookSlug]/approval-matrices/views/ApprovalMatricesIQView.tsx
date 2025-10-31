@@ -7,13 +7,10 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { useRouter, useParams, useSearchParams } from 'next/navigation';
-import { 
-  LinearTable, 
-  type LinearTableColumn, 
-  
-  
-  getPlaybookColors,
+import { useRouter, useParams } from 'next/navigation';
+import {
+  LinearTable,
+  type LinearTableColumn,
   AddButton,
   Badge,
   Button,
@@ -23,25 +20,20 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator
 } from '@synteraiq/design-system';
-import { Shield, Edit, Trash2, MoreVertical, Info, DollarSign } from 'lucide-react';
+import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
+import { Edit, Trash2, MoreVertical, DollarSign } from 'lucide-react';
 import { useFetchApprovalMatrices } from '@/src/features/approval-matrix/api/useFetchApprovalMatrices';
 import { useDeleteApprovalMatrix } from '@/src/features/approval-matrix/api/useDeleteApprovalMatrix';
 import { CreateApprovalMatrixDialog } from '@/src/features/approval-matrix/ui/CreateApprovalMatrixDialog/CreateApprovalMatrixDialog';
 import { EditApprovalMatrixDialog } from '@/src/features/approval-matrix/ui/EditApprovalMatrixDialog/EditApprovalMatrixDialog';
 import type { ApprovalMatrix } from '@/src/features/approval-matrix/model/types';
-import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
 
 export const ApprovalMatricesIQView = () => {
   const router = useRouter();
-  const pathname = usePathname();
   const params = useParams();
   const slug = params?.slug as string;
   const playbookSlug = (params?.playbookSlug as string) || 'capex';
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
-  const colors = getPlaybookColors('capex');
-
-  // Playbook context is guaranteed by layout
-  const { playbook } = usePlaybookRoute();
 
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [matrixToEdit, setMatrixToEdit] = useState<ApprovalMatrix | null>(null);
@@ -178,31 +170,28 @@ export const ApprovalMatricesIQView = () => {
     }
   };
 
-  // Loading state
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-sm text-muted-foreground">Loading approval matrices...</div>
-      </div>
-    );
-  }
-
-  // Error state
-  if (error) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-sm text-destructive">Failed to load approval matrices</div>
-      </div>
-    );
-  }
-
   return (
     <PlaybookIQPanelView
       quickActions={quickActions}
       inputPlaceholder="Ask about approval matrices, configuration, or role mapping..."
     >
+      {/* Loading state */}
+      {isLoading && (
+        <div className="flex items-center justify-center h-64">
+          <div className="text-sm text-muted-foreground">Loading approval matrices...</div>
+        </div>
+      )}
 
-      <div className="space-y-4">
+      {/* Error state */}
+      {error && (
+        <div className="flex items-center justify-center h-64">
+          <div className="text-sm text-destructive">Failed to load approval matrices</div>
+        </div>
+      )}
+
+      {/* Content */}
+      {!isLoading && !error && (
+        <div className="space-y-4">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
@@ -264,7 +253,8 @@ export const ApprovalMatricesIQView = () => {
             </div>
           )}
         />
-      </div>
+        </div>
+      )}
 
       {/* Create Dialog */}
       <CreateApprovalMatrixDialog

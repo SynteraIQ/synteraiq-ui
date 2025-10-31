@@ -89,6 +89,7 @@ export interface WorkflowSchemaContextValue {
     setOnNodeClick: (callback: NodeClickCallback | undefined) => void;
     getNodeSchema: (nodeType: string) => NodeSchema | undefined;
     getHandlesForNode: (nodeType: string) => HandleSchema[];
+    getHandlesForNodeInstance: (node: Node) => HandleSchema[];
     getConstraints: (nodeType: string) => NodeSchema['constraints'] | undefined;
     getDataSchema: (nodeType: string) => NodeDataSchema | undefined;
     getDefaultData: (nodeType: string) => Record<string, unknown> | undefined;
@@ -106,6 +107,11 @@ export interface WorkflowSchemaContextValue {
     openPalette: (callback: (nodeType: NodeType) => void, filter?: PaletteFilter) => void;
     closePalette: () => void;
     togglePalette: () => void;
+    // Conditional panel state management
+    isConditionalPanelOpen: boolean;
+    selectedConditionalNodeId: string | null;
+    openConditionalPanel: (nodeId: string) => void;
+    closeConditionalPanel: () => void;
     // Zoom state management
     pendingZoomNodeId: string | null;
     setPendingZoomNodeId: (nodeId: string | null) => void;
@@ -161,6 +167,10 @@ export function WorkflowSchemaProvider({
     const [paletteFilter, setPaletteFilter] = useState<PaletteFilter | null>(null);
     const [paletteCallback, setPaletteCallback] = useState<((nodeType: NodeType) => void) | null>(null);
 
+    // Conditional panel state management
+    const [isConditionalPanelOpen, setIsConditionalPanelOpen] = useState<boolean>(false);
+    const [selectedConditionalNodeId, setSelectedConditionalNodeId] = useState<string | null>(null);
+
     // Zoom state management
     const [pendingZoomNodeId, setPendingZoomNodeId] = useState<string | null>(null);
 
@@ -199,6 +209,18 @@ export function WorkflowSchemaProvider({
             setIsPaletteOpen(true);
         }
     }, [isPaletteOpen, closePalette]);
+
+    // Conditional panel control methods
+    const openConditionalPanel = useCallback((nodeId: string) => {
+        setSelectedConditionalNodeId(nodeId);
+        setIsConditionalPanelOpen(true);
+    }, []);
+
+    const closeConditionalPanel = useCallback(() => {
+        setIsConditionalPanelOpen(false);
+        // Delay clearing selectedConditionalNodeId to allow animation to complete
+        setTimeout(() => setSelectedConditionalNodeId(null), 300);
+    }, []);
 
     // Memoized getter functions to prevent unnecessary re-renders
     const getNodeSchema = useCallback(
@@ -245,6 +267,85 @@ export function WorkflowSchemaProvider({
                         blockedNodeTypes: constraints?.blockedSourceTypes,
                     },
                 });
+            }
+
+            return handles;
+        },
+        [schema, layoutDirection]
+    );
+
+    const getHandlesForNodeInstance = useCallback(
+        (node: Node): HandleSchema[] => {
+            if (!schema) return [];
+            const nodeType = String(node.data.nodeType);
+            const nodeSchema = schema.nodeSchemas[nodeType];
+            const constraints = nodeSchema?.constraints;
+            const hasConditionals = !!node.data.conditionals;
+
+            // Determine handle positions based on layout direction
+            const targetPosition = layoutDirection === 'down' ? 'top' : 'left';
+            const sourcePosition = layoutDirection === 'down' ? 'bottom' : 'right';
+
+            // Auto-generate handles with deterministic IDs
+            const handles: HandleSchema[] = [];
+
+            // Always generate target handle
+            handles.push({
+                id: `${nodeType}-target`,
+                type: 'target',
+                position: targetPosition,
+                connection: {
+                    allowedNodeTypes: constraints?.allowedTargetTypes,
+                    blockedNodeTypes: constraints?.blockedTargetTypes,
+                },
+            });
+
+            // Generate source handles
+            const canAdd = constraints?.canAdd;
+            if (canAdd !== false) {
+                if (hasConditionals) {
+                    // Generate True and False handles for conditional branching
+                    // Position them side-by-side so they're both visible
+                    handles.push({
+                        id: `${nodeType}-source-true`,
+                        type: 'source',
+                        position: sourcePosition,
+                        label: 'True',
+                        connection: {
+                            allowedNodeTypes: constraints?.allowedSourceTypes,
+                            blockedNodeTypes: constraints?.blockedSourceTypes,
+                        },
+                        style: {
+                            // Position offset - left side for vertical, top for horizontal
+                            offset: layoutDirection === 'down' ? { x: -40, y: 0 } : { x: 0, y: -30 },
+                        },
+                    });
+                    handles.push({
+                        id: `${nodeType}-source-false`,
+                        type: 'source',
+                        position: sourcePosition,
+                        label: 'False',
+                        connection: {
+                            allowedNodeTypes: constraints?.allowedSourceTypes,
+                            blockedNodeTypes: constraints?.blockedSourceTypes,
+                        },
+                        style: {
+                            // Position offset - right side for vertical, bottom for horizontal
+                            offset: layoutDirection === 'down' ? { x: 40, y: 0 } : { x: 0, y: 30 },
+                        },
+                    });
+                } else {
+                    // Generate standard single source handle
+                    handles.push({
+                        id: `${nodeType}-source`,
+                        type: 'source',
+                        position: sourcePosition,
+                        connection: {
+                            allowedNodeTypes: constraints?.allowedSourceTypes,
+                            blockedNodeTypes: constraints?.blockedSourceTypes,
+                        },
+                    });
+                }
             }
 
             return handles;
@@ -392,6 +493,7 @@ export function WorkflowSchemaProvider({
             setOnNodeClick,
             getNodeSchema,
             getHandlesForNode,
+            getHandlesForNodeInstance,
             getConstraints,
             getDataSchema,
             getDefaultData,
@@ -409,6 +511,11 @@ export function WorkflowSchemaProvider({
             openPalette,
             closePalette,
             togglePalette,
+            // Conditional panel state management
+            isConditionalPanelOpen,
+            selectedConditionalNodeId,
+            openConditionalPanel,
+            closeConditionalPanel,
             // Zoom state management
             pendingZoomNodeId,
             setPendingZoomNodeId,
@@ -430,6 +537,7 @@ export function WorkflowSchemaProvider({
             onManualTrigger,
             getNodeSchema,
             getHandlesForNode,
+            getHandlesForNodeInstance,
             getConstraints,
             getDataSchema,
             getDefaultData,
@@ -446,6 +554,10 @@ export function WorkflowSchemaProvider({
             openPalette,
             closePalette,
             togglePalette,
+            isConditionalPanelOpen,
+            selectedConditionalNodeId,
+            openConditionalPanel,
+            closeConditionalPanel,
             pendingZoomNodeId,
             setPendingZoomNodeId,
             layoutDirection,

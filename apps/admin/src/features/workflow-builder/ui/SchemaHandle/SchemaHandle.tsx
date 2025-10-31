@@ -22,12 +22,18 @@ export const SchemaHandle = memo(({ handleSchema, className }: SchemaHandleProps
 
   const handlePosition = positionMap[position] || Position.Top;
 
-  const handleStyle = style?.color
-    ? {
+  // Apply offset if provided for conditional handles
+  const offset = style?.offset;
+  const handleStyle = {
+    ...(style?.color ? {
       backgroundColor: style.color,
       borderColor: style.color,
-    }
-    : undefined;
+    } : {}),
+    ...(offset ? {
+      left: position === 'bottom' || position === 'top' ? `calc(50% + ${offset.x}px)` : undefined,
+      top: position === 'left' || position === 'right' ? `calc(50% + ${offset.y}px)` : undefined,
+    } : {}),
+  };
 
   return (
     <>
@@ -42,12 +48,17 @@ export const SchemaHandle = memo(({ handleSchema, className }: SchemaHandleProps
       {label && (
         <div
           className={cn(
-            'absolute text-xs text-muted-foreground font-medium',
-            position === 'top' && 'top-0 left-1/2 -translate-x-1/2 -translate-y-full mb-1',
-            position === 'bottom' && 'bottom-0 left-1/2 -translate-x-1/2 translate-y-full mt-1',
-            position === 'left' && 'left-0 top-1/2 -translate-y-1/2 -translate-x-full mr-1',
-            position === 'right' && 'right-0 top-1/2 -translate-y-1/2 translate-x-full ml-1'
+            'absolute text-xs font-medium pointer-events-none bg-background/90 backdrop-blur-sm border border-border/50',
+            'px-1.5 py-0.5 rounded ',
+            position === 'top' && 'top-0 left-1/2 -translate-x-1/2 -translate-y-full mb-2',
+            position === 'bottom' && 'bottom-0 left-1/2 -translate-x-1/2 translate-y-full mt-2',
+            position === 'left' && 'left-0 top-1/2 -translate-y-1/2 -translate-x-full mr-2',
+            position === 'right' && 'right-0 top-1/2 -translate-y-1/2 translate-x-full ml-2'
           )}
+          style={offset ? {
+            left: position === 'bottom' || position === 'top' ? `calc(50% + ${offset.x}px)` : undefined,
+            top: position === 'left' || position === 'right' ? `calc(50% + ${offset.y}px)` : undefined,
+          } : undefined}
         >
           {label}
         </div>

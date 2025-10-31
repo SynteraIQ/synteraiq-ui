@@ -5,6 +5,7 @@ import { useConnectionValidation } from '@/src/features/workflow-builder/hooks/u
 import { useWorkflowExecution } from '@/src/features/workflow-builder/hooks/use-workflow-execution';
 import { DynamicNode } from '@/src/features/workflow-builder/nodes/dynamic/DynamicNode';
 import { DynamicGroupNode } from '@/src/features/workflow-builder/nodes/groups/DynamicGroupNode';
+import { ConditionalPanel } from '@/src/features/workflow-builder/ui/ConditionalPanel';
 import { OutputDialog } from '@/src/features/workflow-builder/ui/OutputDialog/OutputDialog';
 import { StepDetailsPanel } from '@/src/features/workflow-builder/ui/StepDetailsPanel';
 import { StepPalette } from '@/src/features/workflow-builder/ui/StepPalette/StepPalette';
@@ -165,7 +166,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
     const isExecutionView = !!executionStatusData && executionStatusData.length > 0;
 
     // Get palette state and controls from context
-    const { isPaletteOpen, paletteFilter, paletteCallback, togglePalette, closePalette, pendingZoomNodeId, setPendingZoomNodeId, layoutDirection, setLayoutDirection, openPalette, addNode } = useWorkflowSchemaContext();
+    const { isPaletteOpen, paletteFilter, paletteCallback, togglePalette, closePalette, pendingZoomNodeId, setPendingZoomNodeId, layoutDirection, setLayoutDirection, openPalette, addNode, isConditionalPanelOpen, selectedConditionalNodeId, closeConditionalPanel } = useWorkflowSchemaContext();
 
     // Define custom node types outside component to prevent re-renders
     const nodeTypes = {
@@ -927,6 +928,13 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                 selectedNode={selectedNode}
                 isOpen={isPanelOpen}
                 onClose={handleClosePanel}
+            />
+
+            {/* Conditional Panel - Slides in from right */}
+            <ConditionalPanel
+                nodeId={selectedConditionalNodeId}
+                isOpen={isConditionalPanelOpen}
+                onClose={closeConditionalPanel}
             />
         </div>
     );

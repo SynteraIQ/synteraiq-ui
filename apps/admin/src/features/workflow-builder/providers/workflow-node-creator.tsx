@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useCallback, type ReactNode } from 'react';
-import { useReactFlow, type Node, type Edge } from '@xyflow/react';
+import { useReactFlow, useUpdateNodeInternals, type Node, type Edge } from '@xyflow/react';
 import { useWorkflowSchemaContext } from './use-workflow-schema-context';
 import type { AddNodeOptions, AddGroupOptions } from './workflow-schema-provider';
 import { NodeType } from '../model/workflow-schema.types';
@@ -72,6 +72,7 @@ function reconnectEdgesForInsertedNode(
  */
 export function WorkflowNodeCreator({ children }: WorkflowNodeCreatorProps) {
     const { setNodes, setEdges, getNode, getNodes, getEdges } = useReactFlow();
+    const updateNodeInternals = useUpdateNodeInternals();
     const {
         schema,
         getDefaultData,
@@ -171,7 +172,14 @@ export function WorkflowNodeCreator({ children }: WorkflowNodeCreatorProps) {
 
                 setNodes((nodes) => {
                     const nodesWithNew = [...nodes, constrainedNode];
-                    return recalculateLayout(nodesWithNew, edgesWithNew, schema, layoutDirection, constrainedNode.id);
+                    const layoutedNodes = recalculateLayout(nodesWithNew, edgesWithNew, schema, layoutDirection, constrainedNode.id);
+
+                    // Force React Flow to update edges after layout
+                    setTimeout(() => {
+                        updateNodeInternals(layoutedNodes.map(n => n.id));
+                    }, 0);
+
+                    return layoutedNodes;
                 });
 
                 return edgesWithNew;
@@ -188,7 +196,7 @@ export function WorkflowNodeCreator({ children }: WorkflowNodeCreatorProps) {
         // Request zoom to the newly created node
         console.log(`[addNodeViaEdge] Setting pending zoom node: ${constrainedNode.id}`);
         setPendingZoomNodeId(constrainedNode.id);
-    }, [setEdges, setNodes, getNode, getEdges, getHandlesForNode, schema, getDefaultData, getDisplayInfo, layoutDirection, setPendingZoomNodeId]);
+    }, [setEdges, setNodes, getNode, getEdges, getHandlesForNode, schema, getDefaultData, getDisplayInfo, layoutDirection, setPendingZoomNodeId, updateNodeInternals]);
 
     /**
      * Helper: Add node as first child in group

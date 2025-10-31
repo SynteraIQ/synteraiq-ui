@@ -196,7 +196,6 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
       });
       toast.success('Approval action executed successfully');
     } catch (error: any) {
-      console.error('Approval action error:', error);
       showErrorToast(error);
     }
   }, [executeApprovalAction, updateActiveView]);

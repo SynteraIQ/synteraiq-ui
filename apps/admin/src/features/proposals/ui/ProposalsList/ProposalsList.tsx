@@ -79,12 +79,9 @@ export function ProposalsList({
   };
 
   const handleNavigateToEditProposal = (proposalId: string) => {
-    console.log('[ProposalsList] Navigating to edit proposal:', proposalId);
-
     // Navigate within playbook context
     if (slug && playbookSlug) {
       const url = `/${slug}/playbooks/${playbookSlug}/proposals?view=edit-proposal&proposalId=${proposalId}`;
-      console.log('[ProposalsList] Navigation URL:', url);
       router.push(url);
     } else {
       // Fallback for non-playbook context
@@ -93,7 +90,6 @@ export function ProposalsList({
       const url = playbookId
         ? `/finance/capex/proposals?view=edit-proposal&proposalId=${proposalId}&playbook_id=${playbookId}`
         : `/finance/capex/proposals?view=edit-proposal&proposalId=${proposalId}`;
-      console.log('[ProposalsList] Navigation URL:', url);
       router.push(url);
     }
   };
@@ -111,7 +107,6 @@ export function ProposalsList({
       setIsFloating(false);
       setTimeout(() => sendMessage(proposalContext), 100);
     } catch (error) {
-      console.error('Error opening chat:', error);
       const fallbackText = `Proposal: ${proposal.name}\nNo: ${proposal.proposal_no}\nStatus: ${proposal.status_display || proposal.status}\nBudget: ${proposal.amount_display || 'N/A'}`;
       navigator.clipboard.writeText(fallbackText);
       alert('Proposal context copied to clipboard.');

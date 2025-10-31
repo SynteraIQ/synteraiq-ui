@@ -94,7 +94,6 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
     // Since we do backend search now, this is mostly a no-op
     const handleSetFilteredProjects = useCallback((newFilteredProjects: AopProject[]) => {
         // Legacy compatibility - do nothing since backend handles filtering
-        console.log('Legacy filter component used, projects count:', newFilteredProjects.length);
     }, []);
     
     // Refresh projects

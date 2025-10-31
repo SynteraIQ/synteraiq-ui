@@ -22,10 +22,14 @@ import { useProjectIQ } from '@/src/providers/ProjectIQContext';
 
 export function ProjectInsightsSidebar() {
   const { projects, filteredProjects, selectedProject } = useProjectIQ();
-  
+
+  // Ensure both projects and filteredProjects are always arrays
+  const safeProjects = Array.isArray(projects) ? projects : [];
+  const safeFilteredProjects = Array.isArray(filteredProjects) ? filteredProjects : [];
+
   // Use filtered projects if they differ from all projects (i.e., a filter is active)
-  const displayProjects = filteredProjects.length < projects.length ? filteredProjects : projects;
-  const isFiltered = filteredProjects.length < projects.length;
+  const displayProjects = safeFilteredProjects.length < safeProjects.length ? safeFilteredProjects : safeProjects;
+  const isFiltered = safeFilteredProjects.length < safeProjects.length;
 
   // Calculate insights from displayed projects data
   const totalProjects = displayProjects.length;

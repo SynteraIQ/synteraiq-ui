@@ -56,8 +56,10 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         page_size: pageSize,
         search: debouncedSearch
     });
-    
-    const projects = projectsResponse?.items ?? [];
+
+    // Ensure projects is always an array
+    const items = projectsResponse?.items;
+    const projects = Array.isArray(items) ? items : [];
     const totalPages = projectsResponse?.total_pages ?? 1;
     const totalCount = projectsResponse?.total ?? 0;
 

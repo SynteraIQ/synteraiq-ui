@@ -60,36 +60,15 @@ export const useFetchProjectsWithBudget = ({
 
       // Build path-based URL: /playbooks/{playbook_slug}/budget/projects/available
       const url = `/playbooks/${playbookSlug}/budget/projects/available?${params.toString()}`;
-      console.log('🔍 Fetching projects with budget:', { url, playbookSlug, workspaceSlug, department_id, fiscal_year });
-      
+
       const response = await fetchClient(url);
-      
+
       if (!response.ok) {
-        const errorBody = await response.text();
-        console.error('❌ Failed to fetch projects:', {
-          status: response.status,
-          statusText: response.statusText,
-          body: errorBody,
-          url: url
-        });
-        
-        try {
-          const errorJson = JSON.parse(errorBody);
-          console.error('❌ Error details:', errorJson);
-        } catch (e) {
-          console.error('❌ Could not parse error response as JSON');
-        }
-        
         throw new Error(`Failed to fetch projects with budget: ${response.status} ${response.statusText}`);
       }
-      
+
       const data = await response.json();
-      console.log('✅ Projects fetched:', {
-        count: data.data?.length || 0,
-        projects: data.data,
-        rawResponse: data,
-      });
-      
+
       return data.data as ProjectWithBudget[];
     },
     enabled: enabled && !!fiscal_year, // Only require fiscal_year, department_id is optional

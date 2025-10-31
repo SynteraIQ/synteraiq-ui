@@ -25,7 +25,6 @@ export function mapWorkflowDetailToStepStatus(
     template: { nodes: Node[]; edges: Edge[] }
 ): WorkflowStepStatus[] | undefined {
     if (!workflowResponse || !workflowResponse.steps || !template) return undefined;
-    console.log('[CapexWorkflowView] hello after 2');
 
     // Extract workflow-level metadata to enrich each step
     const workflowMetadata = {
@@ -53,11 +52,6 @@ export function mapWorkflowDetailToStepStatus(
 
             // Find the corresponding node by step_id (which matches node.id in template)
             const node = template.nodes.find((n) => n.id === step.step_id);
-
-            if (!node) {
-                console.warn(`[mapWorkflowDetailToStepStatus] No node found for step_id: ${step.step_id}`);
-                console.warn('[mapWorkflowDetailToStepStatus] Available node IDs:', template.nodes.map(n => n.id));
-            }
 
             // Get node type from node data
             const nodeType = node?.data?.nodeType as string | undefined;
@@ -179,26 +173,15 @@ export function mapRunningStatusForCapex({
 }): WorkflowStepStatus[] | undefined {
     if (!executionStatusData || !template) return undefined;
 
-    console.log('[mapRunningStatusForCapex] Input data:', {
-        executionStatusData,
-        templateNodeIds: template.nodes.map(n => n.id),
-    });
-
     return executionStatusData.map((stepStatus) => {
-
 
         // Find the corresponding node by direct ID match
         // Backend returns node.id (like "start-1", "role-xxx") in stepId field
         let node = template.nodes.find((n) => n.id === stepStatus.stepId);
 
         if (!node) {
-            console.warn(`[mapRunningStatusForCapex] No node found for stepId: ${stepStatus.stepId}`);
-            console.warn('[mapRunningStatusForCapex] Available node IDs:', template.nodes.map(n => n.id));
-            console.warn('[mapRunningStatusForCapex] Returning stepStatus unchanged:', stepStatus);
             return stepStatus;
         }
-
-        console.log(`[mapRunningStatusForCapex] Matched node: ${stepStatus.stepId}`);
 
         // Get node type from node data
         const nodeType = node.data?.nodeType as string | undefined;

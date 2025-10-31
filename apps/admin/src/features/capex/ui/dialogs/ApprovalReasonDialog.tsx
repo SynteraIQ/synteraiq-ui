@@ -113,9 +113,6 @@ export const ApprovalReasonDialog = ({
     };
 
     const onSubmitForm = (values: ApprovalActionFormData) => {
-        console.log('[ApprovalReasonDialog] Form submitted with values:', values);
-        console.log('[ApprovalReasonDialog] No validation errors - form is valid');
-
         // Call parent's onSubmit with formatted values
         onSubmit({
             reason: values.reason ? getReasonDisplayText(values.reason) : undefined,
@@ -127,20 +124,13 @@ export const ApprovalReasonDialog = ({
     };
 
     const onFormError = (errors: FieldErrors<ApprovalActionFormData>) => {
-        console.error('[ApprovalReasonDialog] Form validation errors:', errors);
+        // Form validation errors - handled by react-hook-form
     };
 
     // Update the form action when the prop changes
     useEffect(() => {
         setValue('action', action);
     }, [action, setValue]);
-
-    // Log all errors whenever they change
-    useEffect(() => {
-        if (Object.keys(errors).length > 0) {
-            console.error('[ApprovalReasonDialog] Current form errors:', errors);
-        }
-    }, [errors]);
 
     // Reset form when dialog closes
     useEffect(() => {

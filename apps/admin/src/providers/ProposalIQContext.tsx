@@ -80,8 +80,10 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     page: currentPage,
     page_size: pageSize
   });
-  
-  const proposals = proposalsResponse?.items ?? [];
+
+  // Ensure proposals is always an array
+  const items = proposalsResponse?.items;
+  const proposals = Array.isArray(items) ? items : [];
   const totalPages = proposalsResponse?.total_pages ?? 1;
   const totalCount = proposalsResponse?.total ?? 0;
 

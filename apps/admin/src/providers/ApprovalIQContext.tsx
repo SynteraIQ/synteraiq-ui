@@ -56,7 +56,9 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   });
   const { mutateAsync: executeApprovalAction, isPending: isSubmitting } = useApprovalAction();
 
-  const approvals = approvalsResponse?.items ?? [];  // Access items from response
+  // Ensure approvals is always an array
+  const items = approvalsResponse?.items;
+  const approvals = Array.isArray(items) ? items : [];
   const totalPages = approvalsResponse?.total_pages ?? 1;
   const totalCount = approvalsResponse?.total ?? 0;
   const isLoadingTotal = isLoadingFetch || isSubmitting;

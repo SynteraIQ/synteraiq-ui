@@ -43,7 +43,7 @@ export const RoleAssignmentsTabView = () => {
 
   // Fetch all data
   const { data: usersResponse, isLoading: isLoadingUsers, error } = useFetchUsers({ page_size: 100 });
-  const allUsers = Array.isArray(usersResponse?.data) ? usersResponse.data : [];
+  const allUsers = Array.isArray(usersResponse?.items) ? usersResponse.items : [];
 
   console.log('[RoleAssignmentsTabView] State:', {
     usersCount: allUsers.length,
@@ -52,7 +52,7 @@ export const RoleAssignmentsTabView = () => {
   });
 
   const { data: rolesResponse } = useFetchRoles({ page_size: 100 });
-  const platformRoles = rolesResponse?.data || [];
+  const platformRoles = rolesResponse?.items || [];
 
   const { data: businessRoles = [] } = useFetchBusinessRoles();
 

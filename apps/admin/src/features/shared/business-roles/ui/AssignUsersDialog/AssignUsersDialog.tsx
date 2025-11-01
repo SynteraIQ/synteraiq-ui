@@ -47,7 +47,7 @@ export const AssignUsersDialog = ({ role, isOpen, onClose }: AssignUsersDialogPr
 
   // Fetch all users (max page size is 100)
   const { data: usersResponse, isLoading: isLoadingUsers } = useFetchUsers({ page_size: 100 });
-  const allUsers = Array.isArray(usersResponse?.data) ? usersResponse.data : [];
+  const allUsers = Array.isArray(usersResponse?.items) ? usersResponse.items : [];
 
   // Mutations
   const assignMutation = useMutateAssignRole();

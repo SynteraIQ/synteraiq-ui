@@ -8,7 +8,7 @@ export function useFetchUsers() {
     const { data: usersResponse, isLoading, isError } = useUsersApi();
 
     return {
-        data: usersResponse?.data || [],
+        data: usersResponse?.items || [],
         isLoading,
         isError,
     };

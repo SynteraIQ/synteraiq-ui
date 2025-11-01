@@ -91,7 +91,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     
     // API hooks for dialogs
     const { data: rolesResponse } = useFetchRoles();
-    const roles = Array.isArray(rolesResponse?.data) ? rolesResponse.data : [];
+    const roles = Array.isArray(rolesResponse?.items) ? rolesResponse.items : [];
     const mutateCreateUser = useMutateCreateUser();
     const mutateInviteUser = useMutateInviteUser();
     const mutateUpdateUser = useMutateUpdateUser();
@@ -110,8 +110,13 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
 
     // Fetch users data
     const { data: usersResponse, isLoading, error, refetch } = useFetchUsers(queryParams);
-    const users = usersResponse?.data || [];
-    const pagination = usersResponse?.meta?.pagination;
+    const users = usersResponse?.items || [];
+    const pagination = usersResponse ? {
+        total: usersResponse.total,
+        page: usersResponse.page,
+        page_size: usersResponse.page_size,
+        total_pages: usersResponse.total_pages
+    } : undefined;
 
     // Fetch business roles for all visible users
     useEffect(() => {

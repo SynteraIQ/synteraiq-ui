@@ -76,7 +76,7 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
 
     const { data: rolesResponse, isLoading, refetch } = useFetchRoles(roleQueryParams);
 
-    const allRoles = rolesResponse?.data ?? [];
+    const allRoles = rolesResponse?.items ?? [];
 
     // No local filtering needed - API handles search
     const filteredRoles = useMemo(() => {

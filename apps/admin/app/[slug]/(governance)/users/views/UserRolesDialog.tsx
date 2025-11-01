@@ -71,7 +71,7 @@ export const UserRolesDialog = ({ user, isOpen, onClose }: UserRolesDialogProps)
 
     // Fetch all available roles
     const { data: rolesResponse } = useFetchRoles();
-    const allRoles = Array.isArray(rolesResponse?.data) ? rolesResponse.data : [];
+    const allRoles = Array.isArray(rolesResponse?.items) ? rolesResponse.items : [];
 
     // Mutations
     const assignMutation = useMutateAssignUserRole();

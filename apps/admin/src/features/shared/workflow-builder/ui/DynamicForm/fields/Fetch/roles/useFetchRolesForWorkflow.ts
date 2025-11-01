@@ -8,7 +8,7 @@ export function useFetchRolesForWorkflow() {
     const { data: rolesResponse, isLoading, isError } = useFetchRoles({ page: 1, page_size: 100 });
 
     return {
-        data: rolesResponse?.data || [],
+        data: rolesResponse?.items || [],
         isLoading,
         isError,
     };

@@ -59,7 +59,7 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
     const { data: rolesResponse } = useFetchRoles();
     const roles = useMemo(() => {
         // Extract role names from the API response
-        const apiRoles = rolesResponse?.data || [];
+        const apiRoles = rolesResponse?.items || [];
         return apiRoles.map(role => role.name);
     }, [rolesResponse]);
 
@@ -83,7 +83,7 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
                 if (isEditMode && editUserId) {
                 // Prepare update data using new contract (arrays of UUIDs)
                 const desiredRoleNames = formData.roles || [];
-                const roleIds = (rolesResponse?.data || [])
+                const roleIds = (rolesResponse?.items || [])
                     .filter((r: any) => desiredRoleNames.includes(r.name))
                     .map((r: any) => r.id);
 

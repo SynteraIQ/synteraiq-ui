@@ -57,7 +57,7 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
 
   // Fetch roles data
   const { data: rolesResponse, isLoading, refetch } = useFetchRoles({ page: 1, page_size: 100 });
-  const roles = rolesResponse?.data || [];
+  const roles = rolesResponse?.items || [];
 
   // Fetch permissions catalog
   const { sortedCategories, isLoading: isLoadingPermissions } = usePermissionCatalog();

@@ -41,7 +41,7 @@ const CreateRoleViewComponent = ({ accountSlug }: CreateRoleViewProps) => {
     const { data: rolesResponse } = useFetchRoles();
     const editRole = useMemo(() => {
         if (!isEditMode || !editRoleId) return null;
-        const roles = rolesResponse?.data || [];
+        const roles = rolesResponse?.items || [];
         return roles.find(r => r.id === editRoleId) || null;
     }, [isEditMode, editRoleId, rolesResponse]);
 

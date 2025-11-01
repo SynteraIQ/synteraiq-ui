@@ -45,11 +45,11 @@ export const AssignRoleDialog = ({ roleType, isOpen, onClose }: AssignRoleDialog
 
   // Fetch all users
   const { data: usersResponse, isLoading: isLoadingUsers } = useFetchUsers({ page_size: 100 });
-  const allUsers = Array.isArray(usersResponse?.data) ? usersResponse.data : [];
+  const allUsers = Array.isArray(usersResponse?.items) ? usersResponse.items : [];
 
   // Fetch roles based on type
   const { data: rolesResponse, isLoading: isLoadingPlatformRoles } = useFetchRoles({ page_size: 100 });
-  const platformRoles = rolesResponse?.data || [];
+  const platformRoles = rolesResponse?.items || [];
   
   const { data: businessRoles = [], isLoading: isLoadingBusinessRoles } = useFetchBusinessRoles();
 

@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Badge, Button, Card, Label, Popover, PopoverContent, PopoverTrigger, cn } from '@synteraiq/design-system';
 import { Building, Check, ChevronsUpDown, Loader2, Users, X } from 'lucide-react';
-import { useFetchDepartments } from '@/src/features/shared/auth/api/useFetchDepartments';
+import { useFetchDepartments } from '@/src/features/shared/departments/api/useFetchDepartments';
 
 interface DepartmentsSelectorProps {
   selectedDepartmentId?: string;
@@ -14,9 +14,9 @@ interface DepartmentsSelectorProps {
 export function DepartmentsSelector({ selectedDepartmentId, onUpdate, isUpdating = false }: DepartmentsSelectorProps) {
   const [open, setOpen] = useState(false);
 
-  // Fetch departments
+  // Fetch departments - using standardized parser
   const { data: departmentsResponse, isLoading: isLoadingDepartments } = useFetchDepartments();
-  const departments = departmentsResponse?.data?.items || [];
+  const departments = departmentsResponse?.items || [];
 
   const handleDepartmentSelect = (departmentId: string) => {
     onUpdate(departmentId);

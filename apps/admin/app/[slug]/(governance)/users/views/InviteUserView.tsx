@@ -1,6 +1,6 @@
 'use client';
 
-import { useFetchDepartments } from '@/src/features/shared/auth/api/useFetchDepartments';
+import { useFetchDepartments } from '@/src/features/shared/departments/api/useFetchDepartments';
 import { useFetchRoles } from '@/src/features/shared/auth/api/useFetchRoles';
 import { useMutateInviteUser } from '@/src/features/shared/users/api/useMutateInviteUser';
 import { useFetchUser } from '@/src/features/shared/users/api/use-fetch-user';

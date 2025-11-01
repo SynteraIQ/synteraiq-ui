@@ -7,7 +7,7 @@ import { KnowledgeDocument } from '@/src/features/shared/knowledge/model/types';
 import { DocumentDetails } from '@/src/features/shared/knowledge/ui/DocumentDetails/DocumentDetails';
 import { DocumentFilters } from '@/src/features/shared/knowledge/ui/DocumentFilters/DocumentFilters';
 import { KnowledgeDocumentUpload } from '@/src/features/shared/knowledge/ui/KnowledgeDocumentUpload/KnowledgeDocumentUpload';
-import { useFetchDepartments } from '@/src/features/shared/auth/api/useFetchDepartments';
+import { useFetchDepartments } from '@/src/features/shared/departments/api/useFetchDepartments';
 import { useKnowledgeDocumentIQ } from '@/src/shared/providers/KnowledgeDocumentIQContext';
 import { calculateDocumentStats } from '@/src/shared/utils/document-stats-utils';
 import { getStatusBadge } from '@/src/shared/utils/document-status-utils';
@@ -93,7 +93,7 @@ function UploadIQViewComponent({ slug, context: contextProp, basePath }: UploadI
 
   // Fetch departments for selector
   const { data: departmentsResponse, isLoading: isLoadingDepartments } = useFetchDepartments();
-  const departments = departmentsResponse?.data?.items || [];
+  const departments = departmentsResponse?.items || [];
 
   // Share ready documents with parent through window global
   React.useEffect(() => {

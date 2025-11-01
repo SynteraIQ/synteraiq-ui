@@ -4,7 +4,7 @@ import { useState } from 'react';
 import React from 'react';
 import { toast } from 'sonner';
 import { useFetchRoles } from '@/src/features/shared/auth/api/useFetchRoles';
-import { useFetchDepartments } from '@/src/features/shared/auth/api/useFetchDepartments';
+import { useFetchDepartments } from '@/src/features/shared/departments/api/useFetchDepartments';
 import { useFetchWorkspaces } from '@/src/features/shared/compliance/api/use-fetch-workspaces';
 import { useMutateCreateUser } from '@/src/features/shared/users/api/use-mutate-create-user';
 import { useMutateCreateWorkspace } from '@/src/features/shared/compliance/api/use-mutate-create-workspace';

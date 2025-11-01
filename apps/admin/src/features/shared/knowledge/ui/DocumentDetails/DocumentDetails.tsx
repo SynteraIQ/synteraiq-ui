@@ -8,7 +8,7 @@ import { getStatusBadge, isDocumentReady } from '@/src/shared/utils/document-sta
 import { formatFileSize, formatFileType } from '@/src/shared/utils/file-display-utils';
 import { Badge, Button, Card, Skeleton } from '@synteraiq/design-system';
 import { formatDistanceToNow } from 'date-fns';
-import { useFetchDepartments } from '@/src/features/shared/auth/api/useFetchDepartments';
+import { useFetchDepartments } from '@/src/features/shared/departments/api/useFetchDepartments';
 import {
   AlertCircle,
   Archive,

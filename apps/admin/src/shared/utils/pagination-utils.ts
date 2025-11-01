@@ -2,6 +2,18 @@
  * Common pagination utilities for API responses
  */
 
+/**
+ * @deprecated DO NOT USE - Use PaginatedListResponse from api-response-parser instead
+ *
+ * ❌ This type is deprecated and will be removed in a future version.
+ *
+ * ✅ Use instead:
+ * ```typescript
+ * import { PaginatedListResponse } from '@/src/shared/utils/api-response-parser';
+ * ```
+ *
+ * 📖 See: apps/admin/src/shared/utils/API_STANDARDS.md
+ */
 export interface PaginatedResponse<T> {
   items: T[];
   total: number;

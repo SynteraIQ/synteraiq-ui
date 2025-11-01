@@ -19,6 +19,17 @@
           }
         ]
       }
+    ],
+    "no-restricted-syntax": [
+      "error",
+      {
+        "selector": "ReturnStatement > ObjectExpression:has(Property[key.name='items'][value.type=/MemberExpression|LogicalExpression/]:has(MemberExpression > Identifier[name='data']))",
+        "message": "❌ API STANDARDS VIOLATION: Do not manually parse API responses.\n\n✅ Use parseListResponse<T>() instead:\n   return parseListResponse<YourType>(result, page, page_size);\n\n📖 Read: apps/admin/src/shared/utils/API_STANDARDS.md"
+      },
+      {
+        "selector": "ReturnStatement > ObjectExpression:has(Property[key.name='total'][value.type=/MemberExpression|LogicalExpression/]:has(MemberExpression[object.property.name='pagination']))",
+        "message": "❌ API STANDARDS VIOLATION: Do not manually extract pagination metadata.\n\n✅ Use parseListResponse<T>() instead:\n   return parseListResponse<YourType>(result, page, page_size);\n\n📖 Read: apps/admin/src/shared/utils/API_STANDARDS.md"
+      }
     ]
   },
   "overrides": [
@@ -33,6 +44,23 @@
                 "name": "@synteraiq/design-system",
                 "importNames": ["PageHeader"],
                 "message": "❌ DESIGN VIOLATION: Do not use PageHeader in list pages.\n\n📖 See: apps/admin/DESIGN_RULES.md"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/api/useFetch*.ts", "**/api/useMutate*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/pagination-utils"],
+                "importNames": ["PaginatedResponse"],
+                "message": "❌ API STANDARDS VIOLATION: Do not use deprecated PaginatedResponse.\n\n✅ Use PaginatedListResponse<T> from api-response-parser instead:\n   import { PaginatedListResponse } from '@/src/shared/utils/api-response-parser';\n\n📖 Read: apps/admin/src/shared/utils/API_STANDARDS.md"
               }
             ]
           }

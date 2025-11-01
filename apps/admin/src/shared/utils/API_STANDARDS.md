@@ -335,6 +335,93 @@ return result.data as YourType[];
 
 ---
 
+## 🔒 ESLint Enforcement
+
+The API standards are enforced through ESLint rules to prevent violations during development.
+
+### Automatic Detection
+
+ESLint will automatically flag violations in:
+- **API Hook Files:** `**/api/useFetch*.ts` and `**/api/useMutate*.ts`
+
+### Rules Enforced
+
+#### 1. Deprecated Import Detection
+```typescript
+// ❌ ESLint Error
+import { PaginatedResponse } from '@/src/shared/utils/pagination-utils';
+
+// ✅ Correct
+import { PaginatedListResponse } from '@/src/shared/utils/api-response-parser';
+```
+
+**Error Message:**
+```
+❌ API STANDARDS VIOLATION: Do not use deprecated PaginatedResponse.
+
+✅ Use PaginatedListResponse<T> from api-response-parser instead:
+   import { PaginatedListResponse } from '@/src/shared/utils/api-response-parser';
+
+📖 Read: apps/admin/src/shared/utils/API_STANDARDS.md
+```
+
+#### 2. Manual Parsing Detection
+```typescript
+// ❌ ESLint Error - Manual items extraction
+return {
+  items: result.data || [],
+  total: result.meta?.pagination?.total || 0
+};
+
+// ✅ Correct - Use parser
+return parseListResponse<T>(result, page, page_size);
+```
+
+**Error Message:**
+```
+❌ API STANDARDS VIOLATION: Do not manually parse API responses.
+
+✅ Use parseListResponse<T>() instead:
+   return parseListResponse<YourType>(result, page, page_size);
+
+📖 Read: apps/admin/src/shared/utils/API_STANDARDS.md
+```
+
+### TypeScript Deprecation Warnings
+
+The `PaginatedResponse` type is marked as `@deprecated` in TypeScript:
+```typescript
+/**
+ * @deprecated DO NOT USE - Use PaginatedListResponse from api-response-parser instead
+ */
+export interface PaginatedResponse<T> { ... }
+```
+
+Your IDE will show deprecation warnings when using this type.
+
+### Running ESLint
+
+```bash
+# Check for violations
+npm run lint
+
+# Auto-fix where possible
+npm run lint:fix
+```
+
+### Bypassing Rules (Emergency Only)
+
+If you absolutely must bypass the rule (should be extremely rare):
+
+```typescript
+// eslint-disable-next-line no-restricted-imports
+import { PaginatedResponse } from '@/src/shared/utils/pagination-utils';
+```
+
+**⚠️ Warning:** Bypassing these rules requires code review justification.
+
+---
+
 ## 📞 Questions?
 
 If you have questions about these standards or need help migrating existing code:

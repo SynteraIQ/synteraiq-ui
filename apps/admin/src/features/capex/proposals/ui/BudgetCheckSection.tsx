@@ -17,7 +17,7 @@ interface BudgetCheckSectionProps {
   fiscalYear: number;
   amount: number;
   crossUtilType?: 'internal' | 'external' | 'none';
-  onCrossUtilTypeChange: (type: 'internal' | 'external') => void;
+  onCrossUtilTypeChange: (type: 'internal' | 'external' | 'none') => void;
   initiatorSelections: ProjectSelection[];
   onSelectionsChange: (selections: ProjectSelection[]) => void;
 }
@@ -74,10 +74,11 @@ export const BudgetCheckSection = ({
     <div className="col-span-2 space-y-4">
       <BudgetShortfallAlert
         shortfall={budgetCheck.shortfall}
-        available={budgetCheck.available}
-        required={budgetCheck.required}
-        selectedType={crossUtilType}
-        onTypeChange={onCrossUtilTypeChange}
+        availableBudget={budgetCheck.available}
+        requestedAmount={budgetCheck.required}
+        crossUtilType={crossUtilType || 'none'}
+        onCrossUtilTypeChange={onCrossUtilTypeChange}
+        departmentId={departmentId}
       />
 
       {/* Show project selector for internal cross-util */}

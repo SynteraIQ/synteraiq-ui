@@ -1,7 +1,7 @@
 'use client';
 
 import { useDeleteDepartment } from '@/src/features/shared/auth/api/useDeleteDepartment';
-import { useFetchDepartments } from '@/src/features/shared/auth/api/useFetchDepartments';
+import { useFetchDepartments } from '@/src/features/shared/departments/api/useFetchDepartments';
 import { useMutateCreateDepartment } from '@/src/features/shared/auth/api/useMutateCreateDepartment';
 import { useMutateUpdateDepartment } from '@/src/features/shared/auth/api/useMutateUpdateDepartment';
 import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
@@ -79,13 +79,18 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     const [isMembersDialogOpen, setIsMembersDialogOpen] = useState(false);
     const [departmentForMembers, setDepartmentForMembers] = useState<Department | null>(null);
 
-    // Fetch departments data
+    // Fetch departments data - using standardized parser
     const { data: departmentsResponse, isLoading, error, refetch } = useFetchDepartments({
         page: currentPage,
         page_size: pageSize
     });
-    const departments = departmentsResponse?.data?.items || [];
-    const pagination = departmentsResponse?.meta?.pagination;
+    const departments = departmentsResponse?.items || [];
+    const pagination = departmentsResponse ? {
+        total: departmentsResponse.total,
+        page: departmentsResponse.page,
+        page_size: departmentsResponse.page_size,
+        total_pages: departmentsResponse.total_pages
+    } : undefined;
     
     // Note: filteredDepartments is defined later in the component
     // We'll use it for infinite scroll after it's computed

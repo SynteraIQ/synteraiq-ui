@@ -1,4 +1,4 @@
-import { useAuth } from '@/src/providers/AuthContext';
+import { useAuth } from '@/src/shared/providers/AuthContext';
 import { PermissionRequirement } from '@synteraiq/compliance-iq';
 import { ComponentType, useEffect } from 'react';
 import { useRouter } from 'next/navigation';

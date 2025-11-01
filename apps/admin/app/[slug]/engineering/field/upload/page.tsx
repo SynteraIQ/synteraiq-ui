@@ -1,9 +1,9 @@
 'use client';
 
 import { use } from 'react';
-import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanelWrapper } from '@/src/shared/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType, PlaybookSubNav, getPlaybookColors } from '@synteraiq/design-system';
-import { KnowledgeDocumentIQProvider } from '@/src/providers/KnowledgeDocumentIQContext';
+import { KnowledgeDocumentIQProvider } from '@/src/shared/providers/KnowledgeDocumentIQContext';
 import { UploadIQView } from '@/app/[slug]/knowledge/upload/views/UploadIQView';
 import { useRouter, usePathname, useParams } from 'next/navigation';
 

@@ -5,7 +5,7 @@
  */
 
 import { useQuery } from '@tanstack/react-query';
-import { fetchClient } from '@/src/utils/api-client';
+import { fetchClient } from '@/src/shared/utils/api-client';
 import type { BudgetAllocation, AvailableBudgetsFilters } from '../model/types';
 
 interface UseFetchAvailableBudgetsOptions {

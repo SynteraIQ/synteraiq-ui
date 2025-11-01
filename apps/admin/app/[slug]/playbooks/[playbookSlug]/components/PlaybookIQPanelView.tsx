@@ -2,7 +2,7 @@
 
 import { IQPanelView, PlaybookSubNavWithDropdown, getPlaybookColors } from '@synteraiq/design-system';
 import { useRouter, useParams, usePathname } from 'next/navigation';
-import { usePlaybookFromRoute } from '@/src/hooks/usePlaybookFromRoute';
+import { usePlaybookFromRoute } from '@/src/shared/hooks/usePlaybookFromRoute';
 import { getPlaybookSubMenuTabsV2 } from '@/src/config/playbook-navigation-v2';
 import type { IQPanelAction, IQPanelSidebarTab } from '@synteraiq/design-system';
 

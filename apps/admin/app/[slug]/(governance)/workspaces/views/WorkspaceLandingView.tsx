@@ -2,7 +2,7 @@
 
 import { useMemo, useCallback } from 'react';
 import { IQPanelView, Button, Badge } from '@synteraiq/design-system';
-import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanelWrapper } from '@/src/shared/ui/IQPanelWrapper/IQPanelWrapper';
 import { useRouter } from 'next/navigation';
 import {
   Brain,

@@ -10,7 +10,7 @@ import {
   linearTokens,
   getAccountModuleIcon
 } from '@synteraiq/design-system';
-import { useAuth } from '@/src/providers/AuthContext';
+import { useAuth } from '@/src/shared/providers/AuthContext';
 import { useFetchAuditActivity } from '@/src/features/shared/audit/api/use-fetch-audit-activity';
 import { useFetchAuditStats } from '@/src/features/shared/audit/api/use-fetch-audit-stats';
 

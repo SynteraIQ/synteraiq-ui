@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { fetchClient } from '@/src/utils/api-client';
+import { fetchClient } from '@/src/shared/utils/api-client';
 
 interface WorkspaceMembership {
     workspace_id: string;

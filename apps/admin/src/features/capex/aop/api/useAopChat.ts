@@ -1,5 +1,5 @@
 import { useMutateChatMessage } from '@/src/features/shared/chat/api/useMutateChatMessage';
-import { useAopIQ } from '@/src/providers/AopIQContext';
+import { useAopIQ } from '@/src/capex/providers/AopIQContext';
 
 /**
  * Custom hook for AOP-specific chat functionality

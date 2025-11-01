@@ -2,14 +2,14 @@ import { SizeModeProvider } from "@/src/features/shared/size-mode/provider/SizeM
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Toaster } from 'sonner';
-import { AuthProvider } from "@/src/providers/AuthContext";
-import { WorkspaceProvider } from "@/src/providers/WorkspaceContext";
-import { AzureAuthProvider } from "@/src/providers/AzureAuthProvider";
+import { AuthProvider } from "@/src/shared/providers/AuthContext";
+import { WorkspaceProvider } from "@/src/shared/providers/WorkspaceContext";
+import { AzureAuthProvider } from "@/src/shared/providers/AzureAuthProvider";
 import { LightingThemeProvider, Theme } from "../src/providers/LightingThemeContext";
 import { ReactQueryContext } from "../src/providers/ReactQueryContext";
 import ClientLayoutShell from "../src/ui/ClientLayoutShell/ClientLayoutShell";
 import { ThemeClientWrapper } from "../src/ui/ThemeClientWrapper";
-import { ErrorBoundary } from "@/src/components/ErrorBoundary";
+import { ErrorBoundary } from "@/src/shared/components/ErrorBoundary";
 import SwInstaller from './SwInstaller';
 
 import "./globals.css";

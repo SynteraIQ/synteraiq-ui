@@ -12,7 +12,7 @@ import { Clock, Eye, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useFetchWorkflowRuns } from '@/src/features/shared/workflow/api/useFetchWorkflowRuns';
 import { useState } from 'react';
-import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
+import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
 
 interface ApprovalsIQViewProps {
     accountSlug: string;

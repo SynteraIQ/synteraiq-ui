@@ -26,7 +26,7 @@ import { useFetchUserRoles } from '@/src/features/shared/auth/api/useFetchUserRo
 import { useFetchRoles } from '@/src/features/shared/auth/api/useFetchRoles';
 import { useMutateAssignUserRole } from '@/src/features/shared/auth/api/useMutateAssignUserRole';
 import { useMutateRemoveUserRole } from '@/src/features/shared/auth/api/useMutateRemoveUserRole';
-import { useAuth } from '@/src/providers/AuthContext';
+import { useAuth } from '@/src/shared/providers/AuthContext';
 
 interface User {
     id: string;

@@ -5,7 +5,7 @@ import { useFetchDepartments } from '@/src/features/shared/auth/api/useFetchDepa
 import { useMutateCreateDepartment } from '@/src/features/shared/auth/api/useMutateCreateDepartment';
 import { useMutateUpdateDepartment } from '@/src/features/shared/auth/api/useMutateUpdateDepartment';
 import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
-import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
 import { Department, PERMISSIONS } from '@synteraiq/compliance-iq';
 import { toast } from 'sonner';
 import {
@@ -36,7 +36,7 @@ import {
     AddButton
 } from '@synteraiq/design-system';
 // Using LinearTableColumn from design system
-import { tokens } from '@/src/ui/styles/tokens';
+import { tokens } from '@/src/shared/ui/styles/tokens';
 import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
 import { formatDistanceToNow } from 'date-fns';
 import {

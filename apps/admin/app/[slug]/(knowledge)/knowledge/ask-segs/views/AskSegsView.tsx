@@ -24,7 +24,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AGLTopicsSidebar } from '../components/AGLTopicsSidebar';
 import { SegsChat, SegsChatHandle } from '../components/SegsChat';
 import { SegsFAQSidebar } from '../components/SegsFAQSidebar';
-import { useAuth } from '@/src/providers/AuthContext';
+import { useAuth } from '@/src/shared/providers/AuthContext';
 import { useWorkspaceContext } from '@/src/features/shared/workspace/hooks/useWorkspaceContext';
 import { TopicItemWithDocuments } from '@/src/features/shared/knowledge/model/types';
 import { DEFAULT_MANUAL_TAG } from '@/src/features/shared/knowledge/model/constants';

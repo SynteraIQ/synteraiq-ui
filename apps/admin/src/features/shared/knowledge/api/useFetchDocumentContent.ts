@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-// import { fetchClient } from '@/src/utils/api-client'; // Will use when backend is ready
+// import { fetchClient } from '@/src/shared/utils/api-client'; // Will use when backend is ready
 
 export interface DocumentContent {
     document_id: string;

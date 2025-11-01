@@ -19,7 +19,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@synteraiq/design-system';
-import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
 
 interface CreateWorkflowDialogProps {
     isOpen: boolean;

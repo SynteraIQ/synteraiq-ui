@@ -18,7 +18,7 @@ import {
   Pause,
   TrendingUp,
 } from 'lucide-react';
-import { useProjectIQ } from '@/src/providers/ProjectIQContext';
+import { useProjectIQ } from '@/src/capex/providers/ProjectIQContext';
 
 export function ProjectInsightsSidebar() {
   const { projects, filteredProjects, selectedProject } = useProjectIQ();

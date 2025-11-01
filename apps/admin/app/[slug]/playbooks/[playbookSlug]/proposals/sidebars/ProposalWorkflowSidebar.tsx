@@ -3,7 +3,7 @@
 import { useMutateSubmitProposal } from "@/src/features/capex/proposals/api/useMutateSubmitProposal";
 import { WorkflowVerticalStepsPanel } from '@/src/features/shared/workflow/ui/WorkflowVerticalStepsPanel';
 import { useFetchWorkflowSteps } from '@/src/features/shared/workflow/api/useFetchWorkflowStatus';
-import { showErrorToast } from '@/src/utils/error-handler';
+import { showErrorToast } from '@/src/shared/utils/error-handler';
 import { Badge, Button, StatusBadge, formatCurrency, formatDate, useIqPanel, linearTokens } from "@synteraiq/design-system";
 import {
     ArrowRight,
@@ -15,9 +15,9 @@ import {
     User
 } from 'lucide-react';
 import { toast } from "sonner";
-import { useProposalIQ } from "@/src/providers/ProposalIQContext";
+import { useProposalIQ } from "@/src/capex/providers/ProposalIQContext";
 import { ProposalBadge } from "@/src/features/capex/proposals/ui/ProposalBadge";
-import { extractWorkflowProgress, extractStringField } from "@/src/utils/workflow-progress-utils";
+import { extractWorkflowProgress, extractStringField } from "@/src/shared/utils/workflow-progress-utils";
 import { isApprovalMatrixError, ApprovalMatrixError } from "@/src/features/capex/proposals/api/useMutateSubmitProposal";
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@synteraiq/design-system";

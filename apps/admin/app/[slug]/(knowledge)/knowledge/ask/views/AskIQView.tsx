@@ -3,10 +3,10 @@
 import { useFetchDocumentTags } from '@/src/features/shared/knowledge/api/useFetchDocumentTags';
 import { KnowledgeDocument } from '@/src/features/shared/knowledge/model/types';
 import { DocumentFilters } from '@/src/features/shared/knowledge/ui/DocumentFilters/DocumentFilters';
-import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQContext';
-import { calculateDocumentStats } from '@/src/utils/document-stats-utils';
-import { getStatusBadge } from '@/src/utils/document-status-utils';
-import { formatFileSize, formatFileType, formatPageCount } from '@/src/utils/file-display-utils';
+import { useKnowledgeDocumentIQ } from '@/src/shared/providers/KnowledgeDocumentIQContext';
+import { calculateDocumentStats } from '@/src/shared/utils/document-stats-utils';
+import { getStatusBadge } from '@/src/shared/utils/document-status-utils';
+import { formatFileSize, formatFileType, formatPageCount } from '@/src/shared/utils/file-display-utils';
 import { Badge, Button, Column, DataTable, Input, IQPanelView, useIqPanel, playbookTokens } from '@synteraiq/design-system';
 import { formatDistanceToNow } from 'date-fns';
 import {

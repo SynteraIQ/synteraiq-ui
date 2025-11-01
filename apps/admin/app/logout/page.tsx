@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogOut, CheckCircle, AlertCircle } from "lucide-react";
-import { useAuth } from "@/src/providers/AuthContext";
+import { useAuth } from "@/src/shared/providers/AuthContext";
 
 export default function LogoutPage() {
   const [isLoggingOut, setIsLoggingOut] = useState(true);

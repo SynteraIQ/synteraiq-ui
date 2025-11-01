@@ -5,7 +5,7 @@
  */
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { fetchClient } from '@/src/utils/api-client';
+import { fetchClient } from '@/src/shared/utils/api-client';
 import type { CreateBusinessRoleInput, BusinessRole } from '../model/types';
 
 export const useCreateBusinessRole = () => {

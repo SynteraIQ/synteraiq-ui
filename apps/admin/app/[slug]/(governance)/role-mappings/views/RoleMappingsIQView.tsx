@@ -12,7 +12,7 @@ import { useMemo, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { LinearTable, type LinearTableColumn, Badge, IQPanelView, cn, Button, AddButton, AccessControlSubNav } from '@synteraiq/design-system';
 import { UserCheck, Users, Shield } from 'lucide-react';
-import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
 import { useFetchUsers } from '@/src/features/shared/auth/api/useFetchUsers';
 import { useFetchRoles } from '@/src/features/shared/auth/api/useFetchRoles';
 import { useFetchBusinessRoles } from '@/src/features/shared/business-roles/api/useFetchBusinessRoles';

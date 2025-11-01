@@ -1,6 +1,6 @@
-import { fetchClient } from '@/src/utils/api-client';
+import { fetchClient } from '@/src/shared/utils/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { buildProposalEndpoint } from '@/src/utils/api-url-builder';
+import { buildProposalEndpoint } from '@/src/shared/utils/api-url-builder';
 import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
 
 export interface UpdateCapexRequest {

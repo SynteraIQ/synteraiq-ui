@@ -1,0 +1,158 @@
+'use client';
+
+import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import { useParams } from 'next/navigation';
+import { useFetchProjects } from '@/src/features/capex/projects/api/useFetchProjects';
+import { AopProject } from '@/src/features/capex/projects/model/types';
+import { useIQContext } from '@/src/shared/hooks/useIQContext';
+import { useIqPanel } from '@synteraiq/design-system';
+import { useDebounce } from '@/src/shared/hooks/useDebounce';
+
+interface ProjectIQContextType {
+    projects: AopProject[];
+    filteredProjects: AopProject[];
+    paginatedProjects: AopProject[];
+    selectedProject: AopProject | null;
+    currentPage: number;
+    totalPages: number;
+    pageSize: number;
+    totalCount: number;
+    isLoading: boolean;
+    searchQuery: string;
+    setSearchQuery: (query: string) => void;
+    handleProjectClick: (project: AopProject) => void;
+    handleDetailsTabClick: () => void;
+    handlePageChange: (page: number) => void;
+    handlePageSizeChange: (pageSize: number) => void;
+    setSelectedProject: (project: AopProject | null) => void;
+    setFilteredProjects: (projects: AopProject[]) => void;
+    refreshProjects: () => void;
+}
+
+const ProjectIQContext = createContext<ProjectIQContextType | undefined>(undefined);
+
+interface ProjectIQProviderProps {
+    children: React.ReactNode;
+}
+
+export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
+    const params = useParams();
+    const playbookSlug = (params?.playbookSlug as string) || 'capex'; // Fallback to 'capex' for legacy routes
+    const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+
+    const { setIsSidebarOpen } = useIqPanel();
+    const [searchQuery, setSearchQuery] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(100); // Max allowed by backend for client-side filtering (Linear-style)
+
+    // Debounce search query
+    const debouncedSearch = useDebounce(searchQuery, 300);
+
+    // Fetch projects with search and pagination
+    const { data: projectsResponse, isLoading, refetch } = useFetchProjects({
+        playbookSlug,
+        workspaceSlug,
+        page: currentPage,
+        page_size: pageSize,
+        search: debouncedSearch
+    });
+
+    // Ensure projects is always an array
+    const items = projectsResponse?.items;
+    const projects = Array.isArray(items) ? items : [];
+    const totalPages = projectsResponse?.total_pages ?? 1;
+    const totalCount = projectsResponse?.total ?? 0;
+
+    // Memoize the onItemSelect callback to prevent infinite re-renders
+    const handleItemSelect = useCallback((project: AopProject) => {
+        setIsSidebarOpen(true);
+        return 'details';
+    }, [setIsSidebarOpen]);
+
+    // Use the reusable IQ context hook
+    const iqState = useIQContext(projects, isLoading, {
+        defaultSidebarTab: 'details',
+        onItemSelect: handleItemSelect
+    });
+    
+    // Memoize all callback functions to prevent infinite re-renders
+    const handlePageChange = useCallback((page: number) => {
+        setCurrentPage(page);
+    }, []);
+    
+    const handlePageSizeChange = useCallback((size: number) => {
+        setPageSize(size);
+        setCurrentPage(1); // Reset to first page when changing page size
+    }, []);
+    
+    const handleSearchChange = useCallback((query: string) => {
+        setSearchQuery(query);
+        setCurrentPage(1); // Reset to first page when searching
+    }, []);
+    
+    // Handler to update filtered projects (legacy for old filter components)
+    // Since we do backend search now, this is mostly a no-op
+    const handleSetFilteredProjects = useCallback((newFilteredProjects: AopProject[]) => {
+        // Legacy compatibility - do nothing since backend handles filtering
+    }, []);
+    
+    // Refresh projects
+    const refreshProjects = useCallback(() => {
+        refetch();
+    }, [refetch]);
+
+    // Memoize the context value to prevent unnecessary re-renders
+    const value: ProjectIQContextType = useMemo(() => ({
+        projects: projects, // All projects from current page
+        filteredProjects: projects, // Same as projects since backend filters
+        paginatedProjects: projects, // Already paginated from backend
+        selectedProject: iqState.selectedItem,
+        currentPage,
+        totalPages,
+        pageSize,
+        totalCount,
+        isLoading: iqState.isLoading,
+        searchQuery,
+        setSearchQuery: handleSearchChange,
+        handleProjectClick: iqState.handleItemClick,
+        handleDetailsTabClick: iqState.handleDetailsTabClick,
+        handlePageChange,
+        handlePageSizeChange,
+        setSelectedProject: iqState.setSelectedItem,
+        setFilteredProjects: handleSetFilteredProjects,
+        refreshProjects,
+    }), [
+        projects,
+        iqState.selectedItem,
+        iqState.isLoading,
+        iqState.handleItemClick,
+        iqState.handleDetailsTabClick,
+        iqState.setSelectedItem,
+        currentPage,
+        totalPages,
+        pageSize,
+        totalCount,
+        searchQuery,
+        handleSearchChange,
+        handlePageChange,
+        handlePageSizeChange,
+        handleSetFilteredProjects,
+        refreshProjects,
+    ]);
+
+    return (
+        <ProjectIQContext.Provider value={value}>
+            {children}
+        </ProjectIQContext.Provider>
+    );
+}
+
+export function useProjectIQ() {
+    const context = useContext(ProjectIQContext);
+
+    if (context === undefined) {
+        throw new Error('useProjectIQ must be used within a ProjectIQProvider');
+    }
+
+    return context;
+}

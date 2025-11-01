@@ -27,7 +27,7 @@ import {
 import { Plus, X } from 'lucide-react';
 import { useCreateApprovalMatrix } from '../../api/useCreateApprovalMatrix';
 import { useFetchBusinessRoles } from '@/src/features/shared/business-roles/api/useFetchBusinessRoles';
-import { usePlaybookFromRoute } from '@/src/hooks/usePlaybookFromRoute';
+import { usePlaybookFromRoute } from '@/src/shared/hooks/usePlaybookFromRoute';
 import type { ApprovalLevelData } from '../../model/types';
 
 interface CreateApprovalMatrixDialogProps {

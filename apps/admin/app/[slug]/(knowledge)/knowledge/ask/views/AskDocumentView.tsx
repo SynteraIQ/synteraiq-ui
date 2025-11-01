@@ -3,7 +3,7 @@
 import { HeaderV2, IQPanelView, Card, useIqPanel } from '@synteraiq/design-system';
 import { MessageSquare, FileText, Eye, Download, ZoomIn, ZoomOut } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
+import { useSmartNavigation } from '@/src/shared/hooks/useSmartNavigation';
 
 interface AskDocumentViewProps {
     documentId: string;

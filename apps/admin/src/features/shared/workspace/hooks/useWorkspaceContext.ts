@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { useAuth } from '@/src/providers/AuthContext';
+import { useAuth } from '@/src/shared/providers/AuthContext';
 import { useWorkspaces } from './useWorkspaces';
 import { useFetchDepartments } from '@/src/features/shared/auth/api/useFetchDepartments';
 

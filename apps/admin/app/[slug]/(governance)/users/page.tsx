@@ -1,10 +1,10 @@
 'use client';
 
-import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanelWrapper } from '@/src/shared/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { UsersIQView } from '../users/views/UsersIQView';
-import { useAuth } from '@/src/providers/AuthContext';
-import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { useAuth } from '@/src/shared/providers/AuthContext';
+import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
 
 export default function AccountUsersPage() {
     const { user } = useAuth();

@@ -10,14 +10,14 @@ import { useMemo } from 'react';
 import { LinearTable, type LinearTableColumn as Column, useIqPanel } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { DollarSign } from 'lucide-react';
-import { formatCurrency } from '@/src/utils/format';
+import { formatCurrency } from '@/src/shared/utils/format';
 import { formatDistanceToNow } from 'date-fns';
 import { useFetchCrossUtilRequests } from '@/src/features/capex/finance/cross-utilization/api/useFetchCrossUtilRequests';
 import { CrossUtilStatusBadge } from '@/src/features/capex/finance/cross-utilization/ui/CrossUtilStatusBadge/CrossUtilStatusBadge';
 import type { CrossUtilizationRequest } from '@/src/features/capex/finance/cross-utilization/model/types';
-import { useCrossUtilIQ } from '@/src/providers/CrossUtilIQContext';
+import { useCrossUtilIQ } from '@/src/capex/providers/CrossUtilIQContext';
 import { CrossUtilDetailsSidebar } from '../sidebars/CrossUtilDetailsSidebar';
-import { usePlaybookFromRoute } from '@/src/hooks/usePlaybookFromRoute';
+import { usePlaybookFromRoute } from '@/src/shared/hooks/usePlaybookFromRoute';
 
 export const CrossUtilRequestsIQView = () => {
   const { playbook } = usePlaybookFromRoute();

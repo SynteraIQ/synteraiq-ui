@@ -8,7 +8,7 @@
 import { Badge, Button, LinearTable, type LinearTableColumn, linearTokens } from '@synteraiq/design-system';
 import { ExternalLink, FileText } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
 
 interface LinkedProposal {
   proposal_id: string;

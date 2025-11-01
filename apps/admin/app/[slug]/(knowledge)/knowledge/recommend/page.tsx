@@ -4,7 +4,7 @@ import { use } from 'react';
 import { Card, HeaderV2, Button, Badge } from '@synteraiq/design-system';
 import { Lightbulb, BookOpen, TrendingUp, Users, Clock, ArrowRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
+import { useSmartNavigation } from '@/src/shared/hooks/useSmartNavigation';
 
 interface RecommendIQPageProps {
   params: Promise<{

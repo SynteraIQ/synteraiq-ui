@@ -3,8 +3,8 @@
  */
 
 import { useQuery } from '@tanstack/react-query';
-import { fetchClient } from '@/src/utils/api-client';
-import { parseErrorResponse } from '@/src/utils/error-handler';
+import { fetchClient } from '@/src/shared/utils/api-client';
+import { parseErrorResponse } from '@/src/shared/utils/error-handler';
 
 interface AOPProjectYear {
   fiscal_year: number;

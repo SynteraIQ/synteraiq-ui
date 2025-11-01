@@ -1,7 +1,7 @@
 import { useFetchAOPProjects } from '@/src/features/capex/projects/api/useFetchAOPProjects';
 import { useFetchDepartments } from '@/src/features/shared/departments/api/useFetchDepartments';
 import { AutofillResult, useHandleSmartAutoFill } from '@/src/features/capex/proposals/hooks/useHandleSmartAutoFill.hook';
-import { usePlaybooks } from '@/src/hooks/usePlaybooks';
+import { usePlaybooks } from '@/src/shared/hooks/usePlaybooks';
 import { proposalFormSchema, ProposalFormValues } from "@/src/features/capex/proposals/model/zod-schemas";
 import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,7 +16,7 @@ import { useFetchSingleCapexProposal } from '../api/useFetchSingleCapexProposal'
 import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitProposal';
 import { UpdateCapexRequest, useMutateUpdateCapex } from '../api/useMutateUpdateProposal';
 import { useMutateSubmitProposal } from '../api/useMutateSubmitProposal';
-import { getCurrentFiscalYear } from '@/src/utils/fiscal-year';
+import { getCurrentFiscalYear } from '@/src/shared/utils/fiscal-year';
 import { BudgetShortfallAlert } from './BudgetShortfallAlert';
 import { InternalProjectSelector, ProjectSelection } from './InternalProjectSelector/InternalProjectSelector';
 import { InternalCrossUtilDialog, InternalProjectSelection } from './InternalCrossUtilDialog/InternalCrossUtilDialog';

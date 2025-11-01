@@ -16,7 +16,7 @@ import { WorkflowStepStatus } from '@/src/features/shared/workflow-builder/api/u
 import { useFetchWorkflowSteps } from '@/src/features/shared/workflow/api/useFetchWorkflowStatus';
 import { ApprovalActions } from '@/src/features/capex/approvals/model/types';
 import { shouldShowAction } from '@/src/features/capex/approvals/utils/actions';
-import { showErrorToast } from '@/src/utils/error-handler';
+import { showErrorToast } from '@/src/shared/utils/error-handler';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { IQPanelView, PlaybookSubNavWithDropdown, getPlaybookColors } from '@synteraiq/design-system';
 import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
@@ -25,7 +25,7 @@ import type { Edge, Node } from '@xyflow/react';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState, useMemo } from 'react';
 import { toast } from 'sonner';
-import { useRequiredPlaybookContext } from '@/src/hooks/usePlaybookContext';
+import { useRequiredPlaybookContext } from '@/src/shared/hooks/usePlaybookContext';
 
 // ============================================================================
 // MAIN VIEW COMPONENT

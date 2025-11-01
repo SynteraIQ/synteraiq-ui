@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { useMemo } from 'react';
 import { Proposal } from '@/src/features/capex/proposals/model/types';
-import { useProposalIQ } from '@/src/providers/ProposalIQContext';
+import { useProposalIQ } from '@/src/capex/providers/ProposalIQContext';
 
 // Helper function to format currency with ₹ symbol
 const formatBudgetAmount = (amount: number): string => {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useAuth } from '@/src/providers/AuthContext';
+import { useAuth } from '@/src/shared/providers/AuthContext';
 import { hasRequiredPermissions, type PermissionRequirement } from '@synteraiq/compliance-iq';
 import React, { useMemo } from 'react';
 

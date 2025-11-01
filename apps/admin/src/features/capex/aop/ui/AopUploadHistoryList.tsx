@@ -3,7 +3,7 @@
 import { AopUploadHistory } from '@/src/features/capex/aop/model/types';
 import { Badge, Button, getStatusBadgeVariant, getStatusIconContainerClasses, type SemanticStatus, linearTokens } from '@synteraiq/design-system';
 import { FileSpreadsheet, Calendar, Info } from 'lucide-react';
-import { formatDate, formatFinancialYear } from '@/src/utils/date-formatter';
+import { formatDate, formatFinancialYear } from '@/src/shared/utils/date-formatter';
 import React, { useState, useMemo } from 'react';
 
 // Column type definition

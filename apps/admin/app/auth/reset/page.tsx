@@ -8,7 +8,7 @@ import { Input } from "@synteraiq/design-system";
 import { Card, CardContent, CardHeader, CardTitle } from "@synteraiq/design-system";
 import { Mail, Eye, EyeOff } from "lucide-react";
 import { ThemeSwitcher } from "../../../src/ui/ClientLayoutShell/ThemeSwitcher";
-import { fetchClient } from "@/src/utils/api-client";
+import { fetchClient } from "@/src/shared/utils/api-client";
 import { toast } from "sonner";
 
 export default function ResetPasswordPage() {

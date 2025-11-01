@@ -8,7 +8,7 @@ import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
-import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
+import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
 
 interface RouteParams {
     slug?: string;

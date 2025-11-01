@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { fetchClient } from '@/src/utils/api-client';
-import { buildPlaybookEndpoint } from '@/src/utils/api-url-builder';
+import { fetchClient } from '@/src/shared/utils/api-client';
+import { buildPlaybookEndpoint } from '@/src/shared/utils/api-url-builder';
 import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
 import { CrossUtilizationRequest } from '../model/types';
 

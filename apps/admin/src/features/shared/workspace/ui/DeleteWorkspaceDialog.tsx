@@ -1,7 +1,7 @@
 import { Button } from '@synteraiq/design-system';
 import { AlertTriangle, X } from 'lucide-react';
 import type { Workspace } from '@synteraiq/compliance-iq';
-import { useWorkspaceTerminology } from '@/src/hooks/useWorkspaceTerminology';
+import { useWorkspaceTerminology } from '@/src/shared/hooks/useWorkspaceTerminology';
 
 interface DeleteWorkspaceDialogProps {
     workspace: Workspace | null;

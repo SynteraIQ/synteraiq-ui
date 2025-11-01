@@ -4,8 +4,8 @@ import { useFetchKnowledgeDocuments } from '@/src/features/shared/knowledge/api/
 import { useFetchDocumentTags } from '@/src/features/shared/knowledge/api/useFetchDocumentTags';
 import { useFetchAllFAQs } from '@/src/features/shared/knowledge/api/useFetchAllFAQs';
 import { useFetchDocumentFAQs } from '@/src/features/shared/knowledge/api/useFetchDocumentFAQs';
-import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
-import { formatSlugToTitle } from '@/src/utils/slug-formatter-utils';
+import { useSmartNavigation } from '@/src/shared/hooks/useSmartNavigation';
+import { formatSlugToTitle } from '@/src/shared/utils/slug-formatter-utils';
 import {
   PanelWrapper,
   Panel,

@@ -1,7 +1,7 @@
 'use client';
 
 import { CrossUtilStatusBadge } from '@/src/features/capex/finance/cross-utilization/ui/CrossUtilStatusBadge/CrossUtilStatusBadge';
-import { useCrossUtilIQ } from '@/src/providers/CrossUtilIQContext';
+import { useCrossUtilIQ } from '@/src/capex/providers/CrossUtilIQContext';
 import { useRouter, useParams } from 'next/navigation';
 
 export function CrossUtilDetailsSidebar() {

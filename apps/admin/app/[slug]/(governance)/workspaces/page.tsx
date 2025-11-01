@@ -1,8 +1,8 @@
 'use client';
 
-import { WorkspaceIQProvider } from '@/src/providers/WorkspaceIQContext';
+import { WorkspaceIQProvider } from '@/src/shared/providers/WorkspaceIQContext';
 import { WorkspacesListView } from './views/WorkspacesListView';
-import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanelWrapper } from '@/src/shared/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 
 export default function WorkspaceIQPage() {

@@ -8,10 +8,10 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { fetchClient } from '@/src/utils/api-client';
-import { parseErrorResponse } from '@/src/utils/error-handler';
-import { buildQueryParams, PaginatedResponse } from '@/src/utils/pagination-utils';
-import { buildPlaybookEndpoint } from '@/src/utils/api-url-builder';
+import { fetchClient } from '@/src/shared/utils/api-client';
+import { parseErrorResponse } from '@/src/shared/utils/error-handler';
+import { buildQueryParams, PaginatedResponse } from '@/src/shared/utils/pagination-utils';
+import { buildPlaybookEndpoint } from '@/src/shared/utils/api-url-builder';
 import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
 
 import type { paths, components } from '../model/generated-types';

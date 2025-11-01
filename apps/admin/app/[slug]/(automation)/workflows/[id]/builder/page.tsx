@@ -3,7 +3,7 @@
 import { useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Node, Edge } from '@xyflow/react';
-import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanelWrapper } from '@/src/shared/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, type IQPanelViewType } from '@synteraiq/design-system';
 import { WorkflowBuilder } from '@/src/features/shared/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
 import { getSchemaForWorkflowType } from '@/src/features/shared/workflow-builder/config/workflow-schemas';
@@ -12,7 +12,7 @@ import {
     useMutateUpdateWorkflow,
 } from '@/src/features/shared/workflow-builder/api/use-workflow-api';
 import { toast } from 'sonner';
-import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
 
 interface WorkflowBuilderPageProps {
     params: {

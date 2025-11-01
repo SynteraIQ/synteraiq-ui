@@ -28,7 +28,7 @@ import { useFetchRoles } from '@/src/features/shared/auth/api/useFetchRoles';
 import { useFetchBusinessRoles } from '@/src/features/shared/business-roles/api/useFetchBusinessRoles';
 import { useMutateAssignUserRole } from '@/src/features/shared/auth/api/useMutateAssignUserRole';
 import { useMutateAssignRole } from '@/src/features/shared/business-roles/api/useMutateAssignRole';
-import { useAuth } from '@/src/providers/AuthContext';
+import { useAuth } from '@/src/shared/providers/AuthContext';
 import type { User, Role } from '@synteraiq/compliance-iq';
 import type { BusinessRole } from '@/src/features/shared/business-roles/model/types';
 

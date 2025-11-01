@@ -1,10 +1,10 @@
 'use client';
 
 import { QuickAction } from '@/src/config/iq-quick-actions';
-import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
+import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
 import { useMutateUploadAopProject } from '@/src/features/capex/aop/api/useMutateUploadAopProject';
 import { AopUploadHistoryList } from '@/src/features/capex/aop/ui/AopUploadHistoryList';
-import { useAopIQ } from '@/src/providers/AopIQContext';
+import { useAopIQ } from '@/src/capex/providers/AopIQContext';
 import { Button, Card, Input, useIqPanel, When } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { useParams } from 'next/navigation';

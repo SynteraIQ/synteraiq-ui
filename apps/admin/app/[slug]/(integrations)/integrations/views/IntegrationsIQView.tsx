@@ -4,15 +4,15 @@ import { useState, useEffect } from 'react';
 import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { IQPanelView, LinearTable, LinearTableColumn, Button, Badge } from '@synteraiq/design-system';
-import { SendTestEmailDialog } from '@/src/components/SendTestEmailDialog';
-import { SendTestTeamsMessageDialog } from '@/src/components/SendTestTeamsMessageDialog';
+import { SendTestEmailDialog } from '@/src/shared/components/SendTestEmailDialog';
+import { SendTestTeamsMessageDialog } from '@/src/shared/components/SendTestTeamsMessageDialog';
 import { 
   integrationsApiService,
   IntegrationProvider,
   UserIntegration,
-} from '@/src/services/integrations-api-service';
-import { outlookConnectionService } from '@/src/services/outlook-connection-service';
-import { microsoftServicesApi, MicrosoftServiceStatus } from '@/src/services/microsoft-services-api';
+} from '@/src/shared/services/integrations-api-service';
+import { outlookConnectionService } from '@/src/shared/services/outlook-connection-service';
+import { microsoftServicesApi, MicrosoftServiceStatus } from '@/src/shared/services/microsoft-services-api';
 import { MICROSOFT_SERVICES, MicrosoftService } from '@/src/config/microsoft-services-config';
 import { toast } from 'sonner';
 import { Loader2, CheckCircle2, XCircle, Settings } from 'lucide-react';

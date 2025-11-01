@@ -6,7 +6,7 @@ import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { toast } from "sonner";
 import { exportWithPermissions } from "@/src/features/shared/compliance/hoc/export-with-permissions";
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
-import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
+import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
 
 export const CreateProposalViewComponent = () => {
     const { updateActiveView } = useIqPanel();

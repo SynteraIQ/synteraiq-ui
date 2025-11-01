@@ -1,5 +1,5 @@
 import { ProposalInsightsPanel } from "./ProposalInsightsPanel";
-import { useProposalIQ } from "@/src/providers/ProposalIQContext";
+import { useProposalIQ } from "@/src/capex/providers/ProposalIQContext";
 import { FiscalYearToggle } from "@/src/features/shared/budget/ui/FiscalYearToggle/FiscalYearToggle";
 
 export const ProposalInsightsSidebar = () => {

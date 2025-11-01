@@ -10,7 +10,7 @@ import { useState, useMemo, useCallback } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { LinearTable, type LinearTableColumn, Button, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, IQPanelView, type IQPanelSidebarTab, Card, AddButton, AccessControlSubNav } from '@synteraiq/design-system';
 import { Plus, UserCheck, Edit, Trash2, MoreVertical, Users, Shield, Key, Info } from 'lucide-react';
-import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
 import { useFetchBusinessRoles } from '@/src/features/shared/business-roles/api/useFetchBusinessRoles';
 import { CreateBusinessRoleDialog } from '@/src/features/shared/business-roles/ui/CreateBusinessRoleDialog/CreateBusinessRoleDialog';
 import { EditBusinessRoleDialog } from '@/src/features/shared/business-roles/ui/EditBusinessRoleDialog/EditBusinessRoleDialog';

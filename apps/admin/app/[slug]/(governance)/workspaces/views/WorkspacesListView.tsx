@@ -1,6 +1,6 @@
 'use client';
 
-import { useWorkspaceIQ } from '@/src/providers/WorkspaceIQContext';
+import { useWorkspaceIQ } from '@/src/shared/providers/WorkspaceIQContext';
 import { Button, IQPanelView, Badge, Card, Dialog, DialogContent, DialogHeader, DialogTitle, linearTokens, LinearTable, LinearTableColumn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, getAccountModuleIcon, AddButton } from '@synteraiq/design-system';
 import { PlusIcon, Edit2, Trash2, Users, MoreVertical } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
@@ -12,7 +12,7 @@ import { toast } from 'sonner';
 import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
 import { EmptyWorkspaceState } from '@/src/features/shared/workspace/ui/EmptyWorkspaceState';
 import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
-import { useWorkspaceTerminology } from '@/src/hooks/useWorkspaceTerminology';
+import { useWorkspaceTerminology } from '@/src/shared/hooks/useWorkspaceTerminology';
 import { WorkspaceMembersDialog } from './WorkspaceMembersDialog';
 
 export const WorkspacesListViewComponent = () => {

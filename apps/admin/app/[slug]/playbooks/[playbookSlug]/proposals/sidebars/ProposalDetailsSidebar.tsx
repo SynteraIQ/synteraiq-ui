@@ -10,7 +10,7 @@ import {
   Paperclip,
   File
 } from 'lucide-react';
-import { useProposalIQ } from '@/src/providers/ProposalIQContext';
+import { useProposalIQ } from '@/src/capex/providers/ProposalIQContext';
 import { ProposalBadge } from '@/src/features/capex/proposals/ui/ProposalBadge';
 import { AttachmentsList } from '@/src/features/capex/proposals/ui/AttachmentsList';
 import { authStorage } from '@/src/features/shared/auth/utils/auth-storage';

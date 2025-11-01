@@ -6,7 +6,7 @@ import { MessageSquare, Send, Sparkles, FileText, RefreshCw, Download, PanelLeft
 import { useMutateAskDocuments } from '@/src/features/shared/knowledge/api/useMutateAskQuestion';
 import { useMutateKnowledgeDocumentIngest } from '@/src/features/shared/knowledge/api/useMutateKnowledgeDocumentIngest';
 import { authStorage } from '@/src/features/shared/auth/utils/auth-storage';
-import { downloadKnowledgeDocument } from '@/src/utils/document-download-utils';
+import { downloadKnowledgeDocument } from '@/src/shared/utils/document-download-utils';
 import { toast } from 'sonner';
 import { ChatHistorySidebar, type ChatHistory } from './ChatHistorySidebar';
 import { VoiceInputBar } from '@/src/features/shared/chat/ui/VoiceInputBar/VoiceInputBar';

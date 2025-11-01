@@ -2,7 +2,7 @@ import { authStorage } from '@/src/features/shared/auth/utils/auth-storage';
 import { fetchAuthMe, mutateLogin, mutateLogout, mutateRefreshToken } from '@/src/features/shared/auth/api/auth-api';
 import { fromAuthMeToUser, fromLoginResponseToUser } from '@/src/features/shared/auth/model/mappers';
 import { User } from '@/src/features/shared/auth/model/types';
-import { fetchClient } from '@/src/utils/api-client';
+import { fetchClient } from '@/src/shared/utils/api-client';
 
 // Re-export fetchAuthMe for use in AuthContext
 export { fetchAuthMe };

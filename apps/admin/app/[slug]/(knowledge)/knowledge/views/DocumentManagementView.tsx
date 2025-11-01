@@ -4,7 +4,7 @@ import { Header, IQPanelView, useIqPanel } from '@synteraiq/design-system';
 import { Settings } from 'lucide-react';
 import { FAQsManagementForm } from '../ask/components/FAQsManagementForm';
 import { TopicsManagementForm } from '../ask/components/TopicsManagementForm';
-import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQContext';
+import { useKnowledgeDocumentIQ } from '@/src/shared/providers/KnowledgeDocumentIQContext';
 import { DocumentDetails } from '@/src/features/shared/knowledge/ui/DocumentDetails/DocumentDetails';
 import { DepartmentsSelector } from '@/src/features/shared/knowledge/ui/DepartmentsSelector/DepartmentsSelector';
 import { useUpdateDocument } from '@/src/features/shared/knowledge/api/useUpdateDocument';

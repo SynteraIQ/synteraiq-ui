@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Button, Card, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Label, Badge } from '@synteraiq/design-system';
 import { Download, Loader2, Archive, FileText, Paperclip } from 'lucide-react';
 import { useFetchCapexProposals } from '@/src/features/capex/proposals/api/useFetchCapexProposals';
-import { downloadProposalAttachments } from '@/src/utils/proposal-download-utils';
+import { downloadProposalAttachments } from '@/src/shared/utils/proposal-download-utils';
 
 interface ProposalAttachmentsDownloaderProps {
   onDownload?: (proposalId: string, proposalName: string) => void;

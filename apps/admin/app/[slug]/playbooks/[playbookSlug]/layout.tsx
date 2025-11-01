@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { usePlaybookFromRoute } from '@/src/hooks/usePlaybookFromRoute';
+import { usePlaybookFromRoute } from '@/src/shared/hooks/usePlaybookFromRoute';
 import { Loader2 } from 'lucide-react';
 
 interface PlaybookLayoutProps {

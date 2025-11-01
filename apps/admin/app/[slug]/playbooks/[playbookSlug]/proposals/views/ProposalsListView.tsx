@@ -1,9 +1,9 @@
-import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
+import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
 import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
 import { Proposal } from '@/src/features/capex/proposals/model/types';
 import { ProposalsList } from '@/src/features/capex/proposals/ui/ProposalsList/ProposalsList';
-import { useAuth } from '@/src/providers/AuthContext';
-import { useProposalIQ } from '@/src/providers/ProposalIQContext';
+import { useAuth } from '@/src/shared/providers/AuthContext';
+import { useProposalIQ } from '@/src/capex/providers/ProposalIQContext';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { Button, useIqPanel } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';

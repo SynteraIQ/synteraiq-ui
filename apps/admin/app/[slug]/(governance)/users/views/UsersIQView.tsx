@@ -44,12 +44,12 @@ import {
     UserCheck
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useRequiredSlug } from '@/src/providers/SlugContext';
-import { useAuth } from '@/src/providers/AuthContext';
+import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
+import { useAuth } from '@/src/shared/providers/AuthContext';
 import { useFetchUsers } from '@/src/features/shared/users/api/use-fetch-users';
 import { PERMISSIONS, User, UserQueryParams, Role, AddUserDialog, InviteUserDialog, EditUserDialog, type AddUserFormData, type InviteUserDialogData, type EditUserFormData } from '@synteraiq/compliance-iq';
 import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
-import { tokens } from '@/src/ui/styles/tokens';
+import { tokens } from '@/src/shared/ui/styles/tokens';
 import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
 import { toast } from 'sonner';
 import { useFetchRoles } from '@/src/features/shared/auth/api/useFetchRoles';
@@ -57,7 +57,7 @@ import { useMutateCreateUser } from '@/src/features/shared/users/api/use-mutate-
 import { useMutateInviteUser } from '@/src/features/shared/users/api/useMutateInviteUser';
 import { useMutateUpdateUser } from '@/src/features/shared/users/api/use-mutate-update-user';
 import { UserRolesDialog } from './UserRolesDialog';
-import { fetchClient } from '@/src/utils/api-client';
+import { fetchClient } from '@/src/shared/utils/api-client';
 
 
 interface UsersIQViewProps {

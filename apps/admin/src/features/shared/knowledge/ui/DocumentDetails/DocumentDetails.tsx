@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQContext';
-import { downloadKnowledgeDocument } from '@/src/utils/document-download-utils';
+import { useKnowledgeDocumentIQ } from '@/src/shared/providers/KnowledgeDocumentIQContext';
+import { downloadKnowledgeDocument } from '@/src/shared/utils/document-download-utils';
 import { toast } from 'sonner';
-import { getStatusBadge, isDocumentReady } from '@/src/utils/document-status-utils';
-import { formatFileSize, formatFileType } from '@/src/utils/file-display-utils';
+import { getStatusBadge, isDocumentReady } from '@/src/shared/utils/document-status-utils';
+import { formatFileSize, formatFileType } from '@/src/shared/utils/file-display-utils';
 import { Badge, Button, Card, Skeleton } from '@synteraiq/design-system';
 import { formatDistanceToNow } from 'date-fns';
 import { useFetchDepartments } from '@/src/features/shared/auth/api/useFetchDepartments';

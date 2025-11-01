@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useAuth } from '@/src/providers/AuthContext';
-import { fetchClient } from '@/src/utils/api-client';
+import { useAuth } from '@/src/shared/providers/AuthContext';
+import { fetchClient } from '@/src/shared/utils/api-client';
 import { toast } from 'sonner';
 
 export interface CreateUserData {

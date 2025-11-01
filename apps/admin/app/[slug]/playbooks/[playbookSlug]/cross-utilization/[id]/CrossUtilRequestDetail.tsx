@@ -16,9 +16,9 @@ import {
   ArrowRightLeft,
   AlertCircle,
 } from 'lucide-react';
-import { formatCurrency } from '@/src/utils/format';
+import { formatCurrency } from '@/src/shared/utils/format';
 import { formatDistanceToNow } from 'date-fns';
-import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
 import { useFetchCrossUtilRequest } from '@/src/features/capex/finance/cross-utilization/api/useFetchCrossUtilRequest';
 import { useTransferBudget } from '@/src/features/capex/finance/cross-utilization/api/useTransferBudget';
 import { useAllocateFromProjects } from '@/src/features/capex/finance/cross-utilization/api/useAllocateFromProjects';

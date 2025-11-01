@@ -8,7 +8,7 @@ import { getWorkflowStyle } from "../utils/style";
 import { WorkflowStatus } from "../model/types";
 import React from "react";
 import { WorkflowBadge } from "./WorkflowBadge";
-import { extractStringField } from "@/src/utils/workflow-progress-utils";
+import { extractStringField } from "@/src/shared/utils/workflow-progress-utils";
 import { useRouter } from 'next/navigation';
 import { useFetchCrossUtilByProposal } from "@/src/features/capex/finance/cross-utilization/api/useFetchCrossUtilByProposal";
 

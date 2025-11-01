@@ -5,7 +5,7 @@ import { useMutateCreatePlaybook } from '@/src/features/shared/playbooks/api/use
 import { useMutateDeletePlaybook } from '@/src/features/shared/playbooks/api/useMutateDeletePlaybook';
 import { useMutateSeedPlaybooks } from '@/src/features/shared/playbooks/api/useMutateSeedPlaybooks';
 import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
-import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
 import { Playbook, PERMISSIONS, PlaybookManifest } from '@synteraiq/compliance-iq';
 import { toast } from 'sonner';
 import {

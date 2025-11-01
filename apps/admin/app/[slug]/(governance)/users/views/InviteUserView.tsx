@@ -8,8 +8,8 @@ import { useMutateUpdateUser } from '@/src/features/shared/users/api/use-mutate-
 import { useMutateCreateWorkspace } from '@/src/features/shared/compliance/api/use-mutate-create-workspace';
 import { useMutateCreateRole } from '@/src/features/shared/auth/api/useMutateCreateRole';
 import { useMutateCreateDepartment } from '@/src/features/shared/auth/api/useMutateCreateDepartment';
-import { useAuth } from '@/src/providers/AuthContext';
-import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { useAuth } from '@/src/shared/providers/AuthContext';
+import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
 import { ComplianceIQClient, InviteUserForm, PERMISSIONS, WorkspaceFormData } from '@synteraiq/compliance-iq';
 import type { Workspace, UpdateUserRequest, Role } from '@synteraiq/compliance-iq/src/client/types';
 import { InviteUserFormData } from '@synteraiq/compliance-iq/src/ui/user/InviteUserForm';

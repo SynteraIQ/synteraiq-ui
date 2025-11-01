@@ -3,7 +3,7 @@
 import React from 'react';
 import { Card } from '@synteraiq/design-system';
 import { Shield, Users, Edit2, UserCheck } from 'lucide-react';
-import { useRolesIQ } from '@/src/providers/RolesIQContext';
+import { useRolesIQ } from '@/src/shared/providers/RolesIQContext';
 
 export const RoleInsights = () => {
     const { roles } = useRolesIQ();

@@ -3,7 +3,7 @@
 import { HeaderV2, IQPanelView, Card, useIqPanel, Button, Skeleton, Checkbox } from '@synteraiq/design-system';
 import { BookOpen, FileText, Tag, Clock, MessageSquare, AlertCircle, Trash2, Download, Share2, Loader2 } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
+import { useSmartNavigation } from '@/src/shared/hooks/useSmartNavigation';
 import { KnowledgeDocumentUpload } from '@/src/features/shared/knowledge/ui/KnowledgeDocumentUpload/KnowledgeDocumentUpload';
 import { useFetchKnowledgeDocuments } from '@/src/features/shared/knowledge/api/useFetchKnowledgeDocuments';
 import { formatDistanceToNow } from 'date-fns';

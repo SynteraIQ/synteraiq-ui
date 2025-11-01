@@ -19,8 +19,8 @@ import {
 import { formatDistanceToNow } from 'date-fns';
 import { useFetchKnowledgeDocuments } from '@/src/features/shared/knowledge/api/useFetchKnowledgeDocuments';
 import { KnowledgeDocument } from '@/src/features/shared/knowledge/model/types';
-import { getStatusBadge } from '@/src/utils/document-status-utils';
-import { formatFileSize } from '@/src/utils/file-display-utils';
+import { getStatusBadge } from '@/src/shared/utils/document-status-utils';
+import { formatFileSize } from '@/src/shared/utils/file-display-utils';
 import { DocumentViewerSlider } from '../ask-segs/components/DocumentViewerSlider';
 import { DEFAULT_SOP_TAG, DEFAULT_MANUAL_TAG } from '@/src/features/shared/knowledge/model/constants';
 

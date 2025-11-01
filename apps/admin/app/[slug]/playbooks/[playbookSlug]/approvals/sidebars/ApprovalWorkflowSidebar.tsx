@@ -5,13 +5,13 @@ import { WorkflowVerticalStepsPanel } from '@/src/features/shared/workflow/ui/Wo
 import { AmountWithThreshold } from '@/src/features/capex/approvals/ui/AmountWithThreshold/AmountWithThreshold';
 import { beautifyText, Button, StatusBadge, When, Badge, formatDate, formatCurrency } from '@synteraiq/design-system';
 import { CheckCircle, FileText, PauseCircle, XCircle, Play, User, Calendar, Building2, Hash, Layers } from 'lucide-react';
-import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
+import { useApprovalIQ } from '@/src/capex/providers/ApprovalIQContext';
 import { useEffect } from 'react';
 import { shouldShowAction } from '@/src/features/capex/approvals/utils/actions';
 import { ProposalButton } from '@/src/features/capex/proposals/ui/ProposalButton';
 import { ProposalStatus } from '@/src/features/capex/proposals/model/types';
 import { ProposalBadge } from '@/src/features/capex/proposals/ui/ProposalBadge';
-import { extractWorkflowProgress, extractStringField } from '@/src/utils/workflow-progress-utils';
+import { extractWorkflowProgress, extractStringField } from '@/src/shared/utils/workflow-progress-utils';
 
 
 export function ApprovalWorkflowSidebar() {

@@ -23,8 +23,8 @@ import {
 } from '@synteraiq/compliance-iq';
 
 import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
-import { tokens } from '@/src/ui/styles/tokens';
-import { useAuth } from '@/src/providers/AuthContext';
+import { tokens } from '@/src/shared/ui/styles/tokens';
+import { useAuth } from '@/src/shared/providers/AuthContext';
 import { useMutateCreateRole } from '@/src/features/shared/auth/api/useMutateCreateRole';
 import { useMutateUpdateRole } from '@/src/features/shared/auth/api/useMutateUpdateRole';
 import { useMutateDeleteRole } from '@/src/features/shared/compliance/api/useMutateDeleteRole';

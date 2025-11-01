@@ -3,7 +3,7 @@
 import { HeaderV2, Card } from '@synteraiq/design-system';
 import { Upload, MessageSquare, FileText, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
+import { useSmartNavigation } from '@/src/shared/hooks/useSmartNavigation';
 
 export default function DocsPage() {
   const router = useRouter();

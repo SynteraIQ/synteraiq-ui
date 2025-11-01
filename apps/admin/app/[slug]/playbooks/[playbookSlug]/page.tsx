@@ -3,9 +3,9 @@
 import React from 'react';
 import { useParams } from 'next/navigation';
 import { IQPanel, IQPanelViewType, getPlaybookColors } from '@synteraiq/design-system';
-import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanelWrapper } from '@/src/shared/ui/IQPanelWrapper/IQPanelWrapper';
 import { Sparkles, Zap, TrendingUp } from 'lucide-react';
-import { usePlaybookFromRoute } from '@/src/hooks/usePlaybookFromRoute';
+import { usePlaybookFromRoute } from '@/src/shared/hooks/usePlaybookFromRoute';
 import { PlaybookIQPanelView } from './components/PlaybookIQPanelView';
 
 /**

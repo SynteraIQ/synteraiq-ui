@@ -1,7 +1,7 @@
 import { Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, getStatusStyle, Badge } from "@synteraiq/design-system";
 import { Search, X } from "lucide-react";
 import { useState } from "react";
-import { useProposalIQ } from "@/src/providers/ProposalIQContext";
+import { useProposalIQ } from "@/src/capex/providers/ProposalIQContext";
 
 interface ProposalListFilterProps {
   onSearchChange?: (query: string) => void;

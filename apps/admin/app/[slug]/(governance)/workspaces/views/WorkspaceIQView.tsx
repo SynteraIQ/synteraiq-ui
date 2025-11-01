@@ -2,7 +2,7 @@
 
 import { useFetchWorkspaces } from '@/src/features/shared/compliance/api/use-fetch-workspaces';
 import { useHasWorkspaces } from '@/src/features/shared/workspace/hooks/useWorkspaces';
-import { useSlug } from '@/src/providers/SlugContext';
+import { useSlug } from '@/src/shared/providers/SlugContext';
 import {
   Badge,
   Button,

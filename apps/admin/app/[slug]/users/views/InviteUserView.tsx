@@ -1,13 +1,13 @@
 'use client';
 
-import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
-import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
-import { useMutateInviteUser } from '@/src/features/users/api/useMutateInviteUser';
-import { useFetchUser } from '@/src/features/users/api/use-fetch-user';
-import { useMutateUpdateUser } from '@/src/features/users/api/use-mutate-update-user';
-import { useMutateCreateWorkspace } from '@/src/features/compliance/api/use-mutate-create-workspace';
-import { useMutateCreateRole } from '@/src/features/auth/api/useMutateCreateRole';
-import { useMutateCreateDepartment } from '@/src/features/auth/api/useMutateCreateDepartment';
+import { useFetchDepartments } from '@/src/features/shared/auth/api/useFetchDepartments';
+import { useFetchRoles } from '@/src/features/shared/auth/api/useFetchRoles';
+import { useMutateInviteUser } from '@/src/features/shared/users/api/useMutateInviteUser';
+import { useFetchUser } from '@/src/features/shared/users/api/use-fetch-user';
+import { useMutateUpdateUser } from '@/src/features/shared/users/api/use-mutate-update-user';
+import { useMutateCreateWorkspace } from '@/src/features/shared/compliance/api/use-mutate-create-workspace';
+import { useMutateCreateRole } from '@/src/features/shared/auth/api/useMutateCreateRole';
+import { useMutateCreateDepartment } from '@/src/features/shared/auth/api/useMutateCreateDepartment';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { ComplianceIQClient, InviteUserForm, PERMISSIONS, WorkspaceFormData } from '@synteraiq/compliance-iq';
@@ -28,8 +28,8 @@ import {
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
-import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { useFetchWorkspaces } from '@/src/features/shared/compliance/api/use-fetch-workspaces';
+import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
 
 interface InviteUserViewProps {
     accountSlug: string;

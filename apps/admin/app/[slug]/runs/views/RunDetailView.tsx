@@ -1,6 +1,6 @@
 'use client';
 
-import { useFetchWorkflowSteps } from '@/src/features/workflow/api/useFetchWorkflowStatus';
+import { useFetchWorkflowSteps } from '@/src/features/shared/workflow/api/useFetchWorkflowStatus';
 import { Badge, Button } from '@synteraiq/design-system';
 import {
     Loader2,

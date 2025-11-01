@@ -4,9 +4,9 @@ import React, { useState, useMemo } from 'react';
 import {
   Select,
 } from '@synteraiq/design-system';
-import { useFetchBudgetMovements } from '@/src/features/budget/api/use-fetch-budget-movements';
+import { useFetchBudgetMovements } from '@/src/features/shared/budget/api/use-fetch-budget-movements';
 import { AlertCircle, Plus, Lock, Unlock, ArrowRight, ArrowLeftRight, ArrowLeft, ChevronDown, ChevronRight } from 'lucide-react';
-import type { BudgetMovement, BudgetMovementType } from '@/src/features/budget/model/budget-types';
+import type { BudgetMovement, BudgetMovementType } from '@/src/features/shared/budget/model/budget-types';
 
 export function BudgetMovementsView() {
   // Get current fiscal year (default to current year)

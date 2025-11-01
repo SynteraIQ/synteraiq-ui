@@ -31,7 +31,7 @@ import {
   Search,
   Settings
 } from 'lucide-react';
-import { useFetchIQModules } from '@/src/features/workspace/api/use-fetch-iq-modules';
+import { useFetchIQModules } from '@/src/features/shared/workspace/api/use-fetch-iq-modules';
 
 type WorkspaceLandingViewProps = {
   accountSlug: string;

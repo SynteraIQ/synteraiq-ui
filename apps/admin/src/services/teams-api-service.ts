@@ -5,7 +5,7 @@
  * Backend manages tokens and makes Microsoft Graph API calls
  */
 
-import { authStorage } from '@/src/features/auth/utils/auth-storage';
+import { authStorage } from '@/src/features/shared/auth/utils/auth-storage';
 import { env } from '@/config/env';
 
 export interface SendTeamsMessageOptions {

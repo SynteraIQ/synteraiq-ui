@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useSlug } from '@/src/providers/SlugContext';
 import { useMemo } from 'react';
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@synteraiq/design-system';
-import { useWorkspaces } from '@/src/features/workspace/hooks/useWorkspaces';
+import { useWorkspaces } from '@/src/features/shared/workspace/hooks/useWorkspaces';
 import { ChevronDown, Lock } from 'lucide-react';
 
 export function WorkspaceSwitcher() {

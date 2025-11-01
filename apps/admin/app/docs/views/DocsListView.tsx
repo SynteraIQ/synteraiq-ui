@@ -4,14 +4,14 @@ import { HeaderV2, IQPanelView, Card, useIqPanel, Button, Skeleton, Checkbox } f
 import { BookOpen, FileText, Tag, Clock, MessageSquare, AlertCircle, Trash2, Download, Share2, Loader2 } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
-import { KnowledgeDocumentUpload } from '@/src/features/knowledge/ui/KnowledgeDocumentUpload/KnowledgeDocumentUpload';
-import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
+import { KnowledgeDocumentUpload } from '@/src/features/shared/knowledge/ui/KnowledgeDocumentUpload/KnowledgeDocumentUpload';
+import { useFetchKnowledgeDocuments } from '@/src/features/shared/knowledge/api/useFetchKnowledgeDocuments';
 import { formatDistanceToNow } from 'date-fns';
 import { useState, useCallback, useEffect } from 'react';
-import { useMutateKnowledgeDocumentIngest } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentIngest';
+import { useMutateKnowledgeDocumentIngest } from '@/src/features/shared/knowledge/api/useMutateKnowledgeDocumentIngest';
 import { toast } from 'sonner';
-import type { DocumentType, DocumentStatus } from '@/src/features/knowledge/model/types';
-import { documentTypeConfig } from '@/src/features/knowledge/utils/document-type-utils';
+import type { DocumentType, DocumentStatus } from '@/src/features/shared/knowledge/model/types';
+import { documentTypeConfig } from '@/src/features/shared/knowledge/utils/document-type-utils';
 
 // Helper function to get status badge styling
 function getStatusBadgeConfig(status: DocumentStatus) {

@@ -4,8 +4,8 @@ import { useState, useEffect, useRef } from 'react';
 import { Button, ScrollArea } from '@synteraiq/design-system';
 import { MessageSquare, Clock, ChevronLeft, ChevronRight, Plus, Trash2 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
-import { useFetchChatSessions } from '@/src/features/knowledge/api/useFetchChatSessions';
-import { useMutateDeleteChatSession } from '@/src/features/knowledge/api/useMutateDeleteChatSession';
+import { useFetchChatSessions } from '@/src/features/shared/knowledge/api/useFetchChatSessions';
+import { useMutateDeleteChatSession } from '@/src/features/shared/knowledge/api/useMutateDeleteChatSession';
 
 export interface Message {
   id: string;

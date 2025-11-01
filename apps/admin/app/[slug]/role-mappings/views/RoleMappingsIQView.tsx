@@ -13,12 +13,12 @@ import { useRouter, usePathname } from 'next/navigation';
 import { LinearTable, type LinearTableColumn, Badge, IQPanelView, cn, Button, AddButton, AccessControlSubNav } from '@synteraiq/design-system';
 import { UserCheck, Users, Shield } from 'lucide-react';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
-import { useFetchUsers } from '@/src/features/auth/api/useFetchUsers';
-import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
-import { useFetchBusinessRoles } from '@/src/features/business-roles/api/useFetchBusinessRoles';
+import { useFetchUsers } from '@/src/features/shared/auth/api/useFetchUsers';
+import { useFetchRoles } from '@/src/features/shared/auth/api/useFetchRoles';
+import { useFetchBusinessRoles } from '@/src/features/shared/business-roles/api/useFetchBusinessRoles';
 import { AssignRoleDialog } from './AssignRoleDialog';
 import type { User, Role } from '@synteraiq/compliance-iq';
-import type { BusinessRole } from '@/src/features/business-roles/model/types';
+import type { BusinessRole } from '@/src/features/shared/business-roles/model/types';
 
 // Business Role Mapping (for future API integration)
 interface BusinessRoleMapping {

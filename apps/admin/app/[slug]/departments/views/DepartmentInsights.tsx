@@ -3,7 +3,7 @@
 import React from 'react';
 import { Card } from '@synteraiq/design-system';
 import { Building2, TreePine, Folder, Users } from 'lucide-react';
-import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
+import { useFetchDepartments } from '@/src/features/shared/auth/api/useFetchDepartments';
 
 export const DepartmentInsights = () => {
     const { data: departmentsResponse } = useFetchDepartments();

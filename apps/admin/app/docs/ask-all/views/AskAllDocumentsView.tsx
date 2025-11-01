@@ -7,7 +7,7 @@ import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import React, { useState, useEffect } from 'react';
 import { MultiDocumentViewer } from '../components/MultiDocumentViewer';
 import { MultiDocumentAIChat } from '../components/MultiDocumentAIChat';
-import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
+import { useFetchKnowledgeDocuments } from '@/src/features/shared/knowledge/api/useFetchKnowledgeDocuments';
 
 interface Document {
   id: string;

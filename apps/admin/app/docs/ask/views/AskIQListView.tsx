@@ -4,11 +4,11 @@ import { HeaderV2, Card, Button, Skeleton, Badge, ScrollArea, Input, Table, Tabl
 import { FileText, Clock, MessageSquare, AlertCircle, Search, Download, ChevronRight, HelpCircle, Hash, Users, TrendingUp, BookOpen, FileQuestion, Calendar, Folder, Star, Send, Sparkles, PanelRightClose, PanelRightOpen } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
-import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
+import { useFetchKnowledgeDocuments } from '@/src/features/shared/knowledge/api/useFetchKnowledgeDocuments';
 import { formatDistanceToNow } from 'date-fns';
 import { useState, useEffect } from 'react';
-import type { DocumentType, DocumentStatus } from '@/src/features/knowledge/model/types';
-import { documentTypeConfig } from '@/src/features/knowledge/utils/document-type-utils';
+import type { DocumentType, DocumentStatus } from '@/src/features/shared/knowledge/model/types';
+import { documentTypeConfig } from '@/src/features/shared/knowledge/utils/document-type-utils';
 import { FAQSidebar } from '../sidebars/FAQSidebar';
 import { TopicsSidebar } from '../sidebars/TopicsSidebar';
 

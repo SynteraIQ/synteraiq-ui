@@ -1,10 +1,10 @@
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
-import { ProjectList } from '@/src/features/projects/ui/ProjectList';
+import { ProjectList } from '@/src/features/capex/projects/ui/ProjectList';
 import { useProjectIQ } from '@/src/providers/ProjectIQContext';
 import { ProjectDetailsTabWrapper } from '../sidebars/ProjectDetailsTabWrapper';
 import { ProjectInsightsSidebar } from '../sidebars/ProjectInsightsSidebar';
 import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
-import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 
 export const ProjectListViewComponent = () => {

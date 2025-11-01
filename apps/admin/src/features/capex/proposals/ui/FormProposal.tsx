@@ -1,0 +1,1468 @@
+import { useFetchAOPProjects } from '@/src/features/capex/projects/api/useFetchAOPProjects';
+import { useFetchDepartments } from '@/src/features/shared/departments/api/useFetchDepartments';
+import { AutofillResult, useHandleSmartAutoFill } from '@/src/features/capex/proposals/hooks/useHandleSmartAutoFill.hook';
+import { usePlaybooks } from '@/src/hooks/usePlaybooks';
+import { proposalFormSchema, ProposalFormValues } from "@/src/features/capex/proposals/model/zod-schemas";
+import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Attachment, AutofillFieldGroup, AutoResizeTextarea, Button, Card, CardContent, Description, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, FileUpload, filterEmptyStrings, formatCurrency, Input, Select, SelectOption, Textarea, linearTokens } from "@synteraiq/design-system";
+import { AutofillFieldGroupData } from '@synteraiq/design-system/components/form/AutofillFormGroup/AutofillFieldGroup';
+import { AlertCircle, Check, CheckCircle2, Loader2, Sparkles, X, XCircle } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { useSearchParams, useParams, useRouter } from 'next/navigation';
+import { useFetchSingleCapexProposal } from '../api/useFetchSingleCapexProposal';
+import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitProposal';
+import { UpdateCapexRequest, useMutateUpdateCapex } from '../api/useMutateUpdateProposal';
+import { useMutateSubmitProposal } from '../api/useMutateSubmitProposal';
+import { getCurrentFiscalYear } from '@/src/utils/fiscal-year';
+import { BudgetShortfallAlert } from './BudgetShortfallAlert';
+import { InternalProjectSelector, ProjectSelection } from './InternalProjectSelector/InternalProjectSelector';
+import { InternalCrossUtilDialog, InternalProjectSelection } from './InternalCrossUtilDialog/InternalCrossUtilDialog';
+
+export const FormProposal = ({
+    onSuccessSubmit,
+    onErrorSubmit,
+    onCancel,
+    proposalIdToEdit,
+    workflowError = false,
+    workflowId,
+}: {
+    onSuccessSubmit?: () => void;
+    onErrorSubmit?: (error: Error) => void;
+    onCancel?: () => void;
+    proposalIdToEdit?: string;
+    workflowError?: boolean;
+    workflowId?: string;
+}) => {
+
+    // Determine if we're in edit mode
+    const isEditMode = !!proposalIdToEdit;
+
+    // Get playbook_id - first from URL searchParams, then from CapEx playbook
+    const searchParams = useSearchParams();
+    const router = useRouter();
+    const params = useParams();
+    const slug = params?.slug as string;
+    const playbookSlug = (params?.playbookSlug as string) || 'capex'; // Fallback to 'capex' for legacy routes
+    const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+    const {  playbooks } = usePlaybooks();
+    const capexPlaybook = playbooks.find((p: any) => p.code === 'capex-iq' || p.domain === 'finance');
+    const playbookId = searchParams?.get('playbook_id') || capexPlaybook?.id || '';
+
+    // Fetch existing proposal data if in edit mode
+    const { data: existingProposal, isLoading: isLoadingProposal, error: proposalError } = useFetchSingleCapexProposal({
+        id: proposalIdToEdit || '',
+        enabled: isEditMode
+    });
+
+    // Check if proposal is in draft status (for cross-util editability)
+    const isDraftStatus = !isEditMode || existingProposal?.status === 'draft';
+
+
+    // Fetch AOP projects - can be conditionally enabled if needed
+    const { data: aopResponse, isLoading: isLoadingAOP, refetch: refetchAOP } = useFetchAOPProjects({
+        playbookSlug,
+        workspaceSlug
+    })
+    const aopProjects = aopResponse || []
+    
+    // Fetch departments for department selector
+    const { data: departmentsResponse, isLoading: isLoadingDepartments } = useFetchDepartments()
+    const departments = departmentsResponse?.data?.items || []
+    const [isLoading, setIsLoading] = useState(false)
+    const [isAutofilling, setIsAutofilling] = useState(false)
+    const [autofillFieldData, setAutofillFieldData] = useState<Record<string, AutofillFieldGroupData>>({})
+    const [showInternalDialog, setShowInternalDialog] = useState(false)
+    const [showAutofillDialog, setShowAutofillDialog] = useState(false)
+    const proposalDetailsRef = useRef<HTMLDivElement>(null)
+    const initialValues: ProposalFormValues = {
+        name: '',
+        proposal_no: '',  // Changed from proposal_number
+        amount: 0,
+        description: '',
+        aop_project_id: '',
+        category: 'budgeted',  // Default to budgeted
+        department_id: '',  // Will be auto-populated from user
+        justification: '',
+        payback_roi: '',
+        cost_breakdown: '',
+        attachments: [],
+        autofill_context: '',
+        files: [],
+        pm_name: '',
+        proposed_start_date: '',
+        proposed_end_date: '',
+        total_budget: 0,
+        cross_util_type: 'none',  // Default: no cross-util
+        cross_util_initiator_selections: []
+    }
+
+    // Initialize React Hook Form
+    const {
+        handleSubmit: handleFormSubmit,
+        watch,
+        setValue,
+        reset,
+        formState: { errors, dirtyFields },
+        trigger
+    } = useForm<ProposalFormValues>({
+        resolver: zodResolver(proposalFormSchema),
+        defaultValues: initialValues
+    });
+
+    const formData = watch();
+    const [attachments, setAttachments] = useState<Attachment[]>([])
+    const createMutation = useMutateCreateAndSubmitCapex()
+    const updateMutation = useMutateUpdateCapex(proposalIdToEdit || '')
+    const submitMutation = useMutateSubmitProposal()
+
+    const [submitError, setSubmitError] = useState<string | null>(null)
+
+    // Updated updateFormData to work with React Hook Form
+    const updateFormData = (data: Partial<ProposalFormValues>) => {
+        Object.keys(data).forEach((key) => {
+            setValue(key as keyof ProposalFormValues, data[key as keyof ProposalFormValues], {
+                shouldDirty: true,
+            });
+        });
+    };
+
+    // Helper function to handle file uploads
+    const handleFileUpload = (files?: File[]) => {
+        let newAttachments: Attachment[] = [];
+        if (files && files?.length > 0) {
+            newAttachments = files.map((file: File) => ({
+                name: file.name,
+                size: file.size,
+                type: file.type,
+                lastModified: file.lastModified,
+                file: file
+            }));
+            setAttachments([...attachments, ...newAttachments]);
+            const currentFiles = formData.files || [];
+            updateFormData({ files: [...currentFiles, ...files] });
+        } else {
+            setAttachments([]);
+            updateFormData({ files: [] });
+        }
+    };
+
+    const resetFormData = () => {
+        reset(initialValues);
+    }
+
+    // Effect to populate form with existing proposal data when in edit mode
+    // Use ref to track if form has been initialized to prevent re-initialization
+    const [isFormInitialized, setIsFormInitialized] = useState(false);
+
+    useEffect(() => {
+        if (isEditMode && !isLoadingProposal && existingProposal && !isFormInitialized) {
+            // Determine if proposal is budgeted
+            const isBudgeted = existingProposal.category === 'budgeted';
+            
+            // For budgeted proposals, wait for AOP projects to load before initializing form
+            if (isBudgeted && isLoadingAOP) {
+                console.log('📝 Edit Mode: Waiting for AOP projects to load...');
+                return;
+            }
+            
+            console.log('📝 Edit Mode: Initializing form with proposal data', {
+                category: existingProposal.category,
+                isBudgeted,
+                aop_project_id: existingProposal.aop_project_id
+            });
+            
+            // For budgeted proposals, get the name from the selected AOP project
+            let proposalName = existingProposal.name || '';
+            if (isBudgeted && existingProposal.aop_project_id && aopProjects.length > 0) {
+                const selectedProject = aopProjects.find(p => p.id === existingProposal.aop_project_id);
+                if (selectedProject) {
+                    proposalName = selectedProject.name;
+                    console.log('📝 Using AOP project name:', proposalName);
+                }
+            }
+            
+            // Map the existing proposal data to form values
+            const mappedData: ProposalFormValues = {
+                name: proposalName,
+                proposal_no: existingProposal.proposal_no || '',
+                amount: typeof existingProposal.amount === 'number' ? existingProposal.amount : parseFloat(existingProposal.amount || existingProposal.total_cost || existingProposal.budget_requested || '0'),
+                description: existingProposal.description || '',
+                aop_project_id: existingProposal.aop_project_id || '',
+                category: existingProposal.category as 'budgeted' | 'unbudgeted',
+                department_id: existingProposal.department_id || '',
+                justification: existingProposal.justification || '',
+                payback_roi: existingProposal.payback_roi || '',
+                cost_breakdown: existingProposal.cost_breakdown ? JSON.stringify(existingProposal.cost_breakdown) : '',
+                attachments: [],
+                autofill_context: '',
+                files: [],
+                cross_util_type: existingProposal.cross_util_type || 'none',
+                cross_util_initiator_selections: existingProposal.cross_util_initiator_selections || [],
+                pm_name: existingProposal.pm_name || '',
+                proposed_start_date: existingProposal.proposed_start_date || '',
+                proposed_end_date: existingProposal.proposed_end_date || '',
+                total_budget: existingProposal.total_budget || undefined
+            };
+
+            console.log('📝 Resetting form with mapped data:', { category: mappedData.category });
+            
+            // Reset form with existing data
+            reset(mappedData);
+            
+            // Explicitly set category to ensure it updates (workaround for React Hook Form race condition)
+            if (mappedData.category) {
+                setValue('category', mappedData.category);
+                console.log('📝 Explicitly set category to:', mappedData.category);
+            }
+            
+            setIsFormInitialized(true);
+        }
+    }, [isEditMode, existingProposal, isLoadingProposal, isLoadingAOP, reset, setValue, aopProjects.length, isFormInitialized]);
+
+    // Reset initialization flag when proposal ID changes
+    useEffect(() => {
+        setIsFormInitialized(false);
+    }, [proposalIdToEdit]);
+
+
+    const buildConfidenceData = (data: AutofillCapexResponse): Record<string, AutofillFieldGroupData> | undefined => {
+        if (!data) {
+            return undefined;
+        }
+
+        const confidenceData: Record<string, AutofillFieldGroupData> = {};
+
+        // Map autofill fields to form fields
+        const keyMap: Record<string, string> = {
+            project_name: 'name',
+            proposal_number: 'proposal_no',
+            estimated_cost: 'amount',
+            description: 'description',
+            justification: 'justification',
+            payback_roi: 'payback_roi',
+            cost_breakdown: 'cost_breakdown',
+
+        };
+
+
+        // Build confidence data based on the autofill result
+        Object.entries(data).forEach(([key, value]) => {
+            if (keyMap[key] && !!value) {
+                confidenceData[keyMap[key]] = {
+                    value: value,
+                    confidence: data.confidence_scores[key]
+                };
+            }
+        });
+
+        return confidenceData;
+    }
+
+
+    const handleAutofillResponse = (result: AutofillResult) => {
+        setIsAutofilling(false);  // Reset autofilling state
+
+        if (!result.success || !result.data) {
+            toast.error("error" in result ? result.error : "Failed to extract information from documents");
+            return;
+        }
+
+        const confidenceData = buildConfidenceData(result.data);
+
+
+        setAutofillFieldData({ ...autofillFieldData, ...confidenceData });
+
+        toast.success(`Form auto-filled successfully`, { description: `${Math.round(result.data.overall_confidence)}% confidence` });
+    };
+
+    // Handle autofill field actions (accept, retry, reject)
+    const handleAutofillAction = async (fieldKey: string, action: 'accept' | 'retry' | 'reject') => {
+        if (action === 'accept') {
+            // Apply the autofill value to the form
+            const fieldData = autofillFieldData[fieldKey];
+            if (fieldData) {
+                updateFormData({ [fieldKey]: fieldData.value });
+
+                // Remove from autofill suggestions after accepting
+                const newFieldData = { ...autofillFieldData };
+                delete newFieldData[fieldKey];
+                setAutofillFieldData(newFieldData);
+
+                toast.success(`Applied ${fieldKey.replace(/_/g, ' ')} suggestion`);
+            }
+            return
+        }
+
+        if (action === 'retry') {
+            // Re-run autofill for this specific field
+            toast.info(`Retrying autofill for ${fieldKey.replace(/_/g, ' ')}...`);
+
+            setAutofillFieldData({ ...autofillFieldData, [fieldKey]: { ...autofillFieldData[fieldKey], generating: true } });
+            setIsAutofilling(true);
+            await handleSmartAutoFill(fieldKey);
+            setIsAutofilling(false);
+            return
+        }
+
+        if (action === 'reject') {
+            // Remove the suggestion without applying
+            const newFieldData = { ...autofillFieldData };
+            delete newFieldData[fieldKey];
+            setAutofillFieldData(newFieldData);
+            toast.info(`Dismissed ${fieldKey.replace(/_/g, ' ')} suggestion`);
+        }
+    };
+
+    // Accept all autofill suggestions
+    const handleAcceptAll = () => {
+        const fieldsToUpdate: any = {};
+        const fieldKeys = Object.keys(autofillFieldData);
+
+        if (fieldKeys.length === 0) {
+            toast.info('No suggestions to accept');
+            return;
+        }
+
+        // Collect all field values to update
+        fieldKeys.forEach(fieldKey => {
+            const fieldData = autofillFieldData[fieldKey];
+            if (fieldData) {
+                fieldsToUpdate[fieldKey] = fieldData.value;
+            }
+        });
+
+        // Apply all values at once
+        updateFormData(fieldsToUpdate);
+
+        // Clear all autofill suggestions
+        setAutofillFieldData({});
+
+        toast.success(`Accepted ${fieldKeys.length} suggestion${fieldKeys.length > 1 ? 's' : ''}`);
+    };
+
+    // Reject all autofill suggestions
+    const handleRejectAll = () => {
+        const fieldCount = Object.keys(autofillFieldData).length;
+
+        if (fieldCount === 0) {
+            toast.info('No suggestions to reject');
+            return;
+        }
+
+        // Clear all autofill suggestions without applying
+        setAutofillFieldData({});
+
+        toast.info(`Dismissed ${fieldCount} suggestion${fieldCount > 1 ? 's' : ''}`);
+    };
+
+    const { handleSmartAutoFill } = useHandleSmartAutoFill(
+        attachments,
+        formData.autofill_context || '',
+        formData.aop_project_id ? 'budgeted' : 'unbudgeted',
+        formData.aop_project_id,
+        undefined, // category for API (different from proposal type)
+        undefined, // priority
+        handleAutofillResponse
+    );
+
+
+    const aopProjectOptions: SelectOption[] = useMemo(() => {
+        if (isLoadingAOP) {
+            return [];
+        }
+
+        if (!aopProjects || aopProjects.length === 0) {
+            return [];
+        }
+
+        // Filter projects by selected department (if department is selected)
+        const filteredProjects = formData.department_id 
+            ? aopProjects.filter((p: any) => p.department_id === formData.department_id)
+            : aopProjects;
+
+        return filteredProjects.map(project => {
+            // Use planned (computed from years) or fall back to total_budget
+            const totalBudget = project.planned || project.total_budget || 0;
+            return {
+                value: project.id,
+                label: `${project.name} - ${project.project_no} (Budget: ${formatCurrency(totalBudget)})`
+            };
+        });
+    }, [isLoadingAOP, aopProjects, formData.department_id]);
+
+    // Client-side budget check for budgeted proposals
+    const budgetCheck = useMemo(() => {
+        if (formData.category !== 'budgeted' || !formData.aop_project_id || !formData.amount) {
+            return null;
+        }
+
+        const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
+        if (!selectedProject) {
+            return null;
+        }
+
+        // Backend returns budget already converted to lacs/crores (see AOPMapper line 261-275)
+        // formData.amount is also in lacs, so both are in the same unit
+        const availableBudget = selectedProject.planned || selectedProject.total_budget || 0;
+        const requestedAmount = formData.amount; // Already in lacs - no conversion needed
+        const shortfall = requestedAmount - availableBudget;
+
+        if (shortfall > 0) {
+            return {
+                availableBudget,
+                requestedAmount,
+                shortfall,
+                needsCrossUtil: true
+            };
+        }
+
+        return null;
+    }, [formData.category, formData.aop_project_id, formData.amount, aopProjects]);
+
+    // Handle AOP project selection
+    const handleAOPProjectChange = (aopProjectId: string) => {
+        if (!aopProjectId) {
+            // Reset form if no AOP project selected
+            updateFormData({
+                aop_project_id: '',
+                name: '',
+                amount: 0
+            });
+            return;
+        }
+
+        // Find the selected AOP project
+        const selectedProject = aopProjects.find(project => project.id === aopProjectId);
+        if (selectedProject) {
+            // When an AOP project is selected:
+            // 1. Set the project ID
+            // 2. Use the project name as the proposal name
+            // 3. Don't pre-fill amount - let user enter their required amount
+            updateFormData({
+                aop_project_id: aopProjectId,
+                name: selectedProject.name,
+                // Removed: amount pre-fill - user should enter their own required amount
+            });
+        }
+    };
+
+    // Handle category change
+    const handleCategoryChange = (category: 'budgeted' | 'unbudgeted') => {
+        updateFormData({
+            category,
+            // Clear AOP project if switching to unbudgeted
+            aop_project_id: category === 'unbudgeted' ? '' : formData.aop_project_id,
+            // Keep the name field - don't clear it when switching categories
+        });
+
+        // Trigger AOP fetch when switching to budgeted
+        if (category === 'budgeted' && aopProjects.length === 0) {
+            refetchAOP();
+        }
+    };
+
+
+
+    const handleSubmit = async (data: ProposalFormValues) => {
+        try {
+            setIsLoading(true);
+            setSubmitError(null); // Clear any previous errors
+
+            console.log('═══════════════════════════════════════════════════════════');
+            console.log('📤 SUBMITTING PROPOSAL');
+            console.log('═══════════════════════════════════════════════════════════');
+            console.log('Form Data:', data);
+
+            // Maps the formData to the payload
+            const { autofill_context, attachments, ...rest } = data  // Remove attachments from payload
+
+            if (isEditMode) {
+                // Update existing proposal
+                let updatePayload: UpdateCapexRequest = {
+                    ...rest,
+                    description: rest.description || '' // Ensure description is always provided
+                };
+
+                // Preserve cross-utilization fields before filtering
+                const crossUtilType = updatePayload.cross_util_type;
+                const crossUtilSelections = updatePayload.cross_util_initiator_selections;
+
+                // filter out empty strings
+                updatePayload = filterEmptyStrings(updatePayload) as UpdateCapexRequest;
+
+                // Restore cross-utilization fields after filtering (required for workflow routing)
+                if (crossUtilType) {
+                    (updatePayload as any)['cross_util_type'] = crossUtilType;
+                }
+                if (crossUtilSelections && crossUtilSelections.length > 0) {
+                    (updatePayload as any)['cross_util_initiator_selections'] = crossUtilSelections;
+                }
+
+                // this will throw if response is not ok
+                await updateMutation.mutateAsync(updatePayload);
+            } else {
+                // Create new proposal
+                let capexPayload: CreateAndSubmitCapexRequest = rest;
+
+                // Set submit_immediately based on status
+                capexPayload['submit_immediately'] = capexPayload['status'] === 'draft' ? false : true;
+
+                // Add workflow_definition_id if available
+                if (workflowId) {
+                    capexPayload['workflow_definition_id'] = workflowId;
+                }
+
+                // Preserve cross-utilization fields before filtering
+                const crossUtilType = capexPayload.cross_util_type;
+                const crossUtilSelections = capexPayload.cross_util_initiator_selections;
+
+                // filter out empty strings but preserve important fields like name
+                capexPayload = filterEmptyStrings(capexPayload) as CreateAndSubmitCapexRequest;
+
+                // Ensure name field is always present (even if empty) as backend may require it
+                if (!('name' in capexPayload)) {
+                    (capexPayload as CreateAndSubmitCapexRequest & { name: string }).name = rest.name || '';
+                }
+
+                // Restore cross-utilization fields after filtering (required for workflow routing)
+                if (crossUtilType) {
+                    (capexPayload as any)['cross_util_type'] = crossUtilType;
+                }
+                if (crossUtilSelections && crossUtilSelections.length > 0) {
+                    (capexPayload as any)['cross_util_initiator_selections'] = crossUtilSelections;
+                }
+
+                // Add playbook_id AFTER filtering (required by backend, must not be filtered out)
+                if (!playbookId) {
+                    throw new Error('playbook_id is required. Please ensure CapExIQ playbook is configured.');
+                }
+                (capexPayload as any)['playbook_id'] = playbookId;
+
+                // Add files if any attachments exist
+                if (attachments && attachments.length > 0) {
+                    // Convert Attachment objects to File objects
+                    const files = attachments.map(attachment => attachment.file);
+                    capexPayload.files = files;
+                } else if (formData.files && formData.files.length > 0) {
+                    // Use files from form data if available
+                    capexPayload.files = formData.files;
+                }
+
+                console.log('Creating/submitting proposal with payload:', capexPayload);
+                console.log('Cross-Util Type:', capexPayload.cross_util_type);
+                console.log('Cross-Util Selections:', capexPayload.cross_util_initiator_selections);
+
+                // this will throw if response is not ok
+                await createMutation.mutateAsync(capexPayload);
+                
+                console.log('✓ Proposal created/submitted successfully');
+                console.log('═══════════════════════════════════════════════════════════');
+                console.log('✅ PROPOSAL SUBMISSION COMPLETE');
+                console.log('═══════════════════════════════════════════════════════════');
+            }
+
+            // Only reset and close on success
+            resetFormData()
+
+            if (onSuccessSubmit) {
+                onSuccessSubmit()
+            } else {
+                toast.success(isEditMode ? 'Proposal updated successfully!' : 'Proposal submitted successfully!');
+            }
+
+        } catch (error: any) {
+            console.error('Error creating CapEx request:', error);
+
+            // Extract meaningful error message from different error sources
+            let errorMessage = 'An unexpected error occurred. Please try again.';
+            let showActionButton = false;
+            let actionLabel = '';
+            let actionUrl = '';
+
+            // Check for approval matrix configuration errors
+            if (error?.code === 'NO_APPROVAL_MATRIX' || error?.code === 'NO_APPROVAL_CHAIN') {
+                errorMessage = error.message;
+                showActionButton = true;
+                actionLabel = 'Configure Approval Matrix';
+                // Use new path-based routing if available, fallback to old route
+                actionUrl = (slug && playbookSlug)
+                    ? `/${slug}/playbooks/${playbookSlug}/approval-matrices`
+                    : '/finance/settings/approval-matrices';
+
+                // Show more detailed toast for configuration errors
+                toast.error('Configuration Required', {
+                    description: error.errors?.suggestion || errorMessage,
+                    duration: 8000,
+                    action: {
+                        label: actionLabel,
+                        onClick: () => {
+                            if (slug && playbookSlug) {
+                                router.push(actionUrl);
+                            } else {
+                                window.location.href = actionUrl;
+                            }
+                        }
+                    }
+                });
+            }
+            // Check if it's a NetworkError from api-client
+            else if (error?.name === 'NetworkError') {
+                if (error.isTimeout) {
+                    errorMessage = 'Request timed out. Please try again.';
+                } else {
+                    errorMessage = error.message || 'Network error occurred.';
+                }
+                toast.error(errorMessage, { duration: 6000 });
+            }
+            // Check for regular Error with message (from mutation)
+            else if (error?.message && typeof error.message === 'string') {
+                errorMessage = error.message;
+                toast.error(errorMessage, { duration: 6000 });
+            }
+            // Check for Axios-style response errors
+            else if (error?.response?.data) {
+                const data = error.response.data;
+                // Check if detail is an object with a message property
+                if (data.detail && typeof data.detail === 'object' && data.detail.message) {
+                    errorMessage = data.detail.message;
+                } else if (typeof data.detail === 'string') {
+                    errorMessage = data.detail;
+                } else if (data.message) {
+                    errorMessage = data.message;
+                } else if (data.error) {
+                    errorMessage = data.error;
+                } else {
+                    errorMessage = 'Server error occurred.';
+                }
+                toast.error(errorMessage, { duration: 6000 });
+            }
+            // Check for fetch Response errors
+            else if (error?.status && error?.statusText) {
+                errorMessage = `${error.status}: ${error.statusText}`;
+                toast.error(errorMessage, { duration: 6000 });
+            }
+            // Check for string errors
+            else if (typeof error === 'string') {
+                errorMessage = error;
+                toast.error(errorMessage, { duration: 6000 });
+            }
+            else {
+                toast.error(errorMessage, { duration: 6000 });
+            }
+
+            // Set error in state for inline display
+            setSubmitError(errorMessage);
+
+            // Also call error handler if provided
+            if (onErrorSubmit) {
+                onErrorSubmit(error);
+            }
+
+            // Keep the form open with existing data so user can fix and retry
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleSaveAsDraft = async () => {
+        // For drafts, we don't require full validation
+        // Users should be able to save incomplete proposals as drafts
+        
+        // Validate playbook_id is available
+        if (!playbookId) {
+            toast.error('Playbook ID required', {
+                description: 'Please ensure CapExIQ playbook is configured before saving.'
+            });
+            return;
+        }
+        
+        // Create draft data with files if attachments exist
+        const draftData = {
+            ...formData,
+            status: 'draft'
+        } as ProposalFormValues;
+
+        // Add files if any attachments exist
+        if (attachments && attachments.length > 0) {
+            const files = attachments.map(attachment => attachment.file);
+            (draftData as any).files = files;
+        } else if (formData.files && formData.files.length > 0) {
+            // Use files from form data if available
+            (draftData as any).files = formData.files;
+        }
+
+        handleSubmit(draftData)
+    };
+
+    const handleSubmitForApproval = async () => {
+        // Submit a draft proposal for approval (edit mode only)
+        if (!proposalIdToEdit) {
+            toast.error('Proposal ID not found');
+            return;
+        }
+
+        try {
+            setIsLoading(true);
+
+            // For draft proposals, directly submit for approval
+            // The backend will handle any necessary updates during submission
+            await submitMutation.mutateAsync({ 
+                proposalId: proposalIdToEdit,
+                notes: 'Submitted for approval'
+            });
+
+            // Success
+            resetFormData();
+            if (onSuccessSubmit) {
+                onSuccessSubmit();
+            } else {
+                toast.success('Proposal submitted for approval successfully!');
+            }
+
+        } catch (error: any) {
+            console.error('Error submitting proposal for approval:', error);
+            toast.error('Failed to submit proposal', {
+                description: error.message || 'An error occurred'
+            });
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+
+        // UNCOMENT THESE ONCE THE DRAFT LOGIC IS DONE IN THE BACKEND
+
+        // // Only validate dirty fields for drafts
+        // console.log('dirtyFields', dirtyFields)
+        // const dirtyFieldKeys = Object.keys(dirtyFields);
+
+        // // If no fields are dirty, just save as is
+        // if (dirtyFieldKeys.length === 0) {
+        //     toast.warning('No changes to save');
+        //     return;
+        // }
+
+        // // Trigger validation only for dirty fields
+        // const isValid = await trigger(dirtyFieldKeys as any, { shouldFocus: true });
+
+        // if (!isValid) {
+
+        //     toast.error('Please fix validation errors in modified fields');
+        //     return
+        // }
+
+        // // Get only the dirty fields data
+        // const draftData = dirtyFieldKeys.reduce((acc: any, key: any) => {
+        //     acc[key] = formData[key as keyof ProposalFormValues];
+        //     return acc;
+        // }, {} as Partial<ProposalFormValues>);
+
+        // // Include required fields for API even if not dirty
+        // const finalDraftData = {
+        //     ...draftData,
+        //     name: formData.name || '',
+        //     amount: formData.amount || 0,
+        //     description: formData.description || '',
+        //     justification: formData.justification || '',
+        //     cost_breakdown: formData.cost_breakdown || '',
+        //     status: 'draft'
+        // } as ProposalFormValues;
+
+        // await handleSubmit(finalDraftData);
+
+    const startAutoFill = () => {
+        setIsAutofilling(true);
+
+        if (attachments.length > 0) {
+            toast.info("Extracting information from uploaded documents...");
+        } else if (formData.autofill_context?.trim()) {
+            toast.info("Generating suggestions based on provided context...");
+        } else {
+            toast.info("Generating smart suggestions...");
+        }
+
+        handleSmartAutoFill();
+
+        // Scroll to proposal details section with smooth animation
+        setTimeout(() => {
+            proposalDetailsRef.current?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }, 500);
+    }
+
+    const handleFilesSelected = (filesPayload: File[]) => {
+        if (filesPayload.length > 0) {
+            const files = Array.from(filesPayload || []);
+            handleFileUpload(files);
+        }
+    };
+
+    const handleFileRemove = () => {
+        handleFileUpload();
+    };
+
+    // Removed automatic autofill on attachment upload
+    // User must explicitly click the Smart Autofill button
+
+    // In edit mode, show loading only while fetching proposal data
+    if (isEditMode && isLoadingProposal) {
+        return (
+            <div className="px-6 py-4 flex items-center justify-center min-h-[400px]">
+                <div className="flex flex-col items-center gap-3">
+                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                    <p className="text-sm text-muted-foreground">Loading proposal...</p>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="px-4 py-3">
+            <form onSubmit={handleFormSubmit((data) => handleSubmit(data))} className="space-y-3 max-w-5xl">
+                {/* Error Display Banner */}
+                {submitError && (
+                    <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4 mb-4">
+                        <div className="flex items-start gap-3">
+                            <AlertCircle className="h-5 w-5 text-destructive mt-0.5 flex-shrink-0" />
+                            <div className="flex-1">
+                                <p className="text-sm font-medium text-destructive">
+                                    {submitError}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setSubmitError(null)}
+                                className="text-destructive/60 hover:text-destructive"
+                                aria-label="Dismiss error"
+                            >
+                                <X className="h-4 w-4" />
+                            </button>
+                        </div>
+                    </div>
+                )}
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {/* Category - Budgeted/Unbudgeted */}
+                    <div>
+                        <label className="block text-xs font-medium text-foreground mb-1">
+                            Category*
+                            {isEditMode && <span className="text-xs text-muted-foreground ml-1">(Read-only after creation)</span>}
+                        </label>
+                        <Select
+                            value={watch('category') || 'budgeted'}
+                            onValueChange={(value) => handleCategoryChange(value as 'budgeted' | 'unbudgeted')}
+                            options={[
+                                { value: 'budgeted', label: 'Budgeted' },
+                                { value: 'unbudgeted', label: 'Unbudgeted' }
+                            ]}
+                            size="sm"
+                            disabled={isEditMode}
+                        />
+                    </div>
+
+                    {/* Department Selector */}
+                    <div>
+                        <label className="block text-xs font-medium text-foreground mb-1">
+                            Department*
+                            {isEditMode && <span className="text-xs text-muted-foreground ml-1">(Read-only after creation)</span>}
+                        </label>
+                        <Select
+                            value={formData.department_id || undefined}
+                            onValueChange={(value) => setValue('department_id', value)}
+                            options={departments.map((dept: any) => ({
+                                value: dept.id,
+                                label: dept.name || dept.department_name || 'Unknown'
+                            }))}
+                            placeholder="Select Department..."
+                            size="sm"
+                            disabled={isEditMode || isLoadingDepartments}
+                        />
+                    </div>
+
+                    {/* AOP Project / Proposal Name - Dropdown for budgeted, text input for unbudgeted */}
+                    <div>
+                        {formData.category === 'budgeted' ? (
+                            <>
+                                <label className="block text-xs font-medium text-foreground mb-1">
+                                    AOP Project*
+                                    <span className="text-xs text-muted-foreground ml-1">
+                                        (Proposal name will be set from project)
+                                        {isEditMode && " - Read-only after creation"}
+                                    </span>
+                                </label>
+                                <Select
+                                    value={formData.aop_project_id || ''}
+                                    onValueChange={handleAOPProjectChange}
+                                    options={aopProjectOptions}
+                                    placeholder={isLoadingAOP ? "Loading AOP projects..." : aopProjectOptions.length === 0 ? "No AOP projects available" : "Select AOP Project"}
+                                    size="sm"
+                                    disabled={isLoadingAOP || isEditMode}
+                                />
+                            </>
+                        ) : (
+                            <div className="-mt-2">
+                                <AutofillFieldGroup
+                                    fieldKey="name"
+                                    label="Proposal Name *"
+                                    autofillData={autofillFieldData.name}
+                                    actionCallback={handleAutofillAction}
+                                    disabled={isAutofilling}
+                                >
+                                    <Input
+                                        value={formData.name}
+                                        onChange={(e) => updateFormData({ name: e.target.value })}
+                                        placeholder="Enter proposal name"
+                                        required
+                                        className="h-8 text-xs px-2"
+                                    />
+                                    {errors.name && (
+                                        <Description error>{errors.name.message}</Description>
+                                    )}
+                                </AutofillFieldGroup>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Budget Available - Show when Budgeted is selected */}
+                    {formData.category === 'budgeted' && (
+                        <div>
+                            <label className="block text-xs font-medium text-foreground mb-1">
+                                Budget Available (from AOP)
+                            </label>
+                            <Input
+                                type="text"
+                                value={(() => {
+                                    const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
+                                    if (selectedProject) {
+                                        const budget = selectedProject.planned || selectedProject.total_budget || 0;
+                                        return formatCurrency(budget);
+                                    }
+                                    return '';
+                                })()}
+                                readOnly
+                                className="h-7 text-xs px-2 py-1 bg-muted"
+                            />
+                        </div>
+                    )}
+
+                    {/* Budget Requested */}
+                    <div>
+                        <label className="block text-xs font-medium text-foreground mb-1">
+                            Budget Requested*
+                        </label>
+                        <Input
+                            type="number"
+                            step="1"
+                            min="1"
+                            placeholder="Enter absolute value"
+                            value={formData.amount || ''}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                const numValue = value === '' ? 0 : parseInt(value);
+                                setValue('amount', numValue);
+                            }}
+                            onBlur={(e) => {
+                                const value = e.target.value;
+                                const numValue = value === '' ? 0 : parseInt(value);
+                                if (!isNaN(numValue) && numValue > 0) {
+                                    setValue('amount', numValue);
+                                }
+                            }}
+                            required
+                            className="h-7 text-xs px-2 py-1"
+                        />
+                        {errors.amount && (
+                            <Description error>{errors.amount.message}</Description>
+                        )}
+                    </div>
+
+                    {/* Total Budget */}
+                    <div>
+                        <label className="block text-xs font-medium text-foreground mb-1">
+                            Total Budget
+                        </label>
+                        <Input
+                            type="number"
+                            step="1"
+                            min="0"
+                            placeholder="Enter total budget (optional)"
+                            value={formData.total_budget || ''}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                if (value === '') {
+                                    setValue('total_budget', undefined);
+                                } else {
+                                    const numValue = parseInt(value);
+                                    setValue('total_budget', numValue);
+                                }
+                            }}
+                            className="h-7 text-xs px-2 py-1"
+                        />
+                    </div>
+
+                    {/* Client-side Budget Check */}
+                    {/* Show if budget check exists OR if cross_util_type is already set (edit mode) */}
+                    {/* Only editable in draft status */}
+                    {(budgetCheck || (formData.cross_util_type && formData.cross_util_type !== 'none')) && (
+                        <div className="col-span-2">
+                            {!isDraftStatus && formData.cross_util_type && formData.cross_util_type !== 'none' ? (
+                                <div className="p-4 bg-blue-50 border border-blue-200 rounded-md">
+                                    <p className="text-sm font-medium text-blue-900">
+                                        Cross-Utilization: {formData.cross_util_type === 'internal' ? 'Internal (Same Department)' : 'External (Other Departments)'}
+                                    </p>
+                                    <p className="text-xs text-blue-700 mt-1">
+                                        Cross-utilization type cannot be changed after submission
+                                    </p>
+                                </div>
+                            ) : (
+                                <BudgetShortfallAlert
+                                    availableBudget={budgetCheck?.availableBudget || 0}
+                                    requestedAmount={budgetCheck?.requestedAmount || formData.amount}
+                                    shortfall={budgetCheck?.shortfall || 0}
+                                    crossUtilType={formData.cross_util_type || 'none'}
+                                    onCrossUtilTypeChange={(type) => setValue('cross_util_type', type)}
+                                    onInternalSelected={() => setShowInternalDialog(true)}
+                                    departmentId={formData.department_id}
+                                />
+                            )}
+                        </div>
+                    )}
+
+                    {/* Internal Cross-Util - Show selections summary */}
+                    {formData.cross_util_type === 'internal' && (
+                        <div className="col-span-2">
+                            <div className="p-4 bg-blue-50 border border-blue-200 rounded-md space-y-3">
+                                <div className="flex items-center justify-between">
+                                    <h3 className="text-sm font-semibold text-blue-900">
+                                        Internal Cross-Utilization
+                                    </h3>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => setShowInternalDialog(true)}
+                                        className="h-8 text-xs"
+                                    >
+                                        {formData.cross_util_initiator_selections && formData.cross_util_initiator_selections.length > 0 ? 'Edit Selections' : 'Select Projects'}
+                                    </Button>
+                                </div>
+                                
+                                {formData.cross_util_initiator_selections && formData.cross_util_initiator_selections.length > 0 ? (
+                                    <div className="space-y-2">
+                                        <p className="text-xs text-blue-700">
+                                            ✓ {formData.cross_util_initiator_selections.length} project(s) selected
+                                        </p>
+                                        <div className="space-y-1">
+                                            {formData.cross_util_initiator_selections.map((sel: any, idx: number) => (
+                                                <div key={idx} className="flex items-center justify-between text-xs bg-white rounded px-2 py-1.5">
+                                                    <span className="text-blue-900 font-medium">{sel.project_name}</span>
+                                                    <span className="text-blue-700 font-semibold">{sel.amount.toFixed(1)} L</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <div className="pt-2 border-t border-blue-200">
+                                            <div className="flex items-center justify-between text-sm">
+                                                <span className="text-blue-800 font-medium">Total:</span>
+                                                <span className="text-blue-900 font-bold">
+                                                    {formData.cross_util_initiator_selections.reduce((sum: number, s: any) => sum + s.amount, 0).toFixed(1)} L
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <p className="text-xs text-blue-700">
+                                        Click "Select Projects" to choose budget sources from your department
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                </div>
+
+                {/* Extract from Documents Section */}
+                <div className="border-t border-border/40 pt-2 mt-2 mb-2">
+                    <div className="p-2 rounded-lg bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border border-primary/20">
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                                <div className="p-1 rounded-md bg-primary/10">
+                                    <Sparkles className="h-3.5 w-3.5 text-primary" />
+                                </div>
+                                <div>
+                                    <span className="text-xs font-medium text-foreground">
+                                        Extract from Documents
+                                    </span>
+                                    <p className="text-[11px] text-muted-foreground">
+                                        Upload files to auto-fill fields below
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                {/* Accept All Button - Show when there are autofill suggestions */}
+                                {Object.keys(autofillFieldData).length > 0 && (
+                                    <Button
+                                        type="button"
+                                        onClick={() => {
+                                            // Accept all autofill suggestions
+                                            const count = Object.keys(autofillFieldData).length;
+                                            Object.keys(autofillFieldData).forEach(fieldKey => {
+                                                handleAutofillAction(fieldKey, 'accept');
+                                            });
+                                            toast.success(`Accepted ${count} suggestions`);
+                                        }}
+                                        variant="outline"
+                                        size="sm"
+                                        className="h-7 text-xs border-primary/40 text-primary hover:bg-primary/10"
+                                    >
+                                        <Check className="h-3 w-3 mr-1" />
+                                        Accept All ({Object.keys(autofillFieldData).length})
+                                    </Button>
+                                )}
+                                <Button
+                                    type="button"
+                                    onClick={() => setShowAutofillDialog(true)}
+                                    variant="default"
+                                    size="sm"
+                                    className="h-7 text-xs bg-primary hover:bg-primary/90 rounded-full"
+                                >
+                                    <Sparkles className="h-3 w-3 mr-1" />
+                                    Upload & Extract
+                                    {formData.files && formData.files.length > 0 && (
+                                        <span className="ml-1 px-1 py-0.5 text-[10px] rounded-full bg-primary-foreground/20">
+                                            {formData.files.length}
+                                        </span>
+                                    )}
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div ref={proposalDetailsRef} className='grid grid-cols-1 md:grid-cols-2 gap-3'>
+
+                    {/* Project Manager */}
+                    <AutofillFieldGroup
+                        fieldKey="pm_name"
+                        label="Project Manager"
+                        autofillData={autofillFieldData.pm_name}
+                        actionCallback={handleAutofillAction}
+                        disabled={isAutofilling}
+                    >
+                        <Input
+                            type="text"
+                            placeholder="Enter PM name"
+                            value={formData.pm_name || ''}
+                            onChange={(e) => setValue('pm_name', e.target.value)}
+                            className="h-7 text-xs px-2 py-1"
+                        />
+                    </AutofillFieldGroup>
+
+                    <AutofillFieldGroup
+                        fieldKey="proposal_no"
+                        label="Proposal Number"
+                        autofillData={autofillFieldData.proposal_no}
+                        actionCallback={handleAutofillAction}
+                        disabled={isAutofilling}
+                    >
+                        <Input
+                            type="text"
+                            value={formData.proposal_no || ''}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                updateFormData({ proposal_no: value || undefined });
+                            }}
+                            placeholder="Leave blank for auto-generation"
+                            className="h-7 text-xs px-2 py-1"
+                        />
+                    </AutofillFieldGroup>
+
+                    <AutofillFieldGroup
+                        fieldKey="payback_roi"
+                        label="Expected ROI (%)"
+                        autofillData={autofillFieldData.payback_roi}
+                        actionCallback={handleAutofillAction}
+                        disabled={isAutofilling}
+                    >
+                        <AutoResizeTextarea
+                            value={formData.payback_roi || ''}
+                            onChange={(e) => updateFormData({ payback_roi: e.target.value })}
+                            placeholder="e.g., 15% over 2 years"
+                            rows={2}
+                            className="text-xs px-2 py-1 min-h-[50px]"
+                        />
+                        {errors.payback_roi && (
+                            <Description error>{errors.payback_roi.message}</Description>
+                        )}
+                    </AutofillFieldGroup>
+
+                    <AutofillFieldGroup
+                        fieldKey="justification"
+                        label="Business Justification *"
+                        autofillData={autofillFieldData.justification}
+                        actionCallback={handleAutofillAction}
+                        disabled={isAutofilling}
+                    >
+                        <AutoResizeTextarea
+                            value={formData.justification}
+                            onChange={(e) => updateFormData({ justification: e.target.value })}
+                            placeholder="Explain business need, strategic alignment, and risk mitigation"
+                            rows={2}
+                            required
+                            className="text-xs px-2 py-1 min-h-[50px]"
+                        />
+                        {errors.justification && (
+                            <Description error>{errors.justification.message}</Description>
+                        )}
+
+                    </AutofillFieldGroup>
+                    <AutofillFieldGroup
+                        fieldKey="description"
+                        label="Description *"
+                        autofillData={autofillFieldData.description}
+                        actionCallback={handleAutofillAction}
+                        disabled={isAutofilling}
+                    >
+                        <AutoResizeTextarea
+                            value={formData.description}
+                            onChange={(e) => updateFormData({ description: e.target.value })}
+                            placeholder="Describe the proposal in detail"
+                            rows={2}
+                            required
+                            className="text-xs px-2 py-1 min-h-[50px]"
+                        />
+                        {errors.description && (
+                            <Description error>{errors.description.message}</Description>
+                        )}
+
+                    </AutofillFieldGroup>
+
+                    <AutofillFieldGroup
+                        fieldKey="cost_breakdown"
+                        label="Cost Breakdown"
+                        autofillData={autofillFieldData.cost_breakdown}
+                        actionCallback={handleAutofillAction}
+                        disabled={isAutofilling}
+                    >
+                        <AutoResizeTextarea
+                            value={formData.cost_breakdown}
+                            onChange={(e) => updateFormData({ cost_breakdown: e.target.value })}
+                            placeholder="Hardware, Software, service costs"
+                            rows={2}
+                            className="text-xs px-2 py-1 min-h-[50px]"
+                        />
+                    </AutofillFieldGroup>
+
+                    {/* Proposed Start Date */}
+                    <AutofillFieldGroup
+                        fieldKey="proposed_start_date"
+                        label="Proposed Start Date"
+                        autofillData={autofillFieldData.proposed_start_date}
+                        actionCallback={handleAutofillAction}
+                        disabled={isAutofilling}
+                    >
+                        <Input
+                            type="date"
+                            value={formData.proposed_start_date || ''}
+                            onChange={(e) => setValue('proposed_start_date', e.target.value)}
+                            className="h-7 text-xs px-2 py-1"
+                        />
+                    </AutofillFieldGroup>
+
+                    {/* Proposed End Date */}
+                    <AutofillFieldGroup
+                        fieldKey="proposed_end_date"
+                        label="Proposed End Date"
+                        autofillData={autofillFieldData.proposed_end_date}
+                        actionCallback={handleAutofillAction}
+                        disabled={isAutofilling}
+                    >
+                        <Input
+                            type="date"
+                            value={formData.proposed_end_date || ''}
+                            onChange={(e) => setValue('proposed_end_date', e.target.value)}
+                            className="h-7 text-xs px-2 py-1"
+                        />
+                    </AutofillFieldGroup>
+
+                </div>
+
+                {/* Linear-style footer with buttons */}
+                <div className="flex items-center justify-end gap-2 pt-4 border-t">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        disabled={isLoading}
+                        className="h-9 text-sm"
+                        onClick={() => {
+                            if (onCancel) {
+                                onCancel();
+                            } else {
+                                resetFormData();
+                            }
+                        }}
+                    >
+                        Cancel
+                    </Button>
+                    {!isEditMode ? (
+                        <>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                disabled={isLoading || workflowError}
+                                className="h-9 text-sm"
+                                onClick={handleSaveAsDraft}
+                                title={workflowError ? "Please configure the workflow before saving" : undefined}
+                            >
+                                Save as Draft
+                            </Button>
+                            <Button
+                                type="submit"
+                                disabled={isLoading || isLoadingProposal || workflowError}
+                                className="h-9 text-sm"
+                                title={workflowError ? "Please configure the workflow before submitting" : undefined}
+                            >
+                                Submit
+                            </Button>
+                        </>
+                    ) : (
+                        <>
+                            <Button
+                                type="submit"
+                                variant="outline"
+                                disabled={isLoading || isLoadingProposal}
+                                className="h-9 text-sm"
+                                title="Save changes to proposal (does not submit for approval)"
+                            >
+                                Update
+                            </Button>
+                            {/* Only show "Submit for Approval" button if proposal is in draft status */}
+                            {existingProposal?.status === 'draft' && (
+                                <Button
+                                    type="button"
+                                    disabled={isLoading || workflowError}
+                                    className="h-9 text-sm"
+                                    onClick={handleSubmitForApproval}
+                                    title={workflowError ? "Please configure the workflow before submitting" : "Update and submit proposal for approval workflow"}
+                                >
+                                    Submit for Approval
+                                </Button>
+                            )}
+                        </>
+                    )}
+                </div>
+            </form>
+            
+            {/* Internal Cross-Util Dialog */}
+            <InternalCrossUtilDialog
+                isOpen={showInternalDialog}
+                onClose={() => setShowInternalDialog(false)}
+                projects={
+                    // Filter AOP projects to only show those from selected department
+                    // Exclude the currently selected project (can't allocate from itself)
+                    aopProjects.filter((p: any) => 
+                        p.department_id === formData.department_id && 
+                        p.id !== formData.aop_project_id
+                    ).map((p: any) => ({
+                        id: p.id,
+                        project_name: p.name || p.project_name,
+                        project_no: p.project_no,
+                        available_budget: p.planned || p.total_budget || 0,
+                        department_id: p.department_id
+                    }))
+                }
+                shortfallAmount={budgetCheck?.shortfall || 0}
+                onConfirm={(selections) => {
+                    setValue('cross_util_initiator_selections', selections);
+                    setShowInternalDialog(false);
+                }}
+            />
+
+            {/* Smart Autofill Dialog */}
+            <Dialog open={showAutofillDialog} onOpenChange={setShowAutofillDialog}>
+                <DialogContent className="sm:max-w-[600px]">
+                    <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2">
+                            <Sparkles className="h-4 w-4 text-primary" />
+                            Smart Autofill
+                        </DialogTitle>
+                    </DialogHeader>
+
+                    <div className="space-y-4 py-4">
+                        {/* Inline Tip */}
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/30 rounded-md p-2">
+                            <span className="text-sm">💡</span>
+                            <p>Upload documents to automatically extract proposal details using AI</p>
+                        </div>
+
+                        {/* File Upload */}
+                        <div>
+                            <label className="block text-xs font-medium text-foreground mb-2">
+                                Upload Documents
+                            </label>
+                            <FileUpload
+                                onFilesSelected={handleFilesSelected}
+                                onFileRemove={handleFileRemove}
+                                maxFiles={5}
+                                multiple={true}
+                                acceptedFileTypes={['.pdf', '.doc', '.docx', '.txt', '.md', '.xls', '.xlsx', '.ppt', '.pptx']}
+                            />
+                        </div>
+
+                        {/* Context Textarea */}
+                        <div>
+                            <label className="block text-xs font-medium text-foreground mb-2">
+                                Additional Context (Optional)
+                            </label>
+                            <Textarea
+                                value={formData.autofill_context || ''}
+                                onChange={(e) => updateFormData({ autofill_context: e.target.value })}
+                                placeholder="Provide any additional context to help extract relevant information"
+                                className="text-xs min-h-[80px] resize-none"
+                            />
+                        </div>
+                    </div>
+
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setShowAutofillDialog(false)}
+                            disabled={isAutofilling}
+                            className="h-8 text-xs"
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            type="button"
+                            onClick={() => {
+                                startAutoFill();
+                                setShowAutofillDialog(false);
+                            }}
+                            disabled={isLoading || isAutofilling || !formData.files || formData.files.length === 0}
+                            size="sm"
+                            className="h-8 text-xs"
+                        >
+                            {isAutofilling ? (
+                                <>
+                                    <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                                    Extracting...
+                                </>
+                            ) : (
+                                <>
+                                    <Sparkles className="h-3 w-3 mr-1" />
+                                    Extract & Fill
+                                </>
+                            )}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </div>
+    )
+}

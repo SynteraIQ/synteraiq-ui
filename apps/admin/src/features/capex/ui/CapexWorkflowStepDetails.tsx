@@ -1,6 +1,6 @@
 'use client';
 
-import { WorkflowStepStatus } from '@/src/features/workflow-builder/api/use-fetch-workflow-running-status';
+import { WorkflowStepStatus } from '@/src/features/shared/workflow-builder/api/use-fetch-workflow-running-status';
 import { Badge, Button, Card, ScrollArea } from '@synteraiq/design-system';
 import { X, Calendar, User, DollarSign, AlertCircle, Clock, TrendingUp, FileText } from 'lucide-react';
 import type { Node } from '@xyflow/react';

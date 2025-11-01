@@ -1,6 +1,6 @@
 import { ProposalInsightsPanel } from "./ProposalInsightsPanel";
 import { useProposalIQ } from "@/src/providers/ProposalIQContext";
-import { FiscalYearToggle } from "@/src/features/budget/ui/FiscalYearToggle/FiscalYearToggle";
+import { FiscalYearToggle } from "@/src/features/shared/budget/ui/FiscalYearToggle/FiscalYearToggle";
 
 export const ProposalInsightsSidebar = () => {
     const { proposals, fiscalYear, setFiscalYear } = useProposalIQ();

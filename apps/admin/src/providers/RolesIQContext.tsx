@@ -1,12 +1,12 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
-import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
+import { useFetchRoles } from '@/src/features/shared/auth/api/useFetchRoles';
 import { PERMISSIONS, Role, DeleteRoleDialog } from '@synteraiq/compliance-iq';
 import { useIQContext } from '@/src/hooks/useIQContext';
 import { useIqPanel } from '@synteraiq/design-system';
 import { useDebounce } from '@/src/hooks/useDebounce';
-import { useMutateDeleteRole } from '@/src/features/compliance/api/useMutateDeleteRole';
+import { useMutateDeleteRole } from '@/src/features/shared/compliance/api/useMutateDeleteRole';
 import { toast } from 'sonner';
 import { usePermissions } from '../features/compliance/hooks/use-permissions';
 

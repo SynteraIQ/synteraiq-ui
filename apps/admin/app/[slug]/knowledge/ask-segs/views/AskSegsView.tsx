@@ -1,8 +1,8 @@
 'use client';
 
-import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
-import { useFetchAllFAQs } from '@/src/features/knowledge/api/useFetchAllFAQs';
-import { SizeToggle } from '@/src/features/size-mode/ui/SizeModeToggler';
+import { useFetchKnowledgeDocuments } from '@/src/features/shared/knowledge/api/useFetchKnowledgeDocuments';
+import { useFetchAllFAQs } from '@/src/features/shared/knowledge/api/useFetchAllFAQs';
+import { SizeToggle } from '@/src/features/shared/size-mode/ui/SizeModeToggler';
 import {
   Button,
   DropdownMenu,
@@ -25,9 +25,9 @@ import { AGLTopicsSidebar } from '../components/AGLTopicsSidebar';
 import { SegsChat, SegsChatHandle } from '../components/SegsChat';
 import { SegsFAQSidebar } from '../components/SegsFAQSidebar';
 import { useAuth } from '@/src/providers/AuthContext';
-import { useWorkspaceContext } from '@/src/features/workspace/hooks/useWorkspaceContext';
-import { TopicItemWithDocuments } from '@/src/features/knowledge/model/types';
-import { DEFAULT_MANUAL_TAG } from '@/src/features/knowledge/model/constants';
+import { useWorkspaceContext } from '@/src/features/shared/workspace/hooks/useWorkspaceContext';
+import { TopicItemWithDocuments } from '@/src/features/shared/knowledge/model/types';
+import { DEFAULT_MANUAL_TAG } from '@/src/features/shared/knowledge/model/constants';
 import React from 'react';
 
 interface AskSegsViewProps {

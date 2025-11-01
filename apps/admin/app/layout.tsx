@@ -1,4 +1,4 @@
-import { SizeModeProvider } from "@/src/features/size-mode/provider/SizeModeContext";
+import { SizeModeProvider } from "@/src/features/shared/size-mode/provider/SizeModeContext";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Toaster } from 'sonner';

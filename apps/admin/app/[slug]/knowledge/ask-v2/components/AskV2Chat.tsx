@@ -13,9 +13,9 @@ import {
   Badge,
 } from '@synteraiq/design-system';
 import { Send, Loader2, Trash2, ExternalLink, FileText, MessageCircle } from 'lucide-react';
-import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
-import { VoiceInputBar } from '@/src/features/chat/ui/VoiceInputBar';
-import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
+import { useMutateAskDocuments } from '@/src/features/shared/knowledge/api/useMutateAskQuestion';
+import { VoiceInputBar } from '@/src/features/shared/chat/ui/VoiceInputBar';
+import { KnowledgeDocument } from '@/src/features/shared/knowledge/model/types';
 import { DocumentViewerSlider } from './DocumentViewerSlider';
 
 interface Citation {

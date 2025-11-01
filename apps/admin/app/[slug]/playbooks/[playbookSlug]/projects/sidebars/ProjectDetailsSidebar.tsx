@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useProjectIQ } from '@/src/providers/ProjectIQContext';
-import { useFetchAOPProjectDetail } from '@/src/features/finance/aop/api/useFetchAOPProjectDetail';
+import { useFetchAOPProjectDetail } from '@/src/features/capex/finance/aop/api/useFetchAOPProjectDetail';
 
 interface RouteParams {
   slug?: string;

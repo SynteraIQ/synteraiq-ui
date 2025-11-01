@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import type { QuickAction } from '@/src/config/iq-quick-actions';
 import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
-import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
+import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
 
 /**
  * Hook to get quick actions filtered by user permissions

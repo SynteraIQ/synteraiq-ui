@@ -1,6 +1,6 @@
 'use client';
 
-import { User /* IQModulesData */ } from '@/src/features/auth/model/types';
+import { User /* IQModulesData */ } from '@/src/features/shared/auth/model/types';
 import { usePathname } from 'next/navigation';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import { authStorage } from '../features/auth/utils/auth-storage';

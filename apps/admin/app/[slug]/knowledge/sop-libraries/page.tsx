@@ -4,7 +4,7 @@ import { use } from 'react';
 import { DocumentLibraryView } from '../views/DocumentLibraryView';
 import { DocumentLibraryViewMobile } from '../views/DocumentLibraryViewMobile';
 import { useIsMobile } from '@/src/hooks/useIsMobile';
-import { DEFAULT_SOP_TAG } from '@/src/features/knowledge/model/constants';
+import { DEFAULT_SOP_TAG } from '@/src/features/shared/knowledge/model/constants';
 
 interface SOPLibrariesPageProps {
   params: Promise<{

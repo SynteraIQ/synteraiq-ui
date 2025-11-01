@@ -1,14 +1,14 @@
 import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
-import { ApprovalsList } from '@/src/features/approvals/ui/ApprovalsList/ApprovalsList';
+import { ApprovalsList } from '@/src/features/capex/approvals/ui/ApprovalsList/ApprovalsList';
 import { useIqPanel } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../../components/PlaybookIQPanelView';
 import { ApprovalDetailsSidebar } from '../../sidebars/ApprovalDetailsSidebar';
 import { ApprovalInsightsSidebar } from '../../sidebars/ApprovalInsightsSidebar';
 import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar';
 import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
-import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
-import type { Approval } from '@/src/features/approvals/model/types';
+import type { Approval } from '@/src/features/capex/approvals/model/types';
 
 export const ApprovalsListViewComponent = () => {
     const { handleActionExecution } = useIqPanel();

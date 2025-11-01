@@ -5,7 +5,7 @@
  */
 
 import { env } from '@/config/env';
-import { authStorage } from '@/src/features/auth/utils/auth-storage';
+import { authStorage } from '@/src/features/shared/auth/utils/auth-storage';
 
 export interface MicrosoftServiceStatus {
   id: string;

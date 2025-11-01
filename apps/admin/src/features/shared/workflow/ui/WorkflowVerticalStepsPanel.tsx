@@ -1,0 +1,466 @@
+import { Loading, beautifyText, cn, formatDateCompact, Badge, formatCurrency, Button } from "@synteraiq/design-system";
+import { Check, Clock, X, Minus, CircleDot, AlertCircle, CalendarClock, UserCheck, XCircle, AlertTriangle, ExternalLink } from "lucide-react";
+import { useFetchWorkflowSteps } from "../api/useFetchWorkflowStatus";
+import { buildFormattedWorkflowSteps } from "../utils/step-utils";
+import { useMemo } from "react";
+import { WorkflowStep } from "../model/types";
+import { getWorkflowStyle } from "../utils/style";
+import { WorkflowStatus } from "../model/types";
+import React from "react";
+import { WorkflowBadge } from "./WorkflowBadge";
+import { extractStringField } from "@/src/utils/workflow-progress-utils";
+import { useRouter } from 'next/navigation';
+import { useFetchCrossUtilByProposal } from "@/src/features/capex/finance/cross-utilization/api/useFetchCrossUtilByProposal";
+
+function StepIcon({ status }: { status: WorkflowStatus }) {
+    const style = getWorkflowStyle(status);
+
+    return (
+        <div className={cn("w-6 h-6 rounded-full flex items-center justify-center", style.textColor, style.bg)}>
+            {React.cloneElement(style.icon, { className: "w-3.5 h-3.5" })}
+        </div>
+    );
+
+
+}
+
+export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowInstanceId?: string | null }) => {
+    const router = useRouter();
+    const { data: workflowResponse, isLoading, error } = useFetchWorkflowSteps(workflowInstanceId);
+
+    const steps: WorkflowStep[] = useMemo(() => {
+        return buildFormattedWorkflowSteps(workflowResponse?.steps) || [];
+    }, [workflowResponse?.steps]);
+
+    // Fetch cross-util request for this proposal (if it exists)
+    const proposalId = workflowResponse?.entity_id;
+    const { data: crossUtilRequest } = useFetchCrossUtilByProposal({
+        proposalId: proposalId || '',
+        enabled: !!proposalId
+    });
+
+    console.log('🔍 WorkflowPanel:', {
+        proposalId,
+        hasCrossUtilRequest: !!crossUtilRequest,
+        crossUtilRequestId: crossUtilRequest?.id,
+    });
+
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-center h-full">
+                <Loading />
+            </div>
+        );
+    }
+
+    if (error) {
+        const errorMessage = (error as Error).message;
+        if (errorMessage.includes('not found')) {
+            return (
+                <div className="text-muted-foreground text-xs space-y-1">
+                    <p>Workflow not yet created</p>
+                    <p className="text-xs opacity-60">Submit the proposal to start approval workflow</p>
+                </div>
+            );
+        }
+        return (
+            <p className="text-muted-foreground text-xs">Unable to load workflow status</p>
+        );
+    }
+
+    if (!workflowInstanceId) {
+        return (
+            <div className="text-muted-foreground text-xs space-y-1">
+                <p>Workflow not yet created</p>
+                <p className="text-xs opacity-60">Submit the proposal to start approval workflow</p>
+            </div>
+        );
+    }
+
+    if (!steps || steps.length === 0) {
+        return (
+            <div className="text-muted-foreground text-xs space-y-1">
+                <p>Workflow steps loading...</p>
+                <p className="text-xs opacity-60">Please wait while we fetch the workflow details</p>
+            </div>
+        );
+    }
+
+    const ListItem = ({ label, children }: { label: string, children: React.ReactNode }) => {
+        // Ensure children is not an object that would cause rendering issues
+        let safeChildren = children;
+        if (typeof children === 'object' && children !== null && !React.isValidElement(children) && !Array.isArray(children)) {
+            safeChildren = extractStringField(children as any);
+        }
+
+        return (
+            <div className="flex flex-col">
+
+                <p className="text-xs font-medium text-muted-foreground">
+                    {label}
+                </p>
+                <div className="text-xs">
+                    {safeChildren || '-'}
+                </div>
+            </div>
+        );
+    }
+
+    const buildStepName = (step: WorkflowStep) => {
+        if (step.assigned_to) {
+            // Ensure assigned_to is a string, not an object
+            const assignedTo = extractStringField(step.assigned_to);
+            return `${assignedTo} - (${step.step_name})`;
+        }
+
+        return step.step_name;
+    }
+
+    const getSLAStatusColor = (status?: string) => {
+        switch (status) {
+            case 'on_track': return 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-950';
+            case 'at_risk': return 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950';
+            case 'breached': return 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950';
+            default: return 'text-muted-foreground';
+        }
+    }
+
+    return (
+        <div className="space-y-0">
+            {steps.map((step, index) => {
+                const style = getWorkflowStyle(step.status);
+
+                return (
+                    <div key={index} className="relative">
+                        {/* Connector Line */}
+                        {index < steps.length - 1 && (
+                            <div
+                                className={cn(
+                                    "absolute left-[10.5px] top-6 w-0.5 h-[calc(100%-0.5rem)]",
+                                    style.bg,
+                                    style.color,
+
+                                )}
+                            />
+                        )}
+
+                        {/* Step Item */}
+                        <div className="flex gap-3 pb-6">
+                            {/* Icon */}
+                            <div className="flex-shrink-0 mt-0.5">
+                                <StepIcon status={step.status} />
+                            </div>
+
+                            {/* Content */}
+                            <div className="flex-1 min-w-0 space-y-2">
+                                {/* User and Role */}
+                                <div className="flex items-start justify-between">
+                                    <div className="flex-1">
+                                        <p className="text-md font-medium text-foreground">
+                                            {typeof buildStepName(step) === 'object' ? extractStringField(buildStepName(step)) : buildStepName(step)}
+                                        </p>
+                                    </div>
+                                    
+                                    {/* Due Date and Overdue Indicator */}
+                                    {step.due_date && (
+                                        <div className="flex items-center gap-1 ml-2">
+                                            {step.is_overdue ? (
+                                                <Badge className="bg-red-50 dark:bg-red-950 text-red-600 dark:text-red-400 text-xs">
+                                                    <AlertCircle className="h-3 w-3 mr-1" />
+                                                    Overdue
+                                                </Badge>
+                                            ) : (
+                                                <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                                    <CalendarClock className="h-3 w-3" />
+                                                    <span>Due: {step.due_date_display || (step.due_date ? formatDateCompact(step.due_date) : '')}</span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Completion Progress */}
+                                {step.completion_percentage !== undefined && step.completion_percentage > 0 && step.status === 'running' && (
+                                    <div className="space-y-1">
+                                        <div className="flex items-center justify-between text-xs">
+                                            <span className="text-muted-foreground">Progress</span>
+                                            <span className="font-medium">{step.completion_percentage}%</span>
+                                        </div>
+                                        <div className="w-full bg-muted rounded-full h-1.5">
+                                            <div
+                                                className="bg-primary h-1.5 rounded-full transition-all"
+                                                style={{ width: `${step.completion_percentage}%` }}
+                                            />
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* SLA Status */}
+                                {step.sla_status && (
+                                    <div className={cn("inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium", getSLAStatusColor(step.sla_status))}>
+                                        {step.sla_status === 'breached' && <AlertTriangle className="h-3 w-3" />}
+                                        {step.sla_status === 'at_risk' && <AlertCircle className="h-3 w-3" />}
+                                        {step.sla_status === 'on_track' && <Clock className="h-3 w-3" />}
+                                        SLA: {step.sla_status.replace('_', ' ')}
+                                    </div>
+                                )}
+
+                                <div className="flex grid grid-cols-1 xl:grid-cols-2 gap-2">
+                                    <ListItem label="Assigned On">
+                                        <div className="space-y-0.5">
+                                            <div>{step.assigned_on_display || 
+                                                 (step.assigned_on ? formatDateCompact(step.assigned_on) : 
+                                                  step.started_at_display || 
+                                                  (step.started_at ? formatDateCompact(step.started_at) : '-'))}</div>
+                                            {step.assigned_on_relative && (
+                                                <div className="text-[10px] text-muted-foreground/70">
+                                                    {step.assigned_on_relative}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </ListItem>
+                                    
+                                    {/* Enhanced Completed/Approved By Info */}
+                                    {step.status === 'completed' && step.completed_by_name ? (
+                                        <ListItem label="Approved By">
+                                            <div className="flex items-center gap-1">
+                                                <UserCheck className="h-3 w-3 text-green-600" />
+                                                <div className="space-y-0.5">
+                                                    <div>{step.completed_by_name}</div>
+                                                    {step.completed_at_display && (
+                                                        <div className="text-[10px] text-muted-foreground/70">
+                                                            {step.completed_at_display}
+                                                            {step.completed_at_relative && ` • ${step.completed_at_relative}`}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </ListItem>
+                                    ) : step.status === 'completed' && step.approved_by ? (
+                                        <ListItem label="Approved By">
+                                            <div className="flex items-center gap-1">
+                                                <UserCheck className="h-3 w-3 text-green-600" />
+                                                <span>{extractStringField(step.approved_by)}</span>
+                                            </div>
+                                        </ListItem>
+                                    ) : (
+                                        <ListItem label="Completed On">{step.completed_at_display || (step.completed_at ? formatDateCompact(step.completed_at) : '-')}</ListItem>
+                                    )}
+
+                                    {/* Step Context Info - Subtle display */}
+                                    {/* Days Pending for active steps */}
+                                    {step.status === 'pending' && step.days_pending !== undefined && step.days_pending > 0 && (
+                                        <ListItem label="Days Pending">
+                                            <div className="flex items-center gap-1">
+                                                <Clock className="h-3 w-3 text-amber-600" />
+                                                <span className="text-amber-600 font-medium">{step.days_pending}d</span>
+                                            </div>
+                                        </ListItem>
+                                    )}
+                                    
+                                    
+                                    {step.metadata?.eligible_approvers && step.metadata.eligible_approvers.length > 0 && (
+                                        <ListItem label="Eligible Approvers">{step.metadata.eligible_approvers.length} approver(s)</ListItem>
+                                    )}
+                                    
+                                    {/* Rejection Reason */}
+                                    {step.status === 'failed' && step.rejection_reason && (
+                                        <div className="col-span-2">
+                                            <ListItem label="Rejection Reason">
+                                                <div className="flex items-start gap-1 text-red-600 dark:text-red-400">
+                                                    <XCircle className="h-3 w-3 mt-0.5 flex-shrink-0" />
+                                                    <span>{extractStringField(step.rejection_reason)}</span>
+                                                </div>
+                                            </ListItem>
+                                        </div>
+                                    )}
+                                    
+                                    {/* Approval Conditions */}
+                                    {step.conditions && step.conditions.length > 0 && (
+                                        <div className="col-span-2">
+                                            <ListItem label="Conditions">
+                                                <ul className="list-disc list-inside space-y-0.5">
+                                                    {step.conditions.map((condition, idx) => (
+                                                        <li key={idx} className="text-xs">
+                                                            {typeof condition === 'object' ? extractStringField(condition) : condition}
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            </ListItem>
+                                        </div>
+                                    )}
+                                    
+                                    {/* Actions Taken */}
+                                    {step.actions_taken && step.actions_taken.length > 0 && (
+                                        <div className="col-span-2">
+                                            <ListItem label="Actions Taken">
+                                                <ul className="list-disc list-inside space-y-0.5">
+                                                    {step.actions_taken.map((action, idx) => (
+                                                        <li key={idx} className="text-xs">
+                                                            {typeof action === 'object' ? extractStringField(action) : action}
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            </ListItem>
+                                        </div>
+                                    )}
+
+                                    {/* Cross-Utilization Metadata Display */}
+                                    {(step.context?.metadata?.is_cross_util_step || step.metadata?.is_cross_util_step) && (
+                                        <>
+                                            <div className="col-span-2">
+                                                <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg p-3 space-y-2">
+                                                    <div className="flex items-center gap-2 mb-2">
+                                                        <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
+                                                        <span className="text-sm font-medium text-amber-800 dark:text-amber-200">Cross-Utilization Details</span>
+                                                    </div>
+                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                                                        {(() => {
+                                                            const metadata = step.context?.metadata || step.metadata || {};
+                                                            return (
+                                                                <>
+                                                                    {metadata.required_amount && (
+                                                                        <ListItem label="Required Amount">
+                                                                            <span className="font-medium text-green-700 dark:text-green-400">
+                                                                                {formatCurrency(metadata.required_amount)}
+                                                                            </span>
+                                                                        </ListItem>
+                                                                    )}
+                                                                    {metadata.shortfall_amount !== undefined && metadata.shortfall_amount > 0 && (
+                                                                        <ListItem label="Shortfall Amount">
+                                                                            <span className="font-medium text-red-700 dark:text-red-400">
+                                                                                {formatCurrency(metadata.shortfall_amount)}
+                                                                            </span>
+                                                                        </ListItem>
+                                                                    )}
+                                                                    {metadata.cross_util_action && (
+                                                                        <ListItem label="Action Required">
+                                                                            <span className="font-medium text-blue-700 dark:text-blue-400">
+                                                                                {beautifyText(metadata.cross_util_action)}
+                                                                            </span>
+                                                                        </ListItem>
+                                                                    )}
+                                                                    {metadata.business_role_name && (
+                                                                        <ListItem label="Business Role">
+                                                                            <span className="font-medium">
+                                                                                {metadata.business_role_name}
+                                                                            </span>
+                                                                        </ListItem>
+                                                                    )}
+                                                                    {metadata.description && (
+                                                                        <div className="col-span-2">
+                                                                            <ListItem label="Description">
+                                                                                <span className="text-muted-foreground">
+                                                                                    {metadata.description}
+                                                                                </span>
+                                                                            </ListItem>
+                                                                        </div>
+                                                                    )}
+                                                                </>
+                                                            );
+                                                        })()}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </>
+                                    )}
+
+                                    {Object.entries(step.metadata || {}).map(([key, value]) => {
+                                        // Skip amount field as it's shown at workflow level
+                                        if (key === 'amount') return null;
+                                        
+                                        // Only render primitive values, skip objects/arrays
+                                        if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+                                            // For objects, try to extract a meaningful string value
+                                            const stringValue = extractStringField(value);
+                                            if (stringValue) {
+                                                return (
+                                                    <ListItem key={key} label={beautifyText(key)}>
+                                                        {stringValue}
+                                                    </ListItem>
+                                                );
+                                            }
+                                            return null;
+                                        }
+                                        if (Array.isArray(value)) {
+                                            return null; // Skip arrays for now
+                                        }
+                                        return (
+                                            <ListItem key={key} label={beautifyText(key)}>
+                                                {String(value)}
+                                            </ListItem>
+                                        );
+                                    })}
+                                </div>
+
+                                {/* Status Badge and Parallel Indicator */}
+                                <div className="flex items-center gap-2 flex-wrap">
+                                    <WorkflowBadge
+                                        status={step.status}
+                                        statusDisplay={step.status_display || step.status_label}
+                                    />
+                                    {step.is_parallel && (
+                                        <Badge className="bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 text-xs">
+                                            Parallel Approval
+                                        </Badge>
+                                    )}
+                                    
+                                    {/* Cross-Utilization Link (for HOD/SPG steps) */}
+                                    {console.log('🔍 Step check:', {
+                                        stepName: step.step_name,
+                                        stepId: step.step_id,
+                                        isCrossUtilStep: step.context?.metadata?.is_cross_util_step,
+                                        crossUtilRequestId: step.context?.metadata?.cross_util_request_id,
+                                        hasCrossUtilRequest: !!crossUtilRequest,
+                                        fullStep: step,
+                                    })}
+                                    {step.context?.metadata?.is_cross_util_step && (
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                const currentPath = window.location.pathname;
+                                                const accountSlug = currentPath.split('/')[1]; // Get account slug from URL
+                                                // Get cross_util_request_id from step metadata
+                                                const crossUtilRequestId = step.context?.metadata?.cross_util_request_id;
+                                                if (!crossUtilRequestId) {
+                                                    console.error('No cross_util_request_id in step metadata');
+                                                    return;
+                                                }
+                                                // Pass stepAction from metadata to show correct form (HOD vs SPG)
+                                                const stepAction = step.context?.metadata?.cross_util_action || '';
+                                                const url = `/${accountSlug}/finance/capex/cross-utilization/${crossUtilRequestId}?stepAction=${stepAction}&stepId=${step.id}`;
+                                                router.push(url);
+                                            }}
+                                            className="h-6 px-2 text-xs text-amber-600 hover:text-amber-700 gap-1 border border-amber-200 bg-amber-50 hover:bg-amber-100"
+                                            title="View cross-utilization request"
+                                        >
+                                            <ExternalLink className="h-3 w-3" />
+                                            <span>Cross-Util #{(step.context?.metadata?.cross_util_request_id || '').slice(0, 8)}</span>
+                                        </Button>
+                                    )}
+                                    
+                                    {/* Workflow URL Link */}
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            router.push(`/approvals/finance/capex/workflow?workflow_run_id=${workflowInstanceId}&step_id=${step.step_id || step.id}`);
+                                        }}
+                                        className="h-6 px-2 text-xs text-primary hover:text-primary/80 gap-1"
+                                        title="View workflow details"
+                                    >
+                                        <ExternalLink className="h-3 w-3" />
+                                        <span>View Details</span>
+                                    </Button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )
+            })}
+        </div>
+    );
+}

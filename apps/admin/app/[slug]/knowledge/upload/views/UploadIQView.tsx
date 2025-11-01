@@ -1,13 +1,13 @@
 'use client';
 
-import { useFetchDocumentTags } from '@/src/features/knowledge/api/useFetchDocumentTags';
-import { useMutateKnowledgeDocumentDelete } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentDelete';
-import { useMutateKnowledgeDocumentIngest } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentIngest';
-import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
-import { DocumentDetails } from '@/src/features/knowledge/ui/DocumentDetails/DocumentDetails';
-import { DocumentFilters } from '@/src/features/knowledge/ui/DocumentFilters/DocumentFilters';
-import { KnowledgeDocumentUpload } from '@/src/features/knowledge/ui/KnowledgeDocumentUpload/KnowledgeDocumentUpload';
-import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
+import { useFetchDocumentTags } from '@/src/features/shared/knowledge/api/useFetchDocumentTags';
+import { useMutateKnowledgeDocumentDelete } from '@/src/features/shared/knowledge/api/useMutateKnowledgeDocumentDelete';
+import { useMutateKnowledgeDocumentIngest } from '@/src/features/shared/knowledge/api/useMutateKnowledgeDocumentIngest';
+import { KnowledgeDocument } from '@/src/features/shared/knowledge/model/types';
+import { DocumentDetails } from '@/src/features/shared/knowledge/ui/DocumentDetails/DocumentDetails';
+import { DocumentFilters } from '@/src/features/shared/knowledge/ui/DocumentFilters/DocumentFilters';
+import { KnowledgeDocumentUpload } from '@/src/features/shared/knowledge/ui/KnowledgeDocumentUpload/KnowledgeDocumentUpload';
+import { useFetchDepartments } from '@/src/features/shared/auth/api/useFetchDepartments';
 import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQContext';
 import { calculateDocumentStats } from '@/src/utils/document-stats-utils';
 import { getStatusBadge } from '@/src/utils/document-status-utils';

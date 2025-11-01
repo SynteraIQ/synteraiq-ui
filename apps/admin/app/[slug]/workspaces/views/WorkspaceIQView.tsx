@@ -1,7 +1,7 @@
 'use client';
 
-import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
-import { useHasWorkspaces } from '@/src/features/workspace/hooks/useWorkspaces';
+import { useFetchWorkspaces } from '@/src/features/shared/compliance/api/use-fetch-workspaces';
+import { useHasWorkspaces } from '@/src/features/shared/workspace/hooks/useWorkspaces';
 import { useSlug } from '@/src/providers/SlugContext';
 import {
   Badge,

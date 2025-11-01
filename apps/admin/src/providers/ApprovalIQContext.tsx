@@ -1,8 +1,8 @@
 'use client';
 
-import { useApprovalList, useApprovalAction } from '@/src/features/approvals/api/useApprovalsApi';
-import { Approval, ApprovalAction, ApprovalActions } from '@/src/features/approvals/model/types';
-import { ProposalStatus } from '@/src/features/proposals/model/types';
+import { useApprovalList, useApprovalAction } from '@/src/features/capex/approvals/api/useApprovalsApi';
+import { Approval, ApprovalAction, ApprovalActions } from '@/src/features/capex/approvals/model/types';
+import { ProposalStatus } from '@/src/features/capex/proposals/model/types';
 import { showErrorToast } from '@/src/utils/error-handler';
 import { useIqPanel } from '@synteraiq/design-system';
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';

@@ -4,7 +4,7 @@
  * Handles fetching available integration providers and managing user connections
  */
 
-import { authStorage } from '@/src/features/auth/utils/auth-storage';
+import { authStorage } from '@/src/features/shared/auth/utils/auth-storage';
 import { env } from '@/config/env';
 
 /**

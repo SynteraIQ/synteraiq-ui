@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState } from 'react';
-import type { CrossUtilizationRequest } from '@/src/features/finance/cross-utilization/model/types';
+import type { CrossUtilizationRequest } from '@/src/features/capex/finance/cross-utilization/model/types';
 
 interface CrossUtilIQContextType {
   selectedRequest: CrossUtilizationRequest | null;

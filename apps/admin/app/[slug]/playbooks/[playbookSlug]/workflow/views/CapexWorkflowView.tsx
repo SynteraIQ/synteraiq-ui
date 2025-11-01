@@ -1,21 +1,21 @@
 'use client';
 
 import { CAPEX_DRAFT_WORKFLOW_DATA, CAPEX_WORKFLOW_SCHEMA_CONFIG } from '@/app/demo/workflow/workflow-config';
-import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
 import {
     useMutateSubmitWorkflow,
     useMutateUpdateWorkflow
-} from '@/src/features/workflow-builder/api/use-workflow-api';
+} from '@/src/features/shared/workflow-builder/api/use-workflow-api';
 import { useFetchCapexWorkflow } from '@/src/features/capex/api/useFetchCapexWorkflow';
 import { useStepApprovalAction } from '@/src/features/capex/api/useStepApprovalAction';
 import { ApprovalReasonDialog } from '@/src/features/capex/ui/dialogs/ApprovalReasonDialog';
 import { CapexWorkflowStepDetails } from '@/src/features/capex/ui/CapexWorkflowStepDetails';
 import { mapWorkflowDetailToStepStatus } from '@/src/features/capex/utils/workflow-capex';
-import { WorkflowBuilder } from '@/src/features/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
-import { WorkflowStepStatus } from '@/src/features/workflow-builder/api/use-fetch-workflow-running-status';
-import { useFetchWorkflowSteps } from '@/src/features/workflow/api/useFetchWorkflowStatus';
-import { ApprovalActions } from '@/src/features/approvals/model/types';
-import { shouldShowAction } from '@/src/features/approvals/utils/actions';
+import { WorkflowBuilder } from '@/src/features/shared/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
+import { WorkflowStepStatus } from '@/src/features/shared/workflow-builder/api/use-fetch-workflow-running-status';
+import { useFetchWorkflowSteps } from '@/src/features/shared/workflow/api/useFetchWorkflowStatus';
+import { ApprovalActions } from '@/src/features/capex/approvals/model/types';
+import { shouldShowAction } from '@/src/features/capex/approvals/utils/actions';
 import { showErrorToast } from '@/src/utils/error-handler';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { IQPanelView, PlaybookSubNavWithDropdown, getPlaybookColors } from '@synteraiq/design-system';

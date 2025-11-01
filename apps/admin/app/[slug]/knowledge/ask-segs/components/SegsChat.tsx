@@ -3,12 +3,12 @@
 import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Card, Button, Input, ScrollArea, FollowUpQuestions, useSpeechToText, cn, getErrorMessage } from '@synteraiq/design-system';
 import { Send, Loader2, Trash2, ExternalLink, Mic, MicOff, MessageSquare } from 'lucide-react';
-import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
-import { useStreamAskDocuments } from '@/src/features/knowledge/api/useStreamAskDocuments';
-import { useFetchChatSession } from '@/src/features/knowledge/api/useFetchChatSession';
-import { useFetchChatSessions } from '@/src/features/knowledge/api/useFetchChatSessions';
+import { useMutateAskDocuments } from '@/src/features/shared/knowledge/api/useMutateAskQuestion';
+import { useStreamAskDocuments } from '@/src/features/shared/knowledge/api/useStreamAskDocuments';
+import { useFetchChatSession } from '@/src/features/shared/knowledge/api/useFetchChatSession';
+import { useFetchChatSessions } from '@/src/features/shared/knowledge/api/useFetchChatSessions';
 import { DocumentViewerSlider } from './DocumentViewerSlider';
-import { VoiceInputBar } from '@/src/features/chat/ui/VoiceInputBar';
+import { VoiceInputBar } from '@/src/features/shared/chat/ui/VoiceInputBar';
 import { SegsChatHistorySidebar, type ChatHistory } from './SegsChatHistorySidebar';
 
 interface Citation {

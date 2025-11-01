@@ -11,8 +11,8 @@ import {
   getAccountModuleIcon
 } from '@synteraiq/design-system';
 import { useAuth } from '@/src/providers/AuthContext';
-import { useFetchAuditActivity } from '@/src/features/audit/api/use-fetch-audit-activity';
-import { useFetchAuditStats } from '@/src/features/audit/api/use-fetch-audit-stats';
+import { useFetchAuditActivity } from '@/src/features/shared/audit/api/use-fetch-audit-activity';
+import { useFetchAuditStats } from '@/src/features/shared/audit/api/use-fetch-audit-stats';
 
 interface AuditEvent {
   id: string;

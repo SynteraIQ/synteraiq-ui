@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { IQPanelView, LinearTable, LinearTableColumn, Button, Badge } from '@synteraiq/design-system';
 import { SendTestEmailDialog } from '@/src/components/SendTestEmailDialog';

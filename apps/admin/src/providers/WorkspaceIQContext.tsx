@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
-import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
+import { useFetchWorkspaces } from '@/src/features/shared/compliance/api/use-fetch-workspaces';
 import { useIQContext } from '@/src/hooks/useIQContext';
 import { useDebounce } from '@/src/hooks/useDebounce';
 import type { Workspace } from '@synteraiq/compliance-iq';

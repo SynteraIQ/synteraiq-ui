@@ -1,12 +1,12 @@
 'use client';
 
 import type { QuickAction } from '@/src/config/iq-quick-actions';
-import { useMutateChatMessage } from '@/src/features/chat/api/useMutateChatMessage';
-import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
-import { useMutateAskDocuments, useMutateAskQuestion } from '@/src/features/knowledge/api/useMutateAskQuestion';
-import { ProposalAttachmentsDownloader } from '@/src/features/proposals/ui/ProposalAttachmentsDownloader/ProposalAttachmentsDownloader';
-import { ProposalDownloader } from '@/src/features/proposals/ui/ProposalDownloader/ProposalDownloader';
-import { ProposalWorkflowViewer } from '@/src/features/proposals/ui/ProposalWorkflowViewer/ProposalWorkflowViewer';
+import { useMutateChatMessage } from '@/src/features/shared/chat/api/useMutateChatMessage';
+import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
+import { useMutateAskDocuments, useMutateAskQuestion } from '@/src/features/shared/knowledge/api/useMutateAskQuestion';
+import { ProposalAttachmentsDownloader } from '@/src/features/capex/proposals/ui/ProposalAttachmentsDownloader/ProposalAttachmentsDownloader';
+import { ProposalDownloader } from '@/src/features/capex/proposals/ui/ProposalDownloader/ProposalDownloader';
+import { ProposalWorkflowViewer } from '@/src/features/capex/proposals/ui/ProposalWorkflowViewer/ProposalWorkflowViewer';
 import { useHandlePanelNavigation } from '@/src/ui/IQPanelWrapper/use-handle-panel-navigation';
 import { IQPanelProvider, Button } from '@synteraiq/design-system';
 import { LeftNav } from '@/src/ui/LeftNav/LeftNav';

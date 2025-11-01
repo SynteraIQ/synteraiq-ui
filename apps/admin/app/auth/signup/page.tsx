@@ -1,11 +1,11 @@
 "use client";
 
-import { useMutateSignup } from "@/src/features/auth/api/useMutatesSignup";
-import { PasswordStrengthMeter } from "@/src/features/auth/ui/PasswordStrengthMeter/PasswordStrengthMeter";
-import { signupSchema, type SignupFormData, emailSchema } from "@/src/features/auth/utils/password-validation";
+import { useMutateSignup } from "@/src/features/shared/auth/api/useMutatesSignup";
+import { PasswordStrengthMeter } from "@/src/features/shared/auth/ui/PasswordStrengthMeter/PasswordStrengthMeter";
+import { signupSchema, type SignupFormData, emailSchema } from "@/src/features/shared/auth/utils/password-validation";
 import { z } from "zod";
 import { useAuth } from "@/src/providers/AuthContext";
-import { authStorage } from "@/src/features/auth/utils/auth-storage";
+import { authStorage } from "@/src/features/shared/auth/utils/auth-storage";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Input } from "@synteraiq/design-system";
 import { Eye, EyeOff } from "lucide-react";
@@ -16,7 +16,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { otpApiService } from "@/src/services/otp-api-service";
 import { magicLinkApiService } from "@/src/services/magic-link-api-service";
-import { fetchAuthMe } from "@/src/features/auth/api/auth-api";
+import { fetchAuthMe } from "@/src/features/shared/auth/api/auth-api";
 import Image from "next/image";
 import imgSrc from "@/public/GMRLogo.png";
 interface AzureUserDetails {

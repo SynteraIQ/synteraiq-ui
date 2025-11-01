@@ -1,8 +1,8 @@
 'use client';
 
-import { useFetchDocumentTags } from '@/src/features/knowledge/api/useFetchDocumentTags';
-import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
-import { DocumentFilters } from '@/src/features/knowledge/ui/DocumentFilters/DocumentFilters';
+import { useFetchDocumentTags } from '@/src/features/shared/knowledge/api/useFetchDocumentTags';
+import { KnowledgeDocument } from '@/src/features/shared/knowledge/model/types';
+import { DocumentFilters } from '@/src/features/shared/knowledge/ui/DocumentFilters/DocumentFilters';
 import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQContext';
 import { calculateDocumentStats } from '@/src/utils/document-stats-utils';
 import { getStatusBadge } from '@/src/utils/document-status-utils';

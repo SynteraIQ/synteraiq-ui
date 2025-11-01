@@ -10,8 +10,8 @@ import {
   Skeleton,
   AutoResizeTextarea
 } from '@synteraiq/design-system';
-import { useFetchDocumentFAQs } from '@/src/features/knowledge/api/useFetchDocumentFAQs';
-import { useUpdateDocumentFAQs } from '@/src/features/knowledge/api/useUpdateDocumentFAQs';
+import { useFetchDocumentFAQs } from '@/src/features/shared/knowledge/api/useFetchDocumentFAQs';
+import { useUpdateDocumentFAQs } from '@/src/features/shared/knowledge/api/useUpdateDocumentFAQs';
 
 interface FAQsManagementFormProps {
   documentId: string;

@@ -2,8 +2,8 @@
 
 import { QuickAction } from '@/src/config/iq-quick-actions';
 import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
-import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploadAopProject';
-import { AopUploadHistoryList } from '@/src/features/aop/ui/AopUploadHistoryList';
+import { useMutateUploadAopProject } from '@/src/features/capex/aop/api/useMutateUploadAopProject';
+import { AopUploadHistoryList } from '@/src/features/capex/aop/ui/AopUploadHistoryList';
 import { useAopIQ } from '@/src/providers/AopIQContext';
 import { Button, Card, Input, useIqPanel, When } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
@@ -13,7 +13,7 @@ import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { AopDetailsSidebar } from '../sidebars/AopDetailsSidebar';
 import { AopInsightsSidebar } from '../sidebars/AopInsightsSidebar';
-import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 
 export const AopListViewComponent = () => {

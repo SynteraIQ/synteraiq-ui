@@ -1,6 +1,6 @@
 'use client';
 
-import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import {
     IQPanelView,
@@ -15,7 +15,7 @@ import {
 } from '@synteraiq/design-system';
 import { PlayCircle, XCircle, CheckCircle2, Clock, Eye, RotateCw, AlertCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useFetchWorkflowRuns } from '@/src/features/workflow/api/useFetchWorkflowRuns';
+import { useFetchWorkflowRuns } from '@/src/features/shared/workflow/api/useFetchWorkflowRuns';
 import { useState } from 'react';
 import { RunDetailView } from './RunDetailView';
 import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';

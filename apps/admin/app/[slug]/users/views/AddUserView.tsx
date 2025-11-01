@@ -3,13 +3,13 @@
 import { useState } from 'react';
 import React from 'react';
 import { toast } from 'sonner';
-import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
-import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
-import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
-import { useMutateCreateUser } from '@/src/features/users/api/use-mutate-create-user';
-import { useMutateCreateWorkspace } from '@/src/features/compliance/api/use-mutate-create-workspace';
-import { useMutateCreateRole } from '@/src/features/auth/api/useMutateCreateRole';
-import { useMutateCreateDepartment } from '@/src/features/auth/api/useMutateCreateDepartment';
+import { useFetchRoles } from '@/src/features/shared/auth/api/useFetchRoles';
+import { useFetchDepartments } from '@/src/features/shared/auth/api/useFetchDepartments';
+import { useFetchWorkspaces } from '@/src/features/shared/compliance/api/use-fetch-workspaces';
+import { useMutateCreateUser } from '@/src/features/shared/users/api/use-mutate-create-user';
+import { useMutateCreateWorkspace } from '@/src/features/shared/compliance/api/use-mutate-create-workspace';
+import { useMutateCreateRole } from '@/src/features/shared/auth/api/useMutateCreateRole';
+import { useMutateCreateDepartment } from '@/src/features/shared/auth/api/useMutateCreateDepartment';
 import { ComplianceIQClient, InviteUserForm, PERMISSIONS, WorkspaceFormData } from '@synteraiq/compliance-iq';
 import type { Workspace } from '@synteraiq/compliance-iq/src/client/types';
 import { InviteUserFormData } from '@synteraiq/compliance-iq/src/ui/user/InviteUserForm';
@@ -24,7 +24,7 @@ import {
     ArrowLeft,
     UserPlus,
 } from 'lucide-react';
-import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
 
 interface AddUserViewProps {
     accountSlug: string;

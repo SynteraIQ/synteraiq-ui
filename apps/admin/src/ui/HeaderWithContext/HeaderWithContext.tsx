@@ -2,8 +2,8 @@
 
 import React from 'react';
 import { HeaderV2, NavigationStyle, BreadcrumbItem } from '@synteraiq/design-system';
-import { WorkspaceContextBar } from '@/src/features/workspace/ui/WorkspaceContextBar';
-import { useWorkspaceContext } from '@/src/features/workspace/hooks/useWorkspaceContext';
+import { WorkspaceContextBar } from '@/src/features/shared/workspace/ui/WorkspaceContextBar';
+import { useWorkspaceContext } from '@/src/features/shared/workspace/hooks/useWorkspaceContext';
 
 interface HeaderWithContextProps {
   // All HeaderV2 props

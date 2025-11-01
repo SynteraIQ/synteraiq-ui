@@ -1,0 +1,369 @@
+'use client';
+
+import { Approval, ApprovalAction } from "@/src/features/capex/approvals/model/types";
+import { shouldShowAction } from "@/src/features/capex/approvals/utils/actions";
+import { usePermissions } from "@/src/features/shared/compliance/hooks/use-permissions";
+import { ProposalStatus } from "@/src/features/capex/proposals/model/types";
+import { ProposalBadge } from "@/src/features/capex/proposals/ui/ProposalBadge";
+import { ProposalButton } from "@/src/features/capex/proposals/ui/ProposalButton";
+import { PERMISSIONS } from "@synteraiq/compliance-iq";
+import { Button, When, linearTokens, LinearTableColumn } from "@synteraiq/design-system";
+import { Check, X, Pause, FileText, MessageCircle, Info } from 'lucide-react';
+import { useRouter, useSearchParams, useParams } from 'next/navigation';
+import React, { useState, useMemo } from 'react';
+
+interface ApprovalsListProps {
+  approvals?: Approval[];
+  selectedApproval: Approval | null;
+  onSelectApproval: (approval: Approval) => void;
+  onHandleAction?: (approval: Approval, action: ApprovalAction) => void;
+  isLoading?: boolean;
+  onAskAboutApproval?: (approval: Approval) => void;
+}
+
+export function ApprovalsList({
+  approvals = [],
+  selectedApproval,
+  onSelectApproval,
+  onHandleAction,
+  isLoading,
+  onAskAboutApproval
+}: ApprovalsListProps) {
+  const router = useRouter();
+  const params = useParams();
+  const searchParams = useSearchParams();
+  const { WithPermissions, hasPermissions } = usePermissions();
+
+  // Extract route params
+  const slug = params?.slug as string;
+  const playbookSlug = params?.playbookSlug as string;
+
+  // Ensure approvals is always an array
+  const safeApprovals = Array.isArray(approvals) ? approvals : [];
+
+  // Infinite scroll state (Linear-style)
+  const [itemsToShow, setItemsToShow] = useState<number>(50);
+
+  // Infinite scroll
+  const displayedApprovals = useMemo(() => {
+    return safeApprovals.slice(0, itemsToShow);
+  }, [safeApprovals, itemsToShow]);
+
+  const hasMore = displayedApprovals.length < safeApprovals.length;
+  const totalCount = safeApprovals.length;
+
+  const handleAction = (approval: Approval, action: ApprovalAction) => {
+    onHandleAction?.(approval, action);
+  };
+
+  const columns: LinearTableColumn<Approval>[] = [
+    {
+      key: 'proposal_name',
+      label: 'Proposal',
+      render: (approval: Approval) => (
+        <div className={linearTokens.table.column.iconText.textContainer}>
+          <p className={linearTokens.table.column.iconText.primary}>{approval.proposal_name}</p>
+          <p className={linearTokens.table.column.iconText.secondary}>
+            {approval.proposal_details?.proposal_no || 'No ID'} • {approval.department || 'No Dept'}
+          </p>
+        </div>
+      )
+    },
+    {
+      key: 'requested',
+      label: 'Amount',
+      render: (approval: Approval) => (
+        <span className="text-sm font-medium text-foreground">{approval.amount_display}</span>
+      )
+    },
+    {
+      key: 'approval_status',
+      label: 'Status',
+      render: (approval: Approval) => (
+        <ProposalBadge proposal={approval as any} />
+      )
+    },
+    {
+      key: 'requester',
+      label: 'Requested By',
+      render: (approval: Approval) => (
+        <span className={linearTokens.table.column.text.primary}>
+          {approval.requester_name || '—'}
+        </span>
+      )
+    },
+    {
+      key: 'actions',
+      label: '',
+      className: 'text-right',
+      render: (approval: Approval) => (
+        <div className={linearTokens.table.actions.containerVisible}>
+          {/* Ask button - always visible */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              onAskAboutApproval?.(approval);
+            }}
+            title="Ask about this approval"
+            className={linearTokens.table.actions.button}
+          >
+            <MessageCircle className={linearTokens.table.actions.icon} />
+          </Button>
+          
+          {/* Workflow actions - contextual based on status */}
+          {shouldShowAction(approval, 'approve') && hasPermissions(PERMISSIONS.CAPEX_APPROVAL.APPROVE) && (
+            <Button
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleAction(approval, 'approve');
+              }}
+              title="Approve"
+              className={`${linearTokens.table.prominentActions.primary.base} ${linearTokens.table.prominentActions.colors.approved}`}
+            >
+              Approve
+            </Button>
+          )}
+          
+          {shouldShowAction(approval, 'reject') && hasPermissions(PERMISSIONS.CAPEX_APPROVAL.REJECT) && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleAction(approval, 'reject');
+              }}
+              title="Reject"
+              className="h-7 px-2.5 text-xs font-medium border-red-200 text-red-700 hover:bg-red-50"
+            >
+              Reject
+            </Button>
+          )}
+          
+          {shouldShowAction(approval, 'hold') && hasPermissions(PERMISSIONS.CAPEX_APPROVAL.HOLD) && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleAction(approval, 'hold');
+              }}
+              title="Hold"
+              className="h-7 px-2.5 text-xs font-medium border-amber-200 text-amber-700 hover:bg-amber-50"
+            >
+              Hold
+            </Button>
+          )}
+        </div>
+      )
+    }
+  ];
+
+  const renderActions = (approval: Approval) => (
+    <div className="flex justify-center gap-1 flex-wrap">
+      {(shouldShowAction(approval, 'approve') || shouldShowAction(approval, 'reject') || shouldShowAction(approval, 'hold')) && (
+        <>
+          <When condition={shouldShowAction(approval, 'approve')}>
+            <WithPermissions
+              requiredPermissions={[PERMISSIONS.CAPEX_APPROVAL.APPROVE]}
+            >
+              <ProposalButton
+                status={ProposalStatus.APPROVED}
+                variant="ghost"
+                title="Approve"
+                size="icon"
+                disabled={isLoading}
+                onClick={(e: React.MouseEvent) => {
+                  e.stopPropagation();
+                  handleAction(approval, 'approve');
+                }}
+                useIcon
+              />
+            </WithPermissions>
+          </When>
+          <When condition={shouldShowAction(approval, 'reject')}>
+            <WithPermissions
+              requiredPermissions={[PERMISSIONS.CAPEX_APPROVAL.REJECT]}
+            >
+              <ProposalButton
+                status={ProposalStatus.REJECTED}
+                variant="ghost"
+                title="Reject"
+                size="icon"
+                disabled={isLoading}
+                onClick={(e: React.MouseEvent) => {
+                  e.stopPropagation();
+                  handleAction(approval, 'reject');
+                }}
+                useIcon
+              />
+            </WithPermissions>
+          </When>
+          <When condition={shouldShowAction(approval, 'hold')}>
+            <WithPermissions
+              requiredPermissions={[PERMISSIONS.CAPEX_APPROVAL.HOLD]}
+            >
+              <ProposalButton
+                variant="ghost"
+                title="Hold"
+                size="icon"
+                disabled={isLoading}
+                onClick={(e: React.MouseEvent) => {
+                  e.stopPropagation();
+                  handleAction(approval, 'hold');
+                }}
+                status={ProposalStatus.ON_HOLD}
+                useIcon
+              />
+            </WithPermissions>
+          </When>
+        </>
+      )}
+      {shouldShowAction(approval, 'release') && (
+        <When condition={shouldShowAction(approval, 'release')}>
+          <ProposalButton
+            variant="ghost"
+            title="Release"
+            size="icon"
+            disabled={isLoading}
+            onClick={(e: React.MouseEvent) => {
+              e.stopPropagation();
+              handleAction(approval, 'release');
+            }}
+            status={ProposalStatus.IN_PROGRESS}
+            useIcon
+          />
+        </When>
+      )}
+
+      {/* Go to Proposal link */}
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={(e) => {
+          e.stopPropagation();
+          // Navigate to proposals page within playbook context
+          const proposalId = approval.proposal_id || approval.id;
+          if (slug && playbookSlug) {
+            router.push(`/${slug}/playbooks/${playbookSlug}/proposals?view=list-proposals&proposalId=${proposalId}`);
+          } else {
+            // Fallback for non-playbook context
+            const playbook_id = searchParams.get('playbook_id');
+            const queryParams = new URLSearchParams({
+              view: 'list-proposals',
+              proposalId
+            });
+            if (playbook_id) {
+              queryParams.set('playbook_id', playbook_id);
+            }
+            router.push(`/finance/capex/proposals?${queryParams.toString()}`);
+          }
+        }}
+        title="Go to Proposal"
+        className="text-blue-600 hover:text-blue-800"
+      >
+        <FileText className="h-4 w-4" />
+      </Button>
+
+      {/* Ask button for chat context */}
+      {onAskAboutApproval && (
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={(e) => {
+            e.stopPropagation();
+            onAskAboutApproval(approval);
+          }}
+          title="Ask about this approval"
+          className="text-primary hover:text-primary/80"
+        >
+          <MessageCircle className="h-4 w-4" />
+        </Button>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="space-y-3">
+      {/* Top Filter Bar (Linear-style) */}
+      <div className="flex items-center justify-between gap-3">
+        {/* Left: Info + count */}
+        <div className="flex items-center gap-2">
+          <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
+          <p className={linearTokens.text.body.small}>
+            {totalCount} approvals
+          </p>
+        </div>
+      </div>
+
+      {/* Approvals Table */}
+      {safeApprovals.length === 0 ? (
+        <div className="p-16 text-center">
+          <FileText className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+          <h3 className={`${linearTokens.text.body.primary} mb-2`}>
+            No approvals yet
+          </h3>
+          <p className={linearTokens.text.body.secondary}>
+            Approvals will appear here when proposals are submitted
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {/* Table */}
+          <div className="border border-border/40 rounded-lg overflow-hidden">
+            <table className="w-full">
+              <thead className="bg-muted/30 border-b border-border/40">
+                <tr>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Proposal</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Amount</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Step</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Status</th>
+                  <th className="text-right px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {displayedApprovals.map((approval) => (
+                  <tr 
+                    key={approval.id}
+                    onClick={() => onSelectApproval(approval)}
+                    className={`border-b border-border/20 hover:bg-muted/30 cursor-pointer transition-colors ${
+                      selectedApproval?.id === approval.id ? 'bg-muted/50' : ''
+                    }`}
+                  >
+                    <td className="px-0 py-2">{columns[0]?.render?.(approval)}</td>
+                    <td className="px-0 py-2">{columns[1]?.render?.(approval)}</td>
+                    <td className="px-0 py-2">{columns[2]?.render?.(approval)}</td>
+                    <td className="px-0 py-2">{columns[3]?.render?.(approval)}</td>
+                    <td className="px-4 py-3 text-right">{columns[4]?.render?.(approval)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          
+          {/* Load More Button */}
+          {hasMore && (
+            <div className="flex justify-center py-4">
+              <Button
+                variant="outline"
+                onClick={() => setItemsToShow(prev => prev + 50)}
+                className="h-9 text-sm"
+              >
+                Load more ({safeApprovals.length - displayedApprovals.length} remaining)
+              </Button>
+            </div>
+          )}
+          
+          {/* Summary */}
+          <div className="flex justify-center">
+            <span className={linearTokens.text.body.small}>
+              Showing {displayedApprovals.length} of {totalCount} approvals
+            </span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

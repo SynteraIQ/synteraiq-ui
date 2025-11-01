@@ -17,7 +17,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useMemo } from 'react';
-import { Proposal } from '@/src/features/proposals/model/types';
+import { Proposal } from '@/src/features/capex/proposals/model/types';
 import { useProposalIQ } from '@/src/providers/ProposalIQContext';
 
 // Helper function to format currency with ₹ symbol

@@ -6,9 +6,9 @@ import {
   Select,
   getPlaybookColors,
 } from '@synteraiq/design-system';
-import { useFetchBudgetAllocations } from '@/src/features/budget/api/use-fetch-budget-allocations';
+import { useFetchBudgetAllocations } from '@/src/features/shared/budget/api/use-fetch-budget-allocations';
 import { AlertCircle, DollarSign } from 'lucide-react';
-import type { BudgetAllocation } from '@/src/features/budget/model/budget-types';
+import type { BudgetAllocation } from '@/src/features/shared/budget/model/budget-types';
 
 export function BudgetAllocationsView() {
   const colors = getPlaybookColors('capex');

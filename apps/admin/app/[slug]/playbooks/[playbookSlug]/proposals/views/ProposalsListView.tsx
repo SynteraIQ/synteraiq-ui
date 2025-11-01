@@ -1,7 +1,7 @@
 import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
-import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
-import { Proposal } from '@/src/features/proposals/model/types';
-import { ProposalsList } from '@/src/features/proposals/ui/ProposalsList/ProposalsList';
+import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
+import { Proposal } from '@/src/features/capex/proposals/model/types';
+import { ProposalsList } from '@/src/features/capex/proposals/ui/ProposalsList/ProposalsList';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useProposalIQ } from '@/src/providers/ProposalIQContext';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
@@ -12,7 +12,7 @@ import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { ProposalDetailsSidebar } from '../sidebars/ProposalDetailsSidebar';
 import { ProposalInsightsSidebar } from '../sidebars/ProposalInsightsSidebar';
 import { ProposalWorkflowSidebar } from '../sidebars/ProposalWorkflowSidebar';
-import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
 import { useMemo } from 'react';
 
 export const ProposalsListViewComponent = () => {

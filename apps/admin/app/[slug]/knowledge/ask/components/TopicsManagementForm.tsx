@@ -9,10 +9,10 @@ import {
   Autocomplete,
   Skeleton
 } from '@synteraiq/design-system';
-import { useFetchKnowledgeTopics } from '@/src/features/knowledge/api/useFetchKnowledgeTopics';
-import { useFetchDocumentTopics } from '@/src/features/knowledge/api/useFetchDocumentTopics';
-import { useUpdateDocumentTopics } from '@/src/features/knowledge/api/useUpdateDocumentTopics';
-import { useFetchDocumentFAQs } from '@/src/features/knowledge/api/useFetchDocumentFAQs';
+import { useFetchKnowledgeTopics } from '@/src/features/shared/knowledge/api/useFetchKnowledgeTopics';
+import { useFetchDocumentTopics } from '@/src/features/shared/knowledge/api/useFetchDocumentTopics';
+import { useUpdateDocumentTopics } from '@/src/features/shared/knowledge/api/useUpdateDocumentTopics';
+import { useFetchDocumentFAQs } from '@/src/features/shared/knowledge/api/useFetchDocumentFAQs';
 
 interface TopicsManagementFormProps {
   documentId: string;

@@ -10,7 +10,7 @@ import { OutlookConnectionStatus } from '@/src/types/email';
 import { azureAuthService } from './azure-auth-service';
 import { microsoftServicesApi } from './microsoft-services-api';
 import { MicrosoftService } from '@/src/config/microsoft-services-config';
-import { authStorage } from '@/src/features/auth/utils/auth-storage';
+import { authStorage } from '@/src/features/shared/auth/utils/auth-storage';
 import { env } from '@/config/env';
 
 /**

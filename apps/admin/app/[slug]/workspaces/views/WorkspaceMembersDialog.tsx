@@ -24,10 +24,10 @@ import {
 } from '@synteraiq/design-system';
 import { Users, X, Building2 } from 'lucide-react';
 import { Workspace } from '@synteraiq/compliance-iq';
-import { useFetchWorkspaceMembers } from '@/src/features/auth/api/useFetchWorkspaceMembers';
-import { useFetchUsers } from '@/src/features/users/api/use-fetch-users';
-import { useMutateAssignWorkspaceMember } from '@/src/features/auth/api/useMutateAssignWorkspaceMember';
-import { useMutateRemoveWorkspaceMember } from '@/src/features/auth/api/useMutateRemoveWorkspaceMember';
+import { useFetchWorkspaceMembers } from '@/src/features/shared/auth/api/useFetchWorkspaceMembers';
+import { useFetchUsers } from '@/src/features/shared/users/api/use-fetch-users';
+import { useMutateAssignWorkspaceMember } from '@/src/features/shared/auth/api/useMutateAssignWorkspaceMember';
+import { useMutateRemoveWorkspaceMember } from '@/src/features/shared/auth/api/useMutateRemoveWorkspaceMember';
 
 interface WorkspaceMembersDialogProps {
     workspace: Workspace | null;

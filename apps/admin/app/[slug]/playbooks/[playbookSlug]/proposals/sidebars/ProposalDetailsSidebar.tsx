@@ -11,9 +11,9 @@ import {
   File
 } from 'lucide-react';
 import { useProposalIQ } from '@/src/providers/ProposalIQContext';
-import { ProposalBadge } from '@/src/features/proposals/ui/ProposalBadge';
-import { AttachmentsList } from '@/src/features/proposals/ui/AttachmentsList';
-import { authStorage } from '@/src/features/auth/utils/auth-storage';
+import { ProposalBadge } from '@/src/features/capex/proposals/ui/ProposalBadge';
+import { AttachmentsList } from '@/src/features/capex/proposals/ui/AttachmentsList';
+import { authStorage } from '@/src/features/shared/auth/utils/auth-storage';
 
 export function ProposalDetailsSidebar() {
   const { selectedProposal } = useProposalIQ();

@@ -1,4 +1,4 @@
-import { authStorage } from '@/src/features/auth/utils/auth-storage';
+import { authStorage } from '@/src/features/shared/auth/utils/auth-storage';
 
 /**
  * Downloads a knowledge document as a PDF file

@@ -30,8 +30,8 @@ import {
 } from '@synteraiq/design-system';
 import { Edit2, Trash2, PlusIcon } from 'lucide-react';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
-import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
-import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
+import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
 
 // 1. Define your data type
 interface YourEntity {

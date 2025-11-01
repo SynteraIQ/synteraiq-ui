@@ -5,7 +5,7 @@
  * Separated from the page component to allow imports without violating Next.js page constraints.
  */
 
-import { WorkflowSchema } from '@/src/features/workflow-builder/model/workflow-schema.types';
+import { WorkflowSchema } from '@/src/features/shared/workflow-builder/model/workflow-schema.types';
 import type { Node, Edge } from '@xyflow/react';
 
 export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {

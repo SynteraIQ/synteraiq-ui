@@ -22,11 +22,11 @@ import {
 } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { Edit, Trash2, MoreVertical, DollarSign } from 'lucide-react';
-import { useFetchApprovalMatrices } from '@/src/features/approval-matrix/api/useFetchApprovalMatrices';
-import { useDeleteApprovalMatrix } from '@/src/features/approval-matrix/api/useDeleteApprovalMatrix';
-import { CreateApprovalMatrixDialog } from '@/src/features/approval-matrix/ui/CreateApprovalMatrixDialog/CreateApprovalMatrixDialog';
-import { EditApprovalMatrixDialog } from '@/src/features/approval-matrix/ui/EditApprovalMatrixDialog/EditApprovalMatrixDialog';
-import type { ApprovalMatrix } from '@/src/features/approval-matrix/model/types';
+import { useFetchApprovalMatrices } from '@/src/features/capex/approval-matrix/api/useFetchApprovalMatrices';
+import { useDeleteApprovalMatrix } from '@/src/features/capex/approval-matrix/api/useDeleteApprovalMatrix';
+import { CreateApprovalMatrixDialog } from '@/src/features/capex/approval-matrix/ui/CreateApprovalMatrixDialog/CreateApprovalMatrixDialog';
+import { EditApprovalMatrixDialog } from '@/src/features/capex/approval-matrix/ui/EditApprovalMatrixDialog/EditApprovalMatrixDialog';
+import type { ApprovalMatrix } from '@/src/features/capex/approval-matrix/model/types';
 
 interface RouteParams {
   slug?: string;

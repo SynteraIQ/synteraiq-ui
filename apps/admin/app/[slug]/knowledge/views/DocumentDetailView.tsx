@@ -7,7 +7,7 @@ import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import React, { useState, useEffect } from 'react';
 import { DocumentViewer } from '../ask/components/DocumentViewer';
 import { DocumentAIChat } from '../ask/components/DocumentAIChat';
-import { authStorage } from '@/src/features/auth/utils/auth-storage';
+import { authStorage } from '@/src/features/shared/auth/utils/auth-storage';
 
 interface DocumentDetails {
   id: string;

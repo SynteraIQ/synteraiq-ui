@@ -1,10 +1,10 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
-import { useFetchCapexProposals } from '@/src/features/proposals/api/useFetchCapexProposals';
-import { Proposal, ProposalStatus } from '@/src/features/proposals/model/types';
+import { useFetchCapexProposals } from '@/src/features/capex/proposals/api/useFetchCapexProposals';
+import { Proposal, ProposalStatus } from '@/src/features/capex/proposals/model/types';
 import { useIQContext } from '@/src/hooks/useIQContext';
-import { getCurrentFiscalYear } from '@/src/features/budget/utils/budget-utils';
+import { getCurrentFiscalYear } from '@/src/features/shared/budget/utils/budget-utils';
 import { useSearchParams, usePathname } from 'next/navigation';
 import { usePlaybooks } from '@/src/hooks/usePlaybooks';
 import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';

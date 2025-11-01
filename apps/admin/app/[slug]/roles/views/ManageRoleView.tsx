@@ -1,10 +1,10 @@
 'use client';
 
-import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
-import { useMutateCreateRole } from '@/src/features/auth/api/useMutateCreateRole';
-import { useMutateUpdateRole } from '@/src/features/auth/api/useMutateUpdateRole';
-import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
-import { usePermissionCatalog } from '@/src/features/permissions/hooks/use-permission-catalog';
+import { useFetchRoles } from '@/src/features/shared/auth/api/useFetchRoles';
+import { useMutateCreateRole } from '@/src/features/shared/auth/api/useMutateCreateRole';
+import { useMutateUpdateRole } from '@/src/features/shared/auth/api/useMutateUpdateRole';
+import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
+import { usePermissionCatalog } from '@/src/features/shared/permissions/hooks/use-permission-catalog';
 import { PERMISSIONS, RoleForm, type RoleFormData, type DynamicPermissionGroup } from '@synteraiq/compliance-iq';
 import {
     Button,

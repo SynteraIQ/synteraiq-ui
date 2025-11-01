@@ -1,10 +1,10 @@
 'use client';
 
-import { useDeleteDepartment } from '@/src/features/auth/api/useDeleteDepartment';
-import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
-import { useMutateCreateDepartment } from '@/src/features/auth/api/useMutateCreateDepartment';
-import { useMutateUpdateDepartment } from '@/src/features/auth/api/useMutateUpdateDepartment';
-import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { useDeleteDepartment } from '@/src/features/shared/auth/api/useDeleteDepartment';
+import { useFetchDepartments } from '@/src/features/shared/auth/api/useFetchDepartments';
+import { useMutateCreateDepartment } from '@/src/features/shared/auth/api/useMutateCreateDepartment';
+import { useMutateUpdateDepartment } from '@/src/features/shared/auth/api/useMutateUpdateDepartment';
+import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { Department, PERMISSIONS } from '@synteraiq/compliance-iq';
 import { toast } from 'sonner';
@@ -37,7 +37,7 @@ import {
 } from '@synteraiq/design-system';
 // Using LinearTableColumn from design system
 import { tokens } from '@/src/ui/styles/tokens';
-import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
+import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
 import { formatDistanceToNow } from 'date-fns';
 import {
     Building2,

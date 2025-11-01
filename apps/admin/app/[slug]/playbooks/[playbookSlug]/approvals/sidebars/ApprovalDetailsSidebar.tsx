@@ -11,10 +11,10 @@ import {
   File
 } from 'lucide-react';
 import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
-import { ProposalBadge } from '@/src/features/proposals/ui/ProposalBadge';
-import { AttachmentsList } from '@/src/features/proposals/ui/AttachmentsList';
+import { ProposalBadge } from '@/src/features/capex/proposals/ui/ProposalBadge';
+import { AttachmentsList } from '@/src/features/capex/proposals/ui/AttachmentsList';
 import { extractWorkflowProgress, extractStringField } from '@/src/utils/workflow-progress-utils';
-import { authStorage } from '@/src/features/auth/utils/auth-storage';
+import { authStorage } from '@/src/features/shared/auth/utils/auth-storage';
 
 interface ApprovalComment {
   author?: string;

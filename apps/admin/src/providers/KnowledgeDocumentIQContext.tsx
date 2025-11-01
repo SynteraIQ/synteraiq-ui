@@ -1,14 +1,14 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback, useMemo, useEffect } from 'react';
-import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
-import { useFetchDocumentTopics } from '@/src/features/knowledge/api/useFetchDocumentTopics';
-import { useFetchDocumentFAQs } from '@/src/features/knowledge/api/useFetchDocumentFAQs';
-import { useMutateKnowledgeDocumentDelete } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentDelete';
-import { KnowledgeDocument, TopicItem } from '@/src/features/knowledge/model/types';
+import { useFetchKnowledgeDocuments } from '@/src/features/shared/knowledge/api/useFetchKnowledgeDocuments';
+import { useFetchDocumentTopics } from '@/src/features/shared/knowledge/api/useFetchDocumentTopics';
+import { useFetchDocumentFAQs } from '@/src/features/shared/knowledge/api/useFetchDocumentFAQs';
+import { useMutateKnowledgeDocumentDelete } from '@/src/features/shared/knowledge/api/useMutateKnowledgeDocumentDelete';
+import { KnowledgeDocument, TopicItem } from '@/src/features/shared/knowledge/model/types';
 import { useIQContext } from '@/src/hooks/useIQContext';
 import { useIqPanel } from '@synteraiq/design-system';
-import { UpdateTagsDialog } from '@/src/features/knowledge/ui/UpdateTagsDialog/UpdateTagsDialog';
+import { UpdateTagsDialog } from '@/src/features/shared/knowledge/ui/UpdateTagsDialog/UpdateTagsDialog';
 
 interface KnowledgeDocumentIQContextType {
   documents: KnowledgeDocument[];

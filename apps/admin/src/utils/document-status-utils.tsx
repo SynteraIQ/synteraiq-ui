@@ -1,6 +1,6 @@
 import { Badge } from '@synteraiq/design-system';
 import React from 'react';
-import { DocumentStatus } from '@/src/features/knowledge/model/types';
+import { DocumentStatus } from '@/src/features/shared/knowledge/model/types';
 
 export interface StatusBadgeConfig {
   variant: 'success' | 'warning' | 'secondary' | 'destructive';

@@ -2,7 +2,7 @@
 
 import React, { useMemo, useEffect, useCallback, useState } from 'react';
 import { Button, getPlaybookIconElement, getPlaybookColors, getAccountModuleIcon, getModuleInfo, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@synteraiq/design-system';
-import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
+import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
 import { usePathname, useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useWorkspaceTerminology } from '@/src/hooks/useWorkspaceTerminology';

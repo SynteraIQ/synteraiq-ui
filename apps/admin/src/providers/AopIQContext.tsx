@@ -2,9 +2,9 @@
 
 import React, { createContext, useContext, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { useFetchAOPUploadHistory } from '@/src/features/aop/api/useFetchAOPUploadHistory';
+import { useFetchAOPUploadHistory } from '@/src/features/capex/aop/api/useFetchAOPUploadHistory';
 import { useIqPanel } from '@synteraiq/design-system';
-import { AopUploadHistory } from '@/src/features/aop/model/types';
+import { AopUploadHistory } from '@/src/features/capex/aop/model/types';
 import { useIQContext } from '@/src/hooks/useIQContext';
 import { useDebounce } from '@/src/hooks/useDebounce';
 

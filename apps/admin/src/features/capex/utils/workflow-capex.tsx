@@ -1,9 +1,9 @@
-import { WorkflowStatus } from '@/src/features/workflow/model/types';
-import { ProposalStatus } from '@/src/features/proposals/model/types';
-import { shouldShowAction } from '@/src/features/approvals/utils/actions';
-import { NodeAction } from '@/src/features/workflow-builder/providers/workflow-schema-provider';
-import { WorkflowStepStatus } from '@/src/features/workflow-builder/api/use-fetch-workflow-running-status';
-import { WorkflowStatusResponse } from '@/src/features/workflow/api/useFetchWorkflowStatus';
+import { WorkflowStatus } from '@/src/features/shared/workflow/model/types';
+import { ProposalStatus } from '@/src/features/capex/proposals/model/types';
+import { shouldShowAction } from '@/src/features/capex/approvals/utils/actions';
+import { NodeAction } from '@/src/features/shared/workflow-builder/providers/workflow-schema-provider';
+import { WorkflowStepStatus } from '@/src/features/shared/workflow-builder/api/use-fetch-workflow-running-status';
+import { WorkflowStatusResponse } from '@/src/features/shared/workflow/api/useFetchWorkflowStatus';
 import { CheckCircle, XCircle, PlayCircle, ExternalLink, Pause } from 'lucide-react';
 import { beautifyText } from '@synteraiq/design-system';
 import type { Node, Edge } from '@xyflow/react';

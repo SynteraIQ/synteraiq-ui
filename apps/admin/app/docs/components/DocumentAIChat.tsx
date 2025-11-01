@@ -3,9 +3,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { Button, Input, Badge, ScrollArea } from '@synteraiq/design-system';
 import { MessageSquare, Send, Sparkles, FileText, RefreshCw, Download, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
-import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
-import { useMutateKnowledgeDocumentIngest } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentIngest';
-import { authStorage } from '@/src/features/auth/utils/auth-storage';
+import { useMutateAskDocuments } from '@/src/features/shared/knowledge/api/useMutateAskQuestion';
+import { useMutateKnowledgeDocumentIngest } from '@/src/features/shared/knowledge/api/useMutateKnowledgeDocumentIngest';
+import { authStorage } from '@/src/features/shared/auth/utils/auth-storage';
 import { ChatHistorySidebar, type ChatHistory } from './ChatHistorySidebar';
 
 interface Message {

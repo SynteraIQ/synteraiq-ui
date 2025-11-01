@@ -1,8 +1,8 @@
 'use client';
-import { useFetchWorkflowRunningStatus } from '@/src/features/workflow-builder/api/use-fetch-workflow-running-status';
-import { getSchemaForWorkflowType } from '@/src/features/workflow-builder/config/workflow-schemas';
-import { WorkflowBuilder } from '@/src/features/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
-import { createEmptyTemplate } from '@/src/features/workflow-builder/utils/template-generator';
+import { useFetchWorkflowRunningStatus } from '@/src/features/shared/workflow-builder/api/use-fetch-workflow-running-status';
+import { getSchemaForWorkflowType } from '@/src/features/shared/workflow-builder/config/workflow-schemas';
+import { WorkflowBuilder } from '@/src/features/shared/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
+import { createEmptyTemplate } from '@/src/features/shared/workflow-builder/utils/template-generator';
 
 /**
  * Demo Workflow Page

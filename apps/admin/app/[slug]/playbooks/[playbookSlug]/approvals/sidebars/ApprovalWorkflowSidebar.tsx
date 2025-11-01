@@ -1,16 +1,16 @@
 'use client';
 
-import { ApprovalActions } from '@/src/features/approvals/model/types';
-import { WorkflowVerticalStepsPanel } from '@/src/features/workflow/ui/WorkflowVerticalStepsPanel';
-import { AmountWithThreshold } from '@/src/features/approvals/ui/AmountWithThreshold/AmountWithThreshold';
+import { ApprovalActions } from '@/src/features/capex/approvals/model/types';
+import { WorkflowVerticalStepsPanel } from '@/src/features/shared/workflow/ui/WorkflowVerticalStepsPanel';
+import { AmountWithThreshold } from '@/src/features/capex/approvals/ui/AmountWithThreshold/AmountWithThreshold';
 import { beautifyText, Button, StatusBadge, When, Badge, formatDate, formatCurrency } from '@synteraiq/design-system';
 import { CheckCircle, FileText, PauseCircle, XCircle, Play, User, Calendar, Building2, Hash, Layers } from 'lucide-react';
 import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
 import { useEffect } from 'react';
-import { shouldShowAction } from '@/src/features/approvals/utils/actions';
-import { ProposalButton } from '@/src/features/proposals/ui/ProposalButton';
-import { ProposalStatus } from '@/src/features/proposals/model/types';
-import { ProposalBadge } from '@/src/features/proposals/ui/ProposalBadge';
+import { shouldShowAction } from '@/src/features/capex/approvals/utils/actions';
+import { ProposalButton } from '@/src/features/capex/proposals/ui/ProposalButton';
+import { ProposalStatus } from '@/src/features/capex/proposals/model/types';
+import { ProposalBadge } from '@/src/features/capex/proposals/ui/ProposalBadge';
 import { extractWorkflowProgress, extractStringField } from '@/src/utils/workflow-progress-utils';
 
 

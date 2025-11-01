@@ -11,7 +11,7 @@
 
 import { PublicClientApplication, AccountInfo, AuthenticationResult } from '@azure/msal-browser';
 import { msalConfig, loginRequest, azureConfig } from '@/src/config/azure-config';
-import { authStorage } from '@/src/features/auth/utils/auth-storage';
+import { authStorage } from '@/src/features/shared/auth/utils/auth-storage';
 import { exchangeAzureTokenWithBackend, BackendAuthResponse } from './azure-backend-api';
 export interface AzureTokens {
   accessToken: string;

@@ -1,7 +1,7 @@
 'use client';
 
-import { exportWithPermissions } from "@/src/features/compliance/hoc/export-with-permissions";
-import { FormProposal } from "@/src/features/proposals/ui/FormProposal";
+import { exportWithPermissions } from "@/src/features/shared/compliance/hoc/export-with-permissions";
+import { FormProposal } from "@/src/features/capex/proposals/ui/FormProposal";
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
 import { useIqPanel } from "@synteraiq/design-system";
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';

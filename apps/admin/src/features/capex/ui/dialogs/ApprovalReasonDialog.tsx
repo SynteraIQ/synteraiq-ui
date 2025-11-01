@@ -10,8 +10,8 @@
  * - h-9 buttons with text-sm
  */
 
-import { ApprovalAction, ApprovalActions, ApprovalReasons } from '@/src/features/approvals/model/types';
-import { ApprovalActionFormData, approvalActionSchema } from '@/src/features/approvals/model/zod-schemas';
+import { ApprovalAction, ApprovalActions, ApprovalReasons } from '@/src/features/capex/approvals/model/types';
+import { ApprovalActionFormData, approvalActionSchema } from '@/src/features/capex/approvals/model/zod-schemas';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
     beautifyText,

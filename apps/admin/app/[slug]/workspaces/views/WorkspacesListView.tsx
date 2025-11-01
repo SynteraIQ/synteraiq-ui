@@ -6,12 +6,12 @@ import { PlusIcon, Edit2, Trash2, Users, MoreVertical } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { PERMISSIONS, type Workspace, WorkspaceForm, type WorkspaceFormData } from '@synteraiq/compliance-iq';
-import { useMutateCreateWorkspace } from '@/src/features/compliance/api/use-mutate-create-workspace';
-import { useMutateUpdateWorkspace } from '@/src/features/compliance/api/use-mutate-update-workspace';
+import { useMutateCreateWorkspace } from '@/src/features/shared/compliance/api/use-mutate-create-workspace';
+import { useMutateUpdateWorkspace } from '@/src/features/shared/compliance/api/use-mutate-update-workspace';
 import { toast } from 'sonner';
-import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
-import { EmptyWorkspaceState } from '@/src/features/workspace/ui/EmptyWorkspaceState';
-import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
+import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
+import { EmptyWorkspaceState } from '@/src/features/shared/workspace/ui/EmptyWorkspaceState';
+import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
 import { useWorkspaceTerminology } from '@/src/hooks/useWorkspaceTerminology';
 import { WorkspaceMembersDialog } from './WorkspaceMembersDialog';
 

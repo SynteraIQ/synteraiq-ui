@@ -1,7 +1,7 @@
 'use client';
 
-import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
-import { DocumentFilters } from '@/src/features/knowledge/ui/DocumentFilters/DocumentFilters';
+import { KnowledgeDocument } from '@/src/features/shared/knowledge/model/types';
+import { DocumentFilters } from '@/src/features/shared/knowledge/ui/DocumentFilters/DocumentFilters';
 import { calculateDocumentStats } from '@/src/utils/document-stats-utils';
 import {
   Button,

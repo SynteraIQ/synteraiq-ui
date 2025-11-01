@@ -22,16 +22,16 @@ import {
   type Role, type RoleFormData
 } from '@synteraiq/compliance-iq';
 
-import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
+import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
 import { tokens } from '@/src/ui/styles/tokens';
 import { useAuth } from '@/src/providers/AuthContext';
-import { useMutateCreateRole } from '@/src/features/auth/api/useMutateCreateRole';
-import { useMutateUpdateRole } from '@/src/features/auth/api/useMutateUpdateRole';
-import { useMutateDeleteRole } from '@/src/features/compliance/api/useMutateDeleteRole';
-import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
-import { usePermissionCatalog } from '@/src/features/permissions/hooks/use-permission-catalog';
+import { useMutateCreateRole } from '@/src/features/shared/auth/api/useMutateCreateRole';
+import { useMutateUpdateRole } from '@/src/features/shared/auth/api/useMutateUpdateRole';
+import { useMutateDeleteRole } from '@/src/features/shared/compliance/api/useMutateDeleteRole';
+import { useFetchRoles } from '@/src/features/shared/auth/api/useFetchRoles';
+import { usePermissionCatalog } from '@/src/features/shared/permissions/hooks/use-permission-catalog';
 import type { DynamicPermissionGroup } from '@synteraiq/compliance-iq';
-import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
 
 interface RolesListViewProps {
   userName: string;

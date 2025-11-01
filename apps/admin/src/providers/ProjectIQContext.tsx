@@ -2,8 +2,8 @@
 
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import { useParams } from 'next/navigation';
-import { useFetchProjects } from '@/src/features/projects/api/useFetchProjects';
-import { AopProject } from '@/src/features/projects/model/types';
+import { useFetchProjects } from '@/src/features/capex/projects/api/useFetchProjects';
+import { AopProject } from '@/src/features/capex/projects/model/types';
 import { useIQContext } from '@/src/hooks/useIQContext';
 import { useIqPanel } from '@synteraiq/design-system';
 import { useDebounce } from '@/src/hooks/useDebounce';

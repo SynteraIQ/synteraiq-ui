@@ -5,10 +5,10 @@ import { useRouter } from 'next/navigation';
 import type { Node, Edge } from '@xyflow/react';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelView, type IQPanelViewType } from '@synteraiq/design-system';
-import { WorkflowBuilder } from '@/src/features/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
-import { getSchemaForWorkflowType } from '@/src/features/workflow-builder/config/workflow-schemas';
-import { createEmptyTemplate } from '@/src/features/workflow-builder/utils/template-generator';
-import { useMutateSubmitWorkflow, useMutateSaveDraft, useMutateUpdateDraft } from '@/src/features/workflow-builder/api/use-workflow-api';
+import { WorkflowBuilder } from '@/src/features/shared/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
+import { getSchemaForWorkflowType } from '@/src/features/shared/workflow-builder/config/workflow-schemas';
+import { createEmptyTemplate } from '@/src/features/shared/workflow-builder/utils/template-generator';
+import { useMutateSubmitWorkflow, useMutateSaveDraft, useMutateUpdateDraft } from '@/src/features/shared/workflow-builder/api/use-workflow-api';
 import { toast } from 'sonner';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 

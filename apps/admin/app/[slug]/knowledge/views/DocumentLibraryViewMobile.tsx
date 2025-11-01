@@ -17,12 +17,12 @@ import {
   Calendar
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
-import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
-import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
+import { useFetchKnowledgeDocuments } from '@/src/features/shared/knowledge/api/useFetchKnowledgeDocuments';
+import { KnowledgeDocument } from '@/src/features/shared/knowledge/model/types';
 import { getStatusBadge } from '@/src/utils/document-status-utils';
 import { formatFileSize } from '@/src/utils/file-display-utils';
 import { DocumentViewerSlider } from '../ask-segs/components/DocumentViewerSlider';
-import { DEFAULT_SOP_TAG, DEFAULT_MANUAL_TAG } from '@/src/features/knowledge/model/constants';
+import { DEFAULT_SOP_TAG, DEFAULT_MANUAL_TAG } from '@/src/features/shared/knowledge/model/constants';
 
 interface DocumentLibraryViewMobileProps {
   slug: string;

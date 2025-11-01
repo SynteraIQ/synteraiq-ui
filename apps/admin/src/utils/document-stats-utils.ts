@@ -1,4 +1,4 @@
-import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
+import { KnowledgeDocument } from '@/src/features/shared/knowledge/model/types';
 import { isDocumentReady } from './document-status-utils';
 
 export interface DocumentStats {

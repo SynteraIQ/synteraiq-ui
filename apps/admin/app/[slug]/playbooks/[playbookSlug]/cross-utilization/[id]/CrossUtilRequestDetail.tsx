@@ -19,14 +19,14 @@ import {
 import { formatCurrency } from '@/src/utils/format';
 import { formatDistanceToNow } from 'date-fns';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
-import { useFetchCrossUtilRequest } from '@/src/features/finance/cross-utilization/api/useFetchCrossUtilRequest';
-import { useTransferBudget } from '@/src/features/finance/cross-utilization/api/useTransferBudget';
-import { useAllocateFromProjects } from '@/src/features/finance/cross-utilization/api/useAllocateFromProjects';
-import { CrossUtilStatusBadge } from '@/src/features/finance/cross-utilization/ui/CrossUtilStatusBadge/CrossUtilStatusBadge';
-import { CrossUtilTimeline } from '@/src/features/finance/cross-utilization/ui/CrossUtilTimeline/CrossUtilTimeline';
-import { AllocateBudgetsDialog } from '@/src/features/finance/cross-utilization/ui/AllocateBudgetsDialog/AllocateBudgetsDialog';
-import { ProjectAllocationForm } from '@/src/features/finance/cross-utilization/ui/ProjectAllocationForm';
-import type { CrossUtilizationAllocation } from '@/src/features/finance/cross-utilization/model/types';
+import { useFetchCrossUtilRequest } from '@/src/features/capex/finance/cross-utilization/api/useFetchCrossUtilRequest';
+import { useTransferBudget } from '@/src/features/capex/finance/cross-utilization/api/useTransferBudget';
+import { useAllocateFromProjects } from '@/src/features/capex/finance/cross-utilization/api/useAllocateFromProjects';
+import { CrossUtilStatusBadge } from '@/src/features/capex/finance/cross-utilization/ui/CrossUtilStatusBadge/CrossUtilStatusBadge';
+import { CrossUtilTimeline } from '@/src/features/capex/finance/cross-utilization/ui/CrossUtilTimeline/CrossUtilTimeline';
+import { AllocateBudgetsDialog } from '@/src/features/capex/finance/cross-utilization/ui/AllocateBudgetsDialog/AllocateBudgetsDialog';
+import { ProjectAllocationForm } from '@/src/features/capex/finance/cross-utilization/ui/ProjectAllocationForm';
+import type { CrossUtilizationAllocation } from '@/src/features/capex/finance/cross-utilization/model/types';
 
 interface CrossUtilRequestDetailProps {
   requestId: string;

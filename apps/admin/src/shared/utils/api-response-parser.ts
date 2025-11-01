@@ -1,11 +1,30 @@
 /**
- * Standardized API response parser for backend responses
+ * Standardized API Response Parser
  *
- * IMPORTANT: This parser only supports the standardized backend format:
+ * ⚠️ MANDATORY FOR ALL NEW API HOOKS ⚠️
+ *
+ * This parser enforces the standardized backend response format.
+ * ALL new API integrations MUST use these parsers.
+ *
+ * 📖 Full Documentation: @see ./API_STANDARDS.md
+ *
+ * Supported Format:
  * - List endpoints: {success: true, data: [...], meta: {pagination: {...}}}
  * - Single item endpoints: {success: true, data: {...}}
  *
- * No backward compatibility - maintains code clarity and maintainability
+ * ❌ No backward compatibility - maintains code clarity and maintainability
+ *
+ * @example List Endpoint
+ * ```typescript
+ * const result = await response.json();
+ * return parseListResponse<YourType>(result, page, page_size);
+ * ```
+ *
+ * @example Single Item Endpoint
+ * ```typescript
+ * const result = await response.json();
+ * return parseItemResponse<YourType>(result);
+ * ```
  */
 
 /**

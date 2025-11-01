@@ -8,7 +8,7 @@ import { useIqPanel } from '@synteraiq/design-system';
 import { useDebounce } from '@/src/shared/hooks/useDebounce';
 import { useMutateDeleteRole } from '@/src/features/shared/compliance/api/useMutateDeleteRole';
 import { toast } from 'sonner';
-import { usePermissions } from '../features/compliance/hooks/use-permissions';
+import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
 
 interface RolesIQContextType {
     roles: Role[];

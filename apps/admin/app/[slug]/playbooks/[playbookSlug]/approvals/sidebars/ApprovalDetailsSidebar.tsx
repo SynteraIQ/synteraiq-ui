@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
 import { ProposalBadge } from '@/src/features/proposals/ui/ProposalBadge';
-import { AttachmentsList } from '@/src/features/proposals/ui/AttachmentsList/AttachmentsList';
+import { AttachmentsList } from '@/src/features/proposals/ui/AttachmentsList';
 import { extractWorkflowProgress, extractStringField } from '@/src/utils/workflow-progress-utils';
 import { authStorage } from '@/src/features/auth/utils/auth-storage';
 

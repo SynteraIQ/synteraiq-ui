@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { useProposalIQ } from '@/src/providers/ProposalIQContext';
 import { ProposalBadge } from '@/src/features/proposals/ui/ProposalBadge';
-import { AttachmentsList } from '@/src/features/proposals/ui/AttachmentsList/AttachmentsList';
+import { AttachmentsList } from '@/src/features/proposals/ui/AttachmentsList';
 import { authStorage } from '@/src/features/auth/utils/auth-storage';
 
 export function ProposalDetailsSidebar() {

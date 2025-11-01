@@ -7,7 +7,8 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/shared/utils/api-client';
-import type { ApprovalMatrixListResponse } from '../model/types';
+import { parseListResponse, PaginatedListResponse } from '@/src/shared/utils/api-response-parser';
+import type { ApprovalMatrix } from '../model/types';
 
 interface FetchMatricesParams {
   playbookSlug: string;  // Required for path-based routing
@@ -20,7 +21,7 @@ interface FetchMatricesParams {
 export const useFetchApprovalMatrices = (params: FetchMatricesParams) => {
   const { playbookSlug, workspaceSlug, is_active, page = 1, page_size = 100 } = params;
 
-  return useQuery({
+  return useQuery<PaginatedListResponse<ApprovalMatrix>>({
     queryKey: ['approval-matrices', playbookSlug, workspaceSlug, is_active, page, page_size],
     queryFn: async () => {
       const searchParams = new URLSearchParams();
@@ -39,13 +40,15 @@ export const useFetchApprovalMatrices = (params: FetchMatricesParams) => {
       // Build path-based URL: /playbooks/{playbook_slug}/approval-matrices
       const url = `/playbooks/${playbookSlug}/approval-matrices?${searchParams.toString()}`;
       const response = await fetchClient(url);
-      
+
       if (!response.ok) {
         throw new Error('Failed to fetch approval matrices');
       }
-      
+
       const result = await response.json();
-      return result.data as ApprovalMatrixListResponse;
+
+      // Use standardized parser
+      return parseListResponse<ApprovalMatrix>(result, page, page_size);
     },
   });
 };

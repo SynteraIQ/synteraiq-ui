@@ -1,17 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/shared/utils/api-client';
+import { parseListResponse, PaginatedListResponse } from '@/src/shared/utils/api-response-parser';
 import type { Department } from '@synteraiq/compliance-iq';
 
-interface FetchDepartmentsResponse {
-    success: boolean;
-    data: {
-        items: Department[];
-        total: number;
-        page: number;
-        page_size: number;
-        has_more: boolean;
-    };
-}
+// Use standardized response type
+type FetchDepartmentsResponse = PaginatedListResponse<Department>;
 
 export const useFetchDepartments = (params?: { page?: number; page_size?: number }) => {
     const page = params?.page || 1;
@@ -24,7 +17,11 @@ export const useFetchDepartments = (params?: { page?: number; page_size?: number
             if (!response.ok) {
                 throw new Error('Failed to fetch departments');
             }
-            return await response.json();
+
+            const result = await response.json();
+
+            // Use standardized parser
+            return parseListResponse<Department>(result, page, page_size);
         },
         staleTime: 5 * 60 * 1000, // 5 minutes
     });

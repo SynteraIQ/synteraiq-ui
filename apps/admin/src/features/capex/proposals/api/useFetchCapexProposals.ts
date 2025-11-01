@@ -1,7 +1,8 @@
 import { fetchClient } from '@/src/shared/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { Proposal } from '@/src/features/capex/proposals/model/types';
-import { PaginatedResponse, buildQueryParams } from '@/src/shared/utils/pagination-utils';
+import { parseListResponse, PaginatedListResponse } from '@/src/shared/utils/api-response-parser';
+import { buildQueryParams } from '@/src/shared/utils/pagination-utils';
 import { buildProposalEndpoint } from '@/src/shared/utils/api-url-builder';
 import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
 
@@ -18,29 +19,8 @@ export interface FetchCapexProposalsParams {
   workspaceSlug?: string; // Optional workspace slug for filtering
 }
 
-// Backend response wrapper
-interface BackendResponse {
-  success: boolean;
-  data: Proposal[];
-  message: string;
-  timestamp: string;
-  meta: {
-    pagination: {
-      page: number;
-      page_size: number;
-      total: number;
-      total_pages: number;
-      has_next: boolean;
-      has_prev: boolean;
-    }
-  }
-}
-
-// Use common PaginatedResponse type with additional fields
-export interface FetchCapexProposalsResponse extends PaginatedResponse<Proposal> {
-  has_next?: boolean;
-  has_prev?: boolean;
-}
+// Use standardized response type
+export type FetchCapexProposalsResponse = PaginatedListResponse<Proposal>;
 
 
 
@@ -80,41 +60,10 @@ export const useFetchCapexProposals = (params: FetchCapexProposalsParams = {}) =
         throw new Error('Failed to fetch CAPEX proposals');
       }
 
-      // Get response text first to handle empty responses
-      const responseText = await response.text();
-      
-      // Handle empty response
-      if (!responseText || responseText.trim() === '') {
-        return {
-          items: [],
-          total: 0,
-          page: 1,
-          page_size: page_size,
-          total_pages: 1,
-          has_next: false,
-          has_prev: false,
-        };
-      }
+      const result = await response.json();
 
-      // Try to parse JSON
-      let backendData: BackendResponse;
-      try {
-        backendData = JSON.parse(responseText);
-      } catch (error) {
-        console.error('Failed to parse proposals response:', error, 'Response:', responseText);
-        throw new Error('Invalid JSON response from server');
-      }
-
-      // Backend returns snake_case: total, total_pages, page_size
-      return {
-        items: backendData.data || [],
-        total: backendData.meta?.pagination?.total || 0,
-        page: backendData.meta?.pagination?.page || 1,
-        page_size: backendData.meta?.pagination?.page_size || 5,
-        total_pages: backendData.meta?.pagination?.total_pages || 1,
-        has_next: backendData.meta?.pagination?.has_next || false,
-        has_prev: backendData.meta?.pagination?.has_prev || false,
-      };
+      // Use standardized parser
+      return parseListResponse<Proposal>(result, page, page_size);
     },
   });
 };

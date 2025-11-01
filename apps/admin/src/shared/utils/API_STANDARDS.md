@@ -387,17 +387,19 @@ return parseListResponse<T>(result, page, page_size);
 📖 Read: apps/admin/src/shared/utils/API_STANDARDS.md
 ```
 
-### TypeScript Deprecation Warnings
+### TypeScript Errors for Removed Types
 
-The `PaginatedResponse` type is marked as `@deprecated` in TypeScript:
+The deprecated `PaginatedResponse` type has been **completely removed** from the codebase. Any code that attempts to import or use it will result in a TypeScript compilation error:
+
 ```typescript
-/**
- * @deprecated DO NOT USE - Use PaginatedListResponse from api-response-parser instead
- */
-export interface PaginatedResponse<T> { ... }
+// ❌ TypeScript Error: Cannot find name 'PaginatedResponse'
+import { PaginatedResponse } from '@/src/shared/utils/pagination-utils';
+
+// ✅ Use the standardized type instead
+import { PaginatedListResponse } from '@/src/shared/utils/api-response-parser';
 ```
 
-Your IDE will show deprecation warnings when using this type.
+This ensures all new code uses the standardized API response format.
 
 ### Running ESLint
 

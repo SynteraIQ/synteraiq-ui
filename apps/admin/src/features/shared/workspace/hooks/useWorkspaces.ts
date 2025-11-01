@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/shared/utils/api-client';
-import { PaginatedResponse } from '@/src/shared/utils/pagination-utils';
+import { parseListResponse, PaginatedListResponse } from '@/src/shared/utils/api-response-parser';
 
 interface Workspace {
   id: string;
@@ -22,8 +22,8 @@ interface FetchWorkspacesParams {
   domain_id?: string;
 }
 
-// Use common PaginatedResponse type
-type WorkspacesResponse = PaginatedResponse<Workspace>;
+// Use standardized response type
+type WorkspacesResponse = PaginatedListResponse<Workspace>;
 
 /**
  * Hook to fetch user's workspaces with pagination
@@ -65,16 +65,10 @@ export function useWorkspaces(params?: FetchWorkspacesParams) {
         throw new Error('Failed to fetch workspaces');
       }
       
-      const data = await response.json();
-      
-      // Backend returns snake_case: total, total_pages, page_size
-      return {
-        items: data.data || [],
-        total: data.meta?.pagination?.total || 0,
-        page: data.meta?.pagination?.page || 1,
-        page_size: data.meta?.pagination?.page_size || 15,
-        total_pages: data.meta?.pagination?.total_pages || 1,
-      };
+      const result = await response.json();
+
+      // Use standardized parser
+      return parseListResponse<Workspace>(result, page, page_size);
     },
     staleTime: 30 * 1000, // Consider data fresh for 30 seconds
     gcTime: 5 * 60 * 1000, // 5 minutes

@@ -113,57 +113,13 @@ export function parseItemResponse<T>(response: unknown): T {
 
 /**
  * Pagination metadata structure
+ * Used internally by parseListResponse for meta.pagination
  */
 export interface PaginationMeta {
   page: number;
   page_size: number;
   total: number;
   total_pages: number;
-  has_next: boolean;
-  has_prev: boolean;
-}
-
-/**
- * Extract pagination metadata from response
- */
-export function extractPaginationMeta(response: Record<string, unknown>): PaginationMeta | null {
-  // Check for meta.pagination
-  const meta = response.meta as Record<string, unknown> | undefined;
-  if (meta && typeof meta === 'object' && 'pagination' in meta) {
-    return meta.pagination as PaginationMeta;
-  }
-
-  // Check for direct pagination fields
-  if (typeof response.page === 'number' && typeof response.total === 'number') {
-    const pageSize = (typeof response.page_size === 'number' ? response.page_size :
-                     typeof response.pageSize === 'number' ? response.pageSize : 20);
-    const totalPages = (typeof response.total_pages === 'number' ? response.total_pages :
-                       typeof response.totalPages === 'number' ? response.totalPages :
-                       Math.ceil(response.total / pageSize));
-    return {
-      page: response.page,
-      page_size: pageSize,
-      total: response.total,
-      total_pages: totalPages,
-      has_next: response.has_next === true || response.hasNext === true,
-      has_prev: response.has_prev === true || response.hasPrev === true,
-    };
-  }
-
-  return null;
-}
-
-/**
- * Parse a complete paginated response with data and metadata
- */
-export function parsePaginatedResponse<T>(response: Record<string, unknown>): {
-  data: Record<string, unknown>;
-  pagination: PaginationMeta | null;
-  message?: string;
-} {
-  return {
-    data: response,
-    pagination: extractPaginationMeta(response),
-    message: typeof response.message === 'string' ? response.message : undefined,
-  };
+  has_next?: boolean;
+  has_prev?: boolean;
 }

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/shared/utils/api-client';
 import { AopProject } from '@/src/features/capex/projects/model/types';
-import { PaginatedResponse } from '@/src/shared/utils/pagination-utils';
+import { parseListResponse, PaginatedListResponse } from '@/src/shared/utils/api-response-parser';
 
 interface FetchProjectsParams {
   playbookSlug: string;  // Required for path-based routing
@@ -16,8 +16,8 @@ interface FetchProjectsParams {
   enabled?: boolean;  // Allow conditional fetching
 }
 
-// Use common PaginatedResponse type
-type FetchProjectsResponse = PaginatedResponse<AopProject>;
+// Use standardized response type
+type FetchProjectsResponse = PaginatedListResponse<AopProject>;
 
 export const useFetchProjects = (params: FetchProjectsParams) => {
   const {
@@ -74,25 +74,8 @@ export const useFetchProjects = (params: FetchProjectsParams) => {
 
       const result = await response.json();
 
-      // Standardized backend format: {success: true, data: [...], meta: {pagination: {...}}}
-      if (!result.success) {
-        throw new Error(result.message || 'API request failed');
-      }
-
-      if (!Array.isArray(result.data)) {
-        console.error('Unexpected API response format - data is not an array:', result);
-        throw new Error('Expected data to be an array');
-      }
-
-      const pagination = result.meta?.pagination || {};
-
-      return {
-        items: result.data,
-        total: pagination.total || result.data.length,
-        page: pagination.page || page,
-        page_size: pagination.page_size || page_size,
-        total_pages: pagination.total_pages || Math.ceil((pagination.total || result.data.length) / page_size),
-      };
+      // Use standardized parser
+      return parseListResponse<AopProject>(result, page, page_size);
     },
     staleTime: 30 * 1000, // Consider data fresh for 30 seconds
   });

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/shared/utils/api-client';
 import { AopUploadHistory } from '@/src/features/capex/aop/model/types';
-import { PaginatedResponse } from '@/src/shared/utils/pagination-utils';
+import { parseListResponse, PaginatedListResponse } from '@/src/shared/utils/api-response-parser';
 
 interface FetchAOPUploadHistoryParams {
   playbookSlug: string;  // Required for path-based routing
@@ -11,8 +11,8 @@ interface FetchAOPUploadHistoryParams {
   search?: string;
 }
 
-// Use common PaginatedResponse type
-type FetchAOPUploadHistoryResponse = PaginatedResponse<AopUploadHistory>;
+// Use standardized response type
+type FetchAOPUploadHistoryResponse = PaginatedListResponse<AopUploadHistory>;
 
 export const useFetchAOPUploadHistory = (params: FetchAOPUploadHistoryParams) => {
   const { playbookSlug, workspaceSlug, page = 1, page_size = 5, search } = params;
@@ -48,25 +48,8 @@ export const useFetchAOPUploadHistory = (params: FetchAOPUploadHistoryParams) =>
 
       const result = await response.json();
 
-      // Standardized backend format: {success: true, data: [...], meta: {pagination: {...}}}
-      if (!result.success) {
-        throw new Error(result.message || 'API request failed');
-      }
-
-      if (!Array.isArray(result.data)) {
-        console.error('Unexpected API response format - data is not an array:', result);
-        throw new Error('Expected data to be an array');
-      }
-
-      const pagination = result.meta?.pagination || {};
-
-      return {
-        items: result.data,
-        total: pagination.total || result.data.length,
-        page: pagination.page || page,
-        page_size: pagination.page_size || page_size,
-        total_pages: pagination.total_pages || Math.ceil((pagination.total || result.data.length) / page_size),
-      };
+      // Use standardized parser
+      return parseListResponse<AopUploadHistory>(result, page, page_size);
     },
     retry: (failureCount, error) => {
       // Don't retry on timeout or client errors (4xx)

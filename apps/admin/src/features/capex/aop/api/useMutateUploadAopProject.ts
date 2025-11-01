@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchClient } from '@/src/shared/utils/api-client';
+import { parseItemResponse } from '@/src/shared/utils/api-response-parser';
 import { UploadAopProjectParams, UploadAopProjectResponse } from '../model/types';
 
 export const useMutateUploadAopProject = () => {
@@ -41,13 +42,8 @@ export const useMutateUploadAopProject = () => {
 
       const result = await response.json();
 
-      // Standardized backend format: {success: true, data: {...}, message: string}
-      if (!result.success) {
-        throw new Error(result.message || 'Upload failed');
-      }
-
-      // For mutations, data is an object (not array)
-      return result.data;
+      // Use standardized parser for single item response
+      return parseItemResponse<UploadAopProjectResponse>(result);
     },
     onSuccess: (data) => {
       // Only invalidate queries if some rows were successful

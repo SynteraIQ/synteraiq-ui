@@ -1,94 +1,95 @@
 /**
- * Common utility for parsing API responses with various formats
+ * Standardized API response parser for backend responses
+ *
+ * IMPORTANT: This parser only supports the standardized backend format:
+ * - List endpoints: {success: true, data: [...], meta: {pagination: {...}}}
+ * - Single item endpoints: {success: true, data: {...}}
+ *
+ * No backward compatibility - maintains code clarity and maintainability
  */
 
 /**
- * Generic paginated response structure from backend
+ * Standardized backend response structure
  */
-export interface PaginatedResponse<T> {
-  success?: boolean;
-  data?: T[] | T;
-  items?: T[];
-  results?: T[];
+interface StandardizedApiResponse<T> {
+  success: boolean;
+  data: T;
   message?: string;
-  timestamp?: string;
   meta?: {
-    pagination?: {
-      page: number;
-      page_size: number;
-      total: number;
-      total_pages: number;
-      has_next: boolean;
-      has_prev: boolean;
-    };
+    pagination?: PaginationMeta;
+    [key: string]: unknown;
   };
-  // Legacy fields
-  history?: T[];
-  projects?: T[];
-  proposals?: T[];
-  approvals?: T[];
 }
 
 /**
- * Parse paginated response data from various backend formats
- * @deprecated Use direct data extraction in each API hook instead
- * Each component should handle its own response format
+ * Paginated list response format returned to components
  */
-export function parsePaginatedData<T>(response: PaginatedResponse<T> | T[]): T[] {
-  // Direct array response
-  if (Array.isArray(response)) {
-    return response;
+export interface PaginatedListResponse<T> {
+  items: T[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+}
+
+/**
+ * Parse standardized list response with pagination
+ * Use this for all list/search endpoints that return arrays
+ *
+ * @param response - Raw API response
+ * @param defaultPage - Default page number if not in response
+ * @param defaultPageSize - Default page size if not in response
+ * @returns Standardized paginated list response
+ * @throws Error if response format is invalid
+ */
+export function parseListResponse<T>(
+  response: unknown,
+  defaultPage: number = 1,
+  defaultPageSize: number = 20
+): PaginatedListResponse<T> {
+  const result = response as StandardizedApiResponse<T[]>;
+
+  // Validate success flag
+  if (!result.success) {
+    throw new Error(result.message || 'API request failed');
   }
 
-  // Check for success flag with data
-  if (response.success && response.data) {
-    // data might be an array or single item
-    if (Array.isArray(response.data)) {
-      return response.data;
-    }
-    // If data is a single item, wrap in array
-    if (response.data && typeof response.data === 'object') {
-      return [response.data];
-    }
+  // Validate data is an array
+  if (!Array.isArray(result.data)) {
+    console.error('Invalid API response - data is not an array:', result);
+    throw new Error('Expected data to be an array');
   }
 
-  // Check for data without success flag
-  if (response.data && Array.isArray(response.data)) {
-    return response.data;
+  // Extract pagination from meta.pagination
+  const pagination = result.meta?.pagination || {};
+
+  return {
+    items: result.data,
+    total: pagination.total ?? result.data.length,
+    page: pagination.page ?? defaultPage,
+    page_size: pagination.page_size ?? defaultPageSize,
+    total_pages: pagination.total_pages ?? Math.ceil((pagination.total ?? result.data.length) / (pagination.page_size ?? defaultPageSize)),
+  };
+}
+
+/**
+ * Parse standardized single item response
+ * Use this for GET/POST/PUT/PATCH endpoints that return a single object
+ *
+ * @param response - Raw API response
+ * @returns The data object
+ * @throws Error if response format is invalid
+ */
+export function parseItemResponse<T>(response: unknown): T {
+  const result = response as StandardizedApiResponse<T>;
+
+  // Validate success flag
+  if (!result.success) {
+    throw new Error(result.message || 'API request failed');
   }
 
-  // Check for items field
-  if (response.items && Array.isArray(response.items)) {
-    return response.items;
-  }
-
-  // Check for results field
-  if (response.results && Array.isArray(response.results)) {
-    return response.results;
-  }
-
-  // Check for domain-specific fields (legacy support)
-  if (response.history && Array.isArray(response.history)) {
-    return response.history;
-  }
-  if (response.projects && Array.isArray(response.projects)) {
-    return response.projects;
-  }
-  if (response.proposals && Array.isArray(response.proposals)) {
-    return response.proposals;
-  }
-  if (response.approvals && Array.isArray(response.approvals)) {
-    return response.approvals;
-  }
-
-  // If success is true but no data found, return empty array
-  if (response.success === true) {
-    return [];
-  }
-
-  // Default to empty array if no recognized structure
-  console.warn('Unrecognized API response structure:', response);
-  return [];
+  // Return the data object
+  return result.data;
 }
 
 /**

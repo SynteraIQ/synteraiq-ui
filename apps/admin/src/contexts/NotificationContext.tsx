@@ -92,12 +92,12 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
   // Fetch notifications from API
   const fetchNotifications = useCallback(async (silent = false) => {
     if (!token) return;
-    
+
     if (!silent) {
       setIsLoading(true);
     }
     setError(null);
-    
+
     try {
       const response = await fetch(`${apiUrl}/?page=1&page_size=50`, {
         headers: {
@@ -105,14 +105,29 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
           'Content-Type': 'application/json',
         },
       });
-      
+
+      // Handle authentication errors - session expired
+      if (response.status === 401 || response.status === 403) {
+        console.log('[Polling] ⛔ Session expired - stopping notification polling');
+        // Stop polling immediately
+        if (pollingIntervalRef.current) {
+          clearInterval(pollingIntervalRef.current);
+          pollingIntervalRef.current = null;
+          setIsPolling(false);
+        }
+        // Clear notifications
+        setNotifications([]);
+        setUnreadCount(0);
+        return;
+      }
+
       if (!response.ok) {
         throw new Error('Failed to fetch notifications');
       }
-      
+
       const data = await response.json();
       const newNotifications = data.notifications || [];
-      
+
       // Check for new notifications and show browser notification
       if (previousNotificationIdsRef.current.size > 0) {
         checkForNewNotifications(newNotifications);
@@ -120,11 +135,11 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
         // First load - just store the IDs
         previousNotificationIdsRef.current = new Set(newNotifications.map((n: Notification) => n.id));
       }
-      
+
       setNotifications(newNotifications);
       setUnreadCount(data.unread_count || 0);
       setLastChecked(new Date());
-      
+
       console.log(`[Polling] ✅ Fetched ${newNotifications.length} notifications, ${data.unread_count} unread`);
     } catch (err) {
       console.error('[Polling] ❌ Error fetching notifications:', err);
@@ -139,7 +154,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
   // Mark notification as read
   const markAsRead = useCallback(async (notificationId: string) => {
     if (!token) return;
-    
+
     try {
       const response = await fetch(`${apiUrl}/mark-read`, {
         method: 'PATCH',
@@ -152,11 +167,17 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
           mark_all: false,
         }),
       });
-      
+
+      // Handle authentication errors
+      if (response.status === 401 || response.status === 403) {
+        console.log('[Notifications] ⛔ Session expired');
+        return;
+      }
+
       if (!response.ok) {
         throw new Error('Failed to mark as read');
       }
-      
+
       // Update local state
       setNotifications(prev =>
         prev.map(n =>
@@ -172,7 +193,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
   // Mark all as read
   const markAllAsRead = useCallback(async () => {
     if (!token) return;
-    
+
     try {
       const response = await fetch(`${apiUrl}/mark-read`, {
         method: 'PATCH',
@@ -184,11 +205,17 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
           mark_all: true,
         }),
       });
-      
+
+      // Handle authentication errors
+      if (response.status === 401 || response.status === 403) {
+        console.log('[Notifications] ⛔ Session expired');
+        return;
+      }
+
       if (!response.ok) {
         throw new Error('Failed to mark all as read');
       }
-      
+
       // Update local state
       setNotifications(prev =>
         prev.map(n => ({ ...n, read: true, read_at: new Date().toISOString() }))
@@ -202,7 +229,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
   // Delete notification
   const deleteNotification = useCallback(async (notificationId: string) => {
     if (!token) return;
-    
+
     try {
       const response = await fetch(`${apiUrl}/`, {
         method: 'DELETE',
@@ -214,11 +241,17 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
           notification_ids: [notificationId],
         }),
       });
-      
+
+      // Handle authentication errors
+      if (response.status === 401 || response.status === 403) {
+        console.log('[Notifications] ⛔ Session expired');
+        return;
+      }
+
       if (!response.ok) {
         throw new Error('Failed to delete notification');
       }
-      
+
       // Update local state
       const notification = notifications.find(n => n.id === notificationId);
       setNotifications(prev => prev.filter(n => n.id !== notificationId));
@@ -233,7 +266,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
   // Delete all read notifications
   const deleteAllRead = useCallback(async () => {
     if (!token) return;
-    
+
     try {
       const response = await fetch(`${apiUrl}/`, {
         method: 'DELETE',
@@ -245,11 +278,17 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
           delete_all_read: true,
         }),
       });
-      
+
+      // Handle authentication errors
+      if (response.status === 401 || response.status === 403) {
+        console.log('[Notifications] ⛔ Session expired');
+        return;
+      }
+
       if (!response.ok) {
         throw new Error('Failed to delete read notifications');
       }
-      
+
       // Update local state
       setNotifications(prev => prev.filter(n => !n.read));
     } catch (err) {

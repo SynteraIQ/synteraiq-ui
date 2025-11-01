@@ -2,9 +2,9 @@
   "name": "synteraiq-ui",
   "version": "1.0.0",
   "workspaces": [
-    "packages/design-system",
-    "packages/compliance-iq",
-    "apps/admin"
+    "packages/*",
+    "apps/admin",
+    "apps/website"
   ],
   "private": true,
   "engines": {

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from "react";
-import { cn } from "../../../";
+import { cn } from "../../../../utils";
 import { IQPanelAction, IQPanelSidebarTab } from "./iq-panel.types";
 import { useIqPanel } from "./IqPanelProvider";
 

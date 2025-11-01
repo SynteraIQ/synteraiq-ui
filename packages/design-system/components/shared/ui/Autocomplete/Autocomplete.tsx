@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from "react";
-import { Badge, Button, Input, cn } from "../../..";
+import { Badge, Button, Input } from "..";
+import { cn } from "../../../../utils";
 import { X, ChevronDown } from "lucide-react";
 
 export interface AutocompleteProps {

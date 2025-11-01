@@ -39,12 +39,15 @@ export const useMutateUploadAopProject = () => {
         throw new Error(errorMessage);
       }
 
-      const responseData = await response.json();
-      
-      // Extract the actual data from the wrapped response
-      // Backend returns { success: true, data: {...actual data...}, message: string, timestamp: string }
-      const data = responseData.data || responseData;
-      return data;
+      const result = await response.json();
+
+      // Standardized backend format: {success: true, data: {...}, message: string}
+      if (!result.success) {
+        throw new Error(result.message || 'Upload failed');
+      }
+
+      // For mutations, data is an object (not array)
+      return result.data;
     },
     onSuccess: (data) => {
       // Only invalidate queries if some rows were successful

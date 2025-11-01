@@ -48,29 +48,24 @@ export const useFetchAOPUploadHistory = (params: FetchAOPUploadHistoryParams) =>
 
       const result = await response.json();
 
-      // Handle the backend response structure
-      // Backend returns: { success: true, data: { items: [...], total, page, page_size, total_pages }, message, timestamp }
-
-      // Check if backend returns error or empty response
-      if (!result || !result.data) {
-        return {
-          items: [],
-          total: 0,
-          page: 1,
-          page_size,
-          total_pages: 1,
-        };
+      // Standardized backend format: {success: true, data: [...], meta: {pagination: {...}}}
+      if (!result.success) {
+        throw new Error(result.message || 'API request failed');
       }
 
-      // Extract data from the new response structure
-      const responseData = result.data;
+      if (!Array.isArray(result.data)) {
+        console.error('Unexpected API response format - data is not an array:', result);
+        throw new Error('Expected data to be an array');
+      }
+
+      const pagination = result.meta?.pagination || {};
 
       return {
-        items: responseData.items || [],
-        total: responseData.total || 0,
-        page: responseData.page || page,
-        page_size: responseData.page_size || page_size,
-        total_pages: responseData.total_pages || 1,
+        items: result.data,
+        total: pagination.total || result.data.length,
+        page: pagination.page || page,
+        page_size: pagination.page_size || page_size,
+        total_pages: pagination.total_pages || Math.ceil((pagination.total || result.data.length) / page_size),
       };
     },
     retry: (failureCount, error) => {

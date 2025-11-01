@@ -1107,14 +1107,7 @@ export const FormProposal = ({
                                 {Object.keys(autofillFieldData).length > 0 && (
                                     <Button
                                         type="button"
-                                        onClick={() => {
-                                            // Accept all autofill suggestions
-                                            const count = Object.keys(autofillFieldData).length;
-                                            Object.keys(autofillFieldData).forEach(fieldKey => {
-                                                handleAutofillAction(fieldKey, 'accept');
-                                            });
-                                            toast.success(`Accepted ${count} suggestions`);
-                                        }}
+                                        onClick={handleAcceptAll}
                                         variant="outline"
                                         size="sm"
                                         className="h-7 text-xs border-primary/40 text-primary hover:bg-primary/10"

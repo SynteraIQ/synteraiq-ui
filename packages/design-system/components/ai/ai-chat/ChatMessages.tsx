@@ -1,10 +1,10 @@
 'use client';
 
 import React from 'react';
-import { cn } from "../../utils";
+import { cn } from "../../../utils";
 import { User } from 'lucide-react';
 import { ChatAgent, Message } from './chat.types';
-import { MarkdownRenderer } from '../MarkdownRenderer';
+import { MarkdownRenderer } from '../../content/MarkdownRenderer';
 import { ChatLoadingAnimationSimple } from './ChatLoadingAnimationSimple';
 import { IQAvatar } from './IQAvatar';
 

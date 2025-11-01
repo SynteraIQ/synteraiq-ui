@@ -1,7 +1,7 @@
 import * as React from "react"
-import { Button as ShadcnButton } from "../../../shadcn"
+import { Button as ShadcnButton } from "../../../../shadcn"
 import { Loader } from "lucide-react";
-import { cn } from "../../../utils";
+import { cn } from "../../../../utils";
 
 
 

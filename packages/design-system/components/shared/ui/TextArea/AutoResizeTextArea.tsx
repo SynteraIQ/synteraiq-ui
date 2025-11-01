@@ -1,6 +1,6 @@
 'use client';
 
-import { Textarea } from "../../";
+import { Textarea } from "../../../../shadcn";
 import { ReactElement, useEffect, useRef } from "react";
 
 interface AutoResizeTextareaProps

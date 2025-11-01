@@ -9,7 +9,7 @@
 
 import { Button } from '../ui/Button/Button';
 import { Plus } from 'lucide-react';
-import { cn } from '../../utils';
+import { cn } from '../../../utils';
 
 interface AddButtonProps {
   onClick: () => void;

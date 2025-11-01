@@ -15,7 +15,7 @@
 'use client';
 
 import { Button } from '../ui/Button/Button';
-import { cn } from '../../utils';
+import { cn } from '../../../utils';
 
 export interface SubNavTab {
   key: string;

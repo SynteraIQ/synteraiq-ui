@@ -5,8 +5,8 @@ import {
   Collapsible as ShadcnCollapsible, 
   CollapsibleContent as ShadcnCollapsibleContent, 
   CollapsibleTrigger as ShadcnCollapsibleTrigger 
-} from "../../shadcn"
-import { cn } from "../../utils/cn"
+} from "../../../shadcn"
+import { cn } from "../../../utils/cn"
 import { ChevronDown } from "lucide-react"
 
 interface CollapsibleProps extends React.ComponentProps<typeof ShadcnCollapsible> {

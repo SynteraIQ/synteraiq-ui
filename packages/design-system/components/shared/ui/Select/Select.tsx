@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "../../../utils";
+import { cn } from "../../../../utils";
 import {
   Select as ShadcnSelect,
   SelectContent,
@@ -9,7 +9,7 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from "../../../shadcn";
+} from "../../../../shadcn";
 
 const selectVariants = cva(
   [

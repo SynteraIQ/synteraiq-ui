@@ -11,7 +11,7 @@
 
 import React from 'react';
 import { TrendingUp, TrendingDown } from 'lucide-react';
-import { playbookTokens, getProgressBarStyle, cnPlaybook } from '../../tokens/playbook-tokens';
+import { playbookTokens, getProgressBarStyle, cnPlaybook } from '../../../tokens/playbook-tokens';
 
 interface MetricCardProps {
   label?: string;

@@ -1,9 +1,9 @@
 'use client';
 
 import { Pagination, Skeleton } from '../../index';
-import { cn } from "../../utils";
+import { cn } from "../../../utils";
 import { ReactNode, JSX } from 'react';
-import { isMobile as isMobileCheck } from '../../utils/mobile';
+import { isMobile as isMobileCheck } from '../../../utils/mobile';
 
 export interface Column<T> {
   key: string;

@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Button } from '.';
-import { Card } from '.';
-import { Badge } from '.';
+import { Button } from '../shared/ui';
+import { Card } from '../shared/ui';
+import { Badge } from '../shared/ui';
 import { FileText, Download, Eye, Copy, CheckCircle, Loader2 } from 'lucide-react';
-import { cn } from '../utils';
+import { cn } from '../../utils';
 
 interface DocumentDownloadCardProps {
   documentUrl?: string;

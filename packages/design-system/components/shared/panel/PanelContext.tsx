@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { useScreenSize } from "../../hooks/use-screen-size";
+import { useScreenSize } from "../../../hooks/use-screen-size";
 import type { PanelContextValue, PanelItemConfig } from "./panel.types";
 
 const PanelContext = createContext<PanelContextValue | null>(null);

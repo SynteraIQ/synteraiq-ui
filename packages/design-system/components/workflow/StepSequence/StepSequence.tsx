@@ -1,6 +1,6 @@
 import * as React from "react";
-import { cn } from "../../utils";
-import { StepCard } from "../StepCard/StepCard";
+import { cn } from "../../../utils";
+import { StepCard } from "../../shared/StepCard/StepCard";
 
 interface Step {
   /**

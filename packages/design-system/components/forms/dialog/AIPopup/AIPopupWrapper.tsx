@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { cn } from "../../../utils";
+import { cn } from "../../../../utils";
 
 export function isScreenSmallForDialog(width?: number): boolean {
         if (typeof window === 'undefined') {

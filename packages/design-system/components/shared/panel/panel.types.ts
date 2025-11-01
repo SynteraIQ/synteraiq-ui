@@ -1,5 +1,5 @@
 import { LucideIcon } from "lucide-react";
-import type { ScreenSize } from "../../hooks/use-screen-size";
+import type { ScreenSize } from "../../../hooks/use-screen-size";
 
 /**
  * Size configuration for PanelItem

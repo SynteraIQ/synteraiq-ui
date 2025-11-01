@@ -1,11 +1,11 @@
 'use client';
 
 import React from 'react';
-import { Card } from '.';
-import { Badge } from '.';
+import { Card } from '../shared/ui';
+import { Badge } from '../shared/ui';
 import { CheckCircle, Clock, XCircle, AlertTriangle, ArrowRight } from 'lucide-react';
-import { cn } from '../utils';
-import { getStatusStyle, playbookTokens } from '../tokens/playbook-tokens';
+import { cn } from '../../utils';
+import { getStatusStyle, playbookTokens } from '../../tokens/playbook-tokens';
 
 interface WorkflowStep {
   id: string;

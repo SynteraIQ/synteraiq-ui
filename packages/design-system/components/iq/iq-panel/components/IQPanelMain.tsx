@@ -6,7 +6,7 @@ import { IQPanelChatMessages } from './IQPanelChatMessages';
 import { IQPanelChatInput } from './IQPanelChatInput';
 import { IQPanelChatQuickActions } from './IQPanelChatQuickActions';
 import { useIqPanel } from './IqPanelProvider';
-import { Button } from '../../ui/Button/Button';
+import { Button } from '../../../shared/ui/Button/Button';
 
 interface IQPanelMainProps {
     // Minimal props since components will use context

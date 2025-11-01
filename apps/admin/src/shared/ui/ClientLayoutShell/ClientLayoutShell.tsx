@@ -3,7 +3,7 @@
 import { useAuth } from '@/src/shared/providers/AuthContext';
 import { usePathname } from 'next/navigation';
 import { OrgAssistantProvider } from "../../providers/OrgAssistantContext";
-import { NotificationProvider } from "../../contexts/NotificationContext";
+import { NotificationProvider } from "@/src/contexts/NotificationContext";
 import { TopBar } from './TopBar';
 
 export default function ClientLayoutShell({ children }: { children: React.ReactNode }) {

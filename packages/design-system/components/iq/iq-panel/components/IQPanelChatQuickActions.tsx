@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { IQPanelAction } from './iq-panel.types';
-import { cn } from '../../../utils/cn';
+import { cn } from '../../../../utils/cn';
 import { useIqPanel } from './IqPanelProvider';
 
 export interface IQPanelChatQuickActionsProps {

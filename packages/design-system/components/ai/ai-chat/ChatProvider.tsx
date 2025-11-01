@@ -3,8 +3,8 @@
 import React, { createContext, useCallback, useContext, useState } from 'react';
 import { ChatAgent, Message, ChatResponse } from './chat.types';
 import { BookOpen, ChartArea, Sparkle } from 'lucide-react';
-import { BudgetSummary } from '../BudgetSummary';
-import { DocumentDownloadCard } from '../DocumentDownloadCard';
+import { BudgetSummary } from '../../data/BudgetSummary';
+import { DocumentDownloadCard } from '../../content/DocumentDownloadCard';
 
 interface UseAIChatOptions {
   apiUrl?: string;

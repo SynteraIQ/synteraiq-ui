@@ -2,10 +2,10 @@
 
 import { User } from 'lucide-react';
 import React, { useEffect, useRef } from 'react';
-import { cn } from '../../../utils/cn';
-import { MarkdownRenderer } from '../../';
-import { ChatLoadingAnimationSimple } from '../../ai-chat/ChatLoadingAnimationSimple';
-import { IQAvatar } from '../../ai-chat/IQAvatar';
+import { cn } from '../../../../utils/cn';
+import { MarkdownRenderer } from '../../../content/MarkdownRenderer';
+import { ChatLoadingAnimationSimple } from '../../../ai/ai-chat/ChatLoadingAnimationSimple';
+import { IQAvatar } from '../../../ai/ai-chat/IQAvatar';
 import { useIqPanel } from './IqPanelProvider';
 
 export interface IQPanelMessage {

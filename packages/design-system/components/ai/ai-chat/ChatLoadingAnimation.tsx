@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Bot, Brain, Sparkles, Search, FileSearch, TrendingUp, Calculator, Database } from 'lucide-react';
-import { cn } from '../../utils';
+import { cn } from '../../../utils';
 
 interface ChatLoadingAnimationProps {
   context?: 'proposal' | 'approval' | 'aop' | 'project' | 'upload' | 'general';

@@ -4,7 +4,7 @@ import { use } from 'react';
 import { IQPanelWrapper } from '@/src/shared/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType, PlaybookSubNav, getPlaybookColors } from '@synteraiq/design-system';
 import { KnowledgeDocumentIQProvider } from '@/src/shared/providers/KnowledgeDocumentIQContext';
-import { AskIQView } from '@/app/[slug]/knowledge/ask/views/AskIQView';
+import { AskIQView } from '@/app/[slug]/(knowledge)/knowledge/ask/views/AskIQView';
 import { useRouter, usePathname, useParams } from 'next/navigation';
 
 interface FieldAskPageProps {

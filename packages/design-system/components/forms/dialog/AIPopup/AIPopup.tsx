@@ -2,9 +2,9 @@
 
 import { MessageCircle, X } from 'lucide-react';
 import React from 'react';
-import { cn } from "../../../utils";
+import { cn } from "../../../../utils";
 import { isScreenSmallForDialog } from './AIPopupWrapper';
-import { Chat } from '../../';
+import { Chat } from '../../../ai/ai-chat/Chat';
 
 export interface MessageSuggestion {
   title: string;

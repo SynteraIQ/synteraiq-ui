@@ -13,8 +13,8 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger
-} from '..';
-import { cn } from "../../utils";
+} from '../../shared/ui';
+import { cn } from "../../../utils";
 import { ChatAgent, Message, SuggestedTopic } from './chat.types';
 
 export interface ChatInputProps {

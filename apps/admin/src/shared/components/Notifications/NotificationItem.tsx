@@ -16,7 +16,7 @@ import {
   FileText
 } from 'lucide-react';
 import { Button } from '@synteraiq/design-system';
-import { useNotifications, type Notification } from '../../contexts/NotificationContext';
+import { useNotifications, type Notification } from '@/src/contexts/NotificationContext';
 
 interface NotificationItemProps {
   notification: Notification;

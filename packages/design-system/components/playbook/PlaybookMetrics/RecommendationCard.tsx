@@ -10,7 +10,7 @@
 
 import React from 'react';
 import { ArrowUpRight, LucideIcon } from 'lucide-react';
-import { playbookTokens, cnPlaybook } from '../../tokens/playbook-tokens';
+import { playbookTokens, cnPlaybook } from '../../../tokens/playbook-tokens';
 
 interface RecommendationCardProps {
   icon: LucideIcon;

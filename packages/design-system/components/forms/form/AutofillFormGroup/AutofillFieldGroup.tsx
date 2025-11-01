@@ -1,8 +1,8 @@
 "use client"
 
 import React, { useEffect, useState } from "react"
-import { cn } from "../../../"
-import { Button } from "../../"
+import { cn } from "../../../../utils"
+import { Button } from "../../../shared/ui"
 import { CheckIcon, Loader2, RefreshCwIcon, X } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import {

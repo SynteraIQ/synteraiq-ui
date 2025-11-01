@@ -1,4 +1,4 @@
-import { RadioGroup, RadioGroupItem, Label } from '../../../shadcn';
+import { RadioGroup, RadioGroupItem, Label } from '../../../../shadcn';
 
 export interface RadioOption {
     value: string;

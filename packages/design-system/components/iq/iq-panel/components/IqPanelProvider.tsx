@@ -2,9 +2,9 @@
 
 import { PanelLeft, PanelRight } from 'lucide-react';
 import React, { createContext, JSX, useContext, useEffect, useState } from 'react';
-import { Button } from '../../';
-import { Message } from '../../ai-chat/chat.types';
-import { ChatContextType, ChatProvider, useChat } from '../../ai-chat/ChatProvider';
+import { Button } from '../../../shared/ui';
+import { Message } from '../../../ai/ai-chat/chat.types';
+import { ChatContextType, ChatProvider, useChat } from '../../../ai/ai-chat/ChatProvider';
 import { IQPanelAction, IQPanelSidebarTab, IQPanelViewType } from './iq-panel.types';
 
 

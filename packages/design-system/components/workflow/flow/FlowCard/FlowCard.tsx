@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Card, CardContent } from '../../ui';
+import { Card, CardContent } from '../../../shared/ui';
 import { ArrowRight } from 'lucide-react';
 
 interface FlowCardProps {

@@ -1,6 +1,6 @@
 import { env } from '@/config/env';
 import { toast } from 'sonner';
-import * as authUtils from '../features/auth/utils/auth-utils';
+import * as authUtils from '@/src/features/shared/auth/utils/auth-utils';
 
 interface CustomFetchOptions extends RequestInit {
   authRequired?: boolean; // Optional flag to skip authentication

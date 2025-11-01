@@ -2,7 +2,7 @@
 
 import React, { useCallback, useState } from 'react';
 import { Upload, FileText, X, AlertCircle, CheckCircle } from 'lucide-react';
-import { cn } from '../../../utils/cn';
+import { cn } from '../../../../utils/cn';
 import { Button } from '../Button/Button';
 
 export interface FileUploadFile {

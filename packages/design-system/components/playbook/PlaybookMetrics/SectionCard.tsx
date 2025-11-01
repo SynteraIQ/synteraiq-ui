@@ -10,7 +10,7 @@
 
 import React from 'react';
 import { LucideIcon } from 'lucide-react';
-import { playbookTokens, getPlaybookBg, cnPlaybook } from '../../tokens/playbook-tokens';
+import { playbookTokens, getPlaybookBg, cnPlaybook } from '../../../tokens/playbook-tokens';
 
 interface SectionCardProps {
   title: string;

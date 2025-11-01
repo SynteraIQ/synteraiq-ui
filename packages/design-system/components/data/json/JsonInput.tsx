@@ -1,8 +1,8 @@
 'use client';
 
 import { ReactElement, useMemo, useState } from "react"
-import { Textarea } from "../../shadcn"
-import { getJsonOrPlainText, isJson, isValidJson } from "../../utils"
+import { Textarea } from "../../../shadcn"
+import { getJsonOrPlainText, isJson, isValidJson } from "../../../utils"
 
 interface JsonInputProps extends Omit<React.ComponentProps<"textarea">, 'onChange'> {
     defaultValue?: any

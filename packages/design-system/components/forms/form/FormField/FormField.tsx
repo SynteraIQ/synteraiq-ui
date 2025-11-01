@@ -6,8 +6,8 @@
  */
 
 import React from 'react';
-import { Label } from '../../ui';
-import { cn } from '../../../utils';
+import { Label } from '../../../shared/ui';
+import { cn } from '../../../../utils';
 
 export interface FormFieldProps {
   /** Unique ID for the field (links label to input) */

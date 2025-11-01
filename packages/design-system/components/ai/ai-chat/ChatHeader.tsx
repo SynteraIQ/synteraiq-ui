@@ -1,7 +1,7 @@
 'use client';
 
 import { ChatAgent, ChatHistory } from "./chat.types";
-import { cn } from "../../utils";
+import { cn } from "../../../utils";
 import { Settings, MessageSquare } from "lucide-react";
 
 export const ChatHeader = ({

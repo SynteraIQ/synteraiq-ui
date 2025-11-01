@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { cn } from '../../utils';
+import { cn } from '../../../utils';
 
 interface ChatLoadingAnimationSimpleProps {
   context?: 'proposal' | 'approval' | 'aop' | 'project' | 'upload' | 'general' | 'sow';

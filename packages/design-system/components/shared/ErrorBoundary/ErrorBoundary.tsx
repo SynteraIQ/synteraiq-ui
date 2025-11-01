@@ -3,7 +3,7 @@
 import React, { Component, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 import { Button } from '../ui/Button/Button';
-import { playbookTokens } from '../../tokens/playbook-tokens';
+import { playbookTokens } from '../../../tokens/playbook-tokens';
 
 interface ErrorBoundaryProps {
   children: ReactNode;

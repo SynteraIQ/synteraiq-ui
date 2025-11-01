@@ -2,9 +2,9 @@
 
 import React, { useMemo, useState } from 'react';
 import { Send } from 'lucide-react';
-import { Button } from '../../';
-import { Input } from '../../';
-import { cn } from '../../../utils/cn';
+import { Button } from '../../../shared/ui';
+import { Input } from '../../../shared/ui';
+import { cn } from '../../../../utils/cn';
 import { useIqPanel } from './IqPanelProvider';
 
 interface IQPanelChatInputProps {

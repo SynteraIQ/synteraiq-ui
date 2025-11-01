@@ -1,6 +1,6 @@
 import React from 'react';
-import { Badge as ShadcnBadge, badgeVariants as shadcnBadgeVariants } from '../../../shadcn/badge';
-import { cn } from "../../../utils";
+import { Badge as ShadcnBadge, badgeVariants as shadcnBadgeVariants } from '../../../../shadcn/badge';
+import { cn } from "../../../../utils";
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info' | 'primary';

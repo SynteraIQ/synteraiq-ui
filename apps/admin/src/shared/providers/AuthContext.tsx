@@ -3,9 +3,9 @@
 import { User /* IQModulesData */ } from '@/src/features/shared/auth/model/types';
 import { usePathname } from 'next/navigation';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
-import { authStorage } from '../features/auth/utils/auth-storage';
+import { authStorage } from '@/src/features/shared/auth/utils/auth-storage';
 import { fetchClient } from '@/src/shared/utils/api-client';
-import * as authUtils from '../features/auth/utils/auth-utils';
+import * as authUtils from '@/src/features/shared/auth/utils/auth-utils';
 import { azureAuthService, AzureAuthUser } from '@/src/shared/services/azure-auth-service';
 
 interface AuthContextType {

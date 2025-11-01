@@ -5,7 +5,7 @@
  */
 import React, { useEffect, useRef } from 'react';
 import { X, Check, CheckCheck, Trash2, Settings, RefreshCw } from 'lucide-react';
-import { useNotifications } from '../../contexts/NotificationContext';
+import { useNotifications } from '@/src/contexts/NotificationContext';
 import { NotificationItem } from './NotificationItem';
 
 interface NotificationPopoverProps {

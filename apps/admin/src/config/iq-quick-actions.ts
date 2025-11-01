@@ -5,7 +5,7 @@
  * Quick actions help users discover capabilities and perform common tasks quickly.
  */
 
-import { SOWProjectSelector } from "../features/proposals/ui/SOWProjectSelector/SOWProjectSelector";
+import { SOWProjectSelector } from "../features/capex/proposals/ui/SOWProjectSelector/SOWProjectSelector";
 import { type PermissionRequirement, PERMISSIONS } from '@synteraiq/compliance-iq';
 
 export interface QuickAction {

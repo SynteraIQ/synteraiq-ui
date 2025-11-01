@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { LucideIcon } from "lucide-react";
-import { cn } from "../../utils";
+import { cn } from "../../../utils";
 import { usePanelContext } from "./PanelContext";
 import type { PanelSize } from "./panel.types";
 

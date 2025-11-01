@@ -5,17 +5,17 @@ import { Toaster } from 'sonner';
 import { AuthProvider } from "@/src/shared/providers/AuthContext";
 import { WorkspaceProvider } from "@/src/shared/providers/WorkspaceContext";
 import { AzureAuthProvider } from "@/src/shared/providers/AzureAuthProvider";
-import { LightingThemeProvider, Theme } from "../src/providers/LightingThemeContext";
-import { ReactQueryContext } from "../src/providers/ReactQueryContext";
-import ClientLayoutShell from "../src/ui/ClientLayoutShell/ClientLayoutShell";
-import { ThemeClientWrapper } from "../src/ui/ThemeClientWrapper";
+import { LightingThemeProvider, Theme } from "@/src/shared/providers/LightingThemeContext";
+import { ReactQueryContext } from "@/src/shared/providers/ReactQueryContext";
+import ClientLayoutShell from "@/src/shared/ui/ClientLayoutShell/ClientLayoutShell";
+import { ThemeClientWrapper } from "@/src/shared/ui/ThemeClientWrapper";
 import { ErrorBoundary } from "@/src/shared/components/ErrorBoundary";
 import SwInstaller from './SwInstaller';
 
 import "./globals.css";
 
 // Import size mode styles, to handle size mode changes
-import "../src/features/size-mode/ui/style.css";
+import "@/src/features/shared/size-mode/ui/style.css";
 
 const inter = Inter({ subsets: ["latin"] });
 

@@ -6,7 +6,7 @@
  */
 
 import { useCheckBudget } from '../api/useCheckBudget';
-import { BudgetShortfallAlert } from './BudgetShortfallAlert/BudgetShortfallAlert';
+import { BudgetShortfallAlert } from './BudgetShortfallAlert';
 import { InternalProjectSelector, ProjectSelection } from './InternalProjectSelector/InternalProjectSelector';
 import { Loader2 } from 'lucide-react';
 

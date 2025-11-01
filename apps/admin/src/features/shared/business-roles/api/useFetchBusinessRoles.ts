@@ -22,12 +22,7 @@ export const useFetchBusinessRoles = (options: UseFetchBusinessRolesOptions = {}
       params.append('page', '1');
       params.append('page_size', '100');
 
-      const response = await fetchClient(`/core/business-roles?${params.toString()}`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      const response = await fetchClient(`/core/business-roles?${params.toString()}`);
 
       if (!response.ok) {
         throw new Error('Failed to fetch business roles');

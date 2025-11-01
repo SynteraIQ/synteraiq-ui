@@ -74,9 +74,6 @@ export const useStepApprovalAction = () => {
                 url,
                 {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
                 }
             );
 

@@ -29,9 +29,6 @@ export const useAllocateBudgets = (requestId: string) => {
 
       const response = await fetchClient(endpoint, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify(data),
       });
 

@@ -130,7 +130,6 @@ export const chatAPI = {
     }
 
     const response = await fetch(`${CHAT_CONFIG.API_BASE}/capex/chat/session/${sessionId}`, {
-      method: 'GET',
       headers: {
         'Content-Type': 'application/json',
       },

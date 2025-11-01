@@ -64,12 +64,7 @@ export const usePlaybookFromRoute = (
       }
 
       console.log('[usePlaybookFromRoute] Fetching playbook:', playbookSlug);
-      const response = await fetchClient(`/core/playbooks/by-slug/${playbookSlug}`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      const response = await fetchClient(`/core/playbooks/by-slug/${playbookSlug}`);
 
       if (!response.ok) {
         console.error('[usePlaybookFromRoute] Failed to fetch:', response.status, response.statusText);

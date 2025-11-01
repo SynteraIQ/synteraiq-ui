@@ -13,7 +13,6 @@ export const useFetchBudgetAllocations = (params: AllocationQueryParams) => {
 
       // Using playbook slug-based routing for CapEx
       const response = await fetchClient(`/playbooks/capex/budget/allocations${queryString}`, {
-        method: 'GET',
         authRequired: true,
       });
 

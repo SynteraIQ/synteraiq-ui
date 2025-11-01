@@ -216,9 +216,6 @@ export class MagicLinkApiService {
     try {
       const response = await fetchClient(`${this.basePath}/send`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify({
           email: request.email,
           user_name: request.user_name,
@@ -270,9 +267,6 @@ export class MagicLinkApiService {
     try {
       const response = await fetchClient(`${this.basePath}/verify`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify({ token: request.token }),
         authRequired: false,
         showNetworkErrorToast: true,
@@ -323,9 +317,6 @@ export class MagicLinkApiService {
     try {
       const response = await fetchClient(`${this.basePath}/signup`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify(request),
         authRequired: false,
         showNetworkErrorToast: true,

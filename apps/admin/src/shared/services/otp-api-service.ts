@@ -106,9 +106,6 @@ export class OTPApiService {
     try {
       const response = await fetchClient(`${this.basePath}/otp/send`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify(request),
         authRequired: false, // OTP operations don't require authentication
       });
@@ -154,9 +151,6 @@ export class OTPApiService {
     try {
       const response = await fetchClient(`${this.basePath}/otp/verify`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify(request),
         authRequired: false, // OTP operations don't require authentication
       });
@@ -203,9 +197,6 @@ export class OTPApiService {
     try {
       const response = await fetchClient(`${this.basePath}/accounts/public/signup-with-sso`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify(request),
         authRequired: false, // Signup operations don't require authentication
       });

@@ -21,7 +21,6 @@ export const useFetchBudgetInsightsSummary = (fiscal_year?: string, workspace_id
       const queryString = params.toString() ? `?${params.toString()}` : '';
 
       const response = await fetchClient(`/finance/budget/insights/summary/${queryString}`, {
-        method: 'GET',
         authRequired: true,
       });
 
@@ -48,7 +47,6 @@ export const useFetchDepartmentInsights = (params?: DepartmentQueryParams) => {
       ).toString() : '';
 
       const response = await fetchClient(`/finance/budget/insights/departments/${queryString}`, {
-        method: 'GET',
         authRequired: true,
       });
 
@@ -75,7 +73,6 @@ export const useFetchBudgetTrends = (params?: TrendQueryParams) => {
       ).toString() : '';
 
       const response = await fetchClient(`/finance/budget/insights/trends/${queryString}`, {
-        method: 'GET',
         authRequired: true,
       });
 
@@ -99,7 +96,6 @@ export const useFetchBudgetAlerts = (workspace_id?: string) => {
       const queryString = workspace_id ? `?workspace_id=${workspace_id}` : '';
 
       const response = await fetchClient(`/finance/budget/insights/alerts/${queryString}`, {
-        method: 'GET',
         authRequired: true,
       });
 

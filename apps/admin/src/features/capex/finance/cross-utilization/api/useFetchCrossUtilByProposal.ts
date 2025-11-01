@@ -29,12 +29,7 @@ export const useFetchCrossUtilByProposal = ({
       // Build slug-based endpoint: /playbooks/{playbook_slug}/cross-utilization/by-proposal/{proposalId}
       const endpoint = buildPlaybookEndpoint(playbookSlug, 'cross-utilization', `by-proposal/${proposalId}`);
 
-      const response = await fetchClient(endpoint, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      const response = await fetchClient(endpoint);
 
       if (!response.ok) {
         if (response.status === 404) {

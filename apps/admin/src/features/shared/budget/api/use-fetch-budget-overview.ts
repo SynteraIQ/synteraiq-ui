@@ -12,7 +12,6 @@ export const useFetchBudgetOverview = (params?: BudgetQueryParams) => {
       ).toString() : '';
 
       const response = await fetchClient(`/finance/budget/overview/${queryString}`, {
-        method: 'GET',
         authRequired: true,
       });
 

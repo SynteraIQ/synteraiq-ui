@@ -31,12 +31,7 @@ export const useFetchAvailableBudgets = (
       const queryString = params.toString();
       const url = `/finance/budgets/available${queryString ? `?${queryString}` : ''}`;
 
-      const response = await fetchClient(url, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      const response = await fetchClient(url);
 
       if (!response.ok) {
         throw new Error('Failed to fetch available budgets');

@@ -15,9 +15,6 @@ export const useCreateBusinessRole = () => {
     mutationFn: async (data: CreateBusinessRoleInput) => {
       const response = await fetchClient('/core/business-roles', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify(data),
       });
 

@@ -28,7 +28,6 @@ export const useComplianceUsers = (params?: {
     queryKey: ['compliance', 'users', params],
     queryFn: async (): Promise<GetUsersResponse> => {
       const response = await fetchClient(`/core/compliance/users?${searchParams.toString()}`, {
-        method: 'GET',
         authRequired: true,
       });
       
@@ -48,7 +47,6 @@ export const useComplianceUser = (userId: string) => {
     queryKey: ['compliance', 'users', userId],
     queryFn: async (): Promise<ComplianceUser> => {
       const response = await fetchClient(`/core/compliance/users/${userId}`, {
-        method: 'GET',
         authRequired: true,
       });
       

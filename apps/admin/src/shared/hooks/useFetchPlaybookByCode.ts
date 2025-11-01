@@ -38,12 +38,7 @@ export const useFetchPlaybookByCode = (
   return useQuery({
     queryKey: ['playbook-by-code', code],
     queryFn: async () => {
-      const response = await fetchClient(`/core/playbooks?code=${code}`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      const response = await fetchClient(`/core/playbooks?code=${code}`);
 
       if (!response.ok) {
         throw new Error(`Failed to fetch playbook with code: ${code}`);

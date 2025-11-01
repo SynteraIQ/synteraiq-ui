@@ -104,9 +104,6 @@ export const mutateKnowledgeDocumentIngest = async (
 ): Promise<DocumentIngestResponse> => {
     const response = await fetchClient(`/knowledge/documents/${docId}/ingest`, {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
         body: JSON.stringify({
             force_reprocess: params.force_reprocess || false
         }),
@@ -130,12 +127,7 @@ export const mutateKnowledgeDocumentIngest = async (
 export const fetchKnowledgeDocumentStatus = async (
     docId: string
 ): Promise<DocumentStatusResponse> => {
-    const response = await fetchClient(`/knowledge/documents/${docId}/status`, {
-        method: 'GET',
-        headers: {
-            'Content-Type': 'application/json',
-        }
-    });
+    const response = await fetchClient(`/knowledge/documents/${docId}/status`);
 
     const responseData = await response.json();
 
@@ -189,9 +181,6 @@ export const fetchKnowledgeDocuments = async (
 
     const response = await fetchClient(url, {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
         body: JSON.stringify(cleanedBody)
     });
 
@@ -214,9 +203,6 @@ export const deleteKnowledgeDocument = async (
 ): Promise<DocumentDeleteResponse> => {
     const response = await fetchClient(`/knowledge/documents/${docId}`, {
         method: 'DELETE',
-        headers: {
-            'Content-Type': 'application/json',
-        }
     });
 
     const responseData = await response.json();
@@ -236,9 +222,6 @@ export const deleteKnowledgeDocument = async (
 export const fetchKnowledgeTopics = async (): Promise<TopicsResponse> => {
     const response = await fetchClient('/knowledge/documents/topics/all', {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
         body: JSON.stringify({}) // it breaks without this
     });
 
@@ -258,9 +241,6 @@ export const fetchKnowledgeTopics = async (): Promise<TopicsResponse> => {
 export const fetchDocumentTags = async (): Promise<TagsResponse> => {
     const response = await fetchClient('/knowledge/documents/tags/all', {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
         body: JSON.stringify({}) // API might require empty body
     });
 
@@ -290,9 +270,6 @@ export const updateDocumentTags = async (
 ): Promise<UpdateDocumentTagsResponse> => {
     const response = await fetchClient(`/knowledge/documents/${docId}/tags`, {
         method: 'PUT',
-        headers: {
-            'Content-Type': 'application/json',
-        },
         body: JSON.stringify(request)
     });
 
@@ -316,12 +293,7 @@ export const updateDocumentTags = async (
  * @returns Document topics response with topic strings
  */
 export const fetchDocumentTopics = async (docId: string): Promise<DocumentTopicsResponse> => {
-    const response = await fetchClient(`/knowledge/documents/${docId}/topics`, {
-        method: 'GET',
-        headers: {
-            'Content-Type': 'application/json',
-        }
-    });
+    const response = await fetchClient(`/knowledge/documents/${docId}/topics`);
 
     const responseData = await response.json();
 
@@ -349,9 +321,6 @@ export const fetchAllFAQs = async (params?: FAQListRequest): Promise<FAQListResp
 
     const response = await fetchClient('/knowledge/documents/faqs/all', {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
         body: JSON.stringify(requestBody)
     });
 
@@ -370,12 +339,7 @@ export const fetchAllFAQs = async (params?: FAQListRequest): Promise<FAQListResp
  * @returns FAQs response with array of FAQ strings
  */
 export const fetchDocumentFAQs = async (docId: string): Promise<{ doc_id: string; faqs: string[]; message: string }> => {
-    const response = await fetchClient(`/knowledge/documents/${docId}/faqs`, {
-        method: 'GET',
-        headers: {
-            'Content-Type': 'application/json',
-        }
-    });
+    const response = await fetchClient(`/knowledge/documents/${docId}/faqs`);
 
     const responseData = await response.json();
 
@@ -398,9 +362,6 @@ export const updateDocumentTopics = async (
 ): Promise<{ success: boolean; doc_id: string; topics: string[]; message: string }> => {
     const response = await fetchClient(`/knowledge/documents/${docId}/topics`, {
         method: 'PUT',
-        headers: {
-            'Content-Type': 'application/json',
-        },
         body: JSON.stringify({ topics })
     });
 
@@ -430,9 +391,6 @@ export const updateDocumentFAQs = async (
 ): Promise<{ success: boolean; doc_id: string; faqs: string[]; message: string }> => {
     const response = await fetchClient(`/knowledge/documents/${docId}/faqs`, {
         method: 'PUT',
-        headers: {
-            'Content-Type': 'application/json',
-        },
         body: JSON.stringify({ faqs })
     });
 

@@ -13,7 +13,6 @@ export const useRoles = () => {
     queryKey: ['compliance', 'roles'],
     queryFn: async (): Promise<GetRolesResponse> => {
       const response = await fetchClient('/core/compliance/roles', {
-        method: 'GET',
         authRequired: true,
       });
       
@@ -33,7 +32,6 @@ export const useRole = (roleId: string) => {
     queryKey: ['compliance', 'roles', roleId],
     queryFn: async (): Promise<Role> => {
       const response = await fetchClient(`/core/compliance/roles/${roleId}`, {
-        method: 'GET',
         authRequired: true,
       });
       

@@ -3,9 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { RefreshTokenResponse } from "../model/types";
 
 export const fetchAuthMe = async () => {
-    const response = await fetchClient('/auth/me', {
-        method: 'GET',
-    });
+    const response = await fetchClient('/auth/me');
 
     const data = await response.json();
 

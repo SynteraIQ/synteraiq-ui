@@ -15,8 +15,7 @@ export const useFetchRoleMaps = (businessRoleId: string, enabled: boolean = true
     queryKey: ['role-maps', businessRoleId],
     queryFn: async () => {
       const response = await fetchClient(
-        `/core/role-maps/role/${businessRoleId}`,
-        { method: 'GET' }
+        `/core/role-maps/role/${businessRoleId}`
       );
       
       if (!response.ok) {

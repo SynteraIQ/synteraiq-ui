@@ -21,9 +21,6 @@ export const createChatSession = async (
 ): Promise<CreateChatSessionResponse> => {
     const response = await fetchClient('/chat/sessions', {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
         body: JSON.stringify(request),
     });
 
@@ -45,12 +42,7 @@ export const fetchChatSessions = async (
     const { workspace_id, limit = 50, offset = 0 } = request;
     const url = `/chat/sessions?workspace_id=${workspace_id}&limit=${limit}&offset=${offset}`;
 
-    const response = await fetchClient(url, {
-        method: 'GET',
-        headers: {
-            'Content-Type': 'application/json',
-        }
-    });
+    const response = await fetchClient(url);
 
     if (!response.ok) {
         throw new Error(getErrorMessage(response, 'Failed to fetch chat sessions'));
@@ -67,12 +59,7 @@ export const fetchChatSessions = async (
 export const fetchChatSession = async (
     sessionId: string
 ): Promise<GetChatSessionResponse> => {
-    const response = await fetchClient(`/chat/sessions/${sessionId}`, {
-        method: 'GET',
-        headers: {
-            'Content-Type': 'application/json',
-        }
-    });
+    const response = await fetchClient(`/chat/sessions/${sessionId}`);
 
     if (!response.ok) {
         throw new Error(getErrorMessage(response, 'Failed to fetch chat session'));
@@ -93,9 +80,6 @@ export const updateChatSessionTitle = async (
 ): Promise<UpdateChatSessionTitleResponse> => {
     const response = await fetchClient(`/chat/sessions/${sessionId}/title`, {
         method: 'PUT',
-        headers: {
-            'Content-Type': 'application/json',
-        },
         body: JSON.stringify(request),
     });
 
@@ -116,9 +100,6 @@ export const deleteChatSession = async (
 ): Promise<DeleteChatSessionResponse> => {
     const response = await fetchClient(`/chat/sessions/${sessionId}`, {
         method: 'DELETE',
-        headers: {
-            'Content-Type': 'application/json',
-        }
     });
 
     if (!response.ok) {

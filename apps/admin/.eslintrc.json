@@ -29,6 +29,18 @@
       {
         "selector": "ReturnStatement > ObjectExpression:has(Property[key.name='total'][value.type=/MemberExpression|LogicalExpression/]:has(MemberExpression[object.property.name='pagination']))",
         "message": "❌ API STANDARDS VIOLATION: Do not manually extract pagination metadata.\n\n✅ Use parseListResponse<T>() instead:\n   return parseListResponse<YourType>(result, page, page_size);\n\n📖 Read: apps/admin/src/shared/utils/API_STANDARDS.md"
+      },
+      {
+        "selector": "CallExpression[callee.name='fetchClient'] > ObjectExpression > Property[key.name='method'][value.value='GET']",
+        "message": "❌ FETCHCLIENT VIOLATION: Redundant method: 'GET' - GET is the default HTTP method.\n\n✅ Remove the method property:\n   fetchClient(url) // GET is default\n\n📖 Read: apps/admin/src/shared/utils/FETCHCLIENT_STANDARDS.md"
+      },
+      {
+        "selector": "CallExpression[callee.name='fetchClient'] > ObjectExpression > Property[key.name='headers'] > ObjectExpression > Property[key.value='Content-Type'][value.value='application/json']",
+        "message": "❌ FETCHCLIENT VIOLATION: Redundant Content-Type header - automatically added for JSON requests.\n\n✅ Remove the Content-Type header:\n   // fetchClient auto-adds 'Content-Type': 'application/json'\n\n📖 Read: apps/admin/src/shared/utils/FETCHCLIENT_STANDARDS.md"
+      },
+      {
+        "selector": "CallExpression[callee.name='fetchClient'] > ObjectExpression > Property[key.name='authRequired'][value.value=true]",
+        "message": "❌ FETCHCLIENT VIOLATION: Redundant authRequired: true - authentication is enabled by default.\n\n✅ Remove the authRequired property (or set to false for public endpoints):\n   fetchClient(url) // auth enabled by default\n\n📖 Read: apps/admin/src/shared/utils/FETCHCLIENT_STANDARDS.md"
       }
     ]
   },

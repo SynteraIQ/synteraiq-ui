@@ -30,12 +30,7 @@ export const useFetchCrossUtilRequest = (
       // Build slug-based endpoint: /playbooks/{playbook_slug}/cross-utilization/{requestId}
       const endpoint = buildPlaybookEndpoint(playbookSlug, 'cross-utilization', requestId);
 
-      const response = await fetchClient(endpoint, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      const response = await fetchClient(endpoint);
 
       if (!response.ok) {
         throw new Error('Failed to fetch cross-utilization request');

@@ -26,7 +26,6 @@ export const usePolicies = (params?: {
     queryKey: ['compliance', 'policies', params],
     queryFn: async (): Promise<GetPoliciesResponse> => {
       const response = await fetchClient(`/core/compliance/policies?${searchParams.toString()}`, {
-        method: 'GET',
         authRequired: true,
       });
       
@@ -46,7 +45,6 @@ export const usePolicy = (policyId: string) => {
     queryKey: ['compliance', 'policies', policyId],
     queryFn: async (): Promise<Policy> => {
       const response = await fetchClient(`/core/compliance/policies/${policyId}`, {
-        method: 'GET',
         authRequired: true,
       });
       

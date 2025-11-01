@@ -29,9 +29,6 @@ export function useMutateCreateUser() {
             // Use the direct user creation endpoint
             const response = await fetchClient('/core/users', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
                 body: JSON.stringify({
                     email: data.email,
                     password: data.password,

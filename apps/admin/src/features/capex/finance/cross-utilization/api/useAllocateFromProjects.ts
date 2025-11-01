@@ -45,9 +45,6 @@ export const useAllocateFromProjects = () => {
 
       const response = await fetchClient(endpoint, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify(allocations),
       });
 

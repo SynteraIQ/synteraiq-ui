@@ -8,7 +8,6 @@ export const usePermissions = () => {
     queryKey: ['compliance', 'permissions'],
     queryFn: async (): Promise<GetPermissionsResponse> => {
       const response = await fetchClient('/core/compliance/permissions', {
-        method: 'GET',
         authRequired: true,
       });
       

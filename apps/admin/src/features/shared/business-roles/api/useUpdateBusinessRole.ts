@@ -15,9 +15,6 @@ export const useUpdateBusinessRole = (roleId: string) => {
     mutationFn: async (data: UpdateBusinessRoleInput) => {
       const response = await fetchClient(`/core/business-roles/${roleId}`, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify(data),
       });
 

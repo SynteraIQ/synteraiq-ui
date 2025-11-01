@@ -26,7 +26,7 @@ export const useFetchRoleMapsForUser = (userId: string | undefined, enabled: boo
 
       const response = await fetchClient(
         `/core/role-maps/user/${userId}`,
-        { method: 'GET', authRequired: true }
+        { authRequired: true }
       );
 
       if (!response.ok) {

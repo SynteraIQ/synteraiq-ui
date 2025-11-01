@@ -19,7 +19,6 @@ export const useFetchDepartmentBudgets = (fiscal_year?: string, budget_type?: Bu
       const queryString = params.toString() ? `?${params.toString()}` : '';
 
       const response = await fetchClient(`/finance/budget/departments/${queryString}`, {
-        method: 'GET',
         authRequired: true,
       });
 
@@ -46,7 +45,6 @@ export const useFetchBudgetAllocations = (params: AllocationQueryParams) => {
       ).toString();
 
       const response = await fetchClient(`/finance/budget/allocations/${queryString}`, {
-        method: 'GET',
         authRequired: true,
       });
 

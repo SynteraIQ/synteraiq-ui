@@ -41,12 +41,7 @@ export const useFetchCrossUtilRequests = (
       const endpoint = buildPlaybookEndpoint(playbookSlug, 'cross-utilization');
       const url = `${endpoint}${queryString ? `?${queryString}` : ''}`;
 
-      const response = await fetchClient(url, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      const response = await fetchClient(url);
 
       if (!response.ok) {
         throw new Error('Failed to fetch cross-utilization requests');

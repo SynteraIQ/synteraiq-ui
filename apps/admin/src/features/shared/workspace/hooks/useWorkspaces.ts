@@ -57,7 +57,6 @@ export function useWorkspaces(params?: FetchWorkspacesParams) {
 
       const url = `/core/workspaces?${searchParams.toString()}`;
       const response = await fetchClient(url, {
-        method: 'GET',
         authRequired: true,
       });
       

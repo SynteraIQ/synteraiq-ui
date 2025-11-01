@@ -21,9 +21,6 @@ export function useUpdateDocument() {
     mutationFn: async ({ documentId, updates }) => {
       const response = await fetchClient(`/knowledge/documents/${documentId}`, {
         method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify(updates),
       });
 

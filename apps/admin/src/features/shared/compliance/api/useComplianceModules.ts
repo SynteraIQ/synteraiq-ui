@@ -7,7 +7,6 @@ export const useComplianceModules = () => {
     queryKey: ['compliance', 'modules'],
     queryFn: async (): Promise<GetComplianceModulesResponse> => {
       const response = await fetchClient('/core/compliance/modules', {
-        method: 'GET',
         authRequired: true,
       });
       

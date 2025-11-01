@@ -269,9 +269,6 @@ export const useApprovalAction = () => {
           `/workflows/${workflow_run_id}/signal/approval`,
           {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
             body: JSON.stringify({
               step_id: step_id,
               decision: action === 'approve' ? 'approved' : 'rejected',
@@ -312,9 +309,6 @@ export const useApprovalAction = () => {
       const endpoint = buildPlaybookEndpoint(playbookSlug, 'approvals', `${approvalId}/${action}`);
       const response = await fetchClient(endpoint, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify(requestBody),
       });
       

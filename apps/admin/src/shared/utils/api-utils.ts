@@ -21,7 +21,6 @@ export class ApiUtils {
       const timeoutId = setTimeout(() => controller.abort(), 2000); // 2 second timeout
 
       const response = await fetch(`${this.baseUrl}/health`, {
-        method: 'GET',
         signal: controller.signal,
       });
 

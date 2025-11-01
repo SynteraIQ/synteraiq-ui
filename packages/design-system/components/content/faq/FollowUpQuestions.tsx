@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import { MessageCircle, ChevronDown } from 'lucide-react';
-import { cn, Collapsible, CollapsibleTrigger, CollapsibleContent } from '../../';
+import { cn } from '../../../utils';
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '../../shared/ui';
 
 export interface FollowUpQuestionsProps {
   questions: string[];

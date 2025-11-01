@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { ChevronRight, ChevronDown, HelpCircle } from 'lucide-react';
-import { cn } from '../../';
+import { cn } from '../../../utils';
 
 export interface FaqQuestion {
   id: string;

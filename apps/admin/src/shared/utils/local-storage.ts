@@ -8,7 +8,7 @@ export const safeStorage = {
   
         try {
           const parsed = JSON.parse(raw) as Stored<T> | T;
-          if (parsed && typeof parsed === "object" && "value" in (parsed as any)) {
+          if (parsed && typeof parsed === "object" && "value" in parsed) {
             const { value, expiresAt } = parsed as Stored<T>;
             if (expiresAt && Date.now() > expiresAt) {
               localStorage.removeItem(key);

@@ -30,28 +30,19 @@ export interface BackendTokens {
 }
 
 export function useAzureAuth() {
-  // Handle case where MSAL is not initialized yet
-  let instance, accounts, inProgress, account, isAuthenticated;
-  
-  try {
-    const msalData = useMsal();
-    instance = msalData.instance;
-    accounts = msalData.accounts;
-    inProgress = msalData.inProgress;
-    account = useAccount(accounts[0] || {});
-    isAuthenticated = useIsAuthenticated();
-  } catch (error) {
-    // MSAL not ready yet, use fallback values
-    console.log('[Azure Auth Hook] MSAL not ready, using fallback values');
-    instance = null;
-    accounts = [];
-    inProgress = 'none';
-    account = null;
-    isAuthenticated = false;
-  }
-  
+  // Always call hooks unconditionally (Rules of Hooks)
   const router = useRouter();
   const pathname = usePathname();
+
+  // Call MSAL hooks unconditionally - they should handle initialization gracefully
+  const msalData = useMsal();
+  const instance = msalData?.instance || null;
+  const accounts = msalData?.accounts || [];
+  const inProgress = msalData?.inProgress || 'none';
+
+  // Always call these hooks unconditionally
+  const account = useAccount(accounts?.[0] || null);
+  const isAuthenticated = useIsAuthenticated();
   
   const [user, setUser] = useState<AzureAuthUser | null>(null);
   const [backendTokens, setBackendTokens] = useState<BackendTokens | null>(null);

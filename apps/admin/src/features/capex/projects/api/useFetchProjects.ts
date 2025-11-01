@@ -13,6 +13,7 @@ interface FetchProjectsParams {
   type?: string;
   nature?: string;
   search?: string;
+  enabled?: boolean;  // Allow conditional fetching
 }
 
 // Use common PaginatedResponse type
@@ -23,16 +24,18 @@ export const useFetchProjects = (params: FetchProjectsParams) => {
     playbookSlug,
     workspaceSlug,
     page = 1,
-    page_size = 5,
+    page_size = 100,  // Default to 100 for Create Proposal form compatibility
     status,
     priority,
     type,
     nature,
-    search
+    search,
+    enabled = true
   } = params;
 
   return useQuery<FetchProjectsResponse>({
     queryKey: ['aop-projects', playbookSlug, workspaceSlug, page, page_size, status, priority, type, nature, search],
+    enabled,
     queryFn: async () => {
       // Always use search endpoint - it works with empty query for listing all
       const searchParams = new URLSearchParams();
@@ -71,20 +74,24 @@ export const useFetchProjects = (params: FetchProjectsParams) => {
 
       const result = await response.json();
 
-      // Backend returns: { success, data: { items: [...], total }, message, timestamp }
-      const responseData = result.data || {};
-      const items = responseData.items || [];
-      const total = responseData.total || 0;
+      // Standardized backend format: {success: true, data: [...], meta: {pagination: {...}}}
+      if (!result.success) {
+        throw new Error(result.message || 'API request failed');
+      }
 
-      // Calculate pagination from total and page_size
-      const totalPages = Math.ceil(total / page_size) || 1;
+      if (!Array.isArray(result.data)) {
+        console.error('Unexpected API response format - data is not an array:', result);
+        throw new Error('Expected data to be an array');
+      }
+
+      const pagination = result.meta?.pagination || {};
 
       return {
-        items: Array.isArray(items) ? items : [],
-        total,
-        page,
-        page_size,
-        total_pages: totalPages,
+        items: result.data,
+        total: pagination.total || result.data.length,
+        page: pagination.page || page,
+        page_size: pagination.page_size || page_size,
+        total_pages: pagination.total_pages || Math.ceil((pagination.total || result.data.length) / page_size),
       };
     },
     staleTime: 30 * 1000, // Consider data fresh for 30 seconds

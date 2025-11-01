@@ -17,24 +17,24 @@ type LoginMethod = 'password' | 'magic-link';
 function SignInContent() {
   // Determine if we're in development environment
   const isDev = process.env.NODE_ENV === 'development' || process.env.NEXT_PUBLIC_ENV === 'development';
-  const { 
+
+  // Always call hooks unconditionally at the top
+  const {
     login,
-    loginWithAzure, 
-    user, 
-    isBackendAuthenticated, 
+    loginWithAzure,
+    user,
+    isBackendAuthenticated,
     isAzureAuthenticated,
-    isLoadingInitialAuth 
+    isLoadingInitialAuth
   } = useAuth();
   const searchParams = useSearchParams();
   const router = useRouter();
-  
+
   // Check if Azure MSAL is available (will be false during initialization)
-  let isAzureReady = false;
-  try {
-    isAzureReady = useIsAuthenticated() !== undefined; // This will throw if MSAL not ready
-  } catch (error) {
-    isAzureReady = false; // MSAL not initialized yet
-  }
+  // Call the hook unconditionally - hooks cannot be wrapped in try-catch
+  // If MSAL is not initialized, the provider should handle it gracefully
+  const msalAuthStatus = useIsAuthenticated();
+  const isAzureReady = msalAuthStatus !== undefined && msalAuthStatus !== null;
 
   // Form state
   const [step, setStep] = useState<'email' | 'method'>('email'); // Two-step flow

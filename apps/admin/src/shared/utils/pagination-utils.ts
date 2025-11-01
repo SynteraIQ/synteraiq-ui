@@ -20,7 +20,7 @@ export interface PaginationParams {
  * @param params - Object containing query parameters
  * @returns URLSearchParams instance
  */
-export function buildQueryParams(params: Record<string, any> = {}): URLSearchParams {
+export function buildQueryParams(params: Record<string, unknown> = {}): URLSearchParams {
   const queryParams = new URLSearchParams();
   
   Object.entries(params).forEach(([key, value]) => {

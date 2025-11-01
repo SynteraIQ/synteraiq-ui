@@ -1,4 +1,4 @@
-import { useFetchAOPProjects } from '@/src/features/capex/projects/api/useFetchAOPProjects';
+import { useFetchProjects } from '@/src/features/capex/projects/api/useFetchProjects';
 import { useFetchDepartments } from '@/src/features/shared/departments/api/useFetchDepartments';
 import { AutofillResult, useHandleSmartAutoFill } from '@/src/features/capex/proposals/hooks/useHandleSmartAutoFill.hook';
 import { usePlaybooks } from '@/src/shared/hooks/usePlaybooks';
@@ -61,12 +61,24 @@ export const FormProposal = ({
     const isDraftStatus = !isEditMode || existingProposal?.status === 'draft';
 
 
-    // Fetch AOP projects - can be conditionally enabled if needed
-    const { data: aopResponse, isLoading: isLoadingAOP, refetch: refetchAOP } = useFetchAOPProjects({
+    // Fetch AOP projects using the consolidated hook
+    const { data: aopResponse, isLoading: isLoadingAOP, refetch: refetchAOP, error: aopError } = useFetchProjects({
         playbookSlug,
-        workspaceSlug
+        workspaceSlug,
+        page: 1,
+        page_size: 100  // Get all projects for dropdown
     })
-    const aopProjects = aopResponse || []
+    const aopProjects = aopResponse?.items || []
+
+    console.log('📋 [FormProposal] AOP Projects State:', {
+        isLoading: isLoadingAOP,
+        hasError: !!aopError,
+        error: aopError,
+        hasResponse: !!aopResponse,
+        responseItemsLength: aopResponse?.items?.length,
+        aopProjectsLength: aopProjects.length,
+        firstProject: aopProjects[0]?.name
+    });
     
     // Fetch departments for department selector
     const { data: departmentsResponse, isLoading: isLoadingDepartments } = useFetchDepartments()
@@ -370,28 +382,79 @@ export const FormProposal = ({
 
 
     const aopProjectOptions: SelectOption[] = useMemo(() => {
+        console.log('🔄 [FormProposal] Computing aopProjectOptions:', {
+            isLoadingAOP,
+            aopProjectsLength: aopProjects.length,
+            hasDepartmentId: !!formData.department_id,
+            departmentId: formData.department_id,
+            departmentsLength: departments.length
+        });
+
         if (isLoadingAOP) {
+            console.log('⏳ Still loading AOP projects...');
             return [];
         }
 
         if (!aopProjects || aopProjects.length === 0) {
+            console.log('⚠️ No AOP projects available');
             return [];
         }
 
         // Filter projects by selected department (if department is selected)
-        const filteredProjects = formData.department_id 
-            ? aopProjects.filter((p: any) => p.department_id === formData.department_id)
-            : aopProjects;
+        let filteredProjects = aopProjects;
 
-        return filteredProjects.map(project => {
-            // Use planned (computed from years) or fall back to total_budget
-            const totalBudget = project.planned || project.total_budget || 0;
+        if (formData.department_id) {
+            // Find the selected department to get its name
+            const selectedDepartment = departments.find((d: any) => d.id === formData.department_id);
+
+            console.log('🔍 Department filter:', {
+                selectedDeptId: formData.department_id,
+                foundDepartment: !!selectedDepartment,
+                deptName: selectedDepartment?.name || selectedDepartment?.department_name
+            });
+
+            if (selectedDepartment) {
+                const deptName = selectedDepartment.name || selectedDepartment.department_name;
+
+                // Filter by department - try both department_id and department_name
+                filteredProjects = aopProjects.filter((p: any) => {
+                    // First try matching by department_id
+                    if (p.department_id === formData.department_id) {
+                        return true;
+                    }
+                    // Fallback to matching by department_name
+                    if (p.department_name && deptName &&
+                        p.department_name.toLowerCase() === deptName.toLowerCase()) {
+                        return true;
+                    }
+                    return false;
+                });
+
+                console.log('📊 After department filter:', {
+                    beforeFilter: aopProjects.length,
+                    afterFilter: filteredProjects.length
+                });
+            }
+        }
+
+        const options = filteredProjects.map(project => {
+            // Use backend's pre-formatted display field if available
+            const budgetDisplay = project.total_budget_display ||
+                                 project.budget_display ||
+                                 formatCurrency(project.planned || project.total_budget || 0);
             return {
                 value: project.id,
-                label: `${project.name} - ${project.project_no} (Budget: ${formatCurrency(totalBudget)})`
+                label: `${project.name} - ${project.project_no} (Budget: ${budgetDisplay})`
             };
         });
-    }, [isLoadingAOP, aopProjects, formData.department_id]);
+
+        console.log('✅ Generated AOP project options:', {
+            optionsCount: options.length,
+            firstOption: options[0]?.label
+        });
+
+        return options;
+    }, [isLoadingAOP, aopProjects, formData.department_id, departments]);
 
     // Client-side budget check for budgeted proposals
     const budgetCheck = useMemo(() => {

@@ -17,11 +17,19 @@ interface WorkflowProgressData {
   progressPercentage: number;
 }
 
+interface WorkflowItem {
+  current_step?: number | WorkflowStepObject | null;
+  current_step_name?: string;
+  total_steps?: number;
+  completed_steps?: number;
+  progress_percentage?: number;
+}
+
 /**
  * Extracts workflow progress data from a proposal/approval object
  * Handles current_step being either a number or an object with {name, status, assignee}
  */
-export function extractWorkflowProgress(item: any): WorkflowProgressData {
+export function extractWorkflowProgress(item: WorkflowItem): WorkflowProgressData {
   // Handle current_step being either a number or an object
   let currentStepNumber = 0;
   let currentStepName = item.current_step_name;
@@ -51,7 +59,7 @@ export function extractWorkflowProgress(item: any): WorkflowProgressData {
  * Safely extracts a string value from a field that might be an object
  * Used for fields like workflow_stage that might be an object instead of a string
  */
-export function extractStringField(value: any): string | undefined {
+export function extractStringField(value: string | Record<string, unknown> | null | undefined): string | undefined {
   if (!value) return undefined;
   
   if (typeof value === 'string') {
@@ -60,12 +68,12 @@ export function extractStringField(value: any): string | undefined {
   
   if (typeof value === 'object') {
     // If it's an object with a name property, use that
-    if ('name' in value) {
+    if ('name' in value && typeof value.name === 'string') {
       return value.name;
     }
     // Otherwise, stringify it for debugging purposes
     return JSON.stringify(value);
   }
-  
+
   return String(value);
 }

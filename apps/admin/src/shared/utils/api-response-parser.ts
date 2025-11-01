@@ -34,7 +34,7 @@ export interface PaginatedResponse<T> {
  * @deprecated Use direct data extraction in each API hook instead
  * Each component should handle its own response format
  */
-export function parsePaginatedData<T>(response: any): T[] {
+export function parsePaginatedData<T>(response: PaginatedResponse<T> | T[]): T[] {
   // Direct array response
   if (Array.isArray(response)) {
     return response;
@@ -106,21 +106,27 @@ export interface PaginationMeta {
 /**
  * Extract pagination metadata from response
  */
-export function extractPaginationMeta(response: any): PaginationMeta | null {
+export function extractPaginationMeta(response: Record<string, unknown>): PaginationMeta | null {
   // Check for meta.pagination
-  if (response.meta?.pagination) {
-    return response.meta.pagination;
+  const meta = response.meta as Record<string, unknown> | undefined;
+  if (meta && typeof meta === 'object' && 'pagination' in meta) {
+    return meta.pagination as PaginationMeta;
   }
 
   // Check for direct pagination fields
-  if (response.page !== undefined && response.total !== undefined) {
+  if (typeof response.page === 'number' && typeof response.total === 'number') {
+    const pageSize = (typeof response.page_size === 'number' ? response.page_size :
+                     typeof response.pageSize === 'number' ? response.pageSize : 20);
+    const totalPages = (typeof response.total_pages === 'number' ? response.total_pages :
+                       typeof response.totalPages === 'number' ? response.totalPages :
+                       Math.ceil(response.total / pageSize));
     return {
       page: response.page,
-      page_size: response.page_size || response.pageSize || 20,
+      page_size: pageSize,
       total: response.total,
-      total_pages: response.total_pages || response.totalPages || Math.ceil(response.total / (response.page_size || 20)),
-      has_next: response.has_next || response.hasNext || false,
-      has_prev: response.has_prev || response.hasPrev || false,
+      total_pages: totalPages,
+      has_next: response.has_next === true || response.hasNext === true,
+      has_prev: response.has_prev === true || response.hasPrev === true,
     };
   }
 
@@ -130,14 +136,14 @@ export function extractPaginationMeta(response: any): PaginationMeta | null {
 /**
  * Parse a complete paginated response with data and metadata
  */
-export function parsePaginatedResponse<T>(response: any): {
-  data: any;
+export function parsePaginatedResponse<T>(response: Record<string, unknown>): {
+  data: Record<string, unknown>;
   pagination: PaginationMeta | null;
   message?: string;
 } {
   return {
     data: response,
     pagination: extractPaginationMeta(response),
-    message: response.message,
+    message: typeof response.message === 'string' ? response.message : undefined,
   };
 }

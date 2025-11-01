@@ -22,8 +22,8 @@ interface AuditEvent {
   account_id: string;
   actor_id: string | null;
   actor_display?: string | null;  // Display name of actor
-  payload: Record<string, any>;
-  metadata: Record<string, any>;
+  payload: Record<string, unknown>;
+  metadata: Record<string, unknown>;
   timestamp: string;
   timestamp_relative?: string | null;  // Relative time display
   stream_id: string;
@@ -235,11 +235,11 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
 
   // Get entity display name from payload
   const getEntityDisplayName = (event: AuditEvent): string => {
-    // Try common name fields in payload
-    if (event.payload?.name) return event.payload.name;
-    if (event.payload?.title) return event.payload.title;
-    if (event.payload?.code) return event.payload.code;
-    if (event.payload?.slug) return event.payload.slug;
+    // Try common name fields in payload with type guards
+    if (event.payload?.name && typeof event.payload.name === 'string') return event.payload.name;
+    if (event.payload?.title && typeof event.payload.title === 'string') return event.payload.title;
+    if (event.payload?.code && typeof event.payload.code === 'string') return event.payload.code;
+    if (event.payload?.slug && typeof event.payload.slug === 'string') return event.payload.slug;
     // Fallback to entity type
     return formatEntityType(event.entity_type);
   };

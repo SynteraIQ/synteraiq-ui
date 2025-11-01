@@ -12,7 +12,7 @@ interface BackendErrorDetail {
   code?: string;
   required_permissions?: string[];
   missing_permissions?: string[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface BackendError extends Error {
@@ -82,22 +82,22 @@ export function buildErrorMessage(error: BackendError): {
     // Handle page size validation errors specifically
     case 'Invalid page size':
       displayMessage = 'Page size is too large';
-      description = errorDetail.suggestion || 'Try reducing the page size or use pagination to fetch data in smaller chunks.';
+      description = (typeof errorDetail.suggestion === 'string' ? errorDetail.suggestion : null) || 'Try reducing the page size or use pagination to fetch data in smaller chunks.';
       break;
       
     case 'NOT_FOUND':
-      displayMessage = errorDetail.resource 
+      displayMessage = (typeof errorDetail.resource === 'string' && errorDetail.resource)
         ? `${errorDetail.resource} not found`
         : baseMessage;
       break;
-      
+
     case 'CONFLICT':
-      displayMessage = errorDetail.conflict_reason || baseMessage;
+      displayMessage = (typeof errorDetail.conflict_reason === 'string' ? errorDetail.conflict_reason : null) || baseMessage;
       break;
-      
+
     case 'RATE_LIMIT':
       displayMessage = 'Too many requests. Please try again later.';
-      description = errorDetail.retry_after 
+      description = (typeof errorDetail.retry_after === 'number' || typeof errorDetail.retry_after === 'string')
         ? `Try again in ${errorDetail.retry_after} seconds`
         : undefined;
       break;
@@ -148,7 +148,7 @@ export function showErrorToast(error: BackendError | Error, options?: {
  * Use this in catch blocks for consistent error handling
  */
 export async function handleApiError(
-  error: any,
+  error: unknown,
   defaultMessage: string = 'An error occurred',
   options?: {
     showToast?: boolean;
@@ -218,8 +218,10 @@ export function isValidationError(error: BackendError | Error): boolean {
 /**
  * Check if error is a network error
  */
-export function isNetworkError(error: any): boolean {
-  return error.name === 'NetworkError' || 
-         error.message === 'Failed to fetch' ||
-         error.code === 'ECONNREFUSED';
+export function isNetworkError(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  const err = error as { name?: string; message?: string; code?: string };
+  return err.name === 'NetworkError' ||
+         err.message === 'Failed to fetch' ||
+         err.code === 'ECONNREFUSED';
 }

@@ -6,7 +6,7 @@ export interface ApiTestResult {
   status: number;
   responseTime: number;
   error?: string;
-  data?: any;
+  data?: unknown;
 }
 
 export class ApiUtils {
@@ -49,7 +49,7 @@ export class ApiUtils {
   /**
    * Log API request for debugging
    */
-  static logApiRequest(method: string, endpoint: string, data?: any): void {
+  static logApiRequest(method: string, endpoint: string, data?: unknown): void {
     if (process.env.NODE_ENV === 'development') {
       console.log(`🌐 API Request: ${method} ${this.formatEndpoint(endpoint)}`, data || '');
     }
@@ -58,7 +58,7 @@ export class ApiUtils {
   /**
    * Log API response for debugging
    */
-  static logApiResponse(method: string, endpoint: string, status: number, data?: any): void {
+  static logApiResponse(method: string, endpoint: string, status: number, data?: unknown): void {
     if (process.env.NODE_ENV === 'development') {
       const statusColor = status >= 200 && status < 300 ? '🟢' : '🔴';
       console.log(`${statusColor} API Response: ${method} ${this.formatEndpoint(endpoint)} (${status})`, data || '');
@@ -68,7 +68,7 @@ export class ApiUtils {
   /**
    * Log API error for debugging
    */
-  static logApiError(method: string, endpoint: string, error: any): void {
+  static logApiError(method: string, endpoint: string, error: unknown): void {
     if (process.env.NODE_ENV === 'development') {
       console.error(`🔴 API Error: ${method} ${this.formatEndpoint(endpoint)}`, error);
     }
@@ -79,11 +79,11 @@ export class ApiUtils {
    * Filters out undefined, null, and empty string values
    * Handles arrays by creating multiple parameters with the same key
    */
-  static buildQueryString(params: Record<string, any>): string {
+  static buildQueryString(params: Record<string, unknown>): string {
     const queryParams = new URLSearchParams();
 
     Object.entries(params)
-      .filter(([_, value]) => value !== undefined && value !== null && value !== '')
+      .filter(([, value]) => value !== undefined && value !== null && value !== '')
       .forEach(([key, value]) => {
         if (Array.isArray(value)) {
           // Handle arrays by adding multiple parameters with the same key
@@ -121,12 +121,12 @@ export async function quickApiStatus(): Promise<{
       isConnected,
       responseTime,
     };
-  } catch (error: any) {
+  } catch (error) {
     const responseTime = Date.now() - startTime;
     return {
       isConnected: false,
       responseTime,
-      error: error.message || 'Unknown error',
+      error: error instanceof Error ? error.message : 'Unknown error',
     };
   }
 } 

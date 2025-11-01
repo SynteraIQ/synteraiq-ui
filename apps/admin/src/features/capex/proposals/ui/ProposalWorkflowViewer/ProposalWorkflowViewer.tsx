@@ -17,13 +17,16 @@ interface ProposalWorkflowViewerProps {
 export function ProposalWorkflowViewer({ onViewWorkflow, initialProposalName, conversationalMode = false, askMode = false }: ProposalWorkflowViewerProps) {
   const [selectedProposalId, setSelectedProposalId] = useState<string>('');
   const [showWorkflow, setShowWorkflow] = useState(conversationalMode);
-  
+
+  // Always call hooks unconditionally at the top
+  const { sendMessage } = useChat();
+
   // Fetch proposals for dropdown
   const { data: proposalsResponse, isLoading: isFetchingProposals } = useFetchCapexProposals({
     page: 1,
     page_size: 100
   });
-  
+
   const proposals = proposalsResponse?.items || [];
   
   // Auto-select proposal in conversational mode
@@ -96,11 +99,9 @@ export function ProposalWorkflowViewer({ onViewWorkflow, initialProposalName, co
     }
 
     // Group proposals by status for better organization
-    const activeProposals = proposals.filter(p => 
+    const activeProposals = proposals.filter(p =>
       p.status !== 'draft' && p.status !== 'cancelled' && p.status !== 'rejected'
     );
-    
-    const { sendMessage } = useChat();
 
     const handleProposalClick = async (proposal: Proposal) => {
       const message = `approval status for ${proposal.name}`;

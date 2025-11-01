@@ -4,7 +4,7 @@ import { authStorage } from '@/src/features/shared/auth/utils/auth-storage';
 /**
  * Download proposal attachments by proposal ID
  */
-export function downloadProposalAttachments(proposalId: string, proposalName?: string): boolean {
+export function downloadProposalAttachments(proposalId: string, _proposalName?: string): boolean {
   const token = authStorage.getAccessToken();
   if (!token) {
     console.error('No auth token found');

@@ -3,7 +3,7 @@
 import React from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Sparkles } from "lucide-react"
-import { cn } from "../../../"
+import { cn } from "../../../../utils"
 
 // Animation variants
 export const animations = {

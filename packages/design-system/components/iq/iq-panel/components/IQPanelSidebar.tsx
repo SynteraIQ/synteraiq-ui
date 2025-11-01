@@ -2,7 +2,8 @@
 
 import { X } from 'lucide-react';
 import { useEffect } from 'react';
-import { Button, When } from '../../../shared/ui';
+import { Button } from '../../../shared/ui';
+import { When } from '../../../shared/conditionals/When';
 import { cn } from '../../../../utils/cn';
 import { IQPanelSidebarTab } from './iq-panel.types';
 import { useIqPanel } from './IqPanelProvider';

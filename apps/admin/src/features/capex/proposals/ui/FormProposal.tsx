@@ -6,7 +6,7 @@ import { proposalFormSchema, ProposalFormValues } from "@/src/features/capex/pro
 import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Attachment, AutofillFieldGroup, AutoResizeTextarea, Button, Card, CardContent, Description, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, FileUpload, filterEmptyStrings, formatCurrency, Input, Select, SelectOption, Textarea, linearTokens } from "@synteraiq/design-system";
-import { AutofillFieldGroupData } from '@synteraiq/design-system/components/form/AutofillFormGroup/AutofillFieldGroup';
+import { AutofillFieldGroupData } from '@synteraiq/design-system/components/forms/form/AutofillFormGroup/AutofillFieldGroup';
 import { AlertCircle, Check, CheckCircle2, Loader2, Sparkles, X, XCircle } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";

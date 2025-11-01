@@ -1,7 +1,6 @@
 'use client';
 
-import { useFetchWorkspaces } from '@/src/features/shared/compliance/api/use-fetch-workspaces';
-import { useHasWorkspaces } from '@/src/features/shared/workspace/hooks/useWorkspaces';
+import { useWorkspaces, useHasWorkspaces } from '@/src/features/shared/workspace/hooks/useWorkspaces';
 import { useSlug } from '@/src/shared/providers/SlugContext';
 import {
   Badge,
@@ -33,7 +32,7 @@ export const WorkspaceIQView = ({ userName, accountSlug }: WorkspaceIQViewProps)
   const slugContext = useSlug();
   const { updateActiveView } = useIqPanel();
   const { hasWorkspaces, workspaceCount, isLoading } = useHasWorkspaces();
-  const { data: workspacesData } = useFetchWorkspaces();
+  const { data: workspacesData } = useWorkspaces();
 
   // Helper to build paths with slug
   const buildPath = (path: string) => {

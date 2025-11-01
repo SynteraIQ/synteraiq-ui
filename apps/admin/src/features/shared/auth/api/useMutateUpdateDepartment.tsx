@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { getComplianceIQClient } from './compliance-iq-client';
+import { UpdateDepartmentResponse } from '@synteraiq/compliance-iq';
 import { getErrorMessage } from '@synteraiq/design-system';
+import { fetchClient } from '@/src/shared/utils/api-client';
+import { parseItemResponse } from '@/src/shared/utils/api-response-parser';
 
 interface UpdateDepartmentData {
     name: string;
@@ -16,8 +18,17 @@ export const useMutateUpdateDepartment = () => {
 
     return useMutation({
         mutationFn: async ({ departmentId, data }: { departmentId: string; data: UpdateDepartmentData }) => {
-            const client = getComplianceIQClient();
-            return client.departments.update(departmentId, data);
+            const response = await fetchClient(`/core/departments/${departmentId}`, {
+                method: 'PUT',
+                body: JSON.stringify(data),
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to update department');
+            }
+
+            const result = await response.json();
+            return parseItemResponse<UpdateDepartmentResponse>(result);
         },
         onSuccess: () => {
             // Invalidate departments query to refetch the list

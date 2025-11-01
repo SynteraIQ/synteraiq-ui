@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { getComplianceIQClient } from './compliance-iq-client';
+import { UpdateRoleResponse } from '@synteraiq/compliance-iq';
+import { fetchClient } from '@/src/shared/utils/api-client';
+import { parseItemResponse } from '@/src/shared/utils/api-response-parser';
 
 interface UpdateRoleData {
     name: string;
@@ -14,8 +16,17 @@ export const useMutateUpdateRole = () => {
 
     return useMutation({
         mutationFn: async ({ roleId, data }: { roleId: string; data: UpdateRoleData }) => {
-            const client = getComplianceIQClient();
-            return client.roles.update(roleId, data);
+            const response = await fetchClient(`/core/roles/${roleId}`, {
+                method: 'PUT',
+                body: JSON.stringify(data),
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to update role');
+            }
+
+            const result = await response.json();
+            return parseItemResponse<UpdateRoleResponse>(result);
         },
         onSuccess: () => {
             // Invalidate roles query to refetch the list

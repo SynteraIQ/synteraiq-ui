@@ -1,15 +1,26 @@
-import { CreateWorkspaceRequest } from '@synteraiq/compliance-iq';
+import { CreateWorkspaceRequest, CreateWorkspaceResponse } from '@synteraiq/compliance-iq';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { getComplianceIQClient } from '../../auth/api/compliance-iq-client';
+import { fetchClient } from '@/src/shared/utils/api-client';
+import { parseItemResponse } from '@/src/shared/utils/api-response-parser';
 
 export function useMutateCreateWorkspace() {
-    const client = getComplianceIQClient();
     const queryClient = useQueryClient();
 
     return useMutation({
         mutationKey: ['compliance', 'workspaces', 'create'],
-        mutationFn: ({ data }: { data: CreateWorkspaceRequest }) =>
-            client.workspaces.create(data),
+        mutationFn: async ({ data }: { data: CreateWorkspaceRequest }) => {
+            const response = await fetchClient('/core/workspaces', {
+                method: 'POST',
+                body: JSON.stringify(data),
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to create workspace');
+            }
+
+            const result = await response.json();
+            return parseItemResponse<CreateWorkspaceResponse>(result);
+        },
         onSuccess: () => {
             // Invalidate user queries to refetch updated data
             queryClient.invalidateQueries({ queryKey: ['workspaces'] });

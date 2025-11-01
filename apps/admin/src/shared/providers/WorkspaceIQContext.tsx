@@ -1,15 +1,15 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
-import { useFetchWorkspaces } from '@/src/features/shared/compliance/api/use-fetch-workspaces';
+import { useWorkspaces, type Workspace } from '@/src/features/shared/workspace/hooks/useWorkspaces';
 import { useIQContext } from '@/src/shared/hooks/useIQContext';
 import { useDebounce } from '@/src/shared/hooks/useDebounce';
-import type { Workspace } from '@synteraiq/compliance-iq';
+import type { Workspace as SdkWorkspace } from '@synteraiq/compliance-iq';
 
 interface WorkspaceIQContextType {
-  workspaces: Workspace[];
-  paginatedWorkspaces: Workspace[];
-  selectedWorkspace: Workspace | null;
+  workspaces: SdkWorkspace[];
+  paginatedWorkspaces: SdkWorkspace[];
+  selectedWorkspace: SdkWorkspace | null;
   currentPage: number;
   totalPages: number;
   pageSize: number;
@@ -19,13 +19,13 @@ interface WorkspaceIQContextType {
   workspaceCount: number;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
-  handleWorkspaceClick: (workspace: Workspace) => void;
+  handleWorkspaceClick: (workspace: SdkWorkspace) => void;
   handleDetailsTabClick: () => void;
   handlePageChange: (page: number) => void;
   handlePageSizeChange: (pageSize: number) => void;
-  setSelectedWorkspace: (workspace: Workspace | null) => void;
+  setSelectedWorkspace: (workspace: SdkWorkspace | null) => void;
   refetchWorkspaces: () => void;
-  handleEditWorkspace: (workspace: Workspace) => void;
+  handleEditWorkspace: (workspace: SdkWorkspace) => void;
 }
 
 const WorkspaceIQContext = createContext<WorkspaceIQContextType | undefined>(undefined);
@@ -43,22 +43,22 @@ export function WorkspaceIQProvider({ children }: WorkspaceIQProviderProps) {
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
   
   // Fetch workspaces with pagination and search
-  const { data, isLoading, refetch: refetchWorkspaces } = useFetchWorkspaces({
+  const { data, isLoading, refetch: refetchWorkspaces } = useWorkspaces({
     page: currentPage,
     page_size: pageSize,
     search: debouncedSearchQuery || undefined
   });
-  
-  const workspaces = data?.data || [];
-  const hasWorkspaces = (data?.meta?.pagination?.total || 0) > 0;
-  const workspaceCount = data?.meta?.pagination?.total || 0;
-  const totalPages = data?.meta?.pagination?.total_pages || 1;
+
+  const workspaces = data?.items || [];
+  const hasWorkspaces = (data?.total || 0) > 0;
+  const workspaceCount = data?.total || 0;
+  const totalPages = data?.total_pages || 1;
   
   // Data is already paginated from the backend
   const paginatedWorkspaces = workspaces;
 
   // Use the reusable IQ context hook
-  const iqState = useIQContext<Workspace>(workspaces as Workspace[], isLoading, {
+  const iqState = useIQContext<SdkWorkspace>(workspaces as SdkWorkspace[], isLoading, {
     defaultSidebarTab: 'details',
     /**
      * Auto-open appropriate sidebar tab based on workspace status
@@ -97,7 +97,7 @@ export function WorkspaceIQProvider({ children }: WorkspaceIQProviderProps) {
     setCurrentPage(1); // Reset to first page when searching
   }, []);
   
-  const handleEditWorkspace = useCallback((workspace: Workspace) => {
+  const handleEditWorkspace = useCallback((workspace: SdkWorkspace) => {
     // Set selected workspace and open edit view/sidebar
     iqState.setSelectedItem(workspace);
     // You can add additional edit logic here
@@ -106,8 +106,8 @@ export function WorkspaceIQProvider({ children }: WorkspaceIQProviderProps) {
 
   // Memoize the context value to prevent unnecessary re-renders
   const value: WorkspaceIQContextType = useMemo(() => ({
-    workspaces: workspaces,
-    paginatedWorkspaces: paginatedWorkspaces,
+    workspaces: workspaces as SdkWorkspace[],
+    paginatedWorkspaces: paginatedWorkspaces as SdkWorkspace[],
     selectedWorkspace: iqState.selectedItem,
     currentPage,
     totalPages,

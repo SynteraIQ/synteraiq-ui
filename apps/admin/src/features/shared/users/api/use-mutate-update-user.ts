@@ -1,20 +1,31 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { getComplianceIQClient } from '../../auth/api/compliance-iq-client';
-import { UpdateUserRequest } from '@synteraiq/compliance-iq';
+import { UpdateUserRequest, UpdateUserResponse } from '@synteraiq/compliance-iq';
 import { toast } from 'sonner';
+import { fetchClient } from '@/src/shared/utils/api-client';
+import { parseItemResponse } from '@/src/shared/utils/api-response-parser';
 
 /**
  * Hook to update a user via the API
  * @returns Mutation object for updating a user
  */
 export function useMutateUpdateUser() {
-    const client = getComplianceIQClient();
     const queryClient = useQueryClient();
 
     return useMutation({
         mutationKey: ['compliance', 'users', 'update'],
-        mutationFn: ({ userId, data }: { userId: string; data: UpdateUserRequest }) =>
-            client.users.update(userId, data),
+        mutationFn: async ({ userId, data }: { userId: string; data: UpdateUserRequest }) => {
+            const response = await fetchClient(`/core/users/${userId}`, {
+                method: 'PUT',
+                body: JSON.stringify(data),
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to update user');
+            }
+
+            const result = await response.json();
+            return parseItemResponse<UpdateUserResponse>(result);
+        },
         onSuccess: (response, variables) => {
             // Invalidate user queries to refetch updated data
             queryClient.invalidateQueries({ queryKey: ['user', variables.userId] });

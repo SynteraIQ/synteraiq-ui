@@ -1,7 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { getComplianceIQClient } from './compliance-iq-client';
+import { CreateDepartmentResponse } from '@synteraiq/compliance-iq';
 import { toast } from 'sonner';
 import { getErrorMessage } from '@synteraiq/design-system';
+import { fetchClient } from '@/src/shared/utils/api-client';
+import { parseItemResponse } from '@/src/shared/utils/api-response-parser';
 
 interface CreateDepartmentData {
     name: string;
@@ -16,8 +18,17 @@ export const useMutateCreateDepartment = () => {
 
     return useMutation({
         mutationFn: async (data: CreateDepartmentData) => {
-            const client = getComplianceIQClient();
-            return client.departments.create(data);
+            const response = await fetchClient('/core/departments', {
+                method: 'POST',
+                body: JSON.stringify(data),
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to create department');
+            }
+
+            const result = await response.json();
+            return parseItemResponse<CreateDepartmentResponse>(result);
         },
         onSuccess: () => {
             // Invalidate departments query to refetch the list

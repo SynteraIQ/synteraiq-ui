@@ -28,8 +28,9 @@ import {
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { useFetchWorkspaces } from '@/src/features/shared/compliance/api/use-fetch-workspaces';
+import { useWorkspaces } from '@/src/features/shared/workspace/hooks/useWorkspaces';
 import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
+import type { Workspace as SdkWorkspace } from '@synteraiq/compliance-iq';
 
 interface InviteUserViewProps {
     accountSlug: string;
@@ -50,8 +51,8 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
 
     // Fetch user data if in edit mode
     const { data: userResponse, isLoading: isLoadingUser } = useFetchUser(editUserId);
-    const { data: workspacesResponse } = useFetchWorkspaces();
-    const workspaces = workspacesResponse?.data;
+    const { data: workspacesResponse } = useWorkspaces();
+    const workspaces = workspacesResponse?.items;
     const editUser = userResponse?.data;
 
 
@@ -142,7 +143,7 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
         }
     };
 
-    const handleCreateWorkspace = async (data: WorkspaceFormData): Promise<Workspace | void> => {
+    const handleCreateWorkspace = async (data: WorkspaceFormData): Promise<SdkWorkspace | void> => {
         try {
             const response = await mutateCreateWorkspace.mutateAsync({ data: { ...data, is_default: false } });
 
@@ -216,7 +217,7 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
                 ) : (
                     /* Invite/Edit Form */
                     <InviteUserForm
-                        workspaces={workspaces || []}
+                        workspaces={(workspaces || []) as SdkWorkspace[]}
                         roles={roles}
                         departments={departments?.data?.items || []}
                         onSubmit={handleSubmit}

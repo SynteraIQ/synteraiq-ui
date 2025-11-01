@@ -1,12 +1,24 @@
 import { InviteUserRequest, InviteUserResponse } from '@synteraiq/compliance-iq';
-import { useMutation } from '@tanstack/react-query';
-import { getComplianceIQClient } from '../../auth/api/compliance-iq-client';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { fetchClient } from '@/src/shared/utils/api-client';
+import { parseItemResponse } from '@/src/shared/utils/api-response-parser';
 
 export const useMutateInviteUser = () => {
   const queryClient = useQueryClient();
   return useMutation<InviteUserResponse, Error, InviteUserRequest>({
-    mutationFn: (data: InviteUserRequest) => getComplianceIQClient().users.invite(data),
+    mutationFn: async (data: InviteUserRequest) => {
+      const response = await fetchClient('/core/users/invite', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to invite user');
+      }
+
+      const result = await response.json();
+      return parseItemResponse<InviteUserResponse>(result);
+    },
     mutationKey: ['compliance', 'users', 'invite'],
     onSuccess: () => {
       // Invalidate and refetch users

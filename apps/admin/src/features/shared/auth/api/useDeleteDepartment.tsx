@@ -1,14 +1,25 @@
 import { DeleteDepartmentResponse } from '@synteraiq/compliance-iq';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { getComplianceIQClient } from './compliance-iq-client';
 import { toast } from 'sonner';
+import { fetchClient } from '@/src/shared/utils/api-client';
+import { parseItemResponse } from '@/src/shared/utils/api-response-parser';
 
 export const useDeleteDepartment = () => {
     const queryClient = useQueryClient();
 
     return useMutation<DeleteDepartmentResponse, Error, string>({
-        mutationFn: (departmentId: string) =>
-            getComplianceIQClient().departments.delete(departmentId),
+        mutationFn: async (departmentId: string) => {
+            const response = await fetchClient(`/core/departments/${departmentId}`, {
+                method: 'DELETE',
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to delete department');
+            }
+
+            const result = await response.json();
+            return parseItemResponse<DeleteDepartmentResponse>(result);
+        },
         onSuccess: (data) => {
             // Invalidate and refetch departments list
             queryClient.invalidateQueries({ queryKey: ['departments'] });

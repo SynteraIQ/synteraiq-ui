@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { getComplianceIQClient } from './compliance-iq-client';
+import { CreateRoleResponse } from '@synteraiq/compliance-iq';
+import { fetchClient } from '@/src/shared/utils/api-client';
+import { parseItemResponse } from '@/src/shared/utils/api-response-parser';
 
 interface CreateRoleData {
     name: string;
@@ -14,8 +16,17 @@ export const useMutateCreateRole = () => {
 
     return useMutation({
         mutationFn: async (data: CreateRoleData) => {
-            const client = getComplianceIQClient();
-            return client.roles.create(data);
+            const response = await fetchClient('/core/roles', {
+                method: 'POST',
+                body: JSON.stringify(data),
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to create role');
+            }
+
+            const result = await response.json();
+            return parseItemResponse<CreateRoleResponse>(result);
         },
         onSuccess: () => {
             // Invalidate roles query to refetch the list

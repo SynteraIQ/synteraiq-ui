@@ -5,13 +5,13 @@ import React from 'react';
 import { toast } from 'sonner';
 import { useFetchRoles } from '@/src/features/shared/auth/api/useFetchRoles';
 import { useFetchDepartments } from '@/src/features/shared/departments/api/useFetchDepartments';
-import { useFetchWorkspaces } from '@/src/features/shared/compliance/api/use-fetch-workspaces';
+import { useWorkspaces } from '@/src/features/shared/workspace/hooks/useWorkspaces';
 import { useMutateCreateUser } from '@/src/features/shared/users/api/use-mutate-create-user';
 import { useMutateCreateWorkspace } from '@/src/features/shared/compliance/api/use-mutate-create-workspace';
 import { useMutateCreateRole } from '@/src/features/shared/auth/api/useMutateCreateRole';
 import { useMutateCreateDepartment } from '@/src/features/shared/auth/api/useMutateCreateDepartment';
 import { ComplianceIQClient, InviteUserForm, PERMISSIONS, WorkspaceFormData } from '@synteraiq/compliance-iq';
-import type { Workspace } from '@synteraiq/compliance-iq/src/client/types';
+import type { Workspace as SdkWorkspace } from '@synteraiq/compliance-iq/src/client/types';
 import { InviteUserFormData } from '@synteraiq/compliance-iq/src/ui/user/InviteUserForm';
 import {
     Button,
@@ -37,7 +37,7 @@ export const AddUserViewComponent = ({ accountSlug }: AddUserViewProps) => {
     // API hooks
     const { data: roles } = useFetchRoles();
     const { data: departments } = useFetchDepartments();
-    const { data: workspaces } = useFetchWorkspaces();
+    const { data: workspaces } = useWorkspaces();
     const mutateCreateUser = useMutateCreateUser();
     const mutateCreateWorkspace = useMutateCreateWorkspace();
     const mutateCreateRole = useMutateCreateRole();
@@ -95,7 +95,7 @@ export const AddUserViewComponent = ({ accountSlug }: AddUserViewProps) => {
         }
     };
 
-    const handleCreateWorkspace = async (data: WorkspaceFormData): Promise<Workspace | void> => {
+    const handleCreateWorkspace = async (data: WorkspaceFormData): Promise<SdkWorkspace | void> => {
         try {
             const result = await mutateCreateWorkspace.mutateAsync({ data: { ...data, is_default: false } });
             toast.success("Workspace created successfully");
@@ -144,7 +144,7 @@ export const AddUserViewComponent = ({ accountSlug }: AddUserViewProps) => {
             <div className="px-4 py-1 max-w-2xl mx-auto">
                 {/* Add User Form */}
                 <InviteUserForm
-                    workspaces={workspaces?.data || []}
+                    workspaces={(workspaces?.items || []) as SdkWorkspace[]}
                     roles={roles?.data?.map((r: any) => r.name) || []}
                     departments={departments?.data?.items || []}
                     onSubmit={handleSubmit}

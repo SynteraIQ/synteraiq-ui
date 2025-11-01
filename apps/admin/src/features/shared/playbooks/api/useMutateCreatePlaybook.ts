@@ -1,18 +1,30 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { getComplianceIQClient } from '../../auth/api/compliance-iq-client';
 import { toast } from 'sonner';
 import type { PlaybookCreateRequest, CreatePlaybookResponse } from '@synteraiq/compliance-iq';
+import { fetchClient } from '@/src/shared/utils/api-client';
+import { parseItemResponse } from '@/src/shared/utils/api-response-parser';
 
 /**
  * Hook to create a new playbook
  * @returns Mutation function to create playbook
  */
 export function useMutateCreatePlaybook() {
-    const client = getComplianceIQClient();
     const queryClient = useQueryClient();
 
     return useMutation<CreatePlaybookResponse, Error, PlaybookCreateRequest>({
-        mutationFn: (data) => client.playbooks.create(data),
+        mutationFn: async (data) => {
+            const response = await fetchClient('/core/playbooks', {
+                method: 'POST',
+                body: JSON.stringify(data),
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to create playbook');
+            }
+
+            const result = await response.json();
+            return parseItemResponse<CreatePlaybookResponse>(result);
+        },
         onSuccess: (data) => {
             // Invalidate playbooks list to refetch
             queryClient.invalidateQueries({ queryKey: ['playbooks'] });

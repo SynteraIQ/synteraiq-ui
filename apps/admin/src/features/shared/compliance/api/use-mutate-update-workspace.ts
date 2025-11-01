@@ -1,15 +1,26 @@
-import { UpdateWorkspaceRequest } from '@synteraiq/compliance-iq';
+import { UpdateWorkspaceRequest, UpdateWorkspaceResponse } from '@synteraiq/compliance-iq';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { getComplianceIQClient } from '../../auth/api/compliance-iq-client';
+import { fetchClient } from '@/src/shared/utils/api-client';
+import { parseItemResponse } from '@/src/shared/utils/api-response-parser';
 
 export function useMutateUpdateWorkspace() {
-    const client = getComplianceIQClient();
     const queryClient = useQueryClient();
 
     return useMutation({
         mutationKey: ['compliance', 'workspaces', 'update'],
-        mutationFn: ({ id, data }: { id: string; data: UpdateWorkspaceRequest }) =>
-            client.workspaces.update(id, data),
+        mutationFn: async ({ id, data }: { id: string; data: UpdateWorkspaceRequest }) => {
+            const response = await fetchClient(`/core/workspaces/${id}`, {
+                method: 'PUT',
+                body: JSON.stringify(data),
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to update workspace');
+            }
+
+            const result = await response.json();
+            return parseItemResponse<UpdateWorkspaceResponse>(result);
+        },
         onSuccess: (_, { id }) => {
             // Invalidate specific workspace query
             queryClient.invalidateQueries({ queryKey: ['workspace', id] });

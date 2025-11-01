@@ -2,16 +2,21 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/shared/utils/api-client';
 import { parseListResponse, PaginatedListResponse } from '@/src/shared/utils/api-response-parser';
 
-interface Workspace {
+export interface Workspace {
   id: string;
   name: string;
   slug: string;
   domain_id: string;
   domain_name: string;
+  account_id: string;
   created_at: string;
   created_by?: string;
   description?: string;
   is_active: boolean;
+  is_default: boolean;
+  settings?: any;
+  member_count?: number;
+  updated_at?: string;
 }
 
 interface FetchWorkspacesParams {

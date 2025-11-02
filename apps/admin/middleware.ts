@@ -32,21 +32,33 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/auth/signin', request.url));
   }
 
-  // List of paths that should redirect to slug-based routes (only for authenticated users)
-  const pathsToRedirect = [
-    '/finance/capex/aop',
-    '/finance/capex/projects',
-    '/finance/capex/proposals',
-    '/finance/capex/approvals',
-    '/finance',
-    '/rbac',
-  ];
+  // Redirect old /finance/capex routes to playbook-based routes
+  const legacyCapexRedirects: Record<string, string> = {
+    '/finance/capex/aop': `/playbooks/capex/aop`,
+    '/finance/capex/projects': `/playbooks/capex/projects`,
+    '/finance/capex/proposals': `/playbooks/capex/proposals`,
+    '/finance/capex/approvals': `/playbooks/capex/approvals`,
+    '/finance/capex/budget': `/playbooks/capex/budget`,
+    '/finance/capex/cross-utilization': `/playbooks/capex/cross-utilization`,
+    '/finance/capex/approval-matrices': `/playbooks/capex/approval-matrices`,
+    '/finance/capex': `/playbooks/capex`,
+  };
 
-  // Check if current path should be redirected (only if user is authenticated)
-  if (accessToken && accountSlug && pathsToRedirect.some(path => pathname.startsWith(path))) {
-    // Build the new URL with slug and preserve query parameters
-    const newUrl = new URL(`/${accountSlug}${pathname}${request.nextUrl.search}`, request.url);
-    return NextResponse.redirect(newUrl);
+  // Check if current path needs to be redirected to playbook-based route
+  if (accessToken && accountSlug) {
+    for (const [oldPath, newPath] of Object.entries(legacyCapexRedirects)) {
+      if (pathname.startsWith(oldPath)) {
+        // Redirect to new playbook-based route
+        const newUrl = new URL(`/${accountSlug}${newPath}${request.nextUrl.search}`, request.url);
+        return NextResponse.redirect(newUrl);
+      }
+    }
+
+    // Other legacy redirects
+    if (pathname.startsWith('/finance') || pathname.startsWith('/rbac')) {
+      const newUrl = new URL(`/${accountSlug}${pathname}${request.nextUrl.search}`, request.url);
+      return NextResponse.redirect(newUrl);
+    }
   }
 
   // Allow the request to continue

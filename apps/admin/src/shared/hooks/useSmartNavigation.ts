@@ -54,12 +54,15 @@ export function useSmartNavigation() {
     
     // Define the navigation hierarchy with dynamic slug support
     const getNavigationHierarchy = (slug: string): Record<string, string> => ({
-      [`/${slug}/finance/capex/projects`]: `/${slug}/finance/capex`,
-      [`/${slug}/finance/capex/proposals`]: `/${slug}/finance/capex`,
-      [`/${slug}/finance/capex/approvals`]: `/${slug}/finance/capex`,
-      [`/${slug}/finance/capex/aop`]: `/${slug}/finance/capex`,
-      [`/${slug}/finance/capex`]: `/${slug}`,
-      [`/${slug}/finance`]: `/${slug}`,
+      // Playbook-based routes for CapEx
+      [`/${slug}/playbooks/capex/projects`]: `/${slug}/playbooks/capex`,
+      [`/${slug}/playbooks/capex/proposals`]: `/${slug}/playbooks/capex`,
+      [`/${slug}/playbooks/capex/approvals`]: `/${slug}/playbooks/capex`,
+      [`/${slug}/playbooks/capex/aop`]: `/${slug}/playbooks/capex`,
+      [`/${slug}/playbooks/capex/budget`]: `/${slug}/playbooks/capex`,
+      [`/${slug}/playbooks/capex/cross-utilization`]: `/${slug}/playbooks/capex`,
+      [`/${slug}/playbooks/capex/approval-matrices`]: `/${slug}/playbooks/capex`,
+      [`/${slug}/playbooks/capex`]: `/${slug}`,
       [`/${slug}/knowledge/upload`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge/ask`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge/feedback`]: `/${slug}/knowledge`,
@@ -88,18 +91,21 @@ export function useSmartNavigation() {
         return hierarchy[path];
       }
       
-      // Handle dynamic routes like /[slug]/finance/capex/proposals/[id]
-      if (path.includes('/finance/capex/proposals')) {
-        return `/${slug}/finance/capex/proposals`;
+      // Handle dynamic routes like /[slug]/playbooks/capex/proposals/[id]
+      if (path.includes('/playbooks/capex/proposals')) {
+        return `/${slug}/playbooks/capex/proposals`;
       }
-      if (path.includes('/finance/capex/approvals')) {
-        return `/${slug}/finance/capex/approvals`;
+      if (path.includes('/playbooks/capex/approvals')) {
+        return `/${slug}/playbooks/capex/approvals`;
       }
-      if (path.includes('/finance/capex/projects')) {
-        return `/${slug}/finance/capex/projects`;
+      if (path.includes('/playbooks/capex/projects')) {
+        return `/${slug}/playbooks/capex/projects`;
       }
-      if (path.includes('/finance/capex/aop')) {
-        return `/${slug}/finance/capex/aop`;
+      if (path.includes('/playbooks/capex/aop')) {
+        return `/${slug}/playbooks/capex/aop`;
+      }
+      if (path.includes('/playbooks/capex')) {
+        return `/${slug}/playbooks/capex`;
       }
 
       // Handle knowledge routes
@@ -150,12 +156,15 @@ export function useSmartNavigation() {
 
     // Define the navigation hierarchy for breadcrumbs with dynamic slug
     const getNavigationHierarchy = (slug: string): Record<string, string> => ({
-      [`/${slug}/finance/capex/projects`]: `/${slug}/finance/capex`,
-      [`/${slug}/finance/capex/proposals`]: `/${slug}/finance/capex`,
-      [`/${slug}/finance/capex/approvals`]: `/${slug}/finance/capex`,
-      [`/${slug}/finance/capex/aop`]: `/${slug}/finance/capex`,
-      [`/${slug}/finance/capex`]: `/${slug}`,
-      [`/${slug}/finance`]: `/${slug}`,
+      // Playbook-based routes for CapEx
+      [`/${slug}/playbooks/capex/projects`]: `/${slug}/playbooks/capex`,
+      [`/${slug}/playbooks/capex/proposals`]: `/${slug}/playbooks/capex`,
+      [`/${slug}/playbooks/capex/approvals`]: `/${slug}/playbooks/capex`,
+      [`/${slug}/playbooks/capex/aop`]: `/${slug}/playbooks/capex`,
+      [`/${slug}/playbooks/capex/budget`]: `/${slug}/playbooks/capex`,
+      [`/${slug}/playbooks/capex/cross-utilization`]: `/${slug}/playbooks/capex`,
+      [`/${slug}/playbooks/capex/approval-matrices`]: `/${slug}/playbooks/capex`,
+      [`/${slug}/playbooks/capex`]: `/${slug}`,
       [`/${slug}/knowledge/upload`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge/ask`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge/feedback`]: `/${slug}/knowledge`,

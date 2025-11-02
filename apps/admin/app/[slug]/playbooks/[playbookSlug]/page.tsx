@@ -4,7 +4,7 @@ import React from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { IQPanel, IQPanelViewType, getPlaybookColors } from '@synteraiq/design-system';
 import { IQPanelWrapper } from '@/src/shared/ui/IQPanelWrapper/IQPanelWrapper';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, Upload, TrendingUp, FolderOpen, FileText, CheckCircle } from 'lucide-react';
 import { usePlaybookFromRoute } from '@/src/shared/hooks/usePlaybookFromRoute';
 import { PlaybookIQPanelView } from './components/PlaybookIQPanelView';
 import { QuickAction } from '@/src/config/iq-quick-actions';
@@ -31,39 +31,44 @@ export default function PlaybookDashboard() {
   // Get playbook-specific colors for dashboard content
   const colors = getPlaybookColors(playbook.code.toLowerCase());
 
-  // Define quick actions for playbook sections
+  // Define quick actions for playbook sections with icons
   const quickActions: QuickAction[] = [
     {
       id: 'aop',
-      label: '📤 Upload AOP',
+      label: 'Upload AOP',
+      icon: 'Upload',
       description: 'Upload and manage Annual Operating Plan data',
       category: 'create',
       onClick: () => router.push(`/${slug}/playbooks/${playbookSlug}/aop`),
     },
     {
       id: 'budget',
-      label: '📊 View Budget',
+      label: 'View Budget',
+      icon: 'TrendingUp',
       description: 'View and analyze budget allocations',
       category: 'view',
       onClick: () => router.push(`/${slug}/playbooks/${playbookSlug}/budget`),
     },
     {
       id: 'projects',
-      label: '📁 Manage Projects',
+      label: 'Manage Projects',
+      icon: 'FolderOpen',
       description: 'Manage capital projects and proposals',
       category: 'view',
       onClick: () => router.push(`/${slug}/playbooks/${playbookSlug}/projects`),
     },
     {
       id: 'proposals',
-      label: '📝 View Proposals',
+      label: 'View Proposals',
+      icon: 'FileText',
       description: 'Browse and manage proposals',
       category: 'view',
       onClick: () => router.push(`/${slug}/playbooks/${playbookSlug}/proposals`),
     },
     {
       id: 'approvals',
-      label: '✅ View Approvals',
+      label: 'View Approvals',
+      icon: 'CheckCircle',
       description: 'Review and process approvals',
       category: 'workflow',
       onClick: () => router.push(`/${slug}/playbooks/${playbookSlug}/approvals`),

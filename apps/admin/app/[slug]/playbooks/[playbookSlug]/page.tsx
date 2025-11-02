@@ -4,24 +4,23 @@ import React from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { IQPanel, IQPanelViewType, getPlaybookColors } from '@synteraiq/design-system';
 import { IQPanelWrapper } from '@/src/shared/ui/IQPanelWrapper/IQPanelWrapper';
-import { Sparkles, Zap, TrendingUp } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { usePlaybookFromRoute } from '@/src/shared/hooks/usePlaybookFromRoute';
 import { PlaybookIQPanelView } from './components/PlaybookIQPanelView';
+import { QuickAction } from '@/src/config/iq-quick-actions';
 
 /**
  * Playbook Landing/Dashboard Page
  *
  * URL: /{slug}/playbooks/{playbookSlug}
  *
- * This is a placeholder dashboard that will be enhanced with:
- * - Real-time metrics
- * - Quick actions
- * - Recent activity
- * - Key insights
+ * Provides quick actions to navigate to playbook sections
  */
 export default function PlaybookDashboard() {
   const params = useParams();
+  const router = useRouter();
   const playbookSlug = params?.playbookSlug as string;
+  const slug = params?.slug as string;
 
   // Get playbook data - no fallback needed, layout handles loading/error
   const { playbook } = usePlaybookFromRoute();
@@ -32,11 +31,53 @@ export default function PlaybookDashboard() {
   // Get playbook-specific colors for dashboard content
   const colors = getPlaybookColors(playbook.code.toLowerCase());
 
+  // Define quick actions for playbook sections
+  const quickActions: QuickAction[] = [
+    {
+      id: 'aop',
+      label: '📤 Upload AOP',
+      description: 'Upload and manage Annual Operating Plan data',
+      category: 'create',
+      onClick: () => router.push(`/${slug}/playbooks/${playbookSlug}/aop`),
+    },
+    {
+      id: 'budget',
+      label: '📊 View Budget',
+      description: 'View and analyze budget allocations',
+      category: 'view',
+      onClick: () => router.push(`/${slug}/playbooks/${playbookSlug}/budget`),
+    },
+    {
+      id: 'projects',
+      label: '📁 Manage Projects',
+      description: 'Manage capital projects and proposals',
+      category: 'view',
+      onClick: () => router.push(`/${slug}/playbooks/${playbookSlug}/projects`),
+    },
+    {
+      id: 'proposals',
+      label: '📝 View Proposals',
+      description: 'Browse and manage proposals',
+      category: 'view',
+      onClick: () => router.push(`/${slug}/playbooks/${playbookSlug}/proposals`),
+    },
+    {
+      id: 'approvals',
+      label: '✅ View Approvals',
+      description: 'Review and process approvals',
+      category: 'workflow',
+      onClick: () => router.push(`/${slug}/playbooks/${playbookSlug}/approvals`),
+    },
+  ];
+
   const views: IQPanelViewType[] = [
     {
       id: 'dashboard',
       mainComponent: (
-        <PlaybookIQPanelView>
+        <PlaybookIQPanelView
+          quickActions={quickActions}
+          inputPlaceholder="Ask about budget, projects, proposals, or approvals..."
+        >
           <DashboardContent playbookSlug={playbookSlug} colors={colors} />
         </PlaybookIQPanelView>
       ),
@@ -52,71 +93,18 @@ export default function PlaybookDashboard() {
 
 /**
  * Dashboard Content Component
- * Quick actions to navigate to playbook sections
+ * Minimal content - quick actions are below chat area
  */
 function DashboardContent({ playbookSlug, colors }: { playbookSlug: string; colors: import('@synteraiq/design-system').PlaybookColorScheme }) {
-  const router = useRouter();
-  const params = useParams();
-  const slug = params?.slug as string;
-
-  const quickActions = [
-    {
-      id: 'aop',
-      title: 'AOP Upload',
-      description: 'Upload and manage Annual Operating Plan data',
-      icon: Zap,
-      route: `/${slug}/playbooks/${playbookSlug}/aop`,
-    },
-    {
-      id: 'budget',
-      title: 'Budget',
-      description: 'View and analyze budget allocations',
-      icon: TrendingUp,
-      route: `/${slug}/playbooks/${playbookSlug}/budget`,
-    },
-    {
-      id: 'projects',
-      title: 'Projects',
-      description: 'Manage capital projects and proposals',
-      icon: Sparkles,
-      route: `/${slug}/playbooks/${playbookSlug}/projects`,
-    },
-  ];
-
   return (
-    <div className="p-6 max-w-5xl mx-auto">
-      <div className="mb-6">
-        <h2 className="text-2xl font-semibold mb-2">Quick Actions</h2>
+    <div className="flex items-center justify-center min-h-[60vh]">
+      <div className="text-center max-w-md px-4">
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
+          <Sparkles className="w-8 h-8 text-primary" />
+        </div>
         <p className="text-muted-foreground">
-          Choose a section to get started
+          Use the quick actions below or the navigation menu above to get started.
         </p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {quickActions.map((action) => {
-          const Icon = action.icon;
-          return (
-            <button
-              key={action.id}
-              onClick={() => router.push(action.route)}
-              className="group relative p-6 bg-card border border-border rounded-lg hover:border-primary/50 hover:shadow-md transition-all duration-200 text-left"
-            >
-              <div className="flex items-start gap-4">
-                <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                  <Icon className="w-6 h-6 text-primary" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold mb-1 group-hover:text-primary transition-colors">
-                    {action.title}
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    {action.description}
-                  </p>
-                </div>
-              </div>
-            </button>
-          );
-        })}
       </div>
     </div>
   );

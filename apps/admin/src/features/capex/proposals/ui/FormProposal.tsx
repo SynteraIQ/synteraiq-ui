@@ -5,7 +5,7 @@ import { usePlaybooks } from '@/src/shared/hooks/usePlaybooks';
 import { proposalFormSchema, ProposalFormValues } from "@/src/features/capex/proposals/model/zod-schemas";
 import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Attachment, AutofillFieldGroup, AutoResizeTextarea, Button, Card, CardContent, Description, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, FileUpload, filterEmptyStrings, formatCurrency, Input, Select, SelectOption, Textarea, linearTokens } from "@synteraiq/design-system";
+import { Attachment, AutofillFieldGroup, AutoResizeTextarea, Button, Card, CardContent, Description, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, FileUpload, filterEmptyStrings, Input, Select, SelectOption, Textarea, linearTokens } from "@synteraiq/design-system";
 import { AutofillFieldGroupData } from '@synteraiq/design-system/components/forms/form/AutofillFormGroup/AutofillFieldGroup';
 import { AlertCircle, Check, CheckCircle2, Loader2, Sparkles, X, XCircle } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -438,10 +438,8 @@ export const FormProposal = ({
         }
 
         const options = filteredProjects.map(project => {
-            // Use backend's pre-formatted display field if available
-            const budgetDisplay = project.total_budget_display ||
-                                 project.budget_display ||
-                                 formatCurrency(project.planned || project.total_budget || 0);
+            // Backend MUST send total_budget_display - no frontend formatting
+            const budgetDisplay = project.total_budget_display || project.budgetDisplay || '₹0';
             return {
                 value: project.id,
                 label: `${project.name} - ${project.project_no} (Budget: ${budgetDisplay})`

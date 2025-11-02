@@ -1000,8 +1000,8 @@ export const FormProposal = ({
                                 value={(() => {
                                     const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
                                     if (selectedProject) {
-                                        const budget = selectedProject.planned || selectedProject.total_budget || 0;
-                                        return formatCurrency(budget);
+                                        // Use backend's formatted display field
+                                        return selectedProject.total_budget_display || selectedProject.budgetDisplay || '₹0';
                                     }
                                     return '';
                                 })()}

@@ -13,10 +13,10 @@ interface BudgetSummaryCardProps {
   approvedBudget: number;
   pendingBudget: number;
   availableBudget: number;
-  totalBudgetDisplay?: string;
-  approvedBudgetDisplay?: string;
-  pendingBudgetDisplay?: string;
-  availableBudgetDisplay?: string;
+  totalBudgetDisplay: string;
+  approvedBudgetDisplay: string;
+  pendingBudgetDisplay: string;
+  availableBudgetDisplay: string;
 }
 
 export const BudgetSummaryCard = ({
@@ -39,7 +39,7 @@ export const BudgetSummaryCard = ({
     {
       label: 'Total Budget',
       value: totalBudget,
-      display: totalBudgetDisplay || `₹${(totalBudget / 10000000).toFixed(2)} Cr`,
+      display: totalBudgetDisplay,
       icon: DollarSign,
       color: 'text-blue-600',
       bgColor: 'bg-blue-50'
@@ -47,7 +47,7 @@ export const BudgetSummaryCard = ({
     {
       label: 'Approved',
       value: approvedBudget,
-      display: approvedBudgetDisplay || `₹${(approvedBudget / 100000).toFixed(2)} L`,
+      display: approvedBudgetDisplay,
       icon: CheckCircle,
       color: 'text-green-600',
       bgColor: 'bg-green-50',
@@ -56,7 +56,7 @@ export const BudgetSummaryCard = ({
     {
       label: 'Pending',
       value: pendingBudget,
-      display: pendingBudgetDisplay || `₹${(pendingBudget / 100000).toFixed(2)} L`,
+      display: pendingBudgetDisplay,
       icon: Clock,
       color: 'text-amber-600',
       bgColor: 'bg-amber-50',
@@ -65,7 +65,7 @@ export const BudgetSummaryCard = ({
     {
       label: 'Available',
       value: availableBudget,
-      display: availableBudgetDisplay || `₹${(availableBudget / 100000).toFixed(2)} L`,
+      display: availableBudgetDisplay,
       icon: TrendingUp,
       color: 'text-emerald-600',
       bgColor: 'bg-emerald-50',

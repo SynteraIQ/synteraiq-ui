@@ -24,6 +24,7 @@ interface LinkedProposal {
   proposal_no: string;
   name: string;
   amount: number;
+  amount_display: string;
   status: string;
   link_type: 'primary' | 'cross_util_donor' | 'cross_util_receiver';
   created_at?: string;

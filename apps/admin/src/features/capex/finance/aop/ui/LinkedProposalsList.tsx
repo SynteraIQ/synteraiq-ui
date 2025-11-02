@@ -15,6 +15,7 @@ interface LinkedProposal {
   proposal_no: string;
   name: string;
   amount: number;
+  amount_display: string;
   status: string;
   link_type: 'primary' | 'cross_util_donor' | 'cross_util_receiver';
   created_at?: string;
@@ -75,16 +76,6 @@ export const LinkedProposalsList = ({ proposals, isLoading }: LinkedProposalsLis
     );
   };
 
-  const formatAmount = (amount: number) => {
-    if (amount >= 10000000) {
-      return `₹${(amount / 10000000).toFixed(2)} Cr`;
-    } else if (amount >= 100000) {
-      return `₹${(amount / 100000).toFixed(2)} L`;
-    } else {
-      return `₹${amount.toLocaleString('en-IN')}`;
-    }
-  };
-
   const columns: LinearTableColumn<LinkedProposal>[] = [
     {
       key: 'proposal_no',
@@ -109,7 +100,7 @@ export const LinkedProposalsList = ({ proposals, isLoading }: LinkedProposalsLis
       label: 'Amount',
       className: 'text-right',
       render: (proposal) => (
-        <span className="font-medium">{formatAmount(proposal.amount)}</span>
+        <span className="font-medium">{proposal.amount_display}</span>
       )
     },
     {

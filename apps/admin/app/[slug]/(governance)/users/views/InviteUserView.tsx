@@ -53,7 +53,7 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
     const { data: userResponse, isLoading: isLoadingUser } = useFetchUser(editUserId);
     const { data: workspacesResponse } = useWorkspaces();
     const workspaces = workspacesResponse?.items;
-    const editUser = userResponse?.data;
+    const editUser = userResponse;
 
 
     // Fetch roles from API
@@ -219,7 +219,7 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
                     <InviteUserForm
                         workspaces={(workspaces || []) as SdkWorkspace[]}
                         roles={roles}
-                        departments={departments?.data?.items || []}
+                        departments={departments?.items || []}
                         onSubmit={handleSubmit}
                         onCreateWorkspace={handleCreateWorkspace}
                         onCreateRole={handleCreateRole}

@@ -82,7 +82,7 @@ export const FormProposal = ({
     
     // Fetch departments for department selector
     const { data: departmentsResponse, isLoading: isLoadingDepartments } = useFetchDepartments()
-    const departments = departmentsResponse?.data?.items || []
+    const departments = departmentsResponse?.items || []
     const [isLoading, setIsLoading] = useState(false)
     const [isAutofilling, setIsAutofilling] = useState(false)
     const [autofillFieldData, setAutofillFieldData] = useState<Record<string, AutofillFieldGroupData>>({})

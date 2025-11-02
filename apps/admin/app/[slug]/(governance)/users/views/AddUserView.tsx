@@ -61,7 +61,7 @@ export const AddUserViewComponent = ({ accountSlug }: AddUserViewProps) => {
             }
 
             // Convert role name to role ID
-            const selectedRole = roles?.data?.find((r: any) => r.name === roleName);
+            const selectedRole = roles?.items?.find((r: any) => r.name === roleName);
             const roleId = selectedRole?.id;
 
             if (!roleId) {
@@ -145,8 +145,8 @@ export const AddUserViewComponent = ({ accountSlug }: AddUserViewProps) => {
                 {/* Add User Form */}
                 <InviteUserForm
                     workspaces={(workspaces?.items || []) as SdkWorkspace[]}
-                    roles={roles?.data?.map((r: any) => r.name) || []}
-                    departments={departments?.data?.items || []}
+                    roles={roles?.items?.map((r: any) => r.name) || []}
+                    departments={departments?.items || []}
                     onSubmit={handleSubmit}
                     onCreateWorkspace={handleCreateWorkspace}
                     onCreateRole={handleCreateRole}

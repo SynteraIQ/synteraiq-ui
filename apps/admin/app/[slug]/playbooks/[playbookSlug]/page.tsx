@@ -10,13 +10,14 @@ import { PlaybookIQPanelView } from './components/PlaybookIQPanelView';
 import { QuickAction } from '@/src/config/iq-quick-actions';
 
 /**
- * Playbook Landing/Dashboard Page
+ * AI Insights Page
  *
  * URL: /{slug}/playbooks/{playbookSlug}
  *
- * Provides quick actions to navigate to playbook sections
+ * Provides AI-powered insights, analytics, and quick actions
+ * to navigate to playbook sections
  */
-export default function PlaybookDashboard() {
+export default function PlaybookAIInsights() {
   const params = useParams();
   const router = useRouter();
   const playbookSlug = params?.playbookSlug as string;
@@ -77,13 +78,13 @@ export default function PlaybookDashboard() {
 
   const views: IQPanelViewType[] = [
     {
-      id: 'dashboard',
+      id: 'ai-insights',
       mainComponent: (
         <PlaybookIQPanelView
           quickActions={quickActions}
-          inputPlaceholder="Ask about budget, projects, proposals, or approvals..."
+          inputPlaceholder="Ask for insights on budget, trends, anomalies, or recommendations..."
         >
-          <DashboardContent playbookSlug={playbookSlug} colors={colors} />
+          <AIInsightsContent playbookSlug={playbookSlug} colors={colors} />
         </PlaybookIQPanelView>
       ),
     },
@@ -97,18 +98,19 @@ export default function PlaybookDashboard() {
 }
 
 /**
- * Dashboard Content Component
- * Minimal content - quick actions are below chat area
+ * AI Insights Content Component
+ * Displays AI-powered insights and analytics
  */
-function DashboardContent({ playbookSlug, colors }: { playbookSlug: string; colors: import('@synteraiq/design-system').PlaybookColorScheme }) {
+function AIInsightsContent({ playbookSlug, colors }: { playbookSlug: string; colors: import('@synteraiq/design-system').PlaybookColorScheme }) {
   return (
     <div className="flex items-center justify-center min-h-[60vh]">
       <div className="text-center max-w-md px-4">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
           <Sparkles className="w-8 h-8 text-primary" />
         </div>
+        <h2 className="text-xl font-semibold mb-2">AI Insights</h2>
         <p className="text-muted-foreground">
-          Use the quick actions below or the navigation menu above to get started.
+          Use the quick actions below to navigate to specific sections, or ask the AI for insights and analysis.
         </p>
       </div>
     </div>

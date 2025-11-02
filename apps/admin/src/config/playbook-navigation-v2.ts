@@ -16,6 +16,12 @@ import type { PlaybookSubNavTab } from '@synteraiq/design-system';
  */
 export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
   {
+    id: 'ai-insights',
+    label: 'AI Insights',
+    route: '',
+    type: 'link'
+  },
+  {
     id: 'aop',
     label: 'AOP Upload',
     route: '/aop',

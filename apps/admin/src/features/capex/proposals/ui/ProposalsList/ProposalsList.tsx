@@ -50,16 +50,8 @@ export function ProposalsList({
   const totalCount = safeProposals.length;
 
   const handleNavigateToApproval = (proposalId: string) => {
-    // Navigate to approvals page within same playbook context
-    if (slug && playbookSlug) {
-      router.push(`/${slug}/playbooks/${playbookSlug}/approvals`);
-    } else {
-      // Fallback to preserving query params if not in playbook context
-      const searchParams = new URLSearchParams(window.location.search);
-      const playbookId = searchParams.get('playbook_id');
-      const queryParams = playbookId ? `?playbook_id=${playbookId}` : '';
-      router.push(`/finance/capex/approvals${queryParams}`);
-    }
+    // Navigate to approvals page within playbook context
+    router.push(`/${slug}/playbooks/${playbookSlug || 'capex'}/approvals`);
   };
 
   const handleDeleteProposal = async (proposalId: string, proposalName: string) => {

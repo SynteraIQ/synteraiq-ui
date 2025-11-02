@@ -21,8 +21,7 @@ export const EditProposalViewComponent = () => {
     const searchParams = useSearchParams();
     const params = useParams() as RouteParams;
     const slug = params.slug as string;
-    const workspaceSlug = params.workspaceSlug;
-    const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
+    const playbookSlug = params.playbookSlug || 'capex';
 
     const { viewProps, updateActiveView } = useIqPanel();
     const quickActions = useFilteredQuickActions('proposal');
@@ -31,17 +30,8 @@ export const EditProposalViewComponent = () => {
     const proposalId = viewProps.proposalId || searchParams.get('proposalId');
 
     const handleBack = () => {
-        // Go back to proposals list view within same panel
-        // Update URL to show list view
-        const currentParams = new URLSearchParams(searchParams.toString());
-        const playbookId = currentParams.get('playbook_id');
-
-        // Build URL with list-proposals view
-        const url = playbookId
-            ? `${prefix}/finance/capex/proposals?view=list-proposals&playbook_id=${playbookId}`
-            : `${prefix}/finance/capex/proposals?view=list-proposals`;
-
-        router.push(url);
+        // Navigate back to proposals list using playbook-based route
+        router.push(`/${slug}/playbooks/${playbookSlug}/proposals`);
     };
 
     const handleSuccessSubmit = () => {

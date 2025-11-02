@@ -31,7 +31,8 @@ export const LinkedProposalsList = ({ proposals, isLoading }: LinkedProposalsLis
   const { slug } = useRequiredSlug();
 
   const handleProposalClick = (proposal: LinkedProposal) => {
-    router.push(`/${slug}/finance/capex/proposals?proposalId=${proposal.proposal_id}`);
+    // Navigate to playbook-based proposals route
+    router.push(`/${slug}/playbooks/capex/proposals?proposalId=${proposal.proposal_id}`);
   };
 
   const getLinkTypeBadge = (linkType: string) => {

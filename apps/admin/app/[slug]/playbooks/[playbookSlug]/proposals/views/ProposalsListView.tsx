@@ -37,7 +37,8 @@ export const ProposalsListViewComponent = () => {
     const { updateActiveView, handleActionExecution, setActiveSidebarTabById, setIsSidebarOpen } = useIqPanel();
 
     const handleGoBack = () => {
-        router.push(`/${slug}/finance/capex`);
+        // Navigate back to playbook home (AI Insights)
+        router.push(`/${slug}/playbooks/${playbookSlug}`);
     };
 
     const handleAskAboutProposal = (proposal: Proposal) => {

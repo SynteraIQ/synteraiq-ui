@@ -251,14 +251,8 @@ export function ApprovalsList({
           } else {
             // Fallback for non-playbook context
             const playbook_id = searchParams.get('playbook_id');
-            const queryParams = new URLSearchParams({
-              view: 'list-proposals',
-              proposalId
-            });
-            if (playbook_id) {
-              queryParams.set('playbook_id', playbook_id);
-            }
-            router.push(`/finance/capex/proposals?${queryParams.toString()}`);
+            // Navigate to playbook-based proposals route
+            router.push(`/${slug}/playbooks/${playbookSlug || 'capex'}/proposals?proposalId=${proposalId}`);
           }
         }}
         title="Go to Proposal"

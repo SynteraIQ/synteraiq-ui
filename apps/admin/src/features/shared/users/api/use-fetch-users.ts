@@ -51,7 +51,7 @@ export function useFetchUsers(params?: FetchUsersParams) {
                 sort_order: 'desc'
             });
 
-            const url = `/auth/users?${queryParams.toString()}`;
+            const url = `/core/users?${queryParams.toString()}`;
             const response = await fetchClient(url);
 
             if (!response.ok) {

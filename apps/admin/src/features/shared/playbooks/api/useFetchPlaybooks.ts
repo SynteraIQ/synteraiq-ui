@@ -54,7 +54,7 @@ export function useFetchPlaybooks(params?: FetchPlaybooksParams) {
                 sort_order: 'desc'
             });
 
-            const url = `/auth/playbooks?${queryParams.toString()}`;
+            const url = `/core/playbooks?${queryParams.toString()}`;
             const response = await fetchClient(url);
 
             if (!response.ok) {

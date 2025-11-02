@@ -16,7 +16,7 @@ export function useFetchUser(userId: string | undefined) {
                 return null;
             }
 
-            const url = `/auth/users/${userId}`;
+            const url = `/core/users/${userId}`;
             const response = await fetchClient(url);
 
             if (!response.ok) {

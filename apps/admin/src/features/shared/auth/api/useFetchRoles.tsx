@@ -48,7 +48,7 @@ export const useFetchRoles = (params?: FetchRolesParams) => {
         sort_order: 'desc'
       });
 
-      const url = `/auth/roles?${queryParams.toString()}`;
+      const url = `/core/roles?${queryParams.toString()}`;
       const response = await fetchClient(url);
 
       if (!response.ok) {

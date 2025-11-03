@@ -234,6 +234,21 @@ export interface NodeSchema {
   /** Conditional branching configuration (optional) */
   conditionals?: ConditionalsConfig;
 
+  /** Execution status customization for this node type */
+  executionStatusMapping?: {
+    /** Map workflow statuses to custom labels/colors/icons */
+    [key: string]: {
+      /** Custom display label (e.g., "Approved" instead of "Completed") */
+      label?: string;
+      /** Custom badge variant/color */
+      variant?: 'completed' | 'failed' | 'in_progress' | 'on_hold' | 'pending' | 'default';
+      /** Custom icon from lucide-react */
+      icon?: string;
+      /** Custom tooltip message */
+      tooltip?: string;
+    };
+  };
+
 }
 
 

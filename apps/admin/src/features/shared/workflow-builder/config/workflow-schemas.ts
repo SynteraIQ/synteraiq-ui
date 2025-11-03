@@ -1,5 +1,6 @@
 import { WorkflowSchema } from '../model/workflow-schema.types';
 import { CAPEX_WORKFLOW_SCHEMA_CONFIG } from '@/app/demo/workflow/workflow-config';
+import { WorkflowStatus } from '@/src/features/shared/workflow/model/types';
 
 /**
  * Get workflow schema configuration based on workflow type
@@ -293,6 +294,32 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 approverSelection: 'roles',
                 approverRoles: [],
                 approverUsers: [],
+            },
+            executionStatusMapping: {
+                [WorkflowStatus.COMPLETED]: {
+                    label: 'Approved',
+                    variant: 'completed',
+                    icon: 'CheckCircle',
+                    tooltip: 'Approval completed'
+                },
+                [WorkflowStatus.FAILED]: {
+                    label: 'Rejected',
+                    variant: 'failed',
+                    icon: 'XCircle',
+                    tooltip: 'Approval rejected'
+                },
+                [WorkflowStatus.RUNNING]: {
+                    label: 'Under Review',
+                    variant: 'in_progress',
+                    icon: 'Clock',
+                    tooltip: 'Approval in progress'
+                },
+                [WorkflowStatus.PENDING]: {
+                    label: 'Awaiting Approval',
+                    variant: 'pending',
+                    icon: 'Clock',
+                    tooltip: 'Pending approval'
+                }
             },
         },
 

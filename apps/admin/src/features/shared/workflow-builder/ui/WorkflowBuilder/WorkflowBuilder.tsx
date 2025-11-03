@@ -28,7 +28,8 @@ import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Loader2, Maximize2, R
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
-import { WorkflowStepStatus } from '@/src/features/shared/workflow-builder/api/use-fetch-workflow-running-status';
+import { useFetchWorkflowSteps } from '@/src/features/shared/workflow/api/useFetchWorkflowStatus';
+import { WorkflowStatus } from '@/src/features/shared/workflow/model/types';
 import { useWorkflowHistory } from '@/src/features/shared/workflow-builder/hooks/use-workflow-history';
 import { applySchemaConstraints } from '@/src/features/shared/workflow-builder/model/schema-parser';
 import { WorkflowSchema } from '@/src/features/shared/workflow-builder/model/workflow-schema.types';
@@ -40,14 +41,27 @@ import { recalculateLayout } from '@/src/features/shared/workflow-builder/utils/
 import '@xyflow/react/dist/style.css';
 import { LayoutDirection } from '../../hooks/use-auto-layout';
 
+/**
+ * Workflow step execution status for visualization
+ */
+export interface WorkflowStepStatus {
+    status: WorkflowStatus;
+    stepId: string;
+    data?: {
+        [key: string]: any;
+    };
+}
+
 interface WorkflowBuilderProps {
     workflowSchemaConfig: WorkflowSchema;
     template: {
         nodes: Node[];
         edges: Edge[];
     };
-    /** Optional execution status data for visualization */
-    executionStatusData?: WorkflowStepStatus[];
+    /** Optional workflow run ID for execution visualization */
+    runningWorkflowId?: string;
+    /** Whether to enable execution view mode */
+    isRunning?: boolean;
     /** Callback that receives validated nodes and edges for submission */
     onSubmit?: (nodes: Node[], edges: Edge[]) => void;
     /** Callback for saving as draft (no validation) */
@@ -161,9 +175,9 @@ function zoomToNode(
     };
 }
 
-function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, onSaveAsDraft, hideJsonView = false, isSubmitting = false, isSavingDraft = false, onNodeActions, onSelectNode, onManualTrigger, highlightStep, hideAddStepButton, workflowName, workflowType }: WorkflowBuilderProps) {
-    // Determine if we're in execution view based on data presence
-    const isExecutionView = !!executionStatusData && executionStatusData.length > 0;
+function Flow({ workflowSchemaConfig, template, runningWorkflowId, isRunning = false, onSubmit, onSaveAsDraft, hideJsonView = false, isSubmitting = false, isSavingDraft = false, onNodeActions, onSelectNode, onManualTrigger, highlightStep, hideAddStepButton, workflowName, workflowType }: WorkflowBuilderProps) {
+    // Determine if we're in execution view based on isRunning flag
+    const isExecutionView = isRunning;
 
     // Get palette state and controls from context
     const { isPaletteOpen, paletteFilter, paletteCallback, togglePalette, closePalette, pendingZoomNodeId, setPendingZoomNodeId, layoutDirection, setLayoutDirection, openPalette, addNode, isConditionalPanelOpen, selectedConditionalNodeId, closeConditionalPanel } = useWorkflowSchemaContext();
@@ -326,6 +340,22 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
         setTimeout(() => setSelectedNode(null), 300);
     }, []);
 
+    // Fetch workflow status data when runningWorkflowId is provided
+    const { data: workflowData } = useFetchWorkflowSteps(runningWorkflowId || null);
+
+    // Transform workflow data to execution status format
+    const executionStatusData = useMemo(() => {
+        if (!workflowData?.steps || !isExecutionView) return undefined;
+
+        return workflowData.steps.map(step => ({
+            status: step.status as WorkflowStatus,
+            stepId: step.step_id,
+            data: {
+                ...step,
+                // Include all step data for context
+            }
+        }));
+    }, [workflowData, isExecutionView]);
 
     // Use workflow execution hook - enabled when execution data is present
     useWorkflowExecution(executionStatusData, isExecutionView);

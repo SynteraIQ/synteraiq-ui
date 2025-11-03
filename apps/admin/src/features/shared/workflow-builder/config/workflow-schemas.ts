@@ -1,5 +1,4 @@
 import { WorkflowSchema } from '../model/workflow-schema.types';
-import { CAPEX_WORKFLOW_SCHEMA_CONFIG } from '@/app/demo/workflow/workflow-config';
 import { WorkflowStatus } from '@/src/features/shared/workflow/model/types';
 
 /**
@@ -892,5 +891,478 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 label: 'Webhook Trigger',
             },
         },
+    },
+};
+
+export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
+    categoryMetadata: {
+        'triggers': {
+            label: 'Triggers',
+            description: 'Choose when your workflow starts',
+            icon: 'Zap',
+            order: 0,
+        },
+        'approval': {
+            label: 'Approvals',
+            description: 'Add approval steps and require sign-offs',
+            icon: 'UserCheck',
+            order: 1,
+        },
+        'notification': {
+            label: 'Notifications',
+            description: 'Send emails and alerts to users',
+            icon: 'Mail',
+            order: 2,
+        },
+        'flow': {
+            label: 'Flow Control',
+            description: 'Organize and group workflow steps',
+            icon: 'GitBranch',
+            order: 3,
+        },
+    },
+    constraints: {
+        draggable: false,
+        deletable: "if-disconnected",
+        canAdd: true,
+        canDuplicate: true,
+        connectable: true,
+        selectable: true,
+        focusable: true,
+    },
+    layout: {
+        defaultVerticalOffset: 100,
+        defaultNodeSize: {
+            width: 300,
+            height: 120,
+        },
+        defaultGroupSize: {
+            width: 500,
+            height: 150,
+        },
+        groupNodeLayout: {
+            spacingX: 50,
+            spacingY: 50,
+            paddingX: 100,
+            paddingY: 100,
+            headerHeight: 64,
+        },
+    },
+    nodeSchemas: {
+        group: {
+            type: 'group',
+            display: {
+                label: 'Group',
+                description: 'Group of steps',
+                category: 'flow',
+                ignoreInCatalogue: true,
+                emptyStateMessage: 'Click the + button above to add steps',
+            },
+            header: {
+                labelEditable: true,
+            },
+            constraints: {
+                isGroup: true,
+                blockedChildrenTypes: ['group'],
+                deletable: "true",
+                canAdd: true,
+                selectable: false,
+                focusable: false,
+            },
+            dataSchema: {
+                fields: {
+                    label: {
+                        type: 'string',
+                        required: true,
+                        default: 'Group',
+                        label: 'Label',
+                    },
+                },
+            },
+            defaultData: {
+                nodeType: 'group',
+                label: 'Group',
+            },
+        },
+
+        // Approval Step
+        approval: {
+            type: 'approval',
+            display: {
+                label: 'Approval',
+                description: 'Requires approval to proceed',
+                category: 'approval',
+            },
+            style: {
+                background: 'bg-gradient-to-br from-amber-50 to-orange-50',
+                borderRadius: 'rounded-lg',
+                shadow: 'shadow-md',
+                hover: 'hover:shadow-lg',
+            },
+            header: {
+                icon: 'CheckCircle',
+                iconBackground: 'bg-gradient-to-br from-amber-500 to-orange-600',
+                iconColor: 'text-white',
+            },
+            content: {
+                type: 'dynamic',
+                fields: [
+                    {
+                        type: 'badge',
+                        sourceField: 'approverSelection',
+                        placeholder: '⚠️ Configuration Required',
+                        showIfEmpty: false,
+                        className: 'bg-amber-100/50 text-amber-700 font-medium text-xs',
+                        valueFormatter: (value: any, nodeData: any) => {
+                            const selection = nodeData?.approverSelection || value;
+
+                            // Check if properly configured
+                            if (selection === 'roles') {
+                                const roles = nodeData?.approverRoles;
+                                if (!Array.isArray(roles) || roles.length === 0) {
+                                    return '⚠️ No approvers configured';
+                                }
+                            } else if (selection === 'users') {
+                                const users = nodeData?.approverUsers;
+                                if (!Array.isArray(users) || users.length === 0) {
+                                    return '⚠️ No approvers configured';
+                                }
+                            }
+
+                            // Return null to hide badge when configured
+                            return null;
+                        },
+                    },
+                    {
+                        type: 'keyValue',
+                        sourceField: 'approvalType',
+                        label: 'Strategy',
+                        placeholder: 'Select strategy',
+                        showIfEmpty: true,
+                        valueFormatter: (value: any) => {
+                            const options: Record<string, string> = {
+                                'any': 'Any One',
+                                'all': 'Unanimous',
+                                'majority': 'Majority',
+                            };
+                            return options[value] || value;
+                        },
+                    },
+                    {
+                        type: 'keyValue',
+                        sourceField: 'approverSelection',
+                        label: 'Approvers',
+                        placeholder: 'Not configured',
+                        showIfEmpty: true,
+                        valueFormatter: (value: any, nodeData: any) => {
+                            const selection = nodeData?.approverSelection || value;
+
+                            if (selection === 'roles') {
+                                const roles = nodeData?.approverRoles;
+                                if (Array.isArray(roles) && roles.length > 0) {
+                                    // Show first role name if available, or count
+                                    const firstName = roles[0]?.name || roles[0];
+                                    if (roles.length === 1) {
+                                        return firstName;
+                                    }
+                                    return `${firstName} +${roles.length - 1} more`;
+                                }
+                                return 'No roles selected';
+                            }
+
+                            if (selection === 'users') {
+                                const users = nodeData?.approverUsers;
+                                if (Array.isArray(users) && users.length > 0) {
+                                    // Show first user email if available, or count
+                                    const firstEmail = users[0]?.email || users[0];
+                                    if (users.length === 1) {
+                                        return firstEmail;
+                                    }
+                                    return `${firstEmail} +${users.length - 1} more`;
+                                }
+                                return 'No users selected';
+                            }
+
+                            return 'Not configured';
+                        },
+                    },
+                ],
+            },
+            config: {
+                dataSchema: {
+                    fields: {
+                        label: {
+                            type: 'string',
+                            required: true,
+                            label: 'Step Label',
+                            default: 'Approval',
+                        },
+                        approvalType: {
+                            type: 'select',
+                            required: true,
+                            label: 'Approval Strategy',
+                            description: 'How many approvers must approve for this step to proceed?',
+                            default: 'any',
+                            options: [
+                                { value: 'any', label: 'Any One Approver' },
+                                { value: 'all', label: 'All Approvers Must Approve (Unanimous)' },
+                                { value: 'majority', label: 'Majority Must Approve (>50%)' },
+                            ],
+                        },
+                        approverSelection: {
+                            type: 'radio',
+                            required: false,
+                            label: 'Assign Approvers By',
+                            description: 'Choose how to assign approvers',
+                            default: 'roles',
+                            options: [
+                                { value: 'roles', label: 'Business Roles' },
+                                { value: 'users', label: 'Specific Users' },
+                            ],
+                        },
+                        approverRoles: {
+                            type: 'multiselect',
+                            required: false,
+                            label: 'Approver Roles',
+                            description: 'Select one or more business roles that can approve',
+                            fetch: {
+                                source: 'businessRoles',
+                                displayField: 'name',
+                                valueField: 'id',
+                                storeFields: ['id', 'name', 'code'],
+                            },
+                            ui: {
+                                visibleWhen: {
+                                    field: 'approverSelection',
+                                    value: 'roles',
+                                },
+                            },
+                        },
+                        approverUsers: {
+                            type: 'multiselect',
+                            required: false,
+                            label: 'Approver Users',
+                            description: 'Select specific users who can approve',
+                            fetch: {
+                                source: 'users',
+                                displayField: 'email',
+                                valueField: 'id',
+                                storeFields: ['id', 'email', 'name'],
+                            },
+                            ui: {
+                                visibleWhen: {
+                                    field: 'approverSelection',
+                                    value: 'users',
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+            constraints: {
+                deletable: "true",
+                canAdd: true,
+            },
+            conditionals: {
+                allowMultipleAnds: true,
+                allowMultipleOrs: true,
+                allowDynamicConditions: true,
+                fields: [
+                    {
+                        key: 'budget_value',
+                        label: 'Budget Value',
+                        type: 'number',
+                        min: 0,
+                        conditions: ['greater_than', 'less_than', 'equals', 'greater_than_or_equal', 'less_than_or_equal'],
+                    },
+                    {
+                        key: 'urgency',
+                        label: 'Urgency Level',
+                        type: 'select',
+                        conditions: ['equals', 'not_equals'],
+                    },
+                ],
+            },
+            defaultData: {
+                nodeType: 'approval',
+                label: 'Approval',
+                approvalType: 'any',
+                approverSelection: 'roles',
+                approverRoles: [],
+                approverUsers: [],
+            },
+            executionStatusMapping: {
+                [WorkflowStatus.COMPLETED]: {
+                    label: 'Approved',
+                    variant: 'completed',
+                    icon: 'CheckCircle',
+                    tooltip: 'Approval completed'
+                },
+                [WorkflowStatus.FAILED]: {
+                    label: 'Rejected',
+                    variant: 'failed',
+                    icon: 'XCircle',
+                    tooltip: 'Approval rejected'
+                },
+                [WorkflowStatus.RUNNING]: {
+                    label: 'Under Review',
+                    variant: 'in_progress',
+                    icon: 'Clock',
+                    tooltip: 'Approval in progress'
+                },
+                [WorkflowStatus.PENDING]: {
+                    label: 'Awaiting Approval',
+                    variant: 'pending',
+                    icon: 'Clock',
+                    tooltip: 'Pending approval'
+                }
+            },
+        },
+
+        // Email Notification Step
+        emailNotification: {
+            type: 'emailNotification',
+            display: {
+                label: 'Email Notification',
+                description: 'Send email to users',
+                category: 'notification',
+            },
+            style: {
+                background: 'bg-gradient-to-br from-blue-50 to-cyan-50',
+                borderRadius: 'rounded-lg',
+                shadow: 'shadow-md',
+                hover: 'hover:shadow-lg',
+            },
+            header: {
+                icon: 'Mail',
+                iconBackground: 'bg-gradient-to-br from-blue-500 to-cyan-600',
+                iconColor: 'text-white',
+            },
+            content: {
+                type: 'dynamic',
+                fields: [
+                    {
+                        type: 'keyValue',
+                        sourceField: 'emailSubject',
+                        label: 'Subject',
+                        placeholder: 'Email subject',
+                        showIfEmpty: true,
+                    },
+                ],
+            },
+            dataSchema: {
+                fields: {
+                    label: {
+                        type: 'string',
+                        required: true,
+                        label: 'Step Label',
+                        default: 'Email Notification',
+                    },
+                    emailSubject: {
+                        type: 'string',
+                        required: true,
+                        label: 'Email Subject',
+                    },
+                    emailBody: {
+                        type: 'string',
+                        required: false,
+                        label: 'Email Body',
+                    },
+                },
+            },
+            constraints: {
+                deletable: "true",
+                canAdd: true,
+            },
+            defaultData: {
+                nodeType: 'emailNotification',
+                label: 'Email Notification',
+            },
+        },
+
+        // ========================================
+        // TRIGGER NODES
+        // ========================================
+
+
+        // Events Trigger
+        eventsTrigger: {
+            type: 'eventsTrigger',
+            display: {
+                label: 'Events Trigger',
+                description: 'Trigger workflow on specific events',
+                category: 'triggers',
+            },
+            style: {
+                background: 'bg-gradient-to-br from-violet-50 to-purple-50',
+                borderRadius: 'rounded-lg',
+                shadow: 'shadow-lg',
+                hover: 'hover:shadow-xl',
+            },
+            header: {
+                icon: 'Zap',
+                iconBackground: 'bg-gradient-to-br from-violet-500 to-purple-600',
+                iconColor: 'text-white',
+                textColor: 'text-violet-900',
+            },
+            content: {
+                type: 'dynamic',
+                fields: [
+                    {
+                        type: 'keyValue',
+                        sourceField: 'entity',
+                        label: 'Entity',
+                        placeholder: 'Select entity',
+                        showIfEmpty: true,
+                        valueFormatter: (value: any) => {
+                            const options: Record<string, string> = {
+                                'proposal': 'Proposal',
+                            };
+                            return options[value] || value;
+                        },
+                    }
+
+                ],
+            },
+            config: {
+                dataSchema: {
+                    fields: {
+                        label: {
+                            type: 'string',
+                            required: true,
+                            default: 'Events Trigger',
+                            label: 'Label',
+                            description: 'The label displayed on the trigger',
+                        },
+                        entity: {
+                            type: 'select',
+                            required: true,
+                            label: 'Entity',
+                            description: 'The entity type to monitor',
+                            options: [
+                                { value: 'proposal', label: 'Proposal' },
+                            ],
+                        }
+                    },
+                },
+            },
+            constraints: {
+                deletable: "if-disconnected",
+                canAdd: true,
+                canDuplicate: false,
+            },
+            conditionals: {
+                allowMultipleAnds: true,
+                allowMultipleOrs: true,
+                allowDynamicConditions: true,
+                // fields omitted - only dynamic conditions allowed
+            },
+            defaultData: {
+                nodeType: 'eventsTrigger',
+                label: 'Events Trigger',
+                entity: '',
+            },
+        },
+
     },
 };

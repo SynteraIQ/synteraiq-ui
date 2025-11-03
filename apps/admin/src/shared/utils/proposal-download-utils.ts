@@ -3,17 +3,24 @@ import { authStorage } from '@/src/features/shared/auth/utils/auth-storage';
 
 /**
  * Download proposal attachments by proposal ID
+ * @param proposalId - The proposal ID
+ * @param _proposalName - Optional proposal name (unused currently)
+ * @param playbookSlug - Playbook slug for routing (defaults to 'capex')
  */
-export function downloadProposalAttachments(proposalId: string, _proposalName?: string): boolean {
+export function downloadProposalAttachments(
+  proposalId: string,
+  _proposalName?: string,
+  playbookSlug: string = 'capex'
+): boolean {
   const token = authStorage.getAccessToken();
   if (!token) {
     console.error('No auth token found');
     return false;
   }
-  
-  // Create download URL with auth token
-  const downloadUrl = `${env.API_URL}/finance/capex/proposals/${proposalId}/attachments/download?token=${token}`;
-  
+
+  // Use playbook-based routing endpoint
+  const downloadUrl = `${env.API_URL}/playbooks/${playbookSlug}/proposals/${proposalId}/attachments/download?token=${token}`;
+
   // Open download in new window
   try {
     window.open(downloadUrl, '_blank');

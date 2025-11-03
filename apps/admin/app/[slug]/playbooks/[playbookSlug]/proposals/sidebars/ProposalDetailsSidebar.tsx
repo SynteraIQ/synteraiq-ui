@@ -10,26 +10,29 @@ import {
   Paperclip,
   File
 } from 'lucide-react';
+import { useParams } from 'next/navigation';
 import { useProposalIQ } from '@/src/capex/providers/ProposalIQContext';
 import { ProposalBadge } from '@/src/features/capex/proposals/ui/ProposalBadge';
 import { AttachmentsList } from '@/src/features/capex/proposals/ui/AttachmentsList';
 import { authStorage } from '@/src/features/shared/auth/utils/auth-storage';
 
 export function ProposalDetailsSidebar() {
+  const params = useParams();
+  const playbookSlug = params?.playbookSlug as string || 'capex';
   const { selectedProposal } = useProposalIQ();
 
   const handleDownloadAttachments = () => {
     if (!selectedProposal?.id) return;
-    
+
     const token = authStorage.getAccessToken();
     if (!token) {
       console.error('No auth token found');
       return;
     }
-    
-    // Append auth token as query parameter and open download URL
-    const downloadUrl = `${env.API_URL}/finance/capex/proposals/${selectedProposal.id}/attachments/download?token=${token}`;
-    window.open(downloadUrl);
+
+    // Use playbook-based routing endpoint
+    const downloadUrl = `${env.API_URL}/playbooks/${playbookSlug}/proposals/${selectedProposal.id}/attachments/download?token=${token}`;
+    window.open(downloadUrl, '_blank');
   };
 
   if (!selectedProposal) {

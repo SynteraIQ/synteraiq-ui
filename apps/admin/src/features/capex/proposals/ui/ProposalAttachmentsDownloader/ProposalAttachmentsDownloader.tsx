@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Button, Card, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Label, Badge } from '@synteraiq/design-system';
 import { Download, Loader2, Archive, FileText, Paperclip } from 'lucide-react';
+import { useParams } from 'next/navigation';
 import { useFetchCapexProposals } from '@/src/features/capex/proposals/api/useFetchCapexProposals';
 import { downloadProposalAttachments } from '@/src/shared/utils/proposal-download-utils';
 
@@ -11,20 +12,22 @@ interface ProposalAttachmentsDownloaderProps {
 }
 
 export function ProposalAttachmentsDownloader({ onDownload }: ProposalAttachmentsDownloaderProps) {
+  const params = useParams();
+  const playbookSlug = (params?.playbookSlug as string) || 'capex';
   const [selectedProposalId, setSelectedProposalId] = useState<string>('');
   const [isDownloading, setIsDownloading] = useState(false);
-  
+
   // Fetch proposals for dropdown
   const { data: proposalsResponse, isLoading } = useFetchCapexProposals({
     page: 1,
     page_size: 100
   });
-  
+
   const proposals = proposalsResponse?.items || [];
 
   const handleDownload = async () => {
     setIsDownloading(true);
-    
+
     try {
       const proposal = proposals.find(p => p.id === selectedProposalId);
       if (proposal) {
@@ -36,8 +39,8 @@ export function ProposalAttachmentsDownloader({ onDownload }: ProposalAttachment
           return;
         }
 
-        // Download attachments directly
-        const downloaded = downloadProposalAttachments(selectedProposalId, proposal.name);
+        // Download attachments directly with playbookSlug
+        const downloaded = downloadProposalAttachments(selectedProposalId, proposal.name, playbookSlug);
         
         if (downloaded) {
           // Callback if provided

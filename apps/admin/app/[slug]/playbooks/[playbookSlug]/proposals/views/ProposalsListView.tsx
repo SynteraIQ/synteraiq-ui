@@ -70,6 +70,10 @@ export const ProposalsListViewComponent = () => {
         { id: 'details', label: 'Details', component: <ProposalDetailsSidebar /> },
     ];
 
+    const handleEditProposal = (proposalId: string) => {
+        updateActiveView('edit-proposal', { proposalId });
+    };
+
     return (
         <PlaybookIQPanelView quickActions={quickActions} sidebarTabs={sidebarTabs} inputPlaceholder="Ask about proposals, templates, workflows, or get best practices..." >
             <ProposalsList
@@ -77,6 +81,7 @@ export const ProposalsListViewComponent = () => {
                 selectedProposal={selectedProposal}
                 onSelectProposal={handleProposalClick}
                 onAskAboutProposal={handleAskAboutProposal}
+                onEditProposal={handleEditProposal}
             />
         </PlaybookIQPanelView>
     );

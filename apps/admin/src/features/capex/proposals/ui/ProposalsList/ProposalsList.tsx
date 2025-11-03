@@ -16,6 +16,7 @@ interface ProposalsListProps {
   isLoading?: boolean;
   actions?: (proposal: Proposal) => React.ReactNode;
   onAskAboutProposal?: (proposal: Proposal) => void;
+  onEditProposal?: (proposalId: string) => void;
 }
 
 export function ProposalsList({
@@ -23,7 +24,8 @@ export function ProposalsList({
   selectedProposal,
   onSelectProposal,
   actions,
-  onAskAboutProposal
+  onAskAboutProposal,
+  onEditProposal
 }: ProposalsListProps) {
 
   const router = useRouter();
@@ -71,7 +73,13 @@ export function ProposalsList({
   };
 
   const handleNavigateToEditProposal = (proposalId: string) => {
-    // Navigate within playbook context
+    // Use IQ Panel system if callback provided (preferred method)
+    if (onEditProposal) {
+      onEditProposal(proposalId);
+      return;
+    }
+
+    // Fallback: Navigate within playbook context using URL params
     if (slug && playbookSlug) {
       const url = `/${slug}/playbooks/${playbookSlug}/proposals?view=edit-proposal&proposalId=${proposalId}`;
       router.push(url);

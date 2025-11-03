@@ -9,6 +9,26 @@ import { WorkflowSchema } from '@/src/features/shared/workflow-builder/model/wor
 import type { Node, Edge } from '@xyflow/react';
 
 export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
+    categoryMetadata: {
+        'triggers': {
+            label: 'Triggers',
+            description: 'Choose when your workflow starts',
+            icon: 'Zap',
+            order: 0,
+        },
+        'approval': {
+            label: 'Approvals',
+            description: 'Add approval steps and require sign-offs',
+            icon: 'UserCheck',
+            order: 1,
+        },
+        'notification': {
+            label: 'Notifications',
+            description: 'Send emails and alerts to users',
+            icon: 'Mail',
+            order: 2,
+        },
+    },
     constraints: {
         draggable: false,
         deletable: "false",
@@ -738,6 +758,441 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 operator: 'equals',
                 value: '',
                 description: '',
+            },
+        },
+
+        // ========================================
+        // TRIGGER NODES
+        // ========================================
+
+        // Manual Trigger
+        manualTrigger: {
+            type: 'manualTrigger',
+            display: {
+                label: 'Manual Trigger',
+                description: 'Manually trigger workflow execution',
+                category: 'triggers',
+            },
+            style: {
+                background: 'bg-gradient-to-br from-indigo-50 to-purple-50',
+                borderRadius: 'rounded-lg',
+                shadow: 'shadow-lg',
+                hover: 'hover:shadow-xl',
+            },
+            header: {
+                icon: 'Hand',
+                iconBackground: 'bg-gradient-to-br from-indigo-500 to-purple-600',
+                iconColor: 'text-white',
+                textColor: 'text-indigo-900',
+            },
+            content: {
+                type: 'dynamic',
+                fields: [
+                    {
+                        type: 'badge',
+                        sourceField: 'label',
+                        placeholder: 'Manual Trigger',
+                        showIfEmpty: true,
+                        className: 'bg-indigo-100/50 text-indigo-700 font-medium',
+                    },
+                ],
+            },
+            config: {
+                dataSchema: {
+                    fields: {
+                        label: {
+                            type: 'string',
+                            required: true,
+                            default: 'Manual Trigger',
+                            label: 'Label',
+                            description: 'The label displayed on the trigger',
+                        },
+                    },
+                },
+            },
+            constraints: {
+                deletable: "if-disconnected",
+                canAdd: true,
+                canDuplicate: false,
+            },
+            defaultData: {
+                nodeType: 'manualTrigger',
+                label: 'Manual Trigger',
+            },
+        },
+
+        // Events Trigger
+        eventsTrigger: {
+            type: 'eventsTrigger',
+            display: {
+                label: 'Events Trigger',
+                description: 'Trigger workflow on specific events',
+                category: 'triggers',
+            },
+            style: {
+                background: 'bg-gradient-to-br from-violet-50 to-purple-50',
+                borderRadius: 'rounded-lg',
+                shadow: 'shadow-lg',
+                hover: 'hover:shadow-xl',
+            },
+            header: {
+                icon: 'Zap',
+                iconBackground: 'bg-gradient-to-br from-violet-500 to-purple-600',
+                iconColor: 'text-white',
+                textColor: 'text-violet-900',
+            },
+            content: {
+                type: 'dynamic',
+                fields: [
+                    {
+                        type: 'keyValue',
+                        sourceField: 'entity',
+                        label: 'Entity',
+                        placeholder: 'Select entity',
+                        showIfEmpty: true,
+                        valueFormatter: (value: any) => {
+                            const options: Record<string, string> = {
+                                'proposal': 'Proposal',
+                                'document': 'Document',
+                            };
+                            return options[value] || value;
+                        },
+                    },
+                    {
+                        type: 'keyValue',
+                        sourceField: 'proposalEvent',
+                        label: 'Event',
+                        placeholder: 'Select event',
+                        showIfEmpty: true,
+                        valueFormatter: (value: any, nodeData: any) => {
+                            const eventValue = nodeData?.proposalEvent || nodeData?.documentEvent || value;
+                            const options: Record<string, string> = {
+                                'create': 'Create',
+                                'upload': 'Upload',
+                                'delete': 'Delete',
+                                'submit': 'Submit',
+                            };
+                            return options[eventValue] || eventValue;
+                        },
+                    },
+                ],
+            },
+            config: {
+                dataSchema: {
+                    fields: {
+                        label: {
+                            type: 'string',
+                            required: true,
+                            default: 'Events Trigger',
+                            label: 'Label',
+                            description: 'The label displayed on the trigger',
+                        },
+                        entity: {
+                            type: 'select',
+                            required: true,
+                            label: 'Entity',
+                            description: 'The entity type to monitor',
+                            options: [
+                                { value: 'proposal', label: 'Proposal' },
+                                { value: 'document', label: 'Document' },
+                            ],
+                        },
+                        proposalEvent: {
+                            type: 'select',
+                            required: false,
+                            label: 'Event',
+                            description: 'The event that triggers the workflow',
+                            options: [
+                                { value: 'create', label: 'Create' },
+                                { value: 'upload', label: 'Upload' },
+                                { value: 'delete', label: 'Delete' },
+                                { value: 'submit', label: 'Submit' },
+                            ],
+                            ui: {
+                                visibleWhen: {
+                                    field: 'entity',
+                                    value: 'proposal',
+                                },
+                            },
+                        },
+                        documentEvent: {
+                            type: 'select',
+                            required: false,
+                            label: 'Event',
+                            description: 'The event that triggers the workflow',
+                            options: [
+                                { value: 'upload', label: 'Upload' },
+                            ],
+                            ui: {
+                                visibleWhen: {
+                                    field: 'entity',
+                                    value: 'document',
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+            constraints: {
+                deletable: "if-disconnected",
+                canAdd: true,
+                canDuplicate: false,
+            },
+            defaultData: {
+                nodeType: 'eventsTrigger',
+                label: 'Events Trigger',
+                entity: '',
+            },
+        },
+
+        // Scheduled Execution Trigger
+        scheduledTrigger: {
+            type: 'scheduledTrigger',
+            display: {
+                label: 'Scheduled Execution',
+                description: 'Run workflow on a schedule',
+                category: 'triggers',
+            },
+            style: {
+                background: 'bg-gradient-to-br from-blue-50 to-indigo-50',
+                borderRadius: 'rounded-lg',
+                shadow: 'shadow-lg',
+                hover: 'hover:shadow-xl',
+            },
+            header: {
+                icon: 'Clock',
+                iconBackground: 'bg-gradient-to-br from-blue-500 to-indigo-600',
+                iconColor: 'text-white',
+                textColor: 'text-blue-900',
+            },
+            content: {
+                type: 'dynamic',
+                fields: [
+                    {
+                        type: 'keyValue',
+                        sourceField: 'scheduleType',
+                        label: 'Schedule',
+                        placeholder: 'Not configured',
+                        showIfEmpty: true,
+                        valueFormatter: (value: any, nodeData: any) => {
+                            const scheduleType = nodeData?.scheduleType || value;
+
+                            if (scheduleType === 'recurring') {
+                                const pattern = nodeData?.recurringPattern;
+                                const time = nodeData?.recurringTime;
+                                if (pattern && time) {
+                                    const patternLabels: Record<string, string> = {
+                                        'daily': 'Daily',
+                                        'weekly': 'Weekly',
+                                        'monthly': 'Monthly',
+                                    };
+                                    return `${patternLabels[pattern] || pattern} at ${time}`;
+                                }
+                                return 'Recurring (not configured)';
+                            }
+
+                            if (scheduleType === 'specific-date') {
+                                const date = nodeData?.specificDate;
+                                const time = nodeData?.specificTime;
+                                if (date && time) {
+                                    const formattedDate = new Date(date).toLocaleDateString();
+                                    return `${formattedDate} at ${time}`;
+                                }
+                                return 'Specific date (not configured)';
+                            }
+
+                            return 'Not configured';
+                        },
+                    },
+                ],
+            },
+            config: {
+                dataSchema: {
+                    fields: {
+                        label: {
+                            type: 'string',
+                            required: true,
+                            default: 'Scheduled Execution',
+                            label: 'Label',
+                            description: 'The label displayed on the trigger',
+                        },
+                        scheduleType: {
+                            type: 'radio',
+                            required: true,
+                            label: 'Schedule Type',
+                            description: 'Choose between recurring or specific date',
+                            options: [
+                                { value: 'recurring', label: 'Recurring Schedule' },
+                                { value: 'specific-date', label: 'Specific Date & Time' },
+                            ],
+                        },
+                        recurringPattern: {
+                            type: 'select',
+                            required: false,
+                            label: 'Recurrence Pattern',
+                            description: 'How often should the workflow run?',
+                            options: [
+                                { value: 'daily', label: 'Daily' },
+                                { value: 'weekly', label: 'Weekly' },
+                                { value: 'monthly', label: 'Monthly' },
+                            ],
+                            ui: {
+                                visibleWhen: {
+                                    field: 'scheduleType',
+                                    value: 'recurring',
+                                },
+                            },
+                        },
+                        recurringTime: {
+                            type: 'time',
+                            required: false,
+                            label: 'Time',
+                            description: 'What time should it run?',
+                            ui: {
+                                visibleWhen: {
+                                    field: 'scheduleType',
+                                    value: 'recurring',
+                                },
+                            },
+                        },
+                        specificDate: {
+                            type: 'date',
+                            required: false,
+                            label: 'Date',
+                            description: 'Select the date to run the workflow',
+                            ui: {
+                                visibleWhen: {
+                                    field: 'scheduleType',
+                                    value: 'specific-date',
+                                },
+                            },
+                        },
+                        specificTime: {
+                            type: 'time',
+                            required: false,
+                            label: 'Time',
+                            description: 'What time should it run?',
+                            ui: {
+                                visibleWhen: {
+                                    field: 'scheduleType',
+                                    value: 'specific-date',
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+            constraints: {
+                deletable: "if-disconnected",
+                canAdd: true,
+                canDuplicate: false,
+            },
+            defaultData: {
+                nodeType: 'scheduledTrigger',
+                label: 'Scheduled Execution',
+            },
+        },
+
+        // Webhook Trigger
+        webhookTrigger: {
+            type: 'webhookTrigger',
+            display: {
+                label: 'Webhook Trigger',
+                description: 'Trigger workflow via webhook',
+                category: 'triggers',
+            },
+            style: {
+                background: 'bg-gradient-to-br from-cyan-50 to-blue-50',
+                borderRadius: 'rounded-lg',
+                shadow: 'shadow-lg',
+                hover: 'hover:shadow-xl',
+            },
+            header: {
+                icon: 'Webhook',
+                iconBackground: 'bg-gradient-to-br from-cyan-500 to-blue-600',
+                iconColor: 'text-white',
+                textColor: 'text-cyan-900',
+            },
+            content: {
+                type: 'dynamic',
+                fields: [
+                    {
+                        type: 'keyValue',
+                        sourceField: 'url',
+                        label: 'URL',
+                        placeholder: 'Not configured',
+                        showIfEmpty: true,
+                    },
+                    {
+                        type: 'keyValue',
+                        sourceField: 'method',
+                        label: 'Method',
+                        placeholder: 'GET',
+                        showIfEmpty: true,
+                    },
+                ],
+            },
+            config: {
+                dataSchema: {
+                    fields: {
+                        label: {
+                            type: 'string',
+                            required: true,
+                            default: 'Webhook Trigger',
+                            label: 'Label',
+                            description: 'The label displayed on the trigger',
+                        },
+                        url: {
+                            type: 'url',
+                            required: true,
+                            label: 'Webhook URL',
+                            description: 'The URL to call for the webhook',
+                            ui: {
+                                placeholder: 'https://api.example.com/webhook',
+                            },
+                        },
+                        method: {
+                            type: 'select',
+                            required: true,
+                            label: 'HTTP Method',
+                            description: 'The HTTP method to use',
+                            options: [
+                                { value: 'GET', label: 'GET' },
+                                { value: 'POST', label: 'POST' },
+                                { value: 'PUT', label: 'PUT' },
+                                { value: 'PATCH', label: 'PATCH' },
+                                { value: 'DELETE', label: 'DELETE' },
+                            ],
+                        },
+                        params: {
+                            type: 'json',
+                            required: false,
+                            label: 'URL Parameters',
+                            description: 'Optional query parameters as JSON',
+                            ui: {
+                                placeholder: '{"key": "value"}',
+                            },
+                        },
+                        body: {
+                            type: 'json',
+                            required: false,
+                            label: 'Request Body',
+                            description: 'Optional request body as JSON',
+                            ui: {
+                                placeholder: '{"data": "value"}',
+                            },
+                        },
+                    },
+                },
+            },
+            constraints: {
+                deletable: "if-disconnected",
+                canAdd: true,
+                canDuplicate: false,
+            },
+            defaultData: {
+                nodeType: 'webhookTrigger',
+                label: 'Webhook Trigger',
             },
         },
     },

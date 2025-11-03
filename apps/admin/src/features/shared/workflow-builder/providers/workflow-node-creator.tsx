@@ -93,9 +93,12 @@ export function WorkflowNodeCreator({ children }: WorkflowNodeCreatorProps) {
             return;
         }
 
-        const sourceNode = getNode(options.sourceNodeId);
+        // Use getNodes() to ensure we have the latest state
+        const currentNodes = getNodes();
+        const sourceNode = currentNodes.find(n => n.id === options.sourceNodeId);
         if (!sourceNode) {
             console.error('[addNodeViaEdge] Source node not found:', options.sourceNodeId);
+            console.error('[addNodeViaEdge] Available nodes:', currentNodes.map(n => n.id));
             return;
         }
 

@@ -9,10 +9,28 @@
 export type NodeType = string;
 
 /**
+ * Category metadata for the step palette
+ * Provides information about categories displayed in the palette
+ */
+export interface CategoryMetadata {
+  /** Category display name */
+  label: string;
+  /** Category description */
+  description: string;
+  /** Icon name from lucide-react */
+  icon?: string;
+  /** Display order (lower numbers appear first) */
+  order?: number;
+}
+
+/**
  * Global workflow constraints and rules
  * These apply to the entire workflow canvas
  */
 export interface WorkflowSchema {
+
+  /** Category metadata for the step palette */
+  categoryMetadata?: Record<string, CategoryMetadata>;
 
   /** Global interaction constraints */
   constraints: {

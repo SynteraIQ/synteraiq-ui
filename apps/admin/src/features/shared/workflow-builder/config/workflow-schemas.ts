@@ -26,6 +26,32 @@ export function getSchemaForWorkflowType(workflowType: string): WorkflowSchema {
  * Suitable for custom workflows and as a base for other types
  */
 export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
+    categoryMetadata: {
+        'triggers': {
+            label: 'Triggers',
+            description: 'Choose when your workflow starts',
+            icon: 'Zap',
+            order: 0,
+        },
+        'approval': {
+            label: 'Approvals',
+            description: 'Add approval steps and require sign-offs',
+            icon: 'UserCheck',
+            order: 1,
+        },
+        'notification': {
+            label: 'Notifications',
+            description: 'Send emails and alerts to users',
+            icon: 'Mail',
+            order: 2,
+        },
+        'flow': {
+            label: 'Flow Control',
+            description: 'Organize and group workflow steps',
+            icon: 'GitBranch',
+            order: 3,
+        },
+    },
     constraints: {
         draggable: false,
         deletable: "if-disconnected",
@@ -59,7 +85,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             display: {
                 label: 'Group',
                 description: 'Group of steps',
-                category: 'Flow Control',
+                category: 'flow',
                 ignoreInCatalogue: true,
                 emptyStateMessage: 'Click the + button above to add steps',
             },
@@ -96,7 +122,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             display: {
                 label: 'Approval',
                 description: 'Requires approval to proceed',
-                category: 'Approval Steps',
+                category: 'approval',
             },
             style: {
                 background: 'bg-gradient-to-br from-amber-50 to-orange-50',
@@ -330,7 +356,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             display: {
                 label: 'Email Notification',
                 description: 'Send email to users',
-                category: 'Notification Steps',
+                category: 'notification',
             },
             style: {
                 background: 'bg-gradient-to-br from-blue-50 to-cyan-50',
@@ -395,7 +421,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             display: {
                 label: 'Manual Trigger',
                 description: 'Manually trigger workflow execution',
-                category: 'Triggers',
+                category: 'triggers',
             },
             style: {
                 background: 'bg-gradient-to-br from-indigo-50 to-purple-50',
@@ -457,7 +483,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             display: {
                 label: 'Events Trigger',
                 description: 'Trigger workflow on specific events',
-                category: 'Triggers',
+                category: 'triggers',
             },
             style: {
                 background: 'bg-gradient-to-br from-violet-50 to-purple-50',
@@ -588,7 +614,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             display: {
                 label: 'Scheduled Execution',
                 description: 'Run workflow on a schedule',
-                category: 'Triggers',
+                category: 'triggers',
             },
             style: {
                 background: 'bg-gradient-to-br from-blue-50 to-indigo-50',
@@ -742,7 +768,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             display: {
                 label: 'Webhook Trigger',
                 description: 'Trigger workflow via webhook',
-                category: 'Triggers',
+                category: 'triggers',
             },
             style: {
                 background: 'bg-gradient-to-br from-cyan-50 to-blue-50',

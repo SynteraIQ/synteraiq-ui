@@ -606,7 +606,7 @@ function Flow({ workflowSchemaConfig, template, runningWorkflowId, isRunning = f
         const triggerNodeTypes = Object.keys(workflowSchemaConfig.nodeSchemas)
             .filter(nodeType => {
                 const nodeSchema = workflowSchemaConfig.nodeSchemas[nodeType];
-                return nodeSchema?.display?.category === 'Triggers';
+                return nodeSchema?.display?.category === 'triggers';
             });
 
         // Open palette with only trigger nodes

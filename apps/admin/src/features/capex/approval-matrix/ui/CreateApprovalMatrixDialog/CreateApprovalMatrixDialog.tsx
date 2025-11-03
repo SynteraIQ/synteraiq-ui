@@ -136,6 +136,9 @@ export const CreateApprovalMatrixDialog = ({
   };
 
   const handleClose = () => {
+    // Prevent closing while mutation is in progress
+    if (createMatrixMutation.isPending) return;
+
     setMatrixName('');
     setMatrixDescription('');
     setAmountMin('');
@@ -357,6 +360,7 @@ export const CreateApprovalMatrixDialog = ({
           <Button
             variant="ghost"
             onClick={handleClose}
+            disabled={createMatrixMutation.isPending}
             className="h-8 text-xs"
           >
             Cancel

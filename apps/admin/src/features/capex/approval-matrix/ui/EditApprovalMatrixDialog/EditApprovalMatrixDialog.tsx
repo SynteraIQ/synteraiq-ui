@@ -152,6 +152,9 @@ export const EditApprovalMatrixDialog = ({
   };
 
   const handleClose = () => {
+    // Prevent closing while mutation is in progress
+    if (updateMutation.isPending) return;
+
     setErrors({});
     onClose();
   };

@@ -159,7 +159,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
     const handleConfirmSeed = () => {
         seedMutation.mutate(undefined, {
             onSuccess: (data) => {
-                setSeedResult(data.data);
+                setSeedResult(data);
                 refetch();
             }
         });

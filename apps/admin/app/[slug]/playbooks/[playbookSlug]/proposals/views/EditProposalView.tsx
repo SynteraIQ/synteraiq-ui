@@ -5,33 +5,20 @@ import { FormProposal } from "@/src/features/capex/proposals/ui/FormProposal";
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
 import { useIqPanel } from "@synteraiq/design-system";
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
-import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
 
-interface RouteParams {
-    slug?: string;
-    playbookSlug?: string;
-    workspaceSlug?: string;
-}
-
 export const EditProposalViewComponent = () => {
-    const router = useRouter();
-    const searchParams = useSearchParams();
-    const params = useParams() as RouteParams;
-    const slug = params.slug as string;
-    const playbookSlug = params.playbookSlug || 'capex';
-
     const { viewProps, updateActiveView } = useIqPanel();
     const quickActions = useFilteredQuickActions('proposal');
 
-    // Get proposalId from viewProps or URL params
-    const proposalId = viewProps.proposalId || searchParams.get('proposalId');
+    // Get proposalId from viewProps
+    const proposalId = viewProps.proposalId;
 
     const handleBack = () => {
-        // Navigate back to proposals list using playbook-based route
-        router.push(`/${slug}/playbooks/${playbookSlug}/proposals`);
+        // Close the panel and navigate back to proposals list
+        updateActiveView("list-proposals");
     };
 
     const handleSuccessSubmit = () => {

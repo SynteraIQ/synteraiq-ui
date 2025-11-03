@@ -1014,13 +1014,13 @@ export const FormProposal = ({
                     {/* Budget Requested */}
                     <div>
                         <label className="block text-xs font-medium text-foreground mb-1">
-                            Budget Requested*
+                            Budget Requested (in Lacs)*
                         </label>
                         <Input
                             type="number"
                             step="1"
                             min="1"
-                            placeholder="Enter absolute value"
+                            placeholder="Enter amount in Lacs"
                             value={formData.amount || ''}
                             onChange={(e) => {
                                 const value = e.target.value;

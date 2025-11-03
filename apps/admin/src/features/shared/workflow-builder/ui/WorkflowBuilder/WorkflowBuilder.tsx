@@ -28,7 +28,8 @@ import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Loader2, Maximize2, R
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
-import { WorkflowStepStatus } from '@/src/features/shared/workflow-builder/api/use-fetch-workflow-running-status';
+import { useFetchWorkflowSteps } from '@/src/features/shared/workflow/api/useFetchWorkflowStatus';
+import { WorkflowStatus } from '@/src/features/shared/workflow/model/types';
 import { useWorkflowHistory } from '@/src/features/shared/workflow-builder/hooks/use-workflow-history';
 import { applySchemaConstraints } from '@/src/features/shared/workflow-builder/model/schema-parser';
 import { WorkflowSchema } from '@/src/features/shared/workflow-builder/model/workflow-schema.types';
@@ -40,14 +41,27 @@ import { recalculateLayout } from '@/src/features/shared/workflow-builder/utils/
 import '@xyflow/react/dist/style.css';
 import { LayoutDirection } from '../../hooks/use-auto-layout';
 
+/**
+ * Workflow step execution status for visualization
+ */
+export interface WorkflowStepStatus {
+    status: WorkflowStatus;
+    stepId: string;
+    data?: {
+        [key: string]: any;
+    };
+}
+
 interface WorkflowBuilderProps {
     workflowSchemaConfig: WorkflowSchema;
     template: {
         nodes: Node[];
         edges: Edge[];
     };
-    /** Optional execution status data for visualization */
-    executionStatusData?: WorkflowStepStatus[];
+    /** Optional workflow run ID for execution visualization */
+    runningWorkflowId?: string;
+    /** Whether to enable execution view mode */
+    isRunning?: boolean;
     /** Callback that receives validated nodes and edges for submission */
     onSubmit?: (nodes: Node[], edges: Edge[]) => void;
     /** Callback for saving as draft (no validation) */
@@ -161,9 +175,9 @@ function zoomToNode(
     };
 }
 
-function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, onSaveAsDraft, hideJsonView = false, isSubmitting = false, isSavingDraft = false, onNodeActions, onSelectNode, onManualTrigger, highlightStep, hideAddStepButton, workflowName, workflowType }: WorkflowBuilderProps) {
-    // Determine if we're in execution view based on data presence
-    const isExecutionView = !!executionStatusData && executionStatusData.length > 0;
+function Flow({ workflowSchemaConfig, template, runningWorkflowId, isRunning = false, onSubmit, onSaveAsDraft, hideJsonView = false, isSubmitting = false, isSavingDraft = false, onNodeActions, onSelectNode, onManualTrigger, highlightStep, hideAddStepButton, workflowName, workflowType }: WorkflowBuilderProps) {
+    // Determine if we're in execution view based on isRunning flag
+    const isExecutionView = isRunning;
 
     // Get palette state and controls from context
     const { isPaletteOpen, paletteFilter, paletteCallback, togglePalette, closePalette, pendingZoomNodeId, setPendingZoomNodeId, layoutDirection, setLayoutDirection, openPalette, addNode, isConditionalPanelOpen, selectedConditionalNodeId, closeConditionalPanel } = useWorkflowSchemaContext();
@@ -326,6 +340,22 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
         setTimeout(() => setSelectedNode(null), 300);
     }, []);
 
+    // Fetch workflow status data when runningWorkflowId is provided
+    const { data: workflowData } = useFetchWorkflowSteps(runningWorkflowId || null);
+
+    // Transform workflow data to execution status format
+    const executionStatusData = useMemo(() => {
+        if (!workflowData?.steps || !isExecutionView) return undefined;
+
+        return workflowData.steps.map(step => ({
+            status: step.status as WorkflowStatus,
+            stepId: step.step_id,
+            data: {
+                ...step,
+                // Include all step data for context
+            }
+        }));
+    }, [workflowData, isExecutionView]);
 
     // Use workflow execution hook - enabled when execution data is present
     useWorkflowExecution(executionStatusData, isExecutionView);
@@ -576,7 +606,7 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
         const triggerNodeTypes = Object.keys(workflowSchemaConfig.nodeSchemas)
             .filter(nodeType => {
                 const nodeSchema = workflowSchemaConfig.nodeSchemas[nodeType];
-                return nodeSchema?.display?.category === 'Triggers';
+                return nodeSchema?.display?.category === 'triggers';
             });
 
         // Open palette with only trigger nodes
@@ -662,193 +692,193 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, o
                     )}
 
                     {/* Unified Top Toolbar - Compact layout */}
-                    {!isExecutionView && (
-                        <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-3">
-                            {/* Left section: Auto-save + Undo/Redo */}
-                            <div className="flex items-center gap-2">
-                                {/* Auto-save indicator */}
-                                <div className="bg-background/95 backdrop-blur-sm px-2.5 py-1 rounded-md border border-border text-xs flex items-center gap-1.5 shadow-sm">
-                                    {hasUnsavedChanges ? (
-                                        <>
-                                            <div className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
-                                            <span className="text-muted-foreground">Unsaved</span>
-                                        </>
-                                    ) : lastSavedAt ? (
-                                        <>
-                                            <div className="h-1.5 w-1.5 rounded-full bg-green-500" />
-                                            <span className="text-muted-foreground">
-                                                {new Date(lastSavedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                            </span>
-                                        </>
-                                    ) : null}
-                                </div>
+                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-3">
+                        {/* Left section: Auto-save + Undo/Redo (builder mode only) */}
+                        <div className="flex items-center gap-2">
+                            {!isExecutionView && (
+                                <>
+                                    {/* Auto-save indicator */}
+                                    <div className="bg-background/95 backdrop-blur-sm px-2.5 py-1 rounded-md border border-border text-xs flex items-center gap-1.5 shadow-sm">
+                                        {hasUnsavedChanges ? (
+                                            <>
+                                                <div className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+                                                <span className="text-muted-foreground">Unsaved</span>
+                                            </>
+                                        ) : lastSavedAt ? (
+                                            <>
+                                                <div className="h-1.5 w-1.5 rounded-full bg-green-500" />
+                                                <span className="text-muted-foreground">
+                                                    {new Date(lastSavedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                </span>
+                                            </>
+                                        ) : null}
+                                    </div>
 
-                                {/* Undo/Redo buttons */}
-                                <div className="bg-background/95 backdrop-blur-sm rounded-md border border-border flex items-center shadow-sm">
-                                    <Button
-                                        size="sm"
-                                        variant="ghost"
-                                        onClick={handleUndo}
-                                        disabled={!canUndo}
-                                        className="h-7 w-7 p-0 rounded-r-none border-r"
-                                        title="Undo (Ctrl+Z)"
-                                    >
-                                        <Undo className="h-3.5 w-3.5" />
-                                    </Button>
-                                    <Button
-                                        size="sm"
-                                        variant="ghost"
-                                        onClick={handleRedo}
-                                        disabled={!canRedo}
-                                        className="h-7 w-7 p-0 rounded-l-none"
-                                        title="Redo (Ctrl+Shift+Z)"
-                                    >
-                                        <Redo className="h-3.5 w-3.5" />
-                                    </Button>
-                                </div>
-                            </div>
-
-                            {/* Center section: Search bar */}
-                            <div className="flex-1 max-w-md">
-                                <div className="bg-background/95 backdrop-blur-sm rounded-md border border-border flex items-center gap-1.5 px-2.5 py-1 shadow-sm">
-                                    <Search className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
-                                    <Input
-                                        data-search-input
-                                        type="text"
-                                        placeholder="Search by name, type, or field values... (Ctrl+F)"
-                                        value={searchQuery}
-                                        onChange={(e) => handleSearch(e.target.value)}
-                                        className="h-7 flex-1 min-w-0 border-0 focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent text-sm px-0 placeholder:text-muted-foreground/60"
-                                    />
-                                    {searchQuery && (
-                                        <>
-                                            <div className="flex items-center gap-1 px-1.5 py-0.5 bg-muted rounded text-xs text-muted-foreground flex-shrink-0">
-                                                {searchResults.length > 0 ? (
-                                                    <span>{currentSearchIndex + 1}/{searchResults.length}</span>
-                                                ) : (
-                                                    <span>0</span>
-                                                )}
-                                            </div>
-                                            <div className="flex items-center gap-0.5 flex-shrink-0">
-                                                <Button
-                                                    size="sm"
-                                                    variant="ghost"
-                                                    onClick={handlePrevResult}
-                                                    disabled={searchResults.length === 0}
-                                                    className="h-6 w-6 p-0"
-                                                >
-                                                    <ChevronLeft className="h-3 w-3" />
-                                                </Button>
-                                                <Button
-                                                    size="sm"
-                                                    variant="ghost"
-                                                    onClick={handleNextResult}
-                                                    disabled={searchResults.length === 0}
-                                                    className="h-6 w-6 p-0"
-                                                >
-                                                    <ChevronRight className="h-3 w-3" />
-                                                </Button>
-                                                <Button
-                                                    size="sm"
-                                                    variant="ghost"
-                                                    onClick={() => {
-                                                        setSearchQuery('');
-                                                        setSearchResults([]);
-                                                        setCurrentSearchIndex(0);
-                                                    }}
-                                                    className="h-6 w-6 p-0"
-                                                >
-                                                    <X className="h-3 w-3" />
-                                                </Button>
-                                            </div>
-                                        </>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* Right section: Workflow info + Controls */}
-                            <div className="flex items-center gap-2">
-                                {/* Zoom controls */}
-                                <div className="bg-background/95 backdrop-blur-sm rounded-md border border-border flex items-center shadow-sm">
-                                    <Button
-                                        size="sm"
-                                        variant="ghost"
-                                        onClick={() => zoomOut({ duration: 200 })}
-                                        className="h-7 w-7 p-0 rounded-r-none border-r"
-                                        title="Zoom Out"
-                                    >
-                                        <ZoomOut className="h-3.5 w-3.5" />
-                                    </Button>
-                                    <Button
-                                        size="sm"
-                                        variant="ghost"
-                                        onClick={() => zoomIn({ duration: 200 })}
-                                        className="h-7 w-7 p-0 rounded-none border-r"
-                                        title="Zoom In"
-                                    >
-                                        <ZoomIn className="h-3.5 w-3.5" />
-                                    </Button>
-                                    <Button
-                                        size="sm"
-                                        variant="ghost"
-                                        onClick={() => fitView({ duration: 400, padding: 0.2 })}
-                                        className="h-7 w-7 p-0 rounded-l-none"
-                                        title="Fit to View"
-                                    >
-                                        <Maximize2 className="h-3.5 w-3.5" />
-                                    </Button>
-                                </div>
-
-                                {/* Layout direction toggle */}
-                                {!isExecutionView && (
+                                    {/* Undo/Redo buttons */}
                                     <div className="bg-background/95 backdrop-blur-sm rounded-md border border-border flex items-center shadow-sm">
                                         <Button
                                             size="sm"
-                                            variant={layoutDirection === 'down' ? 'default' : 'ghost'}
-                                            onClick={() => {
-                                                updateLayoutDirection('down');
-                                            }}
-                                            className="h-7 px-2 rounded-r-none border-r text-xs"
-                                            title="Vertical Layout"
+                                            variant="ghost"
+                                            onClick={handleUndo}
+                                            disabled={!canUndo}
+                                            className="h-7 w-7 p-0 rounded-r-none border-r"
+                                            title="Undo (Ctrl+Z)"
                                         >
-                                            <ArrowDown className="h-3.5 w-3.5 mr-1" />
-                                            Vertical
+                                            <Undo className="h-3.5 w-3.5" />
                                         </Button>
                                         <Button
                                             size="sm"
-                                            variant={layoutDirection === 'right' ? 'default' : 'ghost'}
-                                            onClick={() => {
-                                                updateLayoutDirection('right');
-                                            }}
-                                            className="h-7 px-2 rounded-l-none text-xs"
-                                            title="Horizontal Layout"
+                                            variant="ghost"
+                                            onClick={handleRedo}
+                                            disabled={!canRedo}
+                                            className="h-7 w-7 p-0 rounded-l-none"
+                                            title="Redo (Ctrl+Shift+Z)"
                                         >
-                                            <ArrowRight className="h-3.5 w-3.5 mr-1" />
-                                            Horizontal
+                                            <Redo className="h-3.5 w-3.5" />
                                         </Button>
                                     </div>
-                                )}
+                                </>
+                            )}
+                        </div>
 
-                                {/* Workflow info */}
-                                {(workflowName || workflowType) && (
-                                    <div className="bg-background/95 backdrop-blur-sm px-3 py-1.5 rounded-md border border-border shadow-sm">
-                                        <div className="flex flex-col items-end gap-0.5">
-                                            {workflowName && (
-                                                <span className="text-sm font-medium text-foreground truncate max-w-[200px]" title={workflowName}>
-                                                    {workflowName}
-                                                </span>
-                                            )}
-                                            {workflowType && (
-                                                <span className="text-xs text-muted-foreground">
-                                                    {workflowType}
-                                                </span>
+                        {/* Center section: Search bar */}
+                        <div className="flex-1 max-w-md">
+                            <div className="bg-background/95 backdrop-blur-sm rounded-md border border-border flex items-center gap-1.5 px-2.5 py-1 shadow-sm">
+                                <Search className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+                                <Input
+                                    data-search-input
+                                    type="text"
+                                    placeholder="Search by name, type, or field values... (Ctrl+F)"
+                                    value={searchQuery}
+                                    onChange={(e) => handleSearch(e.target.value)}
+                                    className="h-7 flex-1 min-w-0 border-0 focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent text-sm px-0 placeholder:text-muted-foreground/60"
+                                />
+                                {searchQuery && (
+                                    <>
+                                        <div className="flex items-center gap-1 px-1.5 py-0.5 bg-muted rounded text-xs text-muted-foreground flex-shrink-0">
+                                            {searchResults.length > 0 ? (
+                                                <span>{currentSearchIndex + 1}/{searchResults.length}</span>
+                                            ) : (
+                                                <span>0</span>
                                             )}
                                         </div>
-                                    </div>
+                                        <div className="flex items-center gap-0.5 flex-shrink-0">
+                                            <Button
+                                                size="sm"
+                                                variant="ghost"
+                                                onClick={handlePrevResult}
+                                                disabled={searchResults.length === 0}
+                                                className="h-6 w-6 p-0"
+                                            >
+                                                <ChevronLeft className="h-3 w-3" />
+                                            </Button>
+                                            <Button
+                                                size="sm"
+                                                variant="ghost"
+                                                onClick={handleNextResult}
+                                                disabled={searchResults.length === 0}
+                                                className="h-6 w-6 p-0"
+                                            >
+                                                <ChevronRight className="h-3 w-3" />
+                                            </Button>
+                                            <Button
+                                                size="sm"
+                                                variant="ghost"
+                                                onClick={() => {
+                                                    setSearchQuery('');
+                                                    setSearchResults([]);
+                                                    setCurrentSearchIndex(0);
+                                                }}
+                                                className="h-6 w-6 p-0"
+                                            >
+                                                <X className="h-3 w-3" />
+                                            </Button>
+                                        </div>
+                                    </>
                                 )}
                             </div>
                         </div>
-                    )}
+
+                        {/* Right section: Workflow info + Controls */}
+                        <div className="flex items-center gap-2">
+                            {/* Zoom controls */}
+                            <div className="bg-background/95 backdrop-blur-sm rounded-md border border-border flex items-center shadow-sm">
+                                <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={() => zoomOut({ duration: 200 })}
+                                    className="h-7 w-7 p-0 rounded-r-none border-r"
+                                    title="Zoom Out"
+                                >
+                                    <ZoomOut className="h-3.5 w-3.5" />
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={() => zoomIn({ duration: 200 })}
+                                    className="h-7 w-7 p-0 rounded-none border-r"
+                                    title="Zoom In"
+                                >
+                                    <ZoomIn className="h-3.5 w-3.5" />
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={() => fitView({ duration: 400, padding: 0.2 })}
+                                    className="h-7 w-7 p-0 rounded-l-none"
+                                    title="Fit to View"
+                                >
+                                    <Maximize2 className="h-3.5 w-3.5" />
+                                </Button>
+                            </div>
+
+                            {/* Layout direction toggle */}
+                            <div className="bg-background/95 backdrop-blur-sm rounded-md border border-border flex items-center shadow-sm">
+                                <Button
+                                    size="sm"
+                                    variant={layoutDirection === 'down' ? 'default' : 'ghost'}
+                                    onClick={() => {
+                                        updateLayoutDirection('down');
+                                    }}
+                                    className="h-7 px-2 rounded-r-none border-r text-xs"
+                                    title="Vertical Layout"
+                                >
+                                    <ArrowDown className="h-3.5 w-3.5 mr-1" />
+                                    Vertical
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    variant={layoutDirection === 'right' ? 'default' : 'ghost'}
+                                    onClick={() => {
+                                        updateLayoutDirection('right');
+                                    }}
+                                    className="h-7 px-2 rounded-l-none text-xs"
+                                    title="Horizontal Layout"
+                                >
+                                    <ArrowRight className="h-3.5 w-3.5 mr-1" />
+                                    Horizontal
+                                </Button>
+                            </div>
+
+                            {/* Workflow info */}
+                            {(workflowName || workflowType) && (
+                                <div className="bg-background/95 backdrop-blur-sm px-3 py-1.5 rounded-md border border-border shadow-sm">
+                                    <div className="flex flex-col items-end gap-0.5">
+                                        {workflowName && (
+                                            <span className="text-sm font-medium text-foreground truncate max-w-[200px]" title={workflowName}>
+                                                {workflowName}
+                                            </span>
+                                        )}
+                                        {workflowType && (
+                                            <span className="text-xs text-muted-foreground">
+                                                {workflowType}
+                                            </span>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
 
                     {/* Bottom action buttons - Save Draft and Submit */}
                     {!isExecutionView && (onSaveAsDraft || onSubmit) && (

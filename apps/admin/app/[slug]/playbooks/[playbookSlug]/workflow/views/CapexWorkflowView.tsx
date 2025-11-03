@@ -1,6 +1,7 @@
 'use client';
 
-import { CAPEX_DRAFT_WORKFLOW_DATA, CAPEX_WORKFLOW_SCHEMA_CONFIG } from '@/app/demo/workflow/workflow-config';
+import { CAPEX_DRAFT_WORKFLOW_DATA } from '@/app/demo/workflow/workflow-config';
+import { CAPEX_WORKFLOW_SCHEMA_CONFIG } from '@/src/features/shared/workflow-builder/config/workflow-schemas';
 import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
 import {
     useMutateSubmitWorkflow,
@@ -11,8 +12,7 @@ import { useStepApprovalAction } from '@/src/features/capex/api/useStepApprovalA
 import { ApprovalReasonDialog } from '@/src/features/capex/ui/dialogs/ApprovalReasonDialog';
 import { CapexWorkflowStepDetails } from '@/src/features/capex/ui/CapexWorkflowStepDetails';
 import { mapWorkflowDetailToStepStatus } from '@/src/features/capex/utils/workflow-capex';
-import { WorkflowBuilder } from '@/src/features/shared/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
-import { WorkflowStepStatus } from '@/src/features/shared/workflow-builder/api/use-fetch-workflow-running-status';
+import { WorkflowBuilder, WorkflowStepStatus } from '@/src/features/shared/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
 import { useFetchWorkflowSteps } from '@/src/features/shared/workflow/api/useFetchWorkflowStatus';
 import { ApprovalActions } from '@/src/features/capex/approvals/model/types';
 import { shouldShowAction } from '@/src/features/capex/approvals/utils/actions';
@@ -369,7 +369,8 @@ export const CapexWorkflowViewComponent = () => {
                         <WorkflowBuilder
                             workflowSchemaConfig={CAPEX_WORKFLOW_SCHEMA_CONFIG}
                             template={template}
-                            executionStatusData={mappedExecutionData}
+                            runningWorkflowId={workflowId}
+                            isRunning={!!workflowId}
                             onSubmit={!workflowId ? handleSubmit : undefined}
                             hideJsonView={true}
                             isSubmitting={isSubmitting}

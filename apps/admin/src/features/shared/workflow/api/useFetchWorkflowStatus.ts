@@ -60,12 +60,227 @@ export interface WorkflowStatusResponse {
 
 // No longer needed - the new /detail endpoint provides clean data!
 
+/**
+ * Generate mock workflow data for demo examples
+ * Used for demo/workflow page to showcase different execution states
+ */
+function getMockWorkflowData(workflowRunId: string): WorkflowStatusResponse {
+  const baseWorkflow = {
+    workflow_run_id: workflowRunId,
+    id: workflowRunId,
+    workflow_definition_id: 'capex-approval-workflow',
+    workflow_definition_name: 'CapEx Approval Workflow',
+    entity_type: 'proposal',
+    entity_name: 'Data Center Expansion - Phase 2',
+    created_at: '2025-01-15T10:30:00Z',
+    updated_at: new Date().toISOString(),
+  };
+
+  switch (workflowRunId) {
+    case 'demo-all-approved':
+      return {
+        ...baseWorkflow,
+        status: 'completed',
+        steps: [
+          {
+            id: 'exec-trigger-1',
+            step_id: 'eventsTrigger-1762194779707-k6l2u',
+            step_name: 'Events Trigger',
+            step_type: 'trigger',
+            status: 'completed',
+            status_label: 'Completed',
+            completed_at: '2025-01-15T10:30:00Z',
+            completed_at_display: '15 Jan 2025, 10:30 AM',
+          },
+          {
+            id: 'exec-approval-1',
+            step_id: 'approval-1762194795700-vnxpc',
+            step_name: 'Department Head Approval',
+            step_type: 'approval',
+            status: 'completed',
+            status_label: 'Approved',
+            assigned_to_name: 'John Doe',
+            completed_by_name: 'John Doe',
+            completed_at: '2025-01-16T09:15:00Z',
+            completed_at_display: '16 Jan 2025, 09:15 AM',
+          },
+          {
+            id: 'exec-approval-2',
+            step_id: 'approval-1762194798163-l298t',
+            step_name: 'Finance Manager Approval',
+            step_type: 'approval',
+            status: 'completed',
+            status_label: 'Approved',
+            assigned_to_name: 'Jane Smith',
+            completed_by_name: 'Jane Smith',
+            completed_at: '2025-01-16T11:30:00Z',
+            completed_at_display: '16 Jan 2025, 11:30 AM',
+          },
+          {
+            id: 'exec-approval-3',
+            step_id: 'approval-1762194802091-ivqxz',
+            step_name: 'CFO Approval',
+            step_type: 'approval',
+            status: 'completed',
+            status_label: 'Approved',
+            assigned_to_name: 'Bob Johnson',
+            completed_by_name: 'Bob Johnson',
+            completed_at: '2025-01-16T14:20:00Z',
+            completed_at_display: '16 Jan 2025, 02:20 PM',
+          },
+          {
+            id: 'exec-email-1',
+            step_id: 'emailNotification-1762194813004-f67qo',
+            step_name: 'Approval Confirmation Email',
+            step_type: 'notification',
+            status: 'completed',
+            status_label: 'Sent',
+            completed_at: '2025-01-16T14:25:00Z',
+            completed_at_display: '16 Jan 2025, 02:25 PM',
+          },
+        ],
+      };
+
+    case 'demo-partial':
+      return {
+        ...baseWorkflow,
+        status: 'running',
+        steps: [
+          {
+            id: 'exec-trigger-1',
+            step_id: 'eventsTrigger-1762194779707-k6l2u',
+            step_name: 'Events Trigger',
+            step_type: 'trigger',
+            status: 'completed',
+            status_label: 'Completed',
+            completed_at: '2025-01-15T10:30:00Z',
+            completed_at_display: '15 Jan 2025, 10:30 AM',
+          },
+          {
+            id: 'exec-approval-1',
+            step_id: 'approval-1762194795700-vnxpc',
+            step_name: 'Department Head Approval',
+            step_type: 'approval',
+            status: 'completed',
+            status_label: 'Approved',
+            assigned_to_name: 'John Doe',
+            completed_by_name: 'John Doe',
+            completed_at: '2025-01-16T09:15:00Z',
+            completed_at_display: '16 Jan 2025, 09:15 AM',
+          },
+          {
+            id: 'exec-approval-2',
+            step_id: 'approval-1762194798163-l298t',
+            step_name: 'Finance Manager Approval',
+            step_type: 'approval',
+            status: 'completed',
+            status_label: 'Approved',
+            assigned_to_name: 'Jane Smith',
+            completed_by_name: 'Jane Smith',
+            completed_at: '2025-01-16T11:30:00Z',
+            completed_at_display: '16 Jan 2025, 11:30 AM',
+          },
+          {
+            id: 'exec-approval-3',
+            step_id: 'approval-1762194802091-ivqxz',
+            step_name: 'CFO Approval',
+            step_type: 'approval',
+            status: 'completed',
+            status_label: 'Approved',
+            assigned_to_name: 'Bob Johnson',
+            completed_by_name: 'Bob Johnson',
+            completed_at: '2025-01-16T14:20:00Z',
+            completed_at_display: '16 Jan 2025, 02:20 PM',
+          },
+          {
+            id: 'exec-email-1',
+            step_id: 'emailNotification-1762194813004-f67qo',
+            step_name: 'Approval Confirmation Email',
+            step_type: 'notification',
+            status: 'pending',
+            status_label: 'Pending',
+            assigned_to_name: 'System',
+          },
+        ],
+      };
+
+    case 'demo-mixed':
+      return {
+        ...baseWorkflow,
+        status: 'running',
+        steps: [
+          {
+            id: 'exec-trigger-1',
+            step_id: 'eventsTrigger-1762194779707-k6l2u',
+            step_name: 'Events Trigger',
+            step_type: 'trigger',
+            status: 'completed',
+            status_label: 'Completed',
+            completed_at: '2025-01-15T10:30:00Z',
+            completed_at_display: '15 Jan 2025, 10:30 AM',
+          },
+          {
+            id: 'exec-approval-1',
+            step_id: 'approval-1762194795700-vnxpc',
+            step_name: 'Department Head Approval',
+            step_type: 'approval',
+            status: 'completed',
+            status_label: 'Approved',
+            assigned_to_name: 'John Doe',
+            completed_by_name: 'John Doe',
+            completed_at: '2025-01-16T09:15:00Z',
+            completed_at_display: '16 Jan 2025, 09:15 AM',
+          },
+          {
+            id: 'exec-approval-2',
+            step_id: 'approval-1762194798163-l298t',
+            step_name: 'Finance Manager Approval',
+            step_type: 'approval',
+            status: 'paused',
+            status_label: 'On Hold',
+            assigned_to_name: 'Jane Smith',
+          },
+          {
+            id: 'exec-approval-3',
+            step_id: 'approval-1762194802091-ivqxz',
+            step_name: 'CFO Approval',
+            step_type: 'approval',
+            status: 'failed',
+            status_label: 'Rejected',
+            assigned_to_name: 'Bob Johnson',
+            completed_by_name: 'Bob Johnson',
+            completed_at: '2025-01-16T14:20:00Z',
+            completed_at_display: '16 Jan 2025, 02:20 PM',
+            error_message: 'Budget concerns - needs revision',
+          },
+          {
+            id: 'exec-email-1',
+            step_id: 'emailNotification-1762194813004-f67qo',
+            step_name: 'Approval Confirmation Email',
+            step_type: 'notification',
+            status: 'pending',
+            status_label: 'Pending',
+          },
+        ],
+      };
+
+    default:
+      throw new Error('Unknown demo workflow ID');
+  }
+}
+
 export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) => {
   return useQuery<WorkflowStatusResponse>({
     queryKey: ['workflow-status', workflowRunId],
     queryFn: async () => {
       if (!workflowRunId) {
         throw new Error('No workflow run ID provided');
+      }
+
+      // Handle demo/mock data for workflow examples
+      if (workflowRunId.startsWith('demo-')) {
+        await new Promise(resolve => setTimeout(resolve, 300)); // Simulate network delay
+        return getMockWorkflowData(workflowRunId);
       }
 
       // Use the new detail endpoint

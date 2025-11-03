@@ -664,6 +664,14 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                                 return 'Specific date (not configured)';
                             }
 
+                            if (scheduleType === 'cron') {
+                                const cronExpr = nodeData?.cronExpression;
+                                if (cronExpr) {
+                                    return cronExpr;
+                                }
+                                return 'Cron (not configured)';
+                            }
+
                             return 'Not configured';
                         },
                     },
@@ -687,6 +695,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                             options: [
                                 { value: 'recurring', label: 'Recurring Schedule' },
                                 { value: 'specific-date', label: 'Specific Date & Time' },
+                                { value: 'cron', label: 'Cron Expression' },
                             ],
                         },
                         recurringPattern: {
@@ -740,6 +749,19 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                                     field: 'scheduleType',
                                     value: 'specific-date',
                                 },
+                            },
+                        },
+                        cronExpression: {
+                            type: 'string',
+                            required: false,
+                            label: 'Cron Expression',
+                            description: 'Enter a cron expression (e.g., "0 9 * * 1-5" for weekdays at 9 AM)',
+                            ui: {
+                                visibleWhen: {
+                                    field: 'scheduleType',
+                                    value: 'cron',
+                                },
+                                placeholder: '0 9 * * *',
                             },
                         },
                     },

@@ -28,17 +28,18 @@ export const useFetchProposalWorkflow = (workflowRunId: string | null | undefine
       }
 
       const data = await response.json();
-      
+
       if (data.success && data.data) {
-        const workflowDetail = data.data;
-        
+        // New API structure: data contains workflow_run and steps separately
+        const { workflow_run, steps = [], users_map = {}, workspace_info = {} } = data.data;
+
         return {
-          ...workflowDetail,
-          workflow_run_id: workflowDetail.id,
-          status: workflowDetail.status,
-          current_step: workflowDetail.current_step?.id || undefined,
-          current_step_info: workflowDetail.current_step,
-          steps: workflowDetail.steps.map((step: any) => ({
+          ...workflow_run,
+          workflow_run_id: workflow_run.id,
+          status: workflow_run.status,
+          current_step: workflow_run.current_step?.id || workflow_run.current_step || undefined,
+          current_step_info: workflow_run.current_step,
+          steps: steps.map((step: any) => ({
             id: step.id,
             step_id: step.step_id,
             step_name: step.step_name,
@@ -54,11 +55,13 @@ export const useFetchProposalWorkflow = (workflowRunId: string | null | undefine
             days_pending: step.days_pending,
             sla_status: step.sla_status,
           })),
-          created_at: workflowDetail.started_at,
-          updated_at: workflowDetail.updated_at,
+          users_map,
+          workspace_info,
+          created_at: workflow_run.started_at,
+          updated_at: workflow_run.updated_at,
         };
       }
-      
+
       return data;
     },
     refetchInterval: (query) => {

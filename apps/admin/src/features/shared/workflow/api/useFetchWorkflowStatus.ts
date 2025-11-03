@@ -96,20 +96,21 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
 
       // Handle the new clean response format
       if (data.success && data.data) {
-        // The new endpoint returns data.data which has the clean structure
-        const workflowDetail = data.data;
+        // New API structure: data contains workflow_run and steps separately
+        const { workflow_run, steps = [], users_map = {}, workspace_info = {} } = data.data;
 
         // Return the workflow detail with all top-level fields preserved
         // Plus map the steps to the expected format for the vertical panel
         return {
-          // Preserve all top-level fields from the API
-          ...workflowDetail,
+          // Preserve all top-level fields from workflow_run
+          ...workflow_run,
           // Map to expected field names for backward compatibility
-          workflow_run_id: workflowDetail.id,
-          status: workflowDetail.status,
-          current_step: workflowDetail.current_step?.id || undefined,
-          current_step_info: workflowDetail.current_step, // Keep the full object too
-          steps: workflowDetail.steps.map((step: any) => ({
+          workflow_run_id: workflow_run.id,
+          status: workflow_run.status,
+          current_step: workflow_run.current_step?.id || workflow_run.current_step || undefined,
+          current_step_info: workflow_run.current_step, // Keep the full object too
+          // Map the steps array (now separate from workflow_run)
+          steps: steps.map((step: any) => ({
             id: step.id,
             step_id: step.step_id,
             step_name: step.step_name,
@@ -158,8 +159,10 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
               eligible_approvers: [], // Not provided in new format
             }
           })),
-          created_at: workflowDetail.started_at,
-          updated_at: workflowDetail.updated_at,
+          users_map,
+          workspace_info,
+          created_at: workflow_run.started_at,
+          updated_at: workflow_run.updated_at,
         };
       }
 

@@ -213,7 +213,7 @@ export const useApprovalList = (params: ApprovalsListParams = {}) => {
       const result = await response.json();
 
       // Use standardized parser
-      const parsed = parseListResponse<unknown>(result, page, page_size);
+      const parsed = parseListResponse<unknown>(result, params.page, params.page_size);
 
       // Check if items need conversion based on the presence of proposal_name field
       const items = parsed.items.length > 0 && (parsed.items[0] as any)?.proposal_name

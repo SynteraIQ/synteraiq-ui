@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from 'react';
 import { useReactFlow } from '@xyflow/react';
-import { WorkflowStepStatus } from '../api/use-fetch-workflow-running-status';
+import { WorkflowStepStatus } from '../ui/WorkflowBuilder/WorkflowBuilder';
 import { NodeExecutionData, EdgeExecutionData } from '../model/workflow-schema.types';
 import {
     aggregateChildExecutionStatus,
@@ -8,6 +8,7 @@ import {
     calculateEdgeExecutionStatus,
     isGroupNode,
 } from '../utils/execution-status-utils';
+import { useWorkflowSchemaContext } from '../providers/use-workflow-schema-context';
 
 /**
  * Hook to manage workflow execution visualization
@@ -37,6 +38,7 @@ export function useWorkflowExecution(
     enabled: boolean = false
 ) {
     const { setNodes, setEdges } = useReactFlow();
+    const { schema } = useWorkflowSchemaContext();
 
     /**
      * Updates nodes and edges with execution status data
@@ -76,9 +78,16 @@ export function useWorkflowExecution(
                     return node;
                 }
 
+                // Get node schema and status mapping
+                const nodeSchema = schema?.nodeSchemas[node.data.nodeType as string];
+                const statusMapping = nodeSchema?.executionStatusMapping?.[stepStatus.status];
+
                 // Update leaf node with direct execution data
                 const executionData: NodeExecutionData = {
                     executionStatus: stepStatus.status,
+                    executionLabel: statusMapping?.label, // Custom label if mapped
+                    executionVariant: statusMapping?.variant, // Custom variant if mapped
+                    executionTooltip: statusMapping?.tooltip, // Custom tooltip if mapped
                     executionData: stepStatus.data,
                     isAggregated: false,
                 };
@@ -170,7 +179,7 @@ export function useWorkflowExecution(
 
             return updatedNodes;
         });
-    }, [executionStatusData, setNodes, setEdges]);
+    }, [executionStatusData, setNodes, setEdges, schema]);
 
     /**
      * Clear execution status from all nodes and edges

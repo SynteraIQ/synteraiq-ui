@@ -3,7 +3,7 @@ import { useReactFlow, getOutgoers, useNodes, useEdges } from '@xyflow/react';
 import { Check, Grid, Pencil } from 'lucide-react';
 import { memo, useCallback, useState, useMemo } from 'react';
 import { useNodeDeletion } from '../../hooks/use-node-deletion';
-import { getDeletableConstraintValue } from '../../model/workflow-constants';
+import { getDeletableConstraintValue, getConstraintValue } from '../../model/workflow-constants';
 import { NodeExecutionData } from '../../model/workflow-schema.types';
 import { useWorkflowSchemaContext } from '../../providers/use-workflow-schema-context';
 import { AddNodeButton } from '../../ui/AddNodeButton/AddNodeButton';
@@ -59,11 +59,25 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
   // Get current node object
   const currentNode = useMemo(() => nodes.find(n => n.id === id), [nodes, id]);
 
+  // Check if canAdd is enabled for this group node
+  const canAdd = getConstraintValue('canAdd', nodeSchema, schema);
+
+  // Check for outgoing connections
+  const hasOutgoingConnections = useMemo(() => {
+    if (!currentNode) return false;
+    return getOutgoers(currentNode, nodes, edges).length > 0;
+  }, [currentNode, nodes, edges]);
+
+  // Find the source handle for positioning
+  const sourceHandle = useMemo(() => {
+    return handles.find(h => h.type === 'source');
+  }, [handles]);
+
+  // Show add button if canAdd is enabled and no outgoing connections exist
+  const showAddButton = canAdd && !hasOutgoingConnections && !readonly;
+
   // Calculate if node can be deleted based on connections
   const deletableConstraint = getDeletableConstraintValue(nodeSchema, schema);
-  const hasOutgoingConnections = currentNode
-      ? getOutgoers(currentNode, nodes, edges).length > 0
-      : false;
 
   let canShowDelete = false;
   let isDeleteDisabled = false;
@@ -101,6 +115,20 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
   const handleDelete = useCallback(() => {
     deleteNode(id);
   }, [id, deleteNode]);
+
+  // Handle creating a node connected to this group's output
+  const createNode = useCallback((nodeType: string) => {
+    if (!schema || !sourceHandle) {
+      console.error('Schema or source handle is not available');
+      return;
+    }
+
+    // Add node connected to this group's output
+    addNode(nodeType, {
+      sourceNodeId: id,
+      sourceHandleId: sourceHandle.id,
+    });
+  }, [id, schema, sourceHandle, addNode]);
 
   // Handle label editing
   const handleStartEdit = useCallback(() => {
@@ -152,7 +180,8 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
   const groupTypeLabel = 'Group of steps';
 
   return (
-    <div className={cn('h-full w-full flex flex-col rounded-lg p-4 ', borderStyle, bgStyle, executionBorderClass)}>
+    <>
+      <div className={cn('h-full w-full flex flex-col rounded-lg p-4 ', borderStyle, bgStyle, executionBorderClass)}>
 
 
       {/* Group header with Add button and Options menu */}
@@ -199,8 +228,8 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
           )}
         </div>
 
-        {/* Add Node Button - only show when empty (sequential behavior) */}
-        {!hasChildren && !readonly && (
+        {/* Add Node Button - show always to allow adding parallel nodes */}
+        {!readonly && (
           <AddNodeButton
             allowedNodeTypes={allowedNodeTypes.length > 0 ? allowedNodeTypes : undefined}
             blockedNodeTypes={blockedNodeTypes}
@@ -251,7 +280,36 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
           isGroupNode={true}
         />
       )}
-    </div>
+      </div>
+
+      {/* Add Node Button - positioned after the group for creating connections */}
+      {showAddButton && sourceHandle && (
+        <div
+          style={{
+            position: 'absolute',
+            ...(sourceHandle.position === 'bottom' ? {
+              left: '50%',
+              bottom: '-24px',
+              transform: 'translateX(-50%)',
+            } : {
+              right: '-24px',
+              top: '50%',
+              transform: 'translateY(-50%)',
+            }),
+            pointerEvents: 'all',
+          }}
+          className="nodrag nopan"
+        >
+          <AddNodeButton
+            allowedNodeTypes={sourceHandle.connection?.allowedNodeTypes}
+            blockedNodeTypes={sourceHandle.connection?.blockedNodeTypes}
+            onNodeSelect={createNode}
+            closeOnSelect={true}
+            blockedNodeCategories={['Triggers']}
+          />
+        </div>
+      )}
+    </>
   );
 });
 

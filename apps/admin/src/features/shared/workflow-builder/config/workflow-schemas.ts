@@ -1,5 +1,6 @@
 import { WorkflowSchema } from '../model/workflow-schema.types';
 import { CAPEX_WORKFLOW_SCHEMA_CONFIG } from '@/app/demo/workflow/workflow-config';
+import { WorkflowStatus } from '@/src/features/shared/workflow/model/types';
 
 /**
  * Get workflow schema configuration based on workflow type
@@ -25,6 +26,32 @@ export function getSchemaForWorkflowType(workflowType: string): WorkflowSchema {
  * Suitable for custom workflows and as a base for other types
  */
 export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
+    categoryMetadata: {
+        'triggers': {
+            label: 'Triggers',
+            description: 'Choose when your workflow starts',
+            icon: 'Zap',
+            order: 0,
+        },
+        'approval': {
+            label: 'Approvals',
+            description: 'Add approval steps and require sign-offs',
+            icon: 'UserCheck',
+            order: 1,
+        },
+        'notification': {
+            label: 'Notifications',
+            description: 'Send emails and alerts to users',
+            icon: 'Mail',
+            order: 2,
+        },
+        'flow': {
+            label: 'Flow Control',
+            description: 'Organize and group workflow steps',
+            icon: 'GitBranch',
+            order: 3,
+        },
+    },
     constraints: {
         draggable: false,
         deletable: "if-disconnected",
@@ -42,7 +69,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
         },
         defaultGroupSize: {
             width: 500,
-            height: 364,
+            height: 150,
         },
         groupNodeLayout: {
             spacingX: 50,
@@ -58,8 +85,9 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             display: {
                 label: 'Group',
                 description: 'Group of steps',
-                category: 'Flow Control',
+                category: 'flow',
                 ignoreInCatalogue: true,
+                emptyStateMessage: 'Click the + button above to add steps',
             },
             header: {
                 labelEditable: true,
@@ -94,7 +122,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             display: {
                 label: 'Approval',
                 description: 'Requires approval to proceed',
-                category: 'Approval Steps',
+                category: 'approval',
             },
             style: {
                 background: 'bg-gradient-to-br from-amber-50 to-orange-50',
@@ -294,6 +322,32 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 approverRoles: [],
                 approverUsers: [],
             },
+            executionStatusMapping: {
+                [WorkflowStatus.COMPLETED]: {
+                    label: 'Approved',
+                    variant: 'completed',
+                    icon: 'CheckCircle',
+                    tooltip: 'Approval completed'
+                },
+                [WorkflowStatus.FAILED]: {
+                    label: 'Rejected',
+                    variant: 'failed',
+                    icon: 'XCircle',
+                    tooltip: 'Approval rejected'
+                },
+                [WorkflowStatus.RUNNING]: {
+                    label: 'Under Review',
+                    variant: 'in_progress',
+                    icon: 'Clock',
+                    tooltip: 'Approval in progress'
+                },
+                [WorkflowStatus.PENDING]: {
+                    label: 'Awaiting Approval',
+                    variant: 'pending',
+                    icon: 'Clock',
+                    tooltip: 'Pending approval'
+                }
+            },
         },
 
         // Email Notification Step
@@ -302,7 +356,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             display: {
                 label: 'Email Notification',
                 description: 'Send email to users',
-                category: 'Notification Steps',
+                category: 'notification',
             },
             style: {
                 background: 'bg-gradient-to-br from-blue-50 to-cyan-50',
@@ -367,7 +421,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             display: {
                 label: 'Manual Trigger',
                 description: 'Manually trigger workflow execution',
-                category: 'Triggers',
+                category: 'triggers',
             },
             style: {
                 background: 'bg-gradient-to-br from-indigo-50 to-purple-50',
@@ -429,7 +483,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             display: {
                 label: 'Events Trigger',
                 description: 'Trigger workflow on specific events',
-                category: 'Triggers',
+                category: 'triggers',
             },
             style: {
                 background: 'bg-gradient-to-br from-violet-50 to-purple-50',
@@ -560,7 +614,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             display: {
                 label: 'Scheduled Execution',
                 description: 'Run workflow on a schedule',
-                category: 'Triggers',
+                category: 'triggers',
             },
             style: {
                 background: 'bg-gradient-to-br from-blue-50 to-indigo-50',
@@ -610,6 +664,14 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                                 return 'Specific date (not configured)';
                             }
 
+                            if (scheduleType === 'cron') {
+                                const cronExpr = nodeData?.cronExpression;
+                                if (cronExpr) {
+                                    return cronExpr;
+                                }
+                                return 'Cron (not configured)';
+                            }
+
                             return 'Not configured';
                         },
                     },
@@ -633,6 +695,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                             options: [
                                 { value: 'recurring', label: 'Recurring Schedule' },
                                 { value: 'specific-date', label: 'Specific Date & Time' },
+                                { value: 'cron', label: 'Cron Expression' },
                             ],
                         },
                         recurringPattern: {
@@ -688,6 +751,19 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                                 },
                             },
                         },
+                        cronExpression: {
+                            type: 'string',
+                            required: false,
+                            label: 'Cron Expression',
+                            description: 'Enter a cron expression (e.g., "0 9 * * 1-5" for weekdays at 9 AM)',
+                            ui: {
+                                visibleWhen: {
+                                    field: 'scheduleType',
+                                    value: 'cron',
+                                },
+                                placeholder: '0 9 * * *',
+                            },
+                        },
                     },
                 },
             },
@@ -714,7 +790,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             display: {
                 label: 'Webhook Trigger',
                 description: 'Trigger workflow via webhook',
-                category: 'Triggers',
+                category: 'triggers',
             },
             style: {
                 background: 'bg-gradient-to-br from-cyan-50 to-blue-50',

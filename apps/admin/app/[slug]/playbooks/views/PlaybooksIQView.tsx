@@ -140,7 +140,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
 
     // Fetch playbooks data
     const { data: playbooksResponse, isLoading, error, refetch } = useFetchPlaybooks();
-    const playbooks = playbooksResponse?.data || [];
+    const playbooks = playbooksResponse?.items || [];
 
     // Mutations
     const deleteMutation = useMutateDeletePlaybook();

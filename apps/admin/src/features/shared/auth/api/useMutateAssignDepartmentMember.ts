@@ -34,6 +34,7 @@ export const useMutateAssignDepartmentMember = () => {
         },
         onSuccess: (_, variables) => {
             queryClient.invalidateQueries({ queryKey: ['department-members', variables.departmentId] });
+            queryClient.invalidateQueries({ queryKey: ['departments'] }); // Update member count
             toast.success('User assigned to department successfully');
         },
         onError: (error: any) => {

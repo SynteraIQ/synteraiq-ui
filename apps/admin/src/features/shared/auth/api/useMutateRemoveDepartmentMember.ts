@@ -23,6 +23,7 @@ export const useMutateRemoveDepartmentMember = () => {
         },
         onSuccess: (_, variables) => {
             queryClient.invalidateQueries({ queryKey: ['department-members', variables.departmentId] });
+            queryClient.invalidateQueries({ queryKey: ['departments'] }); // Update member count
             toast.success('User removed from department successfully');
         },
         onError: (error: any) => {

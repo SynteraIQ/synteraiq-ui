@@ -43,7 +43,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
         },
         defaultGroupSize: {
             width: 500,
-            height: 364,
+            height: 150,
         },
         groupNodeLayout: {
             spacingX: 50,
@@ -61,6 +61,7 @@ export const GENERIC_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 description: 'Group of steps',
                 category: 'Flow Control',
                 ignoreInCatalogue: true,
+                emptyStateMessage: 'Click the + button above to add steps',
             },
             header: {
                 labelEditable: true,

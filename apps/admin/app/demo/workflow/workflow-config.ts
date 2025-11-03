@@ -25,7 +25,7 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
         },
         defaultGroupSize: {
             width: 500,
-            height: 364,
+            height: 150,
         },
         groupNodeLayout: {
             spacingX: 50,
@@ -111,11 +111,8 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             },
             constraints: {
                 isGroup: true,
-                allowedChildrenTypes: ['role'],
                 blockedChildrenTypes: ['group'],
-                canAdd: false,
-                allowedSourceTypes: ['group'],
-                allowedTargetTypes: ['start', 'group'],
+                canAdd: true,
             },
             dataSchema: {
                 fields: {

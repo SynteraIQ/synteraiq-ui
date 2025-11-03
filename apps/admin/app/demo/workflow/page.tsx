@@ -1,8 +1,10 @@
 'use client';
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { getSchemaForWorkflowType } from '@/src/features/shared/workflow-builder/config/workflow-schemas';
-import { WorkflowBuilder } from '@/src/features/shared/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
+import { WorkflowBuilder, WorkflowStepStatus } from '@/src/features/shared/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@synteraiq/design-system';
+import { CheckCircle, XCircle, PlayCircle } from 'lucide-react';
+import { toast } from 'sonner';
 import type { Node, Edge } from '@xyflow/react';
 
 /**
@@ -176,6 +178,64 @@ export default function WorkflowPage() {
     const workflowId = getWorkflowId(activeTab);
     const isRunning = activeTab !== 'builder';
 
+    // Handle node actions for demo
+    const handleNodeActions = useCallback((node: Node, executionData?: WorkflowStepStatus) => {
+        const nodeType = node.data?.nodeType;
+        const status = executionData?.status;
+        
+        // Only show actions for approval nodes
+        if (nodeType !== 'approval' || !status) {
+            return [];
+        }
+        
+        const actions = [];
+        const nodeName = node.data?.label || 'Step';
+        
+        // Approve action - for pending approvals
+        if (status === 'pending') {
+            actions.push({
+                label: 'Approve',
+                icon: <CheckCircle className="h-4 w-4" />,
+                onClick: () => {
+                    toast.success(`Approved: ${nodeName}`, {
+                        description: 'This is a demo action'
+                    });
+                },
+                variant: 'default' as const,
+            });
+        }
+        
+        // Resume action - for paused approvals
+        if (status === 'paused') {
+            actions.push({
+                label: 'Resume',
+                icon: <PlayCircle className="h-4 w-4" />,
+                onClick: () => {
+                    toast.success(`Resumed: ${nodeName}`, {
+                        description: 'This is a demo action'
+                    });
+                },
+                variant: 'default' as const,
+            });
+        }
+        
+        // Reject action - for both pending and paused
+        if (status === 'pending' || status === 'paused') {
+            actions.push({
+                label: 'Reject',
+                icon: <XCircle className="h-4 w-4" />,
+                onClick: () => {
+                    toast.error(`Rejected: ${nodeName}`, {
+                        description: 'This is a demo action'
+                    });
+                },
+                variant: 'destructive' as const,
+            });
+        }
+        
+        return actions;
+    }, []);
+
     return (
         <div className="h-screen flex flex-col p-4 gap-4">
             <div>
@@ -200,6 +260,7 @@ export default function WorkflowPage() {
                             template={DEMO_WORKFLOW_TEMPLATE}
                             runningWorkflowId={workflowId}
                             isRunning={isRunning}
+                            onNodeActions={handleNodeActions}
                         />
                     </div>
                 </TabsContent>

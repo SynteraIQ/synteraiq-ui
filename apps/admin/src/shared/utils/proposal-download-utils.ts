@@ -18,8 +18,13 @@ export function downloadProposalAttachments(
     return false;
   }
 
+  // URL encode the token to handle special characters
+  const encodedToken = encodeURIComponent(token);
+
   // Use playbook-based routing endpoint
-  const downloadUrl = `${env.API_URL}/playbooks/${playbookSlug}/proposals/${proposalId}/attachments/download?token=${token}`;
+  const downloadUrl = `${env.API_URL}/playbooks/${playbookSlug}/proposals/${proposalId}/attachments/download?token=${encodedToken}`;
+
+  console.log('Download URL:', downloadUrl.replace(encodedToken, '<token>'));
 
   // Open download in new window
   try {

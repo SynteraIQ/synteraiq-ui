@@ -30,8 +30,14 @@ export function ProposalDetailsSidebar() {
       return;
     }
 
+    // URL encode the token to handle special characters
+    const encodedToken = encodeURIComponent(token);
+
     // Use playbook-based routing endpoint
-    const downloadUrl = `${env.API_URL}/playbooks/${playbookSlug}/proposals/${selectedProposal.id}/attachments/download?token=${token}`;
+    const downloadUrl = `${env.API_URL}/playbooks/${playbookSlug}/proposals/${selectedProposal.id}/attachments/download?token=${encodedToken}`;
+
+    console.log('Download URL:', downloadUrl.replace(encodedToken, '<token>'));
+
     window.open(downloadUrl, '_blank');
   };
 

@@ -518,11 +518,16 @@ const EVENTS_TRIGGER_GENERIC_SCHEMA: NodeSchema = {
                     required: false,
                     label: 'Event',
                     description: 'The event that triggers the workflow',
+                    validation: {
+                        requiredWhen: {
+                            field: 'entity',
+                            value: 'proposal',
+                        },
+                    },
                     options: [
-                        { value: 'create', label: 'Create' },
-                        { value: 'upload', label: 'Upload' },
-                        { value: 'delete', label: 'Delete' },
                         { value: 'submit', label: 'Submit' },
+                        { value: 'create', label: 'Create' },
+                        { value: 'delete', label: 'Delete' },
                     ],
                     ui: {
                         visibleWhen: {
@@ -536,6 +541,12 @@ const EVENTS_TRIGGER_GENERIC_SCHEMA: NodeSchema = {
                     required: false,
                     label: 'Event',
                     description: 'The event that triggers the workflow',
+                    validation: {
+                        requiredWhen: {
+                            field: 'entity',
+                            value: 'document',
+                        },
+                    },
                     options: [
                         { value: 'upload', label: 'Upload' },
                     ],
@@ -600,12 +611,19 @@ const EVENTS_TRIGGER_CAPEX_SCHEMA: NodeSchema = {
                 placeholder: 'Select entity',
                 showIfEmpty: true,
                 valueFormatter: (value: any) => {
-                    const options: Record<string, string> = {
-                        'proposal': 'Proposal',
-                    };
-                    return options[value] || value;
+                    return 'Proposal';
                 },
-            }
+            },
+            {
+                type: 'keyValue',
+                sourceField: 'event',
+                label: 'Event',
+                placeholder: 'Select event',
+                showIfEmpty: true,
+                valueFormatter: (value: any) => {
+                    return value === 'submit' ? 'Submit' : value;
+                },
+            },
         ],
     },
     config: {
@@ -626,7 +644,16 @@ const EVENTS_TRIGGER_CAPEX_SCHEMA: NodeSchema = {
                     options: [
                         { value: 'proposal', label: 'Proposal' },
                     ],
-                }
+                },
+                event: {
+                    type: 'select',
+                    required: true,
+                    label: 'Event',
+                    description: 'The event that triggers the workflow',
+                    options: [
+                        { value: 'submit', label: 'Submit' },
+                    ],
+                },
             },
         },
     },
@@ -644,7 +671,8 @@ const EVENTS_TRIGGER_CAPEX_SCHEMA: NodeSchema = {
     defaultData: {
         nodeType: 'eventsTrigger',
         label: 'Events Trigger',
-        entity: '',
+        entity: 'proposal',
+        event: '',
     },
 };
 

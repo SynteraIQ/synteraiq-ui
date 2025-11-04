@@ -142,21 +142,23 @@ const { data, fetchNextPage, hasNextPage } = useInfiniteQuery(...);
 ```
 
 **Quick Wins:**
-1. **Unify filter components** (1-2 days)
+1. **Unify filter components** (1-2 days) - 🟡 TODO
    - Keep newer component
    - Add department filter back
    - Remove legacy component
 
-2. **Add debounced search to proposals** (2-3 hours)
-   - Copy pattern from ApprovalsList
-   - Use `useDebounce` hook
+2. **Add debounced search to proposals** (2-3 hours) - ✅ DONE (Commit: a7db26ee)
+   - ✅ Added useDebounce hook (300ms delay)
+   - ✅ Integrated with useFetchCapexProposals
+   - ✅ Server-side search now working
 
-3. **Add filter UI chips** (1 day)
+3. **Add filter UI chips** (1 day) - 🟡 TODO
    - Show active filters visually
    - Allow quick removal
 
-4. **Remove unused pagination state** (4 hours)
-   - Clean up dead code in contexts
+4. **Remove unused pagination state** (4 hours) - 🟡 IDENTIFIED
+   - Confirmed: currentPage, pageSize, handlePageChange, handlePageSizeChange not used by any list component
+   - Can be safely removed from both contexts
 
 **Major Refactoring Needed:**
 - [ ] Server-side filtering (1 week)

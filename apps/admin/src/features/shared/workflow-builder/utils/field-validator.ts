@@ -28,20 +28,27 @@ function shouldValidateField(
  * @param fieldName - The name of the field being validated
  * @param value - The current value of the field
  * @param schema - The schema definition for this field
+ * @param allData - Complete form data for checking requiredWhen conditions (optional)
  * @returns Error message if validation fails, null if valid
  */
 export function validateField(
     fieldName: string,
     value: unknown,
-    schema: DataFieldSchema
+    schema: DataFieldSchema,
+    allData?: Record<string, unknown>
 ): string | null {
-    // Check required fields
-    if (schema.required && (value === undefined || value === null || value === '')) {
+    // Check if field should be treated as required due to requiredWhen condition
+    const isConditionallyRequired = schema.validation?.requiredWhen && allData
+        ? allData[schema.validation.requiredWhen.field] === schema.validation.requiredWhen.value
+        : false;
+    
+    // Check required fields (including conditionally required)
+    if ((schema.required || isConditionallyRequired) && (value === undefined || value === null || value === '')) {
         return `${schema.label} is required`;
     }
 
     // Skip validation for optional empty fields
-    if (!schema.required && (value === undefined || value === null || value === '')) {
+    if (!schema.required && !isConditionallyRequired && (value === undefined || value === null || value === '')) {
         return null;
     }
 
@@ -151,7 +158,7 @@ export function validateForm(
         }
         
         const value = data[fieldName];
-        const error = validateField(fieldName, value, fieldSchema);
+        const error = validateField(fieldName, value, fieldSchema, data);
         if (error) {
             errors[fieldName] = error;
         }

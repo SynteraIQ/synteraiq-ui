@@ -8,6 +8,7 @@ import { getCurrentFiscalYear } from '@/src/features/shared/budget/utils/budget-
 import { useSearchParams, usePathname } from 'next/navigation';
 import { usePlaybooks } from '@/src/shared/hooks/usePlaybooks';
 import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
+import { useDebounce } from '@/src/shared/hooks/useDebounce';
 
 interface ProposalIQContextType {
   proposals: Proposal[];
@@ -18,6 +19,8 @@ interface ProposalIQContextType {
   pageSize: number;
   totalCount: number;
   isLoading: boolean;
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
   activeFilter: string | null;
   setActiveFilter: (filter: string | null) => void;
   filteredProposals: Proposal[];
@@ -39,8 +42,12 @@ interface ProposalIQProviderProps {
 export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(100); // Max allowed by backend for client-side filtering (Linear-style)
+  const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const [fiscalYear, setFiscalYear] = useState<string>(getCurrentFiscalYear());
+
+  // Debounce search query
+  const debouncedSearch = useDebounce(searchQuery, 300);
 
   const pathname = usePathname();
   const isNewRouting = pathname.includes('/playbooks/');
@@ -74,11 +81,12 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     return capexPlaybook?.id;
   }, [isNewRouting, playbookFromRoute, playbookIdFromUrl, playbooks]);
 
-  // Fetch proposals with pagination and playbook filter
+  // Fetch proposals with pagination, playbook filter, and search
   // Note: playbookSlug is automatically retrieved from usePlaybookRoute() inside useFetchCapexProposals
   const { data: proposalsResponse, isLoading } = useFetchCapexProposals({
     page: currentPage,
-    page_size: pageSize
+    page_size: pageSize,
+    search: debouncedSearch
   });
 
   // Ensure proposals is always an array
@@ -181,6 +189,8 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     pageSize,
     totalCount,
     isLoading: iqState.isLoading,
+    searchQuery,
+    setSearchQuery,
     activeFilter,
     setActiveFilter: handleFilterChange,
     filteredProposals,
@@ -203,6 +213,7 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     totalPages,
     pageSize,
     totalCount,
+    searchQuery,
     activeFilter,
     handleFilterChange,
     fiscalYear,

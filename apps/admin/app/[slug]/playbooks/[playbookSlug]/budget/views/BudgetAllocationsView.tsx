@@ -98,10 +98,6 @@ export function BudgetAllocationsView() {
     { value: (currentYear + 2).toString(), label: `FY ${currentYear + 2}` },
   ];
 
-  const formatCurrency = (amount: number) => {
-    return `₹${(amount / 100000).toFixed(1)}L`;
-  };
-
   const getUtilizationColor = (rate: number) => {
     if (rate < 70) return 'text-green-600';
     if (rate < 90) return 'text-amber-600';
@@ -130,7 +126,7 @@ export function BudgetAllocationsView() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <MetricCard
             label="Total Budget"
-            value={formatCurrency(summary.total)}
+            value={allocationsData?.summary.total_budget_display || '₹0'}
             icon={<DollarSign className="h-4 w-4" />}
             badge={{
               text: `FY ${fiscalYear}`,
@@ -140,7 +136,7 @@ export function BudgetAllocationsView() {
 
           <MetricCard
             label="Allocated"
-            value={formatCurrency(summary.allocated)}
+            value={allocationsData?.summary.total_allocated_display || '₹0'}
             subtext="From approved proposals"
             progress={{
               value: summary.total > 0 ? (summary.allocated / summary.total) * 100 : 0,
@@ -150,7 +146,7 @@ export function BudgetAllocationsView() {
 
           <MetricCard
             label="Reserved"
-            value={formatCurrency(summary.reserved)}
+            value={allocationsData?.summary.total_reserved_display || '₹0'}
             subtext="From pending proposals"
             progress={{
               value: summary.total > 0 ? (summary.reserved / summary.total) * 100 : 0,
@@ -160,7 +156,7 @@ export function BudgetAllocationsView() {
 
           <MetricCard
             label="Available"
-            value={formatCurrency(summary.available)}
+            value={allocationsData?.summary.total_available_display || '₹0'}
             subtext="Remaining budget"
             badge={{
               text: summary.total > 0 ? `${((summary.available / summary.total) * 100).toFixed(0)}%` : '0%',
@@ -256,7 +252,7 @@ export function BudgetAllocationsView() {
                       </div>
                       <div className="text-right">
                         <p className="text-sm font-semibold text-foreground">
-                          {formatCurrency(allocation.total)}
+                          {allocation.total_display}
                         </p>
                         <p className={`text-xs font-medium ${getUtilizationColor(utilizationRate)}`}>
                           {utilizationRate.toFixed(0)}% utilized
@@ -283,19 +279,19 @@ export function BudgetAllocationsView() {
                         <div>
                           <span className="text-muted-foreground">Allocated: </span>
                           <span className="font-medium text-green-600">
-                            {formatCurrency(allocation.allocated_amount)}
+                            {allocation.allocated_display}
                           </span>
                         </div>
                         <div>
                           <span className="text-muted-foreground">Reserved: </span>
                           <span className="font-medium text-amber-600">
-                            {formatCurrency(allocation.reserved)}
+                            {allocation.reserved_display}
                           </span>
                         </div>
                         <div>
                           <span className="text-muted-foreground">Available: </span>
                           <span className="font-medium">
-                            {formatCurrency(allocation.available_budget)}
+                            {allocation.available_display}
                           </span>
                         </div>
                       </div>

@@ -63,6 +63,17 @@ export function BudgetAllocationsView() {
     };
   }, [allocationsData]);
 
+  // Helper to format currency if display value not available
+  const formatAmount = (amount: number) => {
+    if (amount >= 10000000) { // 1 Crore = 10,000,000
+      return `₹${(amount / 10000000).toFixed(2)} Cr`;
+    } else if (amount >= 100000) { // 1 Lakh = 100,000
+      return `₹${(amount / 100000).toFixed(2)} L`;
+    } else {
+      return `₹${amount.toFixed(2)}`;
+    }
+  };
+
   // Reset to page 1 when filters change
   const handleFilterChange = (setter: React.Dispatch<React.SetStateAction<string>>) => (value: string) => {
     setter(value);
@@ -126,7 +137,7 @@ export function BudgetAllocationsView() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <MetricCard
             label="Total Budget"
-            value={allocationsData?.summary?.total_budget_display || '₹0'}
+            value={allocationsData?.summary?.total_budget_display || formatAmount(summary.total)}
             icon={<DollarSign className="h-4 w-4" />}
             badge={{
               text: `FY ${fiscalYear}`,
@@ -136,7 +147,7 @@ export function BudgetAllocationsView() {
 
           <MetricCard
             label="Allocated"
-            value={allocationsData?.summary?.total_allocated_display || '₹0'}
+            value={allocationsData?.summary?.total_allocated_display || formatAmount(summary.allocated)}
             subtext="From approved proposals"
             progress={{
               value: summary.total > 0 ? (summary.allocated / summary.total) * 100 : 0,
@@ -146,7 +157,7 @@ export function BudgetAllocationsView() {
 
           <MetricCard
             label="Reserved"
-            value={allocationsData?.summary?.total_reserved_display || '₹0'}
+            value={allocationsData?.summary?.total_reserved_display || formatAmount(summary.reserved)}
             subtext="From pending proposals"
             progress={{
               value: summary.total > 0 ? (summary.reserved / summary.total) * 100 : 0,
@@ -156,7 +167,7 @@ export function BudgetAllocationsView() {
 
           <MetricCard
             label="Available"
-            value={allocationsData?.summary?.total_available_display || '₹0'}
+            value={allocationsData?.summary?.total_available_display || formatAmount(summary.available)}
             subtext="Remaining budget"
             badge={{
               text: summary.total > 0 ? `${((summary.available / summary.total) * 100).toFixed(0)}%` : '0%',

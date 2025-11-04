@@ -1,6 +1,26 @@
+/**
+ * ❌ DEPRECATED - DO NOT USE
+ *
+ * This file has been REMOVED from the design system exports.
+ * Client-side currency formatting causes rounding errors and data corruption.
+ *
+ * ✅ CORRECT APPROACH:
+ * Backend must provide pre-formatted display values with _display suffix:
+ * - amount_display: "₹12.50 Cr"
+ * - total_display: "₹1.25 L"
+ * - Frontend displays these directly, NO client-side formatting
+ *
+ * ❌ DO NOT:
+ * - Import formatCurrency, formatCurrencyDetailed, formatCurrencyCompact
+ * - Use toFixed(), toLocaleString() for currency
+ * - Convert Cr/L/K with client-side math
+ *
+ * Any imports from this file will break after design system rebuild.
+ */
 
 /**
  * Currency formatting utilities with INR as default
+ * @deprecated Use backend _display fields instead
  */
 
 export interface CurrencyFormatOptions {

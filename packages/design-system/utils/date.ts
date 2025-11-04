@@ -1,5 +1,26 @@
 /**
+ * ❌ DEPRECATED - DO NOT USE
+ *
+ * This file has been REMOVED from the design system exports.
+ * Client-side date formatting can cause inconsistencies and timezone issues.
+ *
+ * ✅ CORRECT APPROACH:
+ * Backend must provide pre-formatted display values with _display suffix:
+ * - created_at_display: "Nov 3, 2025"
+ * - submitted_at_display: "Oct 31, 2025, 2:30 PM"
+ * - Frontend displays these directly, NO client-side formatting
+ *
+ * ❌ DO NOT:
+ * - Import formatDate, formatDateTime, formatDateCompact
+ * - Use toLocaleDateString(), toLocaleString()
+ * - Parse and reformat dates client-side
+ *
+ * Any imports from this file will break after design system rebuild.
+ */
+
+/**
  * Date formatting utilities
+ * @deprecated Use backend _display fields instead
  */
 
 export interface DateFormatOptions {

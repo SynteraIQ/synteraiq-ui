@@ -214,6 +214,26 @@ This approach eliminates hardcoded filter options and enables dynamic, self-docu
 - ✅ Easy to extend with new filter types
 - ✅ Backend controls what's filterable (security + performance)
 
+**Additional Use Cases for Metadata:**
+
+1. **Budget Movement Type Configurations** 🆕
+   - Currently hardcoded in `BudgetMovementsView.tsx` (labels, colors, icons)
+   - Should fetch from: `GET /budget/metadata/movement-types`
+   - Includes: type, label, color, bgColor, icon, description, sort_order
+   - Benefits: Add new movement types without frontend deployment
+   - Related: Proposal status types, workflow step types, approval action types
+
+2. **Status Type Configurations**
+   - Proposal statuses (draft, pending, approved, rejected, etc.)
+   - Workflow step statuses
+   - Approval action statuses
+   - Each with display labels, colors, icons, valid transitions
+
+3. **Entity Display Metadata**
+   - Table column configurations
+   - Card layouts for different entity types
+   - Form field ordering and grouping
+
 **Design Reference:**
 - Comprehensive design doc: `/docs/api/SEARCH_FILTER_METADATA_DESIGN.md` (1357 lines)
 - Includes: API contracts, data models, implementation guides, examples

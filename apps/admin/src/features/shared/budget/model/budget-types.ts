@@ -162,6 +162,11 @@ export interface BudgetAllocation {
 export interface BudgetAllocations {
   allocations: BudgetAllocation[];
   total_count: number;
+  page?: number;
+  page_size?: number;
+  total_pages?: number;
+  has_next?: boolean;
+  has_prev?: boolean;
   summary: {
     total_budget: number;
     total_allocated: number;
@@ -218,6 +223,8 @@ export interface AllocationQueryParams {
   department_id?: string;
   budget_type?: BudgetType;
   workspace_id?: string;
+  page?: number;
+  page_size?: number;
 }
 
 // Budget Movement Types

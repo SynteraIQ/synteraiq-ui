@@ -5,9 +5,10 @@ import {
   MetricCard,
   Select,
   getPlaybookColors,
+  Button,
 } from '@synteraiq/design-system';
 import { useFetchBudgetAllocations } from '@/src/features/shared/budget/api/use-fetch-budget-allocations';
-import { AlertCircle, DollarSign } from 'lucide-react';
+import { AlertCircle, DollarSign, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { BudgetAllocation } from '@/src/features/shared/budget/model/budget-types';
 
 export function BudgetAllocationsView() {
@@ -18,12 +19,16 @@ export function BudgetAllocationsView() {
   const [fiscalYear, setFiscalYear] = useState<string>(currentYear.toString());
   const [selectedDepartment, setSelectedDepartment] = useState<string>('all');
   const [selectedType, setSelectedType] = useState<string>('all');
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(20);
 
   // Fetch budget allocations
   const { data: allocationsData, isLoading } = useFetchBudgetAllocations({
     fiscal_year: fiscalYear,
     department_id: selectedDepartment !== 'all' ? selectedDepartment : undefined,
     budget_type: selectedType !== 'all' ? (selectedType as 'capex' | 'opex') : undefined,
+    page: currentPage,
+    page_size: pageSize,
   });
 
   // Get unique departments for filter
@@ -58,18 +63,31 @@ export function BudgetAllocationsView() {
     };
   }, [allocationsData]);
 
-  // Filter allocations based on selected filters
-  const filteredAllocations = useMemo(() => {
-    if (!allocationsData?.allocations) return [];
+  // Reset to page 1 when filters change
+  const handleFilterChange = (setter: React.Dispatch<React.SetStateAction<string>>) => (value: string) => {
+    setter(value);
+    setCurrentPage(1);
+  };
 
-    return allocationsData.allocations.filter(allocation => {
-      if (selectedDepartment !== 'all' && allocation.department_id !== selectedDepartment) {
-        return false;
-      }
-      // Type filtering already handled by API
-      return true;
-    });
-  }, [allocationsData, selectedDepartment]);
+  const handlePageSizeChange = (value: string) => {
+    setPageSize(Number(value));
+    setCurrentPage(1);
+  };
+
+  const handlePreviousPage = () => {
+    if (allocationsData?.has_prev) {
+      setCurrentPage((prev) => prev - 1);
+    }
+  };
+
+  const handleNextPage = () => {
+    if (allocationsData?.has_next) {
+      setCurrentPage((prev) => prev + 1);
+    }
+  };
+
+  // Use server-side filtered allocations directly
+  const allocations = allocationsData?.allocations || [];
 
   // Fiscal year options (current year ± 2)
   const fiscalYearOptions = [
@@ -159,7 +177,7 @@ export function BudgetAllocationsView() {
             </label>
             <Select
               value={fiscalYear}
-              onValueChange={setFiscalYear}
+              onValueChange={handleFilterChange(setFiscalYear)}
               options={fiscalYearOptions}
               className="h-9 text-sm"
             />
@@ -171,7 +189,7 @@ export function BudgetAllocationsView() {
             </label>
             <Select
               value={selectedDepartment}
-              onValueChange={setSelectedDepartment}
+              onValueChange={handleFilterChange(setSelectedDepartment)}
               options={[
                 { value: 'all', label: 'All Departments' },
                 ...departments,
@@ -186,7 +204,7 @@ export function BudgetAllocationsView() {
             </label>
             <Select
               value={selectedType}
-              onValueChange={setSelectedType}
+              onValueChange={handleFilterChange(setSelectedType)}
               options={[
                 { value: 'all', label: 'All Types' },
                 { value: 'capex', label: 'CapEx' },
@@ -207,14 +225,15 @@ export function BudgetAllocationsView() {
             <div className="text-center py-12">
               <p className="text-sm text-muted-foreground">Loading allocations...</p>
             </div>
-          ) : filteredAllocations.length === 0 ? (
+          ) : allocations.length === 0 ? (
             <div className="text-center py-12 border border-border rounded-lg">
               <AlertCircle className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
               <p className="text-sm text-muted-foreground">No allocations found for the selected filters</p>
             </div>
           ) : (
-            <div className="space-y-2">
-              {filteredAllocations.map((allocation) => {
+            <>
+              <div className="space-y-2">
+                {allocations.map((allocation) => {
                 const utilizationRate = allocation.total > 0
                   ? ((allocation.allocated_amount + allocation.reserved) / allocation.total) * 100
                   : 0;
@@ -284,7 +303,62 @@ export function BudgetAllocationsView() {
                   </div>
                 );
               })}
-            </div>
+              </div>
+
+              {/* Pagination Controls */}
+              <div className="flex items-center justify-between mt-4 pt-4 border-t border-border">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-muted-foreground">
+                    Showing {allocations.length} of {allocationsData?.total_count || 0} allocations
+                  </span>
+                  {allocationsData?.total_pages && allocationsData.total_pages > 1 && (
+                    <span className="text-xs text-muted-foreground">
+                      • Page {currentPage} of {allocationsData.total_pages}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {/* Page size selector */}
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-muted-foreground">Rows per page:</span>
+                    <Select
+                      value={pageSize.toString()}
+                      onValueChange={handlePageSizeChange}
+                      options={[
+                        { value: '10', label: '10' },
+                        { value: '20', label: '20' },
+                        { value: '50', label: '50' },
+                        { value: '100', label: '100' },
+                      ]}
+                      className="h-8 text-xs w-[70px]"
+                    />
+                  </div>
+
+                  {/* Previous/Next buttons */}
+                  <div className="flex items-center gap-1">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handlePreviousPage}
+                      disabled={!allocationsData?.has_prev || isLoading}
+                      className="h-8 w-8 p-0"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleNextPage}
+                      disabled={!allocationsData?.has_next || isLoading}
+                      className="h-8 w-8 p-0"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </>
           )}
       </div>
     </div>

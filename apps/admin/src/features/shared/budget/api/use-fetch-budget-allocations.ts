@@ -20,8 +20,19 @@ export const useFetchBudgetAllocations = (params: AllocationQueryParams) => {
         throw new Error('Failed to fetch budget allocations');
       }
 
-      const data: BudgetApiResponse<BudgetAllocations> = await response.json();
-      return data.data;
+      const apiResponse: BudgetApiResponse<BudgetAllocations> = await response.json();
+
+      // Extract pagination metadata from response
+      const pagination = apiResponse.meta?.pagination;
+
+      return {
+        ...apiResponse.data,
+        page: pagination?.page,
+        page_size: pagination?.page_size,
+        total_pages: pagination?.total_pages,
+        has_next: pagination?.has_next,
+        has_prev: pagination?.has_prev,
+      };
     },
     staleTime: 60000, // 1 minute
     gcTime: 5 * 60 * 1000, // 5 minutes

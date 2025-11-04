@@ -104,3 +104,42 @@ export function validateAllNodes(
     return true;
 }
 
+/**
+ * Validates workflow structure against schema rules
+ * 
+ * @param nodes - Array of workflow nodes
+ * @param workflowSchema - The workflow schema with structural validation rules
+ * @returns Object with isValid flag and error message if invalid
+ * 
+ * @example
+ * ```ts
+ * const structureValidation = validateWorkflowStructure(nodes, schema);
+ * if (!structureValidation.isValid) {
+ *   toast.error(structureValidation.errorMessage);
+ * }
+ * ```
+ */
+export function validateWorkflowStructure(
+    nodes: Node[],
+    workflowSchema: WorkflowSchema
+): { isValid: boolean; errorMessage?: string } {
+    // If no structural validation rules, consider valid
+    if (!workflowSchema.structuralValidation?.requiredNodeTypes) {
+        return { isValid: true };
+    }
+
+    // Check each required node type rule
+    for (const rule of workflowSchema.structuralValidation.requiredNodeTypes) {
+        const count = nodes.filter(node => node.type === rule.nodeType).length;
+        
+        if (count < rule.minCount) {
+            return {
+                isValid: false,
+                errorMessage: rule.errorMessage
+            };
+        }
+    }
+
+    return { isValid: true };
+}
+

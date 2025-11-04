@@ -1081,6 +1081,15 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             headerHeight: 64,
         },
     },
+    structuralValidation: {
+        requiredNodeTypes: [
+            {
+                nodeType: 'approval',
+                minCount: 1,
+                errorMessage: 'CAPEX workflows must have at least one approval step'
+            }
+        ],
+    },
     nodeSchemas: {
         group: GROUP_NODE_SCHEMA,
         approval: APPROVAL_NODE_SCHEMA,

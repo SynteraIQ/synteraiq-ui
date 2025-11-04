@@ -113,6 +113,19 @@ export interface WorkflowSchema {
 
   /** Node type schemas - each node type has its own schema */
   nodeSchemas: Record<string, NodeSchema>;
+
+  /** Structural validation rules for the entire workflow (optional) */
+  structuralValidation?: {
+    /** Require at least one node of specific types */
+    requiredNodeTypes?: {
+      /** Node type that must exist */
+      nodeType: string;
+      /** Minimum count required */
+      minCount: number;
+      /** Error message to show when validation fails */
+      errorMessage: string;
+    }[];
+  };
 }
 
 // ============================================================================

@@ -95,20 +95,32 @@ export function NodeOptionsMenu({
                 <DropdownMenuContent align="end" className="w-48">
                 {/* Render custom actions first */}
                 {customActions.map((action, index) => (
-                    <DropdownMenuItem
-                        key={index}
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            action.onClick();
-                        }}
-                        className={cn(
-                            'cursor-pointer',
-                            action.variant === 'destructive' && 'text-destructive focus:text-destructive focus:bg-destructive/10'
+                    <Tooltip key={index}>
+                        <TooltipTrigger asChild>
+                            <div>
+                                <DropdownMenuItem
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        if (!action.disabled) {
+                                            action.onClick();
+                                        }
+                                    }}
+                                    disabled={action.disabled}
+                                    className={cn(
+                                        'cursor-pointer',
+                                        action.disabled && 'opacity-50 cursor-not-allowed',
+                                        action.variant === 'destructive' && 'text-destructive focus:text-destructive focus:bg-destructive/10'
+                                    )}
+                                >
+                                    <span className="mr-2">{action.icon}</span>
+                                    <span>{action.label}</span>
+                                </DropdownMenuItem>
+                            </div>
+                        </TooltipTrigger>
+                        {action.disabled && action.disabledReason && (
+                            <TooltipContent>{action.disabledReason}</TooltipContent>
                         )}
-                    >
-                        <span className="mr-2">{action.icon}</span>
-                        <span>{action.label}</span>
-                    </DropdownMenuItem>
+                    </Tooltip>
                 ))}
 
                 {/* Add separator if we have both custom actions and delete */}

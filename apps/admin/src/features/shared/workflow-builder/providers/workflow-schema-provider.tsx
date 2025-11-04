@@ -30,6 +30,8 @@ export interface NodeAction {
     icon: React.ReactNode;
     onClick: () => void;
     variant?: 'default' | 'destructive';
+    disabled?: boolean;
+    disabledReason?: string;
 }
 
 /** Callback to generate actions for a node with optional execution data */

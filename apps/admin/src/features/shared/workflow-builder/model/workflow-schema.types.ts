@@ -113,6 +113,19 @@ export interface WorkflowSchema {
 
   /** Node type schemas - each node type has its own schema */
   nodeSchemas: Record<string, NodeSchema>;
+
+  /** Structural validation rules for the entire workflow (optional) */
+  structuralValidation?: {
+    /** Require at least one node of specific types */
+    requiredNodeTypes?: {
+      /** Node type that must exist */
+      nodeType: string;
+      /** Minimum count required */
+      minCount: number;
+      /** Error message to show when validation fails */
+      errorMessage: string;
+    }[];
+  };
 }
 
 // ============================================================================
@@ -367,6 +380,13 @@ export interface DataFieldSchema {
     customValidations?: Record<string, boolean>;
     /** Allowed values - enum (optional) */
     enum?: unknown[];
+    /** Conditional requirement - field is only validated when condition is met (optional) */
+    requiredWhen?: {
+      /** The field name to check */
+      field: string;
+      /** The value that must match */
+      value: unknown;
+    };
   };
 
   /** For object/array types, nested schema (optional - only for nested structures) */

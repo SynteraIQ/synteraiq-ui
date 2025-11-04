@@ -63,17 +63,6 @@ export function BudgetAllocationsView() {
     };
   }, [allocationsData]);
 
-  // Helper to format currency if display value not available
-  const formatAmount = (amount: number) => {
-    if (amount >= 10000000) { // 1 Crore = 10,000,000
-      return `₹${(amount / 10000000).toFixed(2)} Cr`;
-    } else if (amount >= 100000) { // 1 Lakh = 100,000
-      return `₹${(amount / 100000).toFixed(2)} L`;
-    } else {
-      return `₹${amount.toFixed(2)}`;
-    }
-  };
-
   // Reset to page 1 when filters change
   const handleFilterChange = (setter: React.Dispatch<React.SetStateAction<string>>) => (value: string) => {
     setter(value);
@@ -137,7 +126,7 @@ export function BudgetAllocationsView() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <MetricCard
             label="Total Budget"
-            value={allocationsData?.summary?.total_budget_display || formatAmount(summary.total)}
+            value={allocationsData?.summary?.total_budget_display || '₹0'}
             icon={<DollarSign className="h-4 w-4" />}
             badge={{
               text: `FY ${fiscalYear}`,
@@ -147,7 +136,7 @@ export function BudgetAllocationsView() {
 
           <MetricCard
             label="Allocated"
-            value={allocationsData?.summary?.total_allocated_display || formatAmount(summary.allocated)}
+            value={allocationsData?.summary?.total_allocated_display || '₹0'}
             subtext="From approved proposals"
             progress={{
               value: summary.total > 0 ? (summary.allocated / summary.total) * 100 : 0,
@@ -157,7 +146,7 @@ export function BudgetAllocationsView() {
 
           <MetricCard
             label="Reserved"
-            value={allocationsData?.summary?.total_reserved_display || formatAmount(summary.reserved)}
+            value={allocationsData?.summary?.total_reserved_display || '₹0'}
             subtext="From pending proposals"
             progress={{
               value: summary.total > 0 ? (summary.reserved / summary.total) * 100 : 0,
@@ -167,7 +156,7 @@ export function BudgetAllocationsView() {
 
           <MetricCard
             label="Available"
-            value={allocationsData?.summary?.total_available_display || formatAmount(summary.available)}
+            value={allocationsData?.summary?.total_available_display || '₹0'}
             subtext="Remaining budget"
             badge={{
               text: summary.total > 0 ? `${((summary.available / summary.total) * 100).toFixed(0)}%` : '0%',
@@ -263,7 +252,7 @@ export function BudgetAllocationsView() {
                       </div>
                       <div className="text-right">
                         <p className="text-sm font-semibold text-foreground">
-                          {allocation.total_display || formatAmount(allocation.total)}
+                          {allocation.total_display || '₹0'}
                         </p>
                         <p className={`text-xs font-medium ${getUtilizationColor(utilizationRate)}`}>
                           {utilizationRate.toFixed(0)}% utilized
@@ -290,19 +279,19 @@ export function BudgetAllocationsView() {
                         <div>
                           <span className="text-muted-foreground">Allocated: </span>
                           <span className="font-medium text-green-600">
-                            {allocation.allocated_display || formatAmount(allocation.allocated_amount)}
+                            {allocation.allocated_display || '₹0'}
                           </span>
                         </div>
                         <div>
                           <span className="text-muted-foreground">Reserved: </span>
                           <span className="font-medium text-amber-600">
-                            {allocation.reserved_display || formatAmount(allocation.reserved)}
+                            {allocation.reserved_display || '₹0'}
                           </span>
                         </div>
                         <div>
                           <span className="text-muted-foreground">Available: </span>
                           <span className="font-medium">
-                            {allocation.available_display || formatAmount(allocation.available_budget)}
+                            {allocation.available_display || '₹0'}
                           </span>
                         </div>
                       </div>

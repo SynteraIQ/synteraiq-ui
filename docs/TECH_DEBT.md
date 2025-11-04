@@ -370,6 +370,131 @@ Test files should be colocated with source or in proper test directories.
 
 ---
 
+#### 8. Excessive Console Logging
+**Status:** 🟡 Cleanup Needed
+**Last Updated:** 2025-11-03
+**Impact:** Low - Performance, production logs bloat
+
+**Description:**
+Found **36 console.log/error/warn statements** in CapEx features code. Many are debug logs that should be removed or converted to proper logging.
+
+**Examples:**
+```typescript
+// ❌ Debug logs in production code
+console.log('📋 [FormProposal] AOP Projects State:', { ... });
+console.log('🔄 [FormProposal] Computing aopProjectOptions:', { ... });
+console.log('═══════════════════════════════════════════════════════════');
+```
+
+**Problematic Locations:**
+- `FormProposal.tsx` - **23 console.log statements** (form debugging)
+- `InternalCrossUtilDialog.tsx` - Project selection logging
+- `useApprovalsApi.ts` - Temporal signal logging
+- Various error handlers using `console.error` without proper error tracking
+
+**Recommended Approach:**
+```typescript
+// ✅ GOOD - Use proper logging utility
+import { logger } from '@/src/shared/utils/logger';
+
+logger.debug('FormProposal: AOP Projects State', { ... });
+logger.error('Failed to allocate budgets', error, { context: { ... } });
+
+// ✅ GOOD - Remove debug logs before committing
+// (Development-only logs should be removed)
+
+// ✅ GOOD - Use error tracking service
+Sentry.captureException(error, {
+  extra: { proposalId, userId }
+});
+```
+
+**Action Items:**
+- [ ] Create logging utility (logger.ts) with levels (debug, info, warn, error)
+- [ ] Remove development console.logs from FormProposal (23 instances)
+- [ ] Convert console.error to proper error tracking
+- [ ] Add ESLint rule to prevent console.log in commits
+- [ ] Document when console logging is acceptable (e.g., CLI tools, scripts)
+
+---
+
+#### 9. Duplicate API Hook Files
+**Status:** 🔴 Dead Code
+**Last Updated:** 2025-11-03
+**Impact:** Low - Confusion, bloat
+
+**Description:**
+Found duplicate API hook files with both `.ts` and `.tsx` extensions. These appear to be duplicates from refactoring, and **neither is being used**.
+
+**Affected Files:**
+```
+/features/shared/auth/api/useMutateCreateDepartment.ts   (1.6K, Oct 31)
+/features/shared/auth/api/useMutateCreateDepartment.tsx  (1.3K, Nov 1)  ⚠️ DUPLICATE
+
+/features/shared/auth/api/useMutateCreateRole.ts         (1.4K, Oct 31)
+/features/shared/auth/api/useMutateCreateRole.tsx        (1.1K, Nov 1)  ⚠️ DUPLICATE
+
+/features/shared/auth/api/useDeleteDepartment.tsx        (exists)
+/features/shared/auth/api/useMutateUpdateDepartment.tsx  (exists)
+/features/shared/auth/api/useMutateUpdateRole.tsx        (exists)
+```
+
+**Issue:**
+- Inconsistent file extensions (.ts vs .tsx)
+- API hooks don't use JSX, should all be `.ts`
+- Grep shows **neither duplicate is imported anywhere** - both are dead code
+
+**Action Items:**
+- [ ] Check which file has the correct implementation
+- [ ] Delete duplicate files
+- [ ] Standardize all API hooks to `.ts` extension (no JSX used)
+- [ ] Search for other potential duplicates
+- [ ] Add pre-commit check for duplicate filenames
+
+---
+
+#### 10. Inconsistent File Naming
+**Status:** 🟡 Standardization Needed
+**Last Updated:** 2025-11-03
+**Impact:** Low - Developer experience
+
+**Description:**
+API hooks have inconsistent naming patterns:
+
+**Pattern 1: Descriptive naming (Preferred)**
+- `useFetchCapexProposals.ts`
+- `useMutateDeleteProposal.ts`
+- `useFetchDepartmentMembers.ts`
+
+**Pattern 2: Generic naming**
+- `use-fetch-permissions.ts` (kebab-case, inconsistent)
+- `auth-api.ts` (aggregated file)
+- `chat-api.ts` (aggregated file)
+
+**Inconsistencies:**
+1. Mix of camelCase (`useFetch`) and kebab-case (`use-fetch`)
+2. Some files group multiple hooks (auth-api.ts), others are 1-file-1-hook
+3. Extension inconsistency (.ts vs .tsx for non-JSX code)
+
+**Recommended Pattern:**
+```
+✅ GOOD: One hook per file, camelCase, .ts extension
+- useFetchProposals.ts
+- useMutateCreateProposal.ts
+- useMutateDeleteProposal.ts
+
+❌ BAD: Mixed patterns
+- use-fetch-proposals.ts  (kebab-case)
+- proposals-api.tsx        (grouped, wrong extension)
+```
+
+**Action Items:**
+- [ ] Document naming convention in developer guide
+- [ ] Gradually refactor to consistent pattern
+- [ ] Add linting rule for file naming
+
+---
+
 ## Resolved Tech Debt
 
 ### ✅ Dialog UI Freezing on Cancel
@@ -421,6 +546,27 @@ Proposal attachment downloads failing with "not authenticated" error.
 - Created `get_current_user_for_download()` in auth dependencies
 - Created `resolve_context_for_download()` for consistent context resolution
 - Maintains same endpoint structure as other endpoints
+
+---
+
+### ✅ Edit Proposal Form Not Initializing
+**Resolved:** 2025-11-03
+**Commit:** `116be22e`
+
+Edit proposal form fields (Department, AOP Project, Budget Available) not showing values on initial load.
+
+**Root Cause:**
+Form initialization happening before required data (departments, AOP projects) loaded from API.
+
+**Solution:**
+- Added `isLoadingDepartments` check before form initialization
+- Enhanced loading UI with specific messages ("Loading departments...", "Loading AOP projects...")
+- Updated useEffect dependency array to include `isLoadingDepartments`
+- Form now waits for all required data before initializing
+
+**Files Changed:**
+- `FormProposal.tsx:178-181` - Added departments loading check
+- `FormProposal.tsx:880-902` - Enhanced loading states
 
 ---
 

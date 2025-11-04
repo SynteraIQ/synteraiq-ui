@@ -50,14 +50,27 @@ export function ProjectInsightsSidebar() {
     delayed: '#ef4444',
   };
 
-  // Format budget in Crores (values are absolute rupees)
-
   // Calculate total budget - same as list page uses project.total_budget
   const totalBudget = displayProjects.reduce((total, project) => {
     const amount = project.total_budget || 0;
     const budget = typeof amount === 'string' ? parseFloat(amount) : amount;
     return total + budget;
   }, 0);
+
+  // Helper to format currency for display (display only - no data manipulation)
+  const formatCurrencyDisplay = (amount: number): string => {
+    if (amount === 0) return '₹0';
+    const absAmount = Math.abs(amount);
+    const sign = amount < 0 ? '-' : '';
+
+    if (absAmount >= 10000000) {  // 1 Crore or more
+      return `${sign}₹${(absAmount / 10000000).toLocaleString('en-IN', { maximumFractionDigits: 1 })} Cr`;
+    } else if (absAmount >= 100000) {  // 1 Lakh or more
+      return `${sign}₹${(absAmount / 100000).toLocaleString('en-IN', { maximumFractionDigits: 1 })} L`;
+    } else {
+      return `${sign}₹${absAmount.toLocaleString('en-IN')}`;
+    }
+  };
 
 
   // Department budget breakdown
@@ -86,7 +99,7 @@ export function ProjectInsightsSidebar() {
           <span className={linearTokens.sidebar.metricCard.label}>Total Budget</span>
           <IndianRupee className={linearTokens.sidebar.metricCard.icon} />
         </div>
-        <p className={linearTokens.sidebar.metricCard.value}>{'₹0'}</p>
+        <p className={linearTokens.sidebar.metricCard.value}>{formatCurrencyDisplay(totalBudget)}</p>
         <p className={linearTokens.sidebar.metricCard.subtext}>
           {totalProjects} {totalProjects === 1 ? 'project' : 'projects'}
         </p>
@@ -145,7 +158,7 @@ export function ProjectInsightsSidebar() {
                 </p>
               </div>
               <span className="text-sm font-semibold text-foreground ml-2">
-                ₹0
+                {formatCurrencyDisplay(data.budget)}
               </span>
             </div>
           )) : (

@@ -93,8 +93,15 @@ export const InternalProjectSelector = ({
     }
   };
 
-  const formatCurrency = (amount: number) => {
-    return `₹${(amount / 100000).toFixed(2)}L`;
+  // Preview formatter for user input only (amounts are absolute values)
+  // NOT for stored/calculated values - those come from backend
+  const previewAmount = (amount: number): string => {
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      notation: 'compact',
+      maximumFractionDigits: 2
+    }).format(amount);
   };
 
   if (isLoading) {
@@ -134,7 +141,7 @@ export const InternalProjectSelector = ({
           </CardTitle>
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">
-              Total: {formatCurrency(totalSelected)} / {formatCurrency(requiredAmount)}
+              Total: {previewAmount(totalSelected)} / {previewAmount(requiredAmount)}
             </span>
             {isValid ? (
               <CheckCircle2 className="h-4 w-4 text-green-600" />
@@ -177,9 +184,9 @@ export const InternalProjectSelector = ({
                     {project.project_name}
                   </Label>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    {project.project_no} • Available: {formatCurrency(project.available_budget)}
+                    {project.project_no} • Available: {project.available_budget_display || '₹0'}
                   </p>
-                  
+
                   {isSelected && (
                     <div className="mt-2 flex items-center gap-2">
                       <Label htmlFor={`amount-${project.id}`} className="text-xs text-muted-foreground">
@@ -195,7 +202,7 @@ export const InternalProjectSelector = ({
                         placeholder="Amount"
                       />
                       <span className="text-xs text-muted-foreground">
-                        (max: {formatCurrency(project.available_budget)})
+                        (max: {project.available_budget_display || '₹0'})
                       </span>
                     </div>
                   )}
@@ -209,10 +216,10 @@ export const InternalProjectSelector = ({
           <Alert variant="default" className="mt-3">
             <AlertDescription className="text-xs">
               {totalSelected < requiredAmount && (
-                <>Still need {formatCurrency(requiredAmount - totalSelected)} more</>
+                <>Still need {previewAmount(requiredAmount - totalSelected)} more</>
               )}
               {totalSelected > requiredAmount && (
-                <>Selected {formatCurrency(totalSelected - requiredAmount)} too much</>
+                <>Selected {previewAmount(totalSelected - requiredAmount)} too much</>
               )}
             </AlertDescription>
           </Alert>

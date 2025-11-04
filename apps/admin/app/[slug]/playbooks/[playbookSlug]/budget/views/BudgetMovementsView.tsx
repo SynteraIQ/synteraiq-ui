@@ -67,7 +67,12 @@ export function BudgetMovementsView() {
   };
 
   const getMovementTypeConfig = (type: BudgetMovementType) => {
-    const configs = {
+    const configs: Record<string, {
+      label: string;
+      color: string;
+      bgColor: string;
+      icon: JSX.Element;
+    }> = {
       create: {
         label: 'Budget Created',
         color: '#10b981',
@@ -105,7 +110,14 @@ export function BudgetMovementsView() {
         icon: <ArrowLeftRight className="h-3.5 w-3.5" />,
       },
     };
-    return configs[type];
+
+    // Return config for the type, or a default config if type not found
+    return configs[type] || {
+      label: type,
+      color: '#64748b',
+      bgColor: '#64748b15',
+      icon: <ArrowRight className="h-3.5 w-3.5" />,
+    };
   };
 
   const toggleMovement = (movementId: string) => {

@@ -367,6 +367,13 @@ export interface DataFieldSchema {
     customValidations?: Record<string, boolean>;
     /** Allowed values - enum (optional) */
     enum?: unknown[];
+    /** Conditional requirement - field is only validated when condition is met (optional) */
+    requiredWhen?: {
+      /** The field name to check */
+      field: string;
+      /** The value that must match */
+      value: unknown;
+    };
   };
 
   /** For object/array types, nested schema (optional - only for nested structures) */

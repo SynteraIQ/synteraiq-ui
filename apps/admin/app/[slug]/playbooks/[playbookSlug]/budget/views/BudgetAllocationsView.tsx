@@ -263,7 +263,7 @@ export function BudgetAllocationsView() {
                       </div>
                       <div className="text-right">
                         <p className="text-sm font-semibold text-foreground">
-                          {allocation.total_display}
+                          {allocation.total_display || formatAmount(allocation.total)}
                         </p>
                         <p className={`text-xs font-medium ${getUtilizationColor(utilizationRate)}`}>
                           {utilizationRate.toFixed(0)}% utilized
@@ -290,19 +290,19 @@ export function BudgetAllocationsView() {
                         <div>
                           <span className="text-muted-foreground">Allocated: </span>
                           <span className="font-medium text-green-600">
-                            {allocation.allocated_display}
+                            {allocation.allocated_display || formatAmount(allocation.allocated_amount)}
                           </span>
                         </div>
                         <div>
                           <span className="text-muted-foreground">Reserved: </span>
                           <span className="font-medium text-amber-600">
-                            {allocation.reserved_display}
+                            {allocation.reserved_display || formatAmount(allocation.reserved)}
                           </span>
                         </div>
                         <div>
                           <span className="text-muted-foreground">Available: </span>
                           <span className="font-medium">
-                            {allocation.available_display}
+                            {allocation.available_display || formatAmount(allocation.available_budget)}
                           </span>
                         </div>
                       </div>

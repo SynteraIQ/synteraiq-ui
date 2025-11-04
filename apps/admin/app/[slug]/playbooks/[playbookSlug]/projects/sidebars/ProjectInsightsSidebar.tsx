@@ -51,18 +51,6 @@ export function ProjectInsightsSidebar() {
   };
 
   // Format budget in Crores (values are absolute rupees)
-  const formatBudget = (amount: number) => {
-    if (!amount || amount === 0) return '₹0';
-    if (amount >= 10000000) {
-      const crores = amount / 10000000;
-      return `₹${crores.toFixed(2)} Cr`;
-    } else if (amount >= 100000) {
-      const lakhs = amount / 100000;
-      return `₹${lakhs.toFixed(2)} L`;
-    } else {
-      return `₹${amount.toLocaleString('en-IN')}`;
-    }
-  };
 
   // Calculate total budget - same as list page uses project.total_budget
   const totalBudget = displayProjects.reduce((total, project) => {
@@ -98,7 +86,7 @@ export function ProjectInsightsSidebar() {
           <span className={linearTokens.sidebar.metricCard.label}>Total Budget</span>
           <IndianRupee className={linearTokens.sidebar.metricCard.icon} />
         </div>
-        <p className={linearTokens.sidebar.metricCard.value}>{formatBudget(totalBudget)}</p>
+        <p className={linearTokens.sidebar.metricCard.value}>{'₹0'}</p>
         <p className={linearTokens.sidebar.metricCard.subtext}>
           {totalProjects} {totalProjects === 1 ? 'project' : 'projects'}
         </p>
@@ -157,7 +145,7 @@ export function ProjectInsightsSidebar() {
                 </p>
               </div>
               <span className="text-sm font-semibold text-foreground ml-2">
-                {formatBudget(data.budget)}
+                ₹0
               </span>
             </div>
           )) : (

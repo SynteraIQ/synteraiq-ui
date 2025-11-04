@@ -57,14 +57,6 @@ export function BudgetMovementsView() {
     { value: 'transfer_in', label: 'Transfer In' },
   ];
 
-  const formatCurrency = (amount: number) => {
-    return `₹${(amount / 100000).toFixed(1)}L`;
-  };
-
-  const formatDateTime = (dateString: string) => {
-    // Backend already provides formatted display version
-    return dateString;
-  };
 
   const getMovementTypeConfig = (type: BudgetMovementType) => {
     const configs: Record<string, {
@@ -247,7 +239,7 @@ export function BudgetMovementsView() {
                           </div>
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-semibold" style={{ color: config.color }}>
-                              {formatCurrency(movement.amount)}
+                              {movement.amount_display}
                             </span>
                             {expanded ? (
                               <ChevronDown className="h-4 w-4 text-muted-foreground" />
@@ -303,7 +295,7 @@ export function BudgetMovementsView() {
                                   <div className="flex justify-between">
                                     <span className="text-muted-foreground">Reserved:</span>
                                     <span className="font-medium text-amber-600">
-                                      {movement.before_reserved ? formatCurrency(movement.before_reserved) : '₹0'}
+                                      {movement.before_reserved_display || '₹0'}
                                     </span>
                                   </div>
                                   <div className="flex justify-between">
@@ -330,7 +322,7 @@ export function BudgetMovementsView() {
                                   <div className="flex justify-between">
                                     <span className="text-muted-foreground">Reserved:</span>
                                     <span className="font-medium text-amber-600">
-                                      {movement.after_reserved ? formatCurrency(movement.after_reserved) : '₹0'}
+                                      {movement.after_reserved_display || '₹0'}
                                     </span>
                                   </div>
                                   <div className="flex justify-between">

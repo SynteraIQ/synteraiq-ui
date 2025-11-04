@@ -2,7 +2,6 @@
 
 import {
   Card,
-  formatCurrencyDetailed,
   MetricCard,
   ProgressCard,
   cn,
@@ -19,11 +18,6 @@ import {
 import { useMemo } from 'react';
 import { Proposal } from '@/src/features/capex/proposals/model/types';
 import { useProposalIQ } from '@/src/capex/providers/ProposalIQContext';
-
-// Helper function to format currency with ₹ symbol
-const formatBudgetAmount = (amount: number): string => {
-  return `₹ ${formatCurrencyDetailed(amount)}`;
-};
 
 export function ProposalInsightsPanel({ proposals, fiscalYear }: {
   proposals: Proposal[];

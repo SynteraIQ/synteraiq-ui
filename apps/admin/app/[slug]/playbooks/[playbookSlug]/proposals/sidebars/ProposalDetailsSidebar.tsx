@@ -50,18 +50,6 @@ export function ProposalDetailsSidebar() {
     );
   }
 
-  const formatDateDisplay = (dateString?: string | null) => {
-    if (!dateString) return '-';
-    const formatted = formatDate(dateString, { style: 'medium' });
-    return formatted || '-';
-  };
-
-  const formatCurrencyDisplay = (amount?: string | number | null) => {
-    if (!amount) return '0';
-    const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
-    if (isNaN(numAmount)) return '0';
-    return numAmount.toFixed(1);
-  };
 
   return (
     <div className="flex flex-col h-full">
@@ -210,15 +198,15 @@ export function ProposalDetailsSidebar() {
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground">Total Cost</p>
                 <p className="text-sm font-semibold text-primary">
-                  {selectedProposal.amount_display || selectedProposal.amountDisplay || `₹${formatCurrencyDisplay(selectedProposal.total_cost || selectedProposal.amount)}L`}
+                  {selectedProposal.amount_display || selectedProposal.amountDisplay || '₹0'}
                 </p>
               </div>
 
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground">Budget Base</p>
                 <p className="text-sm font-semibold">
-                  {selectedProposal.is_budgeted ? 
-                    `₹${formatCurrencyDisplay(selectedProposal.budget_base)}L` : 
+                  {selectedProposal.is_budgeted ?
+                    (selectedProposal.budget_base_display || '₹0') :
                     'Unbudgeted'
                   }
                 </p>
@@ -282,14 +270,14 @@ export function ProposalDetailsSidebar() {
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">Created On</p>
                   <p className="text-sm font-medium">
-                    {formatDateDisplay(selectedProposal.created_at)}
+                    {selectedProposal.created_at_display || formatDate(selectedProposal.created_at, { style: 'medium' }) || '-'}
                   </p>
                 </div>
-                
+
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">Updated On</p>
                   <p className="text-sm font-medium">
-                    {formatDateDisplay(selectedProposal.updated_at)}
+                    {selectedProposal.updated_at_display || formatDate(selectedProposal.updated_at, { style: 'medium' }) || '-'}
                   </p>
                 </div>
 
@@ -297,7 +285,7 @@ export function ProposalDetailsSidebar() {
                   <div className="space-y-1">
                     <p className="text-xs text-muted-foreground">Submitted On</p>
                     <p className="text-sm font-medium">
-                      {formatDateDisplay(selectedProposal.submitted_at)}
+                      {selectedProposal.submitted_at_display || formatDate(selectedProposal.submitted_at, { style: 'medium' }) || '-'}
                     </p>
                   </div>
                 )}
@@ -306,7 +294,7 @@ export function ProposalDetailsSidebar() {
                   <div className="space-y-1">
                     <p className="text-xs text-muted-foreground">Approved On</p>
                     <p className="text-sm font-medium text-green-600 dark:text-green-400">
-                      {formatDateDisplay(selectedProposal.approved_at)}
+                      {selectedProposal.approved_at_display || formatDate(selectedProposal.approved_at, { style: 'medium' }) || '-'}
                     </p>
                   </div>
                 )}

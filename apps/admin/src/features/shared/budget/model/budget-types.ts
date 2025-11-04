@@ -266,6 +266,8 @@ export interface BudgetMovement {
   amount_display: string;
   before_allocated_display?: string;
   after_allocated_display?: string;
+  before_reserved_display?: string;
+  after_reserved_display?: string;
   before_available_display?: string;
   after_available_display?: string;
 }

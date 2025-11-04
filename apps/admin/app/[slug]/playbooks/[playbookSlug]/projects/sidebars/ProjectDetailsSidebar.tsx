@@ -48,14 +48,6 @@ export function ProjectDetailsSidebar() {
     );
   }
 
-  const formatDateDisplay = (dateString?: string | null) => {
-    if (!dateString) return '-';
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    });
-  };
 
   // Use backend semantic status with fallback
   const semantic: SemanticStatus = selectedProject.statusSemantic || 'neutral';
@@ -270,11 +262,11 @@ export function ProjectDetailsSidebar() {
               <div className="grid grid-cols-2 gap-x-4">
                 <div>
                   <p className="text-[10px] text-muted-foreground">Created</p>
-                  <p className="text-[10px]">{formatDateDisplay(selectedProject.created_at)}</p>
+                  <p className="text-[10px]">{selectedProject.created_at_display || new Date(selectedProject.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) || '-'}</p>
                 </div>
                 <div>
                   <p className="text-[10px] text-muted-foreground">Updated</p>
-                  <p className="text-[10px]">{formatDateDisplay(selectedProject.updated_at)}</p>
+                  <p className="text-[10px]">{selectedProject.updated_at_display || new Date(selectedProject.updated_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) || '-'}</p>
                 </div>
               </div>
             </div>

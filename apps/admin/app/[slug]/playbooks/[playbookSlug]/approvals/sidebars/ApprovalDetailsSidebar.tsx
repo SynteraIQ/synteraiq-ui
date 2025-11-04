@@ -62,18 +62,6 @@ export function ApprovalDetailsSidebar() {
     );
   }
 
-  const formatDateDisplay = (dateString?: string | null) => {
-    if (!dateString) return '-';
-    const formatted = formatDate(dateString, { style: 'medium' });
-    return formatted || '-';
-  };
-
-  const formatCurrencyDisplay = (amount?: string | number | null) => {
-    if (!amount) return '0';
-    const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
-    if (isNaN(numAmount)) return '0';
-    return numAmount.toFixed(1);
-  };
 
   return (
     <div className="flex flex-col h-full">
@@ -217,7 +205,7 @@ export function ApprovalDetailsSidebar() {
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground">Requested Amount</p>
                 <p className="text-sm font-semibold">
-                  {(selectedApproval as { amount_display?: string }).amount_display || `₹${formatCurrencyDisplay(selectedApproval.amount)}L`}
+                  {(selectedApproval as { amount_display?: string }).amount_display || '₹0'}
                 </p>
               </div>
 
@@ -226,7 +214,7 @@ export function ApprovalDetailsSidebar() {
                   <p className="text-xs text-muted-foreground">Available Budget</p>
                   <p className="text-sm font-semibold text-green-600 dark:text-green-400">
                     {selectedApproval.proposal_details.category === 'budgeted' && selectedApproval.proposal_details.budget_available ?
-                      `₹${formatCurrencyDisplay(selectedApproval.proposal_details.budget_available)}L` :
+                      (selectedApproval.proposal_details.budget_available_display || '₹0') :
                       selectedApproval.proposal_details.category === 'budgeted' ? '—' : 'Unbudgeted'
                     }
                   </p>
@@ -311,7 +299,7 @@ export function ApprovalDetailsSidebar() {
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">Submitted on</p>
                   <p className="text-sm font-medium">
-                    {formatDateDisplay(selectedApproval.submitted_at || selectedApproval.created_at)}
+                    {selectedApproval.submitted_at_display || formatDate(selectedApproval.submitted_at || selectedApproval.created_at, { style: 'medium' }) || '-'}
                   </p>
                 </div>
                 {selectedApproval.due_date && (
@@ -321,7 +309,7 @@ export function ApprovalDetailsSidebar() {
                       "text-sm font-medium",
                       new Date(selectedApproval.due_date) < new Date() ? "text-destructive" : ""
                     )}>
-                      {formatDateDisplay(selectedApproval.due_date)}
+                      {selectedApproval.due_date_display || formatDate(selectedApproval.due_date, { style: 'medium' }) || '-'}
                     </p>
                   </div>
                 )}
@@ -368,7 +356,7 @@ export function ApprovalDetailsSidebar() {
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs font-medium">{comment.author || 'Anonymous'}</span>
                       <span className="text-xs text-muted-foreground">
-                        {formatDateDisplay(comment.date)}
+                        {comment.date_display || formatDate(comment.date, { style: 'medium' }) || '-'}
                       </span>
                     </div>
                     <p className="text-sm text-foreground/80">

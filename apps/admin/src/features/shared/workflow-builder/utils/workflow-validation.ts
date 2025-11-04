@@ -37,12 +37,12 @@ export function validateNodeData(
 
     // If the node type has no dataSchema, consider it valid
     // (e.g., start nodes that don't require configuration)
-    if (!nodeSchema.dataSchema) {
+    if (!nodeSchema.config?.dataSchema) {
         return true;
     }
 
     // Validate the node's data against its schema
-    const errors = validateForm(node.data || {}, nodeSchema.dataSchema);
+    const errors = validateForm(node.data || {}, nodeSchema.config.dataSchema);
 
     // Return true if there are no errors
     return !hasErrors(errors);

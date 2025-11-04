@@ -262,11 +262,11 @@ export function ProjectDetailsSidebar() {
               <div className="grid grid-cols-2 gap-x-4">
                 <div>
                   <p className="text-[10px] text-muted-foreground">Created</p>
-                  <p className="text-[10px]">{selectedProject.created_at_display || new Date(selectedProject.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) || '-'}</p>
+                  <p className="text-[10px]">{selectedProject.created_at_display || '-'}</p>
                 </div>
                 <div>
                   <p className="text-[10px] text-muted-foreground">Updated</p>
-                  <p className="text-[10px]">{selectedProject.updated_at_display || new Date(selectedProject.updated_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) || '-'}</p>
+                  <p className="text-[10px]">{selectedProject.updated_at_display || '-'}</p>
                 </div>
               </div>
             </div>

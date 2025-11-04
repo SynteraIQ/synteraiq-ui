@@ -1,6 +1,6 @@
 'use client';
 
-import { cn, formatDate, Button } from '@synteraiq/design-system';
+import { cn, Button } from '@synteraiq/design-system';
 import { env } from '@/config/env';
 import {
   AlertCircle,
@@ -299,7 +299,7 @@ export function ApprovalDetailsSidebar() {
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">Submitted on</p>
                   <p className="text-sm font-medium">
-                    {selectedApproval.submitted_at_display || formatDate(selectedApproval.submitted_at || selectedApproval.created_at, { style: 'medium' }) || '-'}
+                    {selectedApproval.submitted_at_display || '-'}
                   </p>
                 </div>
                 {selectedApproval.due_date && (
@@ -309,7 +309,7 @@ export function ApprovalDetailsSidebar() {
                       "text-sm font-medium",
                       new Date(selectedApproval.due_date) < new Date() ? "text-destructive" : ""
                     )}>
-                      {selectedApproval.due_date_display || formatDate(selectedApproval.due_date, { style: 'medium' }) || '-'}
+                      {selectedApproval.due_date_display || '-'}
                     </p>
                   </div>
                 )}
@@ -356,7 +356,7 @@ export function ApprovalDetailsSidebar() {
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs font-medium">{comment.author || 'Anonymous'}</span>
                       <span className="text-xs text-muted-foreground">
-                        {comment.date_display || formatDate(comment.date, { style: 'medium' }) || '-'}
+                        {(comment as any).date_display || '-'}
                       </span>
                     </div>
                     <p className="text-sm text-foreground/80">

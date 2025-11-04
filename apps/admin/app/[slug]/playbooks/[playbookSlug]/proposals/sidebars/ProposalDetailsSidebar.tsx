@@ -1,6 +1,6 @@
 'use client';
 
-import { cn, formatDate, Button, linearTokens } from '@synteraiq/design-system';
+import { cn, Button, linearTokens } from '@synteraiq/design-system';
 import { env } from '@/config/env';
 import {
   AlertCircle,
@@ -270,14 +270,14 @@ export function ProposalDetailsSidebar() {
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">Created On</p>
                   <p className="text-sm font-medium">
-                    {selectedProposal.created_at_display || formatDate(selectedProposal.created_at, { style: 'medium' }) || '-'}
+                    {selectedProposal.created_at_display || '-'}
                   </p>
                 </div>
 
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">Updated On</p>
                   <p className="text-sm font-medium">
-                    {selectedProposal.updated_at_display || formatDate(selectedProposal.updated_at, { style: 'medium' }) || '-'}
+                    {selectedProposal.updated_at_display || '-'}
                   </p>
                 </div>
 
@@ -285,7 +285,7 @@ export function ProposalDetailsSidebar() {
                   <div className="space-y-1">
                     <p className="text-xs text-muted-foreground">Submitted On</p>
                     <p className="text-sm font-medium">
-                      {selectedProposal.submitted_at_display || formatDate(selectedProposal.submitted_at, { style: 'medium' }) || '-'}
+                      {selectedProposal.submitted_at_display || '-'}
                     </p>
                   </div>
                 )}
@@ -294,7 +294,7 @@ export function ProposalDetailsSidebar() {
                   <div className="space-y-1">
                     <p className="text-xs text-muted-foreground">Approved On</p>
                     <p className="text-sm font-medium text-green-600 dark:text-green-400">
-                      {selectedProposal.approved_at_display || formatDate(selectedProposal.approved_at, { style: 'medium' }) || '-'}
+                      {selectedProposal.approved_at_display || '-'}
                     </p>
                   </div>
                 )}

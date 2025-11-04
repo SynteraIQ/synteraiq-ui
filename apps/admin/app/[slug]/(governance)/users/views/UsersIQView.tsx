@@ -307,31 +307,10 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         }
     }, []);
 
-    // Format date
-    const formatDate = useCallback((date: string | null) => {
-        if (!date) return 'Never';
-        return new Date(date).toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric'
-        });
-    }, []);
-
-    // Format relative time
-    const formatRelativeTime = useCallback((date: string | null) => {
-        if (!date) return 'Never';
-
-        const now = new Date();
-        const then = new Date(date);
-        const diffMs = now.getTime() - then.getTime();
-        const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-        if (diffDays === 0) return 'Today';
-        if (diffDays === 1) return 'Yesterday';
-        if (diffDays < 7) return `${diffDays} days ago`;
-        if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
-        if (diffDays < 365) return `${Math.floor(diffDays / 30)} months ago`;
-        return `${Math.floor(diffDays / 365)} years ago`;
+    // Use backend-provided display fields (backend formats, frontend displays)
+    const getDisplayDate = useCallback((displayField?: string, relativeField?: string) => {
+        // Prefer relative time display, fallback to formatted display, then 'Never'
+        return relativeField || displayField || 'Never';
     }, []);
 
     const columns: LinearTableColumn<User>[] = [
@@ -416,7 +395,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
             label: 'Last Login',
             render: (user: User) => (
                 <div className="text-sm text-foreground/80">
-                    {formatRelativeTime(user.last_login_at)}
+                    {getDisplayDate(user.last_login_at_display, user.last_login_at_relative)}
                 </div>
             )
         }

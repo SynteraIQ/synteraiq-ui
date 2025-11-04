@@ -342,7 +342,7 @@ const EMAIL_NOTIFICATION_NODE_SCHEMA: NodeSchema = {
                     default: 'Email Notification',
                 },
                 emailSubject: {
-                    type: 'string',
+                    type: 'email',
                     required: true,
                     label: 'Email Subject',
                 },

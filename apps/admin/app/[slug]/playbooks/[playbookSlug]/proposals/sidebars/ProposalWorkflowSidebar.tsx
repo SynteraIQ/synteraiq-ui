@@ -4,7 +4,7 @@ import { useMutateSubmitProposal } from "@/src/features/capex/proposals/api/useM
 import { WorkflowVerticalStepsPanel } from '@/src/features/shared/workflow/ui/WorkflowVerticalStepsPanel';
 import { useFetchWorkflowSteps } from '@/src/features/shared/workflow/api/useFetchWorkflowStatus';
 import { showErrorToast } from '@/src/shared/utils/error-handler';
-import { Badge, Button, StatusBadge, formatCurrency, formatDate, useIqPanel, linearTokens } from "@synteraiq/design-system";
+import { Badge, Button, StatusBadge, useIqPanel, linearTokens } from "@synteraiq/design-system";
 import {
     ArrowRight,
     Building2,
@@ -136,10 +136,9 @@ export const ProposalWorkflowSidebar = () => {
                         <div>
                             <span className="text-muted-foreground">Budget: </span>
                             <span className="text-foreground font-semibold text-sm">
-                                {workflowData?.amount_display || 
-                                 (workflowData?.amount ? formatCurrency(workflowData.amount) : null) ||
-                                 formatCurrency(selectedProposal.amount || selectedProposal.total_capex || 0)
-                                }
+                                {workflowData?.amount_display ||
+                                 selectedProposal.amount_display ||
+                                 '—'}
                             </span>
                         </div>
                     </div>
@@ -167,10 +166,8 @@ export const ProposalWorkflowSidebar = () => {
                             <span className="text-muted-foreground">Submitted: </span>
                             <span className="text-foreground font-medium text-xs">
                                 {workflowData?.started_at_display ||
-                                 (selectedProposal.submitted_at ?
-                                    formatDate(selectedProposal.submitted_at, { style: 'short' }) :
-                                    'Draft'
-                                )}
+                                 selectedProposal.submitted_at_display ||
+                                 'Draft'}
                             </span>
                         </div>
                     </div>

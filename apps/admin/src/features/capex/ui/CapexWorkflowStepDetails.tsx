@@ -93,22 +93,9 @@ export function CapexWorkflowStepDetails({ node, executionData, onClose }: Capex
         days_pending,
     } = data;
 
-    // Format dates (prefer display version, fallback to formatting raw date)
-    const formatDate = (dateString?: string, displayString?: string, relativeString?: string) => {
-        if (displayString) return displayString;
-        if (relativeString) return relativeString;
-        if (!dateString) return 'N/A';
-        try {
-            return new Date(dateString).toLocaleDateString('en-IN', {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-            });
-        } catch {
-            return dateString;
-        }
+    // Use backend-formatted display fields (backend formats, frontend displays)
+    const getDisplayDate = (displayString?: string, relativeString?: string) => {
+        return displayString || relativeString || 'N/A';
     };
 
     // Get category badge variant
@@ -349,31 +336,31 @@ export function CapexWorkflowStepDetails({ node, executionData, onClose }: Capex
                             {started_at && (
                                 <div>
                                     <p className="text-xs text-muted-foreground">Started</p>
-                                    <p className="text-sm">{formatDate(started_at, started_at_display, started_at_relative)}</p>
+                                    <p className="text-sm">{getDisplayDate(started_at_display, started_at_relative)}</p>
                                 </div>
                             )}
                             {submitted_at && (
                                 <div>
                                     <p className="text-xs text-muted-foreground">Submitted</p>
-                                    <p className="text-sm">{formatDate(submitted_at)}</p>
+                                    <p className="text-sm">{getDisplayDate(undefined, undefined)}</p>
                                 </div>
                             )}
                             {assigned_on && (
                                 <div>
                                     <p className="text-xs text-muted-foreground">Assigned</p>
-                                    <p className="text-sm">{formatDate(assigned_on, assigned_on_display, assigned_on_relative)}</p>
+                                    <p className="text-sm">{getDisplayDate(assigned_on_display, assigned_on_relative)}</p>
                                 </div>
                             )}
                             {approved_at && (
                                 <div>
                                     <p className="text-xs text-muted-foreground">Approved</p>
-                                    <p className="text-sm">{formatDate(approved_at)}</p>
+                                    <p className="text-sm">{getDisplayDate(undefined, undefined)}</p>
                                 </div>
                             )}
                             {completed_at && (
                                 <div>
                                     <p className="text-xs text-muted-foreground">Completed</p>
-                                    <p className="text-sm">{formatDate(completed_at, completed_at_display, completed_at_relative)}</p>
+                                    <p className="text-sm">{getDisplayDate(completed_at_display, completed_at_relative)}</p>
                                 </div>
                             )}
                         </Card>

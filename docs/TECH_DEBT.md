@@ -54,7 +54,124 @@ const handleEdit = (id: string) => {
 
 ---
 
-#### 2. React Query Cache Invalidation Patterns
+#### 2. Filter and Pagination Implementation
+**Status:** 🔴 Active Issue - Multiple Critical Issues
+**Last Updated:** 2025-11-03
+**Impact:** High - Performance, UX, data inefficiency
+
+**Description:**
+Current filter and pagination implementation has several architectural issues:
+
+1. **Two Competing Filter Components** - Legacy and new implementations exist
+   - `ProposalListFilter.tsx` (legacy): Search + Department + Status
+   - `ProposalListFilter.tsx` in `ProposalsListFilters/`: Search + Status only
+   - Developer confusion about which to use
+   - Department filtering lost in new component
+
+2. **Inefficient Client-Side Filtering** - Filters applied AFTER fetching all data
+   - Fetch 100 proposals from server
+   - Filter client-side to 25 drafts
+   - Wastes bandwidth, misleading totals
+   - Should use server-side filtering
+
+3. **Unused Pagination State** - Context creates pagination state that components ignore
+   ```typescript
+   // ❌ Context sets but never used:
+   const [currentPage, setCurrentPage] = useState(1);
+   const [pageSize, setPageSize] = useState(100);
+
+   // ✅ Components actually use:
+   const [itemsToShow, setItemsToShow] = useState(50);
+   const displayedItems = items.slice(0, itemsToShow);
+   ```
+
+4. **Filters Not Persisted in URL** - Refresh loses filter state
+   - Can't share filtered views
+   - Poor UX for bookmarking
+   - Browser back button doesn't restore filters
+
+5. **Inconsistent Search Implementation**
+   - ✅ Approvals: Debounced search (300ms) + server-side
+   - ❌ Proposals: No debounce, client-side only
+   - Different patterns confuse developers
+
+6. **Missing Filter UI** - No visual indication of active filters
+   - ApprovalsList has no filter chips
+   - ProposalsList has no integrated filter UI
+   - Users unaware of active filters
+
+**Affected Files:**
+- `/src/features/capex/proposals/ui/ProposalsList/ProposalsList.tsx`
+- `/src/features/capex/approvals/ui/ApprovalsList/ApprovalsList.tsx`
+- `/src/capex/providers/ProposalIQContext.tsx`
+- `/src/capex/providers/ApprovalIQContext.tsx`
+- `/src/features/capex/proposals/api/useFetchCapexProposals.ts`
+
+**Current Implementation (Flawed):**
+```typescript
+// ❌ Client-side filtering after fetch
+const filteredProposals = useMemo(() => {
+  if (!activeFilter) return proposals;
+  return proposals.filter(p => p.status === activeFilter);
+}, [proposals, activeFilter]);
+
+// ❌ No URL persistence
+const [activeFilter, setActiveFilter] = useState<string | null>(null);
+
+// ❌ Hardcoded infinite scroll
+const [itemsToShow, setItemsToShow] = useState(50);
+```
+
+**Recommended Pattern:**
+```typescript
+// ✅ Server-side filtering with URL state
+const [searchParams, setSearchParams] = useSearchParams();
+const status = searchParams.get('status') || 'all';
+const search = searchParams.get('search') || '';
+
+// ✅ Pass to API hook
+const { data } = useFetchProposals({
+  status: status !== 'all' ? status : undefined,
+  search: debouncedSearch,
+  page,
+  page_size: 50
+});
+
+// ✅ Use React Query pagination
+const { data, fetchNextPage, hasNextPage } = useInfiniteQuery(...);
+```
+
+**Quick Wins:**
+1. **Unify filter components** (1-2 days)
+   - Keep newer component
+   - Add department filter back
+   - Remove legacy component
+
+2. **Add debounced search to proposals** (2-3 hours)
+   - Copy pattern from ApprovalsList
+   - Use `useDebounce` hook
+
+3. **Add filter UI chips** (1 day)
+   - Show active filters visually
+   - Allow quick removal
+
+4. **Remove unused pagination state** (4 hours)
+   - Clean up dead code in contexts
+
+**Major Refactoring Needed:**
+- [ ] Server-side filtering (1 week)
+- [ ] URL-based filter state (3-4 days)
+- [ ] React Query infinite scroll (2-3 days)
+- [ ] Unified filter component (1-2 days)
+- [ ] Filter UI integration (1-2 days)
+
+**References:**
+- Detailed analysis: `/tmp/filter_pagination_analysis.md`
+- Flow diagrams: `/tmp/filter_pagination_flow.md`
+
+---
+
+#### 3. React Query Cache Invalidation Patterns
 **Status:** 🟡 Needs Standardization
 **Last Updated:** 2025-11-03
 **Impact:** Medium - UI not reflecting server state changes
@@ -83,7 +200,7 @@ onSuccess: (_, variables) => {
 
 ---
 
-#### 3. Dialog State Management
+#### 4. Dialog State Management
 **Status:** 🟢 Pattern Established
 **Last Updated:** 2025-11-03
 **Impact:** High - UI freezing, poor UX
@@ -128,7 +245,7 @@ const handleClose = () => {
 
 ### Medium Priority
 
-#### 4. Type Safety in API Responses
+#### 5. Type Safety in API Responses
 **Status:** 🟡 Ongoing
 **Last Updated:** 2025-11-03
 **Impact:** Medium - Runtime errors, difficult debugging
@@ -148,7 +265,7 @@ API response parsing sometimes uses `Type[Any]` or loose typing, making it diffi
 
 ---
 
-#### 5. Functional Imports
+#### 6. Functional Imports
 **Status:** 🟡 Code Style Issue
 **Last Updated:** 2025-11-03
 **Impact:** Low - Code consistency
@@ -183,7 +300,7 @@ async function someFunction() {
 
 ### Low Priority
 
-#### 6. Test File Organization
+#### 7. Test File Organization
 **Status:** 🟡 Needs Cleanup
 **Last Updated:** 2025-11-03
 **Impact:** Low - Organization only

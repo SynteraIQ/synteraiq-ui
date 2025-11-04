@@ -22,6 +22,16 @@ interface BudgetCheckSectionProps {
   onSelectionsChange: (selections: ProjectSelection[]) => void;
 }
 
+// Preview formatter for amounts (absolute values)
+const previewAmount = (amount: number): string => {
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    notation: 'compact',
+    maximumFractionDigits: 2
+  }).format(amount);
+};
+
 export const BudgetCheckSection = ({
   departmentId,
   fiscalYear,
@@ -63,7 +73,7 @@ export const BudgetCheckSection = ({
           ✅ Sufficient budget available - No cross-utilization needed
         </p>
         <p className="text-xs text-green-700 mt-1">
-          Available: ₹{(budgetCheck.available / 100000).toFixed(2)}L
+          Available: {previewAmount(budgetCheck.available)}
         </p>
       </div>
     );

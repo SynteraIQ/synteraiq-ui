@@ -120,11 +120,15 @@ export const InternalCrossUtilDialog = ({
     onClose();
   };
 
-  const formatCurrency = (amount: number) => {
-    if (amount >= 100) {
-      return `₹${(amount / 100).toFixed(2)}Cr`;
-    }
-    return `₹${amount.toFixed(1)}L`;
+  // Preview formatter for user input calculations (absolute values)
+  // Backend provides absolute values, we format for display
+  const previewAmount = (amount: number): string => {
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      notation: 'compact',
+      maximumFractionDigits: 2
+    }).format(amount);
   };
 
   return (
@@ -145,7 +149,7 @@ export const InternalCrossUtilDialog = ({
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">Shortfall to Cover:</span>
               <span className="text-lg font-bold text-blue-700">
-                {formatCurrency(shortfallAmount)}
+                {previewAmount(shortfallAmount)}
               </span>
             </div>
             <div className="flex items-center justify-between text-sm">
@@ -153,7 +157,7 @@ export const InternalCrossUtilDialog = ({
               <span className={`text-base font-semibold ${
                 isComplete ? 'text-green-600' : remaining < 0 ? 'text-red-600' : 'text-orange-600'
               }`}>
-                {formatCurrency(totalSelected)}
+                {previewAmount(totalSelected)}
               </span>
             </div>
             {!isComplete && (
@@ -162,7 +166,7 @@ export const InternalCrossUtilDialog = ({
                   {remaining > 0 ? 'Still Need:' : 'Over by:'}
                 </span>
                 <span className={`font-semibold ${remaining > 0 ? 'text-orange-600' : 'text-red-600'}`}>
-                  {formatCurrency(Math.abs(remaining))}
+                  {previewAmount(Math.abs(remaining))}
                 </span>
               </div>
             )}
@@ -234,7 +238,7 @@ export const InternalCrossUtilDialog = ({
                               {project.project_no}
                             </span>
                             <span className="text-xs font-medium text-green-700">
-                              Available: {formatCurrency(project.available_budget)}
+                              Available: {project.available_budget_display || '₹0'}
                             </span>
                           </div>
 
@@ -255,7 +259,7 @@ export const InternalCrossUtilDialog = ({
                                 placeholder="0.0"
                               />
                               <span className="text-xs text-muted-foreground">
-                                L (max: {formatCurrency(project.available_budget)})
+                                L (max: {project.available_budget_display || '₹0'})
                               </span>
                             </div>
                           )}
@@ -283,9 +287,9 @@ export const InternalCrossUtilDialog = ({
             className="h-9 text-sm"
           >
             {isValid ? (
-              `Confirm Selections (${formatCurrency(totalSelected)})`
+              `Confirm Selections (${previewAmount(totalSelected)})`
             ) : (
-              `Select Projects (${formatCurrency(totalSelected)} / ${formatCurrency(shortfallAmount)})`
+              `Select Projects (${previewAmount(totalSelected)} / ${previewAmount(shortfallAmount)})`
             )}
           </Button>
         </DialogFooter>

@@ -6,6 +6,19 @@ import { Button, Input, Badge } from '@synteraiq/design-system';
 import { Plus, Trash2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useFetchProjectsWithBudget } from '@/src/features/capex/proposals/api/useFetchProjectsWithBudget';
 
+/**
+ * Preview formatter for user input only (NOT for stored/calculated values)
+ * Uses Intl.NumberFormat for currency-agnostic preview
+ */
+const previewAmount = (value: number): string => {
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    notation: 'compact',
+    maximumFractionDigits: 1
+  }).format(value);
+};
+
 interface ProjectAllocation {
   aop_project_id: string;
   allocated_amount: number;
@@ -129,18 +142,18 @@ export const ProjectAllocationForm = ({
       <div className="flex gap-4 text-sm">
         <div>
           <span className="text-muted-foreground">Requested:</span>{' '}
-          <span className="font-medium">{requestedAmount.toFixed(1)} L</span>
+          <span className="font-medium">{previewAmount(requestedAmount)}</span>
         </div>
         <div>
           <span className="text-muted-foreground">Allocated:</span>{' '}
           <span className={`font-medium ${isFullyAllocated ? 'text-green-600' : 'text-orange-600'}`}>
-            {totalAllocated.toFixed(1)} L
+            {previewAmount(totalAllocated)}
           </span>
         </div>
         {shortfall > 0 && (
           <div>
             <span className="text-muted-foreground">Shortfall:</span>{' '}
-            <span className="font-medium text-red-600">{shortfall.toFixed(1)} L</span>
+            <span className="font-medium text-red-600">{previewAmount(shortfall)}</span>
           </div>
         )}
       </div>
@@ -165,7 +178,7 @@ export const ProjectAllocationForm = ({
               <option value="">Select project...</option>
               {projects.map((project) => (
                 <option key={project.id} value={project.id}>
-                  {project.project_name} ({project.available_budget?.toFixed(1) || 0}L)
+                  {project.project_name} ({project.available_budget_display || '₹0'})
                 </option>
               ))}
             </select>
@@ -210,7 +223,7 @@ export const ProjectAllocationForm = ({
         <p className="text-xs text-green-600">✓ SPG step will auto-complete</p>
       )}
       {shortfall > 0 && (
-        <p className="text-xs text-orange-600">→ SPG must allocate remaining {shortfall.toFixed(1)}L</p>
+        <p className="text-xs text-orange-600">→ SPG must allocate remaining {previewAmount(shortfall)}</p>
       )}
     </div>
   );

@@ -51,7 +51,7 @@ export function DynamicForm({
 
         // Validate field on change if it has been touched
         if (touched[fieldName]) {
-            const error = validateField(fieldName, value, fieldSchema);
+            const error = validateField(fieldName, value, fieldSchema, newFormData);
             setErrors(prev => {
                 const newErrors = { ...prev };
                 if (error) {
@@ -71,7 +71,7 @@ export function DynamicForm({
         setTouched(prev => ({ ...prev, [fieldName]: true }));
 
         const value = formData[fieldName];
-        const error = validateField(fieldName, value, fieldSchema);
+        const error = validateField(fieldName, value, fieldSchema, formData);
 
         setErrors(prev => {
             const newErrors = { ...prev };

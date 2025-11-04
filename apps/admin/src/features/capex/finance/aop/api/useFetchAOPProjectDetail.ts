@@ -17,6 +17,12 @@ interface AOPProjectYear {
   available_budget: number;  // 🆕 Enhancement 2
   allocated_amount: number;
   reserved: number;
+  // Display fields (backend formatted)
+  planned_display: string;
+  actuals_till_date_display: string;
+  likely_display: string;
+  approved_display: string;
+  available_budget_display: string;
 }
 
 interface LinkedProposal {

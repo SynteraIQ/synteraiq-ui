@@ -36,7 +36,7 @@ import { WorkflowSchema } from '@/src/features/shared/workflow-builder/model/wor
 import { useWorkflowSchemaContext } from '@/src/features/shared/workflow-builder/providers/use-workflow-schema-context';
 import { WorkflowSchemaProvider, type NodeActionsCallback } from '@/src/features/shared/workflow-builder/providers/workflow-schema-provider';
 import { WorkflowNodeCreator } from '@/src/features/shared/workflow-builder/providers/workflow-node-creator';
-import { validateAllNodes } from '@/src/features/shared/workflow-builder/utils/workflow-validation';
+import { validateAllNodes, validateWorkflowStructure } from '@/src/features/shared/workflow-builder/utils/workflow-validation';
 import { recalculateLayout } from '@/src/features/shared/workflow-builder/utils/workflow-utils';
 import '@xyflow/react/dist/style.css';
 import { LayoutDirection } from '../../hooks/use-auto-layout';
@@ -398,6 +398,13 @@ function Flow({ workflowSchemaConfig, template, runningWorkflowId, isRunning = f
 
         if (!isValid) {
             toast.error('Please complete all required fields in the workflow');
+            return;
+        }
+
+        // Validate workflow structure
+        const structureValidation = validateWorkflowStructure(currentNodes, workflowSchemaConfig);
+        if (!structureValidation.isValid) {
+            toast.error(structureValidation.errorMessage);
             return;
         }
 

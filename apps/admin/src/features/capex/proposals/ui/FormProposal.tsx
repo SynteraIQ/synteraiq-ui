@@ -1141,7 +1141,14 @@ export const FormProposal = ({
                                             {formData.cross_util_initiator_selections.map((sel: any, idx: number) => (
                                                 <div key={idx} className="flex items-center justify-between text-xs bg-white rounded px-2 py-1.5">
                                                     <span className="text-blue-900 font-medium">{sel.project_name}</span>
-                                                    <span className="text-blue-700 font-semibold">{sel.amount.toFixed(1)} L</span>
+                                                    <span className="text-blue-700 font-semibold">
+                                                        {new Intl.NumberFormat('en-IN', {
+                                                            style: 'currency',
+                                                            currency: 'INR',
+                                                            notation: 'compact',
+                                                            maximumFractionDigits: 1
+                                                        }).format(sel.amount)}
+                                                    </span>
                                                 </div>
                                             ))}
                                         </div>
@@ -1149,7 +1156,12 @@ export const FormProposal = ({
                                             <div className="flex items-center justify-between text-sm">
                                                 <span className="text-blue-800 font-medium">Total:</span>
                                                 <span className="text-blue-900 font-bold">
-                                                    {formData.cross_util_initiator_selections.reduce((sum: number, s: any) => sum + s.amount, 0).toFixed(1)} L
+                                                    {new Intl.NumberFormat('en-IN', {
+                                                        style: 'currency',
+                                                        currency: 'INR',
+                                                        notation: 'compact',
+                                                        maximumFractionDigits: 1
+                                                    }).format(formData.cross_util_initiator_selections.reduce((sum: number, s: any) => sum + s.amount, 0))}
                                                 </span>
                                             </div>
                                         </div>

@@ -271,11 +271,19 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
         // Add "Configure/Edit Conditionals" action (only in builder mode and if conditionals are configured)
         if (!readonly && currentNode && nodeSchema?.conditionals && openConditionalPanel) {
             const hasConditionals = !!currentNode.data.conditionals;
+            
+            // Check if this node has any outgoing connections
+            const hasOutgoingConnections = edges.some(edge => edge.source === id);
+            
             actions.push({
                 label: hasConditionals ? 'Edit Conditionals' : 'Configure Conditionals',
                 icon: <Workflow className="h-4 w-4" />,
                 onClick: () => openConditionalPanel(id),
                 variant: 'default' as const,
+                disabled: hasOutgoingConnections,
+                disabledReason: hasOutgoingConnections 
+                    ? 'Remove all outgoing connections to configure conditionals' 
+                    : undefined,
             });
         }
 
@@ -295,7 +303,7 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
         }
 
         return actions;
-    }, [onNodeActions, currentNode, proposalExecutionData, readonly, handleDuplicate, canDuplicate, nodeSchema, openConditionalPanel, id]);
+    }, [onNodeActions, currentNode, proposalExecutionData, readonly, handleDuplicate, canDuplicate, nodeSchema, openConditionalPanel, id, edges]);
 
     /**
      * Handle form cancel

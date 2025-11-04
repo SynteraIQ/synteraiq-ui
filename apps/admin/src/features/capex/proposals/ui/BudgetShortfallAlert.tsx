@@ -27,15 +27,14 @@ export const BudgetShortfallAlert = ({
   onInternalSelected,
   departmentId,
 }: BudgetShortfallAlertProps) => {
-  const formatCurrency = (amount: number) => {
-    // Amount is already in lacs from backend (AOPMapper converts it)
-    // Just format it nicely
-    if (amount >= 100) {
-      // >= 100 lacs = 1 crore, show in crores
-      return `₹${(amount / 100).toFixed(2)}Cr`;
-    }
-    // Show in lacs
-    return `₹${amount.toFixed(2)}L`;
+  // Preview formatter for absolute values (backend provides absolute amounts)
+  const previewAmount = (amount: number): string => {
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      notation: 'compact',
+      maximumFractionDigits: 2
+    }).format(amount);
   };
 
   return (
@@ -46,15 +45,15 @@ export const BudgetShortfallAlert = ({
         <div className="grid grid-cols-3 gap-2 text-xs">
           <div>
             <div className="text-amber-600 font-medium">Available Budget</div>
-            <div className="font-semibold">{formatCurrency(availableBudget)}</div>
+            <div className="font-semibold">{previewAmount(availableBudget)}</div>
           </div>
           <div>
             <div className="text-amber-600 font-medium">Requested Amount</div>
-            <div className="font-semibold">{formatCurrency(requestedAmount)}</div>
+            <div className="font-semibold">{previewAmount(requestedAmount)}</div>
           </div>
           <div>
             <div className="text-red-600 font-medium">Shortfall</div>
-            <div className="font-semibold text-red-700">{formatCurrency(shortfall)}</div>
+            <div className="font-semibold text-red-700">{previewAmount(shortfall)}</div>
           </div>
         </div>
 

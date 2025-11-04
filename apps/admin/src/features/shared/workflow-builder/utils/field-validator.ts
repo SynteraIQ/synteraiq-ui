@@ -1,25 +1,54 @@
 import { DataFieldSchema, NodeDataSchema } from '../model/workflow-schema.types';
 
 /**
+ * Checks if validation should be applied based on requiredWhen condition
+ * 
+ * @param fieldSchema - The schema definition for the field
+ * @param data - The complete form data
+ * @returns True if validation should be applied
+ */
+function shouldValidateField(
+    fieldSchema: DataFieldSchema,
+    data: Record<string, unknown>
+): boolean {
+    // If no requiredWhen condition, always validate
+    if (!fieldSchema.validation?.requiredWhen) {
+        return true;
+    }
+
+    const { field, value } = fieldSchema.validation.requiredWhen;
+    
+    // Only validate if the condition is met
+    return data[field] === value;
+}
+
+/**
  * Validates a single field against its schema definition
  * 
  * @param fieldName - The name of the field being validated
  * @param value - The current value of the field
  * @param schema - The schema definition for this field
+ * @param allData - Complete form data for checking requiredWhen conditions (optional)
  * @returns Error message if validation fails, null if valid
  */
 export function validateField(
     fieldName: string,
     value: unknown,
-    schema: DataFieldSchema
+    schema: DataFieldSchema,
+    allData?: Record<string, unknown>
 ): string | null {
-    // Check required fields
-    if (schema.required && (value === undefined || value === null || value === '')) {
+    // Check if field should be treated as required due to requiredWhen condition
+    const isConditionallyRequired = schema.validation?.requiredWhen && allData
+        ? allData[schema.validation.requiredWhen.field] === schema.validation.requiredWhen.value
+        : false;
+    
+    // Check required fields (including conditionally required)
+    if ((schema.required || isConditionallyRequired) && (value === undefined || value === null || value === '')) {
         return `${schema.label} is required`;
     }
 
     // Skip validation for optional empty fields
-    if (!schema.required && (value === undefined || value === null || value === '')) {
+    if (!schema.required && !isConditionallyRequired && (value === undefined || value === null || value === '')) {
         return null;
     }
 
@@ -53,6 +82,16 @@ export function validateField(
         }
         if (schema.validation?.max !== undefined && numValue > schema.validation.max) {
             return `${schema.label} must be at most ${schema.validation.max}`;
+        }
+    }
+
+    // Type-specific validation for arrays (multiselect fields)
+    if (schema.type === 'multiselect' && Array.isArray(value)) {
+        if (schema.validation?.minLength !== undefined && value.length < schema.validation.minLength) {
+            return `${schema.label} must have at least ${schema.validation.minLength} item(s)`;
+        }
+        if (schema.validation?.maxLength !== undefined && value.length > schema.validation.maxLength) {
+            return `${schema.label} must have at most ${schema.validation.maxLength} item(s)`;
         }
     }
 
@@ -113,8 +152,13 @@ export function validateForm(
 
     // Validate each field defined in the schema
     Object.entries(dataSchema.fields).forEach(([fieldName, fieldSchema]) => {
+        // Skip validation if conditional requirement is not met
+        if (!shouldValidateField(fieldSchema, data)) {
+            return;
+        }
+        
         const value = data[fieldName];
-        const error = validateField(fieldName, value, fieldSchema);
+        const error = validateField(fieldName, value, fieldSchema, data);
         if (error) {
             errors[fieldName] = error;
         }

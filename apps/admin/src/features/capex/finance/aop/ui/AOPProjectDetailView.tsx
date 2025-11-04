@@ -174,13 +174,13 @@ export const AOPProjectDetailView = ({ projectId, playbookSlug = 'capex', worksp
                 {project.years.map((year) => (
                   <tr key={year.fiscal_year} className="border-b last:border-0">
                     <td className="py-3 font-medium">FY {year.fiscal_year}</td>
-                    <td className="py-3 text-right">{formatAmount(year.planned)}</td>
-                    <td className="py-3 text-right">{formatAmount(year.actuals_till_date)}</td>
-                    <td className="py-3 text-right">{formatAmount(year.likely)}</td>
-                    <td className="py-3 text-right">{formatAmount(year.approved)}</td>
+                    <td className="py-3 text-right">{year.planned_display}</td>
+                    <td className="py-3 text-right">{year.actuals_till_date_display}</td>
+                    <td className="py-3 text-right">{year.likely_display}</td>
+                    <td className="py-3 text-right">{year.approved_display}</td>
                     <td className="py-3 text-right">
                       <span className="font-semibold text-green-600">
-                        {formatAmount(year.available_budget)}
+                        {year.available_budget_display}
                       </span>
                     </td>
                   </tr>
@@ -260,15 +260,5 @@ const getPriorityVariant = (priority: string): 'default' | 'destructive' | 'outl
   if (p === 'critical' || p === 'high') return 'destructive';
   if (p === 'medium') return 'default';
   return 'outline';
-};
-
-const formatAmount = (amount: number) => {
-  if (amount >= 10000000) {
-    return `₹${(amount / 10000000).toFixed(2)} Cr`;
-  } else if (amount >= 100000) {
-    return `₹${(amount / 100000).toFixed(2)} L`;
-  } else {
-    return `₹${amount.toLocaleString('en-IN')}`;
-  }
 };
 

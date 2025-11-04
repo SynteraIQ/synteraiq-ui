@@ -126,7 +126,7 @@ export function BudgetAllocationsView() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <MetricCard
             label="Total Budget"
-            value={allocationsData?.summary.total_budget_display || '₹0'}
+            value={allocationsData?.summary?.total_budget_display || '₹0'}
             icon={<DollarSign className="h-4 w-4" />}
             badge={{
               text: `FY ${fiscalYear}`,
@@ -136,7 +136,7 @@ export function BudgetAllocationsView() {
 
           <MetricCard
             label="Allocated"
-            value={allocationsData?.summary.total_allocated_display || '₹0'}
+            value={allocationsData?.summary?.total_allocated_display || '₹0'}
             subtext="From approved proposals"
             progress={{
               value: summary.total > 0 ? (summary.allocated / summary.total) * 100 : 0,
@@ -146,7 +146,7 @@ export function BudgetAllocationsView() {
 
           <MetricCard
             label="Reserved"
-            value={allocationsData?.summary.total_reserved_display || '₹0'}
+            value={allocationsData?.summary?.total_reserved_display || '₹0'}
             subtext="From pending proposals"
             progress={{
               value: summary.total > 0 ? (summary.reserved / summary.total) * 100 : 0,
@@ -156,7 +156,7 @@ export function BudgetAllocationsView() {
 
           <MetricCard
             label="Available"
-            value={allocationsData?.summary.total_available_display || '₹0'}
+            value={allocationsData?.summary?.total_available_display || '₹0'}
             subtext="Remaining budget"
             badge={{
               text: summary.total > 0 ? `${((summary.available / summary.total) * 100).toFixed(0)}%` : '0%',

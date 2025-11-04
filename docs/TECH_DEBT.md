@@ -163,16 +163,65 @@ const { data, fetchNextPage, hasNextPage } = useInfiniteQuery(...);
    - ✅ Cleaned 62 lines of dead code
    - ✅ Reduced context re-render dependencies
 
-**Major Refactoring Needed:**
-- [ ] Server-side filtering (1 week)
-- [ ] URL-based filter state (3-4 days)
-- [ ] React Query infinite scroll (2-3 days)
-- [ ] Unified filter component (1-2 days)
-- [ ] Filter UI integration (1-2 days)
+**Major Refactoring Needed - Metadata-Driven Architecture:**
+
+**STRATEGY: Implement metadata-driven filter system instead of hardcoded filters**
+
+This approach eliminates hardcoded filter options and enables dynamic, self-documenting APIs:
+
+**Phase 1: Backend Metadata Service (1 week)**
+- [ ] Create `FilterMetadataService` in `core_platform/services/search/`
+- [ ] Define `FilterDescriptor`, `SearchMetadata`, `ResourceMetadata` models
+- [ ] Implement resource metadata registry
+- [ ] Create metadata endpoints: `GET /api/v1/metadata/{resource_name}`
+- [ ] Define proposal resource metadata with filters:
+  - Status (enum): draft, pending_approval, approved, rejected, on_hold
+  - Department (reference): Fetch from departments endpoint
+  - Priority (enum): high, medium, low
+  - Category (enum): budgeted, unbudgeted
+  - Amount (number-range): min/max with currency format
+  - Date ranges: created_at, updated_at
+- [ ] Add metadata endpoints to API router
+
+**Phase 2: Frontend Metadata Integration (3-4 days)**
+- [ ] Create `useResourceMetadata` hook to fetch metadata
+- [ ] Create filter type components:
+  - `EnumFilter` - Single/multi-select dropdowns
+  - `NumberRangeFilter` - Min/max inputs with sliders
+  - `DateRangeFilter` - Date pickers with presets
+  - `ReferenceFilter` - Autocomplete from related resources
+- [ ] Create `DynamicFilterBar` component that builds UI from metadata
+- [ ] Add filter chips showing active filters
+- [ ] Implement "Clear all filters" functionality
+
+**Phase 3: Server-Side Filtering (1 week)**
+- [ ] Update API hooks to pass filters to backend
+- [ ] Update backend search endpoints to apply filters server-side
+- [ ] Implement proper pagination with cursor/offset
+- [ ] Add filter count/aggregations to responses
+
+**Phase 4: URL State Persistence (2-3 days)**
+- [ ] Use URL search params for filter state
+- [ ] Implement filter serialization/deserialization
+- [ ] Support shareable filtered views
+- [ ] Browser back/forward support
+
+**Benefits of Metadata-Driven Approach:**
+- ✅ Self-documenting APIs - Frontend discovers capabilities automatically
+- ✅ No frontend changes needed when adding new filters
+- ✅ Consistent UX across all list pages
+- ✅ Type-safe filter inputs with validation
+- ✅ Easy to extend with new filter types
+- ✅ Backend controls what's filterable (security + performance)
+
+**Design Reference:**
+- Comprehensive design doc: `/docs/api/SEARCH_FILTER_METADATA_DESIGN.md` (1357 lines)
+- Includes: API contracts, data models, implementation guides, examples
 
 **References:**
 - Detailed analysis: `/tmp/filter_pagination_analysis.md`
 - Flow diagrams: `/tmp/filter_pagination_flow.md`
+- Design document: `/docs/api/SEARCH_FILTER_METADATA_DESIGN.md`
 
 ---
 

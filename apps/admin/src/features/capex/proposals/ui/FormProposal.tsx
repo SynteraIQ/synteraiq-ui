@@ -173,17 +173,24 @@ export const FormProposal = ({
         if (isEditMode && !isLoadingProposal && existingProposal && !isFormInitialized) {
             // Determine if proposal is budgeted
             const isBudgeted = existingProposal.category === 'budgeted';
-            
+
+            // Wait for departments to load before initializing form (always required)
+            if (isLoadingDepartments) {
+                console.log('📝 Edit Mode: Waiting for departments to load...');
+                return;
+            }
+
             // For budgeted proposals, wait for AOP projects to load before initializing form
             if (isBudgeted && isLoadingAOP) {
                 console.log('📝 Edit Mode: Waiting for AOP projects to load...');
                 return;
             }
-            
+
             console.log('📝 Edit Mode: Initializing form with proposal data', {
                 category: existingProposal.category,
                 isBudgeted,
-                aop_project_id: existingProposal.aop_project_id
+                aop_project_id: existingProposal.aop_project_id,
+                department_id: existingProposal.department_id
             });
             
             // For budgeted proposals, get the name from the selected AOP project
@@ -232,7 +239,7 @@ export const FormProposal = ({
             
             setIsFormInitialized(true);
         }
-    }, [isEditMode, existingProposal, isLoadingProposal, isLoadingAOP, reset, setValue, aopProjects.length, isFormInitialized]);
+    }, [isEditMode, existingProposal, isLoadingProposal, isLoadingDepartments, isLoadingAOP, reset, setValue, aopProjects.length, isFormInitialized]);
 
     // Reset initialization flag when proposal ID changes
     useEffect(() => {
@@ -870,13 +877,25 @@ export const FormProposal = ({
     // Removed automatic autofill on attachment upload
     // User must explicitly click the Smart Autofill button
 
-    // In edit mode, show loading only while fetching proposal data
-    if (isEditMode && isLoadingProposal) {
+    // In edit mode, show loading while fetching proposal data or required dependencies
+    if (isEditMode && (isLoadingProposal || !isFormInitialized)) {
+        // Determine what we're waiting for
+        let loadingMessage = 'Loading proposal...';
+        if (!isLoadingProposal && existingProposal) {
+            if (isLoadingDepartments) {
+                loadingMessage = 'Loading departments...';
+            } else if (existingProposal.category === 'budgeted' && isLoadingAOP) {
+                loadingMessage = 'Loading AOP projects...';
+            } else {
+                loadingMessage = 'Initializing form...';
+            }
+        }
+
         return (
             <div className="px-6 py-4 flex items-center justify-center min-h-[400px]">
                 <div className="flex flex-col items-center gap-3">
                     <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                    <p className="text-sm text-muted-foreground">Loading proposal...</p>
+                    <p className="text-sm text-muted-foreground">{loadingMessage}</p>
                 </div>
             </div>
         );

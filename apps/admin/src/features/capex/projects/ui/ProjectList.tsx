@@ -1,5 +1,5 @@
 import { AopProject } from '@/src/features/capex/projects/model/types';
-import { Badge, Button, formatCurrency, getStatusBadgeVariant, type SemanticStatus, linearTokens, LinearTableColumn } from "@synteraiq/design-system";
+import { Badge, Button, getStatusBadgeVariant, type SemanticStatus, linearTokens, LinearTableColumn } from "@synteraiq/design-system";
 import { FolderOpen, Info } from 'lucide-react';
 import React, { useState, useMemo } from 'react';
 
@@ -46,7 +46,7 @@ export function ProjectList({
       label: 'Budget',
       render: (project: AopProject) => (
         <span className="text-sm font-medium text-foreground">
-          {project.total_budget_display || project.budgetDisplay || formatCurrency(project.total_budget || 0)}
+          {project.total_budget_display || project.budgetDisplay || '₹0'}
         </span>
       )
     },

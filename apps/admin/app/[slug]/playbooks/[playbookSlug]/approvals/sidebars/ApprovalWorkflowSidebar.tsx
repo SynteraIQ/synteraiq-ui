@@ -3,7 +3,7 @@
 import { ApprovalActions } from '@/src/features/capex/approvals/model/types';
 import { WorkflowVerticalStepsPanel } from '@/src/features/shared/workflow/ui/WorkflowVerticalStepsPanel';
 import { AmountWithThreshold } from '@/src/features/capex/approvals/ui/AmountWithThreshold/AmountWithThreshold';
-import { beautifyText, Button, StatusBadge, When, Badge, formatDate, formatCurrency } from '@synteraiq/design-system';
+import { beautifyText, Button, StatusBadge, When, Badge } from '@synteraiq/design-system';
 import { CheckCircle, FileText, PauseCircle, XCircle, Play, User, Calendar, Building2, Hash, Layers } from 'lucide-react';
 import { useApprovalIQ } from '@/src/capex/providers/ApprovalIQContext';
 import { useEffect } from 'react';
@@ -79,18 +79,9 @@ export function ApprovalWorkflowSidebar() {
             <Hash className="h-3.5 w-3.5 text-muted-foreground" />
             <div>
               <span className="text-muted-foreground">Amount: </span>
-              {(selectedApproval as any).amount_display ? (
-                <span className="text-foreground font-semibold">
-                  {(selectedApproval as any).amount_display}
-                </span>
-              ) : (
-                <span className="text-foreground font-semibold">
-                  {selectedApproval.amount ?
-                    formatCurrency(selectedApproval.amount) :
-                    'N/A'
-                  }
-                </span>
-              )}
+              <span className="text-foreground font-semibold">
+                {(selectedApproval as any).amount_display || 'N/A'}
+              </span>
             </div>
           </div>
 
@@ -115,10 +106,7 @@ export function ApprovalWorkflowSidebar() {
             <div>
               <span className="text-muted-foreground">Submitted: </span>
               <span className="text-foreground font-medium">
-                {selectedApproval.submitted_at ?
-                  formatDate(selectedApproval.submitted_at, { style: 'short' }) :
-                  'Not submitted'
-                }
+                {selectedApproval.submitted_at_display || 'Not submitted'}
               </span>
             </div>
           </div>
@@ -232,8 +220,7 @@ export function ApprovalWorkflowSidebar() {
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Available Budget:</span>
                     <span className="text-foreground font-medium">
-                      {selectedApproval.proposal_details.budget_available_display || 
-                       formatCurrency(selectedApproval.proposal_details.budget_available)}
+                      {selectedApproval.proposal_details.budget_available_display || '₹0'}
                     </span>
                   </div>
                 )}

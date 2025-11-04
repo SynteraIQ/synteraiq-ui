@@ -1,4 +1,4 @@
-import { Loading, beautifyText, cn, formatDateCompact, Badge, formatCurrency, Button } from "@synteraiq/design-system";
+import { Loading, beautifyText, cn, Badge, Button } from "@synteraiq/design-system";
 import { Check, Clock, X, Minus, CircleDot, AlertCircle, CalendarClock, UserCheck, XCircle, AlertTriangle, ExternalLink } from "lucide-react";
 import { useFetchWorkflowSteps } from "../api/useFetchWorkflowStatus";
 import { buildFormattedWorkflowSteps } from "../utils/step-utils";
@@ -172,7 +172,7 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                             ) : (
                                                 <div className="flex items-center gap-1 text-xs text-muted-foreground">
                                                     <CalendarClock className="h-3 w-3" />
-                                                    <span>Due: {step.due_date_display || (step.due_date ? formatDateCompact(step.due_date) : '')}</span>
+                                                    <span>Due: {step.due_date_display || '-'}</span>
                                                 </div>
                                             )}
                                         </div>
@@ -208,10 +208,7 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                 <div className="flex grid grid-cols-1 xl:grid-cols-2 gap-2">
                                     <ListItem label="Assigned On">
                                         <div className="space-y-0.5">
-                                            <div>{step.assigned_on_display || 
-                                                 (step.assigned_on ? formatDateCompact(step.assigned_on) : 
-                                                  step.started_at_display || 
-                                                  (step.started_at ? formatDateCompact(step.started_at) : '-'))}</div>
+                                            <div>{step.assigned_on_display || step.started_at_display || '-'}</div>
                                             {step.assigned_on_relative && (
                                                 <div className="text-[10px] text-muted-foreground/70">
                                                     {step.assigned_on_relative}
@@ -244,7 +241,7 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                             </div>
                                         </ListItem>
                                     ) : (
-                                        <ListItem label="Completed On">{step.completed_at_display || (step.completed_at ? formatDateCompact(step.completed_at) : '-')}</ListItem>
+                                        <ListItem label="Completed On">{step.completed_at_display || '-'}</ListItem>
                                     )}
 
                                     {/* Step Context Info - Subtle display */}
@@ -319,17 +316,17 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                                             const metadata = step.context?.metadata || step.metadata || {};
                                                             return (
                                                                 <>
-                                                                    {metadata.required_amount && (
+                                                                    {metadata.required_amount_display && (
                                                                         <ListItem label="Required Amount">
                                                                             <span className="font-medium text-green-700 dark:text-green-400">
-                                                                                {formatCurrency(metadata.required_amount)}
+                                                                                {metadata.required_amount_display}
                                                                             </span>
                                                                         </ListItem>
                                                                     )}
-                                                                    {metadata.shortfall_amount !== undefined && metadata.shortfall_amount > 0 && (
+                                                                    {metadata.shortfall_amount_display && (
                                                                         <ListItem label="Shortfall Amount">
                                                                             <span className="font-medium text-red-700 dark:text-red-400">
-                                                                                {formatCurrency(metadata.shortfall_amount)}
+                                                                                {metadata.shortfall_amount_display}
                                                                             </span>
                                                                         </ListItem>
                                                                     )}

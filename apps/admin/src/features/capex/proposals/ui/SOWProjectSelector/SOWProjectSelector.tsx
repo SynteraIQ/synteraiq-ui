@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useParams } from 'next/navigation';
-import { Button, Card, Label, Input, cn, formatCurrency } from '@synteraiq/design-system';
+import { Button, Card, Label, Input, cn } from '@synteraiq/design-system';
 import { FileText, Loader2, ArrowRight, Building2, CreditCard, CheckCircle, Plus } from 'lucide-react';
 import { useFetchProjects } from '@/src/features/capex/projects/api/useFetchProjects';
 import { useChat } from '@synteraiq/design-system';
@@ -65,7 +65,7 @@ export function SOWProjectSelector({ onProjectSelect }: SOWProjectSelectorProps)
       }
       
       // Send to backend with project information and budget
-      const prompt = `Generate Statement of Work for ${projectInfo}${budget ? `, Budget: ₹${formatCurrency(parseFloat(budget))}` : ''}`;
+      const prompt = `Generate Statement of Work for ${projectInfo}${budget ? `, Budget: ₹${budget}` : ''}`;
       await sendMessage(prompt);
       
       // Callback if provided
@@ -130,9 +130,7 @@ export function SOWProjectSelector({ onProjectSelect }: SOWProjectSelectorProps)
                     <div className="flex items-center gap-1 mt-1">
                       <CreditCard className="w-2.5 h-2.5 text-muted-foreground" />
                       <span className="text-[10px] font-medium">
-                        ₹{formatCurrency(
-                          project.total_budget || project.planned || 0
-                        )}
+                        {project.total_budget_display || project.budgetDisplay || '₹0'}
                       </span>
                     </div>
                   </div>
@@ -207,7 +205,7 @@ export function SOWProjectSelector({ onProjectSelect }: SOWProjectSelectorProps)
           </div>
           {customBudget && (
             <p className="text-[10px] text-muted-foreground">
-              Budget: ₹{formatCurrency(parseFloat(customBudget || '0'))}
+              Budget: ₹{parseFloat(customBudget || '0').toLocaleString('en-IN')}
             </p>
           )}
         </Card>
@@ -223,11 +221,9 @@ export function SOWProjectSelector({ onProjectSelect }: SOWProjectSelectorProps)
               </span>
             </p>
             <p className="text-xs font-medium">
-              ₹{formatCurrency(
-                projects.find(p => p.id === selectedProjectId)?.total_budget || 
-                projects.find(p => p.id === selectedProjectId)?.planned || 
-                0
-              )}
+              {projects.find(p => p.id === selectedProjectId)?.total_budget_display ||
+               projects.find(p => p.id === selectedProjectId)?.budgetDisplay ||
+               '₹0'}
             </p>
           </div>
         </Card>

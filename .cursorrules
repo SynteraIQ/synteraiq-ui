@@ -123,6 +123,42 @@
 2. Use React Query hooks for API calls
 3. Follow spacing/typography rules exactly
 
+## Feature-Specific Documentation
+
+### WorkflowBuilder
+**Backend Integration Guide:** `apps/admin/src/features/shared/workflow-builder/WORKFLOW_BUILDER_BACKEND_GUIDE.md`
+
+The WorkflowBuilder is a schema-driven visual workflow design system. When working with workflows:
+
+**Key Concepts:**
+- **Schema-Driven**: All node types, validation, and behavior are defined in WorkflowSchema
+- **Group Nodes**: Regular nodes with `type: "group"` - children reference them via `parentId`
+- **Dynamic Forms**: Configuration panels auto-generate from DataFieldSchema definitions
+- **Conditionals**: Zapier-style OR/AND logic for branching workflows
+- **Parallel Execution**: Nodes at the same hierarchical level execute simultaneously
+
+**Backend Integration:**
+- Read the full guide for schema structure, execution visualization, and API contracts
+- Group nodes don't have a `children` array - child nodes use `parentId` to reference the group
+- Child node positions are relative to their parent group's position
+- Execution status updates use standard workflow statuses (COMPLETED, FAILED, RUNNING, etc.)
+- Status mapping in nodeSchema customizes how statuses display (e.g., "Approved" vs "Completed")
+
+**When to Reference:**
+- Creating new node types or workflow schemas
+- Implementing backend workflow execution logic
+- Adding execution status visualization
+- Understanding conditional branching or parallel execution
+
+**IMPORTANT - Keep Documentation Updated:**
+When making changes to the WorkflowBuilder system, you MUST update the documentation:
+- Adding new node types? Update the schema definition examples
+- Changing execution behavior? Update the execution visualization section
+- Modifying data structures? Update the backend integration points
+- Adding new features? Add them to the core features section
+
+The documentation is located at `apps/admin/src/features/shared/workflow-builder/WORKFLOW_BUILDER_BACKEND_GUIDE.md` - keep it in sync with code changes so backend developers have accurate integration information.
+
 ## TypeScript Guidelines
 
 ### Strict TypeScript Usage

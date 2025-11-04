@@ -14,9 +14,6 @@ interface ApprovalIQContextType {
   approvals: Approval[];
   paginatedApprovals: Approval[];
   selectedApproval: Approval | null;
-  currentPage: number;
-  totalPages: number;
-  pageSize: number;
   totalCount: number;
   isLoading: boolean;
   searchQuery: string;
@@ -27,8 +24,6 @@ interface ApprovalIQContextType {
   handleApprovalClick: (approval: Approval) => void;
   handleApprovalAction: (approval: Approval, action: ApprovalAction) => void;
   handleDetailsTabClick: () => void;
-  handlePageChange: (page: number) => void;
-  handlePageSizeChange: (pageSize: number) => void;
   setSelectedApproval: (approval: Approval | null) => void;
 }
 
@@ -40,18 +35,17 @@ interface ApprovalIQProviderProps {
 
 export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   const { updateActiveView, viewProps } = useIqPanel();
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(100); // Max allowed by backend for client-side filtering (Linear-style)
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
-  
+
   // Debounce search query
   const debouncedSearch = useDebounce(searchQuery, 300);
-  
+
   // Fetch approvals - get more items for client-side filtering
+  // Note: We fetch a large page size (100) for client-side filtering/infinite scroll
   const { data: approvalsResponse, isLoading: isLoadingFetch, refetch } = useApprovalList({
-    page: currentPage,
-    page_size: pageSize,
+    page: 1,
+    page_size: 100,
     search: debouncedSearch
   });
   const { mutateAsync: executeApprovalAction, isPending: isSubmitting } = useApprovalAction();
@@ -59,7 +53,6 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   // Ensure approvals is always an array
   const items = approvalsResponse?.items;
   const approvals = Array.isArray(items) ? items : [];
-  const totalPages = approvalsResponse?.total_pages ?? 1;
   const totalCount = approvalsResponse?.total ?? 0;
   const isLoadingTotal = isLoadingFetch || isSubmitting;
 
@@ -153,18 +146,8 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   });
 
   // Memoize callback functions to prevent infinite re-renders
-  const handlePageChange = useCallback((page: number) => {
-    setCurrentPage(page);
-  }, []);
-
-  const handlePageSizeChange = useCallback((newPageSize: number) => {
-    setPageSize(newPageSize);
-    setCurrentPage(1); // Reset to first page when page size changes
-  }, []);
-
   const handleSearchChange = useCallback((query: string) => {
     setSearchQuery(query);
-    setCurrentPage(1); // Reset to first page when searching
   }, []);
 
   const handleFilterChange = useCallback((filter: string | null) => {
@@ -215,9 +198,6 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     approvals: approvals,
     paginatedApprovals: filteredApprovals, // Use filtered approvals
     selectedApproval: iqState.selectedItem,
-    currentPage,
-    totalPages,
-    pageSize,
     totalCount,
     isLoading: iqState.isLoading,
     searchQuery,
@@ -228,8 +208,6 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     handleApprovalClick: iqState.handleItemClick,
     handleApprovalAction,
     handleDetailsTabClick: iqState.handleDetailsTabClick,
-    handlePageChange,
-    handlePageSizeChange,
     setSelectedApproval: iqState.setSelectedItem,
   }), [
     approvals,
@@ -239,17 +217,12 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     iqState.handleItemClick,
     iqState.handleDetailsTabClick,
     iqState.setSelectedItem,
-    currentPage,
-    totalPages,
-    pageSize,
     totalCount,
     searchQuery,
     handleSearchChange,
     activeFilter,
     handleFilterChange,
     handleApprovalAction,
-    handlePageChange,
-    handlePageSizeChange,
   ]);
 
   return (

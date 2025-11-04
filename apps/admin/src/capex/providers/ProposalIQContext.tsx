@@ -14,9 +14,6 @@ interface ProposalIQContextType {
   proposals: Proposal[];
   paginatedProposals: Proposal[];
   selectedProposal: Proposal | null;
-  currentPage: number;
-  totalPages: number;
-  pageSize: number;
   totalCount: number;
   isLoading: boolean;
   searchQuery: string;
@@ -28,8 +25,6 @@ interface ProposalIQContextType {
   setFiscalYear: (fiscalYear: string) => void;
   handleProposalClick: (proposal: Proposal) => void;
   handleDetailsTabClick: () => void;
-  handlePageChange: (page: number) => void;
-  handlePageSizeChange: (pageSize: number) => void;
   setSelectedProposal: (proposal: Proposal | null) => void;
 }
 
@@ -40,8 +35,6 @@ interface ProposalIQProviderProps {
 }
 
 export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(100); // Max allowed by backend for client-side filtering (Linear-style)
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const [fiscalYear, setFiscalYear] = useState<string>(getCurrentFiscalYear());
@@ -81,18 +74,18 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     return capexPlaybook?.id;
   }, [isNewRouting, playbookFromRoute, playbookIdFromUrl, playbooks]);
 
-  // Fetch proposals with pagination, playbook filter, and search
+  // Fetch proposals with playbook filter and search
   // Note: playbookSlug is automatically retrieved from usePlaybookRoute() inside useFetchCapexProposals
+  // Note: We fetch a large page size (100) for client-side filtering/infinite scroll
   const { data: proposalsResponse, isLoading } = useFetchCapexProposals({
-    page: currentPage,
-    page_size: pageSize,
+    page: 1,
+    page_size: 100,
     search: debouncedSearch
   });
 
   // Ensure proposals is always an array
   const items = proposalsResponse?.items;
   const proposals = Array.isArray(items) ? items : [];
-  const totalPages = proposalsResponse?.total_pages ?? 1;
   const totalCount = proposalsResponse?.total ?? 0;
 
   // Filter proposals based on active filter
@@ -166,15 +159,6 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   });
 
   // Memoize callback functions to prevent infinite re-renders
-  const handlePageChange = useCallback((page: number) => {
-    setCurrentPage(page);
-  }, []);
-
-  const handlePageSizeChange = useCallback((newPageSize: number) => {
-    setPageSize(newPageSize);
-    setCurrentPage(1); // Reset to first page when page size changes
-  }, []);
-
   const handleFilterChange = useCallback((filter: string | null) => {
     setActiveFilter(filter);
   }, []);
@@ -184,9 +168,6 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     proposals: proposals,
     paginatedProposals: filteredProposals, // Use filtered proposals
     selectedProposal: iqState.selectedItem,
-    currentPage,
-    totalPages,
-    pageSize,
     totalCount,
     isLoading: iqState.isLoading,
     searchQuery,
@@ -198,8 +179,6 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     setFiscalYear,
     handleProposalClick: iqState.handleItemClick,
     handleDetailsTabClick: iqState.handleDetailsTabClick,
-    handlePageChange,
-    handlePageSizeChange,
     setSelectedProposal: iqState.setSelectedItem,
   }), [
     proposals,
@@ -209,16 +188,11 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     iqState.handleItemClick,
     iqState.handleDetailsTabClick,
     iqState.setSelectedItem,
-    currentPage,
-    totalPages,
-    pageSize,
     totalCount,
     searchQuery,
     activeFilter,
     handleFilterChange,
     fiscalYear,
-    handlePageChange,
-    handlePageSizeChange,
   ]);
 
   return (

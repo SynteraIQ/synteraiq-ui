@@ -22,29 +22,28 @@ export const useFetchBudgetAllocations = (params: AllocationQueryParams) => {
 
       const apiResponse = await response.json();
 
-      // Extract pagination metadata from response
+      // Extract metadata from response
       const pagination = apiResponse.meta?.pagination;
+      const summary = apiResponse.meta?.summary;
 
       // Handle both response formats:
       // 1. Direct array: { data: [...] }
-      // 2. Object with allocations: { data: { allocations: [...], summary: {...} } }
+      // 2. Object with allocations: { data: { allocations: [...] } }
       const allocations = Array.isArray(apiResponse.data)
         ? apiResponse.data
         : apiResponse.data?.allocations || [];
 
-      const summary = !Array.isArray(apiResponse.data) && apiResponse.data?.summary
-        ? apiResponse.data.summary
-        : {
-            // Calculate summary from allocations if not provided
-            total_budget: allocations.reduce((sum: number, a: any) => sum + (a.total || 0), 0),
-            total_allocated: allocations.reduce((sum: number, a: any) => sum + (a.allocated_amount || 0), 0),
-            total_reserved: allocations.reduce((sum: number, a: any) => sum + (a.reserved || 0), 0),
-            total_available: allocations.reduce((sum: number, a: any) => sum + (a.available_budget || 0), 0),
-            total_budget_display: '₹0',
-            total_allocated_display: '₹0',
-            total_reserved_display: '₹0',
-            total_available_display: '₹0',
-          };
+      // If no summary provided in meta, calculate from allocations
+      const finalSummary = summary || {
+        total_budget: allocations.reduce((sum: number, a: any) => sum + (a.total || 0), 0),
+        total_allocated: allocations.reduce((sum: number, a: any) => sum + (a.allocated_amount || 0), 0),
+        total_reserved: allocations.reduce((sum: number, a: any) => sum + (a.reserved || 0), 0),
+        total_available: allocations.reduce((sum: number, a: any) => sum + (a.available_budget || 0), 0),
+        total_budget_display: '₹0',
+        total_allocated_display: '₹0',
+        total_reserved_display: '₹0',
+        total_available_display: '₹0',
+      };
 
       return {
         allocations,
@@ -54,7 +53,7 @@ export const useFetchBudgetAllocations = (params: AllocationQueryParams) => {
         total_pages: pagination?.total_pages,
         has_next: pagination?.has_next,
         has_prev: pagination?.has_prev,
-        summary,
+        summary: finalSummary,
       };
     },
     staleTime: 60000, // 1 minute

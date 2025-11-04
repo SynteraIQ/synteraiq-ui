@@ -1,6 +1,28 @@
 import { DataFieldSchema, NodeDataSchema } from '../model/workflow-schema.types';
 
 /**
+ * Checks if validation should be applied based on requiredWhen condition
+ * 
+ * @param fieldSchema - The schema definition for the field
+ * @param data - The complete form data
+ * @returns True if validation should be applied
+ */
+function shouldValidateField(
+    fieldSchema: DataFieldSchema,
+    data: Record<string, unknown>
+): boolean {
+    // If no requiredWhen condition, always validate
+    if (!fieldSchema.validation?.requiredWhen) {
+        return true;
+    }
+
+    const { field, value } = fieldSchema.validation.requiredWhen;
+    
+    // Only validate if the condition is met
+    return data[field] === value;
+}
+
+/**
  * Validates a single field against its schema definition
  * 
  * @param fieldName - The name of the field being validated
@@ -53,6 +75,16 @@ export function validateField(
         }
         if (schema.validation?.max !== undefined && numValue > schema.validation.max) {
             return `${schema.label} must be at most ${schema.validation.max}`;
+        }
+    }
+
+    // Type-specific validation for arrays (multiselect fields)
+    if (schema.type === 'multiselect' && Array.isArray(value)) {
+        if (schema.validation?.minLength !== undefined && value.length < schema.validation.minLength) {
+            return `${schema.label} must have at least ${schema.validation.minLength} item(s)`;
+        }
+        if (schema.validation?.maxLength !== undefined && value.length > schema.validation.maxLength) {
+            return `${schema.label} must have at most ${schema.validation.maxLength} item(s)`;
         }
     }
 
@@ -113,6 +145,11 @@ export function validateForm(
 
     // Validate each field defined in the schema
     Object.entries(dataSchema.fields).forEach(([fieldName, fieldSchema]) => {
+        // Skip validation if conditional requirement is not met
+        if (!shouldValidateField(fieldSchema, data)) {
+            return;
+        }
+        
         const value = data[fieldName];
         const error = validateField(fieldName, value, fieldSchema);
         if (error) {

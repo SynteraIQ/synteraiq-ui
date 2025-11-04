@@ -14,6 +14,10 @@ export interface ProjectWithBudget {
   available_budget: number;
   allocated_budget: number;
   spent_budget: number;
+  // Display fields (backend formatted)
+  available_budget_display: string;
+  allocated_budget_display: string;
+  spent_budget_display: string;
 }
 
 interface FetchProjectsParams {

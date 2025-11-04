@@ -1,16 +1,20 @@
 /**
  * BudgetIndicator Component
- * 
+ *
  * Compact budget indicator for list views
  * Shows available budget with visual bar
+ *
+ * CLEAN ARCHITECTURE: No formatting logic!
+ * Backend provides pre-formatted display values via _display fields
  */
 
 import { TrendingUp, TrendingDown } from 'lucide-react';
 
 interface BudgetIndicatorProps {
-  available: number;
-  total: number;
-  unit?: 'L' | 'Cr' | 'auto';
+  available: number;  // Raw value for calculations
+  total: number;  // Raw value for calculations
+  availableDisplay: string;  // Backend formatted display string
+  totalDisplay: string;  // Backend formatted display string
   showBar?: boolean;
   compact?: boolean;
 }
@@ -18,23 +22,13 @@ interface BudgetIndicatorProps {
 export const BudgetIndicator = ({
   available,
   total,
-  unit = 'auto',
+  availableDisplay,
+  totalDisplay,
   showBar = true,
   compact = false
 }: BudgetIndicatorProps) => {
-  
-  const formatAmount = (amount: number, forceUnit?: string) => {
-    const useUnit = forceUnit || unit;
-    
-    if (useUnit === 'Cr' || (useUnit === 'auto' && amount >= 10000000)) {
-      return `₹${(amount / 10000000).toFixed(2)} Cr`;
-    } else if (useUnit === 'L' || (useUnit === 'auto' && amount >= 100000)) {
-      return `₹${(amount / 100000).toFixed(2)} L`;
-    } else {
-      return `₹${amount.toLocaleString('en-IN')}`;
-    }
-  };
 
+  // Calculate percentage from raw values (NOT formatting!)
   const availablePercent = total > 0 ? (available / total) * 100 : 0;
   const isLow = availablePercent < 20;
   const isModerate = availablePercent >= 20 && availablePercent < 50;
@@ -58,7 +52,7 @@ export const BudgetIndicator = ({
       <div className="flex items-center gap-2">
         <Icon className={`h-3.5 w-3.5 ${getColor()}`} />
         <span className={`text-sm font-medium ${getColor()}`}>
-          {formatAmount(available)}
+          {availableDisplay}
         </span>
       </div>
     );
@@ -69,7 +63,7 @@ export const BudgetIndicator = ({
       <div className="flex items-center justify-between">
         <span className="text-xs text-muted-foreground">Available</span>
         <span className={`text-sm font-semibold ${getColor()}`}>
-          {formatAmount(available)} / {formatAmount(total)}
+          {availableDisplay} / {totalDisplay}
         </span>
       </div>
       

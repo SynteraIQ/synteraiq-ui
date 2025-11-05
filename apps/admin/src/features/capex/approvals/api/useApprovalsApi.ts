@@ -70,11 +70,21 @@ const convertApprovalListItem = (item: any): Approval => {
   const proposalDetails = item.proposal_details || item.proposal;
   const workflowContext = item.workflow_context || item.workflow;
 
+  // Generate unique ID for each approval item
+  // Use workflow_run_id + proposal_id combination for uniqueness
+  const workflowRunId = workflowContext?.workflow_run_id || item.workflow_run_id;
+  const proposalId = proposalDetails?.id || item.id;
+  const uniqueId = item.id && item.id !== proposalId
+    ? item.id
+    : workflowRunId
+      ? `${proposalId}_${workflowRunId}`
+      : proposalId;
+
   return {
-    id: proposalDetails?.id || item.id,
-    proposal_id: proposalDetails?.id || item.id,
+    id: uniqueId,
+    proposal_id: proposalId,
     project_name: proposalDetails?.aop_project_name || undefined,
-    workflow_run_id: workflowContext?.workflow_run_id || item.workflow_run_id,
+    workflow_run_id: workflowRunId,
     proposal_name: proposalDetails?.name || proposalDetails?.proposal_name || 'Unknown',
     department: proposalDetails?.department_name || '',
     amount: proposalDetails?.amount || 0,

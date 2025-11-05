@@ -94,6 +94,14 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
     setIsEditDialogOpen(true);
   };
 
+  // ✅ Central cleanup handler for Edit Dialog
+  const handleEditDialogClose = (open: boolean) => {
+    setIsEditDialogOpen(open);
+    if (!open) {
+      setSelectedRole(null);  // Clear stale state
+    }
+  };
+
   const handleDeleteRole = (role: Role) => {
     setSelectedRole(role);
     setIsDeleteDialogOpen(true);
@@ -115,7 +123,7 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
 
   const handleEditSubmit = async (formData: RoleFormData) => {
     if (!selectedRole) return;
-    
+
     try {
       await mutateUpdateRole.mutateAsync({
         roleId: selectedRole.id,
@@ -128,8 +136,7 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
         }
       });
       toast.success('Role updated successfully');
-      setIsEditDialogOpen(false);
-      setSelectedRole(null);
+      handleEditDialogClose(false);  // Use cleanup handler
       refetch();
     } catch (error: any) {
       console.error('Failed to update role:', error);
@@ -466,7 +473,7 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
       {/* Edit Role Dialog */}
       <EditRoleDialog
         open={isEditDialogOpen}
-        onOpenChange={setIsEditDialogOpen}
+        onOpenChange={handleEditDialogClose}
         role={selectedRole}
         onSubmit={handleEditSubmit}
         isLoading={mutateUpdateRole.isPending}

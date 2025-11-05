@@ -874,6 +874,15 @@ export const FormProposal = ({
         handleFileUpload();
     };
 
+    // ✅ Cleanup handler for Autofill dialog
+    const handleAutofillDialogClose = (open: boolean) => {
+        setShowAutofillDialog(open);
+        if (!open) {
+            // Clear autofill-specific state when dialog closes
+            updateFormData({ autofill_context: '' });
+        }
+    };
+
     // Removed automatic autofill on attachment upload
     // User must explicitly click the Smart Autofill button
 
@@ -1468,7 +1477,7 @@ export const FormProposal = ({
             />
 
             {/* Smart Autofill Dialog */}
-            <Dialog open={showAutofillDialog} onOpenChange={setShowAutofillDialog}>
+            <Dialog open={showAutofillDialog} onOpenChange={handleAutofillDialogClose}>
                 <DialogContent className="sm:max-w-[600px]">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
@@ -1517,7 +1526,7 @@ export const FormProposal = ({
                             type="button"
                             variant="outline"
                             size="sm"
-                            onClick={() => setShowAutofillDialog(false)}
+                            onClick={() => handleAutofillDialogClose(false)}
                             disabled={isAutofilling}
                             className="h-8 text-xs"
                         >
@@ -1527,7 +1536,7 @@ export const FormProposal = ({
                             type="button"
                             onClick={() => {
                                 startAutoFill();
-                                setShowAutofillDialog(false);
+                                handleAutofillDialogClose(false);
                             }}
                             disabled={isLoading || isAutofilling || !formData.files || formData.files.length === 0}
                             size="sm"

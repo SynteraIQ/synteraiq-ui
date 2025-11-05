@@ -174,6 +174,15 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
     setSelectedDocumentForTags(null);
   }, []);
 
+  // ✅ Cleanup handler for UpdateTags dialog (handles both imperative close and Dialog onOpenChange)
+  const handleUpdateTagsDialogChange = useCallback((open: boolean) => {
+    if (!open) {
+      closeUpdateTagsDialog();
+    } else {
+      setUpdateTagsOpen(true);
+    }
+  }, [closeUpdateTagsDialog]);
+
   const handleTagsUpdated = useCallback((updatedDocument: KnowledgeDocument) => {
     refetch();
   }, [refetch]);
@@ -323,7 +332,7 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
       <UpdateTagsDialog
         document={selectedDocumentForTags}
         open={updateTagsOpen}
-        onOpenChange={setUpdateTagsOpen}
+        onOpenChange={handleUpdateTagsDialogChange}
         onTagsUpdated={handleTagsUpdated}
       />
     </KnowledgeDocumentIQContext.Provider>

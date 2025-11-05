@@ -20,7 +20,8 @@ import {
     DropdownMenuTrigger,
     DropdownMenuSeparator,
     getAccountModuleIcon,
-    AddButton
+    AddButton,
+    AccessControlSubNav
 } from '@synteraiq/design-system';
 import {
     Users,
@@ -38,12 +39,11 @@ import {
     Clock,
     UserX,
     AlertCircle,
-    ShieldCheck,
     Info,
     MoreVertical,
     UserCheck
 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
 import { useAuth } from '@/src/shared/providers/AuthContext';
 import { useFetchUsers } from '@/src/features/shared/users/api/use-fetch-users';
@@ -56,7 +56,6 @@ import { useFetchRoles } from '@/src/features/shared/auth/api/useFetchRoles';
 import { useMutateCreateUser } from '@/src/features/shared/users/api/use-mutate-create-user';
 import { useMutateInviteUser } from '@/src/features/shared/users/api/useMutateInviteUser';
 import { useMutateUpdateUser } from '@/src/features/shared/users/api/use-mutate-update-user';
-import { UserRolesDialog } from './UserRolesDialog';
 import { fetchClient } from '@/src/shared/utils/api-client';
 
 
@@ -68,6 +67,7 @@ interface UsersIQViewProps {
 
 export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersIQViewProps) => {
     const router = useRouter();
+    const pathname = usePathname();
     const { slug } = useRequiredSlug();
     const { hasPermissions } = usePermissions();
     const { user: currentUser } = useAuth();
@@ -82,8 +82,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     const [showInviteUserDialog, setShowInviteUserDialog] = useState(false);
     const [showEditUserDialog, setShowEditUserDialog] = useState(false);
     const [selectedUser, setSelectedUser] = useState<User | null>(null);
-    const [showRolesDialog, setShowRolesDialog] = useState(false);
-    const [userForRoles, setUserForRoles] = useState<User | null>(null);
     const [userBusinessRoles, setUserBusinessRoles] = useState<Record<string, any[]>>({});
     const [loadingBusinessRoles, setLoadingBusinessRoles] = useState(false);
 
@@ -171,25 +169,28 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         setShowEditUserDialog(true);
     };
 
-    const handleManageRoles = (user: User) => {
-        setUserForRoles(user);
-        setShowRolesDialog(true);
+    // ✅ Central cleanup handler for Edit Dialog
+    const handleEditDialogClose = (open: boolean) => {
+        setShowEditUserDialog(open);
+        if (!open) {
+            // Clean up state when dialog closes
+            setSelectedUser(null);
+        }
     };
-    
+
     const handleEditUserSubmit = async (formData: EditUserFormData) => {
         if (!selectedUser) return;
-        
+
         try {
             const updateData = {
                 first_name: formData.first_name,
                 last_name: formData.last_name,
                 role_ids: formData.role_ids
             };
-            
+
             await mutateUpdateUser.mutateAsync({ userId: selectedUser.id, data: updateData });
             toast.success("User updated successfully");
-            setShowEditUserDialog(false);
-            setSelectedUser(null);
+            handleEditDialogClose(false); // Use cleanup handler
             refetch();
         } catch (error: any) {
             console.error('Failed to update user:', error);
@@ -393,11 +394,56 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         {
             key: 'last_login',
             label: 'Last Login',
-            render: (user: User) => (
-                <div className="text-sm text-foreground/80">
-                    {getDisplayDate(user.last_login_at_display, user.last_login_at_relative)}
-                </div>
-            )
+            render: (user: User) => {
+                const isSelf = currentUser ? (currentUser.user_id === user.id || currentUser.email === user.email) : false;
+                return (
+                    <div className="flex items-center justify-between gap-2">
+                        <div className="text-sm text-foreground/80">
+                            {getDisplayDate(user.last_login_at_display, user.last_login_at_relative)}
+                        </div>
+                        {/* Actions Dropdown */}
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-6 w-6 p-0 hover:bg-muted"
+                                    onClick={(e) => e.stopPropagation()}
+                                >
+                                    <MoreVertical className="h-3.5 w-3.5 text-muted-foreground" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-40">
+                                <DropdownMenuItem
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleEditUser(user);
+                                    }}
+                                    className="text-xs cursor-pointer"
+                                >
+                                    <Edit2 className="h-3 w-3 mr-2" />
+                                    {isSelf ? "Edit Profile" : "Edit User"}
+                                </DropdownMenuItem>
+                                {!isSelf && (
+                                    <>
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuItem
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleDeleteUser(user);
+                                            }}
+                                            className="text-xs cursor-pointer text-destructive focus:text-destructive"
+                                        >
+                                            <Trash2 className="h-3 w-3 mr-2" />
+                                            Delete User
+                                        </DropdownMenuItem>
+                                    </>
+                                )}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </div>
+                );
+            }
         }
     ];
 
@@ -523,10 +569,16 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     ];
 
     return (
-        <IQPanelView 
-            inputPlaceholder="Search users by name, email or role..."
-            quickActions={quickActions}
-        >
+        <>
+            <AccessControlSubNav
+                slug={accountSlug}
+                currentPath={pathname}
+                onNavigate={(href) => router.push(href)}
+            />
+            <IQPanelView
+                inputPlaceholder="Search users by name, email or role..."
+                quickActions={quickActions}
+            >
                 {/* Info Card */}
                 <Alert className={`${tokens.alert.info} border`}>
                     <Info className="h-4 w-4" />
@@ -577,93 +629,28 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                         onRowClick={setSelectedUser}
                         selectedItem={selectedUser}
                         getItemId={(user) => user.id}
-                        renderRowActions={(user) => {
-                            const isSelf = currentUser ? (currentUser.user_id === user.id || currentUser.email === user.email) : false;
-                            return (
-                                <div className="flex items-center gap-1">
-                                    {/* Primary Action: Manage Roles - Always Visible */}
-                                    {hasPermissions(PERMISSIONS.ROLE.ASSIGN) && (
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                handleManageRoles(user);
-                                            }}
-                                            className="h-7 px-2.5 text-xs font-medium text-purple-600 hover:bg-purple-50 hover:text-purple-700 dark:text-purple-400 dark:hover:bg-purple-950/50 dark:hover:text-purple-300"
-                                            title="Manage Roles"
-                                        >
-                                            <div className="relative mr-1.5">
-                                                <ShieldCheck className="h-3.5 w-3.5" />
-                                                {user.roles && user.roles.length > 0 && (
-                                                    <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-purple-600 text-[9px] font-bold text-white dark:bg-purple-500">
-                                                        {user.roles.length}
-                                                    </span>
-                                                )}
-                                            </div>
-                                            Roles
-                                        </Button>
-                                    )}
-                                    
-                                    {/* Secondary Actions: Edit/Delete - Hidden in Menu */}
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                className="h-6 w-6 p-0 hover:bg-muted"
-                                                onClick={(e) => e.stopPropagation()}
-                                            >
-                                                <MoreVertical className="h-3.5 w-3.5 text-muted-foreground" />
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end" className="w-40">
-                                            <DropdownMenuItem
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    handleEditUser(user);
-                                                }}
-                                                className="text-xs cursor-pointer"
-                                            >
-                                                <Edit2 className="h-3 w-3 mr-2" />
-                                                {isSelf ? "Edit Profile" : "Edit User"}
-                                            </DropdownMenuItem>
-                                            {!isSelf && (
-                                                <>
-                                                    <DropdownMenuSeparator />
-                                                    <DropdownMenuItem
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            handleDeleteUser(user);
-                                                        }}
-                                                        className="text-xs cursor-pointer text-destructive focus:text-destructive"
-                                                    >
-                                                        <Trash2 className="h-3 w-3 mr-2" />
-                                                        Delete User
-                                                    </DropdownMenuItem>
-                                                </>
-                                            )}
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
-                                </div>
-                            );
-                        }}
                     />
                 )}
             
             {/* Add User Dialog */}
             <AddUserDialog
                 open={showAddUserDialog}
-                onOpenChange={setShowAddUserDialog}
+                onOpenChange={(open) => {
+                    setShowAddUserDialog(open);
+                    // No cleanup needed - no selected item
+                }}
                 onSubmit={handleAddUserSubmit}
                 roles={roles}
                 isLoading={mutateCreateUser.isPending}
             />
-            
+
             {/* Invite User Dialog */}
             <InviteUserDialog
                 open={showInviteUserDialog}
-                onOpenChange={setShowInviteUserDialog}
+                onOpenChange={(open) => {
+                    setShowInviteUserDialog(open);
+                    // No cleanup needed - no selected item
+                }}
                 onSubmit={handleInviteUserSubmit}
                 roles={roles}
                 isLoading={mutateInviteUser.isPending}
@@ -674,7 +661,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                 <>
                     <EditUserDialog
                         open={showEditUserDialog}
-                        onOpenChange={setShowEditUserDialog}
+                        onOpenChange={handleEditDialogClose}
                         onSubmit={handleEditUserSubmit}
                         user={selectedUser}
                         roles={roles}
@@ -683,17 +670,8 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                     />
                 </>
             )}
-
-            {/* User Roles Dialog */}
-            <UserRolesDialog
-                user={userForRoles}
-                isOpen={showRolesDialog}
-                onClose={() => {
-                    setShowRolesDialog(false);
-                    setUserForRoles(null);
-                }}
-            />
         </IQPanelView>
+        </>
     );
 };
 

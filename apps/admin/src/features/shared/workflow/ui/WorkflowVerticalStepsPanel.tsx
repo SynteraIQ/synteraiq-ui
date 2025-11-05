@@ -1,4 +1,4 @@
-import { Loading, beautifyText, cn, Badge, Button } from "@synteraiq/design-system";
+import { Loading, beautifyText, cn, Badge, Button, When } from "@synteraiq/design-system";
 import { Check, Clock, X, Minus, CircleDot, AlertCircle, CalendarClock, UserCheck, XCircle, AlertTriangle, ExternalLink } from "lucide-react";
 import { useFetchWorkflowSteps } from "../api/useFetchWorkflowStatus";
 import { buildFormattedWorkflowSteps } from "../utils/step-utils";
@@ -11,6 +11,10 @@ import { WorkflowBadge } from "./WorkflowBadge";
 import { extractStringField } from "@/src/shared/utils/workflow-progress-utils";
 import { useRouter } from 'next/navigation';
 import { useFetchCrossUtilByProposal } from "@/src/features/capex/finance/cross-utilization/api/useFetchCrossUtilByProposal";
+import { useApprovalIQ } from "@/src/capex/providers/ApprovalIQContext";
+import { ApprovalActions } from "@/src/features/capex/approvals/model/types";
+import { ProposalButton } from "@/src/features/capex/proposals/ui/ProposalButton";
+import { ProposalStatus } from "@/src/features/capex/proposals/model/types";
 
 function StepIcon({ status }: { status: WorkflowStatus }) {
     const style = getWorkflowStyle(status);
@@ -27,6 +31,7 @@ function StepIcon({ status }: { status: WorkflowStatus }) {
 export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowInstanceId?: string | null }) => {
     const router = useRouter();
     const { data: workflowResponse, isLoading, error } = useFetchWorkflowSteps(workflowInstanceId);
+    const { selectedApproval, handleApprovalAction, isLoading: isApprovalsLoading } = useApprovalIQ();
 
     const steps: WorkflowStep[] = useMemo(() => {
         return buildFormattedWorkflowSteps(workflowResponse?.steps) || [];
@@ -453,6 +458,70 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                         <span>View Details</span>
                                     </Button>
                                 </div>
+
+                                {/* Approval Actions - Only show for pending approval steps */}
+                                {step.step_type === 'approval' &&
+                                 (step.status === 'pending' || step.status === 'waiting' || step.status === 'running') &&
+                                 selectedApproval && (
+                                    <div className="mt-3 p-3 bg-muted/30 rounded-lg border border-border/40">
+                                        <p className="text-xs font-medium text-muted-foreground mb-2">Approval Actions</p>
+                                        <div className="flex gap-2">
+                                            <ProposalButton
+                                                size="sm"
+                                                status={ProposalStatus.APPROVED}
+                                                variant="default"
+                                                className="text-xs h-8 flex-1 bg-emerald-600 hover:bg-emerald-700"
+                                                onClick={() => {
+                                                    // Create approval object with step_id and workflow_run_id
+                                                    const approvalWithStepId = {
+                                                        ...selectedApproval,
+                                                        step_id: step.step_id || step.id,
+                                                        workflow_run_id: workflowInstanceId || selectedApproval.workflow_run_id
+                                                    };
+                                                    handleApprovalAction(approvalWithStepId, ApprovalActions.APPROVE);
+                                                }}
+                                                disabled={isApprovalsLoading}
+                                                useIcon={true}
+                                            >
+                                                Approve
+                                            </ProposalButton>
+                                            <ProposalButton
+                                                status={ProposalStatus.REJECTED}
+                                                variant="outline"
+                                                className="text-xs h-8 flex-1 border-red-200 bg-red-50 text-red-700 hover:bg-red-100 dark:bg-red-950/20 dark:border-red-800 dark:text-red-400"
+                                                onClick={() => {
+                                                    const approvalWithStepId = {
+                                                        ...selectedApproval,
+                                                        step_id: step.step_id || step.id,
+                                                        workflow_run_id: workflowInstanceId || selectedApproval.workflow_run_id
+                                                    };
+                                                    handleApprovalAction(approvalWithStepId, ApprovalActions.REJECT);
+                                                }}
+                                                disabled={isApprovalsLoading}
+                                                useIcon={true}
+                                            >
+                                                Reject
+                                            </ProposalButton>
+                                            <ProposalButton
+                                                status={ProposalStatus.ON_HOLD}
+                                                variant="outline"
+                                                className="text-xs h-8 flex-1 border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/20 dark:border-amber-800 dark:text-amber-400"
+                                                onClick={() => {
+                                                    const approvalWithStepId = {
+                                                        ...selectedApproval,
+                                                        step_id: step.step_id || step.id,
+                                                        workflow_run_id: workflowInstanceId || selectedApproval.workflow_run_id
+                                                    };
+                                                    handleApprovalAction(approvalWithStepId, ApprovalActions.HOLD);
+                                                }}
+                                                disabled={isApprovalsLoading}
+                                                useIcon={true}
+                                            >
+                                                Hold
+                                            </ProposalButton>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>

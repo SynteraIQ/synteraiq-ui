@@ -1,21 +1,15 @@
 'use client';
 
-import { ApprovalActions } from '@/src/features/capex/approvals/model/types';
 import { WorkflowVerticalStepsPanel } from '@/src/features/shared/workflow/ui/WorkflowVerticalStepsPanel';
-import { AmountWithThreshold } from '@/src/features/capex/approvals/ui/AmountWithThreshold/AmountWithThreshold';
-import { beautifyText, Button, StatusBadge, When, Badge } from '@synteraiq/design-system';
-import { CheckCircle, FileText, PauseCircle, XCircle, Play, User, Calendar, Building2, Hash, Layers } from 'lucide-react';
+import { Badge } from '@synteraiq/design-system';
+import { FileText, User, Calendar, Building2, Hash, Layers } from 'lucide-react';
 import { useApprovalIQ } from '@/src/capex/providers/ApprovalIQContext';
-import { useEffect } from 'react';
-import { shouldShowAction } from '@/src/features/capex/approvals/utils/actions';
-import { ProposalButton } from '@/src/features/capex/proposals/ui/ProposalButton';
-import { ProposalStatus } from '@/src/features/capex/proposals/model/types';
 import { ProposalBadge } from '@/src/features/capex/proposals/ui/ProposalBadge';
 import { extractWorkflowProgress, extractStringField } from '@/src/shared/utils/workflow-progress-utils';
 
 
 export function ApprovalWorkflowSidebar() {
-  const { selectedApproval, isLoading, handleApprovalAction } = useApprovalIQ();
+  const { selectedApproval, isLoading } = useApprovalIQ();
 
 
   if (!selectedApproval) {
@@ -113,61 +107,7 @@ export function ApprovalWorkflowSidebar() {
         </div>
       </div>
 
-      {/* Action Buttons */}
-      <div className="px-4 py-4 border-b bg-gradient-to-b from-muted/20 to-background">
-        <div className="flex gap-2">
-          <When condition={shouldShowAction(selectedApproval, ApprovalActions.APPROVE)}>
-            <ProposalButton
-              size="sm"
-              status={ProposalStatus.APPROVED}
-              variant="default"
-              className="text-xs h-9 flex-1 bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-all hover:shadow-md"
-              onClick={() => handleApprovalAction(selectedApproval, ApprovalActions.APPROVE)}
-              disabled={isLoading}
-              useIcon={true}
-            >
-              Approve
-            </ProposalButton>
-          </When>
-          <When condition={shouldShowAction(selectedApproval, ApprovalActions.HOLD)}>
-            <ProposalButton
-              status={ProposalStatus.ON_HOLD}
-              variant="outline"
-              className="text-xs h-9 flex-1 border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 hover:border-amber-300 shadow-sm transition-all hover:shadow-md dark:bg-amber-950/20 dark:border-amber-800 dark:text-amber-400 dark:hover:bg-amber-950/40"
-              onClick={() => handleApprovalAction(selectedApproval, ApprovalActions.HOLD)}
-              disabled={isLoading}
-              useIcon={true}
-            >
-              Hold
-            </ProposalButton>
-          </When>
-          <When condition={shouldShowAction(selectedApproval, ApprovalActions.RELEASE)}>
-            <ProposalButton
-              status={ProposalStatus.IN_PROGRESS}
-              size="sm"
-              variant="outline"
-              className="text-xs h-9 flex-1 border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 hover:border-blue-300 shadow-sm transition-all hover:shadow-md dark:bg-blue-950/20 dark:border-blue-800 dark:text-blue-400 dark:hover:bg-blue-950/40"
-              onClick={() => handleApprovalAction(selectedApproval, ApprovalActions.RELEASE)}
-              disabled={isLoading}
-              useIcon={true}
-            >
-              Release
-            </ProposalButton>
-          </When>
-          <When condition={shouldShowAction(selectedApproval, ApprovalActions.REJECT)}>
-            <ProposalButton
-              status={ProposalStatus.REJECTED}
-              variant="outline"
-              className="text-xs h-9 flex-1 border-red-200 bg-red-50 text-red-700 hover:bg-red-100 hover:border-red-300 shadow-sm transition-all hover:shadow-md dark:bg-red-950/20 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/40"
-              onClick={() => handleApprovalAction(selectedApproval, ApprovalActions.REJECT)}
-              disabled={isLoading}
-              useIcon={true}
-            >
-              Reject
-            </ProposalButton>
-          </When>
-        </div>
-      </div>
+      {/* Action buttons moved to WorkflowVerticalStepsPanel - next to pending step */}
 
       {/* Workflow Progress */}
       <div className="flex-1 overflow-y-auto p-4">

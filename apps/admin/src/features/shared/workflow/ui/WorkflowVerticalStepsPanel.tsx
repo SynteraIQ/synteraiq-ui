@@ -37,6 +37,19 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
         return buildFormattedWorkflowSteps(workflowResponse?.steps) || [];
     }, [workflowResponse?.steps]);
 
+    // Find the current active pending approval step (first pending approval step)
+    const currentPendingApprovalStepId = useMemo(() => {
+        if (!steps || steps.length === 0) return null;
+
+        // Find the first approval step that is pending/waiting/running
+        const currentPendingStep = steps.find(step =>
+            step.step_type === 'approval' &&
+            (step.status === 'pending' || step.status === 'waiting' || step.status === 'running')
+        );
+
+        return currentPendingStep ? (currentPendingStep.step_id || currentPendingStep.id) : null;
+    }, [steps]);
+
     // Fetch cross-util request for this proposal (if it exists)
     const proposalId = workflowResponse?.entity_id;
     const { data: crossUtilRequest } = useFetchCrossUtilByProposal({
@@ -444,12 +457,12 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                     )}
                                 </div>
 
-                                {/* Approval Actions - Only show for pending approval steps */}
+                                {/* Approval Actions - Only show for the CURRENT pending approval step */}
                                 {step.step_type === 'approval' &&
-                                 (step.status === 'pending' || step.status === 'waiting' || step.status === 'running') &&
+                                 (step.step_id === currentPendingApprovalStepId || step.id === currentPendingApprovalStepId) &&
                                  selectedApproval && (
-                                    <div className="mt-3 p-3 bg-muted/30 rounded-lg border border-border/40">
-                                        <p className="text-xs font-medium text-muted-foreground mb-2">Approval Actions</p>
+                                    <div className="mt-3 p-3 bg-primary/5 rounded-lg border-2 border-primary/30">
+                                        <p className="text-xs font-semibold text-primary mb-2">⚡ Awaiting Your Approval</p>
                                         <div className="flex gap-2">
                                             <ProposalButton
                                                 size="sm"

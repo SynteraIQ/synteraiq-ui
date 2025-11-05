@@ -85,6 +85,7 @@ const convertApprovalListItem = (item: any): Approval => {
     proposal_id: proposalId,
     project_name: proposalDetails?.aop_project_name || undefined,
     workflow_run_id: workflowRunId,
+    step_id: item.step_id || item.step_run_id,  // 🆕 For approval API
     proposal_name: proposalDetails?.name || proposalDetails?.proposal_name || 'Unknown',
     department: proposalDetails?.department_name || '',
     amount: proposalDetails?.amount || 0,
@@ -92,7 +93,7 @@ const convertApprovalListItem = (item: any): Approval => {
     // Enhanced amount display fields
     amount_display: proposalDetails?.amount_display || proposalDetails?.budget_requested_display,
     amount_in_inr: proposalDetails?.amount || proposalDetails?.budget_requested,
-    
+
     // Status fields
     status: proposalDetails?.status || item.status,
     statusLabel: proposalDetails?.status_display || proposalDetails?.status_label || item.status_label,
@@ -248,25 +249,26 @@ export const useApprovalList = (params: ApprovalsListParams = {}) => {
 };
 
 /**
- * Hook to approve/reject an approval using Temporal workflow signals
- * 
- * CRITICAL: This uses the NEW agent-based approval flow via Temporal signals
+ * Hook to approve/reject an approval using workflow-based endpoints
+ *
+ * CRITICAL: This uses the NEW workflow-based approval flow
+ * API Format: POST /api/v1/playbooks/capex/approvals/{workflow_run_id}/{action}
  */
 export const useApprovalAction = () => {
   const queryClient = useQueryClient();
   const { playbookSlug } = usePlaybookRoute();
 
   return useMutation({
-    mutationFn: async ({ 
+    mutationFn: async ({
       approvalId,       // Keep for backward compatibility
-      workflow_run_id,  // 🆕 REQUIRED for Temporal signal
-      step_id,          // 🆕 REQUIRED for Temporal signal
-      action, 
+      workflow_run_id,  // 🆕 REQUIRED for workflow-based approval
+      step_id,          // 🆕 REQUIRED for step identification
+      action,
       reason,
       comment,
       ...additionalFields
-    }: { 
-      approvalId: string; 
+    }: {
+      approvalId: string;
       workflow_run_id?: string;  // 🆕 From approval object
       step_id?: string;           // 🆕 From approval object
       action: 'approve' | 'reject' | 'hold' | 'release';
@@ -274,49 +276,51 @@ export const useApprovalAction = () => {
       comment?: string;
       [key: string]: any;
     }) => {
-      
-      // 🆕 NEW: Use Temporal workflow signal endpoint for approve/reject
+
+      // 🆕 NEW: Use workflow-based endpoint for approve/reject
       if ((action === 'approve' || action === 'reject') && workflow_run_id && step_id) {
-        console.log('🚀 Sending approval signal to Temporal:', {
+        console.log('🚀 Sending approval action to workflow:', {
           workflow_run_id,
           step_id,
           action
         });
-        
+
+        // Build playbook-based endpoint: /playbooks/{playbook_slug}/approvals/{workflow_run_id}/{action}
+        const endpoint = buildPlaybookEndpoint(playbookSlug, 'approvals', `${workflow_run_id}/${action}`);
+
         const response = await fetchClient(
-          `/workflows/${workflow_run_id}/signal/approval`,
+          endpoint,
           {
             method: 'POST',
             body: JSON.stringify({
               step_id: step_id,
-              decision: action === 'approve' ? 'approved' : 'rejected',
               comment: comment || reason || ''
             }),
           }
         );
-        
+
         if (!response.ok) {
           const error = await parseErrorResponse(
-            response, 
+            response,
             `Failed to ${action} approval`
           );
           throw error;
         }
-        
+
         return response.json();
       }
-      
+
       // FALLBACK: Use old endpoint for hold/release or if workflow info missing
       console.warn('⚠️  Using legacy approval endpoint (hold/release or missing workflow info)');
-      
+
       const requestBody: Record<string, any> = {};
-      
+
       if (reason) {
         requestBody.reason = reason;
       } else if (comment) {
         requestBody.reason = comment;
       }
-      
+
       Object.keys(additionalFields).forEach(key => {
         if (additionalFields[key] !== undefined) {
           requestBody[key] = additionalFields[key];
@@ -329,12 +333,12 @@ export const useApprovalAction = () => {
         method: 'POST',
         body: JSON.stringify(requestBody),
       });
-      
+
       if (!response.ok) {
         const error = await parseErrorResponse(response, `Failed to ${action} approval`);
         throw error;
       }
-      
+
       return response.json();
     },
     onSuccess: (_data, variables) => {

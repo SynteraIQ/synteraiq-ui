@@ -442,21 +442,6 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                             <span>Cross-Util #{(step.context?.metadata?.cross_util_request_id || '').slice(0, 8)}</span>
                                         </Button>
                                     )}
-                                    
-                                    {/* Workflow URL Link */}
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            router.push(`/approvals/finance/capex/workflow?workflow_run_id=${workflowInstanceId}&step_id=${step.step_id || step.id}`);
-                                        }}
-                                        className="h-6 px-2 text-xs text-primary hover:text-primary/80 gap-1"
-                                        title="View workflow details"
-                                    >
-                                        <ExternalLink className="h-3 w-3" />
-                                        <span>View Details</span>
-                                    </Button>
                                 </div>
 
                                 {/* Approval Actions - Only show for pending approval steps */}

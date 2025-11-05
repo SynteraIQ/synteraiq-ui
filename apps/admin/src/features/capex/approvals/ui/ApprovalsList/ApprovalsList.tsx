@@ -312,8 +312,8 @@ export function ApprovalsList({
                 <tr>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Proposal</th>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Amount</th>
-                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Step</th>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Status</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Requested By</th>
                   <th className="text-right px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Actions</th>
                 </tr>
               </thead>

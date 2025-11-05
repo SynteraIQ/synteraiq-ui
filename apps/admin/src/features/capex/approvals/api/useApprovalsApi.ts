@@ -327,7 +327,7 @@ export const useApprovalAction = () => {
       
       return response.json();
     },
-    onSuccess: (data, variables) => {
+    onSuccess: (_data, variables) => {
       // Invalidate and refetch approvals list
       queryClient.invalidateQueries({ queryKey: ['approvals'] });
       

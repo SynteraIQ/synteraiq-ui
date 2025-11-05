@@ -65,65 +65,66 @@ interface EnhancedApprovalsListResponse {
 }
 
 // Helper function to convert ApprovalListItem to existing Approval format
-const convertApprovalListItem = (item: ApprovalListItem): Approval => {
-  const proposalDetails = item.proposal_details;
-  const workflowContext = item.workflow_context;
-  
+const convertApprovalListItem = (item: any): Approval => {
+  // Handle both old and new response structures
+  const proposalDetails = item.proposal_details || item.proposal;
+  const workflowContext = item.workflow_context || item.workflow;
+
   return {
-    id: item.id,
-    proposal_id: proposalDetails?.proposal_id || item.id,
+    id: proposalDetails?.id || item.id,
+    proposal_id: proposalDetails?.id || item.id,
     project_name: proposalDetails?.aop_project_name || undefined,
-    workflow_run_id: item.workflow_run_id,
-    proposal_name: proposalDetails?.proposal_name || workflowContext?.proposal_name || 'Unknown',
-    department: proposalDetails?.department_name || workflowContext?.category || '',
-    amount: workflowContext?.approval_amount || workflowContext?.amount || 0,
-    
+    workflow_run_id: workflowContext?.workflow_run_id || item.workflow_run_id,
+    proposal_name: proposalDetails?.name || proposalDetails?.proposal_name || 'Unknown',
+    department: proposalDetails?.department_name || '',
+    amount: proposalDetails?.amount || 0,
+
     // Enhanced amount display fields
-    amount_display: proposalDetails?.budget_requested_display,
-    amount_in_inr: proposalDetails?.budget_requested || workflowContext?.amount,
+    amount_display: proposalDetails?.amount_display || proposalDetails?.budget_requested_display,
+    amount_in_inr: proposalDetails?.amount || proposalDetails?.budget_requested,
     
     // Status fields
     status: proposalDetails?.status || item.status,
-    statusLabel: proposalDetails?.status_label || item.status_label,
+    statusLabel: proposalDetails?.status_display || proposalDetails?.status_label || item.status_label,
     statusSemantic: proposalDetails?.status_semantic || item.status_semantic,
-    priority: item.priority || proposalDetails?.priority || workflowContext?.priority || 'medium',
-    priority_display: item.priority_display || proposalDetails?.priority_display,
-    
+    priority: proposalDetails?.priority || item.priority || 'medium',
+    priority_display: proposalDetails?.priority_display || item.priority_display,
+
     // Timeout and urgency
-    is_overdue: item.sla_status === 'breached',
-    
+    is_overdue: proposalDetails?.is_urgent || item.sla_status === 'breached',
+
     // Progress tracking
-    current_step: proposalDetails?.current_step || undefined,
-    total_steps: proposalDetails?.total_steps || undefined,
-    progress_percentage: proposalDetails?.progress_percentage,
-    
+    current_step: workflowContext?.current_step_id || proposalDetails?.current_step || undefined,
+    total_steps: workflowContext?.total_steps || proposalDetails?.total_steps || undefined,
+    progress_percentage: workflowContext?.progress_percentage || proposalDetails?.progress_percentage,
+
     // Approval hierarchy
     next_approver: item.next_approver,
-    
+
     // Existing fields
-    requester_name: proposalDetails?.requester_name,
-    request_date: proposalDetails?.submitted_at || item.submission_date,
+    requester_name: proposalDetails?.requester_name || proposalDetails?.submitted_by_name,
+    request_date: proposalDetails?.submitted_at || proposalDetails?.created_at || item.submission_date,
     due_date: item.due_date,
     submitted_at: proposalDetails?.submitted_at || item.submission_date,
     days_pending: item.days_pending || 0,
     budget_available: proposalDetails?.budget_available,
     current_stage: proposalDetails?.workflow_stage,
-    current_step_name: proposalDetails?.current_step_name || item.step_name,
+    current_step_name: workflowContext?.current_step_name || proposalDetails?.current_step_name || item.step_name,
     description: proposalDetails?.description,
-    created_at: proposalDetails?.submitted_at || item.submission_date,
+    created_at: proposalDetails?.created_at || proposalDetails?.submitted_at || item.submission_date,
     step_run_id: item.step_run_id,
-    step_name: item.step_name,
+    step_name: workflowContext?.current_step_name || item.step_name,
     
     // Enhanced proposal details
     proposal_details: proposalDetails ? {
-      proposal_id: proposalDetails.proposal_id,
+      proposal_id: proposalDetails.id || proposalDetails.proposal_id,
       proposal_no: proposalDetails.proposal_no,
-      category: proposalDetails.category || workflowContext?.category || '',
-      category_display: proposalDetails.category_display || workflowContext?.category || '',
+      category: proposalDetails.category || '',
+      category_display: proposalDetails.category_label || proposalDetails.category_display || proposalDetails.category || '',
       budget_available: proposalDetails.budget_available || 0,
       budget_available_display: proposalDetails.budget_available_display || '₹0',
-      budget_requested: proposalDetails.budget_requested || workflowContext?.amount || 0,
-      budget_requested_display: proposalDetails.budget_requested_display || `₹${(workflowContext?.amount || 0).toLocaleString()}`,
+      budget_requested: proposalDetails.amount || proposalDetails.budget_requested || 0,
+      budget_requested_display: proposalDetails.amount_display || proposalDetails.capex_display || proposalDetails.budget_requested_display || '₹0',
       aop_project_id: proposalDetails.aop_project_id,
       aop_project_name: proposalDetails.aop_project_name,
       aop_project_no: proposalDetails.aop_project_no,
@@ -138,18 +139,26 @@ const convertApprovalListItem = (item: ApprovalListItem): Approval => {
       justification: proposalDetails.justification,
       payback_roi: proposalDetails.payback_roi,
       notes_for_approval: proposalDetails.notes_for_approval,
-      attachment_count: proposalDetails.attachment_count || 0,
+      attachment_count: proposalDetails.attachment_count || (proposalDetails.has_attachments ? 1 : 0),
     } : null,
     
     // TAT metrics
-    tat_metrics: proposalDetails?.tat_metrics || (item.days_pending !== undefined ? {
+    tat_metrics: proposalDetails?.tat_metrics || (proposalDetails?.tat_display ? {
       total_elapsed_days: item.days_pending || 0,
       business_days: item.days_pending || 0,
       days_at_current_stage: item.days_pending || 0,
       sla_status: item.sla_status || 'on_track',
       sla_percentage: item.sla_percentage || 0,
-      target_days: 0, // Will need to be calculated based on priority
-    } : null),
+      target_days: 0,
+      tat_display: proposalDetails.tat_display,
+    } : (item.days_pending !== undefined ? {
+      total_elapsed_days: item.days_pending || 0,
+      business_days: item.days_pending || 0,
+      days_at_current_stage: item.days_pending || 0,
+      sla_status: item.sla_status || 'on_track',
+      sla_percentage: item.sla_percentage || 0,
+      target_days: 0,
+    } : null)),
   };
 };
 
@@ -215,10 +224,9 @@ export const useApprovalList = (params: ApprovalsListParams = {}) => {
       // Use standardized parser
       const parsed = parseListResponse<unknown>(result, params.page, params.page_size);
 
-      // Check if items need conversion based on the presence of proposal_name field
-      const items = parsed.items.length > 0 && (parsed.items[0] as any)?.proposal_name
-        ? parsed.items as Approval[]
-        : (parsed.items || []).map(convertApprovalListItem);
+      // Always convert items to handle both old and new response structures
+      // The convertApprovalListItem function handles both formats
+      const items = (parsed.items || []).map(convertApprovalListItem);
 
       return {
         ...parsed,

@@ -5,11 +5,13 @@
  * 
  * Showcases the schema-driven dynamic dashboard system with multiple examples.
  * Each tab demonstrates different capabilities and use cases.
+ * Features an editable JSON sidebar for live schema editing.
  */
 
-import React, { useState } from 'react';
-import { DynamicRenderer, BaseComponentSchema } from '@synteraiq/design-system';
+import React, { useState, useEffect } from 'react';
+import { DynamicRenderer, BaseComponentSchema, Button, TextArea } from '@synteraiq/design-system';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@synteraiq/design-system';
+import { Code2, X, Copy, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 
 // ============================================================================
@@ -204,9 +206,13 @@ const COMPLEX_DASHBOARD_SCHEMA: BaseComponentSchema = {
 
 export default function DynamicDashboardDemo() {
     const [activeTab, setActiveTab] = useState('simple');
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const [editableSchema, setEditableSchema] = useState('');
+    const [schemaError, setSchemaError] = useState<string | null>(null);
+    const [activeSchema, setActiveSchema] = useState<BaseComponentSchema>(SIMPLE_TABLE_SCHEMA);
 
-    // Get schema based on active tab
-    const getCurrentSchema = () => {
+    // Get base schema based on active tab
+    const getBaseSchema = () => {
         switch (activeTab) {
             case 'simple':
                 return SIMPLE_TABLE_SCHEMA;
@@ -219,59 +225,197 @@ export default function DynamicDashboardDemo() {
         }
     };
 
+    // Update editable schema when tab changes
+    useEffect(() => {
+        const baseSchema = getBaseSchema();
+        setActiveSchema(baseSchema);
+        setEditableSchema(JSON.stringify(baseSchema, null, 2));
+        setSchemaError(null);
+    }, [activeTab]);
+
+    // Handle JSON editing
+    const handleSchemaEdit = (value: string) => {
+        setEditableSchema(value);
+    };
+
+    // Validate and apply JSON changes
+    const handleApplySchema = () => {
+        try {
+            const parsed = JSON.parse(editableSchema);
+
+            // Validate schema structure
+            if (!parsed.id || !parsed.type || !parsed.props) {
+                setSchemaError('Invalid schema: missing required fields (id, type, props)');
+                return;
+            }
+
+            setActiveSchema(parsed);
+            setSchemaError(null);
+            toast.success('Schema applied successfully');
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'Invalid JSON';
+            setSchemaError(errorMessage);
+            toast.error('Failed to parse JSON: ' + errorMessage);
+        }
+    };
+
+    // Reset to original schema
+    const handleResetSchema = () => {
+        const baseSchema = getBaseSchema();
+        setActiveSchema(baseSchema);
+        setEditableSchema(JSON.stringify(baseSchema, null, 2));
+        setSchemaError(null);
+        toast.success('Schema reset to original');
+    };
+
+    // Copy schema to clipboard
+    const handleCopySchema = async () => {
+        try {
+            await navigator.clipboard.writeText(editableSchema);
+            toast.success('Schema copied to clipboard');
+        } catch (error) {
+            toast.error('Failed to copy to clipboard');
+        }
+    };
+
     return (
-        <div className="h-screen flex flex-col p-6 gap-4 bg-muted/30">
-            {/* Header */}
-            <div>
-                <h1 className="text-2xl font-bold mb-2">Dynamic Dashboard System</h1>
-                <p className="text-sm text-muted-foreground">
-                    Schema-driven components rendered from JSON definitions. Click any table row to see event handling.
-                </p>
+        <div className="h-screen flex bg-muted/30">
+            {/* Main Content */}
+            <div className="flex-1 flex flex-col p-6 gap-4 overflow-auto">
+                {/* Header */}
+                <div className="flex items-start justify-between">
+                    <div>
+                        <h1 className="text-2xl font-bold mb-2">Dynamic Dashboard System</h1>
+                        <p className="text-sm text-muted-foreground">
+                            Schema-driven components rendered from JSON definitions. Edit the schema in real-time using the sidebar.
+                        </p>
+                    </div>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+                        className="gap-2"
+                    >
+                        <Code2 className="h-4 w-4" />
+                        {isSidebarOpen ? 'Hide' : 'Show'} Schema
+                    </Button>
+                </div>
+
+                {/* Tabs */}
+                <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
+                    <TabsList>
+                        <TabsTrigger value="simple">Simple Table</TabsTrigger>
+                        <TabsTrigger value="nested">Nested Layouts</TabsTrigger>
+                        <TabsTrigger value="complex">Complex Dashboard</TabsTrigger>
+                    </TabsList>
+
+                    {/* Simple Table Tab */}
+                    <TabsContent value="simple" className="flex-1 mt-4">
+                        <div className="h-full bg-white rounded-lg shadow p-6">
+                            <h2 className="text-lg font-semibold mb-4">Basic Table with Search</h2>
+                            <DynamicRenderer schema={activeSchema} />
+                        </div>
+                    </TabsContent>
+
+                    {/* Nested Layouts Tab */}
+                    <TabsContent value="nested" className="flex-1 mt-4">
+                        <div>
+                            <h2 className="text-lg font-semibold mb-4">Responsive Grid Layout</h2>
+                            <DynamicRenderer schema={activeSchema} />
+                        </div>
+                    </TabsContent>
+
+                    {/* Complex Dashboard Tab */}
+                    <TabsContent value="complex" className="flex-1 mt-4">
+                        <div className="h-full">
+                            <h2 className="text-lg font-semibold mb-4">Multi-Section Dashboard</h2>
+                            <DynamicRenderer schema={activeSchema} />
+                        </div>
+                    </TabsContent>
+                </Tabs>
             </div>
 
-            {/* Tabs */}
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
-                <TabsList>
-                    <TabsTrigger value="simple">Simple Table</TabsTrigger>
-                    <TabsTrigger value="nested">Nested Layouts</TabsTrigger>
-                    <TabsTrigger value="complex">Complex Dashboard</TabsTrigger>
-                    <TabsTrigger value="schema">View Schema</TabsTrigger>
-                </TabsList>
-
-                {/* Simple Table Tab */}
-                <TabsContent value="simple" className="flex-1 mt-4">
-                    <div className="h-full bg-white rounded-lg shadow p-6">
-                        <h2 className="text-lg font-semibold mb-4">Basic Table with Search</h2>
-                        <DynamicRenderer schema={getCurrentSchema()} />
+            {/* JSON Editor Sidebar */}
+            {isSidebarOpen && (
+                <div className="w-[500px] border-l bg-white flex flex-col shadow-lg">
+                    {/* Sidebar Header */}
+                    <div className="flex items-center justify-between p-4 border-b">
+                        <h3 className="font-semibold text-base">Schema Editor</h3>
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setIsSidebarOpen(false)}
+                            className="h-8 w-8 p-0"
+                        >
+                            <X className="h-4 w-4" />
+                        </Button>
                     </div>
-                </TabsContent>
 
-                {/* Nested Layouts Tab */}
-                <TabsContent value="nested" className="flex-1 mt-4">
-                    <div>
-                        <h2 className="text-lg font-semibold mb-4">Responsive Grid Layout</h2>
-                        <DynamicRenderer schema={getCurrentSchema()} />
-                    </div>
-                </TabsContent>
+                    {/* Sidebar Content */}
+                    <div className="flex-1 flex flex-col p-4 gap-4 overflow-hidden">
+                        {/* Action Buttons */}
+                        <div className="flex gap-2">
+                            <Button
+                                variant="default"
+                                size="sm"
+                                onClick={handleApplySchema}
+                                className="gap-2"
+                            >
+                                Apply Changes
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={handleResetSchema}
+                                className="gap-2"
+                            >
+                                <RotateCcw className="h-3.5 w-3.5" />
+                                Reset
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={handleCopySchema}
+                                className="gap-2"
+                            >
+                                <Copy className="h-3.5 w-3.5" />
+                                Copy
+                            </Button>
+                        </div>
 
-                {/* Complex Dashboard Tab */}
-                <TabsContent value="complex" className="flex-1 mt-4">
-                    <div className="h-full">
-                        <h2 className="text-lg font-semibold mb-4">Multi-Section Dashboard</h2>
-                        <DynamicRenderer schema={getCurrentSchema()} />
-                    </div>
-                </TabsContent>
+                        {/* Error Display */}
+                        {schemaError && (
+                            <div className="p-3 bg-red-50 border border-red-200 rounded-md">
+                                <p className="text-xs text-red-800 font-medium">Validation Error</p>
+                                <p className="text-xs text-red-600 mt-1">{schemaError}</p>
+                            </div>
+                        )}
 
-                {/* Schema View Tab */}
-                <TabsContent value="schema" className="flex-1 mt-4">
-                    <div className="h-full bg-white rounded-lg shadow p-6 overflow-auto">
-                        <h2 className="text-lg font-semibold mb-4">Current Schema (JSON)</h2>
-                        <pre className="text-xs bg-muted p-4 rounded overflow-auto">
-                            {JSON.stringify(getCurrentSchema(), null, 2)}
-                        </pre>
+                        {/* JSON Editor */}
+                        <div className="flex-1 flex flex-col overflow-hidden">
+                            <label className="text-xs font-medium text-muted-foreground mb-2">
+                                Schema JSON
+                            </label>
+                            <textarea
+                                value={editableSchema}
+                                onChange={(e) => handleSchemaEdit(e.target.value)}
+                                className="flex-1 w-full p-3 text-xs font-mono bg-muted/30 border border-input rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-ring"
+                                spellCheck={false}
+                            />
+                        </div>
+
+                        {/* Helper Text */}
+                        <div className="text-xs text-muted-foreground">
+                            <p className="font-medium mb-1">Tips:</p>
+                            <ul className="list-disc list-inside space-y-1 text-[11px]">
+                                <li>Edit the JSON and click "Apply Changes"</li>
+                                <li>Schema must have: id, type, and props</li>
+                                <li>Use "Reset" to restore original schema</li>
+                            </ul>
+                        </div>
                     </div>
-                </TabsContent>
-            </Tabs>
+                </div>
+            )}
         </div>
     );
 }

@@ -98,7 +98,7 @@ export function ApprovalsList({
       className: 'text-right',
       render: (approval: Approval) => (
         <div className={linearTokens.table.actions.containerVisible}>
-          {/* Ask button - always visible */}
+          {/* Ask button - for contextual help */}
           <Button
             variant="ghost"
             size="sm"
@@ -111,173 +111,27 @@ export function ApprovalsList({
           >
             <MessageCircle className={linearTokens.table.actions.icon} />
           </Button>
-          
-          {/* Workflow actions - contextual based on status */}
-          {shouldShowAction(approval, 'approve') && hasPermissions(PERMISSIONS.CAPEX_APPROVAL.APPROVE) && (
-            <Button
-              size="sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleAction(approval, 'approve');
-              }}
-              title="Approve"
-              className={`${linearTokens.table.prominentActions.primary.base} ${linearTokens.table.prominentActions.colors.approved}`}
-            >
-              Approve
-            </Button>
-          )}
-          
-          {shouldShowAction(approval, 'reject') && hasPermissions(PERMISSIONS.CAPEX_APPROVAL.REJECT) && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleAction(approval, 'reject');
-              }}
-              title="Reject"
-              className="h-7 px-2.5 text-xs font-medium border-red-200 text-red-700 hover:bg-red-50"
-            >
-              Reject
-            </Button>
-          )}
-          
-          {shouldShowAction(approval, 'hold') && hasPermissions(PERMISSIONS.CAPEX_APPROVAL.HOLD) && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleAction(approval, 'hold');
-              }}
-              title="Hold"
-              className="h-7 px-2.5 text-xs font-medium border-amber-200 text-amber-700 hover:bg-amber-50"
-            >
-              Hold
-            </Button>
-          )}
+
+          {/* Go to Proposal button */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              const proposalId = approval.proposal_id || approval.id;
+              if (slug && playbookSlug) {
+                router.push(`/${slug}/playbooks/${playbookSlug}/proposals?view=list-proposals&proposalId=${proposalId}`);
+              }
+            }}
+            title="Go to Proposal"
+            className={linearTokens.table.actions.button}
+          >
+            <FileText className={linearTokens.table.actions.icon} />
+          </Button>
         </div>
       )
     }
   ];
-
-  const renderActions = (approval: Approval) => (
-    <div className="flex justify-center gap-1 flex-wrap">
-      {(shouldShowAction(approval, 'approve') || shouldShowAction(approval, 'reject') || shouldShowAction(approval, 'hold')) && (
-        <>
-          <When condition={shouldShowAction(approval, 'approve')}>
-            <WithPermissions
-              requiredPermissions={[PERMISSIONS.CAPEX_APPROVAL.APPROVE]}
-            >
-              <ProposalButton
-                status={ProposalStatus.APPROVED}
-                variant="ghost"
-                title="Approve"
-                size="icon"
-                disabled={isLoading}
-                onClick={(e: React.MouseEvent) => {
-                  e.stopPropagation();
-                  handleAction(approval, 'approve');
-                }}
-                useIcon
-              />
-            </WithPermissions>
-          </When>
-          <When condition={shouldShowAction(approval, 'reject')}>
-            <WithPermissions
-              requiredPermissions={[PERMISSIONS.CAPEX_APPROVAL.REJECT]}
-            >
-              <ProposalButton
-                status={ProposalStatus.REJECTED}
-                variant="ghost"
-                title="Reject"
-                size="icon"
-                disabled={isLoading}
-                onClick={(e: React.MouseEvent) => {
-                  e.stopPropagation();
-                  handleAction(approval, 'reject');
-                }}
-                useIcon
-              />
-            </WithPermissions>
-          </When>
-          <When condition={shouldShowAction(approval, 'hold')}>
-            <WithPermissions
-              requiredPermissions={[PERMISSIONS.CAPEX_APPROVAL.HOLD]}
-            >
-              <ProposalButton
-                variant="ghost"
-                title="Hold"
-                size="icon"
-                disabled={isLoading}
-                onClick={(e: React.MouseEvent) => {
-                  e.stopPropagation();
-                  handleAction(approval, 'hold');
-                }}
-                status={ProposalStatus.ON_HOLD}
-                useIcon
-              />
-            </WithPermissions>
-          </When>
-        </>
-      )}
-      {shouldShowAction(approval, 'release') && (
-        <When condition={shouldShowAction(approval, 'release')}>
-          <ProposalButton
-            variant="ghost"
-            title="Release"
-            size="icon"
-            disabled={isLoading}
-            onClick={(e: React.MouseEvent) => {
-              e.stopPropagation();
-              handleAction(approval, 'release');
-            }}
-            status={ProposalStatus.IN_PROGRESS}
-            useIcon
-          />
-        </When>
-      )}
-
-      {/* Go to Proposal link */}
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={(e) => {
-          e.stopPropagation();
-          // Navigate to proposals page within playbook context
-          const proposalId = approval.proposal_id || approval.id;
-          if (slug && playbookSlug) {
-            router.push(`/${slug}/playbooks/${playbookSlug}/proposals?view=list-proposals&proposalId=${proposalId}`);
-          } else {
-            // Fallback for non-playbook context
-            const playbook_id = searchParams.get('playbook_id');
-            // Navigate to playbook-based proposals route
-            router.push(`/${slug}/playbooks/${playbookSlug || 'capex'}/proposals?proposalId=${proposalId}`);
-          }
-        }}
-        title="Go to Proposal"
-        className="text-blue-600 hover:text-blue-800"
-      >
-        <FileText className="h-4 w-4" />
-      </Button>
-
-      {/* Ask button for chat context */}
-      {onAskAboutApproval && (
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={(e) => {
-            e.stopPropagation();
-            onAskAboutApproval(approval);
-          }}
-          title="Ask about this approval"
-          className="text-primary hover:text-primary/80"
-        >
-          <MessageCircle className="h-4 w-4" />
-        </Button>
-      )}
-    </div>
-  );
 
   return (
     <div className="space-y-3">

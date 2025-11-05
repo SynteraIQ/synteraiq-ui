@@ -11,7 +11,6 @@ import { WorkflowBadge } from "./WorkflowBadge";
 import { extractStringField } from "@/src/shared/utils/workflow-progress-utils";
 import { useRouter } from 'next/navigation';
 import { useFetchCrossUtilByProposal } from "@/src/features/capex/finance/cross-utilization/api/useFetchCrossUtilByProposal";
-import { useApprovalIQ } from "@/src/capex/providers/ApprovalIQContext";
 import { ApprovalActions } from "@/src/features/capex/approvals/model/types";
 import { ProposalButton } from "@/src/features/capex/proposals/ui/ProposalButton";
 import { ProposalStatus } from "@/src/features/capex/proposals/model/types";
@@ -28,10 +27,22 @@ function StepIcon({ status }: { status: WorkflowStatus }) {
 
 }
 
-export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowInstanceId?: string | null }) => {
+interface WorkflowVerticalStepsPanelProps {
+    workflowInstanceId?: string | null;
+    // Optional approval context (only provided on approvals pages)
+    selectedApproval?: any;
+    onApprovalAction?: (approval: any, action: string) => void;
+    isApprovalsLoading?: boolean;
+}
+
+export const WorkflowVerticalStepsPanel = ({
+    workflowInstanceId,
+    selectedApproval,
+    onApprovalAction,
+    isApprovalsLoading = false
+}: WorkflowVerticalStepsPanelProps) => {
     const router = useRouter();
     const { data: workflowResponse, isLoading, error } = useFetchWorkflowSteps(workflowInstanceId);
-    const { selectedApproval, handleApprovalAction, isLoading: isApprovalsLoading } = useApprovalIQ();
 
     const steps: WorkflowStep[] = useMemo(() => {
         return buildFormattedWorkflowSteps(workflowResponse?.steps) || [];
@@ -478,7 +489,7 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                                             step_id: step.step_id || step.id,
                                                             workflow_run_id: workflowInstanceId || selectedApproval.workflow_run_id
                                                         };
-                                                        handleApprovalAction(approvalWithStepId, ApprovalActions.APPROVE);
+                                                        onApprovalAction?.(approvalWithStepId, ApprovalActions.APPROVE);
                                                     }}
                                                     disabled={isApprovalsLoading}
                                                     useIcon={true}
@@ -497,7 +508,7 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                                             step_id: step.step_id || step.id,
                                                             workflow_run_id: workflowInstanceId || selectedApproval.workflow_run_id
                                                         };
-                                                        handleApprovalAction(approvalWithStepId, ApprovalActions.REJECT);
+                                                        onApprovalAction?.(approvalWithStepId, ApprovalActions.REJECT);
                                                     }}
                                                     disabled={isApprovalsLoading}
                                                     useIcon={true}
@@ -515,7 +526,7 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                                         step_id: step.step_id || step.id,
                                                         workflow_run_id: workflowInstanceId || selectedApproval.workflow_run_id
                                                     };
-                                                    handleApprovalAction(approvalWithStepId, ApprovalActions.HOLD);
+                                                    onApprovalAction?.(approvalWithStepId, ApprovalActions.HOLD);
                                                 }}
                                                 disabled={isApprovalsLoading}
                                                 useIcon={true}

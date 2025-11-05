@@ -9,7 +9,7 @@ import { extractWorkflowProgress, extractStringField } from '@/src/shared/utils/
 
 
 export function ApprovalWorkflowSidebar() {
-  const { selectedApproval, isLoading } = useApprovalIQ();
+  const { selectedApproval, isLoading, handleApprovalAction } = useApprovalIQ();
 
 
   if (!selectedApproval) {
@@ -206,7 +206,12 @@ export function ApprovalWorkflowSidebar() {
             <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
               Approval Workflow
             </h4>
-            <WorkflowVerticalStepsPanel workflowInstanceId={selectedApproval.workflow_run_id} />
+            <WorkflowVerticalStepsPanel
+              workflowInstanceId={selectedApproval.workflow_run_id}
+              selectedApproval={selectedApproval}
+              onApprovalAction={handleApprovalAction}
+              isApprovalsLoading={isLoading}
+            />
           </div>
         </div>
       </div>

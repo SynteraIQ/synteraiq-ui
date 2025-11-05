@@ -130,18 +130,11 @@ export function useNavItems({
             perm: PERMISSIONS.DEPARTMENT.READ,
           },
           {
-            key: 'users',
-            moduleId: 'users',
-            label: 'Users',
+            key: 'access-control',
+            moduleId: 'access-control',
+            label: 'Access Control',
             href: `/${slug}/users`,
             perm: PERMISSIONS.USER.READ,
-          },
-          {
-            key: 'roles',
-            moduleId: 'roles',
-            label: 'Roles',
-            href: `/${slug}/roles`,
-            perm: PERMISSIONS.ROLE.READ,
           },
           {
             key: 'audit',

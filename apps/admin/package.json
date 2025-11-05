@@ -32,6 +32,7 @@
     "@types/react-dom": "^19.1.6",
     "@uiw/react-json-view": "^2.0.0-alpha.39",
     "@xyflow/react": "^12.8.6",
+    "ajv": "^8.17.1",
     "autoprefixer": "^10.4.16",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

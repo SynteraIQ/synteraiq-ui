@@ -11,8 +11,10 @@
 import React, { useState, useEffect } from 'react';
 import { DynamicRenderer, BaseComponentSchema, Button, TextArea } from '@synteraiq/design-system';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@synteraiq/design-system';
-import { Code2, X, Copy, RotateCcw } from 'lucide-react';
+import { Code2, X, Copy, RotateCcw, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useFetchComponentRegistry } from '@/src/features/shared/dynamic-dashboards/api/useFetchComponentRegistry';
+import { componentRegistry } from '@synteraiq/design-system';
 
 // ============================================================================
 // EXAMPLE SCHEMAS
@@ -210,6 +212,35 @@ export default function DynamicDashboardDemo() {
     const [editableSchema, setEditableSchema] = useState('');
     const [schemaError, setSchemaError] = useState<string | null>(null);
     const [activeSchema, setActiveSchema] = useState<BaseComponentSchema>(SIMPLE_TABLE_SCHEMA);
+    const [isRegistryInitialized, setIsRegistryInitialized] = useState(false);
+
+    // Fetch component registry from backend
+    const { data: registryData, isLoading: isLoadingRegistry, error: registryError } = useFetchComponentRegistry();
+
+    // Set up component loader function (runs once on mount)
+    useEffect(() => {
+        const loader = async (fileName: string) => {
+            const module = await import(`@/src/features/dynamic-components/${fileName}`);
+            return module.default || module[fileName];
+        };
+
+        componentRegistry.setComponentLoader(loader);
+    }, []);
+
+    // Initialize registry from backend when data is available
+    useEffect(() => {
+        if (registryData && !isRegistryInitialized) {
+            componentRegistry.initializeFromBackend(registryData.components)
+                .then(() => {
+                    setIsRegistryInitialized(true);
+                    console.log('Component registry initialized from backend');
+                })
+                .catch((error) => {
+                    console.error('Failed to initialize component registry:', error);
+                    toast.error('Failed to load components');
+                });
+        }
+    }, [registryData, isRegistryInitialized]);
 
     // Get base schema based on active tab
     const getBaseSchema = () => {
@@ -277,6 +308,32 @@ export default function DynamicDashboardDemo() {
             toast.error('Failed to copy to clipboard');
         }
     };
+
+    // Show loading state while registry initializes
+    if (isLoadingRegistry || !isRegistryInitialized) {
+        return (
+            <div className="h-screen flex items-center justify-center bg-muted/30">
+                <div className="flex flex-col items-center gap-3">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                    <p className="text-sm text-muted-foreground">Loading component registry...</p>
+                </div>
+            </div>
+        );
+    }
+
+    // Show error state if registry failed to load
+    if (registryError) {
+        return (
+            <div className="h-screen flex items-center justify-center bg-muted/30">
+                <div className="p-6 bg-red-50 border border-red-200 rounded-lg max-w-md">
+                    <p className="text-red-800 font-medium mb-2">Failed to Load Component Registry</p>
+                    <p className="text-red-600 text-sm">
+                        {registryError instanceof Error ? registryError.message : 'Unknown error'}
+                    </p>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="h-screen flex bg-muted/30">

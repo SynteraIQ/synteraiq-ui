@@ -4,13 +4,14 @@
  * DynamicRenderer Component
  * 
  * Core rendering engine for dynamic components.
- * Interprets schemas and renders registered components with proper layout.
+ * Interprets schemas and renders registered components with proper layout and validation.
  */
 
 import React, { useMemo } from 'react';
 import { BaseComponentSchema } from '../types/schema.types';
 import { componentRegistry } from '../registry/registry';
 import { generateLayoutClasses, validateSchema, generateComponentKey } from './utils';
+import { validateProps } from '../validation/validate-props';
 import { cn } from '../../../utils/cn';
 
 export interface DynamicRendererProps {
@@ -52,6 +53,28 @@ export function DynamicRenderer({ schema, index }: DynamicRendererProps) {
     }
 
     const Component = registryEntry.component;
+
+    // Validate props against JSON Schema if metadata is available
+    const metadata = componentRegistry.getMetadata(schema.type);
+    if (metadata && metadata.propsSchema) {
+        const validation = validateProps(schema.props, metadata.propsSchema, schema.type);
+
+        if (!validation.valid) {
+            return (
+                <div className="p-4 border border-red-300 bg-red-50 rounded-md">
+                    <p className="text-red-800 text-sm font-medium">Props Validation Failed</p>
+                    <p className="text-red-600 text-xs mt-1">Component: {schema.type} (ID: {schema.id})</p>
+                    {validation.errors && validation.errors.length > 0 && (
+                        <ul className="mt-2 space-y-1">
+                            {validation.errors.map((error, idx) => (
+                                <li key={idx} className="text-xs text-red-600">• {error}</li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            );
+        }
+    }
 
     // Generate layout classes
     const layoutClasses = useMemo(() => {

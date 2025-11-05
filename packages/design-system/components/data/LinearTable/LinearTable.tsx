@@ -20,7 +20,7 @@ export interface LinearTableProps<T> {
   itemName?: string; // e.g., "departments", "workspaces"
   onRowClick?: (item: T) => void;
   selectedItem?: T | null;
-  getItemId?: (item: T) => string | number;
+  getItemId?: (item: T, index: number) => string | number;
   className?: string;
   // Inline actions
   renderRowActions?: (item: T) => React.ReactNode;
@@ -34,7 +34,7 @@ export function LinearTable<T>({
   itemName = "items",
   onRowClick,
   selectedItem,
-  getItemId = (item: any) => item.id,
+  getItemId = (item: any, index: number) => item.id ?? `row-${index}`,
   className = "",
   renderRowActions
 }: LinearTableProps<T>) {
@@ -92,9 +92,9 @@ export function LinearTable<T>({
             </tr>
           </thead>
           <tbody>
-            {filteredData.map((item) => {
-              const itemId = getItemId(item);
-              const isSelected = selectedItem && getItemId(selectedItem) === itemId;
+            {filteredData.map((item, index) => {
+              const itemId = getItemId(item, index);
+              const isSelected = selectedItem && getItemId(selectedItem, index) === itemId;
               
               return (
                 <tr 

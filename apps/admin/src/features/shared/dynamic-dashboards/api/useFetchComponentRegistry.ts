@@ -1,0 +1,104 @@
+/**
+ * Component Registry API Hook
+ * 
+ * Fetches available components from backend with their metadata and JSON schemas.
+ * Currently returns mocked data - will be replaced with real API call.
+ */
+
+import { useQuery } from '@tanstack/react-query';
+import { ComponentRegistryResponse } from '../model/types';
+
+/**
+ * Mock component registry data
+ * Simulates backend response with component metadata and JSON schemas
+ */
+const MOCK_COMPONENT_REGISTRY: ComponentRegistryResponse = {
+  components: [
+    {
+      type: 'table',
+      fileName: 'DynamicTable',
+      displayName: 'Data Table',
+      description: 'Schema-driven table with search and column types',
+      propsSchema: {
+        type: 'object',
+        required: ['columns', 'data'],
+        properties: {
+          columns: {
+            type: 'array',
+            items: {
+              type: 'object',
+              required: ['key', 'label'],
+              properties: {
+                key: { type: 'string' },
+                label: { type: 'string' },
+                type: {
+                  type: 'string',
+                  enum: ['text', 'number', 'date', 'badge', 'custom']
+                },
+                sortable: { type: 'boolean' },
+                className: { type: 'string' }
+              }
+            }
+          },
+          data: {
+            type: 'array',
+            items: { type: 'object' }
+          },
+          searchFields: {
+            type: 'array',
+            items: { type: 'string' }
+          },
+          searchPlaceholder: { type: 'string' },
+          emptyMessage: { type: 'string' },
+          itemName: { type: 'string' },
+          className: { type: 'string' }
+        }
+      }
+    },
+    {
+      type: 'layout',
+      fileName: 'DynamicLayout',
+      displayName: 'Layout Container',
+      description: 'Grid-based layout for organizing child components',
+      propsSchema: {
+        type: 'object',
+        properties: {
+          children: {
+            type: 'array',
+            items: { type: 'object' }
+          },
+          direction: {
+            type: 'string',
+            enum: ['row', 'column']
+          },
+          gap: { type: 'string' },
+          className: { type: 'string' }
+        }
+      }
+    }
+  ]
+};
+
+/**
+ * Fetch component registry from backend
+ * 
+ * @returns Query result with component metadata
+ */
+export function useFetchComponentRegistry() {
+  return useQuery({
+    queryKey: ['component-registry'],
+    queryFn: async (): Promise<ComponentRegistryResponse> => {
+      // Mock API call - simulate network delay
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      // TODO: Replace with real API call
+      // const response = await fetch('/api/component-registry');
+      // return response.json();
+      
+      return MOCK_COMPONENT_REGISTRY;
+    },
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes
+  });
+}
+

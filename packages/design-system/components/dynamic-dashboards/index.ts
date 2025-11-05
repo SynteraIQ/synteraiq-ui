@@ -49,12 +49,10 @@ export { DynamicRenderer } from './renderer/DynamicRenderer';
 export type { DynamicRendererProps } from './renderer/DynamicRenderer';
 export * from './renderer/utils';
 
-// Auto-register default components
-import { componentRegistry } from './registry/registry';
-import { DynamicLayout } from './components/DynamicLayout/DynamicLayout';
-import { DynamicTable } from './components/DynamicTable/DynamicTable';
+// Validation
+export { validateProps, clearValidationCache } from './validation/validate-props';
+export type { ValidationResult } from './validation/validate-props';
 
-// Register built-in components
-componentRegistry.register('layout', { component: DynamicLayout });
-componentRegistry.register('table', { component: DynamicTable });
+// Export ComponentMetadata type for backend integration
+export type { ComponentMetadata } from './registry/registry';
 

@@ -311,24 +311,24 @@ export default function DynamicDashboardDemo() {
 
                     {/* Simple Table Tab */}
                     <TabsContent value="simple" className="flex-1 mt-4">
-                        <div className="h-full bg-white rounded-lg shadow p-6">
-                            <h2 className="text-lg font-semibold mb-4">Basic Table with Search</h2>
+                        <div className="space-y-3">
+                            <h2 className="text-sm font-semibold text-muted-foreground">Basic Table with Search</h2>
                             <DynamicRenderer schema={activeSchema} />
                         </div>
                     </TabsContent>
 
                     {/* Nested Layouts Tab */}
                     <TabsContent value="nested" className="flex-1 mt-4">
-                        <div>
-                            <h2 className="text-lg font-semibold mb-4">Responsive Grid Layout</h2>
+                        <div className="space-y-3">
+                            <h2 className="text-sm font-semibold text-muted-foreground">Responsive Grid Layout</h2>
                             <DynamicRenderer schema={activeSchema} />
                         </div>
                     </TabsContent>
 
                     {/* Complex Dashboard Tab */}
                     <TabsContent value="complex" className="flex-1 mt-4">
-                        <div className="h-full">
-                            <h2 className="text-lg font-semibold mb-4">Multi-Section Dashboard</h2>
+                        <div className="space-y-3">
+                            <h2 className="text-sm font-semibold text-muted-foreground">Multi-Section Dashboard</h2>
                             <DynamicRenderer schema={activeSchema} />
                         </div>
                     </TabsContent>

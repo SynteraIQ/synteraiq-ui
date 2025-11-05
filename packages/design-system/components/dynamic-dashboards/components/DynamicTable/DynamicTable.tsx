@@ -14,17 +14,20 @@ import { Badge } from '../../../shared/ui/Badge/Badge';
 
 /**
  * Default renderers for common column types
+ * Wrapped with text-sm to match LinearTable's compact aesthetic
  */
 const defaultRenderers = {
-  text: (value: any) => String(value ?? ''),
+  text: (value: any) => <span className="text-sm">{String(value ?? '')}</span>,
   number: (value: any) => {
-    if (value == null) return '';
-    return typeof value === 'number' ? value.toLocaleString() : String(value);
+    if (value == null) return <span className="text-sm"></span>;
+    const formatted = typeof value === 'number' ? value.toLocaleString() : String(value);
+    return <span className="text-sm">{formatted}</span>;
   },
   date: (value: any) => {
-    if (!value) return '';
+    if (!value) return <span className="text-sm"></span>;
     const date = new Date(value);
-    return isNaN(date.getTime()) ? String(value) : date.toLocaleDateString();
+    const formatted = isNaN(date.getTime()) ? String(value) : date.toLocaleDateString();
+    return <span className="text-sm">{formatted}</span>;
   },
   badge: (value: any) => {
     if (!value) return null;

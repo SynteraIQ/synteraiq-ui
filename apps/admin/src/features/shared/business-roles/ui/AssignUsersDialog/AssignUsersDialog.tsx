@@ -6,7 +6,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -32,17 +32,24 @@ import type { User } from '@synteraiq/compliance-iq';
 
 interface AssignUsersDialogProps {
   role: BusinessRole | null;
-  isOpen: boolean;
-  onClose: () => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
-export const AssignUsersDialog = ({ role, isOpen, onClose }: AssignUsersDialogProps) => {
+export const AssignUsersDialog = ({ role, open, onOpenChange }: AssignUsersDialogProps) => {
   const [selectedUser, setSelectedUser] = useState<string>('');
+
+  // Cleanup state when dialog closes
+  useEffect(() => {
+    if (!open) {
+      setSelectedUser('');
+    }
+  }, [open]);
 
   // Fetch role maps (user assignments)
   const { data: roleMapsData, isLoading: isLoadingRoleMaps } = useFetchRoleMaps(
     role?.id || '',
-    !!role && isOpen
+    !!role && open
   );
 
   // Fetch all users (max page size is 100)
@@ -83,8 +90,7 @@ export const AssignUsersDialog = ({ role, isOpen, onClose }: AssignUsersDialogPr
 
   const handleClose = () => {
     if (!assignMutation.isPending && !removeMutation.isPending) {
-      setSelectedUser('');
-      onClose();
+      onOpenChange(false);
     }
   };
 
@@ -96,7 +102,14 @@ export const AssignUsersDialog = ({ role, isOpen, onClose }: AssignUsersDialogPr
   if (!role) return null;
 
   return (
-    <Dialog open={isOpen} onOpenChange={handleClose}>
+    <Dialog open={open} onOpenChange={(open) => {
+      // Only allow closing if no mutations are pending
+      if (!open && !assignMutation.isPending && !removeMutation.isPending) {
+        onOpenChange(false);
+      } else if (open) {
+        onOpenChange(true);
+      }
+    }}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader className="pb-4 border-b">
           <DialogTitle className="text-base font-semibold flex items-center gap-2">

@@ -6,7 +6,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -22,13 +22,13 @@ import { useCreateBusinessRole } from '../../api/useCreateBusinessRole';
 import type { BusinessRoleScope, BusinessRoleCategory } from '../../model/types';
 
 interface CreateBusinessRoleDialogProps {
-  isOpen: boolean;
-  onClose: () => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
 export const CreateBusinessRoleDialog = ({
-  isOpen,
-  onClose,
+  open,
+  onOpenChange,
 }: CreateBusinessRoleDialogProps) => {
   const createMutation = useCreateBusinessRole();
 
@@ -38,6 +38,18 @@ export const CreateBusinessRoleDialog = ({
   const [category, setCategory] = useState<BusinessRoleCategory>('approval');
   const [description, setDescription] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Cleanup form state when dialog closes
+  useEffect(() => {
+    if (!open) {
+      setCode('');
+      setName('');
+      setScope('account');
+      setCategory('approval');
+      setDescription('');
+      setErrors({});
+    }
+  }, [open]);
 
   // Validation
   const validate = (): boolean => {
@@ -84,32 +96,26 @@ export const CreateBusinessRoleDialog = ({
         description: description.trim() || undefined,
       });
 
-      // Reset and close
-      setCode('');
-      setName('');
-      setScope('account');
-      setCategory('approval');
-      setDescription('');
-      setErrors({});
-      onClose();
+      // Close dialog (cleanup happens via useEffect)
+      onOpenChange(false);
     } catch (error: any) {
       console.error('Failed to create business role:', error);
-      
+
       // Extract error message from response
       let errorMessage = 'Failed to create business role. Please try again.';
-      
+
       if (error?.message?.includes('409') || error?.status === 409) {
         errorMessage = `A role with code "${code}" already exists. Please use a different code.`;
       } else if (error?.message) {
         errorMessage = error.message;
       }
-      
+
       setErrors({ submit: errorMessage });
     }
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader className="pb-4 border-b">
           <DialogTitle className="text-base font-semibold">
@@ -182,7 +188,7 @@ export const CreateBusinessRoleDialog = ({
           <Button
             variant="outline"
             className="h-9 text-sm"
-            onClick={onClose}
+            onClick={() => onOpenChange(false)}
             disabled={createMutation.isPending}
           >
             Cancel

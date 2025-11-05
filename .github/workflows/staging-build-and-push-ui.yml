@@ -79,7 +79,7 @@ jobs:
           build-args: |
             APP_NAME=admin
             NEXT_PUBLIC_API_URL=${{ inputs.api_url || 'https://staging-api.beezops.ai/api/v1' }}
-            NEXT_PUBLIC_BASE_URL=${{ 'https://staging.beezops.ai' }}
+            NEXT_PUBLIC_BASE_URL=${{ 'https://app.beezops.ai' }}
             AZURE_CLIENT_ID=${{ secrets.AZURE_CLIENT_ID }}
             AZURE_TENANT_ID=${{ secrets.AZURE_TENANT_ID }}
             NEXT_PUBLIC_AZURE_REDIRECT_PATH=${{ secrets.NEXT_PUBLIC_AZURE_REDIRECT_PATH || '/auth/redirect' }}

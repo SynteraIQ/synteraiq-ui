@@ -1,15 +1,21 @@
 /**
  * AccessControlSubNav Component
- * 
- * Preconfigured SubNav for access control pages
- * (Roles, Business Roles, Role Assignments)
- * 
+ *
+ * Preconfigured SubNav for unified access control pages
+ * (Users, Platform Roles, Business Roles, Role Assignments)
+ *
+ * This provides consistent navigation across all user and role management pages,
+ * creating a unified "Access Control" hub.
+ *
+ * Styling: Uses compact variant with purple accent, matching PlaybookSubNav aesthetic
+ *
  * This is a convenience wrapper around the generic SubNav component.
  */
 
 'use client';
 
 import { SubNav, type SubNavTab } from './SubNav';
+import { subNavAccents } from './SubNavTokens';
 
 export interface AccessControlSubNavProps {
   slug: string;
@@ -20,6 +26,11 @@ export interface AccessControlSubNavProps {
 
 // Define tabs for access control section
 const ACCESS_CONTROL_TABS: SubNavTab[] = [
+  {
+    key: 'users',
+    label: 'Users',
+    href: '/users',
+  },
   {
     key: 'roles',
     label: 'Platform Roles',
@@ -39,21 +50,21 @@ const ACCESS_CONTROL_TABS: SubNavTab[] = [
 
 /**
  * AccessControlSubNav - Preconfigured navigation for access control
- * 
+ *
  * @example
  * ```tsx
- * <AccessControlSubNav 
+ * <AccessControlSubNav
  *   slug={accountSlug}
  *   currentPath={pathname}
  *   onNavigate={(href) => router.push(href)}
  * />
  * ```
  */
-export const AccessControlSubNav = ({ 
-  slug, 
-  currentPath = '', 
-  onNavigate, 
-  className 
+export const AccessControlSubNav = ({
+  slug,
+  currentPath = '',
+  onNavigate,
+  className
 }: AccessControlSubNavProps) => {
   // Prepend slug to all hrefs
   const tabsWithSlug = ACCESS_CONTROL_TABS.map(tab => ({
@@ -68,6 +79,8 @@ export const AccessControlSubNav = ({
       onNavigate={onNavigate}
       className={className}
       ariaLabel="Access Control Navigation"
+      variant="compact"
+      accentColor={subNavAccents.accessControl.color}
     />
   );
 };

@@ -13,6 +13,13 @@ module.exports = {
 		'../../packages/design-system/**/*.{ts,tsx}',
 		'../../packages/utils/**/*.{ts,tsx}',
 	],
+	safelist: [
+		// Dynamic Dashboard grid column spans - required for schema-driven layouts
+		{
+			pattern: /col-span-(1|2|3|4|5|6|7|8|9|10|11|12)/,
+			variants: ['sm', 'md', 'lg', 'xl'],
+		},
+	],
 	prefix: "",
 	theme: {
 		container: {

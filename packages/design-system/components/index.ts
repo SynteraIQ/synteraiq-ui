@@ -105,3 +105,6 @@ export * from './shared/panel';
 // Playbook and module icons
 export { PlaybookIcon, getPlaybookIconComponent, getPlaybookIconElement, getAccountModuleIcon } from './playbook/PlaybookIcon';
 export type { PlaybookIconProps } from './playbook/PlaybookIcon';
+
+// Dynamic Dashboards - Schema-driven component system
+export * from './dynamic-dashboards';

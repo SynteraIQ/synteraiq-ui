@@ -21,6 +21,8 @@ interface ApprovalIQContextType {
   activeFilter: string | null;
   setActiveFilter: (filter: string | null) => void;
   filteredApprovals: Approval[];
+  showOnlyMyApprovals: boolean;
+  setShowOnlyMyApprovals: (show: boolean) => void;
   handleApprovalClick: (approval: Approval) => void;
   handleApprovalAction: (approval: Approval, action: ApprovalAction) => void;
   handleDetailsTabClick: () => void;
@@ -37,6 +39,7 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   const { updateActiveView, viewProps } = useIqPanel();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
+  const [showOnlyMyApprovals, setShowOnlyMyApprovals] = useState(true); // Default to showing only my approvals
 
   // Debounce search query
   const debouncedSearch = useDebounce(searchQuery, 300);
@@ -46,7 +49,8 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   const { data: approvalsResponse, isLoading: isLoadingFetch, refetch } = useApprovalList({
     page: 1,
     page_size: 100,
-    search: debouncedSearch
+    search: debouncedSearch,
+    my_approvals: showOnlyMyApprovals // Filter by current user's approvals
   });
   const { mutateAsync: executeApprovalAction, isPending: isSubmitting } = useApprovalAction();
 
@@ -205,6 +209,8 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     activeFilter,
     setActiveFilter: handleFilterChange,
     filteredApprovals,
+    showOnlyMyApprovals,
+    setShowOnlyMyApprovals,
     handleApprovalClick: iqState.handleItemClick,
     handleApprovalAction,
     handleDetailsTabClick: iqState.handleDetailsTabClick,
@@ -222,6 +228,7 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     handleSearchChange,
     activeFilter,
     handleFilterChange,
+    showOnlyMyApprovals,
     handleApprovalAction,
   ]);
 

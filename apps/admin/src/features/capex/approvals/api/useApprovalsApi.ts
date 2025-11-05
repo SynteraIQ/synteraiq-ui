@@ -51,6 +51,7 @@ interface ApprovalsListParams {
   search?: string;
   priority?: string;
   time_range?: string;
+  my_approvals?: boolean;
 }
 
 // Use standardized response type
@@ -218,6 +219,7 @@ export const useApprovalList = (params: ApprovalsListParams = {}) => {
         search: params.search,
         priority: params.priority,
         time_range: params.time_range,
+        my_approvals: params.my_approvals,
         sort_by: 'started_at',
         sort_order: 'desc'
       });

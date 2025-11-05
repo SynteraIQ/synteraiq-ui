@@ -19,6 +19,8 @@ interface ApprovalsListProps {
   onHandleAction?: (approval: Approval, action: ApprovalAction) => void;
   isLoading?: boolean;
   onAskAboutApproval?: (approval: Approval) => void;
+  showOnlyMyApprovals?: boolean;
+  onToggleMyApprovals?: (show: boolean) => void;
 }
 
 export function ApprovalsList({
@@ -27,7 +29,9 @@ export function ApprovalsList({
   onSelectApproval,
   onHandleAction,
   isLoading,
-  onAskAboutApproval
+  onAskAboutApproval,
+  showOnlyMyApprovals = true,
+  onToggleMyApprovals
 }: ApprovalsListProps) {
   const router = useRouter();
   const params = useParams();
@@ -141,9 +145,21 @@ export function ApprovalsList({
         <div className="flex items-center gap-2">
           <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
           <p className={linearTokens.text.body.small}>
-            {totalCount} approvals
+            {totalCount} {showOnlyMyApprovals ? 'my approvals' : 'approvals'}
           </p>
         </div>
+
+        {/* Right: Toggle */}
+        {onToggleMyApprovals && (
+          <Button
+            variant={showOnlyMyApprovals ? "default" : "outline"}
+            size="sm"
+            onClick={() => onToggleMyApprovals(!showOnlyMyApprovals)}
+            className="h-7 text-xs"
+          >
+            {showOnlyMyApprovals ? 'My Approvals' : 'All Approvals'}
+          </Button>
+        )}
       </div>
 
       {/* Approvals Table */}
@@ -151,10 +167,12 @@ export function ApprovalsList({
         <div className="p-16 text-center">
           <FileText className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
           <h3 className={`${linearTokens.text.body.primary} mb-2`}>
-            No approvals yet
+            {showOnlyMyApprovals ? 'No approvals assigned to you' : 'No approvals yet'}
           </h3>
           <p className={linearTokens.text.body.secondary}>
-            Approvals will appear here when proposals are submitted
+            {showOnlyMyApprovals
+              ? 'You have no pending approvals at this time'
+              : 'Approvals will appear here when proposals are submitted'}
           </p>
         </div>
       ) : (

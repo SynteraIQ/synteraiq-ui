@@ -315,13 +315,11 @@ export const RoleMappingsIQView = () => {
       </IQPanelView>
 
       {/* Unified Assignment Dialog */}
-      {assignDialogType && (
-        <AssignRoleDialog
-          roleType={assignDialogType}
-          isOpen={!!assignDialogType}
-          onClose={() => setAssignDialogType(null)}
-        />
-      )}
+      <AssignRoleDialog
+        roleType={assignDialogType || 'platform'}
+        isOpen={!!assignDialogType}
+        onClose={() => setAssignDialogType(null)}
+      />
     </>
   );
 };

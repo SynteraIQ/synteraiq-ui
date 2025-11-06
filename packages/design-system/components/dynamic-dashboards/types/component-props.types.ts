@@ -104,3 +104,16 @@ export interface CardComponentProps {
   interactive?: boolean;
 }
 
+export type ChartComponentType = 'line' | 'bar' | 'doughnut' | 'pie' | 'radar' | 'polarArea';
+
+export interface ChartComponentProps {
+  type: ChartComponentType;
+  data: Record<string, unknown>;
+  options?: Record<string, unknown>;
+  height?: number;
+  width?: number;
+  className?: string;
+  title?: string;
+  description?: string;
+}
+

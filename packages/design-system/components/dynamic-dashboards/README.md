@@ -8,7 +8,7 @@ The Dynamic Dashboard system consists of:
 
 1. **Type System** - TypeScript definitions for schemas, props, and registry
 2. **Component Registry** - Centralized mapping of component types to React components
-3. **Dynamic Components** - Layout, Table, and Card components with schema-driven props
+3. **Dynamic Components** - Layout, Table, Card, and Chart components with schema-driven props
 4. **Dynamic Renderer** - Interprets schemas and renders registered components
 5. **Public API** - Clean exports for apps to consume
 
@@ -259,11 +259,61 @@ interface CardComponentProps {
 }
 ```
 
+### Chart Component
+
+Chart.js-powered visualizations for trends, breakdowns, and KPIs.
+
+**Type:** `chart`
+
+**Props:**
+```typescript
+interface ChartComponentProps {
+  type: 'line' | 'bar' | 'doughnut' | 'pie' | 'radar' | 'polarArea';
+  data: Record<string, unknown>;        // Chart.js data object
+  options?: Record<string, unknown>;    // Chart.js options override
+  height?: number;                      // Canvas height in pixels (default 280)
+  width?: number;                       // Canvas width (defaults to 100%)
+  title?: string;                       // Optional heading above chart
+  description?: string;                 // Optional helper text under heading
+  className?: string;                   // Additional container classes
+}
+```
+
+**Example:**
+```tsx
+{
+  id: 'line_chart_budget',
+  type: 'chart',
+  props: {
+    type: 'line',
+    title: 'Monthly Budget Utilization',
+    height: 320,
+    data: {
+      labels: ['Apr', 'May', 'Jun', 'Jul'],
+      datasets: [
+        {
+          label: 'Actual',
+          data: [45, 52, 58, 63],
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37, 99, 235, 0.2)',
+          fill: true,
+        }
+      ]
+    },
+    options: {
+      plugins: {
+        legend: { position: 'bottom' }
+      }
+    }
+  }
+}
+```
+
 ## Component Registry
 
 ### Using the Registry
 
-The registry is automatically initialized with built-in components (`layout`, `table`, `card`).
+The registry is automatically initialized with built-in components (`layout`, `table`, `card`, `chart`).
 
 ```typescript
 import { componentRegistry } from '@synteraiq/design-system';

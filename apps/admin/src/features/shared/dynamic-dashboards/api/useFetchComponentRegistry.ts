@@ -142,6 +142,29 @@ const MOCK_COMPONENT_REGISTRY: ComponentRegistryResponse = {
           interactive: { type: 'boolean' }
         }
       }
+    },
+    {
+      type: 'chart',
+      fileName: 'DynamicChart',
+      displayName: 'Chart',
+      description: 'Chart.js powered visualizations',
+      propsSchema: {
+        type: 'object',
+        required: ['type', 'data'],
+        properties: {
+          type: {
+            type: 'string',
+            enum: ['line', 'bar', 'doughnut', 'pie', 'radar', 'polarArea']
+          },
+          data: { type: 'object' },
+          options: { type: 'object' },
+          height: { type: 'number' },
+          width: { type: 'number' },
+          className: { type: 'string' },
+          title: { type: 'string' },
+          description: { type: 'string' }
+        }
+      }
     }
   ]
 };

@@ -386,6 +386,205 @@ const CARD_SHOWCASE_SCHEMA: BaseComponentSchema = {
     },
 };
 
+/**
+ * Example 5: Charts Showcase
+ * Demonstrates Chart.js based visualizations
+ */
+const CHARTS_SHOWCASE_SCHEMA: BaseComponentSchema = {
+    id: 'charts_showcase',
+    type: 'layout',
+    props: {
+        direction: 'column',
+        gap: '4',
+        children: [
+            {
+                id: 'charts_grid_primary',
+                type: 'layout',
+                props: {
+                    className: 'grid gap-4 grid-cols-1 lg:grid-cols-2',
+                    children: [
+                        {
+                            id: 'line_chart_budget',
+                            type: 'chart',
+                            props: {
+                                type: 'line',
+                                title: 'Monthly Budget Utilization',
+                                description: 'Running view of CapEx utilization versus target',
+                                height: 320,
+                                data: {
+                                    labels: ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+                                    datasets: [
+                                        {
+                                            label: 'Actual',
+                                            data: [45, 52, 58, 63, 68, 72, 75],
+                                            tension: 0.4,
+                                            borderColor: '#2563eb',
+                                            backgroundColor: 'rgba(37, 99, 235, 0.2)',
+                                            fill: true,
+                                        },
+                                        {
+                                            label: 'Target',
+                                            data: [40, 48, 55, 60, 66, 70, 74],
+                                            borderColor: '#94a3b8',
+                                            borderDash: [6, 6],
+                                            backgroundColor: 'transparent',
+                                        },
+                                    ],
+                                },
+                                options: {
+                                    plugins: {
+                                        legend: {
+                                            position: 'bottom',
+                                        },
+                                    },
+                                    scales: {
+                                        y: {
+                                            ticks: {
+                                                callback: (value: unknown) => `${value}%`,
+                                            },
+                                            min: 0,
+                                            max: 100,
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                        {
+                            id: 'bar_chart_approvals',
+                            type: 'chart',
+                            props: {
+                                type: 'bar',
+                                title: 'Approvals by Stage',
+                                description: 'Volume of workflows across approval stages',
+                                height: 320,
+                                data: {
+                                    labels: ['Initiated', 'Manager', 'GM', 'Finance', 'CFO'],
+                                    datasets: [
+                                        {
+                                            label: 'Proposals',
+                                            data: [42, 37, 29, 21, 18],
+                                            backgroundColor: ['#2563eb', '#38bdf8', '#a855f7', '#d97706', '#22c55e'],
+                                            borderRadius: 6,
+                                        },
+                                    ],
+                                },
+                                options: {
+                                    plugins: {
+                                        legend: {
+                                            display: false,
+                                        },
+                                    },
+                                    scales: {
+                                        y: {
+                                            beginAtZero: true,
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    ],
+                },
+            },
+            {
+                id: 'charts_grid_secondary',
+                type: 'layout',
+                props: {
+                    className: 'grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
+                    children: [
+                        {
+                            id: 'doughnut_chart_allocation',
+                            type: 'chart',
+                            props: {
+                                type: 'doughnut',
+                                title: 'Budget Allocation',
+                                height: 260,
+                                data: {
+                                    labels: ['Infrastructure', 'Automation', 'Field Ops', 'R&D'],
+                                    datasets: [
+                                        {
+                                            data: [32, 25, 21, 22],
+                                            backgroundColor: ['#2563eb', '#22c55e', '#f97316', '#a855f7'],
+                                            borderWidth: 0,
+                                        },
+                                    ],
+                                },
+                                options: {
+                                    plugins: {
+                                        legend: {
+                                            position: 'bottom',
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                        {
+                            id: 'radar_chart_risk',
+                            type: 'chart',
+                            props: {
+                                type: 'radar',
+                                title: 'Risk Exposure',
+                                height: 260,
+                                data: {
+                                    labels: ['CapEx', 'Compliance', 'Vendors', 'Operations', 'Security'],
+                                    datasets: [
+                                        {
+                                            label: 'Current',
+                                            data: [48, 32, 41, 36, 52],
+                                            backgroundColor: 'rgba(168, 85, 247, 0.25)',
+                                            borderColor: '#a855f7',
+                                            pointBackgroundColor: '#a855f7',
+                                        },
+                                    ],
+                                },
+                                options: {
+                                    scales: {
+                                        r: {
+                                            ticks: {
+                                                display: false,
+                                            },
+                                        },
+                                    },
+                                    plugins: {
+                                        legend: {
+                                            display: false,
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                        {
+                            id: 'pie_chart_status',
+                            type: 'chart',
+                            props: {
+                                type: 'pie',
+                                title: 'Workflow Status Mix',
+                                height: 260,
+                                data: {
+                                    labels: ['On Track', 'At Risk', 'Delayed'],
+                                    datasets: [
+                                        {
+                                            data: [58, 24, 18],
+                                            backgroundColor: ['#22c55e', '#f97316', '#ef4444'],
+                                            borderWidth: 0,
+                                        },
+                                    ],
+                                },
+                                options: {
+                                    plugins: {
+                                        legend: {
+                                            position: 'bottom',
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    ],
+                },
+            },
+        ],
+    },
+};
+
 const resolveBaseSchema = (tab: string): BaseComponentSchema => {
     switch (tab) {
         case 'simple':
@@ -396,6 +595,8 @@ const resolveBaseSchema = (tab: string): BaseComponentSchema => {
             return COMPLEX_DASHBOARD_SCHEMA;
         case 'cards':
             return CARD_SHOWCASE_SCHEMA;
+        case 'charts':
+            return CHARTS_SHOWCASE_SCHEMA;
         default:
             return SIMPLE_TABLE_SCHEMA;
     }
@@ -535,6 +736,7 @@ function DynamicDashboardDemoContent() {
                         <TabsTrigger value="nested">Nested Layouts</TabsTrigger>
                         <TabsTrigger value="complex">Complex Dashboard</TabsTrigger>
                         <TabsTrigger value="cards">Card Showcase</TabsTrigger>
+                        <TabsTrigger value="charts">Charts Showcase</TabsTrigger>
                     </TabsList>
 
                     {/* Simple Table Tab */}
@@ -565,6 +767,14 @@ function DynamicDashboardDemoContent() {
                     <TabsContent value="cards" className="flex-1 mt-4">
                         <div className="space-y-3">
                             <h2 className="text-sm font-semibold text-muted-foreground">Metric & Insight Cards</h2>
+                            <DynamicRenderer schema={activeSchema} />
+                        </div>
+                    </TabsContent>
+
+                    {/* Charts Showcase Tab */}
+                    <TabsContent value="charts" className="flex-1 mt-4">
+                        <div className="space-y-3">
+                            <h2 className="text-sm font-semibold text-muted-foreground">Chart.js Visualizations</h2>
                             <DynamicRenderer schema={activeSchema} />
                         </div>
                     </TabsContent>

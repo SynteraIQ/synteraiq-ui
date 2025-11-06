@@ -8,6 +8,7 @@
 export { DynamicTable } from './DynamicTable';
 export { DynamicLayout } from './DynamicLayout';
 export { DynamicCard } from './DynamicCard';
+export { DynamicChart } from './DynamicChart';
 
 export type { DynamicTableProps, TableColumn, TableColumnType } from './DynamicTable';
 export type { DynamicLayoutProps } from './DynamicLayout';
@@ -17,4 +18,5 @@ export type {
   DynamicCardIconProps,
   DynamicCardProgress,
 } from './DynamicCard';
+export type { DynamicChartProps, SupportedChartType } from './DynamicChart';
 

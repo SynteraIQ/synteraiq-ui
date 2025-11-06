@@ -311,20 +311,20 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
 
       // Handle the new clean response format
       if (data.success && data.data) {
-        // New API structure: data contains workflow_run and steps separately
-        const { workflow_run, steps = [], users_map = {}, workspace_info = {} } = data.data;
+        // New API structure: everything is at top level of data
+        const { steps = [], users_map = {}, workspace_info = {}, ...workflowRun } = data.data;
 
         // Return the workflow detail with all top-level fields preserved
         // Plus map the steps to the expected format for the vertical panel
         return {
-          // Preserve all top-level fields from workflow_run
-          ...workflow_run,
+          // Preserve all top-level fields from workflow run
+          ...workflowRun,
           // Map to expected field names for backward compatibility
-          workflow_run_id: workflow_run.id,
-          status: workflow_run.status,
-          current_step: workflow_run.current_step?.id || workflow_run.current_step || undefined,
-          current_step_info: workflow_run.current_step, // Keep the full object too
-          // Map the steps array (now separate from workflow_run)
+          workflow_run_id: workflowRun.id,
+          status: workflowRun.status,
+          current_step: workflowRun.current_step?.id || workflowRun.current_step || undefined,
+          current_step_info: workflowRun.current_step, // Keep the full object too
+          // Map the steps array
           steps: steps.map((step: any) => ({
             id: step.id,
             step_id: step.step_id,
@@ -376,8 +376,8 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
           })),
           users_map,
           workspace_info,
-          created_at: workflow_run.started_at,
-          updated_at: workflow_run.updated_at,
+          created_at: workflowRun.started_at,
+          updated_at: workflowRun.updated_at,
         };
       }
 

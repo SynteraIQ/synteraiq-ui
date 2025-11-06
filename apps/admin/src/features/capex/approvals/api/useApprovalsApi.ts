@@ -65,112 +65,90 @@ interface EnhancedApprovalsListResponse {
   timestamp: string;
 }
 
-// Helper function to convert ApprovalListItem to existing Approval format
+// Helper function to convert backend response to Approval format
 const convertApprovalListItem = (item: any): Approval => {
-  // Handle both old and new response structures
-  const proposalDetails = item.proposal_details || item.proposal;
-  const workflowContext = item.workflow_context || item.workflow;
-
-  // Generate unique ID for each approval item
-  // Use workflow_run_id + proposal_id combination for uniqueness
-  const workflowRunId = workflowContext?.workflow_run_id || item.workflow_run_id;
-  const proposalId = proposalDetails?.id || item.id;
-  const uniqueId = item.id && item.id !== proposalId
-    ? item.id
-    : workflowRunId
-      ? `${proposalId}_${workflowRunId}`
-      : proposalId;
-
+  // Backend now returns flat proposal data (no nesting)
   return {
-    id: uniqueId,
-    proposal_id: proposalId,
-    project_name: proposalDetails?.aop_project_name || undefined,
-    workflow_run_id: workflowRunId,
-    step_id: item.step_id || item.step_run_id,  // 🆕 For approval API
-    proposal_name: proposalDetails?.name || proposalDetails?.proposal_name || 'Unknown',
-    department: proposalDetails?.department_name || '',
-    amount: proposalDetails?.amount || 0,
+    id: item.id,
+    proposal_id: item.id,
+    project_name: item.aop_project_name,
+    workflow_run_id: item.workflow_run_id,
+    step_id: item.step_id || item.step_run_id,
+    proposal_name: item.name || 'Unknown',
+    department: item.department_name || '',
+    amount: item.amount || 0,
 
-    // Enhanced amount display fields
-    amount_display: proposalDetails?.amount_display || proposalDetails?.budget_requested_display,
-    amount_in_inr: proposalDetails?.amount || proposalDetails?.budget_requested,
+    // Amount display
+    amount_display: item.amount_display,
+    amount_in_inr: item.amount,
 
-    // Status fields
-    status: proposalDetails?.status || item.status,
-    statusLabel: proposalDetails?.status_display || proposalDetails?.status_label || item.status_label,
-    statusSemantic: proposalDetails?.status_semantic || item.status_semantic,
-    priority: proposalDetails?.priority || item.priority || 'medium',
-    priority_display: proposalDetails?.priority_display || item.priority_display,
+    // Status
+    status: item.status,
+    statusLabel: item.status_display,
+    statusSemantic: item.status_semantic,
+    priority: item.priority || 'medium',
+    priority_display: item.priority_display,
 
-    // Timeout and urgency
-    is_overdue: proposalDetails?.is_urgent || item.sla_status === 'breached',
+    // Urgency
+    is_overdue: item.is_urgent || false,
 
-    // Progress tracking
-    current_step: workflowContext?.current_step_id || proposalDetails?.current_step || undefined,
-    total_steps: workflowContext?.total_steps || proposalDetails?.total_steps || undefined,
-    progress_percentage: workflowContext?.progress_percentage || proposalDetails?.progress_percentage,
+    // No workflow progress in list (get from detail endpoint)
+    current_step: undefined,
+    total_steps: undefined,
+    progress_percentage: undefined,
 
-    // Approval hierarchy
-    next_approver: item.next_approver,
-
-    // Existing fields
-    requester_name: proposalDetails?.requester_name || proposalDetails?.submitted_by_name,
-    request_date: proposalDetails?.submitted_at || proposalDetails?.created_at || item.submission_date,
-    due_date: item.due_date,
-    submitted_at: proposalDetails?.submitted_at || item.submission_date,
-    days_pending: item.days_pending || 0,
-    budget_available: proposalDetails?.budget_available,
-    current_stage: proposalDetails?.workflow_stage,
-    current_step_name: workflowContext?.current_step_name || proposalDetails?.current_step_name || item.step_name,
-    description: proposalDetails?.description,
-    created_at: proposalDetails?.created_at || proposalDetails?.submitted_at || item.submission_date,
-    step_run_id: item.step_run_id,
-    step_name: workflowContext?.current_step_name || item.step_name,
+    // Metadata
+    next_approver: undefined,
+    requester_name: item.requester_name || item.submitted_by_name,
+    request_date: item.submitted_at || item.created_at,
+    due_date: undefined,
+    submitted_at: item.submitted_at,
+    days_pending: 0,
+    budget_available: undefined,
+    current_stage: undefined,
+    current_step_name: undefined,
+    description: item.description,
+    created_at: item.created_at,
+    step_run_id: undefined,
+    step_name: undefined,
     
-    // Enhanced proposal details
-    proposal_details: proposalDetails ? {
-      proposal_id: proposalDetails.id || proposalDetails.proposal_id,
-      proposal_no: proposalDetails.proposal_no,
-      category: proposalDetails.category || '',
-      category_display: proposalDetails.category_label || proposalDetails.category_display || proposalDetails.category || '',
-      budget_available: proposalDetails.budget_available || 0,
-      budget_available_display: proposalDetails.budget_available_display || '₹0',
-      budget_requested: proposalDetails.amount || proposalDetails.budget_requested || 0,
-      budget_requested_display: proposalDetails.amount_display || proposalDetails.capex_display || proposalDetails.budget_requested_display || '₹0',
-      aop_project_id: proposalDetails.aop_project_id,
-      aop_project_name: proposalDetails.aop_project_name,
-      aop_project_no: proposalDetails.aop_project_no,
-      wbs_number: proposalDetails.wbs_number,
-      department_id: proposalDetails.department_id,
-      department_name: proposalDetails.department_name,
-      fiscal_year: proposalDetails.fiscal_year || new Date().getFullYear(),
-      cost_breakdown: proposalDetails.cost_breakdown,
-      total_capex: proposalDetails.total_capex || 0,
-      total_opex: proposalDetails.total_opex || 0,
-      total_cost: proposalDetails.total_cost || 0,
-      justification: proposalDetails.justification,
-      payback_roi: proposalDetails.payback_roi,
-      notes_for_approval: proposalDetails.notes_for_approval,
-      attachment_count: proposalDetails.attachment_count || (proposalDetails.has_attachments ? 1 : 0),
-    } : null,
+    // Proposal details
+    proposal_details: {
+      proposal_id: item.id,
+      proposal_no: item.proposal_no,
+      category: item.category || '',
+      category_display: item.category_label || '',
+      budget_available: 0,
+      budget_available_display: '₹0',
+      budget_requested: item.amount || 0,
+      budget_requested_display: item.amount_display || '₹0',
+      aop_project_id: item.aop_project_id,
+      aop_project_name: item.aop_project_name,
+      aop_project_no: item.aop_project_no,
+      wbs_number: item.wbs_number,
+      department_id: item.department_id,
+      department_name: item.department_name,
+      fiscal_year: item.fiscal_year || new Date().getFullYear(),
+      cost_breakdown: item.cost_breakdown,
+      total_capex: item.total_capex || 0,
+      total_opex: item.total_opex || 0,
+      total_cost: item.total_cost || 0,
+      justification: item.justification,
+      payback_roi: item.payback_roi,
+      notes_for_approval: item.notes_for_approval,
+      attachment_count: item.attachment_count || 0,
+    },
     
     // TAT metrics
-    tat_metrics: proposalDetails?.tat_metrics || (proposalDetails?.tat_display ? {
-      total_elapsed_days: item.days_pending || 0,
-      business_days: item.days_pending || 0,
-      days_at_current_stage: item.days_pending || 0,
-      sla_status: item.sla_status || 'on_track',
-      sla_percentage: item.sla_percentage || 0,
+    tat_metrics: item.tat_display ? {
+      total_elapsed_days: 0,
+      business_days: 0,
+      days_at_current_stage: 0,
+      sla_status: 'on_track',
+      sla_percentage: 0,
       target_days: 0,
-      tat_display: proposalDetails.tat_display,
-    } : (item.days_pending !== undefined ? {
-      total_elapsed_days: item.days_pending || 0,
-      business_days: item.days_pending || 0,
-      days_at_current_stage: item.days_pending || 0,
-      sla_status: item.sla_status || 'on_track',
-      sla_percentage: item.sla_percentage || 0,
-      target_days: 0,
-    } : null)),
+      tat_display: item.tat_display,
+    } : null,
   };
 };
 

@@ -63,7 +63,7 @@ export function BudgetMovementsView() {
       label: string;
       color: string;
       bgColor: string;
-      icon: JSX.Element;
+      icon: React.ReactElement;
     }> = {
       create: {
         label: 'Budget Created',

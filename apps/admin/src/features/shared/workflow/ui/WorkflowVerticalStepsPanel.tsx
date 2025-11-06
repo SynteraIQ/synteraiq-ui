@@ -31,7 +31,7 @@ interface WorkflowVerticalStepsPanelProps {
     workflowInstanceId?: string | null;
     // Optional approval context (only provided on approvals pages)
     selectedApproval?: any;
-    onApprovalAction?: (approval: any, action: string) => void;
+    onApprovalAction?: (approval: any, action: any) => void;  // Accept any action type for flexibility
     isApprovalsLoading?: boolean;
 }
 

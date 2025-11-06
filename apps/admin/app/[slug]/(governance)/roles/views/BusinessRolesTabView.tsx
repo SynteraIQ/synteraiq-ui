@@ -196,13 +196,13 @@ export const BusinessRolesTabView = () => {
 
       {/* Dialogs */}
       <CreateBusinessRoleDialog
-        isOpen={isCreateDialogOpen}
+        open={isCreateDialogOpen}
         onClose={() => setIsCreateDialogOpen(false)}
       />
 
       {roleToEdit && (
         <EditBusinessRoleDialog
-          isOpen={!!roleToEdit}
+          open={!!roleToEdit}
           onClose={() => setRoleToEdit(null)}
           role={roleToEdit}
         />
@@ -210,7 +210,7 @@ export const BusinessRolesTabView = () => {
 
       <AssignUsersDialog
         role={roleToAssignUsers}
-        isOpen={!!roleToAssignUsers}
+        open={!!roleToAssignUsers}
         onClose={() => setRoleToAssignUsers(null)}
       />
     </>

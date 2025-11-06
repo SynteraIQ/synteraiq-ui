@@ -125,7 +125,9 @@ export interface Approval {
     requester_email?: string;
     request_date?: string;
     due_date?: string;
+    due_date_display?: string;
     submitted_at?: string;
+    submitted_at_display?: string;
     priority?: string;
     priority_display?: string;
     days_pending?: number;
@@ -238,6 +240,7 @@ export interface TATMetrics {
     sla_status: 'on_track' | 'at_risk' | 'breached';  // SLA compliance
     sla_percentage: number;  // Percentage of SLA consumed
     target_days: number;  // SLA target based on priority
+    tat_display?: any;  // Display string for TAT
 }
 
 export const ApprovalActions = {

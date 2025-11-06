@@ -417,11 +417,11 @@ export const FormProposal = ({
             console.log('🔍 Department filter:', {
                 selectedDeptId: formData.department_id,
                 foundDepartment: !!selectedDepartment,
-                deptName: selectedDepartment?.name || selectedDepartment?.department_name
+                deptName: selectedDepartment?.name || (selectedDepartment as any)?.department_name
             });
 
             if (selectedDepartment) {
-                const deptName = selectedDepartment.name || selectedDepartment.department_name;
+                const deptName = selectedDepartment.name || (selectedDepartment as any)?.department_name;
 
                 // Filter by department - try both department_id and department_name
                 filteredProjects = aopProjects.filter((p: any) => {

@@ -20,6 +20,7 @@ export const ProposalsListViewComponent = () => {
     const searchParams = useSearchParams();
     const params = useParams();
     const slug = params?.slug as string;
+    const playbookSlug = params?.playbookSlug as string;
 
     const {
         paginatedProposals,

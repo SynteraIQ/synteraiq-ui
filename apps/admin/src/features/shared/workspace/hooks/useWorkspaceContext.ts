@@ -52,9 +52,9 @@ export function useWorkspaceContext(): WorkspaceContextData {
 
   // Get user's accessible departments (based on permissions)
   const availableDepartments = useMemo(() => {
-    if (!departmentsData?.data?.items) return [];
+    if (!departmentsData?.items) return [];
     // Filter only active departments that user has access to
-    return departmentsData.data.items.filter((dept: Department) => dept.is_active !== false);
+    return departmentsData.items.filter((dept: Department) => dept.is_active !== false);
   }, [departmentsData]);
 
   // Current workspace and department objects

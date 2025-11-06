@@ -69,7 +69,7 @@ export async function testNotificationAPI() {
 
 // Auto-run if in browser console
 if (typeof window !== 'undefined') {
-  (window as Window & { testNotificationAPI: typeof testNotificationAPI }).testNotificationAPI = testNotificationAPI;
+  (window as any).testNotificationAPI = testNotificationAPI;
   console.log('💡 Run testNotificationAPI() in console to diagnose issues');
 }
 

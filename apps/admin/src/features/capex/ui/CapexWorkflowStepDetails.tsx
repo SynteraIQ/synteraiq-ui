@@ -1,6 +1,5 @@
 'use client';
 
-import { WorkflowStepStatus } from '@/src/features/shared/workflow-builder/api/use-fetch-workflow-running-status';
 import { Badge, Button, Card, ScrollArea } from '@synteraiq/design-system';
 import { X, Calendar, User, DollarSign, AlertCircle, Clock, TrendingUp, FileText } from 'lucide-react';
 import type { Node } from '@xyflow/react';
@@ -8,7 +7,7 @@ import { cn } from '@synteraiq/design-system';
 
 interface CapexWorkflowStepDetailsProps {
     node: Node | null;
-    executionData: WorkflowStepStatus | null;
+    executionData: any | null;  // TODO: Define proper WorkflowStepStatus type
     onClose: () => void;
 }
 

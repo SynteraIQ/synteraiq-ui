@@ -592,8 +592,7 @@ export const WorkflowVerticalStepsPanel = ({
 
                                 {/* Approval Actions - Show for any step where user has permissions */}
                                 {step.step_type === 'approval' &&
-                                 step.status === 'pending' &&
-                                 (step.can_approve || step.can_reject) &&  // Backend checks user/role assignment
+                                 (step.can_approve || step.can_reject) &&  // Backend already checks status, assignment, and permissions
                                  selectedApproval && (
                                     <div className="mt-3 p-3 bg-primary/5 rounded-lg border-2 border-primary/30">
                                         <p className="text-xs font-semibold text-primary mb-2">⚡ Awaiting Your Approval</p>

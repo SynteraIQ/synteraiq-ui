@@ -334,6 +334,7 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
             step_type: step.step_type,
             status: step.status,
             status_label: step.status_label,
+            status_display: step.status_display,  // ✅ Map status_display from backend
             status_semantic: step.status_semantic,
 
             // Assignment info

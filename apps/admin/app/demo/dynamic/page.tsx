@@ -201,6 +201,191 @@ const COMPLEX_DASHBOARD_SCHEMA: BaseComponentSchema = {
     },
 };
 
+/**
+ * Example 4: Card Showcase
+ * Demonstrates metric and insight cards with icons and progress indicators
+ */
+const CARD_SHOWCASE_SCHEMA: BaseComponentSchema = {
+    id: 'card_showcase',
+    type: 'layout',
+    props: {
+        direction: 'column',
+        gap: '4',
+        children: [
+            {
+                id: 'assistants_grid',
+                type: 'layout',
+                props: {
+                    className: 'grid gap-3 grid-cols-1 md:grid-cols-3',
+                    children: [
+                        {
+                            id: 'assistant_capex',
+                            type: 'card',
+                            props: {
+                                variant: 'metric',
+                                title: 'AI CapEx Assistant',
+                                icon: {
+                                    type: 'playbook',
+                                    name: 'trending-up',
+                                    color: '#2563eb',
+                                    backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                                },
+                                borderColor: 'rgba(37, 99, 235, 0.25)',
+                                metrics: [
+                                    { label: 'Proposals', value: 12 },
+                                    { label: 'Pending', value: 3, valueColor: '#d97706' },
+                                ],
+                            },
+                        },
+                        {
+                            id: 'assistant_field',
+                            type: 'card',
+                            props: {
+                                variant: 'metric',
+                                title: 'AI Field Engineer',
+                                icon: {
+                                    type: 'playbook',
+                                    name: 'map-pin',
+                                    color: '#f59e0b',
+                                    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+                                },
+                                borderColor: 'rgba(245, 158, 11, 0.25)',
+                                metrics: [
+                                    { label: 'Projects', value: 8 },
+                                    { label: 'Documents', value: 47 },
+                                ],
+                            },
+                        },
+                        {
+                            id: 'assistant_knowledge',
+                            type: 'card',
+                            props: {
+                                variant: 'metric',
+                                title: 'AI Governed Knowledge',
+                                icon: {
+                                    type: 'playbook',
+                                    name: 'book-open',
+                                    color: '#6366f1',
+                                    backgroundColor: 'rgba(99, 102, 241, 0.12)',
+                                },
+                                borderColor: 'rgba(99, 102, 241, 0.25)',
+                                metrics: [
+                                    { label: 'Documents', value: 156 },
+                                    { label: 'Queries', value: 342 },
+                                ],
+                            },
+                        },
+                    ],
+                },
+            },
+            {
+                id: 'insights_grid',
+                type: 'layout',
+                props: {
+                    className: 'grid gap-3 grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
+                    children: [
+                        {
+                            id: 'insight_budget',
+                            type: 'card',
+                            props: {
+                                variant: 'insight',
+                                title: 'Budget Utilization',
+                                description: 'Q3 CapEx budget at 73% utilization',
+                                icon: {
+                                    type: 'lucide',
+                                    name: 'BarChart3',
+                                    color: '#2563eb',
+                                    backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                                },
+                                progress: {
+                                    percentage: 73,
+                                    color: '#2563eb',
+                                    label: '73%',
+                                },
+                            },
+                        },
+                        {
+                            id: 'insight_approval',
+                            type: 'card',
+                            props: {
+                                variant: 'insight',
+                                title: 'Approval Bottleneck',
+                                description: '2 proposals delayed at GM approval',
+                                icon: {
+                                    type: 'lucide',
+                                    name: 'Clock4',
+                                    color: '#d97706',
+                                    backgroundColor: 'rgba(217, 119, 6, 0.12)',
+                                },
+                            },
+                        },
+                        {
+                            id: 'insight_recommended',
+                            type: 'card',
+                            props: {
+                                variant: 'insight',
+                                title: 'Recommended Actions',
+                                description: '3 proposals ready for bulk approval',
+                                icon: {
+                                    type: 'lucide',
+                                    name: 'CheckCircle2',
+                                    color: '#22c55e',
+                                    backgroundColor: 'rgba(34, 197, 94, 0.12)',
+                                },
+                            },
+                        },
+                        {
+                            id: 'insight_trends',
+                            type: 'card',
+                            props: {
+                                variant: 'insight',
+                                title: 'Proposal Trends',
+                                description: '23% increase in submissions this month',
+                                icon: {
+                                    type: 'lucide',
+                                    name: 'TrendingUp',
+                                    color: '#a855f7',
+                                    backgroundColor: 'rgba(168, 85, 247, 0.12)',
+                                },
+                            },
+                        },
+                        {
+                            id: 'insight_cross_util',
+                            type: 'card',
+                            props: {
+                                variant: 'insight',
+                                title: 'Cross-Utilization',
+                                description: '₹4.2L available for internal transfers',
+                                icon: {
+                                    type: 'lucide',
+                                    name: 'Repeat',
+                                    color: '#f97316',
+                                    backgroundColor: 'rgba(249, 115, 22, 0.12)',
+                                },
+                            },
+                        },
+                        {
+                            id: 'insight_compliance',
+                            type: 'card',
+                            props: {
+                                variant: 'insight',
+                                title: 'Compliance Status',
+                                description: 'All workflows meeting SLA targets',
+                                icon: {
+                                    type: 'lucide',
+                                    name: 'ShieldCheck',
+                                    color: '#10b981',
+                                    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                                },
+                            },
+                        },
+                    ],
+                },
+            },
+        ],
+    },
+};
+
 const resolveBaseSchema = (tab: string): BaseComponentSchema => {
     switch (tab) {
         case 'simple':
@@ -209,6 +394,8 @@ const resolveBaseSchema = (tab: string): BaseComponentSchema => {
             return NESTED_LAYOUT_SCHEMA;
         case 'complex':
             return COMPLEX_DASHBOARD_SCHEMA;
+        case 'cards':
+            return CARD_SHOWCASE_SCHEMA;
         default:
             return SIMPLE_TABLE_SCHEMA;
     }
@@ -347,6 +534,7 @@ function DynamicDashboardDemoContent() {
                         <TabsTrigger value="simple">Simple Table</TabsTrigger>
                         <TabsTrigger value="nested">Nested Layouts</TabsTrigger>
                         <TabsTrigger value="complex">Complex Dashboard</TabsTrigger>
+                        <TabsTrigger value="cards">Card Showcase</TabsTrigger>
                     </TabsList>
 
                     {/* Simple Table Tab */}
@@ -369,6 +557,14 @@ function DynamicDashboardDemoContent() {
                     <TabsContent value="complex" className="flex-1 mt-4">
                         <div className="space-y-3">
                             <h2 className="text-sm font-semibold text-muted-foreground">Multi-Section Dashboard</h2>
+                            <DynamicRenderer schema={activeSchema} />
+                        </div>
+                    </TabsContent>
+
+                    {/* Card Showcase Tab */}
+                    <TabsContent value="cards" className="flex-1 mt-4">
+                        <div className="space-y-3">
+                            <h2 className="text-sm font-semibold text-muted-foreground">Metric & Insight Cards</h2>
                             <DynamicRenderer schema={activeSchema} />
                         </div>
                     </TabsContent>

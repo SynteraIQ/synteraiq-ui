@@ -7,7 +7,14 @@
 
 export { DynamicTable } from './DynamicTable';
 export { DynamicLayout } from './DynamicLayout';
+export { DynamicCard } from './DynamicCard';
 
 export type { DynamicTableProps, TableColumn, TableColumnType } from './DynamicTable';
 export type { DynamicLayoutProps } from './DynamicLayout';
+export type {
+  DynamicCardProps,
+  DynamicCardMetric,
+  DynamicCardIconProps,
+  DynamicCardProgress,
+} from './DynamicCard';
 

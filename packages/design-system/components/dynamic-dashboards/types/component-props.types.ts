@@ -67,3 +67,40 @@ export interface TableComponentProps {
   className?: string;
 }
 
+export type DynamicCardVariant = 'metric' | 'insight';
+
+export interface DynamicCardIcon {
+  type?: 'lucide' | 'playbook';
+  name: string;
+  color?: string;
+  backgroundColor?: string;
+}
+
+export interface DynamicCardMetric {
+  label: string;
+  value: string | number;
+  valueColor?: string;
+}
+
+export interface DynamicCardProgress {
+  percentage: number;
+  color?: string;
+  label?: string;
+  trackColor?: string;
+}
+
+export interface CardComponentProps {
+  variant?: DynamicCardVariant;
+  title: string;
+  description?: string;
+  icon?: DynamicCardIcon;
+  metrics?: DynamicCardMetric[];
+  value?: string | number;
+  valueColor?: string;
+  progress?: DynamicCardProgress;
+  borderColor?: string;
+  className?: string;
+  hoverable?: boolean;
+  interactive?: boolean;
+}
+

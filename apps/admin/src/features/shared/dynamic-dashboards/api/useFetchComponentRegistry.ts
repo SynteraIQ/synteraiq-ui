@@ -75,6 +75,73 @@ const MOCK_COMPONENT_REGISTRY: ComponentRegistryResponse = {
           className: { type: 'string' }
         }
       }
+    },
+    {
+      type: 'card',
+      fileName: 'DynamicCard',
+      displayName: 'Insight Card',
+      description: 'Cards for AI assistants and insights',
+      propsSchema: {
+        type: 'object',
+        required: ['title'],
+        properties: {
+          variant: {
+            type: 'string',
+            enum: ['metric', 'insight']
+          },
+          title: { type: 'string' },
+          description: { type: 'string' },
+          icon: {
+            type: 'object',
+            required: ['name'],
+            properties: {
+              type: {
+                type: 'string',
+                enum: ['lucide', 'playbook']
+              },
+              name: { type: 'string' },
+              color: { type: 'string' },
+              backgroundColor: { type: 'string' }
+            }
+          },
+          metrics: {
+            type: 'array',
+            items: {
+              type: 'object',
+              required: ['label', 'value'],
+              properties: {
+                label: { type: 'string' },
+                value: {
+                  anyOf: [{ type: 'string' }, { type: 'number' }]
+                },
+                valueColor: { type: 'string' }
+              }
+            }
+          },
+          value: {
+            anyOf: [{ type: 'string' }, { type: 'number' }]
+          },
+          valueColor: { type: 'string' },
+          progress: {
+            type: 'object',
+            required: ['percentage'],
+            properties: {
+              percentage: {
+                type: 'number',
+                minimum: 0,
+                maximum: 100
+              },
+              color: { type: 'string' },
+              label: { type: 'string' },
+              trackColor: { type: 'string' }
+            }
+          },
+          borderColor: { type: 'string' },
+          className: { type: 'string' },
+          hoverable: { type: 'boolean' },
+          interactive: { type: 'boolean' }
+        }
+      }
     }
   ]
 };

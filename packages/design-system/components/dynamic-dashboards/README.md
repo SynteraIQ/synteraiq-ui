@@ -8,7 +8,7 @@ The Dynamic Dashboard system consists of:
 
 1. **Type System** - TypeScript definitions for schemas, props, and registry
 2. **Component Registry** - Centralized mapping of component types to React components
-3. **Dynamic Components** - Layout and Table components with schema-driven props
+3. **Dynamic Components** - Layout, Table, and Card components with schema-driven props
 4. **Dynamic Renderer** - Interprets schemas and renders registered components
 5. **Public API** - Clean exports for apps to consume
 
@@ -188,11 +188,82 @@ interface TableComponentProps {
 }
 ```
 
+### Card Component
+
+Metric and insight cards for AI assistant summaries, KPIs, or alerting insights.
+
+**Type:** `card`
+
+**Props:**
+```typescript
+interface CardComponentProps {
+  variant?: 'metric' | 'insight';
+  title: string;
+  description?: string;
+  icon?: { type?: 'lucide' | 'playbook'; name: string; color?: string; backgroundColor?: string };
+  metrics?: { label: string; value: string | number; valueColor?: string }[];
+  value?: string | number;
+  valueColor?: string;
+  progress?: { percentage: number; color?: string; label?: string; trackColor?: string };
+  borderColor?: string;
+  className?: string;
+  hoverable?: boolean;
+  interactive?: boolean;
+}
+```
+
+**Metric Card Example:**
+```tsx
+{
+  id: 'assistant_capex',
+  type: 'card',
+  props: {
+    variant: 'metric',
+    title: 'AI CapEx Assistant',
+    icon: {
+      type: 'playbook',
+      name: 'trending-up',
+      color: '#2563eb',
+      backgroundColor: 'rgba(37, 99, 235, 0.12)',
+    },
+    borderColor: 'rgba(37, 99, 235, 0.25)',
+    metrics: [
+      { label: 'Proposals', value: 12 },
+      { label: 'Pending', value: 3, valueColor: '#d97706' },
+    ],
+  }
+}
+```
+
+**Insight Card Example:**
+```tsx
+{
+  id: 'budget_insight',
+  type: 'card',
+  props: {
+    variant: 'insight',
+    title: 'Budget Utilization',
+    description: 'Q3 CapEx budget at 73% utilization',
+    icon: {
+      type: 'lucide',
+      name: 'BarChart3',
+      color: '#2563eb',
+      backgroundColor: 'rgba(37, 99, 235, 0.12)',
+    },
+    progress: {
+      percentage: 73,
+      color: '#2563eb',
+      label: '73%',
+    },
+  }
+}
+```
+
 ## Component Registry
 
 ### Using the Registry
 
-The registry is automatically initialized with built-in components (`layout`, `table`).
+The registry is automatically initialized with built-in components (`layout`, `table`, `card`).
 
 ```typescript
 import { componentRegistry } from '@synteraiq/design-system';

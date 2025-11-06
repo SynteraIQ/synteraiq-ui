@@ -354,6 +354,8 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
             due_date_relative: step.due_date_relative,
 
             // Completion info
+            actor_id: step.actor_id,
+            completed_by_id: step.completed_by_id,
             completed_by_name: step.completed_by_name,
             completed_by_email: step.completed_by_email,
             days_pending: step.days_pending,

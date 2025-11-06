@@ -47,6 +47,7 @@ export interface WorkflowStep {
     due_date_relative?: string;  // Relative time
 
     // Completion information
+    actor_id?: string;  // User who performed the action (approved/rejected/completed)
     completed_by_id?: string;
     completed_by_name?: string;
     completed_by_email?: string;

@@ -45,8 +45,12 @@ export const WorkflowVerticalStepsPanel = ({
     const { data: workflowResponse, isLoading, error } = useFetchWorkflowSteps(workflowInstanceId);
 
     const steps: WorkflowStep[] = useMemo(() => {
-        return buildFormattedWorkflowSteps(workflowResponse?.steps) || [];
-    }, [workflowResponse?.steps]);
+        return buildFormattedWorkflowSteps(
+            workflowResponse?.steps,
+            undefined, // status
+            workflowResponse?.users_map // Pass users_map for assignment resolution
+        ) || [];
+    }, [workflowResponse?.steps, workflowResponse?.users_map]);
 
     // Find the current active pending approval step (first pending approval step)
     const currentPendingApprovalStepId = useMemo(() => {

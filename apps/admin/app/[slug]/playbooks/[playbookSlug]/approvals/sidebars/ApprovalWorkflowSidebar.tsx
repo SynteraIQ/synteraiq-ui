@@ -79,31 +79,7 @@ export function ApprovalWorkflowSidebar() {
             </div>
           </div>
 
-
-          {/* Progress */}
-          <div className="flex items-center gap-2">
-            <Layers className="h-3.5 w-3.5 text-muted-foreground" />
-            <div>
-              <span className="text-muted-foreground">Progress: </span>
-              <span className="text-foreground font-medium">
-                {(() => {
-                  const { currentStepNumber, totalSteps } = extractWorkflowProgress(selectedApproval);
-                  return `Step ${currentStepNumber || 1} of ${totalSteps || '-'}`;
-                })()}
-              </span>
-            </div>
-          </div>
-
-          {/* Submitted Date */}
-          <div className="flex items-center gap-2">
-            <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
-            <div>
-              <span className="text-muted-foreground">Submitted: </span>
-              <span className="text-foreground font-medium">
-                {selectedApproval.submitted_at_display || 'Not submitted'}
-              </span>
-            </div>
-          </div>
+         
         </div>
       </div>
 

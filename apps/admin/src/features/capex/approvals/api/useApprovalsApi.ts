@@ -251,10 +251,11 @@ export const useApprovalList = (params: ApprovalsListParams = {}) => {
 };
 
 /**
- * Hook to approve/reject an approval using workflow-based endpoints
+ * Hook to approve/reject/hold/release an approval using unified workflow endpoint
  *
- * CRITICAL: This uses the NEW workflow-based approval flow
- * API Format: POST /api/v1/playbooks/capex/approvals/{workflow_run_id}/{action}
+ * CRITICAL: This uses the NEW unified workflow-based approval flow
+ * API Format: POST /api/v1/workflows/runs/{run_id}/steps/{step_id}/action
+ * Body: { action: "approve" | "reject" | "hold" | "release", comment: "...", reason: "..." }
  */
 export const useApprovalAction = () => {
   const queryClient = useQueryClient();
@@ -279,24 +280,25 @@ export const useApprovalAction = () => {
       [key: string]: any;
     }) => {
 
-      // 🆕 NEW: Use workflow-based endpoint for approve/reject
-      if ((action === 'approve' || action === 'reject') && workflow_run_id && step_id) {
-        console.log('🚀 Sending approval action to workflow:', {
+      // 🆕 NEW: Use unified workflow-based endpoint for ALL actions
+      if (workflow_run_id && step_id) {
+        console.log('🚀 Sending approval action to unified workflow endpoint:', {
           workflow_run_id,
           step_id,
           action
         });
 
-        // Build playbook-based endpoint: /playbooks/{playbook_slug}/approvals/{workflow_run_id}/{action}
-        const endpoint = buildPlaybookEndpoint(playbookSlug, 'approvals', `${workflow_run_id}/${action}`);
+        // Build unified workflow endpoint (fetchClient adds /api/v1/ prefix automatically)
+        const endpoint = `/workflows/runs/${workflow_run_id}/steps/${step_id}/action`;
 
         const response = await fetchClient(
           endpoint,
           {
             method: 'POST',
             body: JSON.stringify({
-              step_id: step_id,
-              comment: comment || reason || ''
+              action: action,  // 🆕 Action type in body
+              comment: comment || reason || '',
+              reason: reason || comment || ''
             }),
           }
         );
@@ -312,8 +314,8 @@ export const useApprovalAction = () => {
         return response.json();
       }
 
-      // FALLBACK: Use old endpoint for hold/release or if workflow info missing
-      console.warn('⚠️  Using legacy approval endpoint (hold/release or missing workflow info)');
+      // FALLBACK: Use old endpoint if workflow info missing
+      console.warn('⚠️  Using legacy approval endpoint (missing workflow info)');
 
       const requestBody: Record<string, any> = {};
 

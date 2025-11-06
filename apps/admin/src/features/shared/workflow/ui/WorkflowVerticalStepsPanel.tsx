@@ -333,25 +333,12 @@ export const WorkflowVerticalStepsPanel = ({
 
                                     <ListItem label="Assigned On">
                                         <div className="space-y-0.5">
-                                            <div>
-                                                {step.context?.assigned_on
-                                                    ? new Date(step.context.assigned_on).toLocaleString('en-IN', {
-                                                        day: '2-digit',
-                                                        month: 'short',
-                                                        year: 'numeric',
-                                                        hour: '2-digit',
-                                                        minute: '2-digit'
-                                                    })
-                                                    : step.started_at
-                                                    ? new Date(step.started_at).toLocaleString('en-IN', {
-                                                        day: '2-digit',
-                                                        month: 'short',
-                                                        year: 'numeric',
-                                                        hour: '2-digit',
-                                                        minute: '2-digit'
-                                                    })
-                                                    : '-'}
-                                            </div>
+                                            <div>{step.assigned_on_display || '-'}</div>
+                                            {step.assigned_on_relative && (
+                                                <div className="text-[10px] text-muted-foreground/70">
+                                                    {step.assigned_on_relative}
+                                                </div>
+                                            )}
                                         </div>
                                     </ListItem>
 

@@ -100,40 +100,42 @@ export function ApprovalsList({
       key: 'actions',
       label: '',
       className: 'text-right',
-      render: (approval: Approval) => (
-        <div className={linearTokens.table.actions.containerVisible}>
-          {/* Ask button - for contextual help */}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={(e) => {
-              e.stopPropagation();
-              onAskAboutApproval?.(approval);
-            }}
-            title="Ask about this approval"
-            className={linearTokens.table.actions.button}
-          >
-            <MessageCircle className={linearTokens.table.actions.icon} />
-          </Button>
+      render: (approval: Approval) => {
+        return (
+          <div className={linearTokens.table.actions.containerVisible}>
+            {/* Ask button - for contextual help */}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                onAskAboutApproval?.(approval);
+              }}
+              title="Ask about this approval"
+              className={linearTokens.table.actions.button}
+            >
+              <MessageCircle className={linearTokens.table.actions.icon} />
+            </Button>
 
-          {/* Go to Proposal button */}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={(e) => {
-              e.stopPropagation();
-              const proposalId = approval.proposal_id || approval.id;
-              if (slug && playbookSlug) {
-                router.push(`/${slug}/playbooks/${playbookSlug}/proposals?view=list-proposals&proposalId=${proposalId}`);
-              }
-            }}
-            title="Go to Proposal"
-            className={linearTokens.table.actions.button}
-          >
-            <FileText className={linearTokens.table.actions.icon} />
-          </Button>
-        </div>
-      )
+            {/* Go to Proposal button */}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                const proposalId = approval.proposal_id || approval.id;
+                if (slug && playbookSlug) {
+                  router.push(`/${slug}/playbooks/${playbookSlug}/proposals?view=list-proposals&proposalId=${proposalId}`);
+                }
+              }}
+              title="Go to Proposal"
+              className={linearTokens.table.actions.button}
+            >
+              <FileText className={linearTokens.table.actions.icon} />
+            </Button>
+          </div>
+        );
+      }
     }
   ];
 

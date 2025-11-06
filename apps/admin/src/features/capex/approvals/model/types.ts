@@ -1,5 +1,7 @@
 import { ProposalStatus } from "../../proposals/model/types";
 
+// Note: Workflow steps with permissions are fetched from workflow API, not approval API
+
 // Proposal details interface for comprehensive proposal information
 export interface ProposalDetails {
     proposal_id: string;
@@ -53,6 +55,19 @@ export interface ProposalDetails {
     }>;
 }
 
+// Simplified workflow information (no steps - fetch from workflow API for that)
+export interface ApprovalWorkflowInfo {
+    workflow_run_id: string;
+    run_number: string;
+    status: string;
+    started_at: string | null;
+    progress_percentage: number;
+    total_steps: number;
+    completed_steps: number;
+    current_step_id: string;
+    current_step_name: string;
+}
+
 export interface Approval {
     id: string;
     proposal_id?: string;
@@ -63,6 +78,9 @@ export interface Approval {
     proposal_name?: string;
     department: string;
     amount: number;
+
+    // Simplified workflow structure (no steps - use workflow API for step details with permissions)
+    workflow?: ApprovalWorkflowInfo;
     
     // Enhanced amount display fields
     amount_display?: string;

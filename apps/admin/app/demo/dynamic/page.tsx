@@ -9,12 +9,11 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { DynamicRenderer, BaseComponentSchema, Button, TextArea } from '@synteraiq/design-system';
+import { DynamicRenderer, BaseComponentSchema, Button } from '@synteraiq/design-system';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@synteraiq/design-system';
 import { Code2, X, Copy, RotateCcw, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { useFetchComponentRegistry } from '@/src/features/shared/dynamic-dashboards/api/useFetchComponentRegistry';
-import { componentRegistry } from '@synteraiq/design-system';
+import { DynamicRegistryProvider, useDynamicRegistry } from '@/src/features/shared/dynamic-dashboards/providers/DynamicRegistryProvider';
 
 // ============================================================================
 // EXAMPLE SCHEMAS
@@ -202,63 +201,48 @@ const COMPLEX_DASHBOARD_SCHEMA: BaseComponentSchema = {
     },
 };
 
+const resolveBaseSchema = (tab: string): BaseComponentSchema => {
+    switch (tab) {
+        case 'simple':
+            return SIMPLE_TABLE_SCHEMA;
+        case 'nested':
+            return NESTED_LAYOUT_SCHEMA;
+        case 'complex':
+            return COMPLEX_DASHBOARD_SCHEMA;
+        default:
+            return SIMPLE_TABLE_SCHEMA;
+    }
+};
+
 // ============================================================================
 // DEMO PAGE COMPONENT
 // ============================================================================
 
 export default function DynamicDashboardDemo() {
+    return (
+        <DynamicRegistryProvider>
+            <DynamicDashboardDemoContent />
+        </DynamicRegistryProvider>
+    );
+}
+
+function DynamicDashboardDemoContent() {
     const [activeTab, setActiveTab] = useState('simple');
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [editableSchema, setEditableSchema] = useState('');
     const [schemaError, setSchemaError] = useState<string | null>(null);
     const [activeSchema, setActiveSchema] = useState<BaseComponentSchema>(SIMPLE_TABLE_SCHEMA);
-    const [isRegistryInitialized, setIsRegistryInitialized] = useState(false);
+    const { isReady, isInitializing, error: registryError } = useDynamicRegistry();
 
-    // Fetch component registry from backend
-    const { data: registryData, isLoading: isLoadingRegistry, error: registryError } = useFetchComponentRegistry();
-
-    // Set up component loader function (runs once on mount)
     useEffect(() => {
-        const loader = async (fileName: string) => {
-            const module = await import(`@/src/features/dynamic-components/${fileName}`);
-            return module.default || module[fileName];
-        };
-
-        componentRegistry.setComponentLoader(loader);
-    }, []);
-
-    // Initialize registry from backend when data is available
-    useEffect(() => {
-        if (registryData && !isRegistryInitialized) {
-            componentRegistry.initializeFromBackend(registryData.components)
-                .then(() => {
-                    setIsRegistryInitialized(true);
-                    console.log('Component registry initialized from backend');
-                })
-                .catch((error) => {
-                    console.error('Failed to initialize component registry:', error);
-                    toast.error('Failed to load components');
-                });
+        if (registryError) {
+            toast.error('Failed to load components');
         }
-    }, [registryData, isRegistryInitialized]);
-
-    // Get base schema based on active tab
-    const getBaseSchema = () => {
-        switch (activeTab) {
-            case 'simple':
-                return SIMPLE_TABLE_SCHEMA;
-            case 'nested':
-                return NESTED_LAYOUT_SCHEMA;
-            case 'complex':
-                return COMPLEX_DASHBOARD_SCHEMA;
-            default:
-                return SIMPLE_TABLE_SCHEMA;
-        }
-    };
+    }, [registryError]);
 
     // Update editable schema when tab changes
     useEffect(() => {
-        const baseSchema = getBaseSchema();
+        const baseSchema = resolveBaseSchema(activeTab);
         setActiveSchema(baseSchema);
         setEditableSchema(JSON.stringify(baseSchema, null, 2));
         setSchemaError(null);
@@ -292,7 +276,7 @@ export default function DynamicDashboardDemo() {
 
     // Reset to original schema
     const handleResetSchema = () => {
-        const baseSchema = getBaseSchema();
+        const baseSchema = resolveBaseSchema(activeTab);
         setActiveSchema(baseSchema);
         setEditableSchema(JSON.stringify(baseSchema, null, 2));
         setSchemaError(null);
@@ -304,22 +288,11 @@ export default function DynamicDashboardDemo() {
         try {
             await navigator.clipboard.writeText(editableSchema);
             toast.success('Schema copied to clipboard');
-        } catch (error) {
+        } catch (copyError) {
+            console.error('Failed to copy schema to clipboard:', copyError);
             toast.error('Failed to copy to clipboard');
         }
     };
-
-    // Show loading state while registry initializes
-    if (isLoadingRegistry || !isRegistryInitialized) {
-        return (
-            <div className="h-screen flex items-center justify-center bg-muted/30">
-                <div className="flex flex-col items-center gap-3">
-                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                    <p className="text-sm text-muted-foreground">Loading component registry...</p>
-                </div>
-            </div>
-        );
-    }
 
     // Show error state if registry failed to load
     if (registryError) {
@@ -327,9 +300,19 @@ export default function DynamicDashboardDemo() {
             <div className="h-screen flex items-center justify-center bg-muted/30">
                 <div className="p-6 bg-red-50 border border-red-200 rounded-lg max-w-md">
                     <p className="text-red-800 font-medium mb-2">Failed to Load Component Registry</p>
-                    <p className="text-red-600 text-sm">
-                        {registryError instanceof Error ? registryError.message : 'Unknown error'}
-                    </p>
+                    <p className="text-red-600 text-sm">{registryError.message}</p>
+                </div>
+            </div>
+        );
+    }
+
+    // Show loading state while registry initializes
+    if (isInitializing || !isReady) {
+        return (
+            <div className="h-screen flex items-center justify-center bg-muted/30">
+                <div className="flex flex-col items-center gap-3">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                    <p className="text-sm text-muted-foreground">Loading component registry...</p>
                 </div>
             </div>
         );
@@ -465,9 +448,9 @@ export default function DynamicDashboardDemo() {
                         <div className="text-xs text-muted-foreground">
                             <p className="font-medium mb-1">Tips:</p>
                             <ul className="list-disc list-inside space-y-1 text-[11px]">
-                                <li>Edit the JSON and click "Apply Changes"</li>
+                                <li>Edit the JSON and click Apply Changes</li>
                                 <li>Schema must have: id, type, and props</li>
-                                <li>Use "Reset" to restore original schema</li>
+                                <li>Use Reset to restore the original schema</li>
                             </ul>
                         </div>
                     </div>

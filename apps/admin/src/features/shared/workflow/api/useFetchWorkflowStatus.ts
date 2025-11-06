@@ -56,6 +56,8 @@ export interface WorkflowStatusResponse {
   progress_display?: string;
   amount?: number;
   amount_display?: string;
+  users_map?: Record<string, { id: string; name: string; email: string }>;
+  current_user_id?: string;
 }
 
 // No longer needed - the new /detail endpoint provides clean data!

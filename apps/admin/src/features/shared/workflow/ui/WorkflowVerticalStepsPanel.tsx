@@ -196,11 +196,11 @@ export const WorkflowVerticalStepsPanel = ({
 
                             {/* Content */}
                             <div className="flex-1 min-w-0 space-y-2">
-                                {/* User and Role */}
+                                {/* Step Name and Status */}
                                 <div className="flex items-start justify-between">
                                     <div className="flex-1">
                                         <p className="text-md font-medium text-foreground">
-                                            {typeof buildStepName(step) === 'object' ? extractStringField(buildStepName(step)) : buildStepName(step)}
+                                            {step.step_name}
                                         </p>
                                     </div>
                                     
@@ -220,6 +220,50 @@ export const WorkflowVerticalStepsPanel = ({
                                             )}
                                         </div>
                                     )}
+                                </div>
+
+                                {/* Key Step Information - 4 core fields */}
+                                <div className="grid grid-cols-2 gap-2 text-xs">
+                                    {/* 1. Assignment Type */}
+                                    {step.assignment_type && (
+                                        <ListItem label="Assignment Type">
+                                            <Badge variant="outline" className="text-xs">
+                                                {step.assignment_type === 'user' && '👤 User'}
+                                                {step.assignment_type === 'business_role' && '💼 Business Role'}
+                                                {step.assignment_type === 'role' && '🔑 Platform Role'}
+                                                {step.assignment_type === 'dynamic' && '⚡ Dynamic'}
+                                                {step.assignment_type === 'none' && '🤖 System'}
+                                            </Badge>
+                                        </ListItem>
+                                    )}
+                                    
+                                    {/* 2. Assigned To */}
+                                    {step.assigned_to && (
+                                        <ListItem label="Assigned To">
+                                            <span className="font-medium">{step.assigned_to}</span>
+                                        </ListItem>
+                                    )}
+                                    
+                                    {/* 3. Performed By (for completed steps) */}
+                                    {step.status === 'completed' && step.actor_id && (
+                                        <ListItem label="Performed By">
+                                            <div className="flex items-center gap-1">
+                                                <UserCheck className="h-3 w-3 text-green-600" />
+                                                <span>{workflowResponse?.users_map?.[step.actor_id]?.name || 'Unknown'}</span>
+                                            </div>
+                                        </ListItem>
+                                    )}
+                                    
+                                    {/* 4. Step Type */}
+                                    <ListItem label="Step Type">
+                                        <Badge variant="secondary" className="text-xs">
+                                            {step.step_type === 'trigger' && '🚀 Trigger'}
+                                            {step.step_type === 'approval' && '✅ Approval'}
+                                            {step.step_type === 'automation' && '⚙️ Automation'}
+                                            {step.step_type === 'conditional' && '🔀 Conditional'}
+                                            {!['trigger', 'approval', 'automation', 'conditional'].includes(step.step_type || '') && step.step_type}
+                                        </Badge>
+                                    </ListItem>
                                 </div>
 
                                 {/* Completion Progress */}

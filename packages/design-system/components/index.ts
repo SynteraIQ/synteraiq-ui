@@ -108,3 +108,6 @@ export type { PlaybookIconProps } from './playbook/PlaybookIcon';
 
 // Dynamic Dashboards - Schema-driven component system
 export * from './dynamic-dashboards';
+
+// Dynamic Forms - Schema-driven input utilities
+export * from './dynamic-forms';

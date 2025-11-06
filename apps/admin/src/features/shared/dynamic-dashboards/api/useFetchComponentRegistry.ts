@@ -165,6 +165,69 @@ const MOCK_COMPONENT_REGISTRY: ComponentRegistryResponse = {
           description: { type: 'string' }
         }
       }
+    },
+    {
+      type: 'form',
+      fileName: 'DynamicForm',
+      displayName: 'Dynamic Form',
+      description: 'Composable schema-driven form container',
+      propsSchema: {
+        type: 'object',
+        required: ['schema'],
+        properties: {
+          schema: { type: 'object', additionalProperties: true },
+          initialValues: { type: 'object', additionalProperties: true },
+          actions: {
+            type: 'array',
+            items: {
+              type: 'object',
+              required: ['name', 'type'],
+              properties: {
+                name: { type: 'string' },
+                type: { type: 'string', enum: ['submit', 'reset'] },
+                meta: { type: 'object', additionalProperties: true },
+              }
+            }
+          },
+          className: { type: 'string' },
+          successMessage: { type: 'string' },
+          resetMessage: { type: 'string' }
+        }
+      }
+    },
+    {
+      type: 'form-field',
+      fileName: 'DynamicFormField',
+      displayName: 'Form Field',
+      description: 'Registers a field inside a dynamic form',
+      propsSchema: {
+        type: 'object',
+        required: ['name', 'field'],
+        properties: {
+          name: { type: 'string' },
+          field: { type: 'object', additionalProperties: true },
+          initialValue: {},
+          className: { type: 'string' }
+        }
+      }
+    },
+    {
+      type: 'form-button',
+      fileName: 'DynamicFormButton',
+      displayName: 'Form Button',
+      description: 'Triggers dynamic form actions',
+      propsSchema: {
+        type: 'object',
+        required: ['actionName'],
+        properties: {
+          actionName: { type: 'string' },
+          label: { type: 'string' },
+          description: { type: 'string' },
+          variant: { type: 'string' },
+          size: { type: 'string' },
+          className: { type: 'string' }
+        }
+      }
     }
   ]
 };

@@ -1,21 +1,10 @@
 import { useState, useEffect } from 'react';
-import { Button } from '@synteraiq/design-system';
+import { Button, DynamicInput, validateField, validateForm, hasErrors } from '@synteraiq/design-system';
 import { DynamicFormProps } from './dynamic-form.types';
-import { validateField, validateForm, hasErrors } from '../../utils/field-validator';
 import { DataFieldSchema } from '../../model/workflow-schema.types';
 import {
-    StringField,
-    NumberField,
-    EmailField,
-    BooleanField,
-    SelectField,
-    RadioField,
     FetchField,
     MultiselectField,
-    DateField,
-    TimeField,
-    UrlField,
-    JsonField,
 } from './fields';
 
 /**
@@ -111,25 +100,20 @@ export function DynamicForm({
     const renderField = (fieldName: string, fieldSchema: DataFieldSchema) => {
         const value = formData[fieldName];
         const error = touched[fieldName] ? errors[fieldName] : undefined;
-        const isHidden = fieldSchema.ui?.hidden;
 
-        // Check if field is hidden
-        if (isHidden) {
+        if (fieldSchema.ui?.hidden) {
             return null;
         }
 
-        // Check conditional visibility
         if (fieldSchema.ui?.visibleWhen) {
             const { field, value: expectedValue } = fieldSchema.ui.visibleWhen;
             const currentValue = formData[field];
 
-            // Hide field if condition is not met
             if (currentValue !== expectedValue) {
                 return null;
             }
         }
 
-        // Common props for all field components
         const fieldProps = {
             fieldName,
             fieldSchema,
@@ -139,53 +123,15 @@ export function DynamicForm({
             onBlur: () => handleFieldBlur(fieldName, fieldSchema),
         };
 
-        // Render based on field type
-        switch (fieldSchema.type) {
-            case 'string':
-                return <StringField {...fieldProps} />;
-
-            case 'number':
-                return <NumberField {...fieldProps} />;
-
-            case 'email':
-                return <EmailField {...fieldProps} />;
-
-            case 'boolean':
-                return <BooleanField {...fieldProps} />;
-
-            case 'select':
-                return <SelectField {...fieldProps} />;
-
-            case 'radio':
-                return <RadioField {...fieldProps} />;
-
-            case 'user':
-                return <FetchField {...fieldProps} />;
-
-            case 'multiselect':
-                return <MultiselectField {...fieldProps} />;
-
-            case 'date':
-                return <DateField {...fieldProps} />;
-
-            case 'time':
-                return <TimeField {...fieldProps} />;
-
-            case 'url':
-                return <UrlField {...fieldProps} />;
-
-            case 'json':
-                return <JsonField {...fieldProps} />;
-
-            default:
-                return (
-                    <div key={fieldName}>
-                        <p className="text-sm text-muted-foreground italic">
-                            Unsupported field type: {fieldSchema.type}
-                        </p>
-                    </div>
-                );
+        if (fieldSchema.fetch && fieldSchema.type === 'user') {
+            return <FetchField {...fieldProps} />;
         }
+
+        if (fieldSchema.fetch && fieldSchema.type === 'multiselect') {
+            return <MultiselectField {...fieldProps} />;
+        }
+
+        return <DynamicInput {...fieldProps} />;
     };
 
     return (

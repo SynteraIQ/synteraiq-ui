@@ -7,6 +7,7 @@
 
 import React from 'react';
 import { BaseComponentSchema } from './schema.types';
+import { DynamicFormSchema, DynamicFieldSchema, DynamicFormAction } from '../../dynamic-forms';
 
 /**
  * Layout component props
@@ -115,5 +116,31 @@ export interface ChartComponentProps {
   className?: string;
   title?: string;
   description?: string;
+}
+
+export interface FormComponentProps {
+  schema: DynamicFormSchema;
+  initialValues?: Record<string, unknown>;
+  actions?: DynamicFormAction[];
+  className?: string;
+  successMessage?: string;
+  resetMessage?: string;
+  children?: React.ReactNode;
+}
+
+export interface FormFieldComponentProps {
+  name: string;
+  field: DynamicFieldSchema;
+  initialValue?: unknown;
+  className?: string;
+}
+
+export interface FormButtonComponentProps {
+  actionName: string;
+  label?: string;
+  description?: string;
+  variant?: string;
+  size?: string;
+  className?: string;
 }
 

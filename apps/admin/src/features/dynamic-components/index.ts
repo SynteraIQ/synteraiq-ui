@@ -9,6 +9,7 @@ export { DynamicTable } from './DynamicTable';
 export { DynamicLayout } from './DynamicLayout';
 export { DynamicCard } from './DynamicCard';
 export { DynamicChart } from './DynamicChart';
+export { DynamicForm, DynamicFormField, DynamicFormButton } from './DynamicForm';
 
 export type { DynamicTableProps, TableColumn, TableColumnType } from './DynamicTable';
 export type { DynamicLayoutProps } from './DynamicLayout';

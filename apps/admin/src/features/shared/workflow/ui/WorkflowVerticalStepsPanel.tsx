@@ -62,15 +62,25 @@ export const WorkflowVerticalStepsPanel = ({
         return currentPendingStep ? (currentPendingStep.step_id || currentPendingStep.id) : null;
     }, [steps]);
 
-    // Fetch cross-util request for this proposal (if it exists)
+    // Check if this workflow has any cross-util steps
+    const hasCrossUtilSteps = useMemo(() => {
+        if (!steps || steps.length === 0) return false;
+        return steps.some(step =>
+            step.context?.metadata?.is_cross_util_step ||
+            step.metadata?.is_cross_util_step
+        );
+    }, [steps]);
+
+    // Fetch cross-util request ONLY if this proposal has cross-util steps
     const proposalId = workflowResponse?.entity_id;
     const { data: crossUtilRequest } = useFetchCrossUtilByProposal({
         proposalId: proposalId || '',
-        enabled: !!proposalId
+        enabled: !!proposalId && hasCrossUtilSteps  // ✅ Only fetch if has cross-util steps
     });
 
     console.log('🔍 WorkflowPanel:', {
         proposalId,
+        hasCrossUtilSteps,
         hasCrossUtilRequest: !!crossUtilRequest,
         crossUtilRequestId: crossUtilRequest?.id,
     });

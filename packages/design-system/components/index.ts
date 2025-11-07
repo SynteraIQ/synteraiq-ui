@@ -74,6 +74,8 @@ export { When } from './shared/conditionals/When';
 
 export { ActionSuggestions } from './ai/chat';
 export type { ActionSuggestion } from './ai/chat';
+export { ChatChip } from './ai/chat';
+export type { ChatChipProps } from './ai/chat';
 
 export * from './iq/iq-panel';
 

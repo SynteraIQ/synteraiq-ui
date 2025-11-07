@@ -4,12 +4,22 @@ import React from 'react';
 import { IQPanelAction } from './iq-panel.types';
 import { cn } from '../../../../utils/cn';
 import { useIqPanel } from './IqPanelProvider';
+import { ChatChip } from '../../../ai/ai-chat/ChatChip';
 
 export interface IQPanelChatQuickActionsProps {
   className?: string;
   title?: string;
 }
 
+/**
+ * IQPanelChatQuickActions
+ *
+ * Displays quick action chips in chat interface using the centralized ChatChip component.
+ * - Google-style design
+ * - Horizontal scrollable
+ * - Hides after first message
+ * - Uses reusable ChatChip component
+ */
 export const IQPanelChatQuickActions: React.FC<IQPanelChatQuickActionsProps> = ({
   className,
   title // Kept for backwards compatibility but not rendered
@@ -26,22 +36,19 @@ export const IQPanelChatQuickActions: React.FC<IQPanelChatQuickActionsProps> = (
 
   return (
     <div className={cn("", className)}>
-      {/* Horizontal scrollable chips - no label, compact */}
+      {/* Horizontal scrollable chips - Google style, no label */}
       <div className="overflow-x-auto scrollbar-hide">
-        <div className="flex gap-1.5 pb-1">
+        <div className="flex gap-2 pb-1">
           {filteredQuickActions.map((action) => {
             return (
-              <button
+              <ChatChip
                 key={action.id}
+                label={action.label}
                 onClick={() => handleActionExecution(action)}
                 disabled={disabled}
-                className={cn(
-                  "px-2.5 py-1.5 text-xs rounded-full border transition-all duration-200 shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap flex-shrink-0",
-                  "bg-muted hover:bg-muted/80 border-border/50 hover:border-primary/30"
-                )}
-              >
-                {action.label}
-              </button>
+                variant="default"
+                size="sm"
+              />
             )
           })}
         </div>

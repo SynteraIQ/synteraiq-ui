@@ -5,8 +5,9 @@ export const WorkflowStatus = {
     COMPLETED: 'completed', // approved
     FAILED: 'failed', // rejected
     SKIPPED: 'skipped', // skipped
-    WAITING: 'waiting', // on_hold
-    PAUSED: 'paused', // on_hold
+    WAITING: 'waiting', // waiting for approval
+    PAUSED: 'paused', // paused
+    ON_HOLD: 'on_hold', // on hold - awaiting release
 } as const;
 
 

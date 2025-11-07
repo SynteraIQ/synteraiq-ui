@@ -608,13 +608,13 @@ Document Reference: PROP-${Date.now()}`
             <InnerIQPanel>
                 <div className="flex flex-col h-full">
                     <div className="flex flex-1 overflow-hidden">
-                        {/* Left nav: always expanded */}
-                        <div className="hidden md:flex flex-col flex-shrink-0 border-r border-border/60 w-52">
+                        {/* Left nav: compact width */}
+                        <div className="hidden md:flex flex-col flex-shrink-0 border-r border-border/60 w-44">
                             <div className="flex-1 overflow-y-auto">
                                 <LeftNav />
                             </div>
                         </div>
-                        <div className="block md:hidden w-52 flex-shrink-0 border-r border-border/60">
+                        <div className="block md:hidden w-44 flex-shrink-0 border-r border-border/60">
                             <LeftNav />
                         </div>
                         <div className="flex-1 overflow-hidden">

@@ -51,6 +51,12 @@ export interface AopProject {
   
   years?: AopProjectYear[]; // Made optional as it may not always be present
   created_at: string;
+  created_at_display?: string; // Formatted display date
   updated_at: string;
+  updated_at_display?: string; // Formatted display date
   deleted_at?: string | null;
+  
+  // Budget availability (calculated from total_budget - allocated - reserved)
+  available_budget?: number;
+  available_budget_display?: string;
 }

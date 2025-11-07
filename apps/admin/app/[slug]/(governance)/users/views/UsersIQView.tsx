@@ -117,6 +117,9 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     } : undefined;
 
     // Fetch business roles for all visible users
+    // Use stringified user IDs to prevent infinite loop (users array reference changes on every render)
+    const userIdsString = useMemo(() => users.map(u => u.id).join(','), [users]);
+
     useEffect(() => {
         const fetchBusinessRoles = async () => {
             if (!users || users.length === 0) return;
@@ -154,7 +157,8 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         };
 
         fetchBusinessRoles();
-    }, [users]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [userIdsString]); // Only re-run when user IDs actually change, not on every render
 
     // Workspaces removed - users are at account level only
 

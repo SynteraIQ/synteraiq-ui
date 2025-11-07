@@ -19,6 +19,8 @@ interface ApprovalsListProps {
   onHandleAction?: (approval: Approval, action: ApprovalAction) => void;
   isLoading?: boolean;
   onAskAboutApproval?: (approval: Approval) => void;
+  showOnlyMyApprovals?: boolean;
+  onToggleMyApprovals?: (show: boolean) => void;
 }
 
 export function ApprovalsList({
@@ -27,7 +29,9 @@ export function ApprovalsList({
   onSelectApproval,
   onHandleAction,
   isLoading,
-  onAskAboutApproval
+  onAskAboutApproval,
+  showOnlyMyApprovals = true,
+  onToggleMyApprovals
 }: ApprovalsListProps) {
   const router = useRouter();
   const params = useParams();
@@ -96,188 +100,44 @@ export function ApprovalsList({
       key: 'actions',
       label: '',
       className: 'text-right',
-      render: (approval: Approval) => (
-        <div className={linearTokens.table.actions.containerVisible}>
-          {/* Ask button - always visible */}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={(e) => {
-              e.stopPropagation();
-              onAskAboutApproval?.(approval);
-            }}
-            title="Ask about this approval"
-            className={linearTokens.table.actions.button}
-          >
-            <MessageCircle className={linearTokens.table.actions.icon} />
-          </Button>
-          
-          {/* Workflow actions - contextual based on status */}
-          {shouldShowAction(approval, 'approve') && hasPermissions(PERMISSIONS.CAPEX_APPROVAL.APPROVE) && (
+      render: (approval: Approval) => {
+        return (
+          <div className={linearTokens.table.actions.containerVisible}>
+            {/* Ask button - for contextual help */}
             <Button
+              variant="ghost"
               size="sm"
               onClick={(e) => {
                 e.stopPropagation();
-                handleAction(approval, 'approve');
+                onAskAboutApproval?.(approval);
               }}
-              title="Approve"
-              className={`${linearTokens.table.prominentActions.primary.base} ${linearTokens.table.prominentActions.colors.approved}`}
+              title="Ask about this approval"
+              className={linearTokens.table.actions.button}
             >
-              Approve
+              <MessageCircle className={linearTokens.table.actions.icon} />
             </Button>
-          )}
-          
-          {shouldShowAction(approval, 'reject') && hasPermissions(PERMISSIONS.CAPEX_APPROVAL.REJECT) && (
+
+            {/* Go to Proposal button */}
             <Button
+              variant="ghost"
               size="sm"
-              variant="outline"
               onClick={(e) => {
                 e.stopPropagation();
-                handleAction(approval, 'reject');
+                const proposalId = approval.proposal_id || approval.id;
+                if (slug && playbookSlug) {
+                  router.push(`/${slug}/playbooks/${playbookSlug}/proposals?view=list-proposals&proposalId=${proposalId}`);
+                }
               }}
-              title="Reject"
-              className="h-7 px-2.5 text-xs font-medium border-red-200 text-red-700 hover:bg-red-50"
+              title="Go to Proposal"
+              className={linearTokens.table.actions.button}
             >
-              Reject
+              <FileText className={linearTokens.table.actions.icon} />
             </Button>
-          )}
-          
-          {shouldShowAction(approval, 'hold') && hasPermissions(PERMISSIONS.CAPEX_APPROVAL.HOLD) && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleAction(approval, 'hold');
-              }}
-              title="Hold"
-              className="h-7 px-2.5 text-xs font-medium border-amber-200 text-amber-700 hover:bg-amber-50"
-            >
-              Hold
-            </Button>
-          )}
-        </div>
-      )
+          </div>
+        );
+      }
     }
   ];
-
-  const renderActions = (approval: Approval) => (
-    <div className="flex justify-center gap-1 flex-wrap">
-      {(shouldShowAction(approval, 'approve') || shouldShowAction(approval, 'reject') || shouldShowAction(approval, 'hold')) && (
-        <>
-          <When condition={shouldShowAction(approval, 'approve')}>
-            <WithPermissions
-              requiredPermissions={[PERMISSIONS.CAPEX_APPROVAL.APPROVE]}
-            >
-              <ProposalButton
-                status={ProposalStatus.APPROVED}
-                variant="ghost"
-                title="Approve"
-                size="icon"
-                disabled={isLoading}
-                onClick={(e: React.MouseEvent) => {
-                  e.stopPropagation();
-                  handleAction(approval, 'approve');
-                }}
-                useIcon
-              />
-            </WithPermissions>
-          </When>
-          <When condition={shouldShowAction(approval, 'reject')}>
-            <WithPermissions
-              requiredPermissions={[PERMISSIONS.CAPEX_APPROVAL.REJECT]}
-            >
-              <ProposalButton
-                status={ProposalStatus.REJECTED}
-                variant="ghost"
-                title="Reject"
-                size="icon"
-                disabled={isLoading}
-                onClick={(e: React.MouseEvent) => {
-                  e.stopPropagation();
-                  handleAction(approval, 'reject');
-                }}
-                useIcon
-              />
-            </WithPermissions>
-          </When>
-          <When condition={shouldShowAction(approval, 'hold')}>
-            <WithPermissions
-              requiredPermissions={[PERMISSIONS.CAPEX_APPROVAL.HOLD]}
-            >
-              <ProposalButton
-                variant="ghost"
-                title="Hold"
-                size="icon"
-                disabled={isLoading}
-                onClick={(e: React.MouseEvent) => {
-                  e.stopPropagation();
-                  handleAction(approval, 'hold');
-                }}
-                status={ProposalStatus.ON_HOLD}
-                useIcon
-              />
-            </WithPermissions>
-          </When>
-        </>
-      )}
-      {shouldShowAction(approval, 'release') && (
-        <When condition={shouldShowAction(approval, 'release')}>
-          <ProposalButton
-            variant="ghost"
-            title="Release"
-            size="icon"
-            disabled={isLoading}
-            onClick={(e: React.MouseEvent) => {
-              e.stopPropagation();
-              handleAction(approval, 'release');
-            }}
-            status={ProposalStatus.IN_PROGRESS}
-            useIcon
-          />
-        </When>
-      )}
-
-      {/* Go to Proposal link */}
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={(e) => {
-          e.stopPropagation();
-          // Navigate to proposals page within playbook context
-          const proposalId = approval.proposal_id || approval.id;
-          if (slug && playbookSlug) {
-            router.push(`/${slug}/playbooks/${playbookSlug}/proposals?view=list-proposals&proposalId=${proposalId}`);
-          } else {
-            // Fallback for non-playbook context
-            const playbook_id = searchParams.get('playbook_id');
-            // Navigate to playbook-based proposals route
-            router.push(`/${slug}/playbooks/${playbookSlug || 'capex'}/proposals?proposalId=${proposalId}`);
-          }
-        }}
-        title="Go to Proposal"
-        className="text-blue-600 hover:text-blue-800"
-      >
-        <FileText className="h-4 w-4" />
-      </Button>
-
-      {/* Ask button for chat context */}
-      {onAskAboutApproval && (
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={(e) => {
-            e.stopPropagation();
-            onAskAboutApproval(approval);
-          }}
-          title="Ask about this approval"
-          className="text-primary hover:text-primary/80"
-        >
-          <MessageCircle className="h-4 w-4" />
-        </Button>
-      )}
-    </div>
-  );
 
   return (
     <div className="space-y-3">
@@ -287,9 +147,21 @@ export function ApprovalsList({
         <div className="flex items-center gap-2">
           <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
           <p className={linearTokens.text.body.small}>
-            {totalCount} approvals
+            {totalCount} {showOnlyMyApprovals ? 'my approvals' : 'approvals'}
           </p>
         </div>
+
+        {/* Right: Toggle */}
+        {onToggleMyApprovals && (
+          <Button
+            variant={showOnlyMyApprovals ? "default" : "outline"}
+            size="sm"
+            onClick={() => onToggleMyApprovals(!showOnlyMyApprovals)}
+            className="h-7 text-xs"
+          >
+            {showOnlyMyApprovals ? 'My Approvals' : 'All Approvals'}
+          </Button>
+        )}
       </div>
 
       {/* Approvals Table */}
@@ -297,10 +169,12 @@ export function ApprovalsList({
         <div className="p-16 text-center">
           <FileText className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
           <h3 className={`${linearTokens.text.body.primary} mb-2`}>
-            No approvals yet
+            {showOnlyMyApprovals ? 'No approvals assigned to you' : 'No approvals yet'}
           </h3>
           <p className={linearTokens.text.body.secondary}>
-            Approvals will appear here when proposals are submitted
+            {showOnlyMyApprovals
+              ? 'You have no pending approvals at this time'
+              : 'Approvals will appear here when proposals are submitted'}
           </p>
         </div>
       ) : (
@@ -312,8 +186,8 @@ export function ApprovalsList({
                 <tr>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Proposal</th>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Amount</th>
-                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Step</th>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Status</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Requested By</th>
                   <th className="text-right px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Actions</th>
                 </tr>
               </thead>

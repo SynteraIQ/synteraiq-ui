@@ -207,11 +207,13 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     const handleCreateDialogClose = (open: boolean) => {
         setIsCreateDialogOpen(open);
         if (!open) {
-            // Clear all form fields
-            setFormName('');
-            setFormCode('');
-            setFormDescription('');
-            setFormParentId('__none__');
+            // Defer cleanup to allow dialog close animation to complete (prevents UI freeze)
+            setTimeout(() => {
+                setFormName('');
+                setFormCode('');
+                setFormDescription('');
+                setFormParentId('__none__');
+            }, 300); // Match dialog animation duration
         }
     };
 
@@ -219,12 +221,14 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     const handleEditDialogClose = (open: boolean) => {
         setIsEditDialogOpen(open);
         if (!open) {
-            // Clear edit state and form fields
-            setDepartmentToEdit(null);
-            setFormName('');
-            setFormCode('');
-            setFormDescription('');
-            setFormParentId('__none__');
+            // Defer cleanup to allow dialog close animation to complete (prevents UI freeze)
+            setTimeout(() => {
+                setDepartmentToEdit(null);
+                setFormName('');
+                setFormCode('');
+                setFormDescription('');
+                setFormParentId('__none__');
+            }, 300); // Match dialog animation duration
         }
     };
 

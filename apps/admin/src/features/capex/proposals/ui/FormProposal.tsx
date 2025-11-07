@@ -417,11 +417,11 @@ export const FormProposal = ({
             console.log('🔍 Department filter:', {
                 selectedDeptId: formData.department_id,
                 foundDepartment: !!selectedDepartment,
-                deptName: selectedDepartment?.name || selectedDepartment?.department_name
+                deptName: selectedDepartment?.name || (selectedDepartment as any)?.department_name
             });
 
             if (selectedDepartment) {
-                const deptName = selectedDepartment.name || selectedDepartment.department_name;
+                const deptName = selectedDepartment.name || (selectedDepartment as any)?.department_name;
 
                 // Filter by department - try both department_id and department_name
                 filteredProjects = aopProjects.filter((p: any) => {
@@ -463,20 +463,38 @@ export const FormProposal = ({
 
     // Client-side budget check for budgeted proposals
     const budgetCheck = useMemo(() => {
+        console.log('🔍 Budget Check - Inputs:', {
+            category: formData.category,
+            aop_project_id: formData.aop_project_id,
+            amount: formData.amount,
+            aopProjectsCount: aopProjects.length
+        });
+
         if (formData.category !== 'budgeted' || !formData.aop_project_id || !formData.amount) {
+            console.log('❌ Budget Check - Skipped: Missing required fields');
             return null;
         }
 
         const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
         if (!selectedProject) {
+            console.log('❌ Budget Check - Skipped: Project not found');
             return null;
         }
 
-        // Backend returns budget already converted to lacs/crores (see AOPMapper line 261-275)
-        // formData.amount is also in lacs, so both are in the same unit
-        const availableBudget = selectedProject.planned || selectedProject.total_budget || 0;
-        const requestedAmount = formData.amount; // Already in lacs - no conversion needed
+        // TEMPORARY: Backend returns absolute values, frontend input is in lakhs
+        // Convert requested amount to absolute values for comparison
+        const availableBudget = selectedProject.planned || selectedProject.total_budget || 0; // Already absolute
+        const requestedAmountInLakhs = formData.amount; // User input in lakhs
+        const requestedAmount = requestedAmountInLakhs * 100000; // Convert lakhs to absolute
         const shortfall = requestedAmount - availableBudget;
+
+        console.log('💰 Budget Check - Calculation:', {
+            availableBudget,
+            requestedAmountInLakhs,
+            requestedAmount,
+            shortfall,
+            needsCrossUtil: shortfall > 0
+        });
 
         if (shortfall > 0) {
             return {
@@ -488,7 +506,7 @@ export const FormProposal = ({
         }
 
         return null;
-    }, [formData.category, formData.aop_project_id, formData.amount, aopProjects]);
+    }, [formData.category, formData.department_id, formData.aop_project_id, formData.amount, aopProjects]);
 
     // Handle AOP project selection
     const handleAOPProjectChange = (aopProjectId: string) => {
@@ -1458,16 +1476,41 @@ export const FormProposal = ({
                 projects={
                     // Filter AOP projects to only show those from selected department
                     // Exclude the currently selected project (can't allocate from itself)
-                    aopProjects.filter((p: any) => 
-                        p.department_id === formData.department_id && 
-                        p.id !== formData.aop_project_id
-                    ).map((p: any) => ({
-                        id: p.id,
-                        project_name: p.name || p.project_name,
-                        project_no: p.project_no,
-                        available_budget: p.planned || p.total_budget || 0,
-                        department_id: p.department_id
-                    }))
+                    (() => {
+                        console.log('🔍 Filtering AOP projects for internal cross-util:', {
+                            totalProjects: aopProjects.length,
+                            selectedDeptId: formData.department_id,
+                            selectedProjectId: formData.aop_project_id,
+                            projectSample: aopProjects[0]
+                        });
+
+                        const filtered = aopProjects.filter((p: any) => {
+                            const match = p.department_id === formData.department_id &&
+                                         p.id !== formData.aop_project_id;
+
+                            if (!match) {
+                                console.log('❌ Project excluded:', {
+                                    project: p.name || p.project_name,
+                                    projectDeptId: p.department_id,
+                                    selectedDeptId: formData.department_id,
+                                    deptMatch: p.department_id === formData.department_id,
+                                    isSameProject: p.id === formData.aop_project_id
+                                });
+                            }
+
+                            return match;
+                        }).map((p: any) => ({
+                            id: p.id,
+                            project_name: p.name || p.project_name,
+                            project_no: p.project_no,
+                            available_budget: p.planned || p.total_budget || 0,
+                            available_budget_display: p.budget_display || p.planned_display,
+                            department_id: p.department_id
+                        }));
+
+                        console.log('✅ Filtered projects:', filtered.length);
+                        return filtered;
+                    })()
                 }
                 shortfallAmount={budgetCheck?.shortfall || 0}
                 onConfirm={(selections) => {

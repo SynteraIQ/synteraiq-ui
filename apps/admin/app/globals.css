@@ -313,3 +313,9 @@
     box-shadow: none !important;
   }
 }
+
+/* global.css */
+body {
+  pointer-events: auto !important;
+  /* to deal with shadcn issue where it sets pointer events to none after dialog is open */
+}

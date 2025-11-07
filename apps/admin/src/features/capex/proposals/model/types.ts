@@ -32,6 +32,7 @@ export interface Proposal {
     aop_project_name: string | null;
     is_budgeted: boolean;
     budget_base: string; // Decimal as string for precision
+    budget_base_display?: string; // Formatted display for budget
     
     // Cross-utilization fields
     cross_util_type?: 'none' | 'internal' | 'external';
@@ -57,6 +58,7 @@ export interface Proposal {
     approver_name?: string | null; // Added from new backend response
     is_approved?: boolean; // Made optional
     approved_at: string | null; // ISO 8601 date string
+    approved_at_display?: string; // Formatted display date
     approval_notes?: string | null; // Added from new backend response
     rejection_reason?: string | null; // Added from new backend response
     attachment_count: number;
@@ -74,7 +76,9 @@ export interface Proposal {
     has_sow: boolean;
     has_estimate: boolean;
     created_at: string; // ISO 8601 date string
+    created_at_display?: string; // Formatted display date
     updated_at: string; // ISO 8601 date string
+    updated_at_display?: string; // Formatted display date
     updated_by?: string | null; // Added from new backend response
     workflow_template_id?: string | null; // Made optional
     workflow_definition_id: string | null;

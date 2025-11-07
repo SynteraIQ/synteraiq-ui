@@ -1,6 +1,20 @@
 import { WorkflowStatus, WorkflowStep } from "@/src/features/shared/workflow/model/types";
 
-export const buildFormattedWorkflowSteps = (steps: WorkflowStep[] = [], status?: "draft" | string): WorkflowStep[] => {
+/**
+ * Builds formatted workflow steps.
+ * 
+ * Note: The backend now provides flattened assignment info at step level:
+ * - step.assignment_type
+ * - step.assigned_to (display string)
+ * - step.assigned_to_ids (array of user IDs)
+ * 
+ * No need for complex extraction logic!
+ */
+export const buildFormattedWorkflowSteps = (
+    steps: WorkflowStep[] = [], 
+    status?: "draft" | string,
+    usersMap?: Record<string, any>
+): WorkflowStep[] => {
     if (status === "draft") {
         return [{
             step_id: 'awaiting_submission',
@@ -12,6 +26,7 @@ export const buildFormattedWorkflowSteps = (steps: WorkflowStep[] = [], status?:
         }];
     }
 
+    // Backend provides flattened assignment info, just return steps as-is
     return steps;
 };
 

@@ -518,20 +518,20 @@ function LeftNavInner() {
       )}
 
       {/* User at absolute bottom (ChatGPT-style) */}
-      <div className="mt-auto border-t border-border/60 pt-2 pb-2">
+      <div className="mt-auto border-t border-border/60 pt-1.5 pb-1.5">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="h-8 px-2 justify-start text-sm w-full hover:bg-muted"
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 px-2 justify-start text-sm w-full hover:bg-muted"
               disabled={isLoggingOut}
             >
-              <div className="flex items-center gap-2 w-full">
-                <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                  <User className="w-3 h-3 text-primary" />
+              <div className="flex items-center gap-1.5 w-full">
+                <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                  <User className="w-2.5 h-2.5 text-primary" />
                 </div>
-                <span className="truncate text-sm font-medium">
+                <span className="truncate text-xs font-medium">
                   {user?.first_name || 'User'}
                 </span>
               </div>

@@ -137,8 +137,8 @@ export const PlaybookSubNavWithDropdown: React.FC<PlaybookSubNavWithDropdownProp
   };
 
   return (
-    <div className="border-b border-border/20 bg-background w-full">
-      <div className="flex items-center h-6 pl-0 pr-6 py-0 gap-1 w-full">
+    <div className="border-b border-border/20 bg-background/50 backdrop-blur-sm w-full">
+      <div className="flex items-center h-7 pl-4 pr-6 py-0 gap-1.5 w-full">
         {tabs.map((tab) => {
           const isActive = isTabActive(tab);
           const isDropdown = tab.type === 'dropdown';
@@ -149,23 +149,23 @@ export const PlaybookSubNavWithDropdown: React.FC<PlaybookSubNavWithDropdownProp
               <button
                 onClick={() => handleTabClick(tab)}
                 className={cn(
-                  'h-5 px-2.5 rounded-lg text-[13px] font-medium',
-                  'transition-colors duration-150',
-                  'flex items-center gap-1',
-                  'hover:bg-muted/40',
-                  isActive && 'bg-muted/60',
-                  !isActive && 'text-muted-foreground/70'
+                  'h-6 px-3 rounded-md text-sm font-medium',
+                  'transition-all duration-200',
+                  'flex items-center gap-1.5',
+                  !isActive && 'text-muted-foreground hover:text-foreground hover:bg-muted/30',
+                  isActive && 'shadow-sm'
                 )}
                 style={isActive ? {
                   color: playbook.color,
-                  backgroundColor: `${playbook.color}12`
+                  backgroundColor: `${playbook.color}08`,
+                  borderBottom: `2px solid ${playbook.color}`
                 } : undefined}
               >
                 {tab.label}
                 {isDropdown && (
                   <ChevronDown
                     className={cn(
-                      'h-3.5 w-3.5 transition-transform duration-200',
+                      'h-3 w-3 transition-transform duration-200',
                       isOpen && 'rotate-180'
                     )}
                     style={isActive ? { color: playbook.color } : undefined}
@@ -177,39 +177,37 @@ export const PlaybookSubNavWithDropdown: React.FC<PlaybookSubNavWithDropdownProp
               {isDropdown && isOpen && tab.items && (
                 <div
                   className={cn(
-                    'absolute top-full left-0 mt-1',
-                    'min-w-[200px]',
-                    'bg-background border border-border rounded-md shadow-lg',
-                    'py-1',
-                    'animate-in fade-in-0 zoom-in-95',
+                    'absolute top-full left-0 mt-2',
+                    'min-w-[220px]',
+                    'bg-background/98 backdrop-blur-md border border-border/20 rounded-lg shadow-xl',
+                    'py-1.5',
+                    'animate-in fade-in-0 slide-in-from-top-2',
                     'z-50'
                   )}
-                  style={{ marginTop: '4px' }}
                 >
                   {tab.items.map((item) => {
                     const itemActive = isDropdownItemActive(item);
-                    
+
                     return (
                       <button
                         key={item.id}
                         onClick={() => handleDropdownItemClick(item)}
                         className={cn(
-                          'w-full text-left px-3 py-2',
-                          'text-[13px] font-medium',
-                          'transition-colors duration-150',
-                          'hover:bg-muted',
-                          itemActive && 'bg-muted',
-                          !itemActive && 'text-muted-foreground'
+                          'w-full text-left px-3 py-2 mx-1 rounded-md',
+                          'text-sm font-medium',
+                          'transition-all duration-200',
+                          !itemActive && 'text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                          itemActive && 'shadow-sm'
                         )}
                         style={itemActive ? {
                           color: playbook.color,
-                          backgroundColor: `${playbook.color}10`
+                          backgroundColor: `${playbook.color}08`
                         } : undefined}
                       >
                         <div className="flex flex-col">
                           <span>{item.label}</span>
                           {item.description && (
-                            <span className="text-[11px] text-muted-foreground font-normal mt-0.5">
+                            <span className="text-xs text-muted-foreground/70 font-normal mt-0.5">
                               {item.description}
                             </span>
                           )}

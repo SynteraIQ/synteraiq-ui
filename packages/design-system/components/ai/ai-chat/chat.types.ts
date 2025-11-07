@@ -31,14 +31,14 @@ export interface Message {
     dynamicMeta?: Record<string, unknown>;
     dynamicStatus?: string;
     dynamicError?: string;
-  }
+}
 
 
 export interface ChatHistory {
     messages: Message[];
     agent: ChatAgent;
 }
-    
+
 
 export interface ChatResponseData {
     type: string;
@@ -54,13 +54,13 @@ export interface ChatResponseData {
 export interface ChatResponse {
     success: boolean;
     response: {
-      id: string;
-      text: string;
-      timestamp: string;
-      agent?: string;
-      metadata?: Record<string, any>;
-      data?: ChatResponseData;
-      dynamic_components?: BaseComponentSchema[];
+        id: string;
+        text: string;
+        timestamp: string;
+        agent?: string;
+        metadata?: Record<string, any>;
+        data?: ChatResponseData;
+        dynamic_components?: BaseComponentSchema[];
     };
     session_id?: string;
-  }
+}

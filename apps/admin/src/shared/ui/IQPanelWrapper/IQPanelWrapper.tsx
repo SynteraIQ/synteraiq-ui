@@ -426,11 +426,7 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
                 response: {
                     id: `proposals-table-${Date.now()}`,
                     text: "Here's the proposals table:",
-                    data: {
-                        type: 'dynamic_component',
-                        schema: PROPOSALS_TABLE_SCHEMA,
-                        status: 'rendered'
-                    },
+                    dynamic_components: [PROPOSALS_TABLE_SCHEMA],
                     timestamp: new Date().toISOString()
                 },
                 session_id: params.session_id

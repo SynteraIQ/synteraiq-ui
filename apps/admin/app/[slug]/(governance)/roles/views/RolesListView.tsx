@@ -22,6 +22,8 @@ import {
   type Role, type RoleFormData
 } from '@synteraiq/compliance-iq';
 
+import { AssignUsersDialog } from '@/src/features/shared/auth/ui/AssignUsersDialog';
+
 import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
 import { tokens } from '@/src/shared/ui/styles/tokens';
 import { useAuth } from '@/src/shared/providers/AuthContext';
@@ -52,6 +54,7 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isAssignUsersDialogOpen, setIsAssignUsersDialogOpen] = useState(false);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   
 
@@ -105,6 +108,11 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
   const handleDeleteRole = (role: Role) => {
     setSelectedRole(role);
     setIsDeleteDialogOpen(true);
+  };
+
+  const handleAssignUsers = (role: Role) => {
+    setSelectedRole(role);
+    setIsAssignUsersDialogOpen(true);
   };
 
   const handleCreateSubmit = async (formData: RoleFormData) => {
@@ -206,16 +214,6 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-44">
-            <DropdownMenuItem
-              onClick={(e) => {
-                e.stopPropagation();
-                toast.info('Assign users feature coming soon');
-              }}
-              className="text-xs cursor-pointer"
-            >
-              <Users className="h-3 w-3 mr-2" />
-              Assign Users
-            </DropdownMenuItem>
             {hasPermissions(PERMISSIONS.ROLE.UPDATE) && (
               <DropdownMenuItem
                 onClick={(e) => {
@@ -293,7 +291,7 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
           size="sm"
           onClick={(e) => {
             e.stopPropagation();
-            toast.info('Assign users feature coming soon');
+            handleAssignUsers(role);
           }}
           className="h-7 px-2.5 text-xs font-medium text-green-600 hover:bg-green-50 hover:text-green-700 dark:hover:bg-green-950/20"
           title="Assign Users"
@@ -517,6 +515,19 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
         onDelete={handleDeleteConfirm}
         roleName={selectedRole?.name || ''}
         isDeleting={mutateDeleteRole.isPending}
+      />
+
+      {/* Assign Users Dialog */}
+      <AssignUsersDialog
+        role={selectedRole}
+        open={isAssignUsersDialogOpen}
+        onOpenChange={(open) => {
+          setIsAssignUsersDialogOpen(open);
+          if (!open) {
+            setSelectedRole(null);
+            refetch(); // Refresh roles to update user counts
+          }
+        }}
       />
     </>
   );

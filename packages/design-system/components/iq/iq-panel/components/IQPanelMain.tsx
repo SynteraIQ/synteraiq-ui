@@ -16,10 +16,10 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
     const { activeView, isShowingChat, setIsShowingChat, showChatEnabled, bottomComponent } = useIqPanel();
 
     return (
-        <div className="w-full h-full flex flex-col px-2 pb-4">
+        <div className="w-full h-full flex flex-col px-2 pb-3">
             {/* Back button when showing chat */}
             {showChatEnabled && isShowingChat && (
-                <div className="flex items-center mb-4 flex-shrink-0">
+                <div className="flex items-center mb-3 flex-shrink-0">
                     <Button
                         variant="ghost"
                         size="sm"
@@ -42,7 +42,7 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
             </div>
 
             {showChatEnabled ? (
-                <div className="flex flex-col space-y-4 flex-shrink-0 mt-4">
+                <div className="flex flex-col space-y-3 flex-shrink-0 mt-3">
                     {/* Input - matches CapexConversation structure */}
                     <IQPanelChatInput />
 

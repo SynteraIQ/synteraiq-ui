@@ -84,10 +84,10 @@ export const ChatChip: React.FC<ChatChipProps> = ({
     // Disabled state
     disabled && 'opacity-50 cursor-not-allowed pointer-events-none',
 
-    // Size variants
-    size === 'sm' && 'px-2.5 py-1 text-xs h-7',
-    size === 'md' && 'px-3 py-1.5 text-sm h-8',
-    size === 'lg' && 'px-4 py-2 text-sm h-9',
+    // Size variants - increased for better readability at 100% zoom
+    size === 'sm' && 'px-3 py-1.5 text-[13px] h-8',
+    size === 'md' && 'px-3.5 py-2 text-sm h-9',
+    size === 'lg' && 'px-4 py-2.5 text-base h-10',
   );
 
   const variantStyles = {
@@ -124,9 +124,9 @@ export const ChatChip: React.FC<ChatChipProps> = ({
     >
       {Icon && <Icon className={cn(
         'flex-shrink-0',
-        size === 'sm' && 'h-3 w-3',
-        size === 'md' && 'h-3.5 w-3.5',
-        size === 'lg' && 'h-4 w-4'
+        size === 'sm' && 'h-3.5 w-3.5',
+        size === 'md' && 'h-4 w-4',
+        size === 'lg' && 'h-4.5 w-4.5'
       )} />}
       <span>{label}</span>
     </button>

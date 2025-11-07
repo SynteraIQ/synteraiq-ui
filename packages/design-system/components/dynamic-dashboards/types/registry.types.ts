@@ -4,12 +4,12 @@
  * Defines types for the dynamic component registry system.
  */
 
-import React from 'react';
+import type { ComponentType as ReactComponentType } from 'react';
 
 /**
  * React component type that accepts any props
  */
-export type ComponentType = React.ComponentType<any>;
+export type ComponentType = ReactComponentType<any>;
 
 /**
  * Entry in the component registry

@@ -8,12 +8,16 @@
  * Features an editable JSON sidebar for live schema editing.
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { DynamicRenderer, BaseComponentSchema, Button, DynamicFieldSchema } from '@synteraiq/design-system';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@synteraiq/design-system';
 import { Code2, X, Copy, RotateCcw, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { DynamicRegistryProvider, useDynamicRegistry } from '@/src/features/shared/dynamic-dashboards/providers/DynamicRegistryProvider';
+import JsonView from '@uiw/react-json-view';
+import { darkTheme } from '@uiw/react-json-view/dark';
+import { lightTheme } from '@uiw/react-json-view/light';
+import { useTheme } from 'next-themes';
 
 // ============================================================================
 // EXAMPLE SCHEMAS
@@ -485,20 +489,21 @@ const FORM_SHOWCASE_SCHEMA: BaseComponentSchema = {
             approverMethod: FORM_FIELDS.approverMethod.default,
             projectType: FORM_FIELDS.projectType.default,
         },
+        resetMessage: 'Form cleared and ready for new input.',
         actions: [
             {
                 name: 'submit',
                 type: 'submit',
                 meta: {
+                    url: '/api/forms/proposal',
+                    method: 'POST',
+                    dataFormat: 'json',
                     successMessage: 'Proposal submitted! Our AI will review the details.',
                 },
             },
             {
                 name: 'reset',
                 type: 'reset',
-                meta: {
-                    resetMessage: 'Form cleared and ready for new input.',
-                },
             },
         ],
         children: [
@@ -871,7 +876,22 @@ function DynamicDashboardDemoContent() {
     const [editableSchema, setEditableSchema] = useState('');
     const [schemaError, setSchemaError] = useState<string | null>(null);
     const [activeSchema, setActiveSchema] = useState<BaseComponentSchema>(SIMPLE_TABLE_SCHEMA);
+    const [schemaMode, setSchemaMode] = useState<'edit' | 'view'>('edit');
     const { isReady, isInitializing, error: registryError } = useDynamicRegistry();
+    const { theme } = useTheme();
+    const jsonTheme = theme === 'dark' ? darkTheme : lightTheme;
+
+    const { parsedSchema, parseError } = useMemo(() => {
+        try {
+            const parsed = JSON.parse(editableSchema);
+            return { parsedSchema: parsed, parseError: null };
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Invalid JSON';
+            return { parsedSchema: null, parseError: message };
+        }
+    }, [editableSchema]);
+
+    const isViewMode = schemaMode === 'view';
 
     useEffect(() => {
         if (registryError) {
@@ -885,6 +905,7 @@ function DynamicDashboardDemoContent() {
         setActiveSchema(baseSchema);
         setEditableSchema(JSON.stringify(baseSchema, null, 2));
         setSchemaError(null);
+        setSchemaMode('edit');
     }, [activeTab]);
 
     // Handle JSON editing
@@ -1059,6 +1080,29 @@ function DynamicDashboardDemoContent() {
 
                     {/* Sidebar Content */}
                     <div className="flex-1 flex flex-col p-4 gap-4 overflow-hidden">
+                        <div className="flex items-center justify-between">
+                            <div className="inline-flex rounded-md border border-border overflow-hidden">
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant={schemaMode === 'edit' ? 'default' : 'outline'}
+                                    className="rounded-none"
+                                    onClick={() => setSchemaMode('edit')}
+                                >
+                                    Edit JSON
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant={schemaMode === 'view' ? 'default' : 'outline'}
+                                    className="rounded-none"
+                                    onClick={() => setSchemaMode('view')}
+                                >
+                                    View JSON
+                                </Button>
+                            </div>
+                        </div>
+
                         {/* Action Buttons */}
                         <div className="flex gap-2">
                             <Button
@@ -1090,10 +1134,12 @@ function DynamicDashboardDemoContent() {
                         </div>
 
                         {/* Error Display */}
-                        {schemaError && (
+                        {(schemaError || (isViewMode && parseError)) && (
                             <div className="p-3 bg-red-50 border border-red-200 rounded-md">
-                                <p className="text-xs text-red-800 font-medium">Validation Error</p>
-                                <p className="text-xs text-red-600 mt-1">{schemaError}</p>
+                                <p className="text-xs text-red-800 font-medium">
+                                    {schemaError ? 'Validation Error' : 'JSON Parse Error'}
+                                </p>
+                                <p className="text-xs text-red-600 mt-1">{schemaError ?? parseError}</p>
                             </div>
                         )}
 
@@ -1102,12 +1148,29 @@ function DynamicDashboardDemoContent() {
                             <label className="text-xs font-medium text-muted-foreground mb-2">
                                 Schema JSON
                             </label>
-                            <textarea
-                                value={editableSchema}
-                                onChange={(e) => handleSchemaEdit(e.target.value)}
-                                className="flex-1 w-full p-3 text-xs font-mono bg-muted/30 border border-input rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-ring"
-                                spellCheck={false}
-                            />
+                            {isViewMode ? (
+                                <div className="flex-1 min-h-0 overflow-auto border border-input rounded-md bg-muted/30 p-2">
+                                    {parsedSchema ? (
+                                        <JsonView
+                                            value={parsedSchema}
+                                            style={jsonTheme}
+                                            displayDataTypes={false}
+                                            enableClipboard={false}
+                                        />
+                                    ) : (
+                                        <div className="text-xs text-muted-foreground italic">
+                                            Unable to render JSON. Switch to edit mode to correct the syntax.
+                                        </div>
+                                    )}
+                                </div>
+                            ) : (
+                                <textarea
+                                    value={editableSchema}
+                                    onChange={(e) => handleSchemaEdit(e.target.value)}
+                                    className="flex-1 w-full p-3 text-xs font-mono bg-muted/30 border border-input rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-ring"
+                                    spellCheck={false}
+                                />
+                            )}
                         </div>
 
                         {/* Helper Text */}

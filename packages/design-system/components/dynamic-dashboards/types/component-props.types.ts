@@ -5,7 +5,7 @@
  * Each component registered in the registry should have its props defined here.
  */
 
-import React from 'react';
+import type { ReactNode } from 'react';
 import { BaseComponentSchema } from './schema.types';
 import { DynamicFormSchema, DynamicFieldSchema, DynamicFormAction } from '../../dynamic-forms';
 
@@ -15,7 +15,7 @@ import { DynamicFormSchema, DynamicFieldSchema, DynamicFormAction } from '../../
  */
 export interface LayoutComponentProps {
   /** Child component schemas to render (or rendered React nodes) */
-  children?: BaseComponentSchema[] | React.ReactNode;
+  children?: BaseComponentSchema[] | ReactNode;
   /** Layout direction */
   direction?: 'row' | 'column';
   /** Gap between child components (Tailwind spacing) */
@@ -44,7 +44,7 @@ export interface TableColumn {
   /** Custom CSS class for column */
   className?: string;
   /** Custom render function (for 'custom' type) */
-  render?: (value: any, row: Record<string, any>) => React.ReactNode;
+  render?: (value: any, row: Record<string, any>) => ReactNode;
 }
 
 /**
@@ -125,7 +125,7 @@ export interface FormComponentProps {
   className?: string;
   successMessage?: string;
   resetMessage?: string;
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 
 export interface FormFieldComponentProps {

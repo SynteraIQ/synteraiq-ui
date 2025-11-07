@@ -48,6 +48,10 @@ export type { DynamicTableProps } from './components/DynamicTable/DynamicTable.t
 export { DynamicRenderer } from './renderer/DynamicRenderer';
 export type { DynamicRendererProps } from './renderer/DynamicRenderer';
 export * from './renderer/utils';
+export { DynamicEnvironmentProvider, useDynamicEnvironment }
+  from './renderer/environment-context';
+export type { DynamicFetchClient, DynamicEnvironmentContextValue }
+  from './renderer/environment-context';
 
 // Validation
 export { validateProps, clearValidationCache } from './validation/validate-props';

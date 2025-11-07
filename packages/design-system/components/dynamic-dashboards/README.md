@@ -309,6 +309,109 @@ interface ChartComponentProps {
 }
 ```
 
+### Form Component
+
+Composable forms that leverage dynamic fields and action buttons.
+
+**Type:** `form`
+
+**Props:**
+```typescript
+interface FormComponentProps {
+  schema: DynamicFormSchema;                  // Field definitions (mirrors DynamicFieldSchema)
+  initialValues?: Record<string, unknown>;    // Optional starting values per field
+  actions?: DynamicFormAction[];              // Named actions (submit/reset)
+  className?: string;                         // Container classes
+  successMessage?: string;                    // Default toast for submit success
+  resetMessage?: string;                      // Default toast for resets
+}
+
+interface DynamicFormAction {
+  name: string;
+  type: 'submit' | 'reset';
+  meta?: {
+    url: string;                              // API endpoint for submit actions
+    method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+    dataFormat: 'json' | 'form-data';         // Determines request body handling
+    headers?: Record<string, string>;         // Optional additional headers
+  };
+}
+```
+
+> **Note:** Submit actions must supply `url`, `method`, and `dataFormat` in `meta`. Requests are executed automatically when the button is clicked and validation passes.
+
+**Example:**
+```tsx
+{
+  id: 'project_form',
+  type: 'form',
+  props: {
+    schema: {
+      fields: {
+        name: {
+          type: 'string',
+          required: true,
+          label: 'Project Name',
+          ui: { placeholder: 'North Plant Automation' }
+        },
+        budget: {
+          type: 'number',
+          required: true,
+          label: 'Budget (₹)',
+          validation: { min: 0 }
+        }
+      }
+    },
+    actions: [
+      {
+        name: 'submit',
+        type: 'submit',
+        meta: {
+          url: '/api/projects',
+          method: 'POST',
+          dataFormat: 'json'
+        }
+      },
+      { name: 'reset', type: 'reset' }
+    ]
+  }
+}
+```
+
+### Form Field Component
+
+Registers an individual input inside a dynamic form.
+
+**Type:** `form-field`
+
+**Props:**
+```typescript
+interface FormFieldComponentProps {
+  name: string;                // Field key
+  field: DynamicFieldSchema;   // Field schema
+  initialValue?: unknown;
+  className?: string;
+}
+```
+
+### Form Button Component
+
+Triggers a named form action (submit/reset).
+
+**Type:** `form-button`
+
+**Props:**
+```typescript
+interface FormButtonComponentProps {
+  actionName: string;          // Matches action.name from the form
+  label?: string;
+  description?: string;
+  variant?: string;            // Button styling variant
+  size?: string;               // Button size
+  className?: string;
+}
+```
+
 ## Component Registry
 
 ### Using the Registry

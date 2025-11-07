@@ -6,7 +6,10 @@
  */
 
 import { useQuery } from '@tanstack/react-query';
+import { fetchClient } from '@/src/shared/utils/api-client';
 import { ComponentRegistryResponse } from '../model/types';
+
+const COMPONENT_REGISTRY_ENDPOINT = '/api/v1/dynamic-dashboards/component-registry';
 
 /**
  * Mock component registry data
@@ -185,7 +188,16 @@ const MOCK_COMPONENT_REGISTRY: ComponentRegistryResponse = {
               properties: {
                 name: { type: 'string' },
                 type: { type: 'string', enum: ['submit', 'reset'] },
-                meta: { type: 'object', additionalProperties: true },
+                meta: {
+                  type: 'object',
+                  properties: {
+                    url: { type: 'string' },
+                    method: { type: 'string', enum: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] },
+                    dataFormat: { type: 'string', enum: ['json', 'form-data'] },
+                    headers: { type: 'object', additionalProperties: { type: 'string' } },
+                  },
+                  required: ['url', 'method', 'dataFormat'],
+                },
               }
             }
           },
@@ -241,14 +253,32 @@ export function useFetchComponentRegistry() {
   return useQuery({
     queryKey: ['component-registry'],
     queryFn: async (): Promise<ComponentRegistryResponse> => {
-      // Mock API call - simulate network delay
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
-      // TODO: Replace with real API call
-      // const response = await fetch('/api/component-registry');
-      // return response.json();
-      
-      return MOCK_COMPONENT_REGISTRY;
+      try {
+        const response = await fetchClient(COMPONENT_REGISTRY_ENDPOINT, {
+          throwOnError: false,
+          silentError: true,
+        });
+
+        if (!response.ok) {
+          console.warn('Component registry request failed. Falling back to mock data.', {
+            status: response.status,
+            statusText: response.statusText,
+          });
+          return MOCK_COMPONENT_REGISTRY;
+        }
+
+        const payload = (await response.json()) as ComponentRegistryResponse;
+
+        if (!payload?.components || !Array.isArray(payload.components)) {
+          console.warn('Component registry response missing components array. Falling back to mock data.');
+          return MOCK_COMPONENT_REGISTRY;
+        }
+
+        return payload;
+      } catch (error) {
+        console.error('Component registry request threw. Falling back to mock data.', error);
+        return MOCK_COMPONENT_REGISTRY;
+      }
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 10 * 60 * 1000, // 10 minutes

@@ -1,13 +1,15 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { componentRegistry } from "@synteraiq/design-system";
-import { useFetchComponentRegistry } from "@/src/features/shared/dynamic-dashboards/api/useFetchComponentRegistry";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { componentRegistry, DynamicEnvironmentProvider, type DynamicFetchClient } from "@synteraiq/design-system";
+import { fetchClient as appFetchClient } from "@/src/shared/utils/api-client";
+import { useFetchComponentRegistry } from "@/src/features/shared/dynamic-dashboards/api/use-fetch-component-registry";
 
 interface DynamicRegistryContextValue {
     isReady: boolean;
     isInitializing: boolean;
     error: Error | null;
+    fetchClient: DynamicFetchClient;
 }
 
 const DynamicRegistryContext = createContext<DynamicRegistryContextValue | undefined>(undefined);
@@ -60,16 +62,23 @@ export function DynamicRegistryProvider({ children }: DynamicRegistryProviderPro
             });
     }, [data, isInitialized]);
 
+    const registryFetchClient = useCallback<DynamicFetchClient>((endpoint, options) => {
+        return appFetchClient(endpoint, options as Parameters<typeof appFetchClient>[1]);
+    }, []);
+
     const value = useMemo<DynamicRegistryContextValue>(() => ({
         isReady: isInitialized,
         isInitializing: isLoading || (!isInitialized && !!data && !initializationError),
         error: (isError ? (error instanceof Error ? error : new Error("Failed to fetch component registry")) : null) ?? initializationError,
-    }), [data, error, initializationError, isError, isInitialized, isLoading]);
+        fetchClient: registryFetchClient,
+    }), [data, error, initializationError, isError, isInitialized, isLoading, registryFetchClient]);
 
     return (
-        <DynamicRegistryContext.Provider value={value}>
-            {children}
-        </DynamicRegistryContext.Provider>
+        <DynamicEnvironmentProvider fetchClient={registryFetchClient}>
+            <DynamicRegistryContext.Provider value={value}>
+                {children}
+            </DynamicRegistryContext.Provider>
+        </DynamicEnvironmentProvider>
     );
 }
 

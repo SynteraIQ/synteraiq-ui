@@ -3,13 +3,24 @@
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { DynamicFieldSchema, DynamicFormSchema } from '../types/field-schema';
 import { validateForm, validateField, hasErrors } from '../utils/field-validator';
+import { useDynamicEnvironment } from '../../dynamic-dashboards/renderer/environment-context';
 
 export type DynamicFormActionType = 'submit' | 'reset';
+
+export interface SubmitActionMeta {
+  url: string;
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  dataFormat: 'json' | 'form-data';
+  headers?: Record<string, string>;
+  status?: number;
+  response?: unknown;
+  error?: unknown;
+}
 
 export interface DynamicFormAction {
   name: string;
   type: DynamicFormActionType;
-  meta?: Record<string, unknown>;
+  meta?: SubmitActionMeta;
 }
 
 export interface DynamicFormContextValue {
@@ -45,6 +56,7 @@ export function DynamicFormProvider({
   onReset,
   onAction,
 }: DynamicFormProviderProps) {
+  const { fetchClient: environmentFetchClient } = useDynamicEnvironment();
   const [values, setValues] = useState<Record<string, unknown>>({ ...initialValues });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -154,7 +166,7 @@ export function DynamicFormProvider({
 
   const getFieldSchema = useCallback((fieldName: string) => fieldSchemasRef.current[fieldName], []);
 
-  const handleAction = useCallback((actionName: string) => {
+  const handleAction = useCallback(async (actionName: string) => {
     const action = actions.find((item) => item.name === actionName);
     if (!action) {
       console.warn(`DynamicForm: action "${actionName}" not found.`);
@@ -190,7 +202,94 @@ export function DynamicFormProvider({
     }
 
     if (action.type === 'submit') {
-      onSubmit?.({ action, values });
+      const meta = action.meta;
+      if (!meta) {
+        console.error('DynamicForm: submit action missing meta configuration (url, method, dataFormat).');
+        return;
+      }
+
+      const { url, method, dataFormat, headers = {} } = meta;
+      if (!url || !method || !dataFormat) {
+        console.error('DynamicForm: submit action requires url, method, and dataFormat in meta.');
+        return;
+      }
+
+      let body: BodyInit | undefined;
+      const requestHeaders: Record<string, string> = { ...headers };
+
+      if (dataFormat === 'json') {
+        body = JSON.stringify(values);
+        requestHeaders['Content-Type'] = requestHeaders['Content-Type'] ?? 'application/json';
+      } else if (dataFormat === 'form-data') {
+        const formData = new FormData();
+        Object.entries(values).forEach(([key, value]) => {
+          if (value === undefined || value === null) {
+            return;
+          }
+          if (value instanceof File) {
+            formData.append(key, value);
+            return;
+          }
+          if (Array.isArray(value)) {
+            value.forEach((item) => formData.append(`${key}[]`, item as any));
+            return;
+          }
+          if (typeof value === 'object') {
+            formData.append(key, JSON.stringify(value));
+            return;
+          }
+          formData.append(key, String(value));
+        });
+        body = formData;
+      } else {
+        console.error(`DynamicForm: unsupported data format "${dataFormat}"`);
+        return;
+      }
+
+      const finalHeaders = dataFormat === 'form-data' ? headers : requestHeaders;
+      const environmentOptions: Record<string, unknown> = {
+        method,
+        body,
+        throwOnError: false,
+      };
+
+      if (finalHeaders) {
+        environmentOptions.headers = finalHeaders;
+      }
+
+      try {
+        const response = environmentFetchClient
+          ? await environmentFetchClient(url, environmentOptions)
+          : await fetch(url, {
+              method,
+              body,
+              ...(finalHeaders ? { headers: finalHeaders } : {}),
+            });
+
+        const contentType = response.headers.get('content-type') || '';
+        let responseData: unknown = null;
+        if (contentType.includes('application/json')) {
+          responseData = await response.json();
+        } else {
+          responseData = await response.text();
+        }
+
+        const enhancedMeta: SubmitActionMeta = {
+          ...meta,
+          response: responseData,
+          status: response.status,
+        };
+
+        onSubmit?.({ action: { ...action, meta: enhancedMeta }, values });
+      } catch (error) {
+        console.error('DynamicForm submit failed:', error);
+        const erroredMeta: SubmitActionMeta = {
+          ...meta,
+          error,
+        };
+
+        onAction?.({ action: { ...action, meta: erroredMeta }, values, errors: {} });
+      }
     }
   }, [actions, initialValues, onAction, onReset, onSubmit, values]);
 

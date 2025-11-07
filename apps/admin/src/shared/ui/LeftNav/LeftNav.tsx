@@ -233,7 +233,7 @@ function LeftNavInner() {
                   {section.heading ? (
                     <button
                       onClick={() => toggleSection(sectionId)}
-                      className={`w-full px-2 py-1.5 mb-1 flex items-center gap-1.5 hover:bg-muted/30 rounded-md transition-colors group ${sectionIndex === 0 ? 'mt-0' : 'mt-3'}`}
+                      className={`w-full px-2 py-1.5 mb-1 flex items-center gap-1.5 hover:bg-muted/30 rounded-md transition-colors group ${sectionIndex === 0 ? 'mt-0' : 'mt-1.5'}`}
                       aria-expanded={!collapsed}
                       aria-controls={`section-${sectionId}`}
                     >
@@ -254,7 +254,7 @@ function LeftNavInner() {
                   {!collapsed && (
                     <div
                       id={`section-${sectionId}`}
-                      className={`space-y-0.5 ${sectionIndex > 0 && !section.heading ? 'mt-4' : ''}`}
+                      className={`space-y-0.5 ${sectionIndex > 0 && !section.heading ? 'mt-2' : ''}`}
                     >
                       {section.items.map((item: any) => {
                         // Use exact match for overview and manage-assistants, prefix match for others
@@ -285,7 +285,7 @@ function LeftNavInner() {
 
                   {/* Separator after section (except last) */}
                   {sectionIndex < accountSections.length - 1 && (
-                    <div className="my-2 border-t border-border/40" />
+                    <div className="my-1 border-t border-border/40" />
                   )}
                 </div>
               );
@@ -298,7 +298,7 @@ function LeftNavInner() {
               {/* Only show AI ASSISTANTS section if playbooks actually exist (not just loading) */}
               {(standardProducts.length > 0 || customPlaybooks.length > 0) && (
                 <>
-                  <div className="my-2 border-t border-border/60" />
+                  <div className="my-1 border-t border-border/60" />
 
                   {/* AI ASSISTANTS Section Header - Collapsible */}
                   <button

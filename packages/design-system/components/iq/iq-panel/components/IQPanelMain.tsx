@@ -42,12 +42,12 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
             </div>
 
             {showChatEnabled ? (
-                <div className="flex flex-col space-y-3 flex-shrink-0 mt-3">
+                <div className="flex flex-col space-y-2 flex-shrink-0 mt-3">
+                    {/* Quick Actions - above input, no label */}
+                    <IQPanelChatQuickActions />
+
                     {/* Input - matches CapexConversation structure */}
                     <IQPanelChatInput />
-
-                    {/* Quick Actions */}
-                    <IQPanelChatQuickActions />
                 </div>
             ) : (
                 bottomComponent && (

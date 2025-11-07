@@ -26,7 +26,7 @@ export function TopBar() {
   };
 
   return (
-    <header className="bg-background/98 backdrop-blur-md border-b border-border/40 sticky top-0 z-40">
+    <header className="bg-background/95 backdrop-blur-md border-b border-border/20 sticky top-0 z-40">
       {/* Minimal single-row header - Account + Branding (center) + User + Actions */}
       <div className="flex items-center pl-2 pr-3 py-1 gap-2">
         {/* Left: Account/Workspace Switcher */}

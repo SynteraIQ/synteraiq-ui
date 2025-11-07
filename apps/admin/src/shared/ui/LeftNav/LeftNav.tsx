@@ -229,24 +229,24 @@ function LeftNavInner() {
 
               return (
                 <div key={sectionIndex}>
-                  {/* Separator before section (except first) */}
+                  {/* Separator before section (except first) - Linear style: subtle */}
                   {sectionIndex > 0 && (
-                    <div className="my-1.5 border-t border-border/40" />
+                    <div className="my-1.5 border-t border-border/20" />
                   )}
 
                   {/* Section Heading - Clickable if has heading */}
                   {section.heading ? (
                     <button
                       onClick={() => toggleSection(sectionId)}
-                      className="w-full px-2 py-1.5 mb-1 flex items-center gap-1.5 hover:bg-muted/30 rounded-md transition-colors group"
+                      className="w-full px-2 py-1.5 mb-1 flex items-center gap-1.5 hover:bg-muted/20 rounded-lg transition-colors group"
                       aria-expanded={!collapsed}
                       aria-controls={`section-${sectionId}`}
                     >
                       <ChevronRight
-                        className={`h-3 w-3 text-muted-foreground/40 transition-transform duration-200 ${collapsed ? '' : 'rotate-90'}`}
+                        className={`h-3 w-3 text-muted-foreground/30 transition-transform duration-200 ${collapsed ? '' : 'rotate-90'}`}
                       />
                       {getSectionIcon(sectionId)}
-                      <h3 className="text-[10px] font-semibold tracking-wider text-muted-foreground/60 uppercase group-hover:text-muted-foreground/80">
+                      <h3 className="text-[10px] font-semibold tracking-wider text-muted-foreground/50 uppercase group-hover:text-muted-foreground/70">
                         {section.heading}
                       </h3>
                     </button>
@@ -274,7 +274,7 @@ function LeftNavInner() {
                             <Button
                               variant={active ? 'default' : 'ghost'}
                               size="sm"
-                              className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
+                              className={`h-7 px-2 justify-start text-xs w-full rounded-lg ${active ? 'bg-primary/10 hover:bg-primary/15' : 'hover:bg-muted/40'}`}
                               onClick={() => router.push(item.href)}
                             >
                               <span className="mr-2 inline-flex items-center">
@@ -298,20 +298,20 @@ function LeftNavInner() {
               {/* Only show AI ASSISTANTS section if playbooks actually exist (not just loading) */}
               {(standardProducts.length > 0 || customPlaybooks.length > 0) && (
                 <>
-                  <div className="my-1 border-t border-border/60" />
+                  <div className="my-1 border-t border-border/20" />
 
                   {/* AI ASSISTANTS Section Header - Collapsible */}
                   <button
                     onClick={() => toggleSection('ai-playbooks')}
-                    className="w-full px-2 py-1.5 mb-1 flex items-center gap-1.5 hover:bg-muted/30 rounded-md transition-colors group"
+                    className="w-full px-2 py-1.5 mb-1 flex items-center gap-1.5 hover:bg-muted/20 rounded-lg transition-colors group"
                     aria-expanded={!isCollapsed('ai-playbooks')}
                     aria-controls="section-ai-playbooks"
                   >
                     <ChevronRight
-                      className={`h-3 w-3 text-muted-foreground/40 transition-transform duration-200 ${isCollapsed('ai-playbooks') ? '' : 'rotate-90'}`}
+                      className={`h-3 w-3 text-muted-foreground/30 transition-transform duration-200 ${isCollapsed('ai-playbooks') ? '' : 'rotate-90'}`}
                     />
                     {getSectionIcon('ai-playbooks')}
-                    <h3 className="text-[10px] font-semibold tracking-wider text-muted-foreground/60 uppercase group-hover:text-muted-foreground/80">
+                    <h3 className="text-[10px] font-semibold tracking-wider text-muted-foreground/50 uppercase group-hover:text-muted-foreground/70">
                       AI ASSISTANTS
                     </h3>
                   </button>
@@ -338,7 +338,8 @@ function LeftNavInner() {
                             <Button
                               variant={active ? 'default' : 'ghost'}
                               size="sm"
-                              className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
+                              className={`h-7 px-2 justify-start text-xs w-full rounded-lg ${active ? '' : 'hover:bg-muted/40'}`}
+                              style={active ? { backgroundColor: `${playbookColors.hex}15`, color: playbookColors.hex } : {}}
                               onClick={() => {
                                 if (playbook) {
                                   handlePlaybookClick(playbook, item.href);
@@ -348,7 +349,7 @@ function LeftNavInner() {
                               }}
                               title={item.fullLabel}
                             >
-                              <span className="mr-2 inline-flex items-center shrink-0" style={active ? {} : { color: playbookColors.hex }}>
+                              <span className="mr-2 inline-flex items-center shrink-0" style={{ color: playbookColors.hex }}>
                                 {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
                               </span>
                               <span className="truncate">{item.label}</span>

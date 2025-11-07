@@ -609,12 +609,12 @@ Document Reference: PROP-${Date.now()}`
                 <div className="flex flex-col h-full">
                     <div className="flex flex-1 overflow-hidden">
                         {/* Left nav: comfortable width */}
-                        <div className="hidden md:flex flex-col flex-shrink-0 border-r border-border/60 w-48">
+                        <div className="hidden md:flex flex-col flex-shrink-0 border-r border-border/20 w-48">
                             <div className="flex-1 overflow-y-auto">
                                 <LeftNav />
                             </div>
                         </div>
-                        <div className="block md:hidden w-48 flex-shrink-0 border-r border-border/60">
+                        <div className="block md:hidden w-48 flex-shrink-0 border-r border-border/20">
                             <LeftNav />
                         </div>
                         <div className="flex-1 overflow-hidden">

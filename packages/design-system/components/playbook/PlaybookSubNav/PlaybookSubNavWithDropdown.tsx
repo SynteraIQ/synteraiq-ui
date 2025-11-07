@@ -137,8 +137,8 @@ export const PlaybookSubNavWithDropdown: React.FC<PlaybookSubNavWithDropdownProp
   };
 
   return (
-    <div className="border-b border-border/30 bg-background w-full">
-      <div className="flex items-center h-6 pl-0 pr-6 py-0 gap-0.5 w-full">
+    <div className="border-b border-border/20 bg-background w-full">
+      <div className="flex items-center h-6 pl-0 pr-6 py-0 gap-1 w-full">
         {tabs.map((tab) => {
           const isActive = isTabActive(tab);
           const isDropdown = tab.type === 'dropdown';
@@ -149,16 +149,16 @@ export const PlaybookSubNavWithDropdown: React.FC<PlaybookSubNavWithDropdownProp
               <button
                 onClick={() => handleTabClick(tab)}
                 className={cn(
-                  'h-5 px-2 rounded-sm text-[13px] font-medium',
+                  'h-5 px-2.5 rounded-lg text-[13px] font-medium',
                   'transition-colors duration-150',
                   'flex items-center gap-1',
-                  'hover:bg-muted/50',
-                  isActive && 'bg-muted/70',
-                  !isActive && 'text-muted-foreground'
+                  'hover:bg-muted/40',
+                  isActive && 'bg-muted/60',
+                  !isActive && 'text-muted-foreground/70'
                 )}
                 style={isActive ? {
                   color: playbook.color,
-                  backgroundColor: `${playbook.color}15`
+                  backgroundColor: `${playbook.color}12`
                 } : undefined}
               >
                 {tab.label}

@@ -53,17 +53,10 @@ export function useNavItems({
    */
   const accountSections = useMemo((): NavSection[] => {
     const allItems = [
-      // Core section (no heading) - Assistants first!
+      // Core section (no heading) - Insights first (most frequent)
       {
         section: 'core',
         items: [
-          {
-            key: 'manage-assistants',
-            moduleId: 'manage-assistants',
-            label: 'Manage Assistants',
-            href: `/${slug}/playbooks`,
-            perm: PERMISSIONS.PLAYBOOK.READ,
-          },
           {
             key: 'overview',
             moduleId: 'overview',
@@ -152,6 +145,13 @@ export function useNavItems({
             moduleId: 'audit',
             label: 'Audit',
             href: `/${slug}/audit`,
+          },
+          {
+            key: 'manage-assistants',
+            moduleId: 'manage-assistants',
+            label: 'Manage Assistants',
+            href: `/${slug}/playbooks`,
+            perm: PERMISSIONS.PLAYBOOK.READ,
           },
         ],
       },

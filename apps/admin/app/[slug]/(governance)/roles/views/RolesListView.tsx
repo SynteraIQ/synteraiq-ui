@@ -283,6 +283,32 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
         }
         return <span className="text-sm text-foreground/80">Custom</span>;
       }
+    },
+    {
+      key: 'users',
+      label: 'Users',
+      render: (role: Role) => (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={(e) => {
+            e.stopPropagation();
+            toast.info('Assign users feature coming soon');
+          }}
+          className="h-7 px-2.5 text-xs font-medium text-green-600 hover:bg-green-50 hover:text-green-700 dark:hover:bg-green-950/20"
+          title="Assign Users"
+        >
+          <div className="relative mr-1.5">
+            <Users className="h-3.5 w-3.5" />
+            {role.user_count !== undefined && role.user_count > 0 && (
+              <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-green-600 text-[9px] font-bold text-white dark:bg-green-500">
+                {role.user_count}
+              </span>
+            )}
+          </div>
+          Users
+        </Button>
+      )
     }
   ], []);
 

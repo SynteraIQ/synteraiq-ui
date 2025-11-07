@@ -52,6 +52,8 @@ export { DynamicEnvironmentProvider, useDynamicEnvironment }
   from './renderer/environment-context';
 export type { DynamicFetchClient, DynamicEnvironmentContextValue }
   from './renderer/environment-context';
+export { DynamicRegistryStatusProvider, useDynamicRegistryStatus }
+  from './registry/registry-status-context';
 
 // Validation
 export { validateProps, clearValidationCache } from './validation/validate-props';

@@ -67,6 +67,14 @@ export default function PlaybookAIInsights() {
       onClick: () => router.push(`/${slug}/playbooks/${playbookSlug}/proposals`),
     },
     {
+      id: 'proposals-table',
+      label: 'Proposals Table',
+      icon: 'FileText',
+      description: 'View proposals in table format',
+      category: 'view',
+      userPrompt: 'show me proposals table',
+    },
+    {
       id: 'approvals',
       label: 'View Approvals',
       icon: 'CheckCircle',

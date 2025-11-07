@@ -1,3 +1,5 @@
+import type { BaseComponentSchema } from '../../dynamic-dashboards';
+
 export type ChatAgent = {
     mode: string;
     name: string;
@@ -24,6 +26,10 @@ export interface Message {
     component?: React.ReactNode;
     sender: 'user' | 'bot';
     timestamp: string;
+    dynamicSchema?: BaseComponentSchema;
+    dynamicMeta?: Record<string, unknown>;
+    dynamicStatus?: string;
+    dynamicError?: string;
   }
 
 
@@ -33,6 +39,17 @@ export interface ChatHistory {
 }
     
 
+export interface ChatResponseData {
+    type: string;
+    payload?: unknown;
+    schema?: BaseComponentSchema;
+    component?: React.ReactNode;
+    meta?: Record<string, unknown>;
+    status?: string;
+    error?: string;
+    [key: string]: unknown;
+}
+
 export interface ChatResponse {
     success: boolean;
     response: {
@@ -41,10 +58,7 @@ export interface ChatResponse {
       timestamp: string;
       agent?: string;
       metadata?: Record<string, any>;
-      data?: {
-        type: string;
-        payload: any;
-      };
+      data?: ChatResponseData;
     };
     session_id?: string;
   }

@@ -2,23 +2,47 @@
 
 import type { QuickAction } from '@/src/config/iq-quick-actions';
 import { useMutateChatMessage } from '@/src/features/shared/chat/api/useMutateChatMessage';
-import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
 import { useMutateAskDocuments, useMutateAskQuestion } from '@/src/features/shared/knowledge/api/useMutateAskQuestion';
 import { ProposalAttachmentsDownloader } from '@/src/features/capex/proposals/ui/ProposalAttachmentsDownloader/ProposalAttachmentsDownloader';
 import { ProposalDownloader } from '@/src/features/capex/proposals/ui/ProposalDownloader/ProposalDownloader';
 import { ProposalWorkflowViewer } from '@/src/features/capex/proposals/ui/ProposalWorkflowViewer/ProposalWorkflowViewer';
 import { useHandlePanelNavigation } from '@/src/shared/ui/IQPanelWrapper/use-handle-panel-navigation';
-import { IQPanelProvider, Button } from '@synteraiq/design-system';
+import { IQPanelProvider, type BaseComponentSchema } from '@synteraiq/design-system';
 import { LeftNav } from '@/src/shared/ui/LeftNav/LeftNav';
 import { useRouter } from 'next/navigation';
 import React, { useMemo, useState } from 'react';
 
 /**
  * This Wrapper component is used to wrap the IQPanel component, apply logic common to App that doesn't belong in the shared package
- * Examples: 
+ * Examples:
  * - the ui fetch logic for the chat messages belongs to the application level and not the shared-package
  * - The next.js routing logic for toggling pages and active views belongs to the application level and not the shared-package
  */
+
+// Mock table data from demo/dynamic page
+const PROPOSALS_TABLE_SCHEMA: BaseComponentSchema = {
+    id: 'proposals_table',
+    type: 'table',
+    props: {
+        columns: [
+            { key: 'id', label: 'ID', type: 'number' },
+            { key: 'name', label: 'Name', type: 'text' },
+            { key: 'email', label: 'Email', type: 'text' },
+            { key: 'role', label: 'Role', type: 'badge' },
+            { key: 'joinDate', label: 'Join Date', type: 'date' },
+        ],
+        data: [
+            { id: 1, name: 'John Doe', email: 'john@example.com', role: 'Admin', joinDate: '2023-01-15' },
+            { id: 2, name: 'Jane Smith', email: 'jane@example.com', role: 'User', joinDate: '2023-02-20' },
+            { id: 3, name: 'Bob Johnson', email: 'bob@example.com', role: 'Manager', joinDate: '2023-03-10' },
+            { id: 4, name: 'Alice Williams', email: 'alice@example.com', role: 'User', joinDate: '2023-04-05' },
+            { id: 5, name: 'Charlie Brown', email: 'charlie@example.com', role: 'Admin', joinDate: '2023-05-12' },
+        ],
+        searchFields: ['name', 'email', 'role'],
+        searchPlaceholder: 'Search users...',
+        itemName: 'users',
+    },
+};
 
 
 const InnerIQPanel = ({ children }: { children: React.ReactNode }) => {
@@ -43,7 +67,7 @@ interface IQPanelWrapperProps {
 export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeContext, mode = 'default', quickActions = [] }: IQPanelWrapperProps) => {
     // Chat session tracking state
     const [currentChatSessionId, setCurrentChatSessionId] = useState<string | null>(null);
-    
+
     const chatMutation = useMutateChatMessage();
     const askQuestionMutation = useMutateAskQuestion();
     const askDocumentsMutation = useMutateAskDocuments();
@@ -386,6 +410,26 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
                                 }}
                             />
                         )
+                    },
+                    timestamp: new Date().toISOString()
+                },
+                session_id: params.session_id
+            };
+        }
+
+        // Handle "show me proposals table" command
+        if (message.includes('show me proposals table') ||
+            message.includes('proposals table') ||
+            message.includes('display proposals table')) {
+            return {
+                success: true,
+                response: {
+                    id: `proposals-table-${Date.now()}`,
+                    text: "Here's the proposals table:",
+                    data: {
+                        type: 'dynamic_component',
+                        schema: PROPOSALS_TABLE_SCHEMA,
+                        status: 'rendered'
                     },
                     timestamp: new Date().toISOString()
                 },

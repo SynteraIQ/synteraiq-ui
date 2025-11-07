@@ -9,7 +9,7 @@ import { useWorkspaceTerminology } from '@/src/shared/hooks/useWorkspaceTerminol
 import { useWorkspacePlaybooks, useAccountPlaybooks } from '@/src/shared/hooks/usePlaybooks';
 import { useWorkspacesCache } from '@/src/shared/hooks/useWorkspacesCache';
 import { useAuth } from '@/src/shared/providers/AuthContext';
-import { User, LogOut, ChevronDown, ChevronRight, Building2, AlertCircle, Zap, Puzzle, Shield, BookOpen, Sparkles, Layers, GitBranch, PlayCircle } from 'lucide-react';
+import { User, LogOut, ChevronDown, ChevronRight, Building2, AlertCircle, Zap, Puzzle, Shield, BookOpen, Sparkles, Layers, GitBranch, PlayCircle, Bot, FileText, CheckCircle, Folder, MessageCircle, Upload, ArrowRightLeft } from 'lucide-react';
 import type { Playbook } from '@/src/types/playbook';
 
 // Import new hooks
@@ -26,6 +26,7 @@ import { LeftNavErrorBoundary } from './components/LeftNavErrorBoundary';
 
 // Import utilities
 import { getHoverClass, getFocusClass } from './utils/animations';
+import { getPlaybookSubMenuTabs } from '@/src/config/playbook-navigation';
 
 function LeftNavInner() {
   const { hasPermissions } = usePermissions();
@@ -56,6 +57,10 @@ function LeftNavInner() {
       'overview': {
         icon: <Sparkles className="h-3.5 w-3.5 text-violet-500" />,
         activeIcon: <Sparkles className="h-3.5 w-3.5" />
+      },
+      'manage-assistants': {
+        icon: <Bot className="h-3.5 w-3.5 text-cyan-500" />,
+        activeIcon: <Bot className="h-3.5 w-3.5" />
       },
       'playbooks': {
         icon: <Layers className="h-3.5 w-3.5 text-purple-500" />,
@@ -252,7 +257,10 @@ function LeftNavInner() {
                       className={`space-y-0.5 ${sectionIndex > 0 && !section.heading ? 'mt-4' : ''}`}
                     >
                       {section.items.map((item: any) => {
-                        const active = item.key === 'overview' ? isExactMatch(item.href) : isPrefixMatch(item.href);
+                        // Use exact match for overview and manage-assistants, prefix match for others
+                        const active = (item.key === 'overview' || item.key === 'manage-assistants')
+                          ? isExactMatch(item.href)
+                          : isPrefixMatch(item.href);
                         const moduleInfo = getModuleInfo(item.moduleId);
                         const coloredIcon = getNavItemIcon(item.key, active);
 
@@ -326,6 +334,7 @@ function LeftNavInner() {
                               <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r" style={{ backgroundColor: `${playbookColors.hex}20` }} />
                             )}
 
+                            {/* Playbook Button - Simple, no expansion */}
                             <Button
                               variant={active ? 'default' : 'ghost'}
                               size="sm"

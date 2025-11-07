@@ -53,7 +53,7 @@ export const PlaybookIQPanelView = (props: PlaybookIQPanelViewProps) => {
 
   return (
     <IQPanelView {...props}>
-      {/* Submenu as first child - IQPanelView will position it correctly */}
+      {/* Horizontal submenu bar - restored for discussion */}
       {tabs.length > 0 && (
         <PlaybookSubNavWithDropdown
           playbook={playbookInfo}

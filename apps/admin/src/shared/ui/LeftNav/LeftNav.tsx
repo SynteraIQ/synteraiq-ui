@@ -517,40 +517,7 @@ function LeftNavInner() {
         </>
       )}
 
-      {/* User at absolute bottom (ChatGPT-style) */}
-      <div className="mt-auto border-t border-border/60 pt-1.5 pb-1.5">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-7 px-2 justify-start text-sm w-full hover:bg-muted"
-              disabled={isLoggingOut}
-            >
-              <div className="flex items-center gap-1.5 w-full">
-                <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                  <User className="w-2.5 h-2.5 text-primary" />
-                </div>
-                <span className="truncate text-xs font-medium">
-                  {user?.first_name || 'User'}
-                </span>
-              </div>
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-56">
-            <DropdownMenuItem onClick={() => router.push('/profile')}>
-              <User className="mr-2 h-4 w-4" />
-              <span>Profile</span>
-            </DropdownMenuItem>
-            
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleLogout} disabled={isLoggingOut}>
-              <LogOut className="mr-2 h-4 w-4" />
-              <span>{isLoggingOut ? 'Signing out...' : 'Sign out'}</span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+      {/* User profile moved to top bar */}
 
       {/* Enable Prompt Dialog */}
       <Dialog open={showEnablePrompt} onOpenChange={handleClose}>

@@ -15,16 +15,28 @@ import { validateProps } from '../validation/validate-props';
 import { cn } from '../../../utils/cn';
 
 export interface DynamicRendererProps {
-    /** Component schema to render */
-    schema: BaseComponentSchema;
+    /** Component schema to render (single or array) */
+    schema: BaseComponentSchema | BaseComponentSchema[];
     /** Optional index for key generation */
     index?: number;
 }
 
 /**
  * DynamicRenderer - Renders components from schema definitions
+ * Supports both single schemas and arrays of schemas
  */
 export function DynamicRenderer({ schema, index }: DynamicRendererProps) {
+    // Handle array of schemas
+    if (Array.isArray(schema)) {
+        return (
+            <>
+                {schema.map((s, i) => (
+                    <DynamicRenderer key={s.id || i} schema={s} index={i} />
+                ))}
+            </>
+        );
+    }
+
     // Validate schema structure
     if (!validateSchema(schema)) {
         return (

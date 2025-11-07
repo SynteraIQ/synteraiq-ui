@@ -27,6 +27,7 @@ export interface Message {
     sender: 'user' | 'bot';
     timestamp: string;
     dynamicSchema?: BaseComponentSchema;
+    dynamicSchemas?: BaseComponentSchema[];
     dynamicMeta?: Record<string, unknown>;
     dynamicStatus?: string;
     dynamicError?: string;
@@ -59,6 +60,7 @@ export interface ChatResponse {
       agent?: string;
       metadata?: Record<string, any>;
       data?: ChatResponseData;
+      dynamic_components?: BaseComponentSchema[];
     };
     session_id?: string;
   }

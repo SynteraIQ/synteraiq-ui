@@ -181,9 +181,16 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
       // Handle structured data and create appropriate components
       let component: React.ReactNode = undefined;
       let dynamicSchema: BaseComponentSchema | undefined;
+      let dynamicSchemas: BaseComponentSchema[] | undefined;
       let dynamicMeta: Record<string, unknown> | undefined;
       let dynamicStatus: string | undefined;
       let dynamicError: string | undefined;
+
+      // Check for dynamic_components array from backend
+      if (data.response.dynamic_components && Array.isArray(data.response.dynamic_components) && data.response.dynamic_components.length > 0) {
+        dynamicSchemas = data.response.dynamic_components;
+        dynamicStatus = 'rendered';
+      }
 
       if (data.response.data) {
         const responseData = data.response.data as any;
@@ -277,6 +284,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
         sender: 'bot',
         timestamp: data.response.timestamp,
         dynamicSchema,
+        dynamicSchemas,
         dynamicMeta,
         dynamicStatus: dynamicStatus || metadataStatus,
         dynamicError: dynamicError || metadataError,

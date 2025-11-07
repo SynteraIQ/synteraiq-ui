@@ -196,6 +196,16 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
                           <DynamicRenderer schema={message.dynamicSchema} />
                         </div>
                       )}
+                      {message.dynamicSchemas && (
+                        <div
+                          className={cn(
+                            "mt-3",
+                            !message.text && !message.component && "mt-0"
+                          )}
+                        >
+                          <DynamicRenderer schema={message.dynamicSchemas} />
+                        </div>
+                      )}
                       {dynamicStatusText && (
                         <div className="mt-2 text-xs text-muted-foreground">
                           {dynamicStatusText}

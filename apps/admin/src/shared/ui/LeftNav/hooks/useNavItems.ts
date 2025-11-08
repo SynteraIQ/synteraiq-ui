@@ -99,9 +99,9 @@ export function useNavItems({
         heading: 'ORGANIZATION',
         items: [
           {
-            key: 'people',
-            moduleId: 'people',
-            label: 'People',
+            key: 'users',
+            moduleId: 'users',
+            label: 'Users',
             href: `/${slug}/users`,
             perm: PERMISSIONS.USER.READ,
           },

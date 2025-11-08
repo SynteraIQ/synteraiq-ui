@@ -1,40 +1,94 @@
 'use client';
 
 import { NotificationBell } from '@/src/shared/components/Notifications';
-import { LinearBreadcrumb } from '@/src/shared/ui/LinearBreadcrumb/LinearBreadcrumb';
 import { WorkspaceSwitcher } from '@/src/shared/ui/WorkspaceSwitcher/WorkspaceSwitcher';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, User, LogOut } from 'lucide-react';
+import { useAuth } from '@/src/shared/providers/AuthContext';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@synteraiq/design-system';
 
 export function TopBar() {
+  const { user, logout } = useAuth();
+  const router = useRouter();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const handleLogout = async () => {
+    try {
+      setIsLoggingOut(true);
+      sessionStorage.setItem('backend_auth_required', 'false');
+      await logout();
+    } catch (error) {
+      console.error('[TopBar] Logout error:', error);
+      router.push('/auth/signin?message=Logout failed. Please try again.');
+      setIsLoggingOut(false);
+    }
+  };
+
   return (
-    <header className="bg-background/98 backdrop-blur-md border-b border-border/40 sticky top-0 z-40">
-      {/* Main header bar - Branding + Account + Actions */}
-      <div className="flex items-center pl-2 pr-6 py-2.5 border-b border-border/20">
-        {/* SynteraIQ Branding - Subtle */}
-        <div className="flex items-center gap-1.5 mr-3">
-          <div className="w-6 h-6 rounded-md bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
-            <Sparkles className="h-3 w-3 text-white" />
+    <header className="bg-background/95 backdrop-blur-md border-b border-border/20 sticky top-0 z-40">
+      {/* Minimal single-row header - Account + Branding (center) + User + Actions */}
+      <div className="flex items-center pl-2 pr-3 py-1 gap-2">
+        {/* Left: Account/Workspace Switcher */}
+        <WorkspaceSwitcher />
+
+        {/* Center: SynteraIQ Branding */}
+        <div className="flex-1 flex items-center justify-center">
+          <div className="flex items-center gap-1">
+            <div className="w-3.5 h-3.5 rounded bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
+              <Sparkles className="h-1.5 w-1.5 text-white" />
+            </div>
+            <span className="text-[10px] font-semibold text-muted-foreground">SynteraIQ</span>
           </div>
-          <span className="text-xs font-semibold text-muted-foreground">SynteraIQ</span>
         </div>
 
-        {/* Account/Workspace Switcher - Prominent */}
-        <div className="ml-2">
-          <WorkspaceSwitcher />
-        </div>
-
-        {/* Spacer */}
-        <div className="flex-1" />
-
-        {/* Right: Notifications */}
+        {/* Right: User Profile + Notifications */}
         <div className="flex items-center gap-2">
+          {/* Notifications */}
           <NotificationBell />
-        </div>
-      </div>
 
-      {/* Secondary bar - Breadcrumb Navigation */}
-      <div className="px-4 py-2">
-        <LinearBreadcrumb />
+          {/* User Profile Dropdown - More Prominent */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 px-2.5 gap-2 border-border/40 hover:bg-muted/50 hover:border-border transition-colors"
+                disabled={isLoggingOut}
+              >
+                <div className="w-6 h-6 rounded-full bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center ring-1 ring-primary/20">
+                  <User className="w-3.5 h-3.5 text-primary" />
+                </div>
+                <div className="flex flex-col items-start">
+                  <span className="text-xs font-semibold leading-none">{user?.first_name || 'User'}</span>
+                  <span className="text-[9px] text-muted-foreground leading-none mt-0.5">{user?.email?.split('@')[0] || 'user'}</span>
+                </div>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <div className="px-2 py-2 border-b border-border/40 mb-1">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center ring-1 ring-primary/20">
+                    <User className="w-4 h-4 text-primary" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-sm font-semibold">{user?.first_name} {user?.last_name}</span>
+                    <span className="text-xs text-muted-foreground">{user?.email}</span>
+                  </div>
+                </div>
+              </div>
+              <DropdownMenuItem onClick={() => router.push('/profile')} className="cursor-pointer">
+                <User className="mr-2 h-4 w-4" />
+                <span className="text-sm">Profile Settings</span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={handleLogout} disabled={isLoggingOut} className="cursor-pointer text-destructive focus:text-destructive">
+                <LogOut className="mr-2 h-4 w-4" />
+                <span className="text-sm">{isLoggingOut ? 'Signing out...' : 'Sign out'}</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
     </header>
   );

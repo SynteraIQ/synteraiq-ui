@@ -21,6 +21,7 @@ interface ApprovalsListProps {
   onAskAboutApproval?: (approval: Approval) => void;
   showOnlyMyApprovals?: boolean;
   onToggleMyApprovals?: (show: boolean) => void;
+  additionalActions?: React.ReactNode;
 }
 
 export function ApprovalsList({
@@ -31,7 +32,8 @@ export function ApprovalsList({
   isLoading,
   onAskAboutApproval,
   showOnlyMyApprovals = true,
-  onToggleMyApprovals
+  onToggleMyApprovals,
+  additionalActions
 }: ApprovalsListProps) {
   const router = useRouter();
   const params = useParams();
@@ -141,28 +143,24 @@ export function ApprovalsList({
 
   return (
     <div className="space-y-3">
-      {/* Top Filter Bar (Linear-style) */}
-      <div className="flex items-center justify-between gap-3">
-        {/* Left: Info + count */}
-        <div className="flex items-center gap-2">
-          <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
-          <p className={linearTokens.text.body.small}>
-            {totalCount} {showOnlyMyApprovals ? 'my approvals' : 'approvals'}
-          </p>
+      {/* Header Actions */}
+      {(additionalActions || onToggleMyApprovals) && (
+        <div className="flex items-center justify-end gap-1.5">
+          {/* Toggle Button */}
+          {onToggleMyApprovals && (
+            <Button
+              variant={showOnlyMyApprovals ? "default" : "outline"}
+              size="sm"
+              onClick={() => onToggleMyApprovals(!showOnlyMyApprovals)}
+              className="h-7 px-2 text-xs"
+            >
+              {showOnlyMyApprovals ? 'My Approvals' : 'All Approvals'}
+            </Button>
+          )}
+          {/* Additional Actions */}
+          {additionalActions}
         </div>
-
-        {/* Right: Toggle */}
-        {onToggleMyApprovals && (
-          <Button
-            variant={showOnlyMyApprovals ? "default" : "outline"}
-            size="sm"
-            onClick={() => onToggleMyApprovals(!showOnlyMyApprovals)}
-            className="h-7 text-xs"
-          >
-            {showOnlyMyApprovals ? 'My Approvals' : 'All Approvals'}
-          </Button>
-        )}
-      </div>
+      )}
 
       {/* Approvals Table */}
       {safeApprovals.length === 0 ? (

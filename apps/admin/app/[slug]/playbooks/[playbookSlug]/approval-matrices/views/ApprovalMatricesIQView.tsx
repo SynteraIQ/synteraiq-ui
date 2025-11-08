@@ -1,7 +1,8 @@
 /**
  * ApprovalMatricesIQView Component
- * 
- * Linear-style list view for approval matrix configuration
+ *
+ * Approval Chains (DOP - Delegation of Power) configuration view
+ * Manages multi-level approval workflows based on proposal amounts
  */
 
 'use client';
@@ -59,26 +60,14 @@ export const ApprovalMatricesIQView = () => {
   // Quick actions
   const quickActions = useMemo(() => [
     {
-      id: 'create-matrix',
-      label: '➕ Add Approval Matrix',
-      description: 'Define a new approval rule',
+      id: 'create-chain',
+      label: 'Add Approval Chain',
+      description: 'Define a new approval workflow',
       onClick: () => setIsCreateDialogOpen(true),
     },
     {
-      id: 'explain-matrices',
-      label: '💡 Explain Approval Matrices',
-      description: 'Understand how approval rules work',
-      onClick: () => console.log('Explain matrices'),
-    },
-    {
-      id: 'matrix-best-practices',
-      label: '📋 Configuration Best Practices',
-      description: 'Learn how to set up effective approval rules',
-      onClick: () => console.log('Best practices'),
-    },
-    {
       id: 'role-mapping',
-      label: '👥 Map Business Roles',
+      label: 'Manage Business Roles',
       description: 'Assign users to approval roles',
       onClick: () => router.push(`/${slug}/business-roles`),
     },
@@ -88,7 +77,7 @@ export const ApprovalMatricesIQView = () => {
   const columns: LinearTableColumn<ApprovalMatrix>[] = [
     {
       key: 'name',
-      label: 'Matrix Name',
+      label: 'Chain Name',
       render: (matrix: ApprovalMatrix) => (
         <div>
           <div className="font-medium text-sm">{matrix.name}</div>
@@ -123,16 +112,16 @@ export const ApprovalMatricesIQView = () => {
     },
     {
       key: 'approval_levels',
-      label: 'Approval Sequence',
+      label: 'Approval Flow',
       render: (matrix: ApprovalMatrix) => {
         const levels = matrix.approval_levels || [];
-        if (levels.length === 0) return <span className="text-xs text-muted-foreground">No levels</span>;
-        
+        if (levels.length === 0) return <span className="text-xs text-muted-foreground">No approvers defined</span>;
+
         const levelNames = levels
           .sort((a, b) => a.level - b.level)
           .map(l => l.business_role_code)
           .join(' → ');
-        
+
         return (
           <div>
             <div className="text-xs text-muted-foreground mt-0.5 font-mono">
@@ -167,7 +156,7 @@ export const ApprovalMatricesIQView = () => {
 
   // Handle delete
   const handleDelete = async (matrix: ApprovalMatrix) => {
-    if (confirm(`Delete approval matrix "${matrix.name}"?`)) {
+    if (confirm(`Delete approval chain "${matrix.name}"? This will affect future proposals.`)) {
       await deleteMutation.mutateAsync({
         playbookSlug,
         workspaceSlug,
@@ -179,45 +168,35 @@ export const ApprovalMatricesIQView = () => {
   return (
     <PlaybookIQPanelView
       quickActions={quickActions}
-      inputPlaceholder="Ask about approval matrices, configuration, or role mapping..."
+      inputPlaceholder="Ask about approval chains, delegation of power, or role mapping..."
     >
       {/* Loading state */}
       {isLoading && (
         <div className="flex items-center justify-center h-64">
-          <div className="text-sm text-muted-foreground">Loading approval matrices...</div>
+          <div className="text-sm text-muted-foreground">Loading approval chains...</div>
         </div>
       )}
 
       {/* Error state */}
       {error && (
         <div className="flex items-center justify-center h-64">
-          <div className="text-sm text-destructive">Failed to load approval matrices</div>
+          <div className="text-sm text-destructive">Failed to load approval chains</div>
         </div>
       )}
 
       {/* Content */}
       {!isLoading && !error && (
         <div className="space-y-4">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-base font-semibold">Approval Matrices</h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              Configure amount-based approval rules for CapEx proposals
-            </p>
-          </div>
-          <AddButton onClick={() => setIsCreateDialogOpen(true)}>
-            New Matrix
-          </AddButton>
-        </div>
-
         {/* Table */}
         <LinearTable
           data={matrices}
           columns={columns}
-          searchFields={['name', 'description']}
-          searchPlaceholder="Search matrices..."
-          itemName="matrices"
+          itemName="approval chains"
+          headerActions={
+            <AddButton onClick={() => setIsCreateDialogOpen(true)}>
+              New Chain
+            </AddButton>
+          }
           renderRowActions={(matrix: ApprovalMatrix) => (
             <div className="flex items-center gap-1">
               {/* Edit/Delete in dropdown menu */}

@@ -20,8 +20,7 @@ import {
     DropdownMenuTrigger,
     DropdownMenuSeparator,
     getAccountModuleIcon,
-    AddButton,
-    AccessControlSubNav
+    AddButton
 } from '@synteraiq/design-system';
 import {
     Users,
@@ -57,6 +56,7 @@ import { useMutateCreateUser } from '@/src/features/shared/users/api/use-mutate-
 import { useMutateInviteUser } from '@/src/features/shared/users/api/useMutateInviteUser';
 import { useMutateUpdateUser } from '@/src/features/shared/users/api/use-mutate-update-user';
 import { fetchClient } from '@/src/shared/utils/api-client';
+import { cn } from '@synteraiq/design-system/utils';
 
 
 interface UsersIQViewProps {
@@ -484,64 +484,64 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
             id: 'stats',
             label: 'Statistics',
             component: (
-                <div className="p-4 space-y-4">
+                <div className="p-3 space-y-3">
                     <div>
-                        <h3 className="text-sm font-semibold text-foreground mb-3">User Statistics</h3>
-                        <div className="space-y-3">
-                            <Card className="p-3">
+                        <h3 className="text-xs font-semibold text-foreground mb-2">User Statistics</h3>
+                        <div className="space-y-2">
+                            <Card className="p-2.5 border-border/20 rounded-lg hover:bg-muted/20 transition-colors">
                                 <div className="flex items-center justify-between">
                                     <div>
-                                        <div className="text-xs text-muted-foreground">Total Users</div>
-                                        <div className="text-lg font-semibold text-foreground mt-0.5">
+                                        <div className="text-[11px] text-muted-foreground/70">Total Users</div>
+                                        <div className="text-base font-semibold text-foreground mt-0.5">
                                             {stats.total}
                                         </div>
                                     </div>
-                                    <Users className="h-4 w-4 text-primary" />
+                                    <Users className="h-3.5 w-3.5 text-primary/60" />
                                 </div>
                             </Card>
-                            <Card className="p-3">
+                            <Card className="p-2.5 border-border/20 rounded-lg hover:bg-green-500/5 transition-colors">
                                 <div className="flex items-center justify-between">
                                     <div>
-                                        <div className="text-xs text-muted-foreground">Active</div>
-                                        <div className="text-lg font-semibold text-green-600 mt-0.5">
+                                        <div className="text-[11px] text-muted-foreground/70">Active</div>
+                                        <div className="text-base font-semibold text-green-600 mt-0.5">
                                             {stats.active}
                                         </div>
                                     </div>
-                                    <CheckCircle className="h-4 w-4 text-green-600" />
+                                    <CheckCircle className="h-3.5 w-3.5 text-green-600/60" />
                                 </div>
                             </Card>
-                            <Card className="p-3">
+                            <Card className="p-2.5 border-border/20 rounded-lg hover:bg-yellow-500/5 transition-colors">
                                 <div className="flex items-center justify-between">
                                     <div>
-                                        <div className="text-xs text-muted-foreground">Pending</div>
-                                        <div className="text-lg font-semibold text-yellow-600 mt-0.5">
+                                        <div className="text-[11px] text-muted-foreground/70">Pending</div>
+                                        <div className="text-base font-semibold text-yellow-600 mt-0.5">
                                             {stats.pending}
                                         </div>
                                     </div>
-                                    <Clock className="h-4 w-4 text-yellow-600" />
+                                    <Clock className="h-3.5 w-3.5 text-yellow-600/60" />
                                 </div>
                             </Card>
-                            <Card className="p-3">
+                            <Card className="p-2.5 border-border/20 rounded-lg hover:bg-muted/20 transition-colors">
                                 <div className="flex items-center justify-between">
                                     <div>
-                                        <div className="text-xs text-muted-foreground">Inactive</div>
-                                        <div className="text-lg font-semibold text-gray-600 mt-0.5">
+                                        <div className="text-[11px] text-muted-foreground/70">Inactive</div>
+                                        <div className="text-base font-semibold text-muted-foreground mt-0.5">
                                             {stats.inactive}
                                         </div>
                                     </div>
-                                    <UserX className="h-4 w-4 text-gray-600" />
+                                    <UserX className="h-3.5 w-3.5 text-muted-foreground/40" />
                                 </div>
                             </Card>
                         </div>
                     </div>
 
                     <div>
-                        <h3 className="text-sm font-semibold text-foreground mb-3">Quick Actions</h3>
-                        <div className="space-y-2">
+                        <h3 className="text-xs font-semibold text-foreground mb-2">Quick Actions</h3>
+                        <div className="space-y-1.5">
                             <Button
                                 variant="outline"
                                 size="sm"
-                                className="w-full justify-start text-xs"
+                                className="w-full justify-start text-xs h-8 border-border/20 rounded-lg hover:bg-muted/40"
                                 onClick={handleInviteUser}
                             >
                                 <Mail className="h-3 w-3 mr-2" />
@@ -550,7 +550,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                             <Button
                                 variant="outline"
                                 size="sm"
-                                className="w-full justify-start text-xs"
+                                className="w-full justify-start text-xs h-8 border-border/20 rounded-lg hover:bg-muted/40"
                                 onClick={handleAddUser}
                             >
                                 <UserPlus className="h-3 w-3 mr-2" />
@@ -560,9 +560,9 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                     </div>
 
                     <div>
-                        <h3 className="text-sm font-semibold text-foreground mb-3">Current Search</h3>
+                        <h3 className="text-xs font-semibold text-foreground mb-2">Current Search</h3>
                         <div className="space-y-1">
-                            <p className="text-xs text-muted-foreground">
+                            <p className="text-[11px] text-muted-foreground/70">
                                 {searchQuery ? `Search: "${searchQuery}"` : 'No active search'}
                             </p>
                         </div>
@@ -574,42 +574,37 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
 
     return (
         <>
-            <AccessControlSubNav
-                slug={accountSlug}
-                currentPath={pathname}
-                onNavigate={(href) => router.push(href)}
-            />
             <IQPanelView
                 inputPlaceholder="Search users by name, email or role..."
                 quickActions={quickActions}
             >
-                {/* Info Card */}
-                <Alert className={`${tokens.alert.info} border`}>
-                    <Info className="h-4 w-4" />
-                    <AlertDescription className={tokens.text.helperXs}>
+                {/* Info Card - Linear style */}
+                <Alert className="bg-blue-500/5 border-blue-500/20 rounded-lg">
+                    <Info className="h-3.5 w-3.5 text-blue-600" />
+                    <AlertDescription className="text-xs text-muted-foreground/80">
                         Manage users, assign roles, and control access across your organization
                     </AlertDescription>
                 </Alert>
 
                 {/* Users Table */}
                 {isLoading ? (
-                    <Card className="p-12 text-center">
-                        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary mx-auto mb-4"></div>
-                        <p className={tokens.text.helper}>Loading users...</p>
+                    <Card className="p-10 text-center border-border/20 rounded-lg">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-3"></div>
+                        <p className="text-xs text-muted-foreground/70">Loading users...</p>
                     </Card>
                 ) : error ? (
-                    <Card className="p-8 text-center">
-                        <AlertCircle className="h-8 w-8 text-destructive mx-auto mb-4" />
-                        <p className="text-sm text-destructive">Failed to load users</p>
-                        <Button variant="outline" size="sm" className="mt-4" onClick={() => refetch()}>
+                    <Card className="p-8 text-center border-border/20 rounded-lg">
+                        <AlertCircle className="h-7 w-7 text-destructive mx-auto mb-3" />
+                        <p className="text-sm text-destructive mb-3">Failed to load users</p>
+                        <Button variant="outline" size="sm" className="h-8 text-xs rounded-lg" onClick={() => refetch()}>
                             Retry
                         </Button>
                     </Card>
                 ) : users.length === 0 ? (
-                    <Card className="p-12 text-center">
-                        <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-50" />
-                        <h3 className="text-lg font-semibold mb-2">No users yet</h3>
-                        <p className="text-sm text-muted-foreground mb-6">
+                    <Card className="p-10 text-center border-border/20 rounded-lg">
+                        <Users className="h-10 w-10 text-muted-foreground/40 mx-auto mb-3" />
+                        <h3 className="text-base font-semibold mb-1.5">No users yet</h3>
+                        <p className="text-xs text-muted-foreground/70 mb-5">
                             Get started by adding or inviting users to your organization
                         </p>
                         {hasPermissions(PERMISSIONS.USER.CREATE) && (

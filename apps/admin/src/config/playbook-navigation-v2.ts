@@ -18,8 +18,7 @@ import type { PlaybookSubNavTab } from '@synteraiq/design-system';
  *
  * Phase 1: Setup & Planning
  * - Approval Chains: Configure DOP (Delegation of Power)
- * - AOP: Import Annual Operating Plan
- * - Projects: Manage AOP projects
+ * - AOP: Import Annual Operating Plan + Manage Projects (MERGED)
  *
  * Phase 2: Workflow
  * - Proposals: Create funding requests
@@ -28,8 +27,6 @@ import type { PlaybookSubNavTab } from '@synteraiq/design-system';
  * Phase 3: Tracking & Optimization
  * - Budget: Monitor spend vs. plan
  * - Cross-Utilization: Share assets across organization
- *
- * Note: AOP and Projects will be merged into single page later
  */
 export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
   // Landing Page
@@ -50,12 +47,6 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
     id: 'aop',
     label: 'AOP - Annual Operating Plan',
     route: '/aop',
-    type: 'link'
-  },
-  {
-    id: 'projects',
-    label: 'Projects',
-    route: '/projects',
     type: 'link'
   },
   // Workflow

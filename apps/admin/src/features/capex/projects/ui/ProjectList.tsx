@@ -1,9 +1,7 @@
 import { AopProject } from '@/src/features/capex/projects/model/types';
 import { Badge, getStatusBadgeVariant, type SemanticStatus, linearTokens, LinearTable, LinearTableColumn } from "@synteraiq/design-system";
 import { FolderOpen } from 'lucide-react';
-import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
-import { Input } from "@synteraiq/design-system";
-import { Search, Info } from 'lucide-react';
+import React from 'react';
 
 interface ProjectListProps {
     project?: AopProject[];
@@ -88,8 +86,6 @@ export function ProjectList({
     <LinearTable
       data={safeProjects}
       columns={columns}
-      searchFields={['name', 'project_no', 'department_name', 'department', 'type']}
-      searchPlaceholder="Search projects..."
       itemName="projects"
       onRowClick={onSelectProject}
       selectedItem={selectedProject}

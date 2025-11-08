@@ -1,8 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import { Input, Button } from '@synteraiq/design-system';
-import { Search, Info } from 'lucide-react';
+import React from 'react';
 
 export interface LinearTableColumn<T> {
   key: string;
@@ -15,8 +13,6 @@ export interface LinearTableColumn<T> {
 export interface LinearTableProps<T> {
   data: T[];
   columns: LinearTableColumn<T>[];
-  searchFields?: (keyof T)[];
-  searchPlaceholder?: string;
   itemName?: string; // e.g., "departments", "workspaces"
   onRowClick?: (item: T) => void;
   selectedItem?: T | null;
@@ -31,8 +27,6 @@ export interface LinearTableProps<T> {
 export function LinearTable<T>({
   data,
   columns,
-  searchFields = [],
-  searchPlaceholder = "Search...",
   itemName = "items",
   onRowClick,
   selectedItem,
@@ -41,46 +35,18 @@ export function LinearTable<T>({
   renderRowActions,
   headerActions
 }: LinearTableProps<T>) {
-  const [searchQuery, setSearchQuery] = useState('');
-
-  // Filter data based on search query
-  const filteredData = useMemo(() => {
-    if (!searchQuery || searchFields.length === 0) return data;
-    
-    return data.filter(item =>
-      searchFields.some(field => {
-        const value = item[field];
-        if (typeof value === 'string') {
-          return value.toLowerCase().includes(searchQuery.toLowerCase());
-        }
-        return false;
-      })
-    );
-  }, [data, searchQuery, searchFields]);
 
 
 
   return (
     <div className={`space-y-3 ${className}`}>
-      {/* Linear-style Search Bar with Header Actions */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="relative">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/60" />
-          <Input
-            type="text"
-            placeholder={searchPlaceholder}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-7 w-64 pl-8 pr-3 text-xs border-0 bg-muted/30 focus:bg-background focus:ring-1 focus:ring-border/40 rounded-md"
-          />
+      {/* Header Actions */}
+      {headerActions && (
+        <div className="flex items-center justify-end gap-1.5">
+          {headerActions}
         </div>
-        {headerActions && (
-          <div className="flex items-center gap-1.5">
-            {headerActions}
-          </div>
-        )}
-      </div>
-      
+      )}
+
       {/* Table */}
       <div className="border border-border/40 rounded-lg overflow-hidden">
         <table className="w-full">
@@ -100,7 +66,7 @@ export function LinearTable<T>({
             </tr>
           </thead>
           <tbody>
-            {filteredData.map((item) => {
+            {data.map((item) => {
               const itemId = getItemId(item);
               const isSelected = selectedItem && getItemId(selectedItem) === itemId;
 

@@ -24,6 +24,8 @@ export interface LinearTableProps<T> {
   className?: string;
   // Inline actions
   renderRowActions?: (item: T) => React.ReactNode;
+  // Header actions (e.g., buttons)
+  headerActions?: React.ReactNode;
 }
 
 export function LinearTable<T>({
@@ -36,7 +38,8 @@ export function LinearTable<T>({
   selectedItem,
   getItemId = (item: any) => item.id,
   className = "",
-  renderRowActions
+  renderRowActions,
+  headerActions
 }: LinearTableProps<T>) {
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -59,8 +62,8 @@ export function LinearTable<T>({
 
   return (
     <div className={`space-y-3 ${className}`}>
-      {/* Linear-style Search Bar */}
-      <div className="flex items-center gap-3">
+      {/* Linear-style Search Bar with Header Actions */}
+      <div className="flex items-center justify-between gap-3">
         <div className="relative">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/60" />
           <Input
@@ -71,23 +74,28 @@ export function LinearTable<T>({
             className="h-7 w-64 pl-8 pr-3 text-xs border-0 bg-muted/30 focus:bg-background focus:ring-1 focus:ring-border/40 rounded-md"
           />
         </div>
+        {headerActions && (
+          <div className="flex items-center gap-1.5">
+            {headerActions}
+          </div>
+        )}
       </div>
       
       {/* Table */}
-      <div className="space-y-1 group">
-        <table className="w-auto min-w-full">
-          <thead>
+      <div className="border border-border/40 rounded-lg overflow-hidden">
+        <table className="w-full">
+          <thead className="bg-muted/30 border-b border-border/40 sticky top-0">
             <tr>
               {columns.map((column) => (
-                <th 
+                <th
                   key={column.key}
-                  className={`text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide ${column.className || ''} ${column.isActions ? 'w-20 text-right' : ''}`}
+                  className={`text-left px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide ${column.className || ''} ${column.isActions ? 'w-20 text-right' : ''}`}
                 >
                   {column.isActions ? '' : column.label}
                 </th>
               ))}
               {renderRowActions && (
-                <th className="w-16 px-0 py-1"></th>
+                <th className="w-16 px-3 py-2"></th>
               )}
             </tr>
           </thead>
@@ -95,22 +103,22 @@ export function LinearTable<T>({
             {filteredData.map((item) => {
               const itemId = getItemId(item);
               const isSelected = selectedItem && getItemId(selectedItem) === itemId;
-              
+
               return (
-                <tr 
+                <tr
                   key={itemId}
                   onClick={() => onRowClick?.(item)}
-                  className={`group hover:bg-muted/30 cursor-pointer transition-colors rounded-md ${
+                  className={`border-b border-border/20 hover:bg-muted/30 transition-colors ${
                     isSelected ? 'bg-muted/50' : ''
                   } ${onRowClick ? 'cursor-pointer' : ''}`}
                 >
                   {columns.map((column) => (
-                    <td key={column.key} className={`px-0 py-2 ${column.isActions ? 'opacity-0 group-hover:opacity-100 transition-opacity text-right' : ''}`}>
+                    <td key={column.key} className={`px-3 py-2.5 ${column.isActions ? 'opacity-0 group-hover:opacity-100 transition-opacity text-right' : ''}`}>
                       {column.render(item)}
                     </td>
                   ))}
                   {renderRowActions && (
-                    <td className="w-16 px-0 py-2">
+                    <td className="w-16 px-3 py-2.5">
                       {renderRowActions(item)}
                     </td>
                   )}

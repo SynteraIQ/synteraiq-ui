@@ -66,19 +66,8 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
   {
     id: 'budget',
     label: 'Budget',
-    type: 'dropdown',
-    items: [
-      {
-        id: 'budget-allocations',
-        label: 'Allocations',
-        route: '/budget',
-      },
-      {
-        id: 'budget-movements',
-        label: 'Movements',
-        route: '/budget/movements',
-      }
-    ]
+    route: '/budget',
+    type: 'link'
   },
   {
     id: 'cross-utilization',

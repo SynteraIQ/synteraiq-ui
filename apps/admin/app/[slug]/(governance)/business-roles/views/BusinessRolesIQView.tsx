@@ -8,7 +8,7 @@
 
 import { useState, useMemo, useCallback } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { LinearTable, type LinearTableColumn, Button, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, IQPanelView, type IQPanelSidebarTab, Card, AddButton, AccessControlSubNav, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@synteraiq/design-system';
+import { LinearTable, type LinearTableColumn, Button, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, IQPanelView, type IQPanelSidebarTab, Card, AddButton, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@synteraiq/design-system';
 import { Plus, UserCheck, Edit, Trash2, MoreVertical, Users, Shield, Key, Info, AlertTriangle } from 'lucide-react';
 import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
 import { useFetchBusinessRoles } from '@/src/features/shared/business-roles/api/useFetchBusinessRoles';
@@ -227,11 +227,6 @@ export const BusinessRolesIQView = () => {
 
   return (
     <>
-      <AccessControlSubNav 
-        slug={slug}
-        currentPath={pathname}
-        onNavigate={(href) => router.push(href)}
-      />
       <IQPanelView
         quickActions={quickActions}
         sidebarTabs={sidebarTabs}

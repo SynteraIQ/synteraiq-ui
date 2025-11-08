@@ -26,7 +26,9 @@ export const useMutateRemoveUserRole = () => {
         },
         onSuccess: (_, variables) => {
             queryClient.invalidateQueries({ queryKey: ['user-roles', variables.userId] });
+            queryClient.invalidateQueries({ queryKey: ['role-users', variables.roleId] });
             queryClient.invalidateQueries({ queryKey: ['users'] });
+            queryClient.invalidateQueries({ queryKey: ['roles'] });
             toast.success('Role removed successfully');
         },
         onError: (error: any) => {

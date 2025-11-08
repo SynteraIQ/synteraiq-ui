@@ -50,7 +50,7 @@ export const EditApprovalMatrixDialog = ({
   const [description, setDescription] = useState('');
   const [amountMin, setAmountMin] = useState('');
   const [amountMax, setAmountMax] = useState('');
-  const [category, setCategory] = useState<'budgeted' | 'unbudgeted'>('budgeted');
+  const [category, setCategory] = useState<'budgeted' | 'unbudgeted' | 'cross_util'>('budgeted');
   const [priority, setPriority] = useState('50');
   const [approvalLevels, setApprovalLevels] = useState<ApprovalLevelData[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -67,7 +67,13 @@ export const EditApprovalMatrixDialog = ({
       const conditions = matrix.conditions || {};
       setAmountMin(conditions.amount_min?.toString() || '0');
       setAmountMax(conditions.amount_max?.toString() || '');
-      setCategory(conditions.is_budgeted ? 'budgeted' : 'unbudgeted');
+
+      // Determine category from conditions
+      if (conditions.workflow_type === 'cross_utilization') {
+        setCategory('cross_util');
+      } else {
+        setCategory(conditions.is_budgeted ? 'budgeted' : 'unbudgeted');
+      }
 
       setApprovalLevels(matrix.approval_levels || []);
     }
@@ -126,8 +132,14 @@ export const EditApprovalMatrixDialog = ({
     try {
       const conditions: Record<string, any> = {
         amount_min: parseFloat(amountMin),
-        is_budgeted: category === 'budgeted',
       };
+
+      // Set category-specific conditions
+      if (category === 'cross_util') {
+        conditions.workflow_type = 'cross_utilization';
+      } else {
+        conditions.is_budgeted = category === 'budgeted';
+      }
 
       if (amountMax) {
         conditions.amount_max = parseFloat(amountMax);
@@ -246,13 +258,14 @@ export const EditApprovalMatrixDialog = ({
                 id="category"
                 label="Category"
               >
-                <Select value={category} onValueChange={(value) => setCategory(value as 'budgeted' | 'unbudgeted')}>
+                <Select value={category} onValueChange={(value) => setCategory(value as 'budgeted' | 'unbudgeted' | 'cross_util')}>
                   <SelectTrigger id="category" className="h-8 text-sm">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="budgeted">Budgeted</SelectItem>
                     <SelectItem value="unbudgeted">Unbudgeted</SelectItem>
+                    <SelectItem value="cross_util">Cross-Utilization</SelectItem>
                   </SelectContent>
                 </Select>
               </FormField>

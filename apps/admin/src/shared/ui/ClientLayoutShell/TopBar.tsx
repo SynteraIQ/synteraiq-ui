@@ -43,37 +43,51 @@ export function TopBar() {
         </div>
 
         {/* Right: User Profile + Notifications */}
-        <div className="flex items-center gap-1">
-          {/* User Profile Dropdown */}
+        <div className="flex items-center gap-2">
+          {/* Notifications */}
+          <NotificationBell />
+
+          {/* User Profile Dropdown - More Prominent */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
-                variant="ghost"
+                variant="outline"
                 size="sm"
-                className="h-6 px-1.5 gap-1"
+                className="h-8 px-2.5 gap-2 border-border/40 hover:bg-muted/50 hover:border-border transition-colors"
                 disabled={isLoggingOut}
               >
-                <div className="w-4 h-4 rounded-full bg-primary/10 flex items-center justify-center">
-                  <User className="w-2.5 h-2.5 text-primary" />
+                <div className="w-6 h-6 rounded-full bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center ring-1 ring-primary/20">
+                  <User className="w-3.5 h-3.5 text-primary" />
                 </div>
-                <span className="text-[10px] font-medium">{user?.first_name || 'User'}</span>
+                <div className="flex flex-col items-start">
+                  <span className="text-xs font-semibold leading-none">{user?.first_name || 'User'}</span>
+                  <span className="text-[9px] text-muted-foreground leading-none mt-0.5">{user?.email?.split('@')[0] || 'user'}</span>
+                </div>
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem onClick={() => router.push('/profile')}>
-                <User className="mr-2 h-3.5 w-3.5" />
-                <span className="text-xs">Profile</span>
+            <DropdownMenuContent align="end" className="w-56">
+              <div className="px-2 py-2 border-b border-border/40 mb-1">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center ring-1 ring-primary/20">
+                    <User className="w-4 h-4 text-primary" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-sm font-semibold">{user?.first_name} {user?.last_name}</span>
+                    <span className="text-xs text-muted-foreground">{user?.email}</span>
+                  </div>
+                </div>
+              </div>
+              <DropdownMenuItem onClick={() => router.push('/profile')} className="cursor-pointer">
+                <User className="mr-2 h-4 w-4" />
+                <span className="text-sm">Profile Settings</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleLogout} disabled={isLoggingOut}>
-                <LogOut className="mr-2 h-3.5 w-3.5" />
-                <span className="text-xs">{isLoggingOut ? 'Signing out...' : 'Sign out'}</span>
+              <DropdownMenuItem onClick={handleLogout} disabled={isLoggingOut} className="cursor-pointer text-destructive focus:text-destructive">
+                <LogOut className="mr-2 h-4 w-4" />
+                <span className="text-sm">{isLoggingOut ? 'Signing out...' : 'Sign out'}</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-
-          {/* Notifications */}
-          <NotificationBell />
         </div>
       </div>
     </header>

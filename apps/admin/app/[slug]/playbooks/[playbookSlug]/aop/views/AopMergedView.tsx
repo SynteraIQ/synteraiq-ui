@@ -16,6 +16,8 @@ import { useProjectIQ } from '@/src/capex/providers/ProjectIQContext';
 import { useAopIQ } from '@/src/capex/providers/AopIQContext';
 import { ProjectDetailsTabWrapper } from '../../projects/sidebars/ProjectDetailsTabWrapper';
 import { ProjectInsightsSidebar } from '../../projects/sidebars/ProjectInsightsSidebar';
+import { AopDetailsSidebar } from '../sidebars/AopDetailsSidebar';
+import { AopInsightsSidebar } from '../sidebars/AopInsightsSidebar';
 import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
 import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
@@ -195,8 +197,10 @@ export const AopMergedViewComponent = () => {
         <PlaybookIQPanelView
             quickActions={quickActions}
             sidebarTabs={[
-                { id: 'insights', label: 'Insights', component: <ProjectInsightsSidebar /> },
-                { id: 'details', label: 'Details', component: <ProjectDetailsTabWrapper /> },
+                { id: 'project-insights', label: 'Project Insights', component: <ProjectInsightsSidebar /> },
+                { id: 'project-details', label: 'Project Details', component: <ProjectDetailsTabWrapper /> },
+                { id: 'aop-insights', label: 'AOP Insights', component: <AopInsightsSidebar /> },
+                { id: 'aop-details', label: 'AOP Details', component: <AopDetailsSidebar /> },
             ]}
             inputPlaceholder="Ask about AOP projects, budgets, timelines, or get insights..."
             isSidebarOpenByDefault={true}

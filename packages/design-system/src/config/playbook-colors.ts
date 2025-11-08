@@ -120,11 +120,32 @@ export function getDomainColors(domain: string): PlaybookColorScheme {
  */
 export const ACCOUNT_MODULE_COLORS: Record<string, PlaybookColorScheme> = {
   'overview': {
-    border: 'border-l-slate-500',
-    iconBg: 'bg-slate-50',
-    iconColor: 'text-slate-600',
-    hex: '#64748b',
-    name: 'Slate'
+    border: 'border-l-violet-500',
+    iconBg: 'bg-violet-50',
+    iconColor: 'text-violet-600',
+    hex: '#8b5cf6',
+    name: 'Violet'
+  },
+  'manage-assistants': {
+    border: 'border-l-cyan-500',
+    iconBg: 'bg-cyan-50',
+    iconColor: 'text-cyan-600',
+    hex: '#06b6d4',
+    name: 'Cyan'
+  },
+  'people': {
+    border: 'border-l-indigo-500',
+    iconBg: 'bg-indigo-50',
+    iconColor: 'text-indigo-600',
+    hex: '#6366f1',
+    name: 'Indigo'
+  },
+  'workspaces': {
+    border: 'border-l-purple-500',
+    iconBg: 'bg-purple-50',
+    iconColor: 'text-purple-600',
+    hex: '#a855f7',
+    name: 'Purple'
   },
   'business-units': {
     border: 'border-l-purple-500',
@@ -203,19 +224,26 @@ export const ACCOUNT_MODULE_COLORS: Record<string, PlaybookColorScheme> = {
     hex: '#6366f1',
     name: 'Indigo'
   },
+  'platform-roles': {
+    border: 'border-l-blue-500',
+    iconBg: 'bg-blue-50',
+    iconColor: 'text-blue-600',
+    hex: '#3b82f6',
+    name: 'Blue'
+  },
+  'business-roles': {
+    border: 'border-l-purple-500',
+    iconBg: 'bg-purple-50',
+    iconColor: 'text-purple-600',
+    hex: '#a855f7',
+    name: 'Purple'
+  },
   'roles': {
     border: 'border-l-cyan-500',
     iconBg: 'bg-cyan-50',
     iconColor: 'text-cyan-600',
     hex: '#06b6d4',
     name: 'Cyan'
-  },
-  'business-roles': {
-    border: 'border-l-teal-500',
-    iconBg: 'bg-teal-50',
-    iconColor: 'text-teal-600',
-    hex: '#14b8a6',
-    name: 'Teal'
   },
   'role-mappings': {
     border: 'border-l-green-500',
@@ -232,11 +260,11 @@ export const ACCOUNT_MODULE_COLORS: Record<string, PlaybookColorScheme> = {
     name: 'Violet'
   },
   'audit': {
-    border: 'border-l-amber-500',
-    iconBg: 'bg-amber-50',
-    iconColor: 'text-amber-600',
-    hex: '#f59e0b',
-    name: 'Amber'
+    border: 'border-l-gray-500',
+    iconBg: 'bg-gray-50',
+    iconColor: 'text-gray-600',
+    hex: '#6b7280',
+    name: 'Gray'
   },
   'bu-overview': {
     border: 'border-l-purple-500',
@@ -293,22 +321,27 @@ export interface ModuleInfo {
  * Account module metadata - combines icon names with display labels
  */
 const ACCOUNT_MODULE_METADATA: Record<string, { icon: string; label: string }> = {
-  'overview': { icon: 'layout-dashboard', label: 'AI Insights' },
+  'overview': { icon: 'sparkles', label: 'Insights' },
+  'manage-assistants': { icon: 'bot', label: 'Manage Assistants' },
   'business-units': { icon: 'briefcase', label: 'Business Units' },
+  'workspaces': { icon: 'briefcase', label: 'Workspaces' },
   'departments': { icon: 'network', label: 'Departments' },
+  'people': { icon: 'users', label: 'People' },
   'playbooks': { icon: 'sparkles', label: 'Playbooks' },
   'workflows': { icon: 'git-branch', label: 'Workflows' },
-  'workflow-runs': { icon: 'play-circle', label: 'Workflow Runs' },
+  'workflow-runs': { icon: 'play-circle', label: 'Runs' },
+  'approvals': { icon: 'user-check', label: 'Approvals' },
   'agents': { icon: 'bot', label: 'Agents' },
   'models': { icon: 'database', label: 'Models' },
   'prompts': { icon: 'file-text', label: 'Prompts' },
   'integrations': { icon: 'plug', label: 'Integrations' },
   'users': { icon: 'users', label: 'Users' },
+  'platform-roles': { icon: 'shield', label: 'Platform Roles' },
+  'business-roles': { icon: 'user-cog', label: 'Business Roles' },
   'roles': { icon: 'shield', label: 'Roles' },
-  'business-roles': { icon: 'user-check', label: 'Business Roles' },
-  'role-mappings': { icon: 'user-cog', label: 'Role Assignments' },
+  'role-mappings': { icon: 'user-check', label: 'Role Assignments' },
   'settings': { icon: 'shield', label: 'Settings' },
-  'audit': { icon: 'shield', label: 'Audit' },
+  'audit': { icon: 'scroll-text', label: 'Audit' },
   'bu-overview': { icon: 'briefcase', label: 'Overview' },
   'bu-departments': { icon: 'network', label: 'Departments' },
 };

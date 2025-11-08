@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import type { Playbook } from '@/src/types/playbook';
 import { useWorkspaceTerminology } from '@/src/shared/hooks/useWorkspaceTerminology';
+import { useFeatureFlags } from '@/src/config/feature-flags';
 import type { NavSection } from '../types';
 
 interface UseNavItemsParams {
@@ -29,6 +30,9 @@ export function useNavItems({
 }: UseNavItemsParams) {
   // Get workspace terminology
   const { workspacePlural } = useWorkspaceTerminology();
+
+  // Get feature flags
+  const featureFlags = useFeatureFlags();
   
   /**
    * Helper to get short nav name (IQ branding for products)
@@ -49,57 +53,112 @@ export function useNavItems({
    */
   const accountSections = useMemo((): NavSection[] => {
     const allItems = [
-      // Core section (no heading) - Only AI Insights
+      // Core section (no heading) - Insights first (most frequent)
       {
         section: 'core',
         items: [
           {
-            key: 'overview',
+            key: 'insights',
             moduleId: 'overview',
-            label: 'AI Insights',
-            href: `/${slug}`,
+            label: 'Insights',
+            href: `/${slug}/insights`,
           },
         ],
       },
-      // AI Automation section
+      // Automation section (only show if any feature flags are enabled)
       {
-        section: 'ai-automation',
-        heading: 'AI AUTOMATION',
+        section: 'automation',
+        heading: 'AUTOMATION',
         items: [
-          {
-            key: 'playbooks',
-            moduleId: 'playbooks',
-            label: 'AI Assistants',
-            href: `/${slug}/playbooks`,
-            perm: PERMISSIONS.PLAYBOOK.READ,
-          },
-          {
+          ...(featureFlags.showWorkflows ? [{
             key: 'workflows',
             moduleId: 'workflows',
             label: 'Workflows',
             href: `/${slug}/workflows`,
             perm: PERMISSIONS.WORKFLOW.READ,
-          },
-          {
+          }] : []),
+          ...(featureFlags.showRuns ? [{
             key: 'workflow-runs',
             moduleId: 'workflow-runs',
             label: 'Runs',
             href: `/${slug}/runs`,
             perm: PERMISSIONS.WORKFLOW.READ,
-          },
-          {
+          }] : []),
+          ...(featureFlags.showApprovals ? [{
             key: 'approvals',
             moduleId: 'approvals',
             label: 'Approvals',
             href: `/${slug}/approvals`,
             perm: PERMISSIONS.WORKFLOW.READ,
+          }] : []),
+        ],
+      },
+      // Organization section
+      {
+        section: 'organization',
+        heading: 'ORGANIZATION',
+        items: [
+          {
+            key: 'users',
+            moduleId: 'users',
+            label: 'Users',
+            href: `/${slug}/users`,
+            perm: PERMISSIONS.USER.READ,
+          },
+          ...(featureFlags.showWorkspaces ? [{
+            key: 'workspaces',
+            moduleId: 'business-units',
+            label: workspacePlural,
+            href: `/${slug}/workspaces`,
+            perm: PERMISSIONS.WORKSPACE.READ,
+          }] : []),
+          {
+            key: 'departments',
+            moduleId: 'departments',
+            label: 'Departments',
+            href: `/${slug}/departments`,
+            perm: PERMISSIONS.DEPARTMENT.READ,
+          },
+          {
+            key: 'business-roles',
+            moduleId: 'business-roles',
+            label: 'Business Roles',
+            href: `/${slug}/business-roles`,
+            perm: PERMISSIONS.ROLE.READ,
           },
         ],
       },
-      // AI Integrations section
+      // Governance section
       {
-        section: 'ai-integrations',
-        heading: 'AI INTEGRATIONS',
+        section: 'governance',
+        heading: 'GOVERNANCE',
+        items: [
+          {
+            key: 'platform-roles',
+            moduleId: 'platform-roles',
+            label: 'Platform Roles',
+            href: `/${slug}/roles`,
+            perm: PERMISSIONS.ROLE.READ,
+          },
+          {
+            key: 'audit',
+            moduleId: 'audit',
+            label: 'Audit',
+            href: `/${slug}/audit`,
+          },
+          {
+            key: 'manage-assistants',
+            moduleId: 'manage-assistants',
+            label: 'Manage Assistants',
+            href: `/${slug}/playbooks`,
+            perm: PERMISSIONS.PLAYBOOK.READ,
+          },
+        ],
+      },
+      // Integrations section
+      {
+        section: 'integrations',
+        heading: 'INTEGRATIONS',
         items: [
           {
             key: 'integrations',
@@ -110,47 +169,6 @@ export function useNavItems({
           },
         ],
       },
-      // AI Governance section (org structure + governance)
-      {
-        section: 'ai-governance',
-        heading: 'AI GOVERNANCE',
-        items: [
-          // {
-          //   key: 'workspaces',
-          //   moduleId: 'business-units',
-          //   label: workspacePlural,
-          //   href: `/${slug}/workspaces`,
-          //   perm: PERMISSIONS.WORKSPACE.READ,
-          // },
-          {
-            key: 'departments',
-            moduleId: 'departments',
-            label: 'Departments',
-            href: `/${slug}/departments`,
-            perm: PERMISSIONS.DEPARTMENT.READ,
-          },
-          {
-            key: 'users',
-            moduleId: 'users',
-            label: 'Users',
-            href: `/${slug}/users`,
-            perm: PERMISSIONS.USER.READ,
-          },
-          {
-            key: 'roles',
-            moduleId: 'roles',
-            label: 'Roles',
-            href: `/${slug}/roles`,
-            perm: PERMISSIONS.ROLE.READ,
-          },
-          {
-            key: 'audit',
-            moduleId: 'audit',
-            label: 'Audit',
-            href: `/${slug}/audit`,
-          },
-        ],
-      },
     ];
 
     // Filter items by permissions and return sections
@@ -158,7 +176,7 @@ export function useNavItems({
       heading: section.heading,
       items: section.items.filter((item: any) => !item.perm || hasPermissions(item.perm))
     })).filter(section => section.items.length > 0);
-  }, [slug, hasPermissions, workspacePlural]);
+  }, [slug, hasPermissions, workspacePlural, featureFlags]);
 
   /**
    * Flat account items (for backward compatibility)

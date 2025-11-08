@@ -5,8 +5,9 @@ export const WorkflowStatus = {
     COMPLETED: 'completed', // approved
     FAILED: 'failed', // rejected
     SKIPPED: 'skipped', // skipped
-    WAITING: 'waiting', // on_hold
-    PAUSED: 'paused', // on_hold
+    WAITING: 'waiting', // waiting for approval
+    PAUSED: 'paused', // paused
+    ON_HOLD: 'on_hold', // on hold - awaiting release
 } as const;
 
 
@@ -26,11 +27,14 @@ export interface WorkflowStep {
     status_semantic?: 'success' | 'error' | 'warning' | 'info' | 'processing' | 'neutral';  // Semantic status for UI
     sequence?: number;  // Step sequence/order number
 
-    // Assignment information
-    assigned_to?: string;
-    assigned_to_id?: string;
-    assigned_to_name?: string;
-    assigned_to_email?: string;
+    // Assignment information (flattened from backend)
+    assignment_type?: 'user' | 'role' | 'business_role' | 'dynamic' | 'none';  // Type of assignment
+    assignment?: Record<string, any>;  // Full polymorphic assignment object
+    assigned_to_ids?: string[];  // Array of resolved user IDs
+    assigned_to?: string;  // Display string (e.g., "CEO (Roja Rani)" or "Roja Rani, John Doe")
+    assigned_to_id?: string;  // Legacy - first user ID for backward compatibility
+    assigned_to_name?: string;  // Legacy field
+    assigned_to_email?: string;  // Legacy field
     assigned_on?: string;  // Raw ISO date
     assigned_on_display?: string;  // Backend-formatted display date
     assigned_on_relative?: string;  // Relative time (e.g., "14 hours ago")
@@ -47,6 +51,7 @@ export interface WorkflowStep {
     due_date_relative?: string;  // Relative time
 
     // Completion information
+    actor_id?: string;  // User who performed the action (approved/rejected/completed)
     completed_by_id?: string;
     completed_by_name?: string;
     completed_by_email?: string;

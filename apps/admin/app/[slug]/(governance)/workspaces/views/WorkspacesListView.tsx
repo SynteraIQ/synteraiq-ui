@@ -121,15 +121,15 @@ export const WorkspacesListViewComponent = () => {
         try {
             // Create workspace with minimal data (no is_default needed for enterprise)
             await createWorkspace({ data: formData as any });
-            
+
             toast.success(`${workspaceSingular} created successfully`);
-            setIsCreateDialogOpen(false);
+            handleCreateDialogClose(false);
         } catch (error: any) {
             const errorMessage = error?.message || `Failed to create ${workspaceSingularLower}`;
             toast.error(errorMessage);
         }
     };
-    
+
     const handleEditSubmit = async (formData: WorkspaceFormData) => {
         if (!workspaceToEdit) return;
         try {
@@ -139,15 +139,28 @@ export const WorkspacesListViewComponent = () => {
                 slug: formData.slug,
                 description: formData.description
             };
-            
+
             await updateWorkspace({ id: workspaceToEdit.id, data: updateData as any });
-            
+
             toast.success(`${workspaceSingular} updated successfully`);
-            setIsEditDialogOpen(false);
-            setWorkspaceToEdit(null);
+            handleEditDialogClose(false);
         } catch (error: any) {
             const errorMessage = error?.message || `Failed to update ${workspaceSingularLower}`;
             toast.error(errorMessage);
+        }
+    };
+
+    // ✅ Cleanup handler for Create dialog
+    const handleCreateDialogClose = (open: boolean) => {
+        setIsCreateDialogOpen(open);
+        // WorkspaceForm manages its own internal form state
+    };
+
+    // ✅ Cleanup handler for Edit dialog
+    const handleEditDialogClose = (open: boolean) => {
+        setIsEditDialogOpen(open);
+        if (!open) {
+            setWorkspaceToEdit(null);  // Clear stale state
         }
     };
 
@@ -277,14 +290,14 @@ export const WorkspacesListViewComponent = () => {
             </IQPanelView>
             
             {/* Create Dialog */}
-            <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+            <Dialog open={isCreateDialogOpen} onOpenChange={handleCreateDialogClose}>
                 <DialogContent className={linearTokens.dialog.content}>
                     <DialogHeader className={linearTokens.dialog.header}>
                         <DialogTitle className={linearTokens.dialog.title}>Create organization</DialogTitle>
                     </DialogHeader>
                     <WorkspaceForm
                         onSubmit={handleCreateSubmit}
-                        onCancel={() => setIsCreateDialogOpen(false)}
+                        onCancel={() => handleCreateDialogClose(false)}
                         isLoading={isCreating}
                         submitText="Create"
                         defaultType={defaultWorkspaceType}
@@ -294,7 +307,7 @@ export const WorkspacesListViewComponent = () => {
             </Dialog>
             
             {/* Edit Dialog */}
-            <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+            <Dialog open={isEditDialogOpen} onOpenChange={handleEditDialogClose}>
                 <DialogContent className={linearTokens.dialog.content}>
                     <DialogHeader className={linearTokens.dialog.header}>
                         <DialogTitle className={linearTokens.dialog.title}>Edit organization</DialogTitle>
@@ -307,10 +320,7 @@ export const WorkspacesListViewComponent = () => {
                                 description: workspaceToEdit.description || ''
                             }}
                             onSubmit={handleEditSubmit}
-                            onCancel={() => {
-                                setIsEditDialogOpen(false);
-                                setWorkspaceToEdit(null);
-                            }}
+                            onCancel={() => handleEditDialogClose(false)}
                             isLoading={isUpdating}
                             submitText="Update"
                             compact

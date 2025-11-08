@@ -18,7 +18,7 @@ interface PlaybookLayoutProps {
  * - Extracts playbook context from URL path (no query params!)
  * - Fetches real playbook data from API using slug
  * - Provides clean, bookmarkable URLs
- * - Submenu is rendered by PlaybookIQPanelView wrapper component
+ * - SubNavTabs rendered by PlaybookIQPanelView wrapper component
  */
 export default function PlaybookLayout({ children }: PlaybookLayoutProps) {
   const router = useRouter();
@@ -72,7 +72,6 @@ export default function PlaybookLayout({ children }: PlaybookLayoutProps) {
     );
   }
 
-  // Submenu is now rendered by PlaybookIQPanelView wrapper component
-  // This ensures proper positioning as first child of IQPanelView
+  // SubNavTabs now rendered by PlaybookIQPanelView for proper positioning
   return <>{children}</>;
 }

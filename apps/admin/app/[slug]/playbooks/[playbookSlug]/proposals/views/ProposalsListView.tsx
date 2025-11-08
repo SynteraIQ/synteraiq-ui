@@ -7,7 +7,7 @@ import { useProposalIQ } from '@/src/capex/providers/ProposalIQContext';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { Button, useIqPanel } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
-import { PlusIcon } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { ProposalDetailsSidebar } from '../sidebars/ProposalDetailsSidebar';
 import { ProposalInsightsSidebar } from '../sidebars/ProposalInsightsSidebar';
@@ -20,6 +20,7 @@ export const ProposalsListViewComponent = () => {
     const searchParams = useSearchParams();
     const params = useParams();
     const slug = params?.slug as string;
+    const playbookSlug = params?.playbookSlug as string;
 
     const {
         paginatedProposals,
@@ -74,6 +75,10 @@ export const ProposalsListViewComponent = () => {
         updateActiveView('edit-proposal', { proposalId });
     };
 
+    const handleCreateProposal = () => {
+        updateActiveView('create-proposal');
+    };
+
     return (
         <PlaybookIQPanelView quickActions={quickActions} sidebarTabs={sidebarTabs} inputPlaceholder="Ask about proposals, templates, workflows, or get best practices..." >
             <ProposalsList
@@ -82,6 +87,17 @@ export const ProposalsListViewComponent = () => {
                 onSelectProposal={handleProposalClick}
                 onAskAboutProposal={handleAskAboutProposal}
                 onEditProposal={handleEditProposal}
+                additionalActions={
+                    <Button
+                        variant="default"
+                        size="sm"
+                        onClick={handleCreateProposal}
+                        className="h-7 px-2 text-xs"
+                    >
+                        <Plus className="h-3 w-3 mr-1" />
+                        Create Proposal
+                    </Button>
+                }
             />
         </PlaybookIQPanelView>
     );

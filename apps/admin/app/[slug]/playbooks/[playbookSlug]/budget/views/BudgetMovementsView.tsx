@@ -1,61 +1,23 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import {
-  Select,
+  LinearTable,
+  type LinearTableColumn,
 } from '@synteraiq/design-system';
 import { useFetchBudgetMovements } from '@/src/features/shared/budget/api/use-fetch-budget-movements';
-import { AlertCircle, Plus, Lock, Unlock, ArrowRight, ArrowLeftRight, ArrowLeft, ChevronDown, ChevronRight } from 'lucide-react';
+import { Plus, Lock, Unlock, ArrowRight, ArrowLeftRight, ArrowLeft, ChevronDown, ChevronRight } from 'lucide-react';
 import type { BudgetMovement, BudgetMovementType } from '@/src/features/shared/budget/model/budget-types';
 
 export function BudgetMovementsView() {
   // Get current fiscal year (default to current year)
   const currentYear = new Date().getFullYear();
-  const [fiscalYear, setFiscalYear] = useState<string>(currentYear.toString());
-  const [selectedMovementType, setSelectedMovementType] = useState<string>('all');
-  const [selectedProposal, setSelectedProposal] = useState<string>('all');
   const [expandedMovements, setExpandedMovements] = useState<Set<string>>(new Set());
 
-  // Fetch budget movements
+  // Fetch budget movements - filters removed, use AI chat for filtering
   const { data: movementsData, isLoading } = useFetchBudgetMovements({
-    fiscal_year: fiscalYear,
-    movement_type: selectedMovementType !== 'all' ? (selectedMovementType as BudgetMovementType) : undefined,
-    proposal_id: selectedProposal !== 'all' ? selectedProposal : undefined,
+    fiscal_year: currentYear.toString(),
   });
-
-  // Get unique proposals for filter
-  const proposals = useMemo(() => {
-    if (!movementsData?.movements) return [];
-    const proposalMap = new Map<string, string>();
-    movementsData.movements.forEach(m => {
-      if (m.proposal_id && m.proposal_no) {
-        proposalMap.set(m.proposal_id, m.proposal_no);
-      }
-    });
-    return Array.from(proposalMap.entries()).map(([id, number]) => ({
-      value: id,
-      label: number,
-    }));
-  }, [movementsData]);
-
-  // Fiscal year options (current year ± 2)
-  const fiscalYearOptions = [
-    { value: (currentYear - 2).toString(), label: `FY ${currentYear - 2}` },
-    { value: (currentYear - 1).toString(), label: `FY ${currentYear - 1}` },
-    { value: currentYear.toString(), label: `FY ${currentYear}` },
-    { value: (currentYear + 1).toString(), label: `FY ${currentYear + 1}` },
-    { value: (currentYear + 2).toString(), label: `FY ${currentYear + 2}` },
-  ];
-
-  const movementTypeOptions = [
-    { value: 'all', label: 'All Types' },
-    { value: 'create', label: 'Create' },
-    { value: 'reserve', label: 'Reserve' },
-    { value: 'release', label: 'Release' },
-    { value: 'allocate', label: 'Allocate' },
-    { value: 'transfer_out', label: 'Transfer Out' },
-    { value: 'transfer_in', label: 'Transfer In' },
-  ];
 
 
   const getMovementTypeConfig = (type: BudgetMovementType) => {
@@ -63,7 +25,7 @@ export function BudgetMovementsView() {
       label: string;
       color: string;
       bgColor: string;
-      icon: JSX.Element;
+      icon: React.ReactElement;
     }> = {
       create: {
         label: 'Budget Created',
@@ -124,227 +86,179 @@ export function BudgetMovementsView() {
 
   const isExpanded = (movementId: string) => expandedMovements.has(movementId);
 
+  const movements = movementsData?.movements || [];
+
+  const columns: LinearTableColumn<BudgetMovement>[] = [
+    {
+      key: 'expand',
+      label: '',
+      render: (movement: BudgetMovement) => {
+        const expanded = isExpanded(movement.id);
+        return (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleMovement(movement.id);
+            }}
+            className="p-1 hover:bg-muted rounded transition-colors"
+          >
+            {expanded ? (
+              <ChevronDown className="h-4 w-4 text-muted-foreground" />
+            ) : (
+              <ChevronRight className="h-4 w-4 text-muted-foreground" />
+            )}
+          </button>
+        );
+      },
+    },
+    {
+      key: 'movement_type',
+      label: 'Type',
+      render: (movement: BudgetMovement) => {
+        const config = getMovementTypeConfig(movement.movement_type);
+        return (
+          <span
+            className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap"
+            style={{
+              backgroundColor: config.bgColor,
+              color: config.color,
+            }}
+          >
+            {config.icon}
+            {config.label}
+          </span>
+        );
+      },
+    },
+    {
+      key: 'entity',
+      label: 'Entity',
+      render: (movement: BudgetMovement) => (
+        <div>
+          {movement.from_entity_name && (
+            <div className="text-sm font-medium">{movement.from_entity_name}</div>
+          )}
+          {movement.to_entity_name && (
+            <div className="text-xs text-muted-foreground">→ {movement.to_entity_name}</div>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'proposal',
+      label: 'Proposal',
+      render: (movement: BudgetMovement) => (
+        <div className="text-sm">
+          {movement.proposal_no || '—'}
+        </div>
+      ),
+    },
+    {
+      key: 'amount',
+      label: 'Amount',
+      render: (movement: BudgetMovement) => {
+        const config = getMovementTypeConfig(movement.movement_type);
+        return (
+          <div className="font-semibold" style={{ color: config.color }}>
+            {movement.amount_display}
+          </div>
+        );
+      },
+    },
+    {
+      key: 'performed',
+      label: 'Performed',
+      render: (movement: BudgetMovement) => (
+        <div>
+          <div className="text-sm font-medium">{movement.performed_by_name || 'Unknown'}</div>
+          <div className="text-xs text-muted-foreground">{movement.performed_at_display}</div>
+        </div>
+      ),
+    },
+  ];
+
   return (
     <div className="space-y-4">
-      {/* Header */}
-      <div>
-        <h2 className="text-sm font-semibold text-foreground mb-0.5">
-          Budget Movements
-        </h2>
-        <p className="text-xs text-muted-foreground">
-          Complete audit trail of all budget changes and transactions
-        </p>
-      </div>
+      <LinearTable
+        data={movements}
+        columns={columns}
+        itemName="movement"
+        getItemId={(movement) => movement.id}
+        renderRowExpanded={(movement) => {
+          const expanded = isExpanded(movement.id);
+          if (!expanded) return null;
 
-      {/* Filters */}
-      <div className="flex items-center gap-3 flex-wrap">
-        <div className="flex-1 min-w-[200px]">
-          <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
-            Fiscal Year
-          </label>
-          <Select
-            value={fiscalYear}
-            onValueChange={setFiscalYear}
-            options={fiscalYearOptions}
-            className="h-9 text-sm"
-          />
-        </div>
-
-        <div className="flex-1 min-w-[200px]">
-          <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
-            Movement Type
-          </label>
-          <Select
-            value={selectedMovementType}
-            onValueChange={setSelectedMovementType}
-            options={movementTypeOptions}
-            className="h-9 text-sm"
-          />
-        </div>
-
-        <div className="flex-1 min-w-[200px]">
-          <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
-            Proposal
-          </label>
-          <Select
-            value={selectedProposal}
-            onValueChange={setSelectedProposal}
-            options={[
-              { value: 'all', label: 'All Proposals' },
-              ...proposals,
-            ]}
-            className="h-9 text-sm"
-          />
-        </div>
-      </div>
-
-      {/* Timeline */}
-      <div>
-        {isLoading ? (
-          <div className="text-center py-12">
-            <p className="text-sm text-muted-foreground">Loading movements...</p>
-          </div>
-        ) : !movementsData?.movements || movementsData.movements.length === 0 ? (
-          <div className="text-center py-12 border border-border rounded-lg">
-            <AlertCircle className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground">No movements found for the selected filters</p>
-          </div>
-        ) : (
-          <div className="relative">
-            {/* Vertical timeline line */}
-            <div className="absolute left-[15px] top-0 bottom-0 w-px bg-border" />
-
-            {/* Movement items */}
-            <div className="space-y-4">
-              {movementsData.movements.map((movement, index) => {
-                const config = getMovementTypeConfig(movement.movement_type);
-                const expanded = isExpanded(movement.id);
-
-                return (
-                  <div key={movement.id} className="relative pl-10">
-                    {/* Timeline dot */}
-                    <div
-                      className="absolute left-0 w-8 h-8 rounded-full border-2 border-background flex items-center justify-center"
-                      style={{ backgroundColor: config.bgColor }}
-                    >
-                      <span style={{ color: config.color }}>
-                        {config.icon}
+          return (
+            <div className="px-6 py-4 bg-muted/20">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Before State */}
+                <div>
+                  <h4 className="text-xs font-semibold text-muted-foreground uppercase mb-3">
+                    Before
+                  </h4>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Allocated:</span>
+                      <span className="font-medium text-green-600">
+                        {movement.before_allocated_display || '₹0'}
                       </span>
                     </div>
-
-                    {/* Movement card */}
-                    <div
-                      className="border rounded-lg bg-card hover:bg-muted/20 transition-colors cursor-pointer"
-                      onClick={() => toggleMovement(movement.id)}
-                    >
-                      <div className="p-4">
-                        {/* Header */}
-                        <div className="flex items-start justify-between mb-2">
-                          <div className="flex items-center gap-2 flex-1">
-                            <span
-                              className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium"
-                              style={{
-                                backgroundColor: config.bgColor,
-                                color: config.color,
-                              }}
-                            >
-                              {config.icon}
-                              {config.label}
-                            </span>
-                            {movement.proposal_no && (
-                              <span className="text-xs text-muted-foreground">
-                                · Proposal {movement.proposal_no}
-                              </span>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-semibold" style={{ color: config.color }}>
-                              {movement.amount_display}
-                            </span>
-                            {expanded ? (
-                              <ChevronDown className="h-4 w-4 text-muted-foreground" />
-                            ) : (
-                              <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Entity info */}
-                        <div className="mb-2">
-                          {movement.from_entity_name && (
-                            <p className="text-sm font-medium text-foreground">
-                              {movement.from_entity_name}
-                            </p>
-                          )}
-                          {movement.to_entity_name && (
-                            <p className="text-xs text-muted-foreground">
-                              → {movement.to_entity_name}
-                            </p>
-                          )}
-                        </div>
-
-                        {/* Reason (if present) */}
-                        {movement.reason && (
-                          <p className="text-xs text-muted-foreground mb-2">
-                            {movement.reason}
-                          </p>
-                        )}
-
-                        {/* Footer */}
-                        <div className="flex items-center justify-between text-xs text-muted-foreground">
-                          <span>{movement.performed_by_name || 'Unknown'}</span>
-                          <span>{movement.performed_at_display}</span>
-                        </div>
-
-                        {/* Expanded state details */}
-                        {expanded && (
-                          <div className="mt-4 pt-4 border-t border-border">
-                            <div className="grid grid-cols-2 gap-4">
-                              {/* Before State */}
-                              <div>
-                                <h4 className="text-xs font-semibold text-muted-foreground uppercase mb-2">
-                                  Before
-                                </h4>
-                                <div className="space-y-1.5 text-xs">
-                                  <div className="flex justify-between">
-                                    <span className="text-muted-foreground">Allocated:</span>
-                                    <span className="font-medium text-green-600">
-                                      {movement.before_allocated_display || '₹0'}
-                                    </span>
-                                  </div>
-                                  <div className="flex justify-between">
-                                    <span className="text-muted-foreground">Reserved:</span>
-                                    <span className="font-medium text-amber-600">
-                                      {movement.before_reserved_display || '₹0'}
-                                    </span>
-                                  </div>
-                                  <div className="flex justify-between">
-                                    <span className="text-muted-foreground">Available:</span>
-                                    <span className="font-medium">
-                                      {movement.before_available_display || '₹0'}
-                                    </span>
-                                  </div>
-                                </div>
-                              </div>
-
-                              {/* After State */}
-                              <div>
-                                <h4 className="text-xs font-semibold text-muted-foreground uppercase mb-2">
-                                  After
-                                </h4>
-                                <div className="space-y-1.5 text-xs">
-                                  <div className="flex justify-between">
-                                    <span className="text-muted-foreground">Allocated:</span>
-                                    <span className="font-medium text-green-600">
-                                      {movement.after_allocated_display || '₹0'}
-                                    </span>
-                                  </div>
-                                  <div className="flex justify-between">
-                                    <span className="text-muted-foreground">Reserved:</span>
-                                    <span className="font-medium text-amber-600">
-                                      {movement.after_reserved_display || '₹0'}
-                                    </span>
-                                  </div>
-                                  <div className="flex justify-between">
-                                    <span className="text-muted-foreground">Available:</span>
-                                    <span className="font-medium">
-                                      {movement.after_available_display || '₹0'}
-                                    </span>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Reserved:</span>
+                      <span className="font-medium text-amber-600">
+                        {movement.before_reserved_display || '₹0'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Available:</span>
+                      <span className="font-medium">
+                        {movement.before_available_display || '₹0'}
+                      </span>
                     </div>
                   </div>
-                );
-              })}
+                </div>
+
+                {/* After State */}
+                <div>
+                  <h4 className="text-xs font-semibold text-muted-foreground uppercase mb-3">
+                    After
+                  </h4>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Allocated:</span>
+                      <span className="font-medium text-green-600">
+                        {movement.after_allocated_display || '₹0'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Reserved:</span>
+                      <span className="font-medium text-amber-600">
+                        {movement.after_reserved_display || '₹0'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Available:</span>
+                      <span className="font-medium">
+                        {movement.after_available_display || '₹0'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Reason (if present) */}
+                {movement.reason && (
+                  <div className="col-span-full">
+                    <h4 className="text-xs font-semibold text-muted-foreground uppercase mb-2">
+                      Reason
+                    </h4>
+                    <p className="text-sm text-foreground">{movement.reason}</p>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          );
+        }}
+      />
     </div>
   );
 }

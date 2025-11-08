@@ -95,7 +95,7 @@ export const IQPanelView = ({
         return (
             <>
                 {firstChild}
-                <div className={cn("px-6 py-4 space-y-3", className)} {...props}>
+                <div className={cn("px-4 py-3 space-y-2.5", className)} {...props}>
                     {childrenArray.slice(1)}
                 </div>
             </>
@@ -103,7 +103,7 @@ export const IQPanelView = ({
     }
 
     return (
-        <div className={cn("px-6 py-4 space-y-3", className)} {...props}>
+        <div className={cn("px-4 py-3 space-y-2.5", className)} {...props}>
             {children}
         </div>
     );

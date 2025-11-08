@@ -2,7 +2,6 @@
 
 import {
   Card,
-  formatCurrencyCompact,
   cn,
   MetricCard,
   linearTokens,
@@ -23,18 +22,6 @@ import { useApprovalsMetrics } from '@/src/features/capex/approvals/hooks/use-ap
 export function ApprovalInsightsSidebar() {
   const { approvals, setActiveFilter, activeFilter } = useApprovalIQ();
   const metrics = useApprovalsMetrics(approvals);
-
-  // Status colors (consistent)
-  const statusColors = {
-    approved: '#10b981',
-    pending: '#3b82f6',
-    draft: '#6b7280',
-    rejected: '#ef4444',
-    hold: '#f59e0b',
-  };
-
-  // Calculate trend (mock for now, could be compared to previous period)
-  const approvalTrend = metrics.approvalRate > 75 ? { value: 12, isPositive: true } : { value: 8, isPositive: false };
 
   return (
     <div className={linearTokens.sidebar.container}>
@@ -128,13 +115,13 @@ export function ApprovalInsightsSidebar() {
             <div className="flex justify-between items-center">
               <span className="text-xs text-muted-foreground">Total Amount</span>
               <span className="text-sm font-semibold text-foreground">
-                {formatCurrencyCompact(metrics.totalAmount)}
+                {metrics.totalAmount}
               </span>
             </div>
             <div className="flex justify-between items-center">
               <span className="text-xs text-muted-foreground">Average</span>
               <span className="text-sm font-medium text-foreground">
-                {formatCurrencyCompact(metrics.averageAmount)}
+                {metrics.averageAmount}
               </span>
             </div>
           </div>

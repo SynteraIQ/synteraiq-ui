@@ -22,30 +22,45 @@ import { useUpdateBusinessRole } from '../../api/useUpdateBusinessRole';
 import type { BusinessRole, BusinessRoleCategory } from '../../model/types';
 
 interface EditBusinessRoleDialogProps {
-  isOpen: boolean;
-  onClose: () => void;
-  role: BusinessRole;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  role: BusinessRole | null;
 }
 
 export const EditBusinessRoleDialog = ({
-  isOpen,
-  onClose,
+  open,
+  onOpenChange,
   role,
 }: EditBusinessRoleDialogProps) => {
-  const updateMutation = useUpdateBusinessRole(role.id);
+  const updateMutation = useUpdateBusinessRole(role?.id ?? '');
 
-  const [name, setName] = useState(role.name);
-  const [category, setCategory] = useState<BusinessRoleCategory | undefined>(role.category);
-  const [description, setDescription] = useState(role.description || '');
+  const [name, setName] = useState(role?.name ?? '');
+  const [category, setCategory] = useState<BusinessRoleCategory | undefined>(role?.category);
+  const [description, setDescription] = useState(role?.description ?? '');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Reset form when role changes
+  // Reset form when role changes or dialog opens
   useEffect(() => {
-    setName(role.name);
-    setCategory(role.category);
-    setDescription(role.description || '');
-    setErrors({});
+    if (role) {
+      setName(role.name);
+      setCategory(role.category);
+      setDescription(role.description || '');
+      setErrors({});
+    }
   }, [role]);
+
+  // Cleanup form state when dialog closes
+  useEffect(() => {
+    if (!open) {
+      setName('');
+      setCategory(undefined);
+      setDescription('');
+      setErrors({});
+    }
+  }, [open]);
+
+  // Don't render if no role
+  if (!role) return null;
 
   // Validation
   const validate = (): boolean => {
@@ -70,13 +85,13 @@ export const EditBusinessRoleDialog = ({
         description: description.trim() || undefined,
       });
 
-      onClose();
+      onOpenChange(false);
     } catch (error: any) {
       console.error('Failed to update business role:', error);
-      
+
       // Extract error message from response
       let errorMessage = 'Failed to update business role. Please try again.';
-      
+
       if (error?.message?.includes('409') || error?.status === 409) {
         errorMessage = 'A conflict occurred. This may be due to concurrent updates or validation errors.';
       } else if (error?.message?.includes('404') || error?.status === 404) {
@@ -84,13 +99,13 @@ export const EditBusinessRoleDialog = ({
       } else if (error?.message) {
         errorMessage = error.message;
       }
-      
+
       setErrors({ submit: errorMessage });
     }
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader className="pb-4 border-b">
           <DialogTitle className="text-base font-semibold">
@@ -158,7 +173,7 @@ export const EditBusinessRoleDialog = ({
           <Button
             variant="outline"
             className="h-9 text-sm"
-            onClick={onClose}
+            onClick={() => onOpenChange(false)}
             disabled={updateMutation.isPending}
           >
             Cancel

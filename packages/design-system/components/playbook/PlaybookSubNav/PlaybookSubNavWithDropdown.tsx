@@ -152,12 +152,11 @@ export const PlaybookSubNavWithDropdown: React.FC<PlaybookSubNavWithDropdownProp
                   'h-6 px-3 rounded-md text-sm font-medium',
                   'transition-all duration-200',
                   'flex items-center gap-1.5',
-                  !isActive && 'text-muted-foreground hover:text-foreground hover:bg-muted/30',
-                  isActive && 'shadow-sm'
+                  !isActive && 'text-muted-foreground hover:text-foreground hover:bg-muted/20',
+                  isActive && 'bg-transparent'
                 )}
                 style={isActive ? {
                   color: playbook.color,
-                  backgroundColor: `${playbook.color}08`,
                   borderBottom: `2px solid ${playbook.color}`
                 } : undefined}
               >

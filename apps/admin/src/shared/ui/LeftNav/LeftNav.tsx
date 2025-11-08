@@ -274,7 +274,7 @@ function LeftNavInner() {
                             <Button
                               variant={active ? 'default' : 'ghost'}
                               size="sm"
-                              className={`h-7 px-2 justify-start text-xs w-full rounded-lg ${active ? 'bg-primary/10 hover:bg-primary/15' : 'hover:bg-muted/40'}`}
+                              className={`h-7 px-2 justify-start text-xs w-full rounded-lg ${active ? 'bg-transparent font-semibold' : 'hover:bg-muted/40'}`}
                               onClick={() => router.push(item.href)}
                             >
                               <span className="mr-2 inline-flex items-center">
@@ -338,8 +338,8 @@ function LeftNavInner() {
                             <Button
                               variant={active ? 'default' : 'ghost'}
                               size="sm"
-                              className={`h-7 px-2 justify-start text-xs w-full rounded-lg ${active ? '' : 'hover:bg-muted/40'}`}
-                              style={active ? { backgroundColor: `${playbookColors.hex}15`, color: playbookColors.hex } : {}}
+                              className={`h-7 px-2 justify-start text-xs w-full rounded-lg ${active ? 'bg-transparent font-semibold' : 'hover:bg-muted/40'}`}
+                              style={active ? { color: playbookColors.hex } : {}}
                               onClick={() => {
                                 if (playbook) {
                                   handlePlaybookClick(playbook, item.href);

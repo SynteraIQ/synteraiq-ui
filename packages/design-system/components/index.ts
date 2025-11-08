@@ -64,7 +64,7 @@ export { PlaybookSubNavWithDropdown } from './playbook/PlaybookSubNav/PlaybookSu
 export type { PlaybookSubNavTab, PlaybookSubNavTabItem, PlaybookSubNavWithDropdownProps } from './playbook/PlaybookSubNav/PlaybookSubNavWithDropdown';
 export { SubNavTabs } from './navigation/SubNavTabs';
 export type { SubNavTab, SubNavTabsProps } from './navigation/SubNavTabs';
-export type { SubNavTab, SubNavProps } from './shared/PageHeader';
+export type { SubNavProps } from './shared/PageHeader';
 
 // Add Button component
 export { AddButton } from './shared/AddButton';

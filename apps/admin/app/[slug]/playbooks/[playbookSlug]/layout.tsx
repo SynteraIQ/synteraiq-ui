@@ -1,9 +1,10 @@
 'use client';
 
 import React from 'react';
-import { useRouter, useParams } from 'next/navigation';
+import { useRouter, useParams, usePathname } from 'next/navigation';
 import { usePlaybookFromRoute } from '@/src/shared/hooks/usePlaybookFromRoute';
 import { Loader2 } from 'lucide-react';
+import { SubNavTabs, type SubNavTab } from '@synteraiq/design-system';
 
 interface PlaybookLayoutProps {
   children: React.ReactNode;
@@ -18,12 +19,14 @@ interface PlaybookLayoutProps {
  * - Extracts playbook context from URL path (no query params!)
  * - Fetches real playbook data from API using slug
  * - Provides clean, bookmarkable URLs
- * - Submenu is rendered by PlaybookIQPanelView wrapper component
+ * - Renders SubNavTabs when on pages with sub-navigation
  */
 export default function PlaybookLayout({ children }: PlaybookLayoutProps) {
   const router = useRouter();
   const params = useParams();
+  const pathname = usePathname();
   const slug = params?.slug as string;
+  const playbookSlugParam = params?.playbookSlug as string;
 
   // Fetch playbook data from API using slug from URL
   // Uses placeholderData to prevent flash during navigation
@@ -72,7 +75,23 @@ export default function PlaybookLayout({ children }: PlaybookLayoutProps) {
     );
   }
 
-  // Submenu is now rendered by PlaybookIQPanelView wrapper component
-  // This ensures proper positioning as first child of IQPanelView
-  return <>{children}</>;
+  // Determine if we should show sub-tabs based on current route
+  const baseRoute = `/${slug}/playbooks/${playbookSlug}`;
+  const showBudgetSubTabs = pathname?.startsWith(`${baseRoute}/budget`);
+
+  // Define sub-tabs for Budget section
+  const budgetSubTabs: SubNavTab[] = [
+    { id: 'allocations', label: 'Allocations', route: `${baseRoute}/budget` },
+    { id: 'movements', label: 'Movements', route: `${baseRoute}/budget/movements` },
+  ];
+
+  return (
+    <>
+      {/* Render sub-navigation tabs if needed */}
+      {showBudgetSubTabs && (
+        <SubNavTabs tabs={budgetSubTabs} baseRoute={`${baseRoute}/budget`} />
+      )}
+      {children}
+    </>
+  );
 }

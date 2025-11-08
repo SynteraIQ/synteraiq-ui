@@ -58,10 +58,10 @@ export function useNavItems({
         section: 'core',
         items: [
           {
-            key: 'overview',
+            key: 'insights',
             moduleId: 'overview',
             label: 'Insights',
-            href: `/${slug}`,
+            href: `/${slug}/insights`,
           },
         ],
       },

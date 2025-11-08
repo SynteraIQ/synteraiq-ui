@@ -274,7 +274,7 @@ function LeftNavInner() {
                             <Button
                               variant={active ? 'default' : 'ghost'}
                               size="sm"
-                              className={`h-7 px-2 justify-start text-xs w-full rounded-lg ${active ? 'bg-primary/10 hover:bg-primary/15' : 'hover:bg-muted/40'}`}
+                              className={`h-7 px-2 justify-start text-xs w-full rounded-lg ${active ? 'bg-accent hover:bg-accent/90 text-accent-foreground font-semibold border-l-2 border-accent' : 'hover:bg-muted/40'}`}
                               onClick={() => router.push(item.href)}
                             >
                               <span className="mr-2 inline-flex items-center">

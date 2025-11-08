@@ -13,122 +13,89 @@ export interface PlaybookTab {
   route: string;
   description: string;
   icon?: string;
-  group?: 'core' | 'settings' | 'ai' | 'advanced'; // For grouping in sidebar
-  priority?: number; // For ordering (lower = higher priority)
 }
 
 /**
- * CapExIQ Navigation Items
- * Organized by priority and grouped for sidebar display
+ * CapExIQ Submenu Tabs
+ * Used across all CapEx pages for consistent navigation
  */
 export const CAPEX_SUBMENU_TABS: PlaybookTab[] = [
-  // AI & Dashboard (Top - most used)
-  {
-    id: 'insights',
-    label: 'Dashboard',
-    route: '',
+  { 
+    id: 'insights', 
+    label: 'AI Insights', 
+    route: '', 
     description: 'Analytics dashboard',
-    icon: 'sparkles',
-    group: 'ai',
-    priority: 1
+    icon: 'sparkles'
   },
-
-  // Core Workflow (Primary actions)
-  {
-    id: 'proposals',
-    label: 'Proposals',
-    route: '/proposals',
-    description: 'Manage proposals',
-    icon: 'file-text',
-    group: 'core',
-    priority: 2
-  },
-  {
-    id: 'approvals',
-    label: 'Approvals',
-    route: '/approvals',
-    description: 'Review approvals',
-    icon: 'check-circle',
-    group: 'core',
-    priority: 3
-  },
-  {
-    id: 'projects',
-    label: 'Projects',
-    route: '/projects',
-    description: 'Track projects',
-    icon: 'folder',
-    group: 'core',
-    priority: 4
-  },
-
-  // AI Features
-  {
-    id: 'ask',
-    label: 'Ask AI',
-    route: '/ask',
-    description: 'Ask questions about CapEx',
-    icon: 'message-circle',
-    group: 'ai',
-    priority: 5
-  },
-  {
-    id: 'upload',
-    label: 'Documents',
-    route: '/upload',
-    description: 'Upload & manage documents',
-    icon: 'upload',
-    group: 'ai',
-    priority: 6
-  },
-
-  // Settings & Configuration
-  {
-    id: 'aop',
-    label: 'AOP Upload',
-    route: '/aop',
+  { 
+    id: 'aop', 
+    label: 'AOP Upload', 
+    route: '/aop', 
     description: 'Upload annual operating plan',
-    icon: 'upload',
-    group: 'settings',
-    priority: 7
+    icon: 'upload'
   },
-  {
-    id: 'approval-matrices',
-    label: 'Approval Matrices',
-    route: '/approval-matrices',
-    description: 'Configure approval workflows',
-    icon: 'shield',
-    group: 'settings',
-    priority: 8
+  { 
+    id: 'projects', 
+    label: 'Projects', 
+    route: '/projects', 
+    description: 'Track projects',
+    icon: 'folder'
   },
-  {
-    id: 'cross-utilization',
-    label: 'Cross-Utilization',
-    route: '/cross-utilization',
+  { 
+    id: 'proposals', 
+    label: 'Proposals', 
+    route: '/proposals', 
+    description: 'Manage proposals',
+    icon: 'file-text'
+  },
+  { 
+    id: 'approvals', 
+    label: 'Approvals', 
+    route: '/approvals', 
+    description: 'Review approvals',
+    icon: 'check-circle'
+  },
+  { 
+    id: 'cross-utilization', 
+    label: 'Cross-Utilization', 
+    route: '/cross-utilization', 
     description: 'Budget reallocation requests',
-    icon: 'arrow-right-left',
-    group: 'settings',
-    priority: 9
+    icon: 'arrow-right-left'
   },
-
-  // Advanced (Power users)
+  { 
+    id: 'approval-matrices', 
+    label: 'Approval Matrices', 
+    route: '/approval-matrices', 
+    description: 'Configure approval workflows',
+    icon: 'shield'
+  },
+  { 
+    id: 'upload', 
+    label: 'Upload', 
+    route: '/upload', 
+    description: 'Upload & manage CapEx documents',
+    icon: 'upload'
+  },
+  { 
+    id: 'ask', 
+    label: 'Ask', 
+    route: '/ask', 
+    description: 'Ask questions about CapEx',
+    icon: 'message-circle'
+  },
   {
     id: 'workflow-definitions',
-    label: 'Workflows',
+    label: 'Workflow Definitions',
     route: '/workflow',
-    description: 'Design workflow templates',
-    icon: 'git-branch',
-    group: 'advanced',
-    priority: 10
+    description: 'Design & manage workflow templates',
+    icon: 'file-code'
   },
   {
     id: 'workflow-runs',
     label: 'Runs',
     route: '/runs',
-    description: 'View workflow history',
-    icon: 'play-circle',
-    group: 'advanced',
-    priority: 11
+    description: 'View workflow execution history',
+    icon: 'play-circle'
   },
 ];
 

@@ -40,10 +40,8 @@ export function EditRoleDialog({
             Update role details and permissions for {role.name}
           </DialogDescription>
         </DialogHeader>
-
-        {/* ✅ Key prop forces remount when role changes, resetting all state */}
+        
         <RoleForm
-          key={role.id}
           onSubmit={onSubmit}
           isLoading={isLoading}
           onCancel={() => onOpenChange(false)}

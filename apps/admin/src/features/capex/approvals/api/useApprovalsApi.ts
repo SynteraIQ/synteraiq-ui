@@ -51,7 +51,6 @@ interface ApprovalsListParams {
   search?: string;
   priority?: string;
   time_range?: string;
-  my_approvals?: boolean;
 }
 
 // Use standardized response type
@@ -65,90 +64,92 @@ interface EnhancedApprovalsListResponse {
   timestamp: string;
 }
 
-// Helper function to convert backend response to Approval format
-const convertApprovalListItem = (item: any): Approval => {
-  // Backend now returns flat proposal data (no nesting)
+// Helper function to convert ApprovalListItem to existing Approval format
+const convertApprovalListItem = (item: ApprovalListItem): Approval => {
+  const proposalDetails = item.proposal_details;
+  const workflowContext = item.workflow_context;
+  
   return {
     id: item.id,
-    proposal_id: item.id,
-    project_name: item.aop_project_name,
+    proposal_id: proposalDetails?.proposal_id || item.id,
+    project_name: proposalDetails?.aop_project_name || undefined,
     workflow_run_id: item.workflow_run_id,
-    step_id: item.step_id || item.step_run_id,
-    proposal_name: item.name || 'Unknown',
-    department: item.department_name || '',
-    amount: item.amount || 0,
-
-    // Amount display
-    amount_display: item.amount_display,
-    amount_in_inr: item.amount,
-
-    // Status
-    status: item.status,
-    statusLabel: item.status_display,
-    statusSemantic: item.status_semantic,
-    priority: item.priority || 'medium',
-    priority_display: item.priority_display,
-
-    // Urgency
-    is_overdue: item.is_urgent || false,
-
-    // No workflow progress in list (get from detail endpoint)
-    current_step: undefined,
-    total_steps: undefined,
-    progress_percentage: undefined,
-
-    // Metadata
-    next_approver: undefined,
-    requester_name: item.requester_name || item.submitted_by_name,
-    request_date: item.submitted_at || item.created_at,
-    due_date: undefined,
-    submitted_at: item.submitted_at,
-    days_pending: 0,
-    budget_available: undefined,
-    current_stage: undefined,
-    current_step_name: undefined,
-    description: item.description,
-    created_at: item.created_at,
-    step_run_id: undefined,
-    step_name: undefined,
+    proposal_name: proposalDetails?.proposal_name || workflowContext?.proposal_name || 'Unknown',
+    department: proposalDetails?.department_name || workflowContext?.category || '',
+    amount: workflowContext?.approval_amount || workflowContext?.amount || 0,
     
-    // Proposal details
-    proposal_details: {
-      proposal_id: item.id,
-      proposal_no: item.proposal_no,
-      category: item.category || '',
-      category_display: item.category_label || '',
-      budget_available: 0,
-      budget_available_display: '₹0',
-      budget_requested: item.amount || 0,
-      budget_requested_display: item.amount_display || '₹0',
-      aop_project_id: item.aop_project_id,
-      aop_project_name: item.aop_project_name,
-      aop_project_no: item.aop_project_no,
-      wbs_number: item.wbs_number,
-      department_id: item.department_id,
-      department_name: item.department_name,
-      fiscal_year: item.fiscal_year || new Date().getFullYear(),
-      cost_breakdown: item.cost_breakdown,
-      total_capex: item.total_capex || 0,
-      total_opex: item.total_opex || 0,
-      total_cost: item.total_cost || 0,
-      justification: item.justification,
-      payback_roi: item.payback_roi,
-      notes_for_approval: item.notes_for_approval,
-      attachment_count: item.attachment_count || 0,
-    },
+    // Enhanced amount display fields
+    amount_display: proposalDetails?.budget_requested_display,
+    amount_in_inr: proposalDetails?.budget_requested || workflowContext?.amount,
+    
+    // Status fields
+    status: proposalDetails?.status || item.status,
+    statusLabel: proposalDetails?.status_label || item.status_label,
+    statusSemantic: proposalDetails?.status_semantic || item.status_semantic,
+    priority: item.priority || proposalDetails?.priority || workflowContext?.priority || 'medium',
+    priority_display: item.priority_display || proposalDetails?.priority_display,
+    
+    // Timeout and urgency
+    is_overdue: item.sla_status === 'breached',
+    
+    // Progress tracking
+    current_step: proposalDetails?.current_step || undefined,
+    total_steps: proposalDetails?.total_steps || undefined,
+    progress_percentage: proposalDetails?.progress_percentage,
+    
+    // Approval hierarchy
+    next_approver: item.next_approver,
+    
+    // Existing fields
+    requester_name: proposalDetails?.requester_name,
+    request_date: proposalDetails?.submitted_at || item.submission_date,
+    due_date: item.due_date,
+    submitted_at: proposalDetails?.submitted_at || item.submission_date,
+    days_pending: item.days_pending || 0,
+    budget_available: proposalDetails?.budget_available,
+    current_stage: proposalDetails?.workflow_stage,
+    current_step_name: proposalDetails?.current_step_name || item.step_name,
+    description: proposalDetails?.description,
+    created_at: proposalDetails?.submitted_at || item.submission_date,
+    step_run_id: item.step_run_id,
+    step_name: item.step_name,
+    
+    // Enhanced proposal details
+    proposal_details: proposalDetails ? {
+      proposal_id: proposalDetails.proposal_id,
+      proposal_no: proposalDetails.proposal_no,
+      category: proposalDetails.category || workflowContext?.category || '',
+      category_display: proposalDetails.category_display || workflowContext?.category || '',
+      budget_available: proposalDetails.budget_available || 0,
+      budget_available_display: proposalDetails.budget_available_display || '₹0',
+      budget_requested: proposalDetails.budget_requested || workflowContext?.amount || 0,
+      budget_requested_display: proposalDetails.budget_requested_display || `₹${(workflowContext?.amount || 0).toLocaleString()}`,
+      aop_project_id: proposalDetails.aop_project_id,
+      aop_project_name: proposalDetails.aop_project_name,
+      aop_project_no: proposalDetails.aop_project_no,
+      wbs_number: proposalDetails.wbs_number,
+      department_id: proposalDetails.department_id,
+      department_name: proposalDetails.department_name,
+      fiscal_year: proposalDetails.fiscal_year || new Date().getFullYear(),
+      cost_breakdown: proposalDetails.cost_breakdown,
+      total_capex: proposalDetails.total_capex || 0,
+      total_opex: proposalDetails.total_opex || 0,
+      total_cost: proposalDetails.total_cost || 0,
+      justification: proposalDetails.justification,
+      payback_roi: proposalDetails.payback_roi,
+      notes_for_approval: proposalDetails.notes_for_approval,
+      attachment_count: proposalDetails.attachment_count || 0,
+    } : null,
     
     // TAT metrics
-    tat_metrics: item.tat_display ? {
-      total_elapsed_days: 0,
-      business_days: 0,
-      days_at_current_stage: 0,
-      sla_status: 'on_track',
-      sla_percentage: 0,
-      target_days: 0,
-      tat_display: item.tat_display,
-    } : null,
+    tat_metrics: proposalDetails?.tat_metrics || (item.days_pending !== undefined ? {
+      total_elapsed_days: item.days_pending || 0,
+      business_days: item.days_pending || 0,
+      days_at_current_stage: item.days_pending || 0,
+      sla_status: item.sla_status || 'on_track',
+      sla_percentage: item.sla_percentage || 0,
+      target_days: 0, // Will need to be calculated based on priority
+    } : null),
   };
 };
 
@@ -197,7 +198,6 @@ export const useApprovalList = (params: ApprovalsListParams = {}) => {
         search: params.search,
         priority: params.priority,
         time_range: params.time_range,
-        my_approvals: params.my_approvals,
         sort_by: 'started_at',
         sort_order: 'desc'
       });
@@ -215,9 +215,10 @@ export const useApprovalList = (params: ApprovalsListParams = {}) => {
       // Use standardized parser
       const parsed = parseListResponse<unknown>(result, params.page, params.page_size);
 
-      // Always convert items to handle both old and new response structures
-      // The convertApprovalListItem function handles both formats
-      const items = (parsed.items || []).map(convertApprovalListItem);
+      // Check if items need conversion based on the presence of proposal_name field
+      const items = parsed.items.length > 0 && (parsed.items[0] as any)?.proposal_name
+        ? parsed.items as Approval[]
+        : (parsed.items || []).map(convertApprovalListItem);
 
       return {
         ...parsed,
@@ -229,27 +230,25 @@ export const useApprovalList = (params: ApprovalsListParams = {}) => {
 };
 
 /**
- * Hook to approve/reject/hold/release an approval using unified workflow endpoint
- *
- * CRITICAL: This uses the NEW unified workflow-based approval flow
- * API Format: POST /api/v1/workflows/runs/{run_id}/steps/{step_id}/action
- * Body: { action: "approve" | "reject" | "hold" | "release", comment: "...", reason: "..." }
+ * Hook to approve/reject an approval using Temporal workflow signals
+ * 
+ * CRITICAL: This uses the NEW agent-based approval flow via Temporal signals
  */
 export const useApprovalAction = () => {
   const queryClient = useQueryClient();
   const { playbookSlug } = usePlaybookRoute();
 
   return useMutation({
-    mutationFn: async ({
+    mutationFn: async ({ 
       approvalId,       // Keep for backward compatibility
-      workflow_run_id,  // 🆕 REQUIRED for workflow-based approval
-      step_id,          // 🆕 REQUIRED for step identification
-      action,
+      workflow_run_id,  // 🆕 REQUIRED for Temporal signal
+      step_id,          // 🆕 REQUIRED for Temporal signal
+      action, 
       reason,
       comment,
       ...additionalFields
-    }: {
-      approvalId: string;
+    }: { 
+      approvalId: string; 
       workflow_run_id?: string;  // 🆕 From approval object
       step_id?: string;           // 🆕 From approval object
       action: 'approve' | 'reject' | 'hold' | 'release';
@@ -257,52 +256,49 @@ export const useApprovalAction = () => {
       comment?: string;
       [key: string]: any;
     }) => {
-
-      // 🆕 NEW: Use unified workflow-based endpoint for ALL actions
-      if (workflow_run_id && step_id) {
-        console.log('🚀 Sending approval action to unified workflow endpoint:', {
+      
+      // 🆕 NEW: Use Temporal workflow signal endpoint for approve/reject
+      if ((action === 'approve' || action === 'reject') && workflow_run_id && step_id) {
+        console.log('🚀 Sending approval signal to Temporal:', {
           workflow_run_id,
           step_id,
           action
         });
-
-        // Build unified workflow endpoint (fetchClient adds /api/v1/ prefix automatically)
-        const endpoint = `/workflows/runs/${workflow_run_id}/steps/${step_id}/action`;
-
+        
         const response = await fetchClient(
-          endpoint,
+          `/workflows/${workflow_run_id}/signal/approval`,
           {
             method: 'POST',
             body: JSON.stringify({
-              action: action,  // 🆕 Action type in body
-              comment: comment || reason || '',
-              reason: reason || comment || ''
+              step_id: step_id,
+              decision: action === 'approve' ? 'approved' : 'rejected',
+              comment: comment || reason || ''
             }),
           }
         );
-
+        
         if (!response.ok) {
           const error = await parseErrorResponse(
-            response,
+            response, 
             `Failed to ${action} approval`
           );
           throw error;
         }
-
+        
         return response.json();
       }
-
-      // FALLBACK: Use old endpoint if workflow info missing
-      console.warn('⚠️  Using legacy approval endpoint (missing workflow info)');
-
+      
+      // FALLBACK: Use old endpoint for hold/release or if workflow info missing
+      console.warn('⚠️  Using legacy approval endpoint (hold/release or missing workflow info)');
+      
       const requestBody: Record<string, any> = {};
-
+      
       if (reason) {
         requestBody.reason = reason;
       } else if (comment) {
         requestBody.reason = comment;
       }
-
+      
       Object.keys(additionalFields).forEach(key => {
         if (additionalFields[key] !== undefined) {
           requestBody[key] = additionalFields[key];
@@ -315,15 +311,15 @@ export const useApprovalAction = () => {
         method: 'POST',
         body: JSON.stringify(requestBody),
       });
-
+      
       if (!response.ok) {
         const error = await parseErrorResponse(response, `Failed to ${action} approval`);
         throw error;
       }
-
+      
       return response.json();
     },
-    onSuccess: (_data, variables) => {
+    onSuccess: (data, variables) => {
       // Invalidate and refetch approvals list
       queryClient.invalidateQueries({ queryKey: ['approvals'] });
       

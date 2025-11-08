@@ -179,12 +179,7 @@ export interface User {
     updated_at: string;
     last_login_at: string | null;
     metadata: UserMetadata;
-    // Backend-provided display fields
-    status_display?: string;
-    last_login_at_display?: string;
-    last_login_at_relative?: string;
-    created_at_display?: string;
-    updated_at_display?: string;
+    status_display?: string;  // Backend-provided status display string
 }
 
 export interface Permission {

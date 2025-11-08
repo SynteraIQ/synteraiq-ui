@@ -1,4 +1,4 @@
-import { Check, X, CircleDot, Minus, Clock, ThumbsUpIcon, Pause } from "lucide-react";
+import { Check, X, CircleDot, Minus, Clock, ThumbsUpIcon } from "lucide-react";
 import { WorkflowStatus } from "../model/types";
 import { JSX } from "react";
 
@@ -44,24 +44,7 @@ export const getWorkflowStyle = (status: WorkflowStatus): Style => {
                 bg: "bg-slate-400",
             };
 
-        case WorkflowStatus.ON_HOLD:
-        case WorkflowStatus.PAUSED:
-            return {
-                icon: <Pause strokeWidth={2} />,
-                color: "amber-600",
-                textColor: "text-white",
-                bg: "bg-amber-600",
-            };
-
-        case WorkflowStatus.WAITING:
-            return {
-                icon: <Clock strokeWidth={2} />,
-                color: "blue-500",
-                textColor: "text-white",
-                bg: "bg-blue-500",
-            };
-
-        default: // any unknown status
+        default: // pending or any unknown status
             return {
                 icon: <CircleDot strokeWidth={2} />,
                 color: "blue-400",

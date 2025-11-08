@@ -56,8 +56,6 @@ export interface WorkflowStatusResponse {
   progress_display?: string;
   amount?: number;
   amount_display?: string;
-  users_map?: Record<string, { id: string; name: string; email: string }>;
-  current_user_id?: string;
 }
 
 // No longer needed - the new /detail endpoint provides clean data!
@@ -313,20 +311,20 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
 
       // Handle the new clean response format
       if (data.success && data.data) {
-        // New API structure: everything is at top level of data
-        const { steps = [], users_map = {}, workspace_info = {}, ...workflowRun } = data.data;
+        // New API structure: data contains workflow_run and steps separately
+        const { workflow_run, steps = [], users_map = {}, workspace_info = {} } = data.data;
 
         // Return the workflow detail with all top-level fields preserved
         // Plus map the steps to the expected format for the vertical panel
         return {
-          // Preserve all top-level fields from workflow run
-          ...workflowRun,
+          // Preserve all top-level fields from workflow_run
+          ...workflow_run,
           // Map to expected field names for backward compatibility
-          workflow_run_id: workflowRun.id,
-          status: workflowRun.status,
-          current_step: workflowRun.current_step?.id || workflowRun.current_step || undefined,
-          current_step_info: workflowRun.current_step, // Keep the full object too
-          // Map the steps array
+          workflow_run_id: workflow_run.id,
+          status: workflow_run.status,
+          current_step: workflow_run.current_step?.id || workflow_run.current_step || undefined,
+          current_step_info: workflow_run.current_step, // Keep the full object too
+          // Map the steps array (now separate from workflow_run)
           steps: steps.map((step: any) => ({
             id: step.id,
             step_id: step.step_id,
@@ -334,7 +332,6 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
             step_type: step.step_type,
             status: step.status,
             status_label: step.status_label,
-            status_display: step.status_display,  // ✅ Map status_display from backend
             status_semantic: step.status_semantic,
 
             // Assignment info
@@ -357,8 +354,6 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
             due_date_relative: step.due_date_relative,
 
             // Completion info
-            actor_id: step.actor_id,
-            completed_by_id: step.completed_by_id,
             completed_by_name: step.completed_by_name,
             completed_by_email: step.completed_by_email,
             days_pending: step.days_pending,
@@ -381,8 +376,8 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
           })),
           users_map,
           workspace_info,
-          created_at: workflowRun.started_at,
-          updated_at: workflowRun.updated_at,
+          created_at: workflow_run.started_at,
+          updated_at: workflow_run.updated_at,
         };
       }
 

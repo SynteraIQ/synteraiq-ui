@@ -3,7 +3,6 @@
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useEffect } from 'react';
 import {
     Dialog,
     DialogContent,
@@ -68,13 +67,6 @@ export function AddUserDialog({
             role_ids: []
         }
     });
-
-    // ✅ Reset form when dialog closes
-    useEffect(() => {
-        if (!open) {
-            reset();
-        }
-    }, [open, reset]);
 
     const onSubmitForm = async (data: AddUserFormData) => {
         await onSubmit(data);

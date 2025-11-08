@@ -8,21 +8,19 @@ import {
   Shield, Key, Edit2, Trash2, Copy, PlusIcon, Info, Users, MoreVertical
 } from 'lucide-react';
 
-import {
+import { 
   Button, Card, Badge, Alert, AlertDescription,
   IQPanelView, type IQPanelSidebarTab, linearTokens,
   LinearTable, LinearTableColumn,
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuTrigger, DropdownMenuSeparator,
-  AddButton
+  AddButton, AccessControlSubNav
 } from '@synteraiq/design-system';
 
 import {
   PERMISSIONS, CreateRoleDialog, EditRoleDialog, DeleteRoleDialog,
   type Role, type RoleFormData
 } from '@synteraiq/compliance-iq';
-
-import { AssignUsersDialog } from '@/src/features/shared/auth/ui/AssignUsersDialog';
 
 import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
 import { tokens } from '@/src/shared/ui/styles/tokens';
@@ -54,7 +52,6 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [isAssignUsersDialogOpen, setIsAssignUsersDialogOpen] = useState(false);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   
 
@@ -97,22 +94,9 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
     setIsEditDialogOpen(true);
   };
 
-  // ✅ Central cleanup handler for Edit Dialog
-  const handleEditDialogClose = (open: boolean) => {
-    setIsEditDialogOpen(open);
-    if (!open) {
-      setSelectedRole(null);  // Clear stale state
-    }
-  };
-
   const handleDeleteRole = (role: Role) => {
     setSelectedRole(role);
     setIsDeleteDialogOpen(true);
-  };
-
-  const handleAssignUsers = (role: Role) => {
-    setSelectedRole(role);
-    setIsAssignUsersDialogOpen(true);
   };
 
   const handleCreateSubmit = async (formData: RoleFormData) => {
@@ -131,7 +115,7 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
 
   const handleEditSubmit = async (formData: RoleFormData) => {
     if (!selectedRole) return;
-
+    
     try {
       await mutateUpdateRole.mutateAsync({
         roleId: selectedRole.id,
@@ -144,7 +128,8 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
         }
       });
       toast.success('Role updated successfully');
-      handleEditDialogClose(false);  // Use cleanup handler
+      setIsEditDialogOpen(false);
+      setSelectedRole(null);
       refetch();
     } catch (error: any) {
       console.error('Failed to update role:', error);
@@ -214,6 +199,16 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-44">
+            <DropdownMenuItem
+              onClick={(e) => {
+                e.stopPropagation();
+                toast.info('Assign users feature coming soon');
+              }}
+              className="text-xs cursor-pointer"
+            >
+              <Users className="h-3 w-3 mr-2" />
+              Assign Users
+            </DropdownMenuItem>
             {hasPermissions(PERMISSIONS.ROLE.UPDATE) && (
               <DropdownMenuItem
                 onClick={(e) => {
@@ -281,32 +276,6 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
         }
         return <span className="text-sm text-foreground/80">Custom</span>;
       }
-    },
-    {
-      key: 'users',
-      label: 'Users',
-      render: (role: Role) => (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={(e) => {
-            e.stopPropagation();
-            handleAssignUsers(role);
-          }}
-          className="h-7 px-2.5 text-xs font-medium text-green-600 hover:bg-green-50 hover:text-green-700 dark:hover:bg-green-950/20"
-          title="Assign Users"
-        >
-          <div className="relative mr-1.5">
-            <Users className="h-3.5 w-3.5" />
-            {role.user_count !== undefined && role.user_count > 0 && (
-              <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-green-600 text-[9px] font-bold text-white dark:bg-green-500">
-                {role.user_count}
-              </span>
-            )}
-          </div>
-          Users
-        </Button>
-      )
     }
   ], []);
 
@@ -347,54 +316,54 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
       id: 'stats',
       label: 'Statistics',
       component: (
-        <div className="p-3 space-y-3">
+        <div className="p-4 space-y-4">
           <div>
-            <h3 className="text-xs font-semibold text-foreground mb-2">Role Statistics</h3>
-            <div className="space-y-2">
-              <Card className="p-2.5 border-border/20 rounded-lg hover:bg-muted/20 transition-colors">
+            <h3 className="text-sm font-semibold text-foreground mb-3">Role Statistics</h3>
+            <div className="space-y-3">
+              <Card className="p-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-[11px] text-muted-foreground/70">Total Roles</div>
-                    <div className="text-base font-semibold text-foreground mt-0.5">
+                    <div className="text-xs text-muted-foreground">Total Roles</div>
+                    <div className="text-lg font-semibold text-foreground mt-0.5">
                       {roles.length}
                     </div>
                   </div>
-                  <Shield className="h-3.5 w-3.5 text-primary/60" />
+                  <Shield className="h-4 w-4 text-primary" />
                 </div>
               </Card>
-              <Card className="p-2.5 border-border/20 rounded-lg hover:bg-blue-500/5 transition-colors">
+              <Card className="p-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-[11px] text-muted-foreground/70">System Roles</div>
-                    <div className="text-base font-semibold text-blue-600 mt-0.5">
+                    <div className="text-xs text-muted-foreground">System Roles</div>
+                    <div className="text-lg font-semibold text-blue-600 mt-0.5">
                       {roles.filter(r => r.is_system_role).length}
                     </div>
                   </div>
-                  <Shield className="h-3.5 w-3.5 text-blue-600/60" />
+                  <Shield className="h-4 w-4 text-blue-600" />
                 </div>
               </Card>
-              <Card className="p-2.5 border-border/20 rounded-lg hover:bg-purple-500/5 transition-colors">
+              <Card className="p-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-[11px] text-muted-foreground/70">Custom Roles</div>
-                    <div className="text-base font-semibold text-purple-600 mt-0.5">
+                    <div className="text-xs text-muted-foreground">Custom Roles</div>
+                    <div className="text-lg font-semibold text-purple-600 mt-0.5">
                       {roles.filter(r => !r.is_system_role).length}
                     </div>
                   </div>
-                  <Shield className="h-3.5 w-3.5 text-purple-600/60" />
+                  <Shield className="h-4 w-4 text-purple-600" />
                 </div>
               </Card>
             </div>
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold text-foreground mb-2">Quick Actions</h3>
-            <div className="space-y-1.5">
+            <h3 className="text-sm font-semibold text-foreground mb-3">Quick Actions</h3>
+            <div className="space-y-2">
               {hasPermissions(PERMISSIONS.ROLE.CREATE) && (
                 <Button
                   variant="outline"
                   size="sm"
-                  className="w-full justify-start text-xs h-8 border-border/20 rounded-lg hover:bg-muted/40"
+                  className="w-full justify-start text-xs"
                   onClick={handleCreateRole}
                 >
                   <PlusIcon className="h-3 w-3 mr-2" />
@@ -410,6 +379,11 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
 
   return (
     <>
+      <AccessControlSubNav 
+        slug={accountSlug}
+        currentPath={pathname}
+        onNavigate={(href) => router.push(href)}
+      />
       <IQPanelView
         quickActions={quickActions}
         inputPlaceholder="Ask about roles, permissions, or best practices..."
@@ -492,7 +466,7 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
       {/* Edit Role Dialog */}
       <EditRoleDialog
         open={isEditDialogOpen}
-        onOpenChange={handleEditDialogClose}
+        onOpenChange={setIsEditDialogOpen}
         role={selectedRole}
         onSubmit={handleEditSubmit}
         isLoading={mutateUpdateRole.isPending}
@@ -510,19 +484,6 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
         onDelete={handleDeleteConfirm}
         roleName={selectedRole?.name || ''}
         isDeleting={mutateDeleteRole.isPending}
-      />
-
-      {/* Assign Users Dialog */}
-      <AssignUsersDialog
-        role={selectedRole}
-        open={isAssignUsersDialogOpen}
-        onOpenChange={(open) => {
-          setIsAssignUsersDialogOpen(open);
-          if (!open) {
-            setSelectedRole(null);
-            refetch(); // Refresh roles to update user counts
-          }
-        }}
       />
     </>
   );

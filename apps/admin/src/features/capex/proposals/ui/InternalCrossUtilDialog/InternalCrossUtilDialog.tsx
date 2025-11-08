@@ -34,7 +34,6 @@ interface AOPProject {
   project_name: string;
   project_no: string;
   available_budget: number;
-  available_budget_display?: string;
   department_id?: string;
 }
 

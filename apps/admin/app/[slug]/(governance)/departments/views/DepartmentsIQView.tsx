@@ -145,7 +145,7 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                 workspace_id: undefined,  // Phase 1: All departments are account-level
             });
             toast.success('Department created successfully');
-            handleCreateDialogClose(false);
+            setIsCreateDialogOpen(false);
         } catch (error) {
             toast.error('Failed to create department');
         }
@@ -167,7 +167,7 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                 }
             });
             toast.success('Department updated successfully');
-            handleEditDialogClose(false);
+            setIsEditDialogOpen(false);
         } catch (error) {
             toast.error('Failed to update department');
         }
@@ -188,47 +188,11 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
 
         try {
             await deleteMutation.mutateAsync(departmentToDelete.id);
-            handleDeleteDialogClose(false);
+            setIsDeleteDialogOpen(false);
+            setDepartmentToDelete(null);
         } catch (error) {
             // Error is already handled by the mutation hook
             console.error('Failed to delete department:', error);
-        }
-    };
-
-    // ✅ Cleanup handler for Delete dialog
-    const handleDeleteDialogClose = (open: boolean) => {
-        setIsDeleteDialogOpen(open);
-        if (!open) {
-            setDepartmentToDelete(null);  // Clear stale state
-        }
-    };
-
-    // ✅ Cleanup handler for Create dialog
-    const handleCreateDialogClose = (open: boolean) => {
-        setIsCreateDialogOpen(open);
-        if (!open) {
-            // Defer cleanup to allow dialog close animation to complete (prevents UI freeze)
-            setTimeout(() => {
-                setFormName('');
-                setFormCode('');
-                setFormDescription('');
-                setFormParentId('__none__');
-            }, 300); // Match dialog animation duration
-        }
-    };
-
-    // ✅ Cleanup handler for Edit dialog
-    const handleEditDialogClose = (open: boolean) => {
-        setIsEditDialogOpen(open);
-        if (!open) {
-            // Defer cleanup to allow dialog close animation to complete (prevents UI freeze)
-            setTimeout(() => {
-                setDepartmentToEdit(null);
-                setFormName('');
-                setFormCode('');
-                setFormDescription('');
-                setFormParentId('__none__');
-            }, 300); // Match dialog animation duration
         }
     };
 
@@ -425,7 +389,7 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
             </div>
 
             {/* Delete Confirmation Dialog */}
-            <Dialog open={isDeleteDialogOpen} onOpenChange={handleDeleteDialogClose}>
+            <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle>Delete Department</DialogTitle>
@@ -442,7 +406,7 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                     <DialogFooter>
                         <Button
                             variant="outline"
-                            onClick={() => handleDeleteDialogClose(false)}
+                            onClick={() => setIsDeleteDialogOpen(false)}
                             disabled={deleteMutation.isPending}
                         >
                             Cancel
@@ -459,7 +423,7 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
             </Dialog>
 
             {/* Create Department Dialog */}
-            <Dialog open={isCreateDialogOpen} onOpenChange={handleCreateDialogClose}>
+            <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
                 <DialogContent className="sm:max-w-[480px]">
                     <DialogHeader className="pb-4 border-b">
                         <DialogTitle className="text-base font-semibold">Create department</DialogTitle>
@@ -514,7 +478,7 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                             <Button
                                 type="button"
                                 variant="outline"
-                                onClick={() => handleCreateDialogClose(false)}
+                                onClick={() => setIsCreateDialogOpen(false)}
                                 className="h-9 text-sm"
                             >
                                 Cancel
@@ -528,7 +492,7 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
             </Dialog>
 
             {/* Edit Department Dialog */}
-            <Dialog open={isEditDialogOpen} onOpenChange={handleEditDialogClose}>
+            <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
                 <DialogContent className="sm:max-w-[480px]">
                     <DialogHeader className="pb-4 border-b">
                         <DialogTitle className="text-base font-semibold">Edit department</DialogTitle>
@@ -583,7 +547,7 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                             <Button
                                 type="button"
                                 variant="outline"
-                                onClick={() => handleEditDialogClose(false)}
+                                onClick={() => setIsEditDialogOpen(false)}
                                 className="h-9 text-sm"
                             >
                                 Cancel

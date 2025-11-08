@@ -18,8 +18,6 @@ export const ApprovalsListViewComponent = () => {
         handleApprovalClick,
         handleApprovalAction,
         isLoading,
-        showOnlyMyApprovals,
-        setShowOnlyMyApprovals,
     } = useApprovalIQ();
 
     const handleAskAboutApproval = (approval: Approval) => {
@@ -64,8 +62,6 @@ export const ApprovalsListViewComponent = () => {
                 onHandleAction={handleApprovalAction}
                 isLoading={isLoading}
                 onAskAboutApproval={handleAskAboutApproval}
-                showOnlyMyApprovals={showOnlyMyApprovals}
-                onToggleMyApprovals={setShowOnlyMyApprovals}
             />
         </PlaybookIQPanelView>
     );

@@ -1,6 +1,6 @@
 'use client';
 
-import { IQPanelView, PlaybookSubNavWithDropdown, getPlaybookColors, SubNavTabs, type SubNavTab } from '@synteraiq/design-system';
+import { IQPanelView, PlaybookSubNavWithDropdown, getPlaybookColors } from '@synteraiq/design-system';
 import { useRouter, useParams, usePathname } from 'next/navigation';
 import { usePlaybookFromRoute } from '@/src/shared/hooks/usePlaybookFromRoute';
 import { getPlaybookSubMenuTabsV2 } from '@/src/config/playbook-navigation-v2';
@@ -51,18 +51,9 @@ export const PlaybookIQPanelView = (props: PlaybookIQPanelViewProps) => {
     router.push(path);
   };
 
-  // Determine if we should show sub-tabs based on current route
-  const showBudgetSubTabs = pathname?.startsWith(`${baseHref}/budget`);
-
-  // Define sub-tabs for Budget section
-  const budgetSubTabs: SubNavTab[] = [
-    { id: 'allocations', label: 'Allocations', route: `${baseHref}/budget` },
-    { id: 'movements', label: 'Movements', route: `${baseHref}/budget/movements` },
-  ];
-
   return (
     <IQPanelView {...props}>
-      {/* Horizontal submenu bar */}
+      {/* Submenu as first child - IQPanelView will position it correctly */}
       {tabs.length > 0 && (
         <PlaybookSubNavWithDropdown
           playbook={playbookInfo}
@@ -71,11 +62,6 @@ export const PlaybookIQPanelView = (props: PlaybookIQPanelViewProps) => {
           currentPath={pathname}
           onNavigate={handleNavigate}
         />
-      )}
-
-      {/* Sub-navigation tabs (e.g., Budget → Allocations/Movements) */}
-      {showBudgetSubTabs && (
-        <SubNavTabs tabs={budgetSubTabs} baseRoute={`${baseHref}/budget`} />
       )}
 
       {/* Actual content */}

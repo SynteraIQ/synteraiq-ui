@@ -49,14 +49,6 @@ export const WorkflowRunsIQViewComponent = ({ accountSlug }: WorkflowRunsIQViewP
     // Fetch workflow runs from API
     const { data, isLoading, error, refetch } = useFetchWorkflowRuns({});
 
-    // ✅ Cleanup handler for Detail dialog
-    const handleDetailDialogClose = (open: boolean) => {
-        setIsDetailOpen(open);
-        if (!open) {
-            setSelectedRunId(null);  // Clear stale state
-        }
-    };
-
     // Get workflow-specific quick actions filtered by permissions
     const quickActions = useFilteredQuickActions('workflow');
 
@@ -262,7 +254,7 @@ export const WorkflowRunsIQViewComponent = ({ accountSlug }: WorkflowRunsIQViewP
             </div>
 
             {/* Run Detail Dialog */}
-            <Dialog open={isDetailOpen} onOpenChange={handleDetailDialogClose}>
+            <Dialog open={isDetailOpen} onOpenChange={setIsDetailOpen}>
                 <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>Workflow Run Details</DialogTitle>

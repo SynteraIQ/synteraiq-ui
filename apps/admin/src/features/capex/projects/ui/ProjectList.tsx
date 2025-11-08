@@ -128,7 +128,7 @@ export function ProjectList({
         </div>
 
         {/* Right: Info + count + additional actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <div className="flex items-center gap-2">
             <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
             <p className={linearTokens.text.body.small}>

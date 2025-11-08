@@ -178,7 +178,7 @@ export const EditApprovalMatrixDialog = ({
       <DialogContent className="max-w-2xl p-0 gap-0 border-border/50">
         {/* Header */}
         <DialogHeader className="px-6 py-4 border-b border-border/50">
-          <DialogTitle className="text-sm font-medium">Edit Approval Matrix</DialogTitle>
+          <DialogTitle className="text-sm font-medium">Edit Approval Chain</DialogTitle>
         </DialogHeader>
 
         {/* Content */}
@@ -187,7 +187,7 @@ export const EditApprovalMatrixDialog = ({
           <FormSection>
             <FormField
               id="matrixName"
-              label="Matrix Name"
+              label="Chain Name"
               error={errors.name}
             >
               <Input

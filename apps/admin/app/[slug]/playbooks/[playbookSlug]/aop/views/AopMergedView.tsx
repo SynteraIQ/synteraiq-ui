@@ -214,7 +214,7 @@ export const AopMergedViewComponent = () => {
             isSidebarOpenByDefault={true}
         >
             {/* Main content with max-width constraint for sidebar visibility */}
-            <div className="max-w-6xl">
+            <div className="max-w-4xl">
                 {/* Current AOP Info Card - Compact */}
                 <Card className="mb-4 p-3">
                     <div className="flex items-center justify-between gap-4">

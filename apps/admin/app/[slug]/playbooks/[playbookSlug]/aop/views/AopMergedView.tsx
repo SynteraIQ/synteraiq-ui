@@ -62,10 +62,20 @@ export const AopMergedViewComponent = () => {
     // Get the latest upload for display
     const latestUpload = uploadHistory && uploadHistory.length > 0 ? uploadHistory[0] : null;
 
-    // Quick actions
+    // Quick actions - focused on projects (primary content)
     const projectQuickActions = useFilteredQuickActions('project');
-    const aopQuickActions = useFilteredQuickActions('aop');
-    const quickActions = [...projectQuickActions, ...aopQuickActions];
+
+    // Add just 1-2 key AOP actions
+    const customAopActions = [
+        {
+            id: 'upload-aop',
+            label: 'Upload AOP',
+            description: 'Import Annual Operating Plan',
+            onClick: () => setIsUploadDialogOpen(true),
+        },
+    ];
+
+    const quickActions = [...projectQuickActions, ...customAopActions];
 
     // File validation
     const validateFile = (file: File): boolean => {

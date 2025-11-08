@@ -213,58 +213,61 @@ export const AopMergedViewComponent = () => {
             inputPlaceholder="Ask about AOP projects, budgets, timelines, or get insights..."
             isSidebarOpenByDefault={true}
         >
-            {/* Current AOP Info Card - Compact */}
-            <Card className="mb-4 p-3">
-                <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-2 min-w-0">
-                        <div className="p-1.5 bg-primary/10 rounded flex-shrink-0">
-                            <FileText className="h-4 w-4 text-primary" />
+            {/* Main content with max-width constraint for sidebar visibility */}
+            <div className="max-w-6xl">
+                {/* Current AOP Info Card - Compact */}
+                <Card className="mb-4 p-3">
+                    <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-2 min-w-0">
+                            <div className="p-1.5 bg-primary/10 rounded flex-shrink-0">
+                                <FileText className="h-4 w-4 text-primary" />
+                            </div>
+                            {latestUpload ? (
+                                <div className="min-w-0">
+                                    <h3 className="text-xs font-semibold text-foreground truncate">
+                                        FY{latestUpload.fiscal_year} AOP • {latestUpload.projects_created + latestUpload.projects_updated} Projects
+                                    </h3>
+                                    <p className="text-[11px] text-muted-foreground truncate">
+                                        {new Date(latestUpload.created_at).toLocaleDateString()}
+                                    </p>
+                                </div>
+                            ) : (
+                                <div className="min-w-0">
+                                    <h3 className="text-xs font-semibold text-foreground">No AOP</h3>
+                                    <p className="text-[11px] text-muted-foreground truncate">Upload to get started</p>
+                                </div>
+                            )}
                         </div>
-                        {latestUpload ? (
-                            <div className="min-w-0">
-                                <h3 className="text-xs font-semibold text-foreground truncate">
-                                    FY{latestUpload.fiscal_year} AOP • {latestUpload.projects_created + latestUpload.projects_updated} Projects
-                                </h3>
-                                <p className="text-[11px] text-muted-foreground truncate">
-                                    {new Date(latestUpload.created_at).toLocaleDateString()}
-                                </p>
-                            </div>
-                        ) : (
-                            <div className="min-w-0">
-                                <h3 className="text-xs font-semibold text-foreground">No AOP</h3>
-                                <p className="text-[11px] text-muted-foreground truncate">Upload to get started</p>
-                            </div>
-                        )}
+                        <div className="flex items-center gap-1.5 flex-shrink-0">
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setIsHistoryOpen(true)}
+                                className="h-7 px-2 text-xs"
+                            >
+                                <History className="h-3 w-3 mr-1" />
+                                History
+                            </Button>
+                            <Button
+                                variant="default"
+                                size="sm"
+                                onClick={() => setIsUploadDialogOpen(true)}
+                                className="h-7 px-2 text-xs"
+                            >
+                                <Upload className="h-3 w-3 mr-1" />
+                                Upload
+                            </Button>
+                        </div>
                     </div>
-                    <div className="flex items-center gap-1.5 flex-shrink-0">
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setIsHistoryOpen(true)}
-                            className="h-7 px-2 text-xs"
-                        >
-                            <History className="h-3 w-3 mr-1" />
-                            History
-                        </Button>
-                        <Button
-                            variant="default"
-                            size="sm"
-                            onClick={() => setIsUploadDialogOpen(true)}
-                            className="h-7 px-2 text-xs"
-                        >
-                            <Upload className="h-3 w-3 mr-1" />
-                            Upload
-                        </Button>
-                    </div>
-                </div>
-            </Card>
+                </Card>
 
-            {/* Projects List */}
-            <ProjectList
-                project={projects}
-                selectedProject={selectedProject}
-                onSelectProject={handleProjectClick}
-            />
+                {/* Projects List */}
+                <ProjectList
+                    project={projects}
+                    selectedProject={selectedProject}
+                    onSelectProject={handleProjectClick}
+                />
+            </div>
 
             {/* Upload Dialog */}
             <Dialog open={isUploadDialogOpen} onOpenChange={setIsUploadDialogOpen}>

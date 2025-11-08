@@ -45,7 +45,7 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
   },
   {
     id: 'aop',
-    label: 'AOP - Annual Operating Plan',
+    label: 'AOP',
     route: '/aop',
     type: 'link'
   },

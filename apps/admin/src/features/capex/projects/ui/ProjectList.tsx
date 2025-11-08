@@ -7,12 +7,14 @@ interface ProjectListProps {
     project?: AopProject[];
     selectedProject: AopProject | null;
     onSelectProject: (project: AopProject) => void;
+    additionalActions?: React.ReactNode;
 }
 
 export function ProjectList({
     project = [],
     selectedProject,
     onSelectProject,
+    additionalActions,
 }: ProjectListProps) {
   // Ensure project is always an array
   const safeProjects = Array.isArray(project) ? project : [];
@@ -125,12 +127,15 @@ export function ProjectList({
           </div>
         </div>
 
-        {/* Right: Info + count */}
-        <div className="flex items-center gap-2">
-          <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
-          <p className={linearTokens.text.body.small}>
-            {totalCount} {totalCount === safeProjects.length ? 'projects' : `of ${safeProjects.length} projects`}
-          </p>
+        {/* Right: Info + count + additional actions */}
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
+            <p className={linearTokens.text.body.small}>
+              {totalCount} {totalCount === safeProjects.length ? 'projects' : `of ${safeProjects.length} projects`}
+            </p>
+          </div>
+          {additionalActions}
         </div>
       </div>
 

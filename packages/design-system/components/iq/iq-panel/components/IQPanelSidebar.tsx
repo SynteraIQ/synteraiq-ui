@@ -79,7 +79,7 @@ export const IQPanelSidebar = ({ position = 'right' }: IQPanelSidebarProps) => {
                 "xl:bg-muted/10 xl:relative xl:shadow-none",
                 "xl:transition-all xl:duration-300 xl:ease-in-out",
                 isOpen
-                    ? "xl:w-[320px] 2xl:w-[360px] 3xl:w-[400px] xl:translate-x-0 xl:opacity-100"
+                    ? "xl:w-[360px] 2xl:w-[420px] 3xl:w-[480px] xl:translate-x-0 xl:opacity-100"
                     : `xl:w-0 ${position === 'left' ? 'xl:border-r-0' : 'xl:border-l-0'} xl:overflow-hidden xl:opacity-0`,
                 // Mobile: overlay behavior with enhanced animation
                 "bg-background fixed top-0 bottom-0 w-full max-w-md z-50",
@@ -97,14 +97,14 @@ export const IQPanelSidebar = ({ position = 'right' }: IQPanelSidebarProps) => {
                 {/* Tab Header - Show on desktop based on showHeader, always show close on mobile */}
                 <When condition={showHeader}>
                     <div className="bg-background border-b">
-                        <div className="flex items-center justify-between px-3 py-2">
-                            <div className="flex gap-0.5">
+                        <div className="flex items-center justify-between p-4 pb-0">
+                            <div className="flex gap-1">
                                 {tabs.map((tab) => (
                                     <button
                                         key={tab.id}
                                         onClick={() => handleTabChange(tab)}
                                         className={cn(
-                                            "px-2.5 py-1.5 text-xs font-medium transition-colors relative",
+                                            "px-3 py-2 text-sm font-medium transition-colors relative",
                                             isActive(tab)
                                                 ? "text-foreground"
                                                 : "text-muted-foreground hover:text-foreground"
@@ -121,9 +121,9 @@ export const IQPanelSidebar = ({ position = 'right' }: IQPanelSidebarProps) => {
                                 variant="ghost"
                                 size="icon"
                                 onClick={onClose}
-                                className="h-5 w-5 p-0 hover:bg-muted rounded transition-colors"
+                                className="h-6 w-6 p-0 hover:bg-muted rounded transition-colors"
                             >
-                                <X className="h-3.5 w-3.5" />
+                                <X className="h-4 w-4" />
                             </Button>
                         </div>
                     </div>
@@ -131,15 +131,15 @@ export const IQPanelSidebar = ({ position = 'right' }: IQPanelSidebarProps) => {
 
                 {/* Mobile-only close button when header is hidden */}
                 <When condition={!showHeader}>
-                    <div className="xl:hidden bg-background border-b px-3 py-2">
+                    <div className="xl:hidden bg-background border-b p-4">
                         <div className="flex justify-end">
                             <Button
                                 variant="ghost"
                                 size="icon"
                                 onClick={onClose}
-                                className="h-5 w-5 p-0 hover:bg-muted rounded transition-colors"
+                                className="h-6 w-6 p-0 hover:bg-muted rounded transition-colors"
                             >
-                                <X className="h-3.5 w-3.5" />
+                                <X className="h-4 w-4" />
                             </Button>
                         </div>
                     </div>
@@ -147,7 +147,7 @@ export const IQPanelSidebar = ({ position = 'right' }: IQPanelSidebarProps) => {
 
                 {/* Tab Content */}
                 <div className="flex-1 overflow-y-auto">
-                    <div className="p-3">
+                    <div className="p-4">
                         {activeTab?.component}
                     </div>
                 </div>

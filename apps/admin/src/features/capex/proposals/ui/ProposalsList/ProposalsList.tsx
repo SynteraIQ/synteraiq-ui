@@ -17,7 +17,6 @@ interface ProposalsListProps {
   actions?: (proposal: Proposal) => React.ReactNode;
   onAskAboutProposal?: (proposal: Proposal) => void;
   onEditProposal?: (proposalId: string) => void;
-  additionalActions?: React.ReactNode;
 }
 
 export function ProposalsList({
@@ -26,8 +25,7 @@ export function ProposalsList({
   onSelectProposal,
   actions,
   onAskAboutProposal,
-  onEditProposal,
-  additionalActions
+  onEditProposal
 }: ProposalsListProps) {
 
   const router = useRouter();
@@ -268,11 +266,15 @@ export function ProposalsList({
   return (
     <div className="space-y-3">
       {/* Top Filter Bar (Linear-style) */}
-      {additionalActions && (
-        <div className="flex items-center justify-end gap-1.5">
-          {additionalActions}
+      <div className="flex items-center justify-between gap-3">
+        {/* Left: Info + count */}
+        <div className="flex items-center gap-2">
+          <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
+          <p className={linearTokens.text.body.small}>
+            {totalCount} proposals
+          </p>
         </div>
-      )}
+      </div>
 
       {/* Proposals Table (Linear-style infinite scroll) */}
       {safeProposals.length === 0 ? (

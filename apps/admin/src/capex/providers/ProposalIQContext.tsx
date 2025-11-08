@@ -26,12 +26,6 @@ interface ProposalIQContextType {
   handleProposalClick: (proposal: Proposal) => void;
   handleDetailsTabClick: () => void;
   setSelectedProposal: (proposal: Proposal | null) => void;
-  // Pagination
-  currentPage: number;
-  totalPages: number;
-  pageSize: number;
-  handlePageChange: (page: number) => void;
-  handlePageSizeChange: (pageSize: number) => void;
 }
 
 const ProposalIQContext = createContext<ProposalIQContextType | undefined>(undefined);
@@ -186,12 +180,6 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     handleProposalClick: iqState.handleItemClick,
     handleDetailsTabClick: iqState.handleDetailsTabClick,
     setSelectedProposal: iqState.setSelectedItem,
-    // Pagination (client-side - all data fetched)
-    currentPage: 1,
-    totalPages: 1,
-    pageSize: 100,
-    handlePageChange: () => {}, // No-op for now
-    handlePageSizeChange: () => {}, // No-op for now
   }), [
     proposals,
     filteredProposals,

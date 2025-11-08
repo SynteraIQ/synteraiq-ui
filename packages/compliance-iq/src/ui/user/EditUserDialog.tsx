@@ -75,13 +75,10 @@ export function EditUserDialog({
         }
     }, [user, setValue]);
 
-    // ✅ Reset form when dialog closes
-    useEffect(() => {
-        if (!open) {
-            reset(); // Reset form state
-            setSelectedRoleIds([]); // Clear selected roles
-        }
-    }, [open, reset]);
+    const handleRoleChange = (newRoleIds: string[]) => {
+        setSelectedRoleIds(newRoleIds);
+        setValue('role_ids', newRoleIds, { shouldValidate: true });
+    };
 
     const onSubmitForm = async (data: EditUserFormData) => {
         await onSubmit(data);

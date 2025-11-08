@@ -80,7 +80,7 @@ export function parseListResponse<T>(
   }
 
   // Extract pagination from meta.pagination
-  const pagination: any = result.meta?.pagination || {};
+  const pagination = result.meta?.pagination || {};
 
   return {
     items: result.data,

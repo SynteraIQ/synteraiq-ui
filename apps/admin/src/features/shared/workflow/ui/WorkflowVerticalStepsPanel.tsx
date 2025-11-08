@@ -1,4 +1,4 @@
-import { Loading, beautifyText, cn, Badge, Button, When } from "@synteraiq/design-system";
+import { Loading, beautifyText, cn, Badge, Button } from "@synteraiq/design-system";
 import { Check, Clock, X, Minus, CircleDot, AlertCircle, CalendarClock, UserCheck, XCircle, AlertTriangle, ExternalLink } from "lucide-react";
 import { useFetchWorkflowSteps } from "../api/useFetchWorkflowStatus";
 import { buildFormattedWorkflowSteps } from "../utils/step-utils";
@@ -11,9 +11,6 @@ import { WorkflowBadge } from "./WorkflowBadge";
 import { extractStringField } from "@/src/shared/utils/workflow-progress-utils";
 import { useRouter } from 'next/navigation';
 import { useFetchCrossUtilByProposal } from "@/src/features/capex/finance/cross-utilization/api/useFetchCrossUtilByProposal";
-import { ApprovalActions } from "@/src/features/capex/approvals/model/types";
-import { ProposalButton } from "@/src/features/capex/proposals/ui/ProposalButton";
-import { ProposalStatus } from "@/src/features/capex/proposals/model/types";
 
 function StepIcon({ status }: { status: WorkflowStatus }) {
     const style = getWorkflowStyle(status);
@@ -27,63 +24,23 @@ function StepIcon({ status }: { status: WorkflowStatus }) {
 
 }
 
-interface WorkflowVerticalStepsPanelProps {
-    workflowInstanceId?: string | null;
-    // Optional approval context (only provided on approvals pages)
-    selectedApproval?: any;
-    onApprovalAction?: (approval: any, action: any) => void;  // Accept any action type for flexibility
-    isApprovalsLoading?: boolean;
-}
-
-export const WorkflowVerticalStepsPanel = ({
-    workflowInstanceId,
-    selectedApproval,
-    onApprovalAction,
-    isApprovalsLoading = false
-}: WorkflowVerticalStepsPanelProps) => {
+export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowInstanceId?: string | null }) => {
     const router = useRouter();
     const { data: workflowResponse, isLoading, error } = useFetchWorkflowSteps(workflowInstanceId);
 
     const steps: WorkflowStep[] = useMemo(() => {
-        return buildFormattedWorkflowSteps(
-            workflowResponse?.steps,
-            undefined, // status
-            workflowResponse?.users_map // Pass users_map for assignment resolution
-        ) || [];
-    }, [workflowResponse?.steps, workflowResponse?.users_map]);
+        return buildFormattedWorkflowSteps(workflowResponse?.steps) || [];
+    }, [workflowResponse?.steps]);
 
-    // Find the current active pending approval step (first pending approval step)
-    const currentPendingApprovalStepId = useMemo(() => {
-        if (!steps || steps.length === 0) return null;
-
-        // Find the first approval step that is pending/waiting/running
-        const currentPendingStep = steps.find(step =>
-            step.step_type === 'approval' &&
-            (step.status === 'pending' || step.status === 'waiting' || step.status === 'running')
-        );
-
-        return currentPendingStep ? (currentPendingStep.step_id || currentPendingStep.id) : null;
-    }, [steps]);
-
-    // Check if this workflow has any cross-util steps
-    const hasCrossUtilSteps = useMemo(() => {
-        if (!steps || steps.length === 0) return false;
-        return steps.some(step =>
-            step.context?.metadata?.is_cross_util_step ||
-            step.metadata?.is_cross_util_step
-        );
-    }, [steps]);
-
-    // Fetch cross-util request ONLY if this proposal has cross-util steps
+    // Fetch cross-util request for this proposal (if it exists)
     const proposalId = workflowResponse?.entity_id;
     const { data: crossUtilRequest } = useFetchCrossUtilByProposal({
         proposalId: proposalId || '',
-        enabled: !!proposalId && hasCrossUtilSteps  // ✅ Only fetch if has cross-util steps
+        enabled: !!proposalId
     });
 
     console.log('🔍 WorkflowPanel:', {
         proposalId,
-        hasCrossUtilSteps,
         hasCrossUtilRequest: !!crossUtilRequest,
         crossUtilRequestId: crossUtilRequest?.id,
     });
@@ -196,11 +153,11 @@ export const WorkflowVerticalStepsPanel = ({
 
                             {/* Content */}
                             <div className="flex-1 min-w-0 space-y-2">
-                                {/* Step Name and Status */}
+                                {/* User and Role */}
                                 <div className="flex items-start justify-between">
                                     <div className="flex-1">
                                         <p className="text-md font-medium text-foreground">
-                                            {step.step_name}
+                                            {typeof buildStepName(step) === 'object' ? extractStringField(buildStepName(step)) : buildStepName(step)}
                                         </p>
                                     </div>
                                     
@@ -220,50 +177,6 @@ export const WorkflowVerticalStepsPanel = ({
                                             )}
                                         </div>
                                     )}
-                                </div>
-
-                                {/* Key Step Information - 4 core fields */}
-                                <div className="grid grid-cols-2 gap-2 text-xs">
-                                    {/* 1. Assignment Type */}
-                                    {step.assignment_type && (
-                                        <ListItem label="Assignment Type">
-                                            <Badge variant="outline" className="text-xs">
-                                                {step.assignment_type === 'user' && '👤 User'}
-                                                {step.assignment_type === 'business_role' && '💼 Business Role'}
-                                                {step.assignment_type === 'role' && '🔑 Platform Role'}
-                                                {step.assignment_type === 'dynamic' && '⚡ Dynamic'}
-                                                {step.assignment_type === 'none' && '🤖 System'}
-                                            </Badge>
-                                        </ListItem>
-                                    )}
-                                    
-                                    {/* 2. Assigned To */}
-                                    {step.assigned_to && (
-                                        <ListItem label="Assigned To">
-                                            <span className="font-medium">{step.assigned_to}</span>
-                                        </ListItem>
-                                    )}
-                                    
-                                    {/* 3. Performed By (for completed steps) */}
-                                    {step.status === 'completed' && step.actor_id && (
-                                        <ListItem label="Performed By">
-                                            <div className="flex items-center gap-1">
-                                                <UserCheck className="h-3 w-3 text-green-600" />
-                                                <span>{workflowResponse?.users_map?.[step.actor_id]?.name || 'Unknown'}</span>
-                                            </div>
-                                        </ListItem>
-                                    )}
-                                    
-                                    {/* 4. Step Type */}
-                                    <ListItem label="Step Type">
-                                        <Badge variant="secondary" className="text-xs">
-                                            {step.step_type === 'trigger' && '🚀 Trigger'}
-                                            {step.step_type === 'approval' && '✅ Approval'}
-                                            {step.step_type === 'automation' && '⚙️ Automation'}
-                                            {step.step_type === 'conditional' && '🔀 Conditional'}
-                                            {!['trigger', 'approval', 'automation', 'conditional'].includes(step.step_type || '') && step.step_type}
-                                        </Badge>
-                                    </ListItem>
                                 </div>
 
                                 {/* Completion Progress */}
@@ -293,47 +206,9 @@ export const WorkflowVerticalStepsPanel = ({
                                 )}
 
                                 <div className="flex grid grid-cols-1 xl:grid-cols-2 gap-2">
-                                    {/* Assigned To - Show who this step is assigned to */}
-                                    {step.status === 'pending' && step.context?.assigned_to_names && (
-                                        <ListItem label="Assigned To">
-                                            <div className="font-medium text-primary">
-                                                {Array.isArray(step.context.assigned_to_names)
-                                                    ? step.context.assigned_to_names.join(', ')
-                                                    : step.context.assigned_to_names}
-                                            </div>
-                                        </ListItem>
-                                    )}
-
-                                    {/* Business Role / Approval Level */}
-                                    {step.context?.step_config?.business_role_name && (
-                                        <ListItem label="Role">
-                                            <div className="font-medium">
-                                                {step.context.step_config.business_role_name}
-                                            </div>
-                                        </ListItem>
-                                    )}
-
-                                    {/* Approval Level Order */}
-                                    {step.context?.step_config?.level_order !== undefined && (
-                                        <ListItem label="Approval Level">
-                                            <div className="font-medium">
-                                                Level {step.context.step_config.level_order}
-                                            </div>
-                                        </ListItem>
-                                    )}
-
-                                    {/* Amount (if available) */}
-                                    {step.context?.amount && (
-                                        <ListItem label="Amount">
-                                            <div className="font-medium text-green-700 dark:text-green-400">
-                                                ₹{step.context.amount} Cr
-                                            </div>
-                                        </ListItem>
-                                    )}
-
                                     <ListItem label="Assigned On">
                                         <div className="space-y-0.5">
-                                            <div>{step.assigned_on_display || '-'}</div>
+                                            <div>{step.assigned_on_display || step.started_at_display || '-'}</div>
                                             {step.assigned_on_relative && (
                                                 <div className="text-[10px] text-muted-foreground/70">
                                                     {step.assigned_on_relative}
@@ -341,7 +216,7 @@ export const WorkflowVerticalStepsPanel = ({
                                             )}
                                         </div>
                                     </ListItem>
-
+                                    
                                     {/* Enhanced Completed/Approved By Info */}
                                     {step.status === 'completed' && step.completed_by_name ? (
                                         <ListItem label="Approved By">
@@ -349,15 +224,10 @@ export const WorkflowVerticalStepsPanel = ({
                                                 <UserCheck className="h-3 w-3 text-green-600" />
                                                 <div className="space-y-0.5">
                                                     <div>{step.completed_by_name}</div>
-                                                    {step.completed_at && (
+                                                    {step.completed_at_display && (
                                                         <div className="text-[10px] text-muted-foreground/70">
-                                                            {new Date(step.completed_at).toLocaleString('en-IN', {
-                                                                day: '2-digit',
-                                                                month: 'short',
-                                                                year: 'numeric',
-                                                                hour: '2-digit',
-                                                                minute: '2-digit'
-                                                            })}
+                                                            {step.completed_at_display}
+                                                            {step.completed_at_relative && ` • ${step.completed_at_relative}`}
                                                         </div>
                                                     )}
                                                 </div>
@@ -370,20 +240,11 @@ export const WorkflowVerticalStepsPanel = ({
                                                 <span>{extractStringField(step.approved_by)}</span>
                                             </div>
                                         </ListItem>
-                                    ) : step.status !== 'pending' && (
-                                        <ListItem label="Completed On">
-                                            {step.completed_at
-                                                ? new Date(step.completed_at).toLocaleString('en-IN', {
-                                                    day: '2-digit',
-                                                    month: 'short',
-                                                    year: 'numeric',
-                                                    hour: '2-digit',
-                                                    minute: '2-digit'
-                                                })
-                                                : '-'}
-                                        </ListItem>
+                                    ) : (
+                                        <ListItem label="Completed On">{step.completed_at_display || '-'}</ListItem>
                                     )}
 
+                                    {/* Step Context Info - Subtle display */}
                                     {/* Days Pending for active steps */}
                                     {step.status === 'pending' && step.days_pending !== undefined && step.days_pending > 0 && (
                                         <ListItem label="Days Pending">
@@ -392,6 +253,11 @@ export const WorkflowVerticalStepsPanel = ({
                                                 <span className="text-amber-600 font-medium">{step.days_pending}d</span>
                                             </div>
                                         </ListItem>
+                                    )}
+                                    
+                                    
+                                    {step.metadata?.eligible_approvers && step.metadata.eligible_approvers.length > 0 && (
+                                        <ListItem label="Eligible Approvers">{step.metadata.eligible_approvers.length} approver(s)</ListItem>
                                     )}
                                     
                                     {/* Rejection Reason */}
@@ -497,26 +363,9 @@ export const WorkflowVerticalStepsPanel = ({
                                     )}
 
                                     {Object.entries(step.metadata || {}).map(([key, value]) => {
-                                        // Skip fields that are already shown elsewhere or not useful
-                                        const fieldsToSkip = [
-                                            'amount',
-                                            'role',
-                                            'timeout_hours',
-                                            'eligible_approvers',
-                                            'is_cross_util_step',
-                                            'cross_util_request_id',
-                                            'cross_util_action',
-                                            'required_amount_display',
-                                            'shortfall_amount_display',
-                                            'business_role_name',
-                                            'description'
-                                        ];
-
-                                        if (fieldsToSkip.includes(key)) return null;
-
-                                        // Skip undefined, null, or empty values
-                                        if (value === undefined || value === null || value === '') return null;
-
+                                        // Skip amount field as it's shown at workflow level
+                                        if (key === 'amount') return null;
+                                        
                                         // Only render primitive values, skip objects/arrays
                                         if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
                                             // For objects, try to extract a meaningful string value
@@ -588,106 +437,22 @@ export const WorkflowVerticalStepsPanel = ({
                                             <span>Cross-Util #{(step.context?.metadata?.cross_util_request_id || '').slice(0, 8)}</span>
                                         </Button>
                                     )}
+                                    
+                                    {/* Workflow URL Link */}
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            router.push(`/approvals/finance/capex/workflow?workflow_run_id=${workflowInstanceId}&step_id=${step.step_id || step.id}`);
+                                        }}
+                                        className="h-6 px-2 text-xs text-primary hover:text-primary/80 gap-1"
+                                        title="View workflow details"
+                                    >
+                                        <ExternalLink className="h-3 w-3" />
+                                        <span>View Details</span>
+                                    </Button>
                                 </div>
-
-                                {/* Approval Actions - Show based on step status */}
-                                {step.step_type === 'approval' && selectedApproval && (
-                                    <>
-                                        {/* Release button - shown when step is on hold */}
-                                        {step.status === 'on_hold' && step.can_approve && (
-                                            <div className="mt-3 p-3 bg-amber-50 dark:bg-amber-950/20 rounded-lg border-2 border-amber-200 dark:border-amber-800">
-                                                <p className="text-xs font-semibold text-amber-700 dark:text-amber-400 mb-2">⏸️ On Hold - Ready to Release</p>
-                                                <div className="flex gap-2">
-                                                    <ProposalButton
-                                                        status={ProposalStatus.PENDING_APPROVAL}
-                                                        variant="default"
-                                                        className="text-xs h-8 flex-1 bg-blue-600 hover:bg-blue-700"
-                                                        onClick={() => {
-                                                            const approvalWithStepId = {
-                                                                ...selectedApproval,
-                                                                step_id: step.id,
-                                                                workflow_run_id: workflowInstanceId || selectedApproval.workflow_run_id
-                                                            };
-                                                            onApprovalAction?.(approvalWithStepId, ApprovalActions.RELEASE);
-                                                        }}
-                                                        disabled={isApprovalsLoading}
-                                                        useIcon={true}
-                                                    >
-                                                        Release
-                                                    </ProposalButton>
-                                                </div>
-                                            </div>
-                                        )}
-
-                                        {/* Approve/Reject/Hold buttons - shown when waiting for approval */}
-                                        {(step.status === 'waiting' || step.status === 'pending') && (step.can_approve || step.can_reject) && (
-                                            <div className="mt-3 p-3 bg-primary/5 rounded-lg border-2 border-primary/30">
-                                                <p className="text-xs font-semibold text-primary mb-2">⚡ Awaiting Your Approval</p>
-                                                <div className="flex gap-2">
-                                                    {step.can_approve && (
-                                                        <ProposalButton
-                                                            size="sm"
-                                                            status={ProposalStatus.APPROVED}
-                                                            variant="default"
-                                                            className="text-xs h-8 flex-1 bg-emerald-600 hover:bg-emerald-700"
-                                                            onClick={() => {
-                                                                // Create approval object with step run UUID and workflow_run_id
-                                                                const approvalWithStepId = {
-                                                                    ...selectedApproval,
-                                                                    step_id: step.id,  // Use step run UUID, not step definition name
-                                                                    workflow_run_id: workflowInstanceId || selectedApproval.workflow_run_id
-                                                                };
-                                                                onApprovalAction?.(approvalWithStepId, ApprovalActions.APPROVE);
-                                                            }}
-                                                            disabled={isApprovalsLoading}
-                                                            useIcon={true}
-                                                        >
-                                                            Approve
-                                                        </ProposalButton>
-                                                    )}
-                                                    {step.can_reject && (
-                                                        <ProposalButton
-                                                            status={ProposalStatus.REJECTED}
-                                                            variant="outline"
-                                                            className="text-xs h-8 flex-1 border-red-200 bg-red-50 text-red-700 hover:bg-red-100 dark:bg-red-950/20 dark:border-red-800 dark:text-red-400"
-                                                            onClick={() => {
-                                                                const approvalWithStepId = {
-                                                                    ...selectedApproval,
-                                                                    step_id: step.id,  // Use step run UUID, not step definition name
-                                                                    workflow_run_id: workflowInstanceId || selectedApproval.workflow_run_id
-                                                                };
-                                                                onApprovalAction?.(approvalWithStepId, ApprovalActions.REJECT);
-                                                            }}
-                                                            disabled={isApprovalsLoading}
-                                                            useIcon={true}
-                                                        >
-                                                            Reject
-                                                        </ProposalButton>
-                                                    )}
-                                                    {step.can_approve && (
-                                                        <ProposalButton
-                                                            status={ProposalStatus.ON_HOLD}
-                                                            variant="outline"
-                                                            className="text-xs h-8 flex-1 border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/20 dark:border-amber-800 dark:text-amber-400"
-                                                            onClick={() => {
-                                                                const approvalWithStepId = {
-                                                                    ...selectedApproval,
-                                                                    step_id: step.step_id || step.id,
-                                                                    workflow_run_id: workflowInstanceId || selectedApproval.workflow_run_id
-                                                                };
-                                                                onApprovalAction?.(approvalWithStepId, ApprovalActions.HOLD);
-                                                            }}
-                                                            disabled={isApprovalsLoading}
-                                                            useIcon={true}
-                                                        >
-                                                            Hold
-                                                        </ProposalButton>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        )}
-                                    </>
-                                )}
                             </div>
                         </div>
                     </div>

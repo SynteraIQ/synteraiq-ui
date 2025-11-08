@@ -38,11 +38,12 @@ import {
     Clock,
     UserX,
     AlertCircle,
+    ShieldCheck,
     Info,
     MoreVertical,
     UserCheck
 } from 'lucide-react';
-import { useRouter, usePathname } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
 import { useAuth } from '@/src/shared/providers/AuthContext';
 import { useFetchUsers } from '@/src/features/shared/users/api/use-fetch-users';
@@ -55,8 +56,8 @@ import { useFetchRoles } from '@/src/features/shared/auth/api/useFetchRoles';
 import { useMutateCreateUser } from '@/src/features/shared/users/api/use-mutate-create-user';
 import { useMutateInviteUser } from '@/src/features/shared/users/api/useMutateInviteUser';
 import { useMutateUpdateUser } from '@/src/features/shared/users/api/use-mutate-update-user';
+import { UserRolesDialog } from './UserRolesDialog';
 import { fetchClient } from '@/src/shared/utils/api-client';
-import { cn } from '@synteraiq/design-system/utils';
 
 
 interface UsersIQViewProps {
@@ -67,7 +68,6 @@ interface UsersIQViewProps {
 
 export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersIQViewProps) => {
     const router = useRouter();
-    const pathname = usePathname();
     const { slug } = useRequiredSlug();
     const { hasPermissions } = usePermissions();
     const { user: currentUser } = useAuth();
@@ -82,6 +82,8 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     const [showInviteUserDialog, setShowInviteUserDialog] = useState(false);
     const [showEditUserDialog, setShowEditUserDialog] = useState(false);
     const [selectedUser, setSelectedUser] = useState<User | null>(null);
+    const [showRolesDialog, setShowRolesDialog] = useState(false);
+    const [userForRoles, setUserForRoles] = useState<User | null>(null);
     const [userBusinessRoles, setUserBusinessRoles] = useState<Record<string, any[]>>({});
     const [loadingBusinessRoles, setLoadingBusinessRoles] = useState(false);
 
@@ -117,9 +119,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     } : undefined;
 
     // Fetch business roles for all visible users
-    // Use stringified user IDs to prevent infinite loop (users array reference changes on every render)
-    const userIdsString = useMemo(() => users.map(u => u.id).join(','), [users]);
-
     useEffect(() => {
         const fetchBusinessRoles = async () => {
             if (!users || users.length === 0) return;
@@ -157,8 +156,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         };
 
         fetchBusinessRoles();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [userIdsString]); // Only re-run when user IDs actually change, not on every render
+    }, [users]);
 
     // Workspaces removed - users are at account level only
 
@@ -173,28 +171,25 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         setShowEditUserDialog(true);
     };
 
-    // ✅ Central cleanup handler for Edit Dialog
-    const handleEditDialogClose = (open: boolean) => {
-        setShowEditUserDialog(open);
-        if (!open) {
-            // Clean up state when dialog closes
-            setSelectedUser(null);
-        }
+    const handleManageRoles = (user: User) => {
+        setUserForRoles(user);
+        setShowRolesDialog(true);
     };
-
+    
     const handleEditUserSubmit = async (formData: EditUserFormData) => {
         if (!selectedUser) return;
-
+        
         try {
             const updateData = {
                 first_name: formData.first_name,
                 last_name: formData.last_name,
                 role_ids: formData.role_ids
             };
-
+            
             await mutateUpdateUser.mutateAsync({ userId: selectedUser.id, data: updateData });
             toast.success("User updated successfully");
-            handleEditDialogClose(false); // Use cleanup handler
+            setShowEditUserDialog(false);
+            setSelectedUser(null);
             refetch();
         } catch (error: any) {
             console.error('Failed to update user:', error);
@@ -312,10 +307,31 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         }
     }, []);
 
-    // Use backend-provided display fields (backend formats, frontend displays)
-    const getDisplayDate = useCallback((displayField?: string, relativeField?: string) => {
-        // Prefer relative time display, fallback to formatted display, then 'Never'
-        return relativeField || displayField || 'Never';
+    // Format date
+    const formatDate = useCallback((date: string | null) => {
+        if (!date) return 'Never';
+        return new Date(date).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+        });
+    }, []);
+
+    // Format relative time
+    const formatRelativeTime = useCallback((date: string | null) => {
+        if (!date) return 'Never';
+
+        const now = new Date();
+        const then = new Date(date);
+        const diffMs = now.getTime() - then.getTime();
+        const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+        if (diffDays === 0) return 'Today';
+        if (diffDays === 1) return 'Yesterday';
+        if (diffDays < 7) return `${diffDays} days ago`;
+        if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
+        if (diffDays < 365) return `${Math.floor(diffDays / 30)} months ago`;
+        return `${Math.floor(diffDays / 365)} years ago`;
     }, []);
 
     const columns: LinearTableColumn<User>[] = [
@@ -398,56 +414,11 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         {
             key: 'last_login',
             label: 'Last Login',
-            render: (user: User) => {
-                const isSelf = currentUser ? (currentUser.user_id === user.id || currentUser.email === user.email) : false;
-                return (
-                    <div className="flex items-center justify-between gap-2">
-                        <div className="text-sm text-foreground/80">
-                            {getDisplayDate(user.last_login_at_display, user.last_login_at_relative)}
-                        </div>
-                        {/* Actions Dropdown */}
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    className="h-6 w-6 p-0 hover:bg-muted"
-                                    onClick={(e) => e.stopPropagation()}
-                                >
-                                    <MoreVertical className="h-3.5 w-3.5 text-muted-foreground" />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-40">
-                                <DropdownMenuItem
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleEditUser(user);
-                                    }}
-                                    className="text-xs cursor-pointer"
-                                >
-                                    <Edit2 className="h-3 w-3 mr-2" />
-                                    {isSelf ? "Edit Profile" : "Edit User"}
-                                </DropdownMenuItem>
-                                {!isSelf && (
-                                    <>
-                                        <DropdownMenuSeparator />
-                                        <DropdownMenuItem
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                handleDeleteUser(user);
-                                            }}
-                                            className="text-xs cursor-pointer text-destructive focus:text-destructive"
-                                        >
-                                            <Trash2 className="h-3 w-3 mr-2" />
-                                            Delete User
-                                        </DropdownMenuItem>
-                                    </>
-                                )}
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                    </div>
-                );
-            }
+            render: (user: User) => (
+                <div className="text-sm text-foreground/80">
+                    {formatRelativeTime(user.last_login_at)}
+                </div>
+            )
         }
     ];
 
@@ -484,64 +455,64 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
             id: 'stats',
             label: 'Statistics',
             component: (
-                <div className="p-3 space-y-3">
+                <div className="p-4 space-y-4">
                     <div>
-                        <h3 className="text-xs font-semibold text-foreground mb-2">User Statistics</h3>
-                        <div className="space-y-2">
-                            <Card className="p-2.5 border-border/20 rounded-lg hover:bg-muted/20 transition-colors">
+                        <h3 className="text-sm font-semibold text-foreground mb-3">User Statistics</h3>
+                        <div className="space-y-3">
+                            <Card className="p-3">
                                 <div className="flex items-center justify-between">
                                     <div>
-                                        <div className="text-[11px] text-muted-foreground/70">Total Users</div>
-                                        <div className="text-base font-semibold text-foreground mt-0.5">
+                                        <div className="text-xs text-muted-foreground">Total Users</div>
+                                        <div className="text-lg font-semibold text-foreground mt-0.5">
                                             {stats.total}
                                         </div>
                                     </div>
-                                    <Users className="h-3.5 w-3.5 text-primary/60" />
+                                    <Users className="h-4 w-4 text-primary" />
                                 </div>
                             </Card>
-                            <Card className="p-2.5 border-border/20 rounded-lg hover:bg-green-500/5 transition-colors">
+                            <Card className="p-3">
                                 <div className="flex items-center justify-between">
                                     <div>
-                                        <div className="text-[11px] text-muted-foreground/70">Active</div>
-                                        <div className="text-base font-semibold text-green-600 mt-0.5">
+                                        <div className="text-xs text-muted-foreground">Active</div>
+                                        <div className="text-lg font-semibold text-green-600 mt-0.5">
                                             {stats.active}
                                         </div>
                                     </div>
-                                    <CheckCircle className="h-3.5 w-3.5 text-green-600/60" />
+                                    <CheckCircle className="h-4 w-4 text-green-600" />
                                 </div>
                             </Card>
-                            <Card className="p-2.5 border-border/20 rounded-lg hover:bg-yellow-500/5 transition-colors">
+                            <Card className="p-3">
                                 <div className="flex items-center justify-between">
                                     <div>
-                                        <div className="text-[11px] text-muted-foreground/70">Pending</div>
-                                        <div className="text-base font-semibold text-yellow-600 mt-0.5">
+                                        <div className="text-xs text-muted-foreground">Pending</div>
+                                        <div className="text-lg font-semibold text-yellow-600 mt-0.5">
                                             {stats.pending}
                                         </div>
                                     </div>
-                                    <Clock className="h-3.5 w-3.5 text-yellow-600/60" />
+                                    <Clock className="h-4 w-4 text-yellow-600" />
                                 </div>
                             </Card>
-                            <Card className="p-2.5 border-border/20 rounded-lg hover:bg-muted/20 transition-colors">
+                            <Card className="p-3">
                                 <div className="flex items-center justify-between">
                                     <div>
-                                        <div className="text-[11px] text-muted-foreground/70">Inactive</div>
-                                        <div className="text-base font-semibold text-muted-foreground mt-0.5">
+                                        <div className="text-xs text-muted-foreground">Inactive</div>
+                                        <div className="text-lg font-semibold text-gray-600 mt-0.5">
                                             {stats.inactive}
                                         </div>
                                     </div>
-                                    <UserX className="h-3.5 w-3.5 text-muted-foreground/40" />
+                                    <UserX className="h-4 w-4 text-gray-600" />
                                 </div>
                             </Card>
                         </div>
                     </div>
 
                     <div>
-                        <h3 className="text-xs font-semibold text-foreground mb-2">Quick Actions</h3>
-                        <div className="space-y-1.5">
+                        <h3 className="text-sm font-semibold text-foreground mb-3">Quick Actions</h3>
+                        <div className="space-y-2">
                             <Button
                                 variant="outline"
                                 size="sm"
-                                className="w-full justify-start text-xs h-8 border-border/20 rounded-lg hover:bg-muted/40"
+                                className="w-full justify-start text-xs"
                                 onClick={handleInviteUser}
                             >
                                 <Mail className="h-3 w-3 mr-2" />
@@ -550,7 +521,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                             <Button
                                 variant="outline"
                                 size="sm"
-                                className="w-full justify-start text-xs h-8 border-border/20 rounded-lg hover:bg-muted/40"
+                                className="w-full justify-start text-xs"
                                 onClick={handleAddUser}
                             >
                                 <UserPlus className="h-3 w-3 mr-2" />
@@ -560,9 +531,9 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                     </div>
 
                     <div>
-                        <h3 className="text-xs font-semibold text-foreground mb-2">Current Search</h3>
+                        <h3 className="text-sm font-semibold text-foreground mb-3">Current Search</h3>
                         <div className="space-y-1">
-                            <p className="text-[11px] text-muted-foreground/70">
+                            <p className="text-xs text-muted-foreground">
                                 {searchQuery ? `Search: "${searchQuery}"` : 'No active search'}
                             </p>
                         </div>
@@ -573,38 +544,37 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     ];
 
     return (
-        <>
-            <IQPanelView
-                inputPlaceholder="Search users by name, email or role..."
-                quickActions={quickActions}
-            >
-                {/* Info Card - Linear style */}
-                <Alert className="bg-blue-500/5 border-blue-500/20 rounded-lg">
-                    <Info className="h-3.5 w-3.5 text-blue-600" />
-                    <AlertDescription className="text-xs text-muted-foreground/80">
+        <IQPanelView 
+            inputPlaceholder="Search users by name, email or role..."
+            quickActions={quickActions}
+        >
+                {/* Info Card */}
+                <Alert className={`${tokens.alert.info} border`}>
+                    <Info className="h-4 w-4" />
+                    <AlertDescription className={tokens.text.helperXs}>
                         Manage users, assign roles, and control access across your organization
                     </AlertDescription>
                 </Alert>
 
                 {/* Users Table */}
                 {isLoading ? (
-                    <Card className="p-10 text-center border-border/20 rounded-lg">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-3"></div>
-                        <p className="text-xs text-muted-foreground/70">Loading users...</p>
+                    <Card className="p-12 text-center">
+                        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary mx-auto mb-4"></div>
+                        <p className={tokens.text.helper}>Loading users...</p>
                     </Card>
                 ) : error ? (
-                    <Card className="p-8 text-center border-border/20 rounded-lg">
-                        <AlertCircle className="h-7 w-7 text-destructive mx-auto mb-3" />
-                        <p className="text-sm text-destructive mb-3">Failed to load users</p>
-                        <Button variant="outline" size="sm" className="h-8 text-xs rounded-lg" onClick={() => refetch()}>
+                    <Card className="p-8 text-center">
+                        <AlertCircle className="h-8 w-8 text-destructive mx-auto mb-4" />
+                        <p className="text-sm text-destructive">Failed to load users</p>
+                        <Button variant="outline" size="sm" className="mt-4" onClick={() => refetch()}>
                             Retry
                         </Button>
                     </Card>
                 ) : users.length === 0 ? (
-                    <Card className="p-10 text-center border-border/20 rounded-lg">
-                        <Users className="h-10 w-10 text-muted-foreground/40 mx-auto mb-3" />
-                        <h3 className="text-base font-semibold mb-1.5">No users yet</h3>
-                        <p className="text-xs text-muted-foreground/70 mb-5">
+                    <Card className="p-12 text-center">
+                        <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-50" />
+                        <h3 className="text-lg font-semibold mb-2">No users yet</h3>
+                        <p className="text-sm text-muted-foreground mb-6">
                             Get started by adding or inviting users to your organization
                         </p>
                         {hasPermissions(PERMISSIONS.USER.CREATE) && (
@@ -628,28 +598,93 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                         onRowClick={setSelectedUser}
                         selectedItem={selectedUser}
                         getItemId={(user) => user.id}
+                        renderRowActions={(user) => {
+                            const isSelf = currentUser ? (currentUser.user_id === user.id || currentUser.email === user.email) : false;
+                            return (
+                                <div className="flex items-center gap-1">
+                                    {/* Primary Action: Manage Roles - Always Visible */}
+                                    {hasPermissions(PERMISSIONS.ROLE.ASSIGN) && (
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleManageRoles(user);
+                                            }}
+                                            className="h-7 px-2.5 text-xs font-medium text-purple-600 hover:bg-purple-50 hover:text-purple-700 dark:text-purple-400 dark:hover:bg-purple-950/50 dark:hover:text-purple-300"
+                                            title="Manage Roles"
+                                        >
+                                            <div className="relative mr-1.5">
+                                                <ShieldCheck className="h-3.5 w-3.5" />
+                                                {user.roles && user.roles.length > 0 && (
+                                                    <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-purple-600 text-[9px] font-bold text-white dark:bg-purple-500">
+                                                        {user.roles.length}
+                                                    </span>
+                                                )}
+                                            </div>
+                                            Roles
+                                        </Button>
+                                    )}
+                                    
+                                    {/* Secondary Actions: Edit/Delete - Hidden in Menu */}
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                className="h-6 w-6 p-0 hover:bg-muted"
+                                                onClick={(e) => e.stopPropagation()}
+                                            >
+                                                <MoreVertical className="h-3.5 w-3.5 text-muted-foreground" />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end" className="w-40">
+                                            <DropdownMenuItem
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleEditUser(user);
+                                                }}
+                                                className="text-xs cursor-pointer"
+                                            >
+                                                <Edit2 className="h-3 w-3 mr-2" />
+                                                {isSelf ? "Edit Profile" : "Edit User"}
+                                            </DropdownMenuItem>
+                                            {!isSelf && (
+                                                <>
+                                                    <DropdownMenuSeparator />
+                                                    <DropdownMenuItem
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            handleDeleteUser(user);
+                                                        }}
+                                                        className="text-xs cursor-pointer text-destructive focus:text-destructive"
+                                                    >
+                                                        <Trash2 className="h-3 w-3 mr-2" />
+                                                        Delete User
+                                                    </DropdownMenuItem>
+                                                </>
+                                            )}
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </div>
+                            );
+                        }}
                     />
                 )}
             
             {/* Add User Dialog */}
             <AddUserDialog
                 open={showAddUserDialog}
-                onOpenChange={(open) => {
-                    setShowAddUserDialog(open);
-                    // No cleanup needed - no selected item
-                }}
+                onOpenChange={setShowAddUserDialog}
                 onSubmit={handleAddUserSubmit}
                 roles={roles}
                 isLoading={mutateCreateUser.isPending}
             />
-
+            
             {/* Invite User Dialog */}
             <InviteUserDialog
                 open={showInviteUserDialog}
-                onOpenChange={(open) => {
-                    setShowInviteUserDialog(open);
-                    // No cleanup needed - no selected item
-                }}
+                onOpenChange={setShowInviteUserDialog}
                 onSubmit={handleInviteUserSubmit}
                 roles={roles}
                 isLoading={mutateInviteUser.isPending}
@@ -660,7 +695,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                 <>
                     <EditUserDialog
                         open={showEditUserDialog}
-                        onOpenChange={handleEditDialogClose}
+                        onOpenChange={setShowEditUserDialog}
                         onSubmit={handleEditUserSubmit}
                         user={selectedUser}
                         roles={roles}
@@ -669,8 +704,17 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                     />
                 </>
             )}
+
+            {/* User Roles Dialog */}
+            <UserRolesDialog
+                user={userForRoles}
+                isOpen={showRolesDialog}
+                onClose={() => {
+                    setShowRolesDialog(false);
+                    setUserForRoles(null);
+                }}
+            />
         </IQPanelView>
-        </>
     );
 };
 

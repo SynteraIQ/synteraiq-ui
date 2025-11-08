@@ -25,9 +25,6 @@ import {
   Bot,
   Database,
   FileText,
-  UserCheck,
-  UserCog,
-  ScrollText,
   LucideIcon
 } from 'lucide-react';
 
@@ -53,20 +50,17 @@ const ICON_MAP: Record<string, LucideIcon> = {
   'building-2': Building2,  // Workspaces/Business Units
   'building2': Building2,   // Alias
   'network': Network,       // Departments
-  'users': Users,           // Users/People
-  'shield': Shield,         // Platform Roles & Permissions
+  'users': Users,           // Users
+  'shield': Shield,         // Roles & Permissions
   'home': Home,            // Home (legacy)
   'layout-dashboard': LayoutDashboard,  // Dashboard/AI Insights
   'briefcase': Briefcase,  // Business Units (account level)
   'git-branch': GitBranch, // Workflows
   'plug': Plug,            // Integrations
   'play-circle': PlayCircle, // Workflow Runs
-  'bot': Bot,              // AI Assistants/Agents
+  'bot': Bot,              // AI Agents
   'database': Database,    // AI Models
   'file-text': FileText,   // AI Prompts
-  'user-check': UserCheck, // Business Roles
-  'user-cog': UserCog,     // Role Mappings/Assignments
-  'scroll-text': ScrollText, // Audit logs
 };
 
 /**
@@ -115,28 +109,21 @@ export function getPlaybookIconElement(name?: string, className: string = "h-4 w
  * Maps module IDs to icon names for consistent usage
  */
 const ACCOUNT_MODULE_ICONS: Record<string, string> = {
-  'overview': 'sparkles',           // Insights (violet)
-  'manage-assistants': 'bot',       // Manage Assistants (cyan)
+  'overview': 'layout-dashboard',
   'business-units': 'briefcase',
-  'workspaces': 'briefcase',
   'departments': 'network',
-  'people': 'users',                // People (indigo)
-  'playbooks': 'sparkles',          // Legacy - AI assistants
-  'workflows': 'git-branch',        // Workflows (blue)
-  'workflow-runs': 'play-circle',   // Runs (green)
-  'approvals': 'user-check',        // Approvals
-  'integrations': 'plug',           // Integrations (orange)
+  'playbooks': 'sparkles',
+  'workflows': 'git-branch',
+  'workflow-runs': 'play-circle',
+  'integrations': 'plug',
   'agents': 'bot',
   'models': 'database',
   'prompts': 'file-text',
   'users': 'users',
-  'platform-roles': 'shield',       // Platform Roles (blue shield)
-  'business-roles': 'user-cog',     // Business Roles (purple user-cog)
-  'roles': 'shield',                // Legacy - defaults to shield
-  'role-mappings': 'user-check',
+  'roles': 'shield',
   'settings': 'shield',
-  'audit': 'scroll-text',           // Audit (gray scroll)
-  'bu-overview': 'briefcase',
+  'audit': 'shield',
+  'bu-overview': 'briefcase',      // Business Unit overview uses briefcase
   'bu-departments': 'network',
 };
 

@@ -11,45 +11,40 @@
 import type { PlaybookSubNavTab } from '@synteraiq/design-system';
 
 /**
- * CapExIQ Submenu Tabs (V2)
- * Order: Overview → Setup → Workflow → Tracking
- *
- * Landing: Overview (dashboard/summary)
- *
- * Phase 1: Setup & Planning
- * - Approval Chains: Configure DOP (Delegation of Power)
- * - AOP: Import Annual Operating Plan + Manage Projects (MERGED)
- *
- * Phase 2: Workflow
- * - Proposals: Create funding requests
- * - Approvals: Approve/track proposals
- *
- * Phase 3: Tracking & Optimization
- * - Budget: Monitor spend vs. plan
- * - Cross-Utilization: Share assets across organization
+ * CapExIQ Submenu Tabs (V2 - Grouped)
+ * Core workflow-focused navigation
  */
 export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
-  // Landing Page
   {
-    id: 'overview',
-    label: 'Overview',
+    id: 'ai-insights',
+    label: 'AI Insights',
     route: '',
-    type: 'link'
-  },
-  // Setup & Planning
-  {
-    id: 'approval-chains',
-    label: 'Approval Chains',
-    route: '/approval-matrices',
     type: 'link'
   },
   {
     id: 'aop',
-    label: 'AOP',
+    label: 'AOP Upload',
     route: '/aop',
     type: 'link'
   },
-  // Workflow
+  {
+    id: 'budget',
+    label: 'Budget',
+    route: '/budget',
+    type: 'link'
+  },
+  {
+    id: 'projects',
+    label: 'Projects',
+    route: '/projects',
+    type: 'link'
+  },
+  {
+    id: 'approval-matrices',
+    label: 'Approval Matrices',
+    route: '/approval-matrices',
+    type: 'link'
+  },
   {
     id: 'proposals',
     label: 'Proposals',
@@ -60,13 +55,6 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
     id: 'approvals',
     label: 'Approvals',
     route: '/approvals',
-    type: 'link'
-  },
-  // Tracking & Optimization
-  {
-    id: 'budget',
-    label: 'Budget',
-    route: '/budget',
     type: 'link'
   },
   {

@@ -1,14 +1,14 @@
 /**
  * SubNav Component
- *
+ * 
  * Generic Linear-style horizontal tab navigation
  * Reusable for any section: playbooks, access control, settings, etc.
- *
+ * 
  * Design Principles:
  * - Clean, minimal Linear aesthetic matching PlaybookSubNav
- * - Token-based styling for consistency
- * - Supports both 'compact' and 'default' variants
- * - Optional accent color theming
+ * - Uses Button components for polished look
+ * - Active state with shadow and color
+ * - Smooth hover transitions
  * - Framework-agnostic (no Next.js dependencies)
  */
 
@@ -16,7 +16,6 @@
 
 import { Button } from '../ui/Button/Button';
 import { cn } from '../../../utils';
-import { getSubNavClasses, subNavTokens } from './SubNavTokens';
 
 export interface SubNavTab {
   key: string;
@@ -32,43 +31,33 @@ export interface SubNavProps {
   onNavigate?: (href: string) => void;
   className?: string;
   ariaLabel?: string;
-  variant?: 'compact' | 'default'; // Styling variant
-  accentColor?: string; // Optional accent color for active state (e.g., '#8b5cf6')
 }
 
 /**
  * SubNav - Generic horizontal tab navigation matching PlaybookSubNav style
- *
+ * 
  * @example
  * ```tsx
- * // Default variant (spacious)
- * <SubNav
+ * const tabs = [
+ *   { key: 'overview', label: 'Overview', href: '/overview' },
+ *   { key: 'settings', label: 'Settings', href: '/settings', badge: '3' },
+ * ];
+ * 
+ * <SubNav 
  *   tabs={tabs}
  *   currentPath={pathname}
  *   onNavigate={(href) => router.push(href)}
- * />
- *
- * // Compact variant (like PlaybookSubNav)
- * <SubNav
- *   tabs={tabs}
- *   currentPath={pathname}
- *   onNavigate={(href) => router.push(href)}
- *   variant="compact"
- *   accentColor="#8b5cf6"
+ *   ariaLabel="Settings Navigation"
  * />
  * ```
  */
-export const SubNav = ({
-  tabs,
-  currentPath = '',
-  onNavigate,
+export const SubNav = ({ 
+  tabs, 
+  currentPath = '', 
+  onNavigate, 
   className,
-  ariaLabel = 'Navigation',
-  variant = 'default',
-  accentColor,
+  ariaLabel = 'Navigation'
 }: SubNavProps) => {
-  const classes = getSubNavClasses(variant);
-
   const handleNavigate = (href: string) => {
     if (onNavigate) {
       onNavigate(href);
@@ -82,54 +71,11 @@ export const SubNav = ({
     return currentPath === href;
   };
 
-  // For compact variant, use plain buttons
-  if (variant === 'compact') {
-    return (
-      <div className={cn(classes.container, className)}>
-        <nav className={classes.nav} aria-label={ariaLabel}>
-          {tabs.map((tab) => {
-            const active = isActive(tab.href);
-            return (
-              <button
-                key={tab.key}
-                onClick={() => handleNavigate(tab.href)}
-                className={cn(
-                  classes.button,
-                  'whitespace-nowrap',
-                  active ? classes.buttonActive : classes.buttonDefault
-                )}
-                style={active && accentColor ? {
-                  color: accentColor,
-                  backgroundColor: `${accentColor}15`
-                } : undefined}
-                title={tab.description}
-                aria-current={active ? 'page' : undefined}
-              >
-                {tab.label}
-                {tab.badge !== undefined && (
-                  <span className={cn(
-                    'ml-1.5 text-[10px] px-1.5 py-0.5 rounded-full font-semibold',
-                    active && accentColor
-                      ? 'bg-background/20 text-background'
-                      : 'bg-muted text-muted-foreground'
-                  )}>
-                    {tab.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
-      </div>
-    );
-  }
-
-  // Default variant - uses Button component
   return (
-    <div className={cn(classes.container, 'sticky top-0 z-20', className)}>
+    <div className={cn('border-b border-border/60 bg-background sticky top-0 z-20', className)}>
       <div className="px-6">
-        <div className="flex items-center overflow-x-auto scrollbar-hide">
-          <nav className={classes.nav} aria-label={ariaLabel}>
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
+          <nav className="flex items-center gap-1.5" aria-label={ariaLabel}>
             {tabs.map((tab) => {
               const active = isActive(tab.href);
               return (
@@ -138,9 +84,10 @@ export const SubNav = ({
                   variant={active ? 'default' : 'ghost'}
                   size="sm"
                   className={cn(
-                    classes.button,
-                    'whitespace-nowrap',
-                    active ? classes.buttonActive : classes.buttonDefault
+                    'px-3.5 text-xs font-medium whitespace-nowrap transition-all',
+                    active 
+                      ? 'shadow-sm' 
+                      : 'hover:bg-accent/50 text-muted-foreground hover:text-foreground'
                   )}
                   onClick={() => handleNavigate(tab.href)}
                   title={tab.description}
@@ -150,8 +97,8 @@ export const SubNav = ({
                   {tab.badge !== undefined && (
                     <span className={cn(
                       'ml-1.5 text-[10px] px-1.5 py-0.5 rounded-full font-semibold',
-                      active
-                        ? 'bg-background/20 text-background'
+                      active 
+                        ? 'bg-background/20 text-background' 
                         : 'bg-muted text-muted-foreground'
                     )}>
                       {tab.badge}

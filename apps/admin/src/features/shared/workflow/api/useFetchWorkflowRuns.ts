@@ -103,7 +103,7 @@ export const useFetchWorkflowRuns = (filters: WorkflowRunsFilters = {}) => {
       params.append('page_size', page_size.toString());
 
       const queryString = params.toString();
-      const url = `/workflows/runs/search${queryString ? `?${queryString}` : ''}`;
+      const url = `/workflows/runs${queryString ? `?${queryString}` : ''}`;
 
       const response = await fetchClient(url, {
         timeout: 20000,

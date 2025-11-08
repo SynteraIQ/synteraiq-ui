@@ -159,15 +159,12 @@ export async function handleApiError(
     };
   }
 ): Promise<BackendError> {
-  // Type guard for error object
-  const errorObj = error as any;
-  
   // If it's already a processed error, use it
-  const backendError: BackendError = errorObj.detail 
-    ? errorObj 
+  const backendError: BackendError = error.detail 
+    ? error 
     : { 
-        message: errorObj.message || defaultMessage,
-        detail: { message: errorObj.message || defaultMessage }
+        message: error.message || defaultMessage,
+        detail: { message: error.message || defaultMessage }
       } as BackendError;
   
   // Log error for debugging

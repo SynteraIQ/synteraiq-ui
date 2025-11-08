@@ -8,55 +8,31 @@
 
 import { useState, useMemo, useCallback } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { LinearTable, type LinearTableColumn, Button, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, IQPanelView, type IQPanelSidebarTab, Card, AddButton, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@synteraiq/design-system';
-import { Plus, UserCheck, Edit, Trash2, MoreVertical, Users, Shield, Key, Info, AlertTriangle } from 'lucide-react';
+import { LinearTable, type LinearTableColumn, Button, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, IQPanelView, type IQPanelSidebarTab, Card, AddButton, AccessControlSubNav } from '@synteraiq/design-system';
+import { Plus, UserCheck, Edit, Trash2, MoreVertical, Users, Shield, Key, Info } from 'lucide-react';
 import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
 import { useFetchBusinessRoles } from '@/src/features/shared/business-roles/api/useFetchBusinessRoles';
-import { useDeleteBusinessRole } from '@/src/features/shared/business-roles/api/useDeleteBusinessRole';
 import { CreateBusinessRoleDialog } from '@/src/features/shared/business-roles/ui/CreateBusinessRoleDialog/CreateBusinessRoleDialog';
 import { EditBusinessRoleDialog } from '@/src/features/shared/business-roles/ui/EditBusinessRoleDialog/EditBusinessRoleDialog';
 import { AssignUsersDialog } from '@/src/features/shared/business-roles/ui/AssignUsersDialog/AssignUsersDialog';
 import type { BusinessRole } from '@/src/features/shared/business-roles/model/types';
-import { useDialogState, useDialogToggle } from '@/src/shared/hooks/useDialogState';
-import { toast } from 'sonner';
 
 export const BusinessRolesIQView = () => {
   const { slug } = useRequiredSlug();
   const router = useRouter();
   const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState('');
-
-  // Dialog state management with auto-cleanup
-  const createDialog = useDialogToggle();
-  const editDialog = useDialogState<BusinessRole>();
-  const assignDialog = useDialogState<BusinessRole>();
-  const deleteDialog = useDialogState<BusinessRole>();
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [roleToEdit, setRoleToEdit] = useState<BusinessRole | null>(null);
+  const [roleToAssignUsers, setRoleToAssignUsers] = useState<BusinessRole | null>(null);
 
   // Fetch business roles
-  const { data: businessRoles = [], isLoading, error, refetch } = useFetchBusinessRoles();
-
-  // Delete mutation
-  const deleteMutation = useDeleteBusinessRole();
+  const { data: businessRoles = [], isLoading, error } = useFetchBusinessRoles();
 
   // Handle create role
   const handleCreateRole = useCallback(() => {
-    createDialog.handleOpen();
-  }, [createDialog]);
-
-  // Handle delete confirm
-  const handleDeleteConfirm = useCallback(async () => {
-    if (!deleteDialog.selectedItem) return;
-
-    try {
-      await deleteMutation.mutateAsync(deleteDialog.selectedItem.id);
-      toast.success('Business role deleted successfully');
-      deleteDialog.handleClose();
-      refetch();
-    } catch (error: any) {
-      console.error('Failed to delete business role:', error);
-      toast.error(error.message || 'Failed to delete business role');
-    }
-  }, [deleteDialog, deleteMutation, refetch]);
+    setIsCreateDialogOpen(true);
+  }, []);
 
   // Quick actions for chat
   const quickActions = useMemo(() => {
@@ -197,6 +173,49 @@ export const BusinessRolesIQView = () => {
       ),
     },
     {
+      key: 'user_count',
+      label: 'Users',
+      render: (role: BusinessRole) => (
+        <div className="flex items-center gap-1.5">
+          <Users className="h-3.5 w-3.5 text-muted-foreground" />
+          <span className="text-sm font-medium">
+            {role.user_count ?? 0}
+          </span>
+        </div>
+      ),
+    },
+    {
+      key: 'scope',
+      label: 'Scope',
+      render: (role: BusinessRole) => (
+        <Badge variant="outline" className="text-xs capitalize">
+          {role.scope}
+        </Badge>
+      ),
+    },
+    {
+      key: 'category',
+      label: 'Category',
+      render: (role: BusinessRole) => (
+        <span className="text-sm text-foreground/80 capitalize">
+          {role.category || '—'}
+        </span>
+      ),
+    },
+    {
+      key: 'playbook',
+      label: 'Playbook',
+      render: (role: BusinessRole) => (
+        role.playbook ? (
+          <Badge variant="outline" className="text-xs">
+            {role.playbook.name}
+          </Badge>
+        ) : (
+          <span className="text-xs text-muted-foreground italic">Global</span>
+        )
+      ),
+    },
+    {
       key: 'description',
       label: 'Description',
       render: (role: BusinessRole) => (
@@ -227,6 +246,11 @@ export const BusinessRolesIQView = () => {
 
   return (
     <>
+      <AccessControlSubNav 
+        slug={slug}
+        currentPath={pathname}
+        onNavigate={(href) => router.push(href)}
+      />
       <IQPanelView
         quickActions={quickActions}
         sidebarTabs={sidebarTabs}
@@ -241,7 +265,7 @@ export const BusinessRolesIQView = () => {
               Manage organizational roles for approval workflows
             </p>
           </div>
-          <AddButton onClick={createDialog.handleOpen}>
+          <AddButton onClick={() => setIsCreateDialogOpen(true)}>
             New Role
           </AddButton>
         </div>
@@ -253,24 +277,19 @@ export const BusinessRolesIQView = () => {
           searchFields={['code', 'name', 'description', 'category']}
           renderRowActions={(role: BusinessRole) => (
             <div className="flex items-center gap-1">
-              {/* Prominent: Users (with badge) - Same pattern as Departments/Workspaces */}
+              {/* Prominent: Users (with badge) - Same pattern as Roles page */}
             <Button
               variant="ghost"
               size="sm"
               onClick={(e) => {
                 e.stopPropagation();
-                assignDialog.handleOpen(role);
+                setRoleToAssignUsers(role);
               }}
-              className="h-7 px-2.5 text-xs font-medium text-green-600 hover:bg-green-50 hover:text-green-700 dark:text-green-400 dark:hover:bg-green-950/50 dark:hover:text-green-300"
+              className="h-7 px-2.5 text-xs font-medium text-teal-600 hover:bg-teal-50 hover:text-teal-700"
               title="Assign Users"
             >
               <div className="relative mr-1.5">
                 <Users className="h-3.5 w-3.5" />
-                {role.user_count !== undefined && role.user_count > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-green-600 text-[9px] font-bold text-white dark:bg-green-500">
-                    {role.user_count}
-                  </span>
-                )}
               </div>
               Users
             </Button>
@@ -291,7 +310,7 @@ export const BusinessRolesIQView = () => {
                   <DropdownMenuItem
                     onClick={(e) => {
                       e.stopPropagation();
-                      editDialog.handleOpen(role);
+                      setRoleToEdit(role);
                     }}
                     className="text-xs cursor-pointer"
                   >
@@ -302,7 +321,8 @@ export const BusinessRolesIQView = () => {
                   <DropdownMenuItem
                     onClick={(e) => {
                       e.stopPropagation();
-                      deleteDialog.handleOpen(role);
+                      // TODO: Delete confirmation
+                      console.log('Delete:', role.code);
                     }}
                     className="text-xs cursor-pointer text-destructive focus:text-destructive"
                   >
@@ -317,73 +337,25 @@ export const BusinessRolesIQView = () => {
 
         {/* Create Dialog */}
         <CreateBusinessRoleDialog
-          open={createDialog.isOpen}
-          onOpenChange={createDialog.handleDialogChange}
+          isOpen={isCreateDialogOpen}
+          onClose={() => setIsCreateDialogOpen(false)}
         />
 
         {/* Edit Dialog */}
-        <EditBusinessRoleDialog
-          open={editDialog.isOpen}
-          onOpenChange={editDialog.handleDialogChange}
-          role={editDialog.selectedItem}
-        />
+        {roleToEdit && (
+          <EditBusinessRoleDialog
+            isOpen={!!roleToEdit}
+            onClose={() => setRoleToEdit(null)}
+            role={roleToEdit}
+          />
+        )}
 
         {/* Assign Users Dialog */}
         <AssignUsersDialog
-          role={assignDialog.selectedItem}
-          open={assignDialog.isOpen}
-          onOpenChange={assignDialog.handleDialogChange}
+          role={roleToAssignUsers}
+          isOpen={!!roleToAssignUsers}
+          onClose={() => setRoleToAssignUsers(null)}
         />
-
-        {/* Delete Confirmation Dialog */}
-        <Dialog open={deleteDialog.isOpen} onOpenChange={deleteDialog.handleDialogChange}>
-          <DialogContent className="sm:max-w-[425px]">
-            <DialogHeader>
-              <div className="flex items-center gap-3">
-                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-destructive/10 flex items-center justify-center">
-                  <AlertTriangle className="h-5 w-5 text-destructive" />
-                </div>
-                <div>
-                  <DialogTitle className="text-base">Delete Business Role</DialogTitle>
-                  <DialogDescription className="text-sm mt-1">
-                    This action cannot be undone.
-                  </DialogDescription>
-                </div>
-              </div>
-            </DialogHeader>
-            <div className="py-4">
-              <p className="text-sm text-muted-foreground">
-                Are you sure you want to delete <span className="font-semibold text-foreground">"{deleteDialog.selectedItem?.name}"</span>{' '}
-                <span className="font-mono text-xs">({deleteDialog.selectedItem?.code})</span>?
-              </p>
-              {deleteDialog.selectedItem?.user_count && deleteDialog.selectedItem.user_count > 0 && (
-                <div className="mt-3 p-3 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 rounded-md">
-                  <p className="text-xs text-amber-800 dark:text-amber-300">
-                    <span className="font-semibold">Warning:</span> This role has {deleteDialog.selectedItem.user_count} user(s) assigned. Deleting it will remove all user assignments.
-                  </p>
-                </div>
-              )}
-            </div>
-            <DialogFooter>
-              <Button
-                variant="outline"
-                onClick={() => deleteDialog.handleClose()}
-                disabled={deleteMutation.isPending}
-                className="h-9 text-sm"
-              >
-                Cancel
-              </Button>
-              <Button
-                variant="destructive"
-                onClick={handleDeleteConfirm}
-                disabled={deleteMutation.isPending}
-                className="h-9 text-sm"
-              >
-                {deleteMutation.isPending ? 'Deleting...' : 'Delete Role'}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
       </div>
       </IQPanelView>
     </>

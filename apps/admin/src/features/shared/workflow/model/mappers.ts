@@ -15,9 +15,7 @@ export const mapWorkflowStatusToProposalStatus = (status: WorkflowStatus): Propo
         case WorkflowStatus.SKIPPED:
             return ProposalStatus.SKIPPED;
         case WorkflowStatus.WAITING:
-            return ProposalStatus.PENDING_APPROVAL;
         case WorkflowStatus.PAUSED:
-        case WorkflowStatus.ON_HOLD:
             return ProposalStatus.ON_HOLD;
         default:
             return undefined

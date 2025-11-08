@@ -87,7 +87,7 @@ export function useWorkflowExecution(
                     executionStatus: stepStatus.status,
                     executionLabel: statusMapping?.label, // Custom label if mapped
                     executionVariant: statusMapping?.variant, // Custom variant if mapped
-                    executionTooltip: statusMapping?.tooltip ? { variant: 'info', message: statusMapping.tooltip } : undefined, // Convert string to object
+                    executionTooltip: statusMapping?.tooltip, // Custom tooltip if mapped
                     executionData: stepStatus.data,
                     isAggregated: false,
                 };

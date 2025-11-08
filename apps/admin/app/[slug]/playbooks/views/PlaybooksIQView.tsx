@@ -190,7 +190,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                 manifest: template.manifest,
                 status: 'draft'
             });
-            handleCreateDialogClose(false);
+            setIsCreateDialogOpen(false);
             refetch();
         } catch (error) {
             // Error handled by mutation
@@ -214,40 +214,12 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                 { id: playbookToDelete.id },
                 {
                     onSuccess: () => {
-                        handleDeleteDialogClose(false);
+                        setIsDeleteDialogOpen(false);
+                        setPlaybookToDelete(null);
                         refetch();
                     }
                 }
             );
-        }
-    };
-
-    // ✅ Cleanup handler for Delete dialog
-    const handleDeleteDialogClose = (open: boolean) => {
-        setIsDeleteDialogOpen(open);
-        if (!open) {
-            setPlaybookToDelete(null);  // Clear stale state
-        }
-    };
-
-    // ✅ Cleanup handler for Seed dialog
-    const handleSeedDialogClose = (open: boolean) => {
-        setIsSeedDialogOpen(open);
-        if (!open) {
-            setSeedResult(null);  // Clear result state
-        }
-    };
-
-    // ✅ Cleanup handler for Create dialog
-    const handleCreateDialogClose = (open: boolean) => {
-        setIsCreateDialogOpen(open);
-        if (!open) {
-            // Clear all form fields
-            setFormTemplate('capex-like');
-            setFormCode('');
-            setFormName('');
-            setFormDomain('');
-            setFormDescription('');
         }
     };
 
@@ -419,7 +391,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
             </div>
 
             {/* Delete Confirmation Dialog */}
-            <Dialog open={isDeleteDialogOpen} onOpenChange={handleDeleteDialogClose}>
+            <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle>Delete Assistant</DialogTitle>
@@ -431,7 +403,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                     <DialogFooter>
                         <Button
                             variant="outline"
-                            onClick={() => handleDeleteDialogClose(false)}
+                            onClick={() => setIsDeleteDialogOpen(false)}
                             disabled={deleteMutation.isPending}
                         >
                             Cancel
@@ -448,7 +420,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
             </Dialog>
 
             {/* Seed Assistants Dialog */}
-            <Dialog open={isSeedDialogOpen} onOpenChange={handleSeedDialogClose}>
+            <Dialog open={isSeedDialogOpen} onOpenChange={setIsSeedDialogOpen}>
                 <DialogContent className="sm:max-w-[500px]">
                     <DialogHeader>
                         <div className="flex items-center gap-2">
@@ -509,7 +481,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                             <>
                                 <Button
                                     variant="outline"
-                                    onClick={() => handleSeedDialogClose(false)}
+                                    onClick={() => setIsSeedDialogOpen(false)}
                                     disabled={seedMutation.isPending}
                                 >
                                     Cancel
@@ -532,7 +504,10 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                                 </Button>
                             </>
                         ) : (
-                            <Button onClick={() => handleSeedDialogClose(false)}>
+                            <Button onClick={() => {
+                                setIsSeedDialogOpen(false);
+                                setSeedResult(null);
+                            }}>
                                 Done
                             </Button>
                         )}
@@ -541,7 +516,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
             </Dialog>
 
             {/* Create Assistant Dialog */}
-            <Dialog open={isCreateDialogOpen} onOpenChange={handleCreateDialogClose}>
+            <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
                 <DialogContent className="sm:max-w-[550px]">
                     <DialogHeader>
                         <div className="flex items-center gap-2">
@@ -642,7 +617,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                             <Button
                                 type="button"
                                 variant="outline"
-                                onClick={() => handleCreateDialogClose(false)}
+                                onClick={() => setIsCreateDialogOpen(false)}
                                 disabled={createMutation.isPending}
                             >
                                 Cancel

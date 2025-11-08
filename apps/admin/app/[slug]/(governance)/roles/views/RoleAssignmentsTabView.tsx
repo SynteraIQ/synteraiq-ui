@@ -236,11 +236,13 @@ export const RoleAssignmentsTabView = () => {
       </div>
 
       {/* Unified Assignment Dialog */}
-      <AssignRoleDialog
-        roleType={assignDialogType || 'platform'}
-        isOpen={!!assignDialogType}
-        onClose={() => setAssignDialogType(null)}
-      />
+      {assignDialogType && (
+        <AssignRoleDialog
+          roleType={assignDialogType}
+          isOpen={!!assignDialogType}
+          onClose={() => setAssignDialogType(null)}
+        />
+      )}
     </>
   );
 };

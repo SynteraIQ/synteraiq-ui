@@ -1,32 +1,12 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import { IQPanelWrapper } from '@/src/shared/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { AccountIQLanding } from './views/AccountIQLanding';
 import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
-import { useAccountPlaybooks } from '@/src/shared/hooks/usePlaybooks';
-import { useAuth } from '@/src/shared/providers/AuthContext';
 
 export default function AccountPage() {
     const { slug } = useRequiredSlug();
-    const router = useRouter();
-    const { user } = useAuth();
-
-    // Get account playbooks to check if we should redirect to first assistant
-    const { playbooks, loading } = useAccountPlaybooks(user?.account_id);
-
-    // Redirect to first assistant if available
-    useEffect(() => {
-        if (!loading && playbooks && playbooks.length > 0) {
-            // Get first standard product playbook
-            const firstAssistant = playbooks.find(pb => pb.playbook_type === 'standard_product');
-            if (firstAssistant) {
-                router.replace(`/${slug}/playbooks/${firstAssistant.slug}`);
-            }
-        }
-    }, [loading, playbooks, slug, router]);
 
     const views: IQPanelViewType[] = [
         {

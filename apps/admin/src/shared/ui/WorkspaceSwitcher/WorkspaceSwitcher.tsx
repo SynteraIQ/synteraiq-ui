@@ -38,15 +38,18 @@ export function WorkspaceSwitcher() {
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 px-2 justify-between text-sm font-semibold hover:bg-muted/40 transition-all border border-transparent hover:border-border/20 w-48 rounded-lg"
+          className="h-9 px-2.5 justify-between text-sm font-semibold hover:bg-muted/60 transition-all border border-transparent hover:border-border/40"
         >
-          <div className="flex items-center gap-1.5">
-            <div className="w-5 h-5 rounded bg-gradient-to-br from-purple-500/20 to-indigo-600/15 flex items-center justify-center text-purple-600 font-bold text-[11px]">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-purple-500/20 to-indigo-600/15 flex items-center justify-center text-purple-600 font-bold text-sm shadow-sm">
               {accountDisplayName.charAt(0)}
             </div>
-            <span className="text-foreground text-sm font-semibold truncate">{accountDisplayName}</span>
+            <div className="flex flex-col items-start">
+              <span className="text-foreground text-sm font-semibold leading-tight">{accountDisplayName}</span>
+              <span className="text-[10px] text-purple-600/70 font-medium leading-tight uppercase tracking-wide">Account</span>
+            </div>
           </div>
-          <ChevronDown className="w-3 h-3 opacity-50 ml-1 flex-shrink-0" />
+          <ChevronDown className="w-3.5 h-3.5 opacity-50" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-64">

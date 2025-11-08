@@ -197,10 +197,8 @@ export const AopMergedViewComponent = () => {
         <PlaybookIQPanelView
             quickActions={quickActions}
             sidebarTabs={[
-                { id: 'project-insights', label: 'Project Insights', component: <ProjectInsightsSidebar /> },
-                { id: 'project-details', label: 'Project Details', component: <ProjectDetailsTabWrapper /> },
-                { id: 'aop-insights', label: 'AOP Insights', component: <AopInsightsSidebar /> },
-                { id: 'aop-details', label: 'AOP Details', component: <AopDetailsSidebar /> },
+                { id: 'insights', label: 'Insights', component: <ProjectInsightsSidebar /> },
+                { id: 'details', label: 'Details', component: <ProjectDetailsTabWrapper /> },
             ]}
             inputPlaceholder="Ask about AOP projects, budgets, timelines, or get insights..."
             isSidebarOpenByDefault={true}

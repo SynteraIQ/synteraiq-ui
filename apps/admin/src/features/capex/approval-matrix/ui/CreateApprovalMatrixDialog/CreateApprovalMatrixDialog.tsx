@@ -22,7 +22,8 @@ import {
   SelectTrigger,
   SelectValue,
   FormField,
-  FormSection
+  FormSection,
+  RadioGroupField
 } from '@synteraiq/design-system';
 import { Plus, X } from 'lucide-react';
 import { useCreateApprovalMatrix } from '../../api/useCreateApprovalMatrix';
@@ -200,9 +201,26 @@ export const CreateApprovalMatrixDialog = ({
             </FormField>
           </FormSection>
 
+          {/* Workflow Type */}
+          <FormSection title="Workflow Type">
+            <RadioGroupField
+              name="category"
+              label="Select workflow type for this approval chain"
+              value={category}
+              onValueChange={(value) => setCategory(value as 'budgeted' | 'unbudgeted' | 'cross_util')}
+              options={[
+                { value: 'budgeted', label: 'Budget Request (Budgeted)' },
+                { value: 'unbudgeted', label: 'Budget Request (Unbudgeted)' },
+                { value: 'cross_util', label: 'Cross-Utilization (Budget Reallocation)' },
+              ]}
+              direction="vertical"
+              required
+            />
+          </FormSection>
+
           {/* Conditions */}
-          <FormSection title="Conditions">
-            <div className="grid grid-cols-3 gap-3">
+          <FormSection title="Amount Range">
+            <div className="grid grid-cols-2 gap-3">
               <FormField
                 id="amountMin"
                 label="Min Amount"
@@ -238,22 +256,6 @@ export const CreateApprovalMatrixDialog = ({
                     className={`h-8 text-sm pl-6 ${errors.amountMax ? 'border-destructive' : ''}`}
                   />
                 </div>
-              </FormField>
-
-              <FormField
-                id="category"
-                label="Category"
-              >
-                <Select value={category} onValueChange={(value) => setCategory(value as 'budgeted' | 'unbudgeted' | 'cross_util')}>
-                  <SelectTrigger id="category" className="h-8 text-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="budgeted">Budgeted</SelectItem>
-                    <SelectItem value="unbudgeted">Unbudgeted</SelectItem>
-                    <SelectItem value="cross_util">Cross-Utilization</SelectItem>
-                  </SelectContent>
-                </Select>
               </FormField>
             </div>
 

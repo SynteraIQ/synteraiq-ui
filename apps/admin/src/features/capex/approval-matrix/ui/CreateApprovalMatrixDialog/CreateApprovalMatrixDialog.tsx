@@ -15,12 +15,7 @@ import {
   DialogTitle,
   Button,
   Input,
-  Label,
   Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   FormField,
   FormSection,
   RadioGroupField
@@ -289,20 +284,13 @@ export const CreateApprovalMatrixDialog = ({
                       <div className="grid grid-cols-2 gap-2">
                         <FormField id={`role-${index}`} label="Business Role" error={errors[`level_${index}`]}>
                           <Select
+                            options={businessRoles?.map(role => ({ value: role.code, label: role.code })) || []}
                             value={level.business_role_code}
                             onValueChange={(value) => updateLevel(index, 'business_role_code', value)}
-                          >
-                            <SelectTrigger className={`h-7 text-xs ${errors[`level_${index}`] ? 'border-destructive' : ''}`}>
-                              <SelectValue placeholder="Select role" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {businessRoles?.map((role) => (
-                                <SelectItem key={role.code} value={role.code} className="text-xs">
-                                  {role.code}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                            placeholder="Select role"
+                            size="sm"
+                            className={errors[`level_${index}`] ? 'border-destructive' : ''}
+                          />
                         </FormField>
 
                         <FormField id={`sla-${index}`} label="SLA (hours)">
@@ -323,38 +311,22 @@ export const CreateApprovalMatrixDialog = ({
                           <div className="grid grid-cols-2 gap-2">
                             <FormField id={`resolver-${index}`} label="Resolver" helpText="Who resolves this step">
                               <Select
+                                options={RESOLVERS}
                                 value={level.resolver || ''}
                                 onValueChange={(value) => updateLevel(index, 'resolver', value)}
-                              >
-                                <SelectTrigger className="h-7 text-xs">
-                                  <SelectValue placeholder="Select resolver" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {RESOLVERS.map((resolver) => (
-                                    <SelectItem key={resolver.value} value={resolver.value} className="text-xs">
-                                      {resolver.label}
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
+                                placeholder="Select resolver"
+                                size="sm"
+                              />
                             </FormField>
 
                             <FormField id={`when-${index}`} label="When" helpText="Execution condition">
                               <Select
+                                options={WHEN_CONDITIONS}
                                 value={level.when || 'always'}
                                 onValueChange={(value) => updateLevel(index, 'when', value)}
-                              >
-                                <SelectTrigger className="h-7 text-xs">
-                                  <SelectValue placeholder="Select condition" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {WHEN_CONDITIONS.map((condition) => (
-                                    <SelectItem key={condition.value} value={condition.value} className="text-xs">
-                                      {condition.label}
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
+                                placeholder="Select condition"
+                                size="sm"
+                              />
                             </FormField>
                           </div>
 

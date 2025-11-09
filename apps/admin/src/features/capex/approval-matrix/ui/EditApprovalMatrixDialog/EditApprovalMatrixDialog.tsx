@@ -29,7 +29,7 @@ import { Plus, X } from 'lucide-react';
 import { useUpdateApprovalMatrix } from '../../api/useUpdateApprovalMatrix';
 import { useFetchBusinessRoles } from '@/src/features/shared/business-roles/api/useFetchBusinessRoles';
 import type { ApprovalMatrix, ApprovalLevelData } from '../../model/types';
-import { RESOLVERS, WHEN_CONDITIONS, PRIORITY_LEVELS } from '../../model/constants';
+import { RESOLVERS, WHEN_CONDITIONS } from '../../model/constants';
 
 interface EditApprovalMatrixDialogProps {
   matrix: ApprovalMatrix | null;
@@ -53,7 +53,6 @@ export const EditApprovalMatrixDialog = ({
   const [amountMin, setAmountMin] = useState('');
   const [amountMax, setAmountMax] = useState('');
   const [category, setCategory] = useState<'budgeted' | 'unbudgeted' | 'cross_util'>('budgeted');
-  const [priority, setPriority] = useState('50');
   const [approvalLevels, setApprovalLevels] = useState<ApprovalLevelData[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -64,7 +63,6 @@ export const EditApprovalMatrixDialog = ({
     if (matrix) {
       setName(matrix.name);
       setDescription(matrix.description || '');
-      setPriority(matrix.priority.toString());
 
       const conditions = matrix.conditions || {};
       setAmountMin(conditions.amount_min?.toString() || '0');
@@ -113,11 +111,6 @@ export const EditApprovalMatrixDialog = ({
       newErrors.amountMax = 'Must be > min';
     }
 
-    const priorityNum = parseInt(priority);
-    if (isNaN(priorityNum) || priorityNum < 1 || priorityNum > 100) {
-      newErrors.priority = 'Must be 1-100';
-    }
-
     approvalLevels.forEach((level, index) => {
       if (!level.business_role_code) {
         newErrors[`level_${index}`] = 'Required';
@@ -154,7 +147,7 @@ export const EditApprovalMatrixDialog = ({
         data: {
           name,
           description: description || undefined,
-          priority: parseInt(priority),
+          priority: matrix.priority || 50, // Keep existing or use default
           conditions,
           approval_levels: approvalLevels,
         },
@@ -270,29 +263,6 @@ export const EditApprovalMatrixDialog = ({
                     className={`h-8 text-sm pl-6 ${errors.amountMax ? 'border-destructive' : ''}`}
                   />
                 </div>
-              </FormField>
-            </div>
-
-            <div className="grid grid-cols-3 gap-3">
-              <FormField
-                id="priority"
-                label="Priority"
-                error={errors.priority}
-                helpText="Higher priority checked first"
-                className="col-span-1"
-              >
-                <Select value={priority} onValueChange={setPriority}>
-                  <SelectTrigger id="priority" className="h-8 text-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {PRIORITY_LEVELS.map((level) => (
-                      <SelectItem key={level.value} value={level.value.toString()}>
-                        {level.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
               </FormField>
             </div>
           </FormSection>

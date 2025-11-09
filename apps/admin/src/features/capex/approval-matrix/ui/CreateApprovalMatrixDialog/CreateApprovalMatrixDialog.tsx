@@ -30,7 +30,7 @@ import { useCreateApprovalMatrix } from '../../api/useCreateApprovalMatrix';
 import { useFetchBusinessRoles } from '@/src/features/shared/business-roles/api/useFetchBusinessRoles';
 import { usePlaybookFromRoute } from '@/src/shared/hooks/usePlaybookFromRoute';
 import type { ApprovalLevelData } from '../../model/types';
-import { RESOLVERS, WHEN_CONDITIONS, PRIORITY_LEVELS } from '../../model/constants';
+import { RESOLVERS, WHEN_CONDITIONS } from '../../model/constants';
 
 interface CreateApprovalMatrixDialogProps {
   isOpen: boolean;
@@ -54,7 +54,6 @@ export const CreateApprovalMatrixDialog = ({
   const [amountMin, setAmountMin] = useState('');
   const [amountMax, setAmountMax] = useState('');
   const [category, setCategory] = useState<'budgeted' | 'unbudgeted' | 'cross_util'>('budgeted');
-  const [priority, setPriority] = useState('50');
   const [approvalLevels, setApprovalLevels] = useState<ApprovalLevelData[]>([
     { level: 1, business_role_code: '', sla_hours: 24, can_delegate: false }
   ]);
@@ -132,7 +131,7 @@ export const CreateApprovalMatrixDialog = ({
           playbook_id: playbook?.id || undefined,
           conditions,
           approval_levels: approvalLevels,
-          priority: parseInt(priority),
+          priority: 50, // Default medium priority
           is_active: true,
         }
       });
@@ -152,7 +151,6 @@ export const CreateApprovalMatrixDialog = ({
     setAmountMin('');
     setAmountMax('');
     setCategory('budgeted');
-    setPriority('50');
     setApprovalLevels([
       { level: 1, business_role_code: '', sla_hours: 24, can_delegate: false }
     ]);
@@ -255,28 +253,6 @@ export const CreateApprovalMatrixDialog = ({
                     className={`h-8 text-sm pl-6 ${errors.amountMax ? 'border-destructive' : ''}`}
                   />
                 </div>
-              </FormField>
-            </div>
-
-            <div className="grid grid-cols-3 gap-3">
-              <FormField
-                id="priority"
-                label="Priority"
-                helpText="Higher priority checked first"
-                className="col-span-1"
-              >
-                <Select value={priority} onValueChange={setPriority}>
-                  <SelectTrigger id="priority" className="h-8 text-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {PRIORITY_LEVELS.map((level) => (
-                      <SelectItem key={level.value} value={level.value.toString()}>
-                        {level.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
               </FormField>
             </div>
           </FormSection>

@@ -28,7 +28,7 @@ import { Plus, X } from 'lucide-react';
 import { useUpdateApprovalMatrix } from '../../api/useUpdateApprovalMatrix';
 import { useFetchBusinessRoles } from '@/src/features/shared/business-roles/api/useFetchBusinessRoles';
 import type { ApprovalMatrix, ApprovalLevelData } from '../../model/types';
-import { STEP_TYPES, RESOLVERS, WHEN_CONDITIONS } from '../../model/constants';
+import { RESOLVERS, WHEN_CONDITIONS, PRIORITY_LEVELS } from '../../model/constants';
 
 interface EditApprovalMatrixDialogProps {
   matrix: ApprovalMatrix | null;
@@ -277,19 +277,21 @@ export const EditApprovalMatrixDialog = ({
                 id="priority"
                 label="Priority"
                 error={errors.priority}
-                helpText="1-100, higher checked first"
+                helpText="Higher priority checked first"
                 className="col-span-1"
               >
-                <Input
-                  id="priority"
-                  type="number"
-                  value={priority}
-                  onChange={(e) => setPriority(e.target.value)}
-                  placeholder="50"
-                  min="1"
-                  max="100"
-                  className={`h-8 text-sm ${errors.priority ? 'border-destructive' : ''}`}
-                />
+                <Select value={priority} onValueChange={setPriority}>
+                  <SelectTrigger id="priority" className="h-8 text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PRIORITY_LEVELS.map((level) => (
+                      <SelectItem key={level.value} value={level.value.toString()}>
+                        {level.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </FormField>
             </div>
           </FormSection>
@@ -326,36 +328,7 @@ export const EditApprovalMatrixDialog = ({
                       {category === 'cross_util' && (
                         <FormSection className="space-y-2">
                           <div className="grid grid-cols-2 gap-2">
-                            <FormField id={`name-${index}`} label="Step Name">
-                              <Input
-                                value={level.name || ''}
-                                onChange={(e) => updateLevel(index, 'name', e.target.value)}
-                                placeholder="e.g., Source HOD Review"
-                                className="h-7 text-xs"
-                              />
-                            </FormField>
-
-                            <FormField id={`step-type-${index}`} label="Step Type">
-                              <Select
-                                value={level.step_type || ''}
-                                onValueChange={(value) => updateLevel(index, 'step_type', value)}
-                              >
-                                <SelectTrigger className="h-7 text-xs">
-                                  <SelectValue placeholder="Select type" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {STEP_TYPES.map((type) => (
-                                    <SelectItem key={type.value} value={type.value} className="text-xs">
-                                      {type.label}
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                            </FormField>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-2">
-                            <FormField id={`resolver-${index}`} label="Resolver">
+                            <FormField id={`resolver-${index}`} label="Resolver" helpText="Who resolves this step">
                               <Select
                                 value={level.resolver || ''}
                                 onValueChange={(value) => updateLevel(index, 'resolver', value)}
@@ -373,7 +346,7 @@ export const EditApprovalMatrixDialog = ({
                               </Select>
                             </FormField>
 
-                            <FormField id={`when-${index}`} label="When">
+                            <FormField id={`when-${index}`} label="When" helpText="Execution condition">
                               <Select
                                 value={level.when || 'always'}
                                 onValueChange={(value) => updateLevel(index, 'when', value)}
@@ -402,24 +375,6 @@ export const EditApprovalMatrixDialog = ({
                               />
                             </FormField>
                           )}
-
-                          <FormField id={`description-${index}`} label="Description">
-                            <Input
-                              value={level.description || ''}
-                              onChange={(e) => updateLevel(index, 'description', e.target.value)}
-                              placeholder="Brief description of this step"
-                              className="h-7 text-xs"
-                            />
-                          </FormField>
-
-                          <FormField id={`note-${index}`} label="Note" optional>
-                            <Input
-                              value={level.note || ''}
-                              onChange={(e) => updateLevel(index, 'note', e.target.value)}
-                              placeholder="Additional notes"
-                              className="h-7 text-xs"
-                            />
-                          </FormField>
                         </FormSection>
                       )}
 

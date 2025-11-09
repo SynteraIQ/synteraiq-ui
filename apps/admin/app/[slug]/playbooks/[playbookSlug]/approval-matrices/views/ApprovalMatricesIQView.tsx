@@ -28,6 +28,7 @@ import { useDeleteApprovalMatrix } from '@/src/features/capex/approval-matrix/ap
 import { CreateApprovalMatrixDialog } from '@/src/features/capex/approval-matrix/ui/CreateApprovalMatrixDialog/CreateApprovalMatrixDialog';
 import { EditApprovalMatrixDialog } from '@/src/features/capex/approval-matrix/ui/EditApprovalMatrixDialog/EditApprovalMatrixDialog';
 import type { ApprovalMatrix } from '@/src/features/capex/approval-matrix/model/types';
+import { PRIORITY_LEVELS } from '@/src/features/capex/approval-matrix/model/constants';
 
 interface RouteParams {
   slug?: string;
@@ -94,14 +95,18 @@ export const ApprovalMatricesIQView = () => {
         const cond = matrix.conditions;
         const amountMin = cond.amount_min ? `₹${Number(cond.amount_min).toLocaleString()}` : '₹0';
         const amountMax = cond.amount_max ? `₹${Number(cond.amount_max).toLocaleString()}` : '∞';
-        
+
         return (
           <div className="space-y-1">
             <div className="flex items-center gap-1.5">
               <DollarSign className="h-3 w-3 text-emerald-600" />
               <span className="font-mono text-xs">{amountMin} - {amountMax}</span>
             </div>
-            {cond.is_budgeted !== undefined && (
+            {cond.workflow_type === 'cross_utilization' ? (
+              <Badge variant="default" className="text-xs bg-purple-100 text-purple-700 hover:bg-purple-100">
+                Cross-Utilization
+              </Badge>
+            ) : cond.is_budgeted !== undefined && (
               <Badge variant="outline" className="text-xs">
                 {cond.is_budgeted ? 'Budgeted' : 'Unbudgeted'}
               </Badge>
@@ -117,9 +122,20 @@ export const ApprovalMatricesIQView = () => {
         const levels = matrix.approval_levels || [];
         if (levels.length === 0) return <span className="text-xs text-muted-foreground">No approvers defined</span>;
 
+        const isCrossUtil = matrix.conditions.workflow_type === 'cross_utilization';
+
         const levelNames = levels
           .sort((a, b) => a.level - b.level)
-          .map(l => l.business_role_code)
+          .map(l => {
+            if (!isCrossUtil || !l.resolver) {
+              return l.business_role_code;
+            }
+            // For cross-util, show role + resolver
+            const resolverLabel = l.resolver === 'requesting_department' ? 'Source'
+              : l.resolver === 'donor_departments' ? 'Donors'
+              : 'Org';
+            return `${l.business_role_code} (${resolverLabel})`;
+          })
           .join(' → ');
 
         return (
@@ -137,11 +153,15 @@ export const ApprovalMatricesIQView = () => {
     {
       key: 'priority',
       label: 'Priority',
-      render: (matrix: ApprovalMatrix) => (
-        <Badge variant="secondary" className="text-xs font-mono">
-          {matrix.priority}
-        </Badge>
-      ),
+      render: (matrix: ApprovalMatrix) => {
+        const priorityLevel = PRIORITY_LEVELS.find(p => p.value === matrix.priority);
+        const label = priorityLevel?.label || matrix.priority.toString();
+        return (
+          <Badge variant="secondary" className="text-xs">
+            {label}
+          </Badge>
+        );
+      },
     },
     {
       key: 'status',

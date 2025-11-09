@@ -4,21 +4,12 @@
  * Shared constants for cross-utilization workflow configuration
  */
 
-// ========== Step Types ==========
-
-export const STEP_TYPES = [
-  { value: 'initiator_hod', label: 'Initiator HOD' },
-  { value: 'spg_allocation', label: 'SPG Allocation' },
-  { value: 'donor_hod', label: 'Donor HOD' },
-  { value: 'senior_approval', label: 'Senior Approval' },
-] as const;
-
 // ========== Resolvers ==========
 
 export const RESOLVERS = [
-  { value: 'requesting_department', label: 'Requesting Department' },
-  { value: 'donor_departments', label: 'Donor Departments' },
-  { value: 'account', label: 'Account Level' },
+  { value: 'requesting_department', label: 'Source Department', description: 'Department initiating the request' },
+  { value: 'donor_departments', label: 'Donor Departments', description: 'Departments providing budget (determined after allocation)' },
+  { value: 'account', label: 'Organization Level', description: 'Account-wide approvers (SPG, VP, CFO, etc.)' },
 ] as const;
 
 // ========== Execution Conditions ==========
@@ -56,8 +47,17 @@ export const WHEN_CONDITIONS = [
   },
 ] as const;
 
+// ========== Priority Levels ==========
+
+export const PRIORITY_LEVELS = [
+  { value: 25, label: 'Low', description: 'Checked last if multiple matrices match' },
+  { value: 50, label: 'Medium', description: 'Default priority level' },
+  { value: 75, label: 'High', description: 'Checked before lower priorities' },
+  { value: 100, label: 'Critical', description: 'Checked first, highest priority' },
+] as const;
+
 // ========== Type Exports ==========
 
-export type StepType = typeof STEP_TYPES[number]['value'];
 export type ResolverType = typeof RESOLVERS[number]['value'];
 export type WhenCondition = typeof WHEN_CONDITIONS[number]['value'];
+export type PriorityLevel = typeof PRIORITY_LEVELS[number]['value'];

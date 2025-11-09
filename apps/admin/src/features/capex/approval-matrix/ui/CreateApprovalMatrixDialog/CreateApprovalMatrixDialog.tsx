@@ -285,6 +285,38 @@ export const CreateApprovalMatrixDialog = ({
                     </div>
 
                     <div className="flex-1 space-y-2">
+                      {/* Standard fields for all categories - Always first */}
+                      <div className="grid grid-cols-2 gap-2">
+                        <FormField id={`role-${index}`} label="Business Role" error={errors[`level_${index}`]}>
+                          <Select
+                            value={level.business_role_code}
+                            onValueChange={(value) => updateLevel(index, 'business_role_code', value)}
+                          >
+                            <SelectTrigger className={`h-7 text-xs ${errors[`level_${index}`] ? 'border-destructive' : ''}`}>
+                              <SelectValue placeholder="Select role" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {businessRoles?.map((role) => (
+                                <SelectItem key={role.code} value={role.code} className="text-xs">
+                                  {role.code}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </FormField>
+
+                        <FormField id={`sla-${index}`} label="SLA (hours)">
+                          <Input
+                            type="number"
+                            value={level.sla_hours || 24}
+                            onChange={(e) => updateLevel(index, 'sla_hours', parseInt(e.target.value))}
+                            placeholder="24"
+                            min="1"
+                            className="h-7 text-xs"
+                          />
+                        </FormField>
+                      </div>
+
                       {/* Cross-utilization specific fields */}
                       {category === 'cross_util' && (
                         <FormSection className="space-y-2">
@@ -338,38 +370,6 @@ export const CreateApprovalMatrixDialog = ({
                           )}
                         </FormSection>
                       )}
-
-                      {/* Standard fields for all categories */}
-                      <div className="grid grid-cols-2 gap-2">
-                        <FormField id={`role-${index}`} label="Business Role" error={errors[`level_${index}`]}>
-                          <Select
-                            value={level.business_role_code}
-                            onValueChange={(value) => updateLevel(index, 'business_role_code', value)}
-                          >
-                            <SelectTrigger className={`h-7 text-xs ${errors[`level_${index}`] ? 'border-destructive' : ''}`}>
-                              <SelectValue placeholder="Select role" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {businessRoles?.map((role) => (
-                                <SelectItem key={role.code} value={role.code} className="text-xs">
-                                  {role.code}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </FormField>
-
-                        <FormField id={`sla-${index}`} label="SLA (hours)">
-                          <Input
-                            type="number"
-                            value={level.sla_hours || 24}
-                            onChange={(e) => updateLevel(index, 'sla_hours', parseInt(e.target.value))}
-                            placeholder="24"
-                            min="1"
-                            className="h-7 text-xs"
-                          />
-                        </FormField>
-                      </div>
                     </div>
                   </div>
 

@@ -324,20 +324,18 @@ export const EditApprovalMatrixDialog = ({
                     <div className="flex-1 space-y-2">
                       {/* Cross-utilization specific fields */}
                       {category === 'cross_util' && (
-                        <>
+                        <FormSection className="space-y-2">
                           <div className="grid grid-cols-2 gap-2">
-                            <div className="space-y-1">
-                              <Label className="text-[10px] font-medium text-muted-foreground">Step Name</Label>
+                            <FormField id={`name-${index}`} label="Step Name">
                               <Input
                                 value={level.name || ''}
                                 onChange={(e) => updateLevel(index, 'name', e.target.value)}
                                 placeholder="e.g., Source HOD Review"
                                 className="h-7 text-xs"
                               />
-                            </div>
+                            </FormField>
 
-                            <div className="space-y-1">
-                              <Label className="text-[10px] font-medium text-muted-foreground">Step Type</Label>
+                            <FormField id={`step-type-${index}`} label="Step Type">
                               <Select
                                 value={level.step_type || ''}
                                 onValueChange={(value) => updateLevel(index, 'step_type', value)}
@@ -353,12 +351,11 @@ export const EditApprovalMatrixDialog = ({
                                   ))}
                                 </SelectContent>
                               </Select>
-                            </div>
+                            </FormField>
                           </div>
 
                           <div className="grid grid-cols-2 gap-2">
-                            <div className="space-y-1">
-                              <Label className="text-[10px] font-medium text-muted-foreground">Resolver</Label>
+                            <FormField id={`resolver-${index}`} label="Resolver">
                               <Select
                                 value={level.resolver || ''}
                                 onValueChange={(value) => updateLevel(index, 'resolver', value)}
@@ -374,10 +371,9 @@ export const EditApprovalMatrixDialog = ({
                                   ))}
                                 </SelectContent>
                               </Select>
-                            </div>
+                            </FormField>
 
-                            <div className="space-y-1">
-                              <Label className="text-[10px] font-medium text-muted-foreground">When</Label>
+                            <FormField id={`when-${index}`} label="When">
                               <Select
                                 value={level.when || 'always'}
                                 onValueChange={(value) => updateLevel(index, 'when', value)}
@@ -393,48 +389,43 @@ export const EditApprovalMatrixDialog = ({
                                   ))}
                                 </SelectContent>
                               </Select>
-                            </div>
+                            </FormField>
                           </div>
 
-                          {/* Custom condition input */}
                           {level.when === 'custom' && (
-                            <div className="space-y-1">
-                              <Label className="text-[10px] font-medium text-muted-foreground">Custom Condition Expression</Label>
+                            <FormField id={`custom-condition-${index}`} label="Custom Condition Expression">
                               <Input
                                 value={level.when || ''}
                                 onChange={(e) => updateLevel(index, 'when', e.target.value)}
                                 placeholder="e.g., request.type == 'external'"
                                 className="h-7 text-xs font-mono"
                               />
-                            </div>
+                            </FormField>
                           )}
 
-                          <div className="space-y-1">
-                            <Label className="text-[10px] font-medium text-muted-foreground">Description</Label>
+                          <FormField id={`description-${index}`} label="Description">
                             <Input
                               value={level.description || ''}
                               onChange={(e) => updateLevel(index, 'description', e.target.value)}
                               placeholder="Brief description of this step"
                               className="h-7 text-xs"
                             />
-                          </div>
+                          </FormField>
 
-                          <div className="space-y-1">
-                            <Label className="text-[10px] font-medium text-muted-foreground">Note (optional)</Label>
+                          <FormField id={`note-${index}`} label="Note" optional>
                             <Input
                               value={level.note || ''}
                               onChange={(e) => updateLevel(index, 'note', e.target.value)}
                               placeholder="Additional notes"
                               className="h-7 text-xs"
                             />
-                          </div>
-                        </>
+                          </FormField>
+                        </FormSection>
                       )}
 
                       {/* Standard fields for all categories */}
                       <div className="grid grid-cols-2 gap-2">
-                        <div className="space-y-1">
-                          <Label className="text-[10px] font-medium text-muted-foreground">Business Role</Label>
+                        <FormField id={`role-${index}`} label="Business Role" error={errors[`level_${index}`]}>
                           <Select
                             value={level.business_role_code}
                             onValueChange={(value) => updateLevel(index, 'business_role_code', value)}
@@ -450,13 +441,9 @@ export const EditApprovalMatrixDialog = ({
                               ))}
                             </SelectContent>
                           </Select>
-                          {errors[`level_${index}`] && (
-                            <p className="text-[10px] text-destructive">{errors[`level_${index}`]}</p>
-                          )}
-                        </div>
+                        </FormField>
 
-                        <div className="space-y-1">
-                          <Label className="text-[10px] font-medium text-muted-foreground">SLA (hours)</Label>
+                        <FormField id={`sla-${index}`} label="SLA (hours)">
                           <Input
                             type="number"
                             value={level.sla_hours || 24}
@@ -465,7 +452,7 @@ export const EditApprovalMatrixDialog = ({
                             min="1"
                             className="h-7 text-xs"
                           />
-                        </div>
+                        </FormField>
                       </div>
                     </div>
                   </div>

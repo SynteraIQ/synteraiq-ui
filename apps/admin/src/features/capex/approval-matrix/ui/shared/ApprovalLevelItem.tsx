@@ -59,12 +59,21 @@ export const ApprovalLevelItem = ({
             <FormField id={`sla-${index}`} label="SLA (hours)">
               <Input
                 type="number"
+                list={`sla-options-${index}`}
                 value={level.sla_hours || 24}
                 onChange={(e) => onUpdate(index, 'sla_hours', parseInt(e.target.value))}
                 placeholder="24"
                 min="1"
                 className="h-7 text-xs"
               />
+              <datalist id={`sla-options-${index}`}>
+                <option value="24">24 hours (1 day)</option>
+                <option value="48">48 hours (2 days)</option>
+                <option value="72">72 hours (3 days)</option>
+                <option value="96">96 hours (4 days)</option>
+                <option value="120">120 hours (5 days)</option>
+                <option value="168">168 hours (1 week)</option>
+              </datalist>
             </FormField>
           </div>
 

@@ -144,15 +144,6 @@ export const ApprovalMatricesIQView = () => {
         );
       },
     },
-    {
-      key: 'status',
-      label: 'Status',
-      render: (matrix: ApprovalMatrix) => (
-        <Badge variant={matrix.is_active ? 'default' : 'secondary'} className="text-xs">
-          {matrix.is_active ? 'Active' : 'Inactive'}
-        </Badge>
-      ),
-    },
   ];
 
   // Handle delete

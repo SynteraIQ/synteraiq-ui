@@ -79,18 +79,17 @@ export const ApprovalMatricesIQView = () => {
     {
       key: 'name',
       label: 'Chain Name',
+      className: 'w-1/5',
       render: (matrix: ApprovalMatrix) => (
-        <div>
-          <div className="font-medium text-sm">{matrix.name}</div>
-          {matrix.description && (
-            <div className="text-xs text-muted-foreground mt-0.5">{matrix.description}</div>
-          )}
+        <div className="font-medium text-sm truncate" title={matrix.name}>
+          {matrix.name}
         </div>
       ),
     },
     {
       key: 'conditions',
       label: 'Conditions',
+      className: 'w-1/5',
       render: (matrix: ApprovalMatrix) => {
         const cond = matrix.conditions;
         const amountMin = cond.amount_min ? `₹${Number(cond.amount_min).toLocaleString()}` : '₹0';
@@ -118,6 +117,7 @@ export const ApprovalMatricesIQView = () => {
     {
       key: 'approval_levels',
       label: 'Approval Flow',
+      className: 'w-2/5',
       render: (matrix: ApprovalMatrix) => {
         const levels = matrix.approval_levels || [];
         if (levels.length === 0) return <span className="text-xs text-muted-foreground">No approvers defined</span>;
@@ -140,7 +140,7 @@ export const ApprovalMatricesIQView = () => {
 
         return (
           <div>
-            <div className="text-xs text-muted-foreground mt-0.5 font-mono">
+            <div className="text-xs text-muted-foreground mt-0.5 font-mono truncate" title={levelNames}>
               {levelNames}
             </div>
             <Badge variant="outline" className="text-xs mt-1">
@@ -153,6 +153,7 @@ export const ApprovalMatricesIQView = () => {
     {
       key: 'priority',
       label: 'Priority',
+      className: 'w-24',
       render: (matrix: ApprovalMatrix) => {
         const priorityLevel = PRIORITY_LEVELS.find(p => p.value === matrix.priority);
         const label = priorityLevel?.label || matrix.priority.toString();
@@ -166,6 +167,7 @@ export const ApprovalMatricesIQView = () => {
     {
       key: 'status',
       label: 'Status',
+      className: 'w-24',
       render: (matrix: ApprovalMatrix) => (
         <Badge variant={matrix.is_active ? 'default' : 'secondary'} className="text-xs">
           {matrix.is_active ? 'Active' : 'Inactive'}

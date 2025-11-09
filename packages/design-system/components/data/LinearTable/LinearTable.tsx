@@ -18,6 +18,7 @@ export interface LinearTableProps<T> {
   selectedItem?: T | null;
   getItemId?: (item: T) => string | number;
   className?: string;
+  searchFields?: (keyof T | string)[];
   // Inline actions
   renderRowActions?: (item: T) => React.ReactNode;
   // Header actions (e.g., buttons)

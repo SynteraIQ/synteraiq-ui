@@ -1,0 +1,124 @@
+/**
+ * ApprovalLevelItem Component
+ *
+ * Shared component for rendering a single approval level in Create/Edit dialogs
+ */
+
+import { Button, Input, Select, FormField, FormSection } from '@synteraiq/design-system';
+import { X } from 'lucide-react';
+import type { ApprovalLevelData } from '../../model/types';
+import { RESOLVERS, WHEN_CONDITIONS } from '../../model/constants';
+
+interface BusinessRole {
+  code: string;
+  name: string;
+}
+
+interface ApprovalLevelItemProps {
+  level: ApprovalLevelData;
+  index: number;
+  category: 'budgeted' | 'unbudgeted' | 'cross_util';
+  businessRoles?: BusinessRole[];
+  errors: Record<string, string>;
+  canRemove: boolean;
+  onUpdate: (index: number, field: keyof ApprovalLevelData, value: any) => void;
+  onRemove: (index: number) => void;
+}
+
+export const ApprovalLevelItem = ({
+  level,
+  index,
+  category,
+  businessRoles,
+  errors,
+  canRemove,
+  onUpdate,
+  onRemove,
+}: ApprovalLevelItemProps) => {
+  return (
+    <div className="flex items-start gap-2 p-3 rounded-md border border-border/50 bg-muted/20 hover:bg-muted/30 transition-colors">
+      <div className="flex items-center gap-2 flex-1">
+        <div className="flex items-center justify-center w-6 h-6 rounded-full bg-background border border-border/50">
+          <span className="text-[10px] font-medium text-muted-foreground">{level.level}</span>
+        </div>
+
+        <div className="flex-1 space-y-2">
+          {/* Standard fields for all categories - Always first */}
+          <div className="grid grid-cols-2 gap-2">
+            <FormField id={`role-${index}`} label="Business Role" error={errors[`level_${index}`]}>
+              <Select
+                options={businessRoles?.map(role => ({ value: role.code, label: role.code })) || []}
+                value={level.business_role_code}
+                onValueChange={(value) => onUpdate(index, 'business_role_code', value)}
+                placeholder="Select role"
+                size="sm"
+                className={errors[`level_${index}`] ? 'border-destructive' : ''}
+              />
+            </FormField>
+
+            <FormField id={`sla-${index}`} label="SLA (hours)">
+              <Input
+                type="number"
+                value={level.sla_hours || 24}
+                onChange={(e) => onUpdate(index, 'sla_hours', parseInt(e.target.value))}
+                placeholder="24"
+                min="1"
+                className="h-7 text-xs"
+              />
+            </FormField>
+          </div>
+
+          {/* Cross-utilization specific fields */}
+          {category === 'cross_util' && (
+            <FormSection className="space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                <FormField id={`resolver-${index}`} label="Resolver" helpText="Who resolves this step">
+                  <Select
+                    options={RESOLVERS}
+                    value={level.resolver || ''}
+                    onValueChange={(value) => onUpdate(index, 'resolver', value)}
+                    placeholder="Select resolver"
+                    size="sm"
+                  />
+                </FormField>
+
+                <FormField id={`when-${index}`} label="When" helpText="Execution condition">
+                  <Select
+                    options={WHEN_CONDITIONS}
+                    value={level.when || 'always'}
+                    onValueChange={(value) => onUpdate(index, 'when', value)}
+                    placeholder="Select condition"
+                    size="sm"
+                  />
+                </FormField>
+              </div>
+
+              {level.when === 'custom' && (
+                <FormField id={`custom-condition-${index}`} label="Custom Condition Expression">
+                  <Input
+                    value={level.when || ''}
+                    onChange={(e) => onUpdate(index, 'when', e.target.value)}
+                    placeholder="e.g., request.type == 'external'"
+                    className="h-7 text-xs font-mono"
+                  />
+                </FormField>
+              )}
+            </FormSection>
+          )}
+        </div>
+      </div>
+
+      {canRemove && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
+          onClick={() => onRemove(index)}
+        >
+          <X className="h-3.5 w-3.5" />
+        </Button>
+      )}
+    </div>
+  );
+};

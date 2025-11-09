@@ -29,6 +29,7 @@ import { useCreateApprovalMatrix } from '../../api/useCreateApprovalMatrix';
 import { useFetchBusinessRoles } from '@/src/features/shared/business-roles/api/useFetchBusinessRoles';
 import { usePlaybookFromRoute } from '@/src/shared/hooks/usePlaybookFromRoute';
 import type { ApprovalLevelData } from '../../model/types';
+import { STEP_TYPES, RESOLVERS, WHEN_CONDITIONS } from '../../model/constants';
 
 interface CreateApprovalMatrixDialogProps {
   isOpen: boolean;
@@ -304,39 +305,151 @@ export const CreateApprovalMatrixDialog = ({
                       <span className="text-[10px] font-medium text-muted-foreground">{level.level}</span>
                     </div>
 
-                    <div className="flex-1 grid grid-cols-2 gap-2">
-                      <div className="space-y-1">
-                        <Label className="text-[10px] font-medium text-muted-foreground">Business Role</Label>
-                        <Select
-                          value={level.business_role_code}
-                          onValueChange={(value) => updateLevel(index, 'business_role_code', value)}
-                        >
-                          <SelectTrigger className={`h-7 text-xs ${errors[`level_${index}`] ? 'border-destructive' : ''}`}>
-                            <SelectValue placeholder="Select role" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {businessRoles?.map((role) => (
-                              <SelectItem key={role.code} value={role.code} className="text-xs">
-                                {role.code}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        {errors[`level_${index}`] && (
-                          <p className="text-[10px] text-destructive">{errors[`level_${index}`]}</p>
-                        )}
-                      </div>
+                    <div className="flex-1 space-y-2">
+                      {/* Cross-utilization specific fields */}
+                      {category === 'cross_util' && (
+                        <>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div className="space-y-1">
+                              <Label className="text-[10px] font-medium text-muted-foreground">Step Name</Label>
+                              <Input
+                                value={level.name || ''}
+                                onChange={(e) => updateLevel(index, 'name', e.target.value)}
+                                placeholder="e.g., Source HOD Review"
+                                className="h-7 text-xs"
+                              />
+                            </div>
 
-                      <div className="space-y-1">
-                        <Label className="text-[10px] font-medium text-muted-foreground">SLA (hours)</Label>
-                        <Input
-                          type="number"
-                          value={level.sla_hours || 24}
-                          onChange={(e) => updateLevel(index, 'sla_hours', parseInt(e.target.value))}
-                          placeholder="24"
-                          min="1"
-                          className="h-7 text-xs"
-                        />
+                            <div className="space-y-1">
+                              <Label className="text-[10px] font-medium text-muted-foreground">Step Type</Label>
+                              <Select
+                                value={level.step_type || ''}
+                                onValueChange={(value) => updateLevel(index, 'step_type', value)}
+                              >
+                                <SelectTrigger className="h-7 text-xs">
+                                  <SelectValue placeholder="Select type" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {STEP_TYPES.map((type) => (
+                                    <SelectItem key={type.value} value={type.value} className="text-xs">
+                                      {type.label}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2">
+                            <div className="space-y-1">
+                              <Label className="text-[10px] font-medium text-muted-foreground">Resolver</Label>
+                              <Select
+                                value={level.resolver || ''}
+                                onValueChange={(value) => updateLevel(index, 'resolver', value)}
+                              >
+                                <SelectTrigger className="h-7 text-xs">
+                                  <SelectValue placeholder="Select resolver" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {RESOLVERS.map((resolver) => (
+                                    <SelectItem key={resolver.value} value={resolver.value} className="text-xs">
+                                      {resolver.label}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+
+                            <div className="space-y-1">
+                              <Label className="text-[10px] font-medium text-muted-foreground">When</Label>
+                              <Select
+                                value={level.when || 'always'}
+                                onValueChange={(value) => updateLevel(index, 'when', value)}
+                              >
+                                <SelectTrigger className="h-7 text-xs">
+                                  <SelectValue placeholder="Select condition" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {WHEN_CONDITIONS.map((condition) => (
+                                    <SelectItem key={condition.value} value={condition.value} className="text-xs">
+                                      {condition.label}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          </div>
+
+                          {/* Custom condition input */}
+                          {level.when === 'custom' && (
+                            <div className="space-y-1">
+                              <Label className="text-[10px] font-medium text-muted-foreground">Custom Condition Expression</Label>
+                              <Input
+                                value={level.when || ''}
+                                onChange={(e) => updateLevel(index, 'when', e.target.value)}
+                                placeholder="e.g., request.type == 'external'"
+                                className="h-7 text-xs font-mono"
+                              />
+                            </div>
+                          )}
+
+                          <div className="space-y-1">
+                            <Label className="text-[10px] font-medium text-muted-foreground">Description</Label>
+                            <Input
+                              value={level.description || ''}
+                              onChange={(e) => updateLevel(index, 'description', e.target.value)}
+                              placeholder="Brief description of this step"
+                              className="h-7 text-xs"
+                            />
+                          </div>
+
+                          <div className="space-y-1">
+                            <Label className="text-[10px] font-medium text-muted-foreground">Note (optional)</Label>
+                            <Input
+                              value={level.note || ''}
+                              onChange={(e) => updateLevel(index, 'note', e.target.value)}
+                              placeholder="Additional notes"
+                              className="h-7 text-xs"
+                            />
+                          </div>
+                        </>
+                      )}
+
+                      {/* Standard fields for all categories */}
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="space-y-1">
+                          <Label className="text-[10px] font-medium text-muted-foreground">Business Role</Label>
+                          <Select
+                            value={level.business_role_code}
+                            onValueChange={(value) => updateLevel(index, 'business_role_code', value)}
+                          >
+                            <SelectTrigger className={`h-7 text-xs ${errors[`level_${index}`] ? 'border-destructive' : ''}`}>
+                              <SelectValue placeholder="Select role" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {businessRoles?.map((role) => (
+                                <SelectItem key={role.code} value={role.code} className="text-xs">
+                                  {role.code}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          {errors[`level_${index}`] && (
+                            <p className="text-[10px] text-destructive">{errors[`level_${index}`]}</p>
+                          )}
+                        </div>
+
+                        <div className="space-y-1">
+                          <Label className="text-[10px] font-medium text-muted-foreground">SLA (hours)</Label>
+                          <Input
+                            type="number"
+                            value={level.sla_hours || 24}
+                            onChange={(e) => updateLevel(index, 'sla_hours', parseInt(e.target.value))}
+                            placeholder="24"
+                            min="1"
+                            className="h-7 text-xs"
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>

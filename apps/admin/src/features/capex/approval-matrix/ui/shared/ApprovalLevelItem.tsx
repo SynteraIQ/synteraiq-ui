@@ -60,8 +60,11 @@ export const ApprovalLevelItem = ({
               <Input
                 type="number"
                 list={`sla-options-${index}`}
-                value={level.sla_hours || 24}
-                onChange={(e) => onUpdate(index, 'sla_hours', parseInt(e.target.value))}
+                value={level.sla_hours || ''}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  onUpdate(index, 'sla_hours', value === '' ? null : parseInt(value));
+                }}
                 placeholder="24"
                 min="1"
                 className="h-7 text-xs"

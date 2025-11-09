@@ -220,15 +220,14 @@ export const EditApprovalMatrixDialog = ({
           <FormSection title="Workflow Type">
             <RadioGroupField
               name="category"
-              label="Select workflow type for this approval chain"
               value={category}
               onValueChange={(value) => setCategory(value as 'budgeted' | 'unbudgeted' | 'cross_util')}
               options={[
-                { value: 'budgeted', label: 'Budget Request (Budgeted)' },
-                { value: 'unbudgeted', label: 'Budget Request (Unbudgeted)' },
-                { value: 'cross_util', label: 'Cross-Utilization (Budget Reallocation)' },
+                { value: 'budgeted', label: 'Budgeted' },
+                { value: 'unbudgeted', label: 'Unbudgeted' },
+                { value: 'cross_util', label: 'Cross-Utilization' },
               ]}
-              direction="vertical"
+              direction="horizontal"
               required
             />
           </FormSection>

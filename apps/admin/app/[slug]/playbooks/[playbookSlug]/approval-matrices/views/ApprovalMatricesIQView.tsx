@@ -28,7 +28,6 @@ import { useDeleteApprovalMatrix } from '@/src/features/capex/approval-matrix/ap
 import { CreateApprovalMatrixDialog } from '@/src/features/capex/approval-matrix/ui/CreateApprovalMatrixDialog/CreateApprovalMatrixDialog';
 import { EditApprovalMatrixDialog } from '@/src/features/capex/approval-matrix/ui/EditApprovalMatrixDialog/EditApprovalMatrixDialog';
 import type { ApprovalMatrix } from '@/src/features/capex/approval-matrix/model/types';
-import { PRIORITY_LEVELS } from '@/src/features/capex/approval-matrix/model/constants';
 
 interface RouteParams {
   slug?: string;
@@ -79,17 +78,15 @@ export const ApprovalMatricesIQView = () => {
     {
       key: 'name',
       label: 'Chain Name',
-      className: 'w-1/5',
       render: (matrix: ApprovalMatrix) => (
-        <div className="font-medium text-sm truncate" title={matrix.name}>
-          {matrix.name}
+        <div className="min-w-0">
+          <p className="font-medium text-sm truncate">{matrix.name}</p>
         </div>
       ),
     },
     {
       key: 'conditions',
       label: 'Conditions',
-      className: 'w-1/5',
       render: (matrix: ApprovalMatrix) => {
         const cond = matrix.conditions;
         const amountMin = cond.amount_min ? `₹${Number(cond.amount_min).toLocaleString()}` : '₹0';
@@ -98,7 +95,7 @@ export const ApprovalMatricesIQView = () => {
         return (
           <div className="space-y-1">
             <div className="flex items-center gap-1.5">
-              <DollarSign className="h-3 w-3 text-emerald-600" />
+              <DollarSign className="h-3 w-3 text-emerald-600 flex-shrink-0" />
               <span className="font-mono text-xs">{amountMin} - {amountMax}</span>
             </div>
             {cond.workflow_type === 'cross_utilization' ? (
@@ -117,7 +114,6 @@ export const ApprovalMatricesIQView = () => {
     {
       key: 'approval_levels',
       label: 'Approval Flow',
-      className: 'w-2/5',
       render: (matrix: ApprovalMatrix) => {
         const levels = matrix.approval_levels || [];
         if (levels.length === 0) return <span className="text-xs text-muted-foreground">No approvers defined</span>;
@@ -139,10 +135,8 @@ export const ApprovalMatricesIQView = () => {
           .join(' → ');
 
         return (
-          <div>
-            <div className="text-xs text-muted-foreground mt-0.5 font-mono truncate" title={levelNames}>
-              {levelNames}
-            </div>
+          <div className="min-w-0">
+            <p className="text-xs text-muted-foreground font-mono truncate">{levelNames}</p>
             <Badge variant="outline" className="text-xs mt-1">
               {levels.length} {levels.length === 1 ? 'level' : 'levels'}
             </Badge>
@@ -151,23 +145,8 @@ export const ApprovalMatricesIQView = () => {
       },
     },
     {
-      key: 'priority',
-      label: 'Priority',
-      className: 'w-24',
-      render: (matrix: ApprovalMatrix) => {
-        const priorityLevel = PRIORITY_LEVELS.find(p => p.value === matrix.priority);
-        const label = priorityLevel?.label || matrix.priority.toString();
-        return (
-          <Badge variant="secondary" className="text-xs">
-            {label}
-          </Badge>
-        );
-      },
-    },
-    {
       key: 'status',
       label: 'Status',
-      className: 'w-24',
       render: (matrix: ApprovalMatrix) => (
         <Badge variant={matrix.is_active ? 'default' : 'secondary'} className="text-xs">
           {matrix.is_active ? 'Active' : 'Inactive'}

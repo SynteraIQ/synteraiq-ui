@@ -6,12 +6,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/shared/utils/api-client';
 
-interface Playbook {
+export interface Playbook {
   id: string;
   slug: string;
   name: string;
   description: string;
   icon: string;
+  color?: string;
   playbook_type: 'standard_product' | 'custom';
   route_base?: string;
   version: string;
@@ -46,7 +47,7 @@ export function useAccountPlaybooks(accountId?: string) {
   });
 
   // Transform backend playbooks to match expected format
-  const playbooks = (data?.data || []).map(pb => {
+  const playbooks: Playbook[] = (data?.data || []).map((pb): Playbook => {
     // Parse manifest if it's a string (shouldn't be, but defensive)
     const manifest = typeof pb.manifest === 'string' ? JSON.parse(pb.manifest) : pb.manifest;
     
@@ -74,9 +75,9 @@ export function useAccountPlaybooks(accountId?: string) {
   });
 
   return {
-    playbooks: playbooks as any,
+    playbooks,
     loading: isLoading,
-    error: error
+    error
   };
 }
 
@@ -96,7 +97,7 @@ export function useWorkspacePlaybooks(workspaceId?: string) {
   });
 
   // Transform backend playbooks to match expected format
-  const playbooks = (data?.data || []).map(pb => {
+  const playbooks: Playbook[] = (data?.data || []).map((pb): Playbook => {
     // Parse manifest if it's a string (shouldn't be, but defensive)
     const manifest = typeof pb.manifest === 'string' ? JSON.parse(pb.manifest) : pb.manifest;
     
@@ -112,9 +113,9 @@ export function useWorkspacePlaybooks(workspaceId?: string) {
   });
 
   return {
-    playbooks: playbooks as any,
+    playbooks,
     loading: isLoading,
-    error: error
+    error
   };
 }
 
@@ -132,7 +133,7 @@ export function usePlaybooks() {
   });
 
   // Transform backend playbooks to match expected format
-  const playbooks = (data?.data || []).map(pb => {
+  const playbooks: Playbook[] = (data?.data || []).map((pb): Playbook => {
     // Parse manifest if it's a string (shouldn't be, but defensive)
     const manifest = typeof pb.manifest === 'string' ? JSON.parse(pb.manifest) : pb.manifest;
     
@@ -148,9 +149,9 @@ export function usePlaybooks() {
   });
 
   return {
-    playbooks: playbooks as any,
+    playbooks,
     loading: isLoading,
-    error: error
+    error
   };
 }
 

@@ -75,7 +75,12 @@ export const PlaybookIQPanelView = (props: PlaybookIQPanelViewProps) => {
 
       {/* Sub-navigation tabs (e.g., Budget → Allocations/Movements) */}
       {showBudgetSubTabs && (
-        <SubNavTabs tabs={budgetSubTabs} baseRoute={`${baseHref}/budget`} />
+        <SubNavTabs
+          tabs={budgetSubTabs}
+          baseRoute={`${baseHref}/budget`}
+          currentPath={pathname}
+          onNavigate={handleNavigate}
+        />
       )}
 
       {/* Actual content */}

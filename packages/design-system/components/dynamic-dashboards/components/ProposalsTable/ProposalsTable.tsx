@@ -9,8 +9,10 @@
  */
 
 import React, { useMemo } from 'react';
+import { Eye } from 'lucide-react';
 import { LinearTable, type LinearTableColumn } from '../../../data/LinearTable/LinearTable';
 import { Badge } from '../../../shared/ui/Badge/Badge';
+import { Button } from '../../../shared/ui/Button/Button';
 import type { ProposalsTableProps, ProposalRecord } from './ProposalsTable.types';
 
 const badgeVariants = ['default', 'secondary', 'outline', 'destructive', 'success'] as const;
@@ -135,6 +137,7 @@ function resolvePrimaryTitle(row: ProposalRecord): string {
  */
 export function ProposalsTable({
     data,
+    onCallback,
 }: ProposalsTableProps) {
     const rows = useMemo<ProposalRecord[]>(() => {
         if (Array.isArray(data)) {
@@ -189,7 +192,26 @@ export function ProposalsTable({
                 </span>
             ),
         },
-    ], []);
+        {
+            key: 'actions',
+            label: 'Actions',
+            render: (item) => (
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                        const proposalName = resolvePrimaryTitle(item);
+                        onCallback?.('chat_message', `Show me the details for the proposal: "${proposalName}"`);
+                    }}
+                    className="h-8 w-8 p-0"
+                >
+                    <Eye className="h-4 w-4" />
+                    <span className="sr-only">View details</span>
+                </Button>
+            ),
+            className: 'w-20',
+        },
+    ], [onCallback]);
 
     return (
         <div>

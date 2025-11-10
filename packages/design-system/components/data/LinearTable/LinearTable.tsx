@@ -16,7 +16,7 @@ export interface LinearTableProps<T> {
   itemName?: string; // e.g., "departments", "workspaces"
   onRowClick?: (item: T) => void;
   selectedItem?: T | null;
-  getItemId?: (item: T) => string | number;
+  getItemId?: (item: T, index: number) => string | number;
   className?: string;
   // Inline actions
   renderRowActions?: (item: T) => React.ReactNode;
@@ -30,7 +30,7 @@ export function LinearTable<T>({
   itemName = "items",
   onRowClick,
   selectedItem,
-  getItemId = (item: any) => item.id,
+  getItemId = (item: any, index: number) => item.id ?? `row-${index}`,
   className = "",
   renderRowActions,
   headerActions
@@ -66,17 +66,16 @@ export function LinearTable<T>({
             </tr>
           </thead>
           <tbody>
-            {data.map((item) => {
-              const itemId = getItemId(item);
-              const isSelected = selectedItem && getItemId(selectedItem) === itemId;
+            {data.map((item, index) => {
+              const itemId = getItemId(item, index);
+              const isSelected = selectedItem && getItemId(selectedItem, index) === itemId;
 
               return (
                 <tr
                   key={itemId}
                   onClick={() => onRowClick?.(item)}
-                  className={`border-b border-border/20 hover:bg-muted/30 transition-colors ${
-                    isSelected ? 'bg-muted/50' : ''
-                  } ${onRowClick ? 'cursor-pointer' : ''}`}
+                  className={`border-b border-border/20 hover:bg-muted/30 transition-colors ${isSelected ? 'bg-muted/50' : ''
+                    } ${onRowClick ? 'cursor-pointer' : ''}`}
                 >
                   {columns.map((column) => (
                     <td key={column.key} className={`px-3 py-2.5 ${column.isActions ? 'opacity-0 group-hover:opacity-100 transition-opacity text-right' : ''}`}>

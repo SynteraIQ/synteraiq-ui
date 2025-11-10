@@ -1,10 +1,11 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useState } from 'react';
-import { ChatAgent, Message, ChatResponse } from './chat.types';
+import { ChatAgent, Message, ChatResponse, ChatResponseData } from './chat.types';
 import { BookOpen, ChartArea, Sparkle } from 'lucide-react';
 import { BudgetSummary } from '../../data/BudgetSummary';
 import { DocumentDownloadCard } from '../../content/DocumentDownloadCard';
+import type { BaseComponentSchema } from '../../dynamic-dashboards';
 
 interface UseAIChatOptions {
   apiUrl?: string;
@@ -95,7 +96,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
   const sendMessage = useCallback(async (messageText: string) => {
     console.log('sendMessage called with text:', messageText);
     console.log('handleFetch available in sendMessage:', !!handleFetch);
-    
+
     if (!messageText.trim()) return;
 
     const userMessage: Message = {
@@ -169,18 +170,30 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
       }
 
       console.log('ChatProvider: Received data from handleFetch:', JSON.stringify(data, null, 2));
-      
+
       if (!data.success) {
         console.error('ChatProvider: Response marked as unsuccessful');
         throw new Error('API returned unsuccessful response');
       }
 
       console.log('ChatProvider: Processing successful response');
-      
+
       // Handle structured data and create appropriate components
       let component: React.ReactNode = undefined;
+      let dynamicSchema: BaseComponentSchema | undefined;
+      let dynamicSchemas: BaseComponentSchema[] | undefined;
+      let dynamicMeta: Record<string, unknown> | undefined;
+      let dynamicStatus: string | undefined;
+      let dynamicError: string | undefined;
+
+      // Check for dynamic_components array from backend
+      if (data.response.dynamic_components && Array.isArray(data.response.dynamic_components) && data.response.dynamic_components.length > 0) {
+        dynamicSchemas = data.response.dynamic_components;
+        dynamicStatus = 'rendered';
+      }
+
       if (data.response.data) {
-        const responseData = data.response.data as any; // Type assertion for dynamic data
+        const responseData = data.response.data as any;
         switch (responseData.type) {
           case 'navigation':
             // Handle navigation action from backend
@@ -223,6 +236,17 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
             // Proposal attachments downloader component
             component = responseData.component;
             break;
+          case 'dynamic_component':
+            // Prefer schema-based rendering downstream; keep optional component for legacy
+            component = responseData.component;
+            dynamicSchema = (responseData.schema as BaseComponentSchema | undefined)
+              ?? (responseData.payload && typeof responseData.payload === 'object'
+                ? (responseData.payload as Record<string, unknown>).schema as BaseComponentSchema | undefined
+                : undefined);
+            dynamicMeta = responseData.meta;
+            dynamicStatus = typeof responseData.status === 'string' ? responseData.status : undefined;
+            dynamicError = typeof responseData.error === 'string' ? responseData.error : undefined;
+            break;
           case 'workflow_viewer':
             // Proposal workflow viewer component
             component = responseData.component;
@@ -241,16 +265,33 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
         }
       }
 
+      if (dynamicSchema && !dynamicStatus) {
+        dynamicStatus = 'rendered';
+      }
+
+      const metadata = data.response.metadata as Record<string, unknown> | undefined;
+      const metadataStatus = metadata && typeof metadata.dynamic_component_status === 'string'
+        ? metadata.dynamic_component_status as string
+        : undefined;
+      const metadataError = metadata && typeof metadata.dynamic_component_error === 'string'
+        ? metadata.dynamic_component_error as string
+        : undefined;
+
       const botMessage: Message = {
         id: data.response.id,
         text: data.response.text,
         component,
         sender: 'bot',
-        timestamp: data.response.timestamp
+        timestamp: data.response.timestamp,
+        dynamicSchema,
+        dynamicSchemas,
+        dynamicMeta,
+        dynamicStatus: dynamicStatus || metadataStatus,
+        dynamicError: dynamicError || metadataError,
       };
 
       console.log('ChatProvider: Creating bot message:', botMessage);
-      
+
       setMessages(prev => {
         const newMessages = [...prev, botMessage];
         console.log('ChatProvider: Updated messages array:', newMessages);

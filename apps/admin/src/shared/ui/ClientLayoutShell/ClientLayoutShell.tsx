@@ -5,6 +5,9 @@ import { usePathname } from 'next/navigation';
 import { OrgAssistantProvider } from "../../providers/OrgAssistantContext";
 import { NotificationProvider } from "@/src/contexts/NotificationContext";
 import { TopBar } from './TopBar';
+import { DynamicRegistryProvider } from '@/src/features/shared/dynamic-dashboards/providers/DynamicRegistryProvider';
+import { fetchClient } from '@/src/shared/utils/api-client';
+import { useCallback } from 'react';
 
 export default function ClientLayoutShell({ children }: { children: React.ReactNode }) {
   const { isOnAuthPage, getAccessToken } = useAuth();
@@ -23,6 +26,8 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
   }
 
 
+
+
   // For all other pages, show layout without sidebar
   return (
     <OrgAssistantProvider>
@@ -31,7 +36,9 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
           <div className="flex-1 flex flex-col overflow-hidden">
             <TopBar />
             <main className="flex-1 overflow-auto">
-              {children}
+              <DynamicRegistryProvider>
+                {children}
+              </DynamicRegistryProvider>
             </main>
           </div>
         </div>

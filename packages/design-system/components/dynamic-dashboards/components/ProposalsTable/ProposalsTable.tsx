@@ -1,0 +1,211 @@
+'use client';
+
+/**
+ * ProposalsTable Component
+ *
+ * A compact table optimized for displaying proposal summaries in dynamic dashboards.
+ * Maps CAPEX proposal fields (name, proposal_no, department_name, amount_display, status_display, requester_name)
+ * to design-system primitives while gracefully handling partial data.
+ */
+
+import React, { useMemo } from 'react';
+import { LinearTable, type LinearTableColumn } from '../../../data/LinearTable/LinearTable';
+import { Badge } from '../../../shared/ui/Badge/Badge';
+import type { ProposalsTableProps, ProposalRecord } from './ProposalsTable.types';
+
+const badgeVariants = ['default', 'secondary', 'outline', 'destructive', 'success'] as const;
+type BadgeVariant = (typeof badgeVariants)[number];
+
+const semanticVariantMap: Record<string, BadgeVariant> = {
+    success: 'success',
+    approved: 'success',
+    completed: 'success',
+    warning: 'secondary',
+    pending: 'secondary',
+    draft: 'outline',
+    info: 'secondary',
+    neutral: 'secondary',
+    error: 'destructive',
+    danger: 'destructive',
+    rejected: 'destructive',
+    failed: 'destructive',
+};
+
+const statusVariantFallbackMap: Record<string, BadgeVariant> = {
+    approved: 'success',
+    pending: 'secondary',
+    submitted: 'secondary',
+    draft: 'outline',
+    rejected: 'destructive',
+    cancelled: 'destructive',
+};
+
+const currencyFormatter = new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    maximumFractionDigits: 2,
+});
+
+function formatAmount(amount: ProposalRecord['amount']): string {
+    if (amount == null) {
+        return '';
+    }
+
+    if (typeof amount === 'number') {
+        return currencyFormatter.format(amount);
+    }
+
+    const numericValue = Number(amount);
+    if (!Number.isNaN(numericValue)) {
+        return currencyFormatter.format(numericValue);
+    }
+
+    return String(amount);
+}
+
+function resolveAmountDisplay(row: ProposalRecord): string {
+    return (
+        row.amount_display ??
+        row.amountDisplay ??
+        row.amount_display_full ??
+        row.total_cost_display ??
+        row.budgetDisplay ??
+        formatAmount(row.amount) ??
+        '—'
+    );
+}
+
+function resolveStatusText(row: ProposalRecord): string {
+    return row.status_display ?? row.statusDisplay ?? row.status ?? 'Unknown';
+}
+
+function resolveStatusVariant(row: ProposalRecord): BadgeVariant {
+    const semantic = row.status_semantic?.toLowerCase();
+    if (semantic && semanticVariantMap[semantic]) {
+        return semanticVariantMap[semantic];
+    }
+
+    const status = row.status?.toLowerCase();
+    if (status && statusVariantFallbackMap[status]) {
+        return statusVariantFallbackMap[status];
+    }
+
+    return 'outline';
+}
+
+function resolveRequester(row: ProposalRecord): string {
+    return (
+        row.requester_name ??
+        row.submitted_by_name ??
+        row.submitter_name ??
+        row.submitted_by ??
+        '—'
+    );
+}
+
+function resolveSecondaryText(row: ProposalRecord): string {
+    const proposalId = row.proposal_no || row.id;
+    const department = row.department_name;
+
+    if (proposalId && department) {
+        return `${proposalId} • ${department}`;
+    }
+    if (proposalId) {
+        return proposalId;
+    }
+    if (department) {
+        return department;
+    }
+    return '';
+}
+
+function resolvePrimaryTitle(row: ProposalRecord): string {
+    return (
+        row.name ??
+        row.title ??
+        row.proposal ??
+        row.proposal_no ??
+        row.id ??
+        'Untitled Proposal'
+    );
+}
+
+/**
+ * ProposalsTable - Displays proposals with amount, status, and requester details.
+ */
+export function ProposalsTable({
+    data,
+}: ProposalsTableProps) {
+    const rows = useMemo<ProposalRecord[]>(() => {
+        if (Array.isArray(data)) {
+            return data;
+        }
+        return [];
+    }, [data]);
+
+    const columns = useMemo<LinearTableColumn<ProposalRecord>[]>(() => [
+        {
+            key: 'proposal',
+            label: 'Proposal',
+            render: (item) => (
+                <div className="flex flex-col">
+                    <span className="text-sm font-medium text-foreground">
+                        {resolvePrimaryTitle(item)}
+                    </span>
+                    {resolveSecondaryText(item) && (
+                        <span className="text-xs text-muted-foreground">
+                            {resolveSecondaryText(item)}
+                        </span>
+                    )}
+                </div>
+            ),
+        },
+        {
+            key: 'amount',
+            label: 'Amount',
+            render: (item) => (
+                <span className="text-sm text-foreground font-medium">
+                    {resolveAmountDisplay(item)}
+                </span>
+            ),
+            className: 'w-32',
+        },
+        {
+            key: 'status',
+            label: 'Status',
+            render: (item) => (
+                <Badge variant={resolveStatusVariant(item)}>
+                    {resolveStatusText(item)}
+                </Badge>
+            ),
+            className: 'w-28',
+        },
+        {
+            key: 'requestedBy',
+            label: 'Requested By',
+            render: (item) => (
+                <span className="text-sm text-muted-foreground">
+                    {resolveRequester(item)}
+                </span>
+            ),
+        },
+    ], []);
+
+    return (
+        <div>
+            <LinearTable
+                data={rows}
+                columns={columns}
+                itemName="proposals"
+            />
+            {rows.length === 0 && (
+                <div className="text-center py-8 text-muted-foreground text-sm">
+                    No proposals found
+                </div>
+            )}
+        </div>
+    );
+}
+
+export type { ProposalsTableProps, ProposalRecord } from './ProposalsTable.types';
+

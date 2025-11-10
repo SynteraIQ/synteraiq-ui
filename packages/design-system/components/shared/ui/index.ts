@@ -22,6 +22,7 @@ export { Badge, type BadgeProps } from './Badge/Badge';
 export { Select, selectVariants } from './Select/Select';
 export { Selector } from './Select/Selector';
 export type { SelectOption, SelectProps } from './Select/Select';
+export { Switch } from './Switch/Switch';
 export { TextArea } from './TextArea/TextArea';
 export { AutoResizeTextarea } from './TextArea/AutoResizeTextArea'
 export { Autocomplete } from './Autocomplete/Autocomplete';

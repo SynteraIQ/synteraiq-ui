@@ -70,8 +70,8 @@ export function validateSchema(schema: any): schema is BaseComponentSchema {
     return false;
   }
 
-  if (typeof schema.id !== 'string' || !schema.id) {
-    console.error('Invalid schema: missing or invalid id', schema);
+  if (typeof schema.id !== 'undefined' && (typeof schema.id !== 'string' || schema.id.length === 0)) {
+    console.error('Invalid schema: id must be a non-empty string when provided', schema);
     return false;
   }
 
@@ -98,6 +98,11 @@ export function validateSchema(schema: any): schema is BaseComponentSchema {
  */
 export function generateComponentKey(schema: BaseComponentSchema, index?: number): string {
   const indexSuffix = typeof index === 'number' ? `-${index}` : '';
-  return `${schema.type}-${schema.id}${indexSuffix}`;
+  if (schema.id && schema.id.trim().length > 0) {
+    return `${schema.type}-${schema.id}${indexSuffix}`;
+  }
+
+  const fallback = typeof index === 'number' ? `auto-${index}` : 'auto';
+  return `${schema.type}-${fallback}${indexSuffix}`;
 }
 

@@ -35,7 +35,7 @@ export * from './types/component-props.types';
 export * from './types/registry.types';
 
 // Registry
-export { componentRegistry } from './registry/registry';
+export { componentRegistry, dynamicComponentRegistry } from './registry/registry';
 export { defaultComponentMap, initializeDefaultComponents } from './registry/component-map';
 
 // Components
@@ -43,6 +43,8 @@ export { DynamicLayout } from './components/DynamicLayout/DynamicLayout';
 export type { DynamicLayoutProps } from './components/DynamicLayout/DynamicLayout.types';
 export { DynamicTable } from './components/DynamicTable/DynamicTable';
 export type { DynamicTableProps } from './components/DynamicTable/DynamicTable.types';
+export { ProposalsTable } from './components/ProposalsTable/ProposalsTable';
+export type { ProposalsTableProps, ProposalRecord } from './components/ProposalsTable/ProposalsTable.types';
 
 // Renderer
 export { DynamicRenderer } from './renderer/DynamicRenderer';
@@ -59,6 +61,6 @@ export { DynamicRegistryStatusProvider, useDynamicRegistryStatus }
 export { validateProps, clearValidationCache } from './validation/validate-props';
 export type { ValidationResult } from './validation/validate-props';
 
-// Export ComponentMetadata type for backend integration
-export type { ComponentMetadata } from './registry/registry';
+// Registry Types
+export type { DynamicComponentDefinition, ComponentPropsSchema } from './registry/registry';
 

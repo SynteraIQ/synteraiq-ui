@@ -10,6 +10,7 @@ export { DynamicLayout } from './DynamicLayout';
 export { DynamicCard } from './DynamicCard';
 export { DynamicChart } from './DynamicChart';
 export { DynamicForm, DynamicFormField, DynamicFormButton } from './DynamicForm';
+export { ProposalsTable } from './ProposalsTable';
 
 export type { DynamicTableProps, TableColumn, TableColumnType } from './DynamicTable';
 export type { DynamicLayoutProps } from './DynamicLayout';
@@ -20,4 +21,5 @@ export type {
   DynamicCardProgress,
 } from './DynamicCard';
 export type { DynamicChartProps, SupportedChartType } from './DynamicChart';
+export type { ProposalsTableProps } from './ProposalsTable';
 

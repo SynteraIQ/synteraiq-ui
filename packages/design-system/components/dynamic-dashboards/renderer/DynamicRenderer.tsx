@@ -31,7 +31,7 @@ export function DynamicRenderer({ schema, index }: DynamicRendererProps) {
         return (
             <>
                 {schema.map((s, i) => (
-                    <DynamicRenderer key={s.id || i} schema={s} index={i} />
+                    <DynamicRenderer key={generateComponentKey(s, i)} schema={s} index={i} />
                 ))}
             </>
         );
@@ -55,7 +55,7 @@ export function DynamicRenderer({ schema, index }: DynamicRendererProps) {
             <div className="p-4 border border-amber-300 bg-amber-50 rounded-md">
                 <p className="text-amber-800 text-sm font-medium">Unknown Component Type</p>
                 <p className="text-amber-600 text-xs mt-1">
-                    Type: <code className="bg-amber-100 px-1 rounded">{schema.type}</code> (ID: {schema.id})
+                    Type: <code className="bg-amber-100 px-1 rounded">{schema.type}</code> (ID: {schema.id ?? 'auto'})
                 </p>
                 <p className="text-amber-600 text-xs mt-1">
                     Available types: {componentRegistry.getTypes().join(', ') || 'none'}
@@ -75,7 +75,7 @@ export function DynamicRenderer({ schema, index }: DynamicRendererProps) {
             return (
                 <div className="p-4 border border-red-300 bg-red-50 rounded-md">
                     <p className="text-red-800 text-sm font-medium">Props Validation Failed</p>
-                    <p className="text-red-600 text-xs mt-1">Component: {schema.type} (ID: {schema.id})</p>
+                    <p className="text-red-600 text-xs mt-1">Component: {schema.type} (ID: {schema.id ?? 'auto'})</p>
                     {validation.errors && validation.errors.length > 0 && (
                         <ul className="mt-2 space-y-1">
                             {validation.errors.map((error, idx) => (

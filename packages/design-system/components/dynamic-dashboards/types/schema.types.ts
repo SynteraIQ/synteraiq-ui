@@ -27,8 +27,8 @@ export interface LayoutConfig {
  * All dynamic components must conform to this structure
  */
 export interface BaseComponentSchema {
-  /** Unique component identifier */
-  id: string;
+  /** Optional component identifier for stable React keys and debugging */
+  id?: string;
   /** Component type (must match registry key) */
   type: string;
   /** Layout configuration for positioning */
@@ -44,7 +44,7 @@ export function isValidComponentSchema(obj: any): obj is BaseComponentSchema {
   return (
     typeof obj === 'object' &&
     obj !== null &&
-    typeof obj.id === 'string' &&
+    (typeof obj.id === 'undefined' || typeof obj.id === 'string') &&
     typeof obj.type === 'string' &&
     typeof obj.props === 'object' &&
     obj.props !== null

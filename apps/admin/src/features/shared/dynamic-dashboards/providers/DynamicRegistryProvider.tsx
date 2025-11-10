@@ -1,9 +1,8 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { componentRegistry, DynamicEnvironmentProvider, type DynamicFetchClient } from "@synteraiq/design-system";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { componentRegistry, dynamicComponentRegistry, DynamicEnvironmentProvider, type DynamicFetchClient } from "@synteraiq/design-system";
 import { fetchClient as appFetchClient } from "@/src/shared/utils/api-client";
-import { useFetchComponentRegistry } from "@/src/features/shared/dynamic-dashboards/api/use-fetch-component-registry";
 
 interface DynamicRegistryContextValue {
     isReady: boolean;
@@ -19,10 +18,9 @@ interface DynamicRegistryProviderProps {
 }
 
 export function DynamicRegistryProvider({ children }: DynamicRegistryProviderProps) {
-    const { data, isLoading, isError, error } = useFetchComponentRegistry();
     const [isInitialized, setIsInitialized] = useState(false);
+    const [isInitializing, setIsInitializing] = useState(false);
     const [initializationError, setInitializationError] = useState<Error | null>(null);
-    const initializationPromise = useRef<Promise<void> | null>(null);
 
     useEffect(() => {
         componentRegistry.setComponentLoader(async (fileName: string) => {
@@ -43,24 +41,36 @@ export function DynamicRegistryProvider({ children }: DynamicRegistryProviderPro
     }, []);
 
     useEffect(() => {
-        if (!data || isInitialized || initializationPromise.current) {
-            return;
-        }
+        let isMounted = true;
 
-        initializationPromise.current = componentRegistry
-            .initializeFromBackend(data.components)
-            .then(() => {
+        const initializeRegistry = async () => {
+            try {
+                setIsInitializing(true);
+                await componentRegistry.initializeFromBackend(dynamicComponentRegistry);
+                if (!isMounted) {
+                    return;
+                }
                 setIsInitialized(true);
                 setInitializationError(null);
-            })
-            .catch((initializationError) => {
+            } catch (initializationError) {
+                if (!isMounted) {
+                    return;
+                }
                 console.error("Failed to initialize dynamic component registry:", initializationError);
                 setInitializationError(initializationError instanceof Error ? initializationError : new Error("Failed to initialize dynamic component registry"));
-            })
-            .finally(() => {
-                initializationPromise.current = null;
-            });
-    }, [data, isInitialized]);
+            } finally {
+                if (isMounted) {
+                    setIsInitializing(false);
+                }
+            }
+        };
+
+        initializeRegistry();
+
+        return () => {
+            isMounted = false;
+        };
+    }, []);
 
     const registryFetchClient = useCallback<DynamicFetchClient>((endpoint, options) => {
         return appFetchClient(endpoint, options as Parameters<typeof appFetchClient>[1]);
@@ -68,10 +78,10 @@ export function DynamicRegistryProvider({ children }: DynamicRegistryProviderPro
 
     const value = useMemo<DynamicRegistryContextValue>(() => ({
         isReady: isInitialized,
-        isInitializing: isLoading || (!isInitialized && !!data && !initializationError),
-        error: (isError ? (error instanceof Error ? error : new Error("Failed to fetch component registry")) : null) ?? initializationError,
+        isInitializing,
+        error: initializationError,
         fetchClient: registryFetchClient,
-    }), [data, error, initializationError, isError, isInitialized, isLoading, registryFetchClient]);
+    }), [initializationError, isInitialized, isInitializing, registryFetchClient]);
 
     return (
         <DynamicEnvironmentProvider fetchClient={registryFetchClient}>

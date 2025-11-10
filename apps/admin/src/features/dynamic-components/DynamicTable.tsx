@@ -119,8 +119,6 @@ export function DynamicTable({
       <LinearTable
         data={data}
         columns={linearColumns}
-        searchFields={searchFields as any}
-        searchPlaceholder={searchPlaceholder}
         itemName={itemName}
         getItemId={(item, index) => item.id ?? `row-${index}`}
       />

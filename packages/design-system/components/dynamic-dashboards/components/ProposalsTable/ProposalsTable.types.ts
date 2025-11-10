@@ -41,5 +41,7 @@ export interface ProposalsTableProps {
   /** Primary data source for proposals (preferred key) */
   data: ProposalRecord[];
 
+  /** Optional callback for component interactions */
+  onCallback?: (type: string, message: string) => void;
 }
 

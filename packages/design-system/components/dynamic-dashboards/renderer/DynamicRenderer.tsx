@@ -19,19 +19,21 @@ export interface DynamicRendererProps {
     schema: BaseComponentSchema | BaseComponentSchema[];
     /** Optional index for key generation */
     index?: number;
+    /** Optional callback for component interactions */
+    onCallback?: (type: string, message: string) => void;
 }
 
 /**
  * DynamicRenderer - Renders components from schema definitions
  * Supports both single schemas and arrays of schemas
  */
-export function DynamicRenderer({ schema, index }: DynamicRendererProps) {
+export function DynamicRenderer({ schema, index, onCallback }: DynamicRendererProps) {
     // Handle array of schemas
     if (Array.isArray(schema)) {
         return (
             <>
                 {schema.map((s, i) => (
-                    <DynamicRenderer key={generateComponentKey(s, i)} schema={s} index={i} />
+                    <DynamicRenderer key={generateComponentKey(s, i)} schema={s} index={i} onCallback={onCallback} />
                 ))}
             </>
         );
@@ -103,17 +105,17 @@ export function DynamicRenderer({ schema, index }: DynamicRendererProps) {
         // If component has children schemas, render them recursively
         if (props.children && Array.isArray(props.children)) {
             props.children = props.children.map((childSchema: BaseComponentSchema, idx: number) => (
-                <DynamicRenderer key={generateComponentKey(childSchema, idx)} schema={childSchema} index={idx} />
+                <DynamicRenderer key={generateComponentKey(childSchema, idx)} schema={childSchema} index={idx} onCallback={onCallback} />
             ));
         }
 
         return props;
-    }, [schema.props]);
+    }, [schema.props, onCallback]);
 
     // Render component with layout wrapper
     return (
         <div key={componentKey} className={layoutClasses}>
-            <Component {...enhancedProps} />
+            <Component {...enhancedProps} onCallback={onCallback} />
         </div>
     );
 }

@@ -24,9 +24,16 @@ export interface IQPanelChatMessagesProps {
 export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
   className
 }) => {
-  const { chatMessages, isLoading, selectedAgent } = useIqPanel();
+  const { chatMessages, isLoading, selectedAgent, sendMessage } = useIqPanel();
   const scrollRef = useRef<HTMLDivElement>(null);
   const { isReady: isRegistryReady, isInitializing: isRegistryInitializing, error: registryError } = useDynamicRegistryStatus();
+
+  // Callback handler for dynamic components
+  const handleDynamicCallback = React.useCallback((type: string, message: string) => {
+    if (type === 'chat_message') {
+      sendMessage(message);
+    }
+  }, [sendMessage]);
 
   const formatDynamicStatus = (status?: string, error?: string) => {
     if (!status || status === 'rendered') {
@@ -193,7 +200,7 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
                             !message.text && !message.component && "mt-0"
                           )}
                         >
-                          <DynamicRenderer schema={message.dynamicSchema} />
+                          <DynamicRenderer schema={message.dynamicSchema} onCallback={handleDynamicCallback} />
                         </div>
                       )}
                       {message.dynamicSchemas && (
@@ -203,7 +210,7 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
                             !message.text && !message.component && "mt-0"
                           )}
                         >
-                          <DynamicRenderer schema={message.dynamicSchemas} />
+                          <DynamicRenderer schema={message.dynamicSchemas} onCallback={handleDynamicCallback} />
                         </div>
                       )}
                       {dynamicStatusText && (

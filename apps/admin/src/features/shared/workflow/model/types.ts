@@ -16,15 +16,35 @@ export const WorkflowStatus = {
 export type WorkflowStatus = typeof WorkflowStatus[keyof typeof WorkflowStatus];
 
 
+export interface WorkflowStatusStyle {
+    color?: string;
+    bg?: string;
+    text?: string;
+    dot?: string;
+    border?: string;
+    ring?: string;
+}
+
+
 export interface WorkflowStep {
     id?: string;
     step_id: string;
     step_name: string;
     step_type?: string;  // Type of step (approval, notification, etc.)
     status: WorkflowStatus;
+    status_raw?: string;
     status_label?: string;  // Human-readable status
     status_display?: string;  // Backend-provided display status (e.g., "Awaiting Approval")
     status_semantic?: 'success' | 'error' | 'warning' | 'info' | 'processing' | 'neutral';  // Semantic status for UI
+    status_style?: WorkflowStatusStyle;  // Tailwind utility classes for styling
+    status_color?: string;  // Convenience color token
+    is_trigger_step?: boolean;
+    submitted_by_id?: string;
+    submitted_by_name?: string;
+    submitted_at?: string;
+    submitted_at_display?: string;
+    submitted_at_relative?: string;
+
     sequence?: number;  // Step sequence/order number
 
     // Assignment information (flattened from backend)

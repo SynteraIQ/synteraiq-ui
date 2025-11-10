@@ -9,7 +9,7 @@ import { useWorkspaceTerminology } from '@/src/shared/hooks/useWorkspaceTerminol
 import { useWorkspacePlaybooks, useAccountPlaybooks } from '@/src/shared/hooks/usePlaybooks';
 import { useWorkspacesCache } from '@/src/shared/hooks/useWorkspacesCache';
 import { useAuth } from '@/src/shared/providers/AuthContext';
-import { User, LogOut, ChevronDown, ChevronRight, Building2, AlertCircle, Zap, Puzzle, Shield, BookOpen, Sparkles, Layers, GitBranch, PlayCircle } from 'lucide-react';
+import { User, LogOut, ChevronDown, ChevronRight, Building2, AlertCircle, Zap, Puzzle, Shield, BookOpen, Sparkles, Layers, GitBranch, PlayCircle, Bot, FileText, CheckCircle, Folder, MessageCircle, Upload, ArrowRightLeft } from 'lucide-react';
 import type { Playbook } from '@/src/types/playbook';
 
 // Import new hooks
@@ -26,6 +26,7 @@ import { LeftNavErrorBoundary } from './components/LeftNavErrorBoundary';
 
 // Import utilities
 import { getHoverClass, getFocusClass } from './utils/animations';
+import { getPlaybookSubMenuTabs } from '@/src/config/playbook-navigation';
 
 function LeftNavInner() {
   const { hasPermissions } = usePermissions();
@@ -56,6 +57,10 @@ function LeftNavInner() {
       'overview': {
         icon: <Sparkles className="h-3.5 w-3.5 text-violet-500" />,
         activeIcon: <Sparkles className="h-3.5 w-3.5" />
+      },
+      'manage-assistants': {
+        icon: <Bot className="h-3.5 w-3.5 text-cyan-500" />,
+        activeIcon: <Bot className="h-3.5 w-3.5" />
       },
       'playbooks': {
         icon: <Layers className="h-3.5 w-3.5 text-purple-500" />,
@@ -216,7 +221,7 @@ function LeftNavInner() {
         // Show Linear-style navigation
         <>
           {/* Grouped Navigation Sections (Linear Style with Collapsible) */}
-          <div className="pt-2">
+          <div className="pt-0">
             {accountSections.map((section, sectionIndex) => {
               const sectionId = section.heading?.toLowerCase().replace(/\s+/g, '-') || `section-${sectionIndex}`;
               const collapsed = section.heading ? isCollapsed(sectionId) : false;
@@ -224,19 +229,24 @@ function LeftNavInner() {
 
               return (
                 <div key={sectionIndex}>
+                  {/* Separator before section (except first) - Linear style: subtle */}
+                  {sectionIndex > 0 && (
+                    <div className="my-1.5 border-t border-border/20" />
+                  )}
+
                   {/* Section Heading - Clickable if has heading */}
                   {section.heading ? (
                     <button
                       onClick={() => toggleSection(sectionId)}
-                      className={`w-full px-2 py-1.5 mb-1 flex items-center gap-1.5 hover:bg-muted/30 rounded-md transition-colors group ${sectionIndex === 0 ? 'mt-0' : 'mt-3'}`}
+                      className="w-full px-2 py-1.5 mb-1 flex items-center gap-1.5 hover:bg-muted/20 rounded-lg transition-colors group"
                       aria-expanded={!collapsed}
                       aria-controls={`section-${sectionId}`}
                     >
                       <ChevronRight
-                        className={`h-3 w-3 text-muted-foreground/40 transition-transform duration-200 ${collapsed ? '' : 'rotate-90'}`}
+                        className={`h-3 w-3 text-muted-foreground/30 transition-transform duration-200 ${collapsed ? '' : 'rotate-90'}`}
                       />
                       {getSectionIcon(sectionId)}
-                      <h3 className="text-[10px] font-semibold tracking-wider text-muted-foreground/60 uppercase group-hover:text-muted-foreground/80">
+                      <h3 className="text-[10px] font-semibold tracking-wider text-muted-foreground/50 uppercase group-hover:text-muted-foreground/70">
                         {section.heading}
                       </h3>
                     </button>
@@ -249,10 +259,13 @@ function LeftNavInner() {
                   {!collapsed && (
                     <div
                       id={`section-${sectionId}`}
-                      className={`space-y-0.5 ${sectionIndex > 0 && !section.heading ? 'mt-4' : ''}`}
+                      className="space-y-0.5"
                     >
                       {section.items.map((item: any) => {
-                        const active = item.key === 'overview' ? isExactMatch(item.href) : isPrefixMatch(item.href);
+                        // Use exact match for overview and manage-assistants, prefix match for others
+                        const active = (item.key === 'overview' || item.key === 'manage-assistants')
+                          ? isExactMatch(item.href)
+                          : isPrefixMatch(item.href);
                         const moduleInfo = getModuleInfo(item.moduleId);
                         const coloredIcon = getNavItemIcon(item.key, active);
 
@@ -261,7 +274,7 @@ function LeftNavInner() {
                             <Button
                               variant={active ? 'default' : 'ghost'}
                               size="sm"
-                              className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
+                              className={`h-7 px-2 justify-start text-xs w-full rounded-lg ${active ? 'bg-accent hover:bg-accent/90 text-accent-foreground font-semibold border-l-2 border-accent' : 'hover:bg-muted/40'}`}
                               onClick={() => router.push(item.href)}
                             >
                               <span className="mr-2 inline-flex items-center">
@@ -274,11 +287,6 @@ function LeftNavInner() {
                       })}
                     </div>
                   )}
-
-                  {/* Separator after section (except last) */}
-                  {sectionIndex < accountSections.length - 1 && (
-                    <div className="my-2 border-t border-border/40" />
-                  )}
                 </div>
               );
             })}
@@ -290,20 +298,20 @@ function LeftNavInner() {
               {/* Only show AI ASSISTANTS section if playbooks actually exist (not just loading) */}
               {(standardProducts.length > 0 || customPlaybooks.length > 0) && (
                 <>
-                  <div className="my-2 border-t border-border/60" />
+                  <div className="my-1 border-t border-border/20" />
 
                   {/* AI ASSISTANTS Section Header - Collapsible */}
                   <button
                     onClick={() => toggleSection('ai-playbooks')}
-                    className="w-full px-2 py-1.5 mb-1 flex items-center gap-1.5 hover:bg-muted/30 rounded-md transition-colors group"
+                    className="w-full px-2 py-1.5 mb-1 flex items-center gap-1.5 hover:bg-muted/20 rounded-lg transition-colors group"
                     aria-expanded={!isCollapsed('ai-playbooks')}
                     aria-controls="section-ai-playbooks"
                   >
                     <ChevronRight
-                      className={`h-3 w-3 text-muted-foreground/40 transition-transform duration-200 ${isCollapsed('ai-playbooks') ? '' : 'rotate-90'}`}
+                      className={`h-3 w-3 text-muted-foreground/30 transition-transform duration-200 ${isCollapsed('ai-playbooks') ? '' : 'rotate-90'}`}
                     />
                     {getSectionIcon('ai-playbooks')}
-                    <h3 className="text-[10px] font-semibold tracking-wider text-muted-foreground/60 uppercase group-hover:text-muted-foreground/80">
+                    <h3 className="text-[10px] font-semibold tracking-wider text-muted-foreground/50 uppercase group-hover:text-muted-foreground/70">
                       AI ASSISTANTS
                     </h3>
                   </button>
@@ -326,10 +334,12 @@ function LeftNavInner() {
                               <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r" style={{ backgroundColor: `${playbookColors.hex}20` }} />
                             )}
 
+                            {/* Playbook Button - Simple, no expansion */}
                             <Button
                               variant={active ? 'default' : 'ghost'}
                               size="sm"
-                              className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
+                              className={`h-7 px-2 justify-start text-xs w-full rounded-lg ${active ? '' : 'hover:bg-muted/40'}`}
+                              style={active ? { backgroundColor: `${playbookColors.hex}15`, color: playbookColors.hex } : {}}
                               onClick={() => {
                                 if (playbook) {
                                   handlePlaybookClick(playbook, item.href);
@@ -339,7 +349,7 @@ function LeftNavInner() {
                               }}
                               title={item.fullLabel}
                             >
-                              <span className="mr-2 inline-flex items-center shrink-0" style={active ? {} : { color: playbookColors.hex }}>
+                              <span className="mr-2 inline-flex items-center shrink-0" style={{ color: playbookColors.hex }}>
                                 {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
                               </span>
                               <span className="truncate">{item.label}</span>
@@ -361,7 +371,7 @@ function LeftNavInner() {
           <Button
             variant="ghost"
             size="sm"
-            className={`h-7 px-2 justify-start text-xs hover:bg-primary/5 mb-2 mt-2 ${getFocusClass()} ${getHoverClass(false)}`}
+            className={`h-7 px-2 justify-start text-xs hover:bg-primary/5 mb-2 mt-0 ${getFocusClass()} ${getHoverClass(false)}`}
             onClick={() => router.push(`/${slug}`)}
             aria-label="Back to Account overview"
           >
@@ -508,40 +518,7 @@ function LeftNavInner() {
         </>
       )}
 
-      {/* User at absolute bottom (ChatGPT-style) */}
-      <div className="mt-auto border-t border-border/60 pt-2 pb-2">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="h-8 px-2 justify-start text-sm w-full hover:bg-muted"
-              disabled={isLoggingOut}
-            >
-              <div className="flex items-center gap-2 w-full">
-                <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                  <User className="w-3 h-3 text-primary" />
-                </div>
-                <span className="truncate text-sm font-medium">
-                  {user?.first_name || 'User'}
-                </span>
-              </div>
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-56">
-            <DropdownMenuItem onClick={() => router.push('/profile')}>
-              <User className="mr-2 h-4 w-4" />
-              <span>Profile</span>
-            </DropdownMenuItem>
-            
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleLogout} disabled={isLoggingOut}>
-              <LogOut className="mr-2 h-4 w-4" />
-              <span>{isLoggingOut ? 'Signing out...' : 'Sign out'}</span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+      {/* User profile moved to top bar */}
 
       {/* Enable Prompt Dialog */}
       <Dialog open={showEnablePrompt} onOpenChange={handleClose}>

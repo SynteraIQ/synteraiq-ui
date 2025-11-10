@@ -6,14 +6,11 @@ import { PlaybookRouteProvider } from '@/src/contexts/PlaybookRouteContext';
 import { BudgetView } from './views/BudgetView';
 
 /**
- * Budget Page - Playbook-Based Routing
+ * Budget Page - Playbook-Based Routing with Sub-Tabs
  *
  * URL: /{slug}/playbooks/{playbookSlug}/budget
  *
- * This page uses the playbook-based routing architecture:
- * - Playbook context from URL path
- * - Uses PlaybookRouteProvider for shared playbook data
- * - Tabs for Allocations and Movements
+ * Sub-tabs rendered by layout for proper positioning
  */
 export default function BudgetPage() {
   const views: IQPanelViewType[] = [

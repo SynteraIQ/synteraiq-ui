@@ -12,12 +12,17 @@ interface FeatureFlags {
   showAllProducts: boolean;
   showComingSoonBadges: boolean;
   showDemoData: boolean;
+  // Navigation feature flags
+  showWorkspaces: boolean;
+  showWorkflows: boolean;
+  showRuns: boolean;
+  showApprovals: boolean;
 }
 
 /**
  * Get feature flags based on environment
  * Can be controlled via:
- * - Environment variables (NEXT_PUBLIC_LANDING_MODE)
+ * - Environment variables (NEXT_PUBLIC_LANDING_MODE, NEXT_PUBLIC_SHOW_*)
  * - URL parameters (?mode=demo)
  * - User roles/permissions
  */
@@ -32,12 +37,23 @@ export function getFeatureFlags(): FeatureFlags {
   // Note: URL parameter check is handled separately in the component for explicit control
   const mode: LandingPageMode = isDemoMode ? 'demo' : 'production';
 
+  // Helper to parse boolean env vars (supports 'true', '1', 'yes')
+  const parseBoolEnv = (value: string | undefined): boolean => {
+    if (!value) return false;
+    return ['true', '1', 'yes'].includes(value.toLowerCase());
+  };
+
   return {
     landingPageMode: mode,
     showGoogleHero: mode === 'demo',
     showAllProducts: mode === 'demo',
     showComingSoonBadges: mode === 'demo',
-    showDemoData: mode === 'demo'
+    showDemoData: mode === 'demo',
+    // Navigation feature flags - controlled by environment variables
+    showWorkspaces: parseBoolEnv(process.env.NEXT_PUBLIC_SHOW_WORKSPACES),
+    showWorkflows: parseBoolEnv(process.env.NEXT_PUBLIC_SHOW_WORKFLOWS),
+    showRuns: parseBoolEnv(process.env.NEXT_PUBLIC_SHOW_RUNS),
+    showApprovals: parseBoolEnv(process.env.NEXT_PUBLIC_SHOW_APPROVALS),
   };
 }
 

@@ -62,7 +62,9 @@ export { Breadcrumb } from '../ui/Breadcrumb';
 export { PageHeader, BackButton, PlaybookSubNav, AccessControlSubNav, SubNav } from './shared/PageHeader';
 export { PlaybookSubNavWithDropdown } from './playbook/PlaybookSubNav/PlaybookSubNavWithDropdown';
 export type { PlaybookSubNavTab, PlaybookSubNavTabItem, PlaybookSubNavWithDropdownProps } from './playbook/PlaybookSubNav/PlaybookSubNavWithDropdown';
-export type { SubNavTab, SubNavProps } from './shared/PageHeader';
+export { SubNavTabs } from './navigation/SubNavTabs';
+export type { SubNavTab, SubNavTabsProps } from './navigation/SubNavTabs';
+export type { SubNavProps } from './shared/PageHeader';
 
 // Add Button component
 export { AddButton } from './shared/AddButton';
@@ -74,6 +76,8 @@ export { When } from './shared/conditionals/When';
 
 export { ActionSuggestions } from './ai/chat';
 export type { ActionSuggestion } from './ai/chat';
+export { ChatChip } from './ai/chat';
+export type { ChatChipProps } from './ai/chat';
 
 export * from './iq/iq-panel';
 

@@ -28,6 +28,8 @@ import { useDeleteApprovalMatrix } from '@/src/features/capex/approval-matrix/ap
 import { CreateApprovalMatrixDialog } from '@/src/features/capex/approval-matrix/ui/CreateApprovalMatrixDialog/CreateApprovalMatrixDialog';
 import { EditApprovalMatrixDialog } from '@/src/features/capex/approval-matrix/ui/EditApprovalMatrixDialog/EditApprovalMatrixDialog';
 import type { ApprovalMatrix } from '@/src/features/capex/approval-matrix/model/types';
+import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
+import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
 
 interface RouteParams {
   slug?: string;
@@ -35,7 +37,13 @@ interface RouteParams {
   workspaceSlug?: string;
 }
 
-export const ApprovalMatricesIQView = () => {
+export const ApprovalMatricesIQViewComponent = () => {
+  // Permission checks
+  const { hasPermissions } = usePermissions();
+  const canCreate = hasPermissions('capex.approval_matrix.create');
+  const canUpdate = hasPermissions('capex.approval_matrix.update');
+  const canDelete = hasPermissions('capex.approval_matrix.delete');
+  const canManageBusinessRoles = hasPermissions('core.business_role.create');
   const router = useRouter();
   const params = useParams() as RouteParams;
   const slug = params.slug as string;
@@ -58,20 +66,31 @@ export const ApprovalMatricesIQView = () => {
   const deleteMutation = useDeleteApprovalMatrix();
 
   // Quick actions
-  const quickActions = useMemo(() => [
-    {
-      id: 'create-chain',
-      label: 'Add Approval Chain',
-      description: 'Define a new approval workflow',
-      onClick: () => setIsCreateDialogOpen(true),
-    },
-    {
-      id: 'role-mapping',
-      label: 'Manage Business Roles',
-      description: 'Assign users to approval roles',
-      onClick: () => router.push(`/${slug}/business-roles`),
-    },
-  ], [slug, router]);
+  const quickActions = useMemo(() => {
+    const actions = [];
+
+    // Only show create action if user has permission
+    if (canCreate) {
+      actions.push({
+        id: 'create-chain',
+        label: 'Add Approval Chain',
+        description: 'Define a new approval workflow',
+        onClick: () => setIsCreateDialogOpen(true),
+      });
+    }
+
+    // Only show business roles action if user has permission
+    if (canManageBusinessRoles) {
+      actions.push({
+        id: 'role-mapping',
+        label: 'Manage Business Roles',
+        description: 'Assign users to approval roles',
+        onClick: () => router.push(`/${slug}/business-roles`),
+      });
+    }
+
+    return actions;
+  }, [slug, router, canCreate, canManageBusinessRoles]);
 
   // Define columns
   const columns: LinearTableColumn<ApprovalMatrix>[] = [
@@ -79,11 +98,8 @@ export const ApprovalMatricesIQView = () => {
       key: 'name',
       label: 'Chain Name',
       render: (matrix: ApprovalMatrix) => (
-        <div>
-          <div className="font-medium text-sm">{matrix.name}</div>
-          {matrix.description && (
-            <div className="text-xs text-muted-foreground mt-0.5">{matrix.description}</div>
-          )}
+        <div className="min-w-0">
+          <p className="font-medium text-sm truncate">{matrix.name}</p>
         </div>
       ),
     },
@@ -94,14 +110,18 @@ export const ApprovalMatricesIQView = () => {
         const cond = matrix.conditions;
         const amountMin = cond.amount_min ? `₹${Number(cond.amount_min).toLocaleString()}` : '₹0';
         const amountMax = cond.amount_max ? `₹${Number(cond.amount_max).toLocaleString()}` : '∞';
-        
+
         return (
           <div className="space-y-1">
             <div className="flex items-center gap-1.5">
-              <DollarSign className="h-3 w-3 text-emerald-600" />
+              <DollarSign className="h-3 w-3 text-emerald-600 flex-shrink-0" />
               <span className="font-mono text-xs">{amountMin} - {amountMax}</span>
             </div>
-            {cond.is_budgeted !== undefined && (
+            {cond.workflow_type === 'cross_utilization' ? (
+              <Badge variant="default" className="text-xs bg-purple-100 text-purple-700 hover:bg-purple-100">
+                Cross-Utilization
+              </Badge>
+            ) : cond.is_budgeted !== undefined && (
               <Badge variant="outline" className="text-xs">
                 {cond.is_budgeted ? 'Budgeted' : 'Unbudgeted'}
               </Badge>
@@ -117,40 +137,31 @@ export const ApprovalMatricesIQView = () => {
         const levels = matrix.approval_levels || [];
         if (levels.length === 0) return <span className="text-xs text-muted-foreground">No approvers defined</span>;
 
+        const isCrossUtil = matrix.conditions.workflow_type === 'cross_utilization';
+
         const levelNames = levels
           .sort((a, b) => a.level - b.level)
-          .map(l => l.business_role_code)
+          .map(l => {
+            if (!isCrossUtil || !l.resolver) {
+              return l.business_role_code;
+            }
+            // For cross-util, show role + resolver
+            const resolverLabel = l.resolver === 'requesting_department' ? 'Source'
+              : l.resolver === 'donor_departments' ? 'Donors'
+              : 'Org';
+            return `${l.business_role_code} (${resolverLabel})`;
+          })
           .join(' → ');
 
         return (
-          <div>
-            <div className="text-xs text-muted-foreground mt-0.5 font-mono">
-              {levelNames}
-            </div>
+          <div className="min-w-0">
+            <p className="text-xs text-muted-foreground font-mono truncate">{levelNames}</p>
             <Badge variant="outline" className="text-xs mt-1">
               {levels.length} {levels.length === 1 ? 'level' : 'levels'}
             </Badge>
           </div>
         );
       },
-    },
-    {
-      key: 'priority',
-      label: 'Priority',
-      render: (matrix: ApprovalMatrix) => (
-        <Badge variant="secondary" className="text-xs font-mono">
-          {matrix.priority}
-        </Badge>
-      ),
-    },
-    {
-      key: 'status',
-      label: 'Status',
-      render: (matrix: ApprovalMatrix) => (
-        <Badge variant={matrix.is_active ? 'default' : 'secondary'} className="text-xs">
-          {matrix.is_active ? 'Active' : 'Inactive'}
-        </Badge>
-      ),
     },
   ];
 
@@ -193,9 +204,11 @@ export const ApprovalMatricesIQView = () => {
           columns={columns}
           itemName="approval chains"
           headerActions={
-            <AddButton onClick={() => setIsCreateDialogOpen(true)}>
-              New Chain
-            </AddButton>
+            canCreate ? (
+              <AddButton onClick={() => setIsCreateDialogOpen(true)}>
+                New Chain
+              </AddButton>
+            ) : undefined
           }
           renderRowActions={(matrix: ApprovalMatrix) => (
             <div className="flex items-center gap-1">
@@ -212,27 +225,31 @@ export const ApprovalMatricesIQView = () => {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-44">
-                  <DropdownMenuItem
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setMatrixToEdit(matrix);
-                    }}
-                    className="text-xs cursor-pointer"
-                  >
-                    <Edit className="h-3 w-3 mr-2" />
-                    Edit
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDelete(matrix);
-                    }}
-                    className="text-xs cursor-pointer text-destructive"
-                  >
-                    <Trash2 className="h-3 w-3 mr-2" />
-                    Delete
-                  </DropdownMenuItem>
+                  {canUpdate && (
+                    <DropdownMenuItem
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setMatrixToEdit(matrix);
+                      }}
+                      className="text-xs cursor-pointer"
+                    >
+                      <Edit className="h-3 w-3 mr-2" />
+                      Edit
+                    </DropdownMenuItem>
+                  )}
+                  {canUpdate && canDelete && <DropdownMenuSeparator />}
+                  {canDelete && (
+                    <DropdownMenuItem
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDelete(matrix);
+                      }}
+                      className="text-xs cursor-pointer text-destructive"
+                    >
+                      <Trash2 className="h-3 w-3 mr-2" />
+                      Delete
+                    </DropdownMenuItem>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -256,4 +273,8 @@ export const ApprovalMatricesIQView = () => {
     </PlaybookIQPanelView>
   );
 };
+
+// No permission protection on the view itself - READ is public to all authenticated users
+// Only CREATE/UPDATE/DELETE actions require permissions (checked within the component)
+export const ApprovalMatricesIQView = ApprovalMatricesIQViewComponent;
 

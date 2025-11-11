@@ -7,6 +7,7 @@ import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { AccountIQLanding } from './views/AccountIQLanding';
 import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
 import { useAccountPlaybooks } from '@/src/shared/hooks/usePlaybooks';
+import type { Playbook } from '@/src/shared/hooks/usePlaybooks';
 import { useAuth } from '@/src/shared/providers/AuthContext';
 
 export default function AccountPage() {
@@ -21,7 +22,7 @@ export default function AccountPage() {
     useEffect(() => {
         if (!loading && playbooks && playbooks.length > 0) {
             // Get first standard product playbook
-            const firstAssistant = playbooks.find(pb => pb.playbook_type === 'standard_product');
+            const firstAssistant = playbooks.find((pb: Playbook) => pb.playbook_type === 'standard_product');
             if (firstAssistant) {
                 router.replace(`/${slug}/playbooks/${firstAssistant.slug}`);
             }

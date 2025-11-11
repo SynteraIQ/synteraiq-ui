@@ -10,6 +10,7 @@ import { IQPanelView, Card } from '@synteraiq/design-system';
 import { BarChart3, TrendingUp, Zap, AlertCircle } from 'lucide-react';
 import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
 import { useAccountPlaybooks } from '@/src/shared/hooks/usePlaybooks';
+import type { Playbook } from '@/src/shared/hooks/usePlaybooks';
 import { useAuth } from '@/src/shared/providers/AuthContext';
 
 export const InsightsView = () => {
@@ -100,7 +101,7 @@ export const InsightsView = () => {
             </div>
           ) : playbooks && playbooks.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {playbooks.map((playbook) => (
+              {playbooks.map((playbook: Playbook) => (
                 <Card key={playbook.id} className="p-4 hover:bg-muted/20 transition-colors cursor-pointer">
                   <div className="flex items-start gap-3">
                     <div

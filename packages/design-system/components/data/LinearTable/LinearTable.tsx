@@ -18,11 +18,15 @@ export interface LinearTableProps<T> {
   selectedItem?: T | null;
   getItemId?: (item: T, index: number) => string | number;
   className?: string;
+  searchFields?: (keyof T | string)[];
+  searchPlaceholder?: string;
   // Inline actions
   renderRowActions?: (item: T) => React.ReactNode;
+  renderRowExpanded?: (item: T) => React.ReactNode;
   // Header actions (e.g., buttons)
   headerActions?: React.ReactNode;
 }
+
 
 export function LinearTable<T>({
   data,
@@ -32,9 +36,15 @@ export function LinearTable<T>({
   selectedItem,
   getItemId = (item: any, index: number) => item.id ?? `row-${index}`,
   className = "",
+  searchFields,
+  searchPlaceholder,
   renderRowActions,
+  renderRowExpanded,
   headerActions
 }: LinearTableProps<T>) {
+  void searchFields;
+  void searchPlaceholder;
+
 
 
 
@@ -66,28 +76,38 @@ export function LinearTable<T>({
             </tr>
           </thead>
           <tbody>
-            {data.map((item, index) => {
-              const itemId = getItemId(item, index);
-              const isSelected = selectedItem && getItemId(selectedItem, index) === itemId;
+            {data.map((item) => {
+              const itemId = getItemId(item);
+              const isSelected = selectedItem && getItemId(selectedItem) === itemId;
+              const expandedContent = renderRowExpanded?.(item);
 
               return (
-                <tr
-                  key={itemId}
-                  onClick={() => onRowClick?.(item)}
-                  className={`border-b border-border/20 hover:bg-muted/30 transition-colors ${isSelected ? 'bg-muted/50' : ''
+                <React.Fragment key={itemId}>
+                  <tr
+                    onClick={() => onRowClick?.(item)}
+                    className={`border-b border-border/20 hover:bg-muted/30 transition-colors ${
+                      isSelected ? 'bg-muted/50' : ''
                     } ${onRowClick ? 'cursor-pointer' : ''}`}
-                >
-                  {columns.map((column) => (
-                    <td key={column.key} className={`px-3 py-2.5 ${column.isActions ? 'opacity-0 group-hover:opacity-100 transition-opacity text-right' : ''}`}>
-                      {column.render(item)}
-                    </td>
-                  ))}
-                  {renderRowActions && (
-                    <td className="w-16 px-3 py-2.5">
-                      {renderRowActions(item)}
-                    </td>
-                  )}
-                </tr>
+                  >
+                    {columns.map((column) => (
+                      <td key={column.key} className={`px-3 py-2.5 ${column.isActions ? 'opacity-0 group-hover:opacity-100 transition-opacity text-right' : ''}`}>
+                        {column.render(item)}
+                      </td>
+                    ))}
+                    {renderRowActions && (
+                      <td className="w-16 px-3 py-2.5">
+                        {renderRowActions(item)}
+                      </td>
+                    )}
+                  </tr>
+                  {expandedContent ? (
+                    <tr className="border-b border-border/10 bg-muted/20">
+                      <td colSpan={columns.length + (renderRowActions ? 1 : 0)} className="px-3 py-3">
+                        {expandedContent}
+                      </td>
+                    </tr>
+                  ) : null}
+                </React.Fragment>
               );
             })}
           </tbody>

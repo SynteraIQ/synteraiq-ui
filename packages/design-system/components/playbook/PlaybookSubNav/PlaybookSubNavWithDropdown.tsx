@@ -45,6 +45,7 @@ export interface PlaybookSubNavTab {
   route?: string;
   type?: 'link' | 'dropdown';
   items?: PlaybookSubNavTabItem[];
+  requiredPermissions?: string[]; // Optional: Filter tabs based on user permissions
 }
 
 export interface PlaybookSubNavWithDropdownProps {

@@ -38,7 +38,11 @@ export const PlaybookIQPanelView = (props: PlaybookIQPanelViewProps) => {
   }
 
   const colors = getPlaybookColors(playbook.code.toLowerCase());
+
+  // Show all tabs - READ permissions are public to all authenticated users
+  // Action permissions (CREATE/UPDATE/DELETE) are checked within each view
   const tabs = getPlaybookSubMenuTabsV2(playbook.code.toLowerCase());
+
   const baseHref = playbookSlug ? `/${slug}/playbooks/${playbookSlug}` : '';
 
   const playbookInfo = {
@@ -75,7 +79,12 @@ export const PlaybookIQPanelView = (props: PlaybookIQPanelViewProps) => {
 
       {/* Sub-navigation tabs (e.g., Budget → Allocations/Movements) */}
       {showBudgetSubTabs && (
-        <SubNavTabs tabs={budgetSubTabs} baseRoute={`${baseHref}/budget`} />
+        <SubNavTabs
+          tabs={budgetSubTabs}
+          baseRoute={`${baseHref}/budget`}
+          currentPath={pathname}
+          onNavigate={handleNavigate}
+        />
       )}
 
       {/* Actual content */}

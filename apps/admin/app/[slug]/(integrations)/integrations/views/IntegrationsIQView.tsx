@@ -478,8 +478,6 @@ export const IntegrationsIQViewComponent = ({ accountSlug }: IntegrationsIQViewP
     );
 };
 
-// Export with permissions
-export const IntegrationsIQView = exportWithPermissions(
-    IntegrationsIQViewComponent,
-    [PERMISSIONS.INTEGRATION.READ]
-);
+// No permission protection on the view itself - READ is public to all authenticated users
+// Action permissions (CREATE/UPDATE/DELETE) are checked within the component
+export const IntegrationsIQView = IntegrationsIQViewComponent;

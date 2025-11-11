@@ -63,14 +63,13 @@ export const PERMISSIONS = {
     ACTIVITY_READ: 'audit.read',  // View workspace audit logs
   },
 
-  // Budget permissions
+  // Budget permissions (Allocations)
   BUDGET: {
-    CREATE: 'budget.create',
-    READ: 'budget.read',
-    UPDATE: 'budget.update',
-    DELETE: 'budget.delete',
-    APPROVE: 'budget.approve',
-    ADMIN: 'budget.admin',
+    CREATE: 'budget.allocation.create',
+    READ: 'budget.allocation.read',
+    UPDATE: 'budget.allocation.update',
+    DELETE: 'budget.allocation.delete',
+    APPROVE: 'budget.allocation.approve',
   },
 
   // Audit permissions
@@ -126,6 +125,14 @@ export const PERMISSIONS = {
     RELEASE: 'capex.approval.release',
   },
 
+  // CapEx permissions - Approval Matrices (Approval Chains/DOP)
+  CAPEX_APPROVAL_MATRIX: {
+    CREATE: 'capex.approval_matrix.create',
+    READ: 'capex.approval_matrix.read',
+    UPDATE: 'capex.approval_matrix.update',
+    DELETE: 'capex.approval_matrix.delete',
+  },
+
   // CapEx permissions - Attachments
   CAPEX_ATTACHMENT: {
     CREATE: 'capex.attachment.create',
@@ -176,6 +183,14 @@ export const PERMISSIONS = {
     UPDATE: 'department.update',
     DELETE: 'department.delete',
     ADMIN: 'department.admin',
+  },
+
+  // Business Role permissions (CEO, VP, GM, HOD, SPG, etc.)
+  BUSINESS_ROLE: {
+    CREATE: 'core.business_role.create',
+    READ: 'core.business_role.read',
+    UPDATE: 'core.business_role.update',
+    DELETE: 'core.business_role.delete',
   },
 
   // Membership permissions

@@ -12,6 +12,13 @@ export interface ApprovalLevelData {
   sla_hours?: number | null;
   can_delegate?: boolean;
   is_parallel?: boolean;
+  // Cross-utilization workflow fields
+  name?: string;
+  step_type?: string;
+  resolver?: string;
+  when?: string;
+  description?: string;
+  note?: string;
 }
 
 // ========== Approval Matrix ==========

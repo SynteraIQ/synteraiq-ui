@@ -75,21 +75,18 @@ export function useNavItems({
             moduleId: 'workflows',
             label: 'Workflows',
             href: `/${slug}/workflows`,
-            perm: PERMISSIONS.WORKFLOW.READ,
           }] : []),
           ...(featureFlags.showRuns ? [{
             key: 'workflow-runs',
             moduleId: 'workflow-runs',
             label: 'Runs',
             href: `/${slug}/runs`,
-            perm: PERMISSIONS.WORKFLOW.READ,
           }] : []),
           ...(featureFlags.showApprovals ? [{
             key: 'approvals',
             moduleId: 'approvals',
             label: 'Approvals',
             href: `/${slug}/approvals`,
-            perm: PERMISSIONS.WORKFLOW.READ,
           }] : []),
         ],
       },
@@ -103,28 +100,24 @@ export function useNavItems({
             moduleId: 'users',
             label: 'Users',
             href: `/${slug}/users`,
-            perm: PERMISSIONS.USER.READ,
           },
           ...(featureFlags.showWorkspaces ? [{
             key: 'workspaces',
             moduleId: 'business-units',
             label: workspacePlural,
             href: `/${slug}/workspaces`,
-            perm: PERMISSIONS.WORKSPACE.READ,
           }] : []),
           {
             key: 'departments',
             moduleId: 'departments',
             label: 'Departments',
             href: `/${slug}/departments`,
-            perm: PERMISSIONS.DEPARTMENT.READ,
           },
           {
             key: 'business-roles',
             moduleId: 'business-roles',
             label: 'Business Roles',
             href: `/${slug}/business-roles`,
-            perm: PERMISSIONS.ROLE.READ,
           },
         ],
       },
@@ -138,7 +131,6 @@ export function useNavItems({
             moduleId: 'platform-roles',
             label: 'Platform Roles',
             href: `/${slug}/roles`,
-            perm: PERMISSIONS.ROLE.READ,
           },
           {
             key: 'audit',
@@ -151,7 +143,6 @@ export function useNavItems({
             moduleId: 'manage-assistants',
             label: 'Manage Assistants',
             href: `/${slug}/playbooks`,
-            perm: PERMISSIONS.PLAYBOOK.READ,
           },
         ],
       },
@@ -165,16 +156,16 @@ export function useNavItems({
             moduleId: 'integrations',
             label: 'Integrations',
             href: `/${slug}/integrations`,
-            perm: PERMISSIONS.INTEGRATION?.READ || 'integration.read',
           },
         ],
       },
     ];
 
-    // Filter items by permissions and return sections
+    // Show all sections - READ permissions are public to all authenticated users
+    // Action permissions (CREATE/UPDATE/DELETE) are checked within each view
     return allItems.map(section => ({
       heading: section.heading,
-      items: section.items.filter((item: any) => !item.perm || hasPermissions(item.perm))
+      items: section.items
     })).filter(section => section.items.length > 0);
   }, [slug, hasPermissions, workspacePlural, featureFlags]);
 

@@ -1,8 +1,6 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { cn } from '../../../utils';
 
 export interface SubNavTab {
@@ -15,6 +13,8 @@ export interface SubNavTabsProps {
   tabs: SubNavTab[];
   baseRoute: string;
   className?: string;
+  currentPath?: string;
+  onNavigate?: (route: string) => void;
 }
 
 /**
@@ -28,41 +28,50 @@ export interface SubNavTabsProps {
  * - Active state clearly visible
  * - Slightly smaller/subdued compared to main nav
  */
-export function SubNavTabs({ tabs, baseRoute, className }: SubNavTabsProps) {
-  const pathname = usePathname();
+export function SubNavTabs({ tabs, baseRoute, className, currentPath, onNavigate }: SubNavTabsProps) {
+  const activePath = currentPath ?? (typeof window !== 'undefined' ? window.location.pathname : '');
 
   const isActive = (route: string) => {
-    // Exact match for base route
-    if (route === baseRoute) {
-      return pathname === baseRoute;
+    if (!activePath) {
+      return false;
     }
-    // Match for sub-routes
-    return pathname === route;
+    if (route === baseRoute) {
+      return activePath === baseRoute;
+    }
+    return activePath === route;
+  };
+
+  const handleClick = (event: React.MouseEvent<HTMLAnchorElement>, route: string) => {
+    if (onNavigate) {
+      event.preventDefault();
+      onNavigate(route);
+    }
   };
 
   return (
-    <div className={cn(
-      "border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60",
-      className
-    )}>
+    <div
+      className={cn(
+        'border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60',
+        className
+      )}
+    >
       <div className="flex items-center gap-1 px-6 h-9">
         {tabs.map((tab) => {
           const active = isActive(tab.route);
 
           return (
-            <Link
+            <a
               key={tab.id}
               href={tab.route}
+              onClick={(event) => handleClick(event, tab.route)}
               className={cn(
-                "inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-md transition-colors",
-                "hover:bg-muted/50",
-                active
-                  ? "bg-muted text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
+                'inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-md transition-colors',
+                'hover:bg-muted/50',
+                active ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground'
               )}
             >
               {tab.label}
-            </Link>
+            </a>
           );
         })}
       </div>

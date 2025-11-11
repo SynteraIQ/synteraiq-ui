@@ -4,9 +4,8 @@ import { useFetchPlaybooks } from '@/src/features/shared/playbooks/api/useFetchP
 import { useMutateCreatePlaybook } from '@/src/features/shared/playbooks/api/useMutateCreatePlaybook';
 import { useMutateDeletePlaybook } from '@/src/features/shared/playbooks/api/useMutateDeletePlaybook';
 import { useMutateSeedPlaybooks } from '@/src/features/shared/playbooks/api/useMutateSeedPlaybooks';
-import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
 import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
-import { Playbook, PERMISSIONS, PlaybookManifest } from '@synteraiq/compliance-iq';
+import { Playbook, PlaybookManifest } from '@synteraiq/compliance-iq';
 import { toast } from 'sonner';
 import {
     Badge,
@@ -665,7 +664,6 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
     );
 };
 
-export const PlaybooksIQView = exportWithPermissions(
-    PlaybooksIQViewComponent,
-    [PERMISSIONS.PLAYBOOK?.READ || 'playbook.read'] // Fallback if permission not defined yet
-);
+// No permission protection on the view itself - READ is public to all authenticated users
+// Action permissions (CREATE/UPDATE/DELETE) are checked within the component
+export const PlaybooksIQView = PlaybooksIQViewComponent;

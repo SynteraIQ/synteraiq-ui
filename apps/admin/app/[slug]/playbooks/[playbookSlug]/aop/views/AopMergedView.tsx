@@ -19,8 +19,7 @@ import { ProjectInsightsSidebar } from '../../projects/sidebars/ProjectInsightsS
 import { AopDetailsSidebar } from '../sidebars/AopDetailsSidebar';
 import { AopInsightsSidebar } from '../sidebars/AopInsightsSidebar';
 import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
-import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
-import { PERMISSIONS } from '@synteraiq/compliance-iq';
+// Removed: exportWithPermissions, PERMISSIONS - READ is public to all authenticated users
 import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@synteraiq/design-system';
 import { Upload, History, FileUp, FileText, X } from 'lucide-react';
 import { useState, useRef } from 'react';
@@ -28,10 +27,15 @@ import { useParams } from 'next/navigation';
 import { useMutateUploadAopProject } from '@/src/features/capex/aop/api/useMutateUploadAopProject';
 import { toast } from 'sonner';
 import { AopUploadHistoryList } from '@/src/features/capex/aop/ui/AopUploadHistoryList';
+import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
 
 export const AopMergedViewComponent = () => {
     const params = useParams();
     const playbookSlug = params?.playbookSlug as string;
+    const { hasPermissions } = usePermissions();
+
+    // Check if user has permission to upload/create projects
+    const canUpload = hasPermissions('capex.project.create');
 
     // Project state
     const {
@@ -65,15 +69,15 @@ export const AopMergedViewComponent = () => {
     // Quick actions - focused on projects (primary content)
     const projectQuickActions = useFilteredQuickActions('project');
 
-    // Add just 1-2 key AOP actions
-    const customAopActions = [
+    // Add just 1-2 key AOP actions (only if user has upload permission)
+    const customAopActions = canUpload ? [
         {
             id: 'upload-aop',
             label: 'Upload AOP',
             description: 'Import Annual Operating Plan',
             onClick: () => setIsUploadDialogOpen(true),
         },
-    ];
+    ] : [];
 
     const quickActions = [...projectQuickActions, ...customAopActions];
 
@@ -229,15 +233,17 @@ export const AopMergedViewComponent = () => {
                             <History className="h-3 w-3 mr-1" />
                             History
                         </Button>
-                        <Button
-                            variant="default"
-                            size="sm"
-                            onClick={() => setIsUploadDialogOpen(true)}
-                            className="h-7 px-2 text-xs"
-                        >
-                            <Upload className="h-3 w-3 mr-1" />
-                            Upload AOP
-                        </Button>
+                        {canUpload && (
+                            <Button
+                                variant="default"
+                                size="sm"
+                                onClick={() => setIsUploadDialogOpen(true)}
+                                className="h-7 px-2 text-xs"
+                            >
+                                <Upload className="h-3 w-3 mr-1" />
+                                Upload AOP
+                            </Button>
+                        )}
                     </div>
                 }
             />
@@ -390,4 +396,6 @@ export const AopMergedViewComponent = () => {
     );
 };
 
-export const AopMergedView = exportWithPermissions(AopMergedViewComponent, [PERMISSIONS.CAPEX_PROJECT.READ]);
+// No permission protection on the view itself - READ is public to all authenticated users
+// UPLOAD permission is checked for the upload actions within the component
+export const AopMergedView = AopMergedViewComponent;

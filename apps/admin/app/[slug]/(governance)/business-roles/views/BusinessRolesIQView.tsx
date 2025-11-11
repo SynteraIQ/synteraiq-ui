@@ -19,12 +19,15 @@ import { AssignUsersDialog } from '@/src/features/shared/business-roles/ui/Assig
 import type { BusinessRole } from '@/src/features/shared/business-roles/model/types';
 import { useDialogState, useDialogToggle } from '@/src/shared/hooks/useDialogState';
 import { toast } from 'sonner';
+import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
+import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
 
-export const BusinessRolesIQView = () => {
-  const { slug } = useRequiredSlug();
-  const router = useRouter();
-  const pathname = usePathname();
-  const [searchQuery, setSearchQuery] = useState('');
+export const BusinessRolesIQViewComponent = () => {
+  // Permission checks
+  const { hasPermissions } = usePermissions();
+  const canCreate = hasPermissions('core.business_role.create');
+  const canUpdate = hasPermissions('core.business_role.update');
+  const canDelete = hasPermissions('core.business_role.delete');
 
   // Dialog state management with auto-cleanup
   const createDialog = useDialogToggle();
@@ -61,14 +64,16 @@ export const BusinessRolesIQView = () => {
   // Quick actions for chat
   const quickActions = useMemo(() => {
     const actions = [];
-    
-    // Create role action
-    actions.push({
-      id: 'create-role',
-      label: 'Create Role',
-      description: 'Define a new business role (HOD, CFO, SPG, etc.)',
-      onClick: handleCreateRole
-    });
+
+    // Create role action (only if user has permission)
+    if (canCreate) {
+      actions.push({
+        id: 'create-role',
+        label: 'Create Role',
+        description: 'Define a new business role (HOD, CFO, SPG, etc.)',
+        onClick: handleCreateRole
+      });
+    }
     
     // Add helpful AI-powered quick actions
     actions.push(
@@ -91,9 +96,9 @@ export const BusinessRolesIQView = () => {
         onClick: () => {} // Will be handled by chat
       }
     );
-    
+
     return actions;
-  }, [handleCreateRole]);
+  }, [handleCreateRole, canCreate]);
 
   // Sidebar tabs with stats and quick actions
   const sidebarTabs: IQPanelSidebarTab[] = useMemo(() => [
@@ -241,9 +246,11 @@ export const BusinessRolesIQView = () => {
               Manage organizational roles for approval workflows
             </p>
           </div>
-          <AddButton onClick={createDialog.handleOpen}>
-            New Role
-          </AddButton>
+          {canCreate && (
+            <AddButton onClick={createDialog.handleOpen}>
+              New Role
+            </AddButton>
+          )}
         </div>
 
         {/* Table */}
@@ -288,27 +295,31 @@ export const BusinessRolesIQView = () => {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-44">
-                  <DropdownMenuItem
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      editDialog.handleOpen(role);
-                    }}
-                    className="text-xs cursor-pointer"
-                  >
-                    <Edit className="h-3 w-3 mr-2" />
-                    Edit Details
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      deleteDialog.handleOpen(role);
-                    }}
-                    className="text-xs cursor-pointer text-destructive focus:text-destructive"
-                  >
-                    <Trash2 className="h-3 w-3 mr-2" />
-                    Delete Role
-                  </DropdownMenuItem>
+                  {canUpdate && (
+                    <DropdownMenuItem
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        editDialog.handleOpen(role);
+                      }}
+                      className="text-xs cursor-pointer"
+                    >
+                      <Edit className="h-3 w-3 mr-2" />
+                      Edit Details
+                    </DropdownMenuItem>
+                  )}
+                  {canUpdate && canDelete && <DropdownMenuSeparator />}
+                  {canDelete && (
+                    <DropdownMenuItem
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deleteDialog.handleOpen(role);
+                      }}
+                      className="text-xs cursor-pointer text-destructive focus:text-destructive"
+                    >
+                      <Trash2 className="h-3 w-3 mr-2" />
+                      Delete Role
+                    </DropdownMenuItem>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -390,4 +401,6 @@ export const BusinessRolesIQView = () => {
   );
 };
 
-
+// No permission protection on the view itself - READ is public to all authenticated users
+// Only CREATE/UPDATE/DELETE actions require permissions (checked within the component)
+export const BusinessRolesIQView = BusinessRolesIQViewComponent;

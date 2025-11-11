@@ -7,7 +7,7 @@ import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Attachment, AutofillFieldGroup, AutoResizeTextarea, Button, Card, CardContent, Description, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, FileUpload, filterEmptyStrings, Input, Select, SelectOption, Textarea, linearTokens } from "@synteraiq/design-system";
 import { AutofillFieldGroupData } from '@synteraiq/design-system/components/forms/form/AutofillFormGroup/AutofillFieldGroup';
-import { AlertCircle, Check, CheckCircle2, Loader2, Sparkles, X, XCircle } from "lucide-react";
+import { AlertCircle, Check, CheckCircle2, Loader2, RefreshCw, Sparkles, X, XCircle } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -375,6 +375,34 @@ export const FormProposal = ({
         setAutofillFieldData({});
 
         toast.info(`Dismissed ${fieldCount} suggestion${fieldCount > 1 ? 's' : ''}`);
+    };
+
+    const handleRegenerateAll = async () => {
+        if (!formData.files || formData.files.length === 0) {
+            toast.error('Upload at least one document before regenerating suggestions');
+            return;
+        }
+
+        const hasSuggestions = Object.keys(autofillFieldData).length > 0;
+
+        if (hasSuggestions) {
+            setAutofillFieldData((previous) => {
+                const updated: Record<string, AutofillFieldGroupData> = {};
+                Object.entries(previous).forEach(([key, value]) => {
+                    updated[key] = { ...value, generating: true };
+                });
+                return updated;
+            });
+        }
+
+        toast.info('Regenerating suggestions from uploaded documents...');
+
+        try {
+            setIsAutofilling(true);
+            await handleSmartAutoFill();
+        } finally {
+            setIsAutofilling(false);
+        }
     };
 
     const { handleSmartAutoFill } = useHandleSmartAutoFill(
@@ -1222,18 +1250,43 @@ export const FormProposal = ({
                                 </div>
                             </div>
                             <div className="flex items-center gap-2">
-                                {/* Accept All Button - Show when there are autofill suggestions */}
+                                {/* Bulk suggestion controls */}
                                 {Object.keys(autofillFieldData).length > 0 && (
-                                    <Button
-                                        type="button"
-                                        onClick={handleAcceptAll}
-                                        variant="outline"
-                                        size="sm"
-                                        className="h-7 text-xs border-primary/40 text-primary hover:bg-primary/10"
-                                    >
-                                        <Check className="h-3 w-3 mr-1" />
-                                        Accept All ({Object.keys(autofillFieldData).length})
-                                    </Button>
+                                    <>
+                                        <Button
+                                            type="button"
+                                            onClick={handleRejectAll}
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-7 text-xs border-destructive/40 text-destructive hover:bg-destructive/10"
+                                            disabled={isAutofilling}
+                                        >
+                                            <XCircle className="h-3 w-3 mr-1" />
+                                            Reject All
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            onClick={handleRegenerateAll}
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-7 text-xs border-primary/40 text-primary hover:bg-primary/10"
+                                            disabled={isAutofilling}
+                                        >
+                                            <RefreshCw className="h-3 w-3 mr-1" />
+                                            Regenerate
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            onClick={handleAcceptAll}
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-7 text-xs border-primary/40 text-primary hover:bg-primary/10"
+                                            disabled={isAutofilling}
+                                        >
+                                            <Check className="h-3 w-3 mr-1" />
+                                            Accept All ({Object.keys(autofillFieldData).length})
+                                        </Button>
+                                    </>
                                 )}
                                 <Button
                                     type="button"

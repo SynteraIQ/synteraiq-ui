@@ -15,20 +15,17 @@ import {
   DialogTitle,
   Button,
   Input,
-  Label,
   Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   FormField,
-  FormSection
+  FormSection,
+  RadioGroupField
 } from '@synteraiq/design-system';
-import { Plus, X } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useCreateApprovalMatrix } from '../../api/useCreateApprovalMatrix';
 import { useFetchBusinessRoles } from '@/src/features/shared/business-roles/api/useFetchBusinessRoles';
 import { usePlaybookFromRoute } from '@/src/shared/hooks/usePlaybookFromRoute';
 import type { ApprovalLevelData } from '../../model/types';
+import { ApprovalLevelItem } from '../shared/ApprovalLevelItem';
 
 interface CreateApprovalMatrixDialogProps {
   isOpen: boolean;
@@ -51,8 +48,7 @@ export const CreateApprovalMatrixDialog = ({
   const [matrixDescription, setMatrixDescription] = useState('');
   const [amountMin, setAmountMin] = useState('');
   const [amountMax, setAmountMax] = useState('');
-  const [category, setCategory] = useState<'budgeted' | 'unbudgeted'>('budgeted');
-  const [priority, setPriority] = useState('50');
+  const [category, setCategory] = useState<'budgeted' | 'unbudgeted' | 'cross_util'>('budgeted');
   const [approvalLevels, setApprovalLevels] = useState<ApprovalLevelData[]>([
     { level: 1, business_role_code: '', sla_hours: 24, can_delegate: false }
   ]);
@@ -108,8 +104,14 @@ export const CreateApprovalMatrixDialog = ({
     try {
       const conditions: Record<string, any> = {
         amount_min: parseFloat(amountMin),
-        is_budgeted: category === 'budgeted',
       };
+
+      // Set category-specific conditions
+      if (category === 'cross_util') {
+        conditions.workflow_type = 'cross_utilization';
+      } else {
+        conditions.is_budgeted = category === 'budgeted';
+      }
 
       if (amountMax) {
         conditions.amount_max = parseFloat(amountMax);
@@ -124,7 +126,7 @@ export const CreateApprovalMatrixDialog = ({
           playbook_id: playbook?.id || undefined,
           conditions,
           approval_levels: approvalLevels,
-          priority: parseInt(priority),
+          priority: 50, // Default medium priority
           is_active: true,
         }
       });
@@ -144,7 +146,6 @@ export const CreateApprovalMatrixDialog = ({
     setAmountMin('');
     setAmountMax('');
     setCategory('budgeted');
-    setPriority('50');
     setApprovalLevels([
       { level: 1, business_role_code: '', sla_hours: 24, can_delegate: false }
     ]);
@@ -157,7 +158,7 @@ export const CreateApprovalMatrixDialog = ({
       <DialogContent className="max-w-2xl p-0 gap-0 border-border/50">
         {/* Header */}
         <DialogHeader className="px-6 py-4 border-b border-border/50">
-          <DialogTitle className="text-sm font-medium">New Approval Matrix</DialogTitle>
+          <DialogTitle className="text-sm font-medium">New Approval Chain</DialogTitle>
         </DialogHeader>
 
         {/* Content */}
@@ -166,7 +167,7 @@ export const CreateApprovalMatrixDialog = ({
           <FormSection>
             <FormField
               id="matrixName"
-              label="Matrix Name"
+              label="Chain Name"
               error={errors.matrixName}
             >
               <Input
@@ -193,9 +194,25 @@ export const CreateApprovalMatrixDialog = ({
             </FormField>
           </FormSection>
 
+          {/* Workflow Type */}
+          <FormSection title="Workflow Type">
+            <RadioGroupField
+              name="category"
+              value={category}
+              onValueChange={(value) => setCategory(value as 'budgeted' | 'unbudgeted' | 'cross_util')}
+              options={[
+                { value: 'budgeted', label: 'Budgeted' },
+                { value: 'unbudgeted', label: 'Unbudgeted' },
+                { value: 'cross_util', label: 'Cross-Utilization' },
+              ]}
+              direction="horizontal"
+              required
+            />
+          </FormSection>
+
           {/* Conditions */}
-          <FormSection title="Conditions">
-            <div className="grid grid-cols-3 gap-3">
+          <FormSection title="Amount Range">
+            <div className="grid grid-cols-2 gap-3">
               <FormField
                 id="amountMin"
                 label="Min Amount"
@@ -232,41 +249,6 @@ export const CreateApprovalMatrixDialog = ({
                   />
                 </div>
               </FormField>
-
-              <FormField
-                id="category"
-                label="Category"
-              >
-                <Select value={category} onValueChange={(value) => setCategory(value as 'budgeted' | 'unbudgeted')}>
-                  <SelectTrigger id="category" className="h-8 text-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="budgeted">Budgeted</SelectItem>
-                    <SelectItem value="unbudgeted">Unbudgeted</SelectItem>
-                  </SelectContent>
-                </Select>
-              </FormField>
-            </div>
-
-            <div className="grid grid-cols-3 gap-3">
-              <FormField
-                id="priority"
-                label="Priority"
-                helpText="1-100, higher checked first"
-                className="col-span-1"
-              >
-                <Input
-                  id="priority"
-                  type="number"
-                  value={priority}
-                  onChange={(e) => setPriority(e.target.value)}
-                  placeholder="50"
-                  min="1"
-                  max="100"
-                  className="h-8 text-sm"
-                />
-              </FormField>
             </div>
           </FormSection>
 
@@ -288,64 +270,17 @@ export const CreateApprovalMatrixDialog = ({
 
             <div className="space-y-2">
               {approvalLevels.map((level, index) => (
-                <div
+                <ApprovalLevelItem
                   key={index}
-                  className="flex items-start gap-2 p-3 rounded-md border border-border/50 bg-muted/20 hover:bg-muted/30 transition-colors"
-                >
-                  <div className="flex items-center gap-2 flex-1">
-                    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-background border border-border/50">
-                      <span className="text-[10px] font-medium text-muted-foreground">{level.level}</span>
-                    </div>
-
-                    <div className="flex-1 grid grid-cols-2 gap-2">
-                      <div className="space-y-1">
-                        <Label className="text-[10px] font-medium text-muted-foreground">Business Role</Label>
-                        <Select
-                          value={level.business_role_code}
-                          onValueChange={(value) => updateLevel(index, 'business_role_code', value)}
-                        >
-                          <SelectTrigger className={`h-7 text-xs ${errors[`level_${index}`] ? 'border-destructive' : ''}`}>
-                            <SelectValue placeholder="Select role" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {businessRoles?.map((role) => (
-                              <SelectItem key={role.code} value={role.code} className="text-xs">
-                                {role.code}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        {errors[`level_${index}`] && (
-                          <p className="text-[10px] text-destructive">{errors[`level_${index}`]}</p>
-                        )}
-                      </div>
-
-                      <div className="space-y-1">
-                        <Label className="text-[10px] font-medium text-muted-foreground">SLA (hours)</Label>
-                        <Input
-                          type="number"
-                          value={level.sla_hours || 24}
-                          onChange={(e) => updateLevel(index, 'sla_hours', parseInt(e.target.value))}
-                          placeholder="24"
-                          min="1"
-                          className="h-7 text-xs"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {approvalLevels.length > 1 && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
-                      onClick={() => removeLevel(index)}
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </Button>
-                  )}
-                </div>
+                  level={level}
+                  index={index}
+                  category={category}
+                  businessRoles={businessRoles}
+                  errors={errors}
+                  canRemove={approvalLevels.length > 1}
+                  onUpdate={updateLevel}
+                  onRemove={removeLevel}
+                />
               ))}
             </div>
 
@@ -370,7 +305,7 @@ export const CreateApprovalMatrixDialog = ({
             disabled={createMatrixMutation.isPending}
             className="h-8 text-xs"
           >
-            {createMatrixMutation.isPending ? 'Creating...' : 'Create Matrix'}
+            {createMatrixMutation.isPending ? 'Creating...' : 'Create Chain'}
           </Button>
         </div>
       </DialogContent>

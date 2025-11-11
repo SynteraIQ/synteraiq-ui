@@ -68,15 +68,27 @@ export function ProjectList({
   // Empty state check
   if (safeProjects.length === 0) {
     return (
-      <div className="flex-1 flex items-center justify-center">
-        <div className="text-center">
-          <FolderOpen className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
-          <h3 className={`${linearTokens.text.body.primary} mb-2`}>
-            No projects yet
-          </h3>
-          <p className={linearTokens.text.body.secondary}>
-            Projects will appear here when uploaded
-          </p>
+      <div className="flex flex-col h-full">
+        {/* Header with actions - always show upload button */}
+        {additionalActions && (
+          <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+            <h2 className="text-sm font-medium text-foreground">Projects</h2>
+            <div className="flex items-center gap-2">
+              {additionalActions}
+            </div>
+          </div>
+        )}
+        {/* Empty state content */}
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <FolderOpen className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+            <h3 className={`${linearTokens.text.body.primary} mb-2`}>
+              No projects yet
+            </h3>
+            <p className={linearTokens.text.body.secondary}>
+              Upload your first AOP to get started
+            </p>
+          </div>
         </div>
       </div>
     );

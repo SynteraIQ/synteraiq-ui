@@ -674,9 +674,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     );
 };
 
-export const UsersIQView = exportWithPermissions(
-    UsersIQViewComponent,
-    [
-        PERMISSIONS.USER.READ
-    ]
-)
+// No permission protection on the view itself - READ is public to all authenticated users
+// Action permissions (CREATE/UPDATE/DELETE) are checked within the component
+export const UsersIQView = UsersIQViewComponent;

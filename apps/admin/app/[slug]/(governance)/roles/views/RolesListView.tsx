@@ -528,8 +528,7 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
   );
 }
 
-export const RolesListView = exportWithPermissions(
-  RolesListViewComponent,
-  [PERMISSIONS.ROLE.READ]
-);
+// No permission protection on the view itself - READ is public to all authenticated users
+// Action permissions (CREATE/UPDATE/DELETE) are checked within the component
+export const RolesListView = RolesListViewComponent;
 

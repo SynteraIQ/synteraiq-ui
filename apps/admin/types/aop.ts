@@ -40,6 +40,14 @@ export interface AopProject {
   total_actuals_display?: string; // Formatted actuals display
   total_approved?: number;
   balance?: number; // Remaining balance
+
+  // Budget breakdown fields (NEW)
+  total_allocated?: number; // Budget allocated to proposals
+  total_allocated_display?: string;
+  total_reserved?: number; // Budget reserved by proposals
+  total_reserved_display?: string;
+  total_available?: number; // Available budget for new proposals
+  total_available_display?: string;
   
   // Legacy fields for backward compatibility
   budgetDisplay?: string; // Backend should provide formatted budget display

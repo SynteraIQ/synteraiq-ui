@@ -33,11 +33,38 @@ export function ProjectList({
       )
     },
     {
-      key: 'total_budget',
-      label: 'Budget',
+      key: 'total_planned',
+      label: 'Planned',
       render: (project: AopProject) => (
         <span className="text-sm font-medium text-foreground">
           {project.total_budget_display || project.budgetDisplay || '₹0'}
+        </span>
+      )
+    },
+    {
+      key: 'total_allocated',
+      label: 'Allocated',
+      render: (project: AopProject) => (
+        <span className="text-sm font-medium text-orange-600">
+          {project.total_allocated_display || '₹0'}
+        </span>
+      )
+    },
+    {
+      key: 'total_available',
+      label: 'Available',
+      render: (project: AopProject) => (
+        <span className="text-sm font-medium text-green-600">
+          {project.total_available_display || '₹0'}
+        </span>
+      )
+    },
+    {
+      key: 'total_actuals',
+      label: 'Spent',
+      render: (project: AopProject) => (
+        <span className="text-sm font-medium text-blue-600">
+          {project.total_actuals_display || '₹0'}
         </span>
       )
     },

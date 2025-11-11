@@ -1,25 +1,23 @@
 import { useFetchProjects } from '@/src/features/capex/projects/api/useFetchProjects';
-import { useFetchDepartments } from '@/src/features/shared/departments/api/useFetchDepartments';
 import { AutofillResult, useHandleSmartAutoFill } from '@/src/features/capex/proposals/hooks/useHandleSmartAutoFill.hook';
-import { usePlaybooks } from '@/src/shared/hooks/usePlaybooks';
 import { proposalFormSchema, ProposalFormValues } from "@/src/features/capex/proposals/model/zod-schemas";
+import { useFetchDepartments } from '@/src/features/shared/departments/api/useFetchDepartments';
+import { usePlaybooks } from '@/src/shared/hooks/usePlaybooks';
 import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Attachment, AutofillFieldGroup, AutoResizeTextarea, Button, Card, CardContent, Description, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, FileUpload, filterEmptyStrings, Input, Select, SelectOption, Textarea, linearTokens } from "@synteraiq/design-system";
+import { Attachment, AutofillFieldGroup, AutoResizeTextarea, Button, Description, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, FileUpload, filterEmptyStrings, Input, Select, SelectOption, Textarea } from "@synteraiq/design-system";
 import { AutofillFieldGroupData } from '@synteraiq/design-system/components/forms/form/AutofillFormGroup/AutofillFieldGroup';
-import { AlertCircle, Check, CheckCircle2, Loader2, RefreshCw, Sparkles, X, XCircle } from "lucide-react";
+import { AlertCircle, Check, Loader2, RefreshCw, Sparkles, X, XCircle } from "lucide-react";
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { useSearchParams, useParams, useRouter } from 'next/navigation';
 import { useFetchSingleCapexProposal } from '../api/useFetchSingleCapexProposal';
 import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitProposal';
-import { UpdateCapexRequest, useMutateUpdateCapex } from '../api/useMutateUpdateProposal';
 import { useMutateSubmitProposal } from '../api/useMutateSubmitProposal';
-import { getCurrentFiscalYear } from '@/src/shared/utils/fiscal-year';
+import { UpdateCapexRequest, useMutateUpdateCapex } from '../api/useMutateUpdateProposal';
 import { BudgetShortfallAlert } from './BudgetShortfallAlert';
-import { InternalProjectSelector, ProjectSelection } from './InternalProjectSelector/InternalProjectSelector';
-import { InternalCrossUtilDialog, InternalProjectSelection } from './InternalCrossUtilDialog/InternalCrossUtilDialog';
+import { InternalCrossUtilDialog } from './InternalCrossUtilDialog/InternalCrossUtilDialog';
 
 export const FormProposal = ({
     onSuccessSubmit,
@@ -47,7 +45,7 @@ export const FormProposal = ({
     const slug = params?.slug as string;
     const playbookSlug = (params?.playbookSlug as string) || 'capex'; // Fallback to 'capex' for legacy routes
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
-    const {  playbooks } = usePlaybooks();
+    const { playbooks } = usePlaybooks();
     const capexPlaybook = playbooks.find((p: any) => p.code === 'capex-iq' || p.domain === 'finance');
     const playbookId = searchParams?.get('playbook_id') || capexPlaybook?.id || '';
 
@@ -79,7 +77,7 @@ export const FormProposal = ({
         aopProjectsLength: aopProjects.length,
         firstProject: aopProjects[0]?.name
     });
-    
+
     // Fetch departments for department selector
     const { data: departmentsResponse, isLoading: isLoadingDepartments } = useFetchDepartments()
     const departments = departmentsResponse?.items || []
@@ -192,7 +190,7 @@ export const FormProposal = ({
                 aop_project_id: existingProposal.aop_project_id,
                 department_id: existingProposal.department_id
             });
-            
+
             // For budgeted proposals, get the name from the selected AOP project
             let proposalName = existingProposal.name || '';
             if (isBudgeted && existingProposal.aop_project_id && aopProjects.length > 0) {
@@ -202,7 +200,7 @@ export const FormProposal = ({
                     console.log('📝 Using AOP project name:', proposalName);
                 }
             }
-            
+
             // Map the existing proposal data to form values
             const mappedData: ProposalFormValues = {
                 name: proposalName,
@@ -227,16 +225,16 @@ export const FormProposal = ({
             };
 
             console.log('📝 Resetting form with mapped data:', { category: mappedData.category });
-            
+
             // Reset form with existing data
             reset(mappedData);
-            
+
             // Explicitly set category to ensure it updates (workaround for React Hook Form race condition)
             if (mappedData.category) {
                 setValue('category', mappedData.category);
                 console.log('📝 Explicitly set category to:', mappedData.category);
             }
-            
+
             setIsFormInitialized(true);
         }
     }, [isEditMode, existingProposal, isLoadingProposal, isLoadingDepartments, isLoadingAOP, reset, setValue, aopProjects.length, isFormInitialized]);
@@ -671,7 +669,7 @@ export const FormProposal = ({
 
                 // this will throw if response is not ok
                 await createMutation.mutateAsync(capexPayload);
-                
+
                 console.log('✓ Proposal created/submitted successfully');
                 console.log('═══════════════════════════════════════════════════════════');
                 console.log('✅ PROPOSAL SUBMISSION COMPLETE');
@@ -784,7 +782,7 @@ export const FormProposal = ({
     const handleSaveAsDraft = async () => {
         // For drafts, we don't require full validation
         // Users should be able to save incomplete proposals as drafts
-        
+
         // Validate playbook_id is available
         if (!playbookId) {
             toast.error('Playbook ID required', {
@@ -792,7 +790,7 @@ export const FormProposal = ({
             });
             return;
         }
-        
+
         // Create draft data with files if attachments exist
         const draftData = {
             ...formData,
@@ -823,7 +821,7 @@ export const FormProposal = ({
 
             // For draft proposals, directly submit for approval
             // The backend will handle any necessary updates during submission
-            await submitMutation.mutateAsync({ 
+            await submitMutation.mutateAsync({
                 proposalId: proposalIdToEdit,
                 notes: 'Submitted for approval'
             });
@@ -847,45 +845,45 @@ export const FormProposal = ({
     };
 
 
-        // UNCOMENT THESE ONCE THE DRAFT LOGIC IS DONE IN THE BACKEND
+    // UNCOMENT THESE ONCE THE DRAFT LOGIC IS DONE IN THE BACKEND
 
-        // // Only validate dirty fields for drafts
-        // console.log('dirtyFields', dirtyFields)
-        // const dirtyFieldKeys = Object.keys(dirtyFields);
+    // // Only validate dirty fields for drafts
+    // console.log('dirtyFields', dirtyFields)
+    // const dirtyFieldKeys = Object.keys(dirtyFields);
 
-        // // If no fields are dirty, just save as is
-        // if (dirtyFieldKeys.length === 0) {
-        //     toast.warning('No changes to save');
-        //     return;
-        // }
+    // // If no fields are dirty, just save as is
+    // if (dirtyFieldKeys.length === 0) {
+    //     toast.warning('No changes to save');
+    //     return;
+    // }
 
-        // // Trigger validation only for dirty fields
-        // const isValid = await trigger(dirtyFieldKeys as any, { shouldFocus: true });
+    // // Trigger validation only for dirty fields
+    // const isValid = await trigger(dirtyFieldKeys as any, { shouldFocus: true });
 
-        // if (!isValid) {
+    // if (!isValid) {
 
-        //     toast.error('Please fix validation errors in modified fields');
-        //     return
-        // }
+    //     toast.error('Please fix validation errors in modified fields');
+    //     return
+    // }
 
-        // // Get only the dirty fields data
-        // const draftData = dirtyFieldKeys.reduce((acc: any, key: any) => {
-        //     acc[key] = formData[key as keyof ProposalFormValues];
-        //     return acc;
-        // }, {} as Partial<ProposalFormValues>);
+    // // Get only the dirty fields data
+    // const draftData = dirtyFieldKeys.reduce((acc: any, key: any) => {
+    //     acc[key] = formData[key as keyof ProposalFormValues];
+    //     return acc;
+    // }, {} as Partial<ProposalFormValues>);
 
-        // // Include required fields for API even if not dirty
-        // const finalDraftData = {
-        //     ...draftData,
-        //     name: formData.name || '',
-        //     amount: formData.amount || 0,
-        //     description: formData.description || '',
-        //     justification: formData.justification || '',
-        //     cost_breakdown: formData.cost_breakdown || '',
-        //     status: 'draft'
-        // } as ProposalFormValues;
+    // // Include required fields for API even if not dirty
+    // const finalDraftData = {
+    //     ...draftData,
+    //     name: formData.name || '',
+    //     amount: formData.amount || 0,
+    //     description: formData.description || '',
+    //     justification: formData.justification || '',
+    //     cost_breakdown: formData.cost_breakdown || '',
+    //     status: 'draft'
+    // } as ProposalFormValues;
 
-        // await handleSubmit(finalDraftData);
+    // await handleSubmit(finalDraftData);
 
     const startAutoFill = () => {
         setIsAutofilling(true);
@@ -1186,7 +1184,7 @@ export const FormProposal = ({
                                         {formData.cross_util_initiator_selections && formData.cross_util_initiator_selections.length > 0 ? 'Edit Selections' : 'Select Projects'}
                                     </Button>
                                 </div>
-                                
+
                                 {formData.cross_util_initiator_selections && formData.cross_util_initiator_selections.length > 0 ? (
                                     <div className="space-y-2">
                                         <p className="text-xs text-blue-700">
@@ -1521,7 +1519,7 @@ export const FormProposal = ({
                     )}
                 </div>
             </form>
-            
+
             {/* Internal Cross-Util Dialog */}
             <InternalCrossUtilDialog
                 isOpen={showInternalDialog}
@@ -1539,7 +1537,7 @@ export const FormProposal = ({
 
                         const filtered = aopProjects.filter((p: any) => {
                             const match = p.department_id === formData.department_id &&
-                                         p.id !== formData.aop_project_id;
+                                p.id !== formData.aop_project_id;
 
                             if (!match) {
                                 console.log('❌ Project excluded:', {

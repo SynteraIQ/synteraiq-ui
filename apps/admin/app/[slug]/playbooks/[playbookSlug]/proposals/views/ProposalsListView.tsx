@@ -4,7 +4,7 @@ import { Proposal } from '@/src/features/capex/proposals/model/types';
 import { ProposalsList } from '@/src/features/capex/proposals/ui/ProposalsList/ProposalsList';
 import { useAuth } from '@/src/shared/providers/AuthContext';
 import { useProposalIQ } from '@/src/capex/providers/ProposalIQContext';
-import { PERMISSIONS } from '@synteraiq/compliance-iq';
+// Removed: PERMISSIONS - not needed for view-only access
 import { Button, useIqPanel } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { Plus } from 'lucide-react';
@@ -12,7 +12,7 @@ import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { ProposalDetailsSidebar } from '../sidebars/ProposalDetailsSidebar';
 import { ProposalInsightsSidebar } from '../sidebars/ProposalInsightsSidebar';
 import { ProposalWorkflowSidebar } from '../sidebars/ProposalWorkflowSidebar';
-import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
+// Removed: exportWithPermissions - READ is public to all authenticated users
 import { useMemo } from 'react';
 
 export const ProposalsListViewComponent = () => {
@@ -79,6 +79,9 @@ export const ProposalsListViewComponent = () => {
         updateActiveView('create-proposal');
     };
 
+    // Check if user has permission to create proposals
+    const canCreate = hasPermissions('capex.proposal.create');
+
     return (
         <PlaybookIQPanelView quickActions={quickActions} sidebarTabs={sidebarTabs} inputPlaceholder="Ask about proposals, templates, workflows, or get best practices..." >
             <ProposalsList
@@ -88,19 +91,23 @@ export const ProposalsListViewComponent = () => {
                 onAskAboutProposal={handleAskAboutProposal}
                 onEditProposal={handleEditProposal}
                 additionalActions={
-                    <Button
-                        variant="default"
-                        size="sm"
-                        onClick={handleCreateProposal}
-                        className="h-7 px-2 text-xs"
-                    >
-                        <Plus className="h-3 w-3 mr-1" />
-                        Create Proposal
-                    </Button>
+                    canCreate && (
+                        <Button
+                            variant="default"
+                            size="sm"
+                            onClick={handleCreateProposal}
+                            className="h-7 px-2 text-xs"
+                        >
+                            <Plus className="h-3 w-3 mr-1" />
+                            Create Proposal
+                        </Button>
+                    )
                 }
             />
         </PlaybookIQPanelView>
     );
 }
 
-export const ProposalsListView = exportWithPermissions(ProposalsListViewComponent, [PERMISSIONS.CAPEX_PROPOSAL.READ]);
+// No permission protection on the view itself - READ is public to all authenticated users
+// CREATE permission is checked in CreateProposalView, UPDATE in EditProposalView
+export const ProposalsListView = ProposalsListViewComponent;

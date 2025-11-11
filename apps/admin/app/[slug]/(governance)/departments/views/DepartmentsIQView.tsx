@@ -4,7 +4,7 @@ import { useDeleteDepartment } from '@/src/features/shared/auth/api/useDeleteDep
 import { useFetchDepartments } from '@/src/features/shared/departments/api/useFetchDepartments';
 import { useMutateCreateDepartment } from '@/src/features/shared/auth/api/useMutateCreateDepartment';
 import { useMutateUpdateDepartment } from '@/src/features/shared/auth/api/useMutateUpdateDepartment';
-import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
+// Removed: exportWithPermissions - READ is public to all authenticated users
 import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
 import { Department, PERMISSIONS } from '@synteraiq/compliance-iq';
 import { toast } from 'sonner';
@@ -645,4 +645,6 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     );
 };
 
-export const DepartmentsIQView = exportWithPermissions(DepartmentsIQViewComponent, [PERMISSIONS.DEPARTMENT.READ]);
+// No permission protection on the view itself - READ is public to all authenticated users
+// CREATE/UPDATE/DELETE permissions are checked for action buttons within the component
+export const DepartmentsIQView = DepartmentsIQViewComponent;

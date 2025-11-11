@@ -5,7 +5,6 @@
  * Quick actions help users discover capabilities and perform common tasks quickly.
  */
 
-import { SOWProjectSelector } from "../features/capex/proposals/ui/SOWProjectSelector/SOWProjectSelector";
 import { type PermissionRequirement, PERMISSIONS } from '@synteraiq/compliance-iq';
 
 export interface QuickAction {
@@ -50,26 +49,6 @@ export const commonQuickActions: Record<string, QuickAction> = {
     description: 'Start a new CapEx proposal',
     requiredPermissions: PERMISSIONS.CAPEX_PROPOSAL.CREATE,
   },
-  // Add custom SOW action with localTriggers
-  createSOW: {
-    id: 'create-sow-with-selector',
-    label: '📄 Create SOW',
-    localTriggers: [
-      { includes: 'create' },
-      { includes: 'sow' },
-      { includes: 'statement of work' },
-      {
-        validateCondition: (input: string) => {
-          const lowerInput = input.toLowerCase();
-          return (lowerInput.includes('create') || lowerInput.includes('generate') || lowerInput.includes('make')) &&
-            (lowerInput.includes('sow') || lowerInput.includes('statement of work'));
-        }
-      }
-    ],
-    componentToAttach: SOWProjectSelector,
-    mockResponse: "I'll help you create a Statement of Work. First, please select the project:",
-    requiredPermissions: PERMISSIONS.CAPEX_PROPOSAL.CREATE,
-  },
   viewProposals: {
     id: 'view-proposals',
     label: '📋 View Proposals',
@@ -77,7 +56,7 @@ export const commonQuickActions: Record<string, QuickAction> = {
     userPrompt: 'Show me all proposals',
     category: 'view' as const,
     description: 'Browse all proposals',
-    requiredPermissions: PERMISSIONS.CAPEX_PROPOSAL.READ,
+    // No permission required - READ is public to all authenticated users
   },
   viewApprovals: {
     id: 'view-approvals',
@@ -86,7 +65,7 @@ export const commonQuickActions: Record<string, QuickAction> = {
     userPrompt: 'Show me my pending approvals',
     category: 'view' as const,
     description: 'See pending approval requests',
-    requiredPermissions: PERMISSIONS.CAPEX_APPROVAL.READ,
+    // No permission required - READ is public to all authenticated users
   },
   viewProjects: {
     id: 'view-projects',
@@ -95,7 +74,7 @@ export const commonQuickActions: Record<string, QuickAction> = {
     userPrompt: 'Show me all projects',
     category: 'view' as const,
     description: 'Browse capital projects',
-    requiredPermissions: PERMISSIONS.CAPEX_PROJECT.READ,
+    // No permission required - READ is public to all authenticated users
   }
 };
 
@@ -121,15 +100,8 @@ export const proposalQuickActions: QuickAction[] = [
     label: 'Create New Proposal',
     viewHref: 'create-proposal',
     category: 'create',
-    description: 'Start a new CapEx proposal'
-  },
-  {
-    id: 'create-sow',
-    label: '📄 Create SOW',
-    icon: '📝',
-    userPrompt: 'Create a new Statement of Work',
-    category: 'create',
-    description: 'Create a Statement of Work document'
+    description: 'Start a new CapEx proposal',
+    requiredPermissions: PERMISSIONS.CAPEX_PROPOSAL.CREATE,
   },
   {
     id: 'pending-proposals',
@@ -202,7 +174,7 @@ export const aopQuickActions: QuickAction[] = [
     icon: '📊',
     category: 'create',
     description: 'Import Annual Operating Plan data',
-    requiredPermissions: PERMISSIONS.CAPEX_PROJECT.UPLOAD,
+    requiredPermissions: PERMISSIONS.CAPEX_PROJECT.CREATE,
   },
   {
     id: 'upload-insights',
@@ -256,7 +228,7 @@ export const workflowQuickActions: QuickAction[] = [
     userPrompt: 'Show workflow execution history',
     category: 'view',
     description: 'View workflow run history and status',
-    requiredPermissions: PERMISSIONS.WORKFLOW.READ,
+    // No permission required - READ is public to all authenticated users
   },
   {
     id: 'workflow-templates',
@@ -265,7 +237,7 @@ export const workflowQuickActions: QuickAction[] = [
     userPrompt: 'Show workflow templates and best practices',
     category: 'view',
     description: 'Browse workflow templates',
-    requiredPermissions: PERMISSIONS.WORKFLOW.READ,
+    // No permission required - READ is public to all authenticated users
   },
   {
     id: 'workflow-optimization',
@@ -274,7 +246,7 @@ export const workflowQuickActions: QuickAction[] = [
     userPrompt: 'Analyze workflows for optimization opportunities',
     category: 'analysis',
     description: 'Get workflow optimization suggestions',
-    requiredPermissions: PERMISSIONS.WORKFLOW.READ,
+    // No permission required - READ is public to all authenticated users
   },
 ];
 

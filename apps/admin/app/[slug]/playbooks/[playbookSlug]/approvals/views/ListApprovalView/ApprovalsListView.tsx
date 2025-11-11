@@ -6,8 +6,7 @@ import { ApprovalDetailsSidebar } from '../../sidebars/ApprovalDetailsSidebar';
 import { ApprovalInsightsSidebar } from '../../sidebars/ApprovalInsightsSidebar';
 import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar';
 import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
-import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
-import { PERMISSIONS } from '@synteraiq/compliance-iq';
+// Removed: exportWithPermissions, PERMISSIONS - READ is public to all authenticated users
 import type { Approval } from '@/src/features/capex/approvals/model/types';
 
 export const ApprovalsListViewComponent = () => {
@@ -71,4 +70,6 @@ export const ApprovalsListViewComponent = () => {
     );
 }
 
-export const ApprovalsListView = exportWithPermissions(ApprovalsListViewComponent, [PERMISSIONS.CAPEX_APPROVAL.READ]);
+// No permission protection on the view itself - READ is public to all authenticated users
+// Action permissions (APPROVE/REJECT) are checked in ApprovalReasonView
+export const ApprovalsListView = ApprovalsListViewComponent;

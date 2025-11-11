@@ -42,12 +42,14 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
     label: 'Approval Chains',
     route: '/approval-matrices',
     type: 'link'
+    // READ permissions removed - all authenticated users can view
   },
   {
     id: 'aop',
     label: 'AOP',
     route: '/aop',
     type: 'link'
+    // READ permissions removed - all authenticated users can view
   },
   // Workflow
   {
@@ -55,12 +57,14 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
     label: 'Proposals',
     route: '/proposals',
     type: 'link'
+    // READ permissions removed - all authenticated users can view
   },
   {
     id: 'approvals',
     label: 'Approvals',
     route: '/approvals',
     type: 'link'
+    // READ permissions removed - all authenticated users can view
   },
   // Tracking & Optimization
   {
@@ -68,6 +72,7 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
     label: 'Budget',
     route: '/budget',
     type: 'link'
+    // READ permissions removed - all authenticated users can view
   },
   {
     id: 'cross-utilization',

@@ -13,12 +13,16 @@ import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { AopDetailsSidebar } from '../sidebars/AopDetailsSidebar';
 import { AopInsightsSidebar } from '../sidebars/AopInsightsSidebar';
-import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
-import { PERMISSIONS } from '@synteraiq/compliance-iq';
+// Removed: exportWithPermissions, PERMISSIONS - READ is public to all authenticated users
+import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
 
 export const AopListViewComponent = () => {
     const params = useParams();
     const playbookSlug = params?.playbookSlug as string;
+    const { hasPermissions } = usePermissions();
+
+    // Check if user has permission to upload/create projects
+    const canUpload = hasPermissions('capex.project.create');
 
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [financialYear, setFinancialYear] = useState<string>(new Date().getFullYear().toString());
@@ -282,8 +286,9 @@ export const AopListViewComponent = () => {
 
             {/* Main Content */}
             <div className="flex-1 overflow-auto">
-                {/* Compact Upload Section - No header bar */}
-                <Card id="upload-section" className="mb-4 p-4">
+                {/* Compact Upload Section - No header bar (only show if user has upload permission) */}
+                {canUpload && (
+                    <Card id="upload-section" className="mb-4 p-4">
                     <div className="flex flex-col md:flex-row gap-3">
                         {/* File Drop Zone - Compact */}
                         <div className="flex-1">
@@ -414,7 +419,7 @@ export const AopListViewComponent = () => {
                         </div>
                     )}
                 </Card>
-
+                )}
 
                 {/* Upload History List (Linear-style with built-in filters) */}
                 <AopUploadHistoryList
@@ -427,4 +432,6 @@ export const AopListViewComponent = () => {
     );
 };
 
-export const AopListView = exportWithPermissions(AopListViewComponent, [PERMISSIONS.CAPEX_PROJECT.READ]);
+// No permission protection on the view itself - READ is public to all authenticated users
+// UPLOAD permission is checked for the upload actions within the component
+export const AopListView = AopListViewComponent;

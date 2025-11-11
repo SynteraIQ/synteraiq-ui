@@ -4,8 +4,7 @@ import { useProjectIQ } from '@/src/capex/providers/ProjectIQContext';
 import { ProjectDetailsTabWrapper } from '../sidebars/ProjectDetailsTabWrapper';
 import { ProjectInsightsSidebar } from '../sidebars/ProjectInsightsSidebar';
 import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
-import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
-import { PERMISSIONS } from '@synteraiq/compliance-iq';
+// Removed: exportWithPermissions, PERMISSIONS - READ is public to all authenticated users
 
 export const ProjectListViewComponent = () => {
     const {
@@ -36,4 +35,6 @@ export const ProjectListViewComponent = () => {
     );
 }
 
-export const ProjectListView = exportWithPermissions(ProjectListViewComponent, [PERMISSIONS.CAPEX_PROJECT.READ]);
+// No permission protection on the view itself - READ is public to all authenticated users
+// CREATE/UPDATE/DELETE permissions are checked for action buttons within the component
+export const ProjectListView = ProjectListViewComponent;

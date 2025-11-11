@@ -52,14 +52,12 @@ import {
     Search,
     Trash2,
     Users,
-    UserCog,
     MoreVertical
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
 import { DepartmentInsights } from './DepartmentInsights';
 import { DepartmentMembersDialog } from './DepartmentMembersDialog';
-import { AssignHODDialog } from './AssignHODDialog';
 
 interface DepartmentsIQViewProps {
     userName: string;
@@ -80,8 +78,6 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [isMembersDialogOpen, setIsMembersDialogOpen] = useState(false);
     const [departmentForMembers, setDepartmentForMembers] = useState<Department | null>(null);
-    const [isHODDialogOpen, setIsHODDialogOpen] = useState(false);
-    const [departmentForHOD, setDepartmentForHOD] = useState<Department | null>(null);
 
     // Fetch departments data - using standardized parser
     const { data: departmentsResponse, isLoading, error, refetch } = useFetchDepartments({
@@ -185,11 +181,6 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     const handleManageMembers = (department: Department) => {
         setDepartmentForMembers(department);
         setIsMembersDialogOpen(true);
-    };
-
-    const handleAssignHOD = (department: Department) => {
-        setDepartmentForHOD(department);
-        setIsHODDialogOpen(true);
     };
 
     const confirmDeleteDepartment = async () => {
@@ -380,23 +371,6 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                                                 )}
                                             </div>
                                             Members
-                                        </Button>
-                                    )}
-
-                                    {/* Primary Action: Assign HOD - Always Visible */}
-                                    {hasPermissions(PERMISSIONS.DEPARTMENT.READ) && (
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                handleAssignHOD(department);
-                                            }}
-                                            className="h-7 px-2.5 text-xs font-medium text-blue-600 hover:bg-blue-50 hover:text-blue-700 dark:text-blue-400 dark:hover:bg-blue-950/50 dark:hover:text-blue-300"
-                                            title="Assign HOD"
-                                        >
-                                            <UserCog className="h-3.5 w-3.5 mr-1.5" />
-                                            HOD
                                         </Button>
                                     )}
 
@@ -629,16 +603,6 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                 onClose={() => {
                     setIsMembersDialogOpen(false);
                     setDepartmentForMembers(null);
-                }}
-            />
-
-            {/* Assign HOD Dialog */}
-            <AssignHODDialog
-                department={departmentForHOD}
-                isOpen={isHODDialogOpen}
-                onClose={() => {
-                    setIsHODDialogOpen(false);
-                    setDepartmentForHOD(null);
                 }}
             />
         </IQPanelView>

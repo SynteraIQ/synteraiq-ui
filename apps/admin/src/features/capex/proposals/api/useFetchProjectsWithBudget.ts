@@ -13,11 +13,11 @@ export interface ProjectWithBudget {
   project_no: string;
   available_budget: number;
   allocated_budget: number;
-  spent_budget: number;
+  reserved_budget: number;
   // Display fields (backend formatted)
   available_budget_display: string;
   allocated_budget_display: string;
-  spent_budget_display: string;
+  reserved_budget_display: string;
 }
 
 interface FetchProjectsParams {

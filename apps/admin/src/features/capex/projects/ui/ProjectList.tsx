@@ -60,11 +60,11 @@ export function ProjectList({
       )
     },
     {
-      key: 'total_actuals',
-      label: 'Spent',
+      key: 'total_reserved',
+      label: 'Reserved',
       render: (project: AopProject) => (
         <span className="text-sm font-medium text-blue-600">
-          {project.total_actuals_display || '₹0'}
+          {project.total_reserved_display || '₹0'}
         </span>
       )
     },

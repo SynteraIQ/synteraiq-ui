@@ -1,11 +1,19 @@
 /**
  * Dynamic Component Registry
  *
- * Central registry for managing dynamic component mappings.
- * Supports dynamic imports and JSON Schema validation.
+ * Central registry for managing dynamic component mappings with static imports.
+ * Provides type-safe component lookup and JSON Schema validation.
  */
 
 import { ComponentRegistry, ComponentRegistryEntry } from '../types/registry.types';
+import {
+  DynamicTable,
+  DynamicLayout,
+  DynamicCard,
+  DynamicChart,
+  ProposalsTable,
+  ProposalDetails,
+} from '../components';
 
 /**
  * Minimal JSON schema representation for component props.
@@ -201,54 +209,65 @@ export const dynamicComponentRegistry: DynamicComponentDefinition[] = [
       },
     },
   },
+  {
+    type: 'proposal-details',
+    fileName: 'ProposalDetails',
+    displayName: 'Proposal Details',
+    description: 'Display proposal or workflow run details with approval steps',
+    propsSchema: {
+      type: 'object',
+      required: ['proposal_id'],
+      properties: {
+        proposal_id: {
+          type: 'string',
+          minLength: 1,
+        },
+      },
+    },
+  },
 ];
 
 /**
+ * Component type to React component mapping
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const componentMap: Record<string, React.ComponentType<any>> = {
+  'table': DynamicTable,
+  'proposals-table': ProposalsTable,
+  'layout': DynamicLayout,
+  'card': DynamicCard,
+  'chart': DynamicChart,
+  'proposal-details': ProposalDetails,
+};
+
+/**
  * Dynamic Component Registry Class
- * Manages registration and lookup of dynamic components with backend support
+ * Manages registration and lookup of dynamic components with static imports
  */
 class DynamicComponentRegistry {
   private registry: ComponentRegistry = {};
   private metadata: Map<string, DynamicComponentDefinition> = new Map();
-  private componentLoader?: (fileName: string) => Promise<React.ComponentType<any>>;
 
-  /**
-   * Set the component loader function
-   * Must be called before initializeFromBackend()
-   * 
-   * @param loader - Function that dynamically imports a component by file name
-   * @example
-   * ```typescript
-   * componentRegistry.setComponentLoader(async (fileName) => {
-   *   const module = await import(`@/features/dynamic-components/${fileName}`);
-   *   return module.default || module[fileName];
-   * });
-   * ```
-   */
-  setComponentLoader(loader: (fileName: string) => Promise<React.ComponentType<any>>): void {
-    this.componentLoader = loader;
+  constructor() {
+    // Initialize registry with static imports
+    this.initializeRegistry();
   }
 
   /**
-   * Initialize registry from backend metadata
-   * @param components - Array of component metadata from backend
-   * @throws Error if component loader is not set
+   * Initialize registry from static component map and metadata
+   * @private
    */
-  async initializeFromBackend(components: DynamicComponentDefinition[]): Promise<void> {
-    if (!this.componentLoader) {
-      throw new Error('Component loader not set. Call setComponentLoader() first.');
-    }
-
-    for (const meta of components) {
+  private initializeRegistry(): void {
+    for (const meta of dynamicComponentRegistry) {
       // Store metadata
       this.metadata.set(meta.type, meta);
 
-      // Load component dynamically using app-provided loader
-      try {
-        const component = await this.componentLoader(meta.fileName);
+      // Get component from static map
+      const component = componentMap[meta.type];
+      if (component) {
         this.register(meta.type, { component });
-      } catch (error) {
-        console.error(`Failed to load component "${meta.type}" (${meta.fileName}):`, error);
+      } else {
+        console.warn(`Component "${meta.type}" (${meta.fileName}) not found in component map`);
       }
     }
   }
@@ -314,6 +333,7 @@ class DynamicComponentRegistry {
    */
   unregister(type: string): void {
     delete this.registry[type];
+    this.metadata.delete(type);
   }
 
   /**
@@ -321,12 +341,14 @@ class DynamicComponentRegistry {
    */
   clear(): void {
     this.registry = {};
+    this.metadata.clear();
   }
 }
 
 /**
  * Singleton instance of the component registry
  * Import and use this instance throughout your application
+ * The registry is initialized immediately with all available components
  */
 export const componentRegistry = new DynamicComponentRegistry();
 

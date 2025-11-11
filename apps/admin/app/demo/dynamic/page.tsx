@@ -11,9 +11,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from '@synteraiq/design-system';
 import { DynamicRenderer, type BaseComponentSchema } from '@/src/features/dynamic-components';
-import { Code2, X, Copy, RotateCcw, Loader2 } from 'lucide-react';
+import { Code2, X, Copy, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
-import { DynamicRegistryProvider, useDynamicRegistry } from '@/src/features/shared/dynamic-dashboards/providers/DynamicRegistryProvider';
 import JsonView from '@uiw/react-json-view';
 import { darkTheme } from '@uiw/react-json-view/dark';
 import { lightTheme } from '@uiw/react-json-view/light';
@@ -589,6 +588,19 @@ const CHARTS_SHOWCASE_SCHEMA: BaseComponentSchema = {
     },
 };
 
+/**
+ * Example 6: Proposal Workflow Details
+ * Demonstrates the ProposalDetails component with a proposal ID
+ * The component fetches the proposal data from the API
+ */
+const PROPOSAL_WORKFLOW_SCHEMA: BaseComponentSchema = {
+    id: 'proposal_workflow_details',
+    type: 'proposal-details',
+    props: {
+        proposalId: "8e0cfd9c-bcae-4416-8a8f-29405f29892c"
+    },
+};
+
 const resolveBaseSchema = (tab: string): BaseComponentSchema => {
     switch (tab) {
         case 'simple':
@@ -601,6 +613,8 @@ const resolveBaseSchema = (tab: string): BaseComponentSchema => {
             return CARD_SHOWCASE_SCHEMA;
         case 'charts':
             return CHARTS_SHOWCASE_SCHEMA;
+        case 'proposal-workflow':
+            return PROPOSAL_WORKFLOW_SCHEMA;
         default:
             return SIMPLE_TABLE_SCHEMA;
     }
@@ -611,21 +625,12 @@ const resolveBaseSchema = (tab: string): BaseComponentSchema => {
 // ============================================================================
 
 export default function DynamicDashboardDemo() {
-    return (
-        <DynamicRegistryProvider>
-            <DynamicDashboardDemoContent />
-        </DynamicRegistryProvider>
-    );
-}
-
-function DynamicDashboardDemoContent() {
     const [activeTab, setActiveTab] = useState('simple');
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [editableSchema, setEditableSchema] = useState('');
     const [schemaError, setSchemaError] = useState<string | null>(null);
     const [activeSchema, setActiveSchema] = useState<BaseComponentSchema>(SIMPLE_TABLE_SCHEMA);
     const [schemaMode, setSchemaMode] = useState<'edit' | 'view'>('edit');
-    const { isReady, isInitializing, error: registryError } = useDynamicRegistry();
     const { theme } = useTheme();
     const jsonTheme = theme === 'dark' ? darkTheme : lightTheme;
 
@@ -640,12 +645,6 @@ function DynamicDashboardDemoContent() {
     }, [editableSchema]);
 
     const isViewMode = schemaMode === 'view';
-
-    useEffect(() => {
-        if (registryError) {
-            toast.error('Failed to load components');
-        }
-    }, [registryError]);
 
     // Update editable schema when tab changes
     useEffect(() => {
@@ -702,30 +701,6 @@ function DynamicDashboardDemoContent() {
         }
     };
 
-    // Show error state if registry failed to load
-    if (registryError) {
-        return (
-            <div className="h-screen flex items-center justify-center bg-muted/30">
-                <div className="p-6 bg-red-50 border border-red-200 rounded-lg max-w-md">
-                    <p className="text-red-800 font-medium mb-2">Failed to Load Component Registry</p>
-                    <p className="text-red-600 text-sm">{registryError.message}</p>
-                </div>
-            </div>
-        );
-    }
-
-    // Show loading state while registry initializes
-    if (isInitializing || !isReady) {
-        return (
-            <div className="h-screen flex items-center justify-center bg-muted/30">
-                <div className="flex flex-col items-center gap-3">
-                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                    <p className="text-sm text-muted-foreground">Loading component registry...</p>
-                </div>
-            </div>
-        );
-    }
-
     return (
         <div className="h-screen flex bg-muted/30">
             {/* Main Content */}
@@ -758,6 +733,7 @@ function DynamicDashboardDemoContent() {
                         <TabsTrigger value="cards">Card Showcase</TabsTrigger>
                         <TabsTrigger value="forms">Dynamic Forms</TabsTrigger>
                         <TabsTrigger value="charts">Charts Showcase</TabsTrigger>
+                        <TabsTrigger value="proposal-workflow">Proposal Workflow</TabsTrigger>
                     </TabsList>
 
                     {/* Simple Table Tab */}
@@ -804,6 +780,14 @@ function DynamicDashboardDemoContent() {
                     <TabsContent value="charts" className="flex-1 mt-4">
                         <div className="space-y-3">
                             <h2 className="text-sm font-semibold text-muted-foreground">Chart.js Visualizations</h2>
+                            <DynamicRenderer schema={activeSchema} />
+                        </div>
+                    </TabsContent>
+
+                    {/* Proposal Workflow Tab */}
+                    <TabsContent value="proposal-workflow" className="flex-1 mt-4">
+                        <div className="space-y-3">
+                            <h2 className="text-sm font-semibold text-muted-foreground">Proposal Workflow Details</h2>
                             <DynamicRenderer schema={activeSchema} />
                         </div>
                     </TabsContent>

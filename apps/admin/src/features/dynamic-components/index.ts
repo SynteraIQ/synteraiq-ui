@@ -50,10 +50,6 @@ export type { ProposalsTableProps, ProposalRecord } from './components/Proposals
 export { DynamicRenderer } from './renderer/DynamicRenderer';
 export type { DynamicRendererProps } from './renderer/DynamicRenderer';
 export * from './renderer/utils';
-export { DynamicEnvironmentProvider, useDynamicEnvironment }
-  from './renderer/environment-context';
-export type { DynamicFetchClient, DynamicEnvironmentContextValue }
-  from './renderer/environment-context';
 export { DynamicRegistryStatusProvider, useDynamicRegistryStatus }
   from './registry/registry-status-context';
 

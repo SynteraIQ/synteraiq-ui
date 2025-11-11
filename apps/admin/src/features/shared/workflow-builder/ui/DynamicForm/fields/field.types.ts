@@ -1,4 +1,10 @@
 import { DataFieldSchema } from '@/src/features/shared/workflow-builder/model/workflow-schema.types';
 
-export type { DynamicFieldProps as BaseFieldProps } from '@synteraiq/design-system';
-
+export interface BaseFieldProps {
+    fieldName: string;
+    fieldSchema: DataFieldSchema;
+    value: unknown;
+    error?: string;
+    onChange: (newValue: unknown) => void;
+    onBlur: () => void;
+}

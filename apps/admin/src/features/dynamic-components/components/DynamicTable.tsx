@@ -8,9 +8,51 @@
  */
 
 import React, { useMemo } from 'react';
-import { DynamicTableProps } from './DynamicTable.types';
-import { LinearTable, LinearTableColumn } from '../../../data/LinearTable/LinearTable';
-import { Badge } from '../../../shared/ui/Badge/Badge';
+import { LinearTable, Badge } from '@synteraiq/design-system';
+import type { LinearTableColumn } from '@synteraiq/design-system';
+
+/**
+ * Table column type - determines how the cell value is rendered
+ */
+export type TableColumnType = 'text' | 'number' | 'date' | 'badge' | 'custom';
+
+/**
+ * Table column definition for schema-driven tables
+ */
+export interface TableColumn {
+  /** Data key to access in row object */
+  key: string;
+  /** Display label for column header */
+  label: string;
+  /** Column type for rendering */
+  type?: TableColumnType;
+  /** Whether column is sortable */
+  sortable?: boolean;
+  /** Custom CSS class for column */
+  className?: string;
+  /** Custom render function (for 'custom' type) */
+  render?: (value: any, row: Record<string, any>) => React.ReactNode;
+}
+
+/**
+ * Props for DynamicTable component
+ */
+export interface DynamicTableProps {
+  /** Column definitions */
+  columns: TableColumn[];
+  /** Table data rows */
+  data: Record<string, any>[];
+  /** Fields to search across */
+  searchFields?: string[];
+  /** Placeholder text for search input */
+  searchPlaceholder?: string;
+  /** Message shown when table is empty */
+  emptyMessage?: string;
+  /** Item name for display (e.g., "users", "departments") */
+  itemName?: string;
+  /** CSS class for table container */
+  className?: string;
+}
 
 /**
  * Default renderers for common column types
@@ -56,7 +98,7 @@ export function DynamicTable({
           key: col.key,
           label: col.label,
           className: col.className,
-          render: (item) => col.render!(item[col.key], item),
+          render: (item: Record<string, any>) => col.render!(item[col.key], item),
         };
       }
 
@@ -68,7 +110,7 @@ export function DynamicTable({
         key: col.key,
         label: col.label,
         className: col.className,
-        render: (item) => renderer(item[col.key]),
+        render: (item: Record<string, any>) => renderer(item[col.key]),
       };
     });
   }, [columns]);
@@ -78,9 +120,8 @@ export function DynamicTable({
       <LinearTable
         data={data}
         columns={linearColumns}
-        searchFields={searchFields as any}
-        searchPlaceholder={searchPlaceholder}
         itemName={itemName}
+        getItemId={(item, index) => item.id ?? `row-${index}`}
       />
       {data.length === 0 && (
         <div className="text-center py-8 text-muted-foreground text-sm">
@@ -90,4 +131,6 @@ export function DynamicTable({
     </div>
   );
 }
+
+export default DynamicTable;
 

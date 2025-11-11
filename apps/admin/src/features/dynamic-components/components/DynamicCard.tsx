@@ -2,6 +2,7 @@
 
 import React, { CSSProperties, useMemo } from 'react';
 import * as LucideIcons from 'lucide-react';
+import type { LucideIcon as LucideIconComponent } from 'lucide-react';
 import { cn, PlaybookIcon } from '@synteraiq/design-system';
 
 type CardVariant = 'metric' | 'insight';
@@ -87,7 +88,7 @@ function renderIcon(icon?: DynamicCardIconProps) {
         );
     }
 
-    const LucideIcon = (LucideIcons as Record<string, React.ComponentType<{ className?: string }>>)[name];
+    const LucideIcon = (LucideIcons as unknown as Record<string, LucideIconComponent>)[name];
 
     if (!LucideIcon) {
         console.warn(`DynamicCard: Lucide icon "${name}" not found.`);
@@ -96,7 +97,7 @@ function renderIcon(icon?: DynamicCardIconProps) {
 
     return (
         <div className="p-1.5 rounded-md" style={wrapperStyle}>
-            <LucideIcon className="h-3.5 w-3.5" style={{ color }} />
+            <LucideIcon className="h-3.5 w-3.5" color={color} />
         </div>
     );
 }

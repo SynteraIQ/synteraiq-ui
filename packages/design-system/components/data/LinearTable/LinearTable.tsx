@@ -76,9 +76,10 @@ export function LinearTable<T>({
             </tr>
           </thead>
           <tbody>
-            {data.map((item) => {
-              const itemId = getItemId(item);
-              const isSelected = selectedItem && getItemId(selectedItem) === itemId;
+            {data.map((item, index) => {
+              const itemId = getItemId(item, index);
+              const selectedId = selectedItem ? getItemId(selectedItem, -1) : undefined;
+              const isSelected = selectedId !== undefined && selectedId === itemId;
               const expandedContent = renderRowExpanded?.(item);
 
               return (

@@ -10,9 +10,7 @@
 
 import React, { useMemo } from 'react';
 import { Eye } from 'lucide-react';
-import { LinearTable, type LinearTableColumn } from '../../../data/LinearTable/LinearTable';
-import { Badge } from '../../../shared/ui/Badge/Badge';
-import { Button } from '../../../shared/ui/Button/Button';
+import { LinearTable, type LinearTableColumn, Badge, Button } from '@synteraiq/design-system';
 import type { ProposalsTableProps, ProposalRecord } from './ProposalsTable.types';
 
 const badgeVariants = ['default', 'secondary', 'outline', 'destructive', 'success'] as const;

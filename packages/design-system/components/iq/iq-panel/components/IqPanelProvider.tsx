@@ -7,6 +7,14 @@ import { Message } from '../../../ai/ai-chat/chat.types';
 import { ChatContextType, ChatProvider, useChat } from '../../../ai/ai-chat/ChatProvider';
 import { IQPanelAction, IQPanelSidebarTab, IQPanelViewType } from './iq-panel.types';
 
+interface DynamicRendererStatus {
+  isReady: boolean;
+  isInitializing: boolean;
+  error: Error | null;
+}
+
+type DynamicRendererFn = (schema: unknown | unknown[], options?: { onCallback?: (type: string, message: string) => void }) => React.ReactNode;
+
 
 interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMessage' | 'isLoading' | 'selectedAgent'> {
   // State
@@ -24,6 +32,8 @@ interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMe
   showChatEnabled: boolean;
   quickActions: IQPanelAction[];
   bottomComponent?: React.ReactNode;
+  renderDynamicSchema?: DynamicRendererFn;
+  dynamicRegistryStatus?: DynamicRendererStatus;
 
   // View History
   canGoBack: boolean;
@@ -76,6 +86,8 @@ interface IQPanelProviderProps {
   }) => Promise<any>;
   onNavigate?: (href: string) => void;
   onNewChat?: () => void; // Callback when user starts a new chat session
+  renderDynamicSchema?: DynamicRendererFn;
+  dynamicRegistryStatus?: DynamicRendererStatus;
 }
 
 interface ViewHistoryEntry {
@@ -85,7 +97,12 @@ interface ViewHistoryEntry {
 
 const MAX_HISTORY_SIZE = 50;
 
-function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
+function IQPanelProviderInner({
+  children,
+  onNavigate,
+  renderDynamicSchema,
+  dynamicRegistryStatus,
+}: IQPanelProviderProps) {
   const [views, setViews] = useState<IQPanelViewType[]>([]);
   const [activeViewId, setActiveViewId] = useState<string | undefined>(undefined);
   const [viewProps, setViewProps] = useState<Record<string, any>>({});
@@ -412,6 +429,8 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
     getMatchedQuickActionFromInput,
     SidebarButton,
     LeftSidebarButton,
+    renderDynamicSchema,
+    dynamicRegistryStatus,
 
     // View History
     canGoBack,
@@ -443,12 +462,23 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
   );
 }
 
-export function IQPanelProvider({ children, handleFetch, onNavigate, onNewChat }: IQPanelProviderProps) {
+export function IQPanelProvider({
+  children,
+  handleFetch,
+  onNavigate,
+  onNewChat,
+  renderDynamicSchema,
+  dynamicRegistryStatus,
+}: IQPanelProviderProps) {
   console.log('IQPanelProvider initialized with handleFetch:', !!handleFetch);
 
   return (
     <ChatProvider handleFetch={handleFetch} onNewChat={onNewChat}>
-      <IQPanelProviderInner onNavigate={onNavigate}>
+      <IQPanelProviderInner
+        onNavigate={onNavigate}
+        renderDynamicSchema={renderDynamicSchema}
+        dynamicRegistryStatus={dynamicRegistryStatus}
+      >
         {children}
       </IQPanelProviderInner>
     </ChatProvider>

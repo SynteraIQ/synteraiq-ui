@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { componentRegistry, dynamicComponentRegistry, DynamicEnvironmentProvider, type DynamicFetchClient } from "@synteraiq/design-system";
+import { componentRegistry, dynamicComponentRegistry, DynamicEnvironmentProvider, type DynamicFetchClient } from "@/src/features/dynamic-components";
 import { fetchClient as appFetchClient } from "@/src/shared/utils/api-client";
 
 interface DynamicRegistryContextValue {
@@ -24,19 +24,31 @@ export function DynamicRegistryProvider({ children }: DynamicRegistryProviderPro
 
     useEffect(() => {
         componentRegistry.setComponentLoader(async (fileName: string) => {
-            const componentModule = await import(`@/src/features/dynamic-components/${fileName}`);
-            if (componentModule.default) {
-                return componentModule.default as React.ComponentType<unknown>;
+            const candidateImports = [
+                () => import(`@/src/features/dynamic-components/components/${fileName}`),
+                () => import(`@/src/features/dynamic-components/components/${fileName}/${fileName}`),
+            ];
+
+            for (const importCandidate of candidateImports) {
+                try {
+                    const componentModule = await importCandidate();
+                    if (componentModule.default) {
+                        return componentModule.default as React.ComponentType<unknown>;
+                    }
+
+                    const namedExports = componentModule as Record<string, React.ComponentType<unknown>>;
+                    const component = namedExports[fileName];
+
+                    if (component) {
+                        return component;
+                    }
+                } catch (error) {
+                    // Try next candidate
+                    continue;
+                }
             }
 
-            const namedExports = componentModule as Record<string, React.ComponentType<unknown>>;
-            const component = namedExports[fileName];
-
-            if (!component) {
-                throw new Error(`Component "${fileName}" not found in dynamic components module.`);
-            }
-
-            return component;
+            throw new Error(`Component "${fileName}" not found in dynamic components module.`);
         });
     }, []);
 

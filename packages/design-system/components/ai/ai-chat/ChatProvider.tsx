@@ -1,11 +1,10 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useState } from 'react';
-import { ChatAgent, Message, ChatResponse, ChatResponseData } from './chat.types';
+import { ChatAgent, Message, ChatResponse, ChatResponseData, BaseComponentSchema } from './chat.types';
 import { BookOpen, ChartArea, Sparkle } from 'lucide-react';
 import { BudgetSummary } from '../../data/BudgetSummary';
 import { DocumentDownloadCard } from '../../content/DocumentDownloadCard';
-import type { BaseComponentSchema } from '../../dynamic-dashboards';
 
 interface UseAIChatOptions {
   apiUrl?: string;

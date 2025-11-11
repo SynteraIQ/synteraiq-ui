@@ -3,7 +3,6 @@
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { DynamicFieldSchema, DynamicFormSchema } from '../types/field-schema';
 import { validateForm, validateField, hasErrors } from '../utils/field-validator';
-import { useDynamicEnvironment } from '../../dynamic-dashboards/renderer/environment-context';
 
 export type DynamicFormActionType = 'submit' | 'reset';
 
@@ -56,7 +55,6 @@ export function DynamicFormProvider({
   onReset,
   onAction,
 }: DynamicFormProviderProps) {
-  const { fetchClient: environmentFetchClient } = useDynamicEnvironment();
   const [values, setValues] = useState<Record<string, unknown>>({ ...initialValues });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -247,24 +245,14 @@ export function DynamicFormProvider({
       }
 
       const finalHeaders = dataFormat === 'form-data' ? headers : requestHeaders;
-      const environmentOptions: Record<string, unknown> = {
+      const requestInit: RequestInit = {
         method,
         body,
-        throwOnError: false,
+        ...(finalHeaders ? { headers: finalHeaders } : {}),
       };
 
-      if (finalHeaders) {
-        environmentOptions.headers = finalHeaders;
-      }
-
       try {
-        const response = environmentFetchClient
-          ? await environmentFetchClient(url, environmentOptions)
-          : await fetch(url, {
-              method,
-              body,
-              ...(finalHeaders ? { headers: finalHeaders } : {}),
-            });
+        const response = await fetch(url, requestInit);
 
         const contentType = response.headers.get('content-type') || '';
         let responseData: unknown = null;

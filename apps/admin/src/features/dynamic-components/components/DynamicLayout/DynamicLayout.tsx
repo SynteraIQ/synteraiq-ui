@@ -9,7 +9,7 @@
 
 import React from 'react';
 import { DynamicLayoutProps } from './DynamicLayout.types';
-import { cn } from '../../../../utils/cn';
+import { cn } from '@synteraiq/design-system';
 
 /**
  * DynamicLayout - Flexible grid layout for dynamic components

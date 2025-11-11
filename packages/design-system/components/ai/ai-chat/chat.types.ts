@@ -1,4 +1,11 @@
-import type { BaseComponentSchema } from '../../dynamic-dashboards';
+import type { ReactNode } from 'react';
+
+export interface BaseComponentSchema {
+    id?: string;
+    type: string;
+    layout?: Record<string, unknown>;
+    props: Record<string, unknown>;
+}
 
 export type ChatAgent = {
     mode: string;
@@ -7,14 +14,14 @@ export type ChatAgent = {
     description: string;
     suggestedTopics: SuggestedTopic[];
     styling?: {
-        icon?: React.ReactNode;
+        icon?: ReactNode;
     }
 }
 
 export type SuggestedTopic = {
     title: string;
     description?: string;
-    icon?: React.ReactNode;
+    icon?: ReactNode;
     onClick?: () => void;
     href?: string;
     mockResponse?: string;
@@ -23,7 +30,7 @@ export type SuggestedTopic = {
 export interface Message {
     id: string;
     text: string;
-    component?: React.ReactNode;
+    component?: ReactNode;
     sender: 'user' | 'bot';
     timestamp: string;
     dynamicSchema?: BaseComponentSchema;
@@ -44,7 +51,7 @@ export interface ChatResponseData {
     type: string;
     payload?: unknown;
     schema?: BaseComponentSchema;
-    component?: React.ReactNode;
+    component?: ReactNode;
     meta?: Record<string, unknown>;
     status?: string;
     error?: string;

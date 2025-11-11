@@ -7,10 +7,12 @@ import { ProposalAttachmentsDownloader } from '@/src/features/capex/proposals/ui
 import { ProposalDownloader } from '@/src/features/capex/proposals/ui/ProposalDownloader/ProposalDownloader';
 import { ProposalWorkflowViewer } from '@/src/features/capex/proposals/ui/ProposalWorkflowViewer/ProposalWorkflowViewer';
 import { useHandlePanelNavigation } from '@/src/shared/ui/IQPanelWrapper/use-handle-panel-navigation';
-import { IQPanelProvider, type BaseComponentSchema } from '@synteraiq/design-system';
+import { IQPanelProvider } from '@synteraiq/design-system';
+import type { BaseComponentSchema } from '@/src/features/dynamic-components';
+import { DynamicRenderer } from '@/src/features/dynamic-components';
 import { LeftNav } from '@/src/shared/ui/LeftNav/LeftNav';
 import { useRouter } from 'next/navigation';
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 
 /**
  * This Wrapper component is used to wrap the IQPanel component, apply logic common to App that doesn't belong in the shared package
@@ -67,6 +69,15 @@ interface IQPanelWrapperProps {
 export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeContext, mode = 'default', quickActions = [] }: IQPanelWrapperProps) => {
     // Chat session tracking state
     const [currentChatSessionId, setCurrentChatSessionId] = useState<string | null>(null);
+    const renderDynamicSchema = useCallback((
+        schema: unknown | unknown[],
+        options?: { onCallback?: (type: string, message: string) => void },
+    ) => (
+        <DynamicRenderer
+            schema={schema as BaseComponentSchema | BaseComponentSchema[]}
+            onCallback={options?.onCallback}
+        />
+    ), []);
 
     const chatMutation = useMutateChatMessage();
     const askQuestionMutation = useMutateAskQuestion();
@@ -644,6 +655,7 @@ Document Reference: PROP-${Date.now()}`
             handleFetch={handleFetch}
             onNavigate={onNavigate}
             onNewChat={handleNewChat} // Pass new chat handler to IQ Panel
+            renderDynamicSchema={renderDynamicSchema}
         >
             <InnerIQPanel>
                 <div className="flex flex-col h-full">

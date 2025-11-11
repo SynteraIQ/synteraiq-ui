@@ -12,7 +12,6 @@ import { BaseComponentSchema } from '../types/schema.types';
 import { componentRegistry } from '../registry/registry';
 import { generateLayoutClasses, validateSchema, generateComponentKey } from './utils';
 import { validateProps } from '../validation/validate-props';
-import { cn } from '../../../utils/cn';
 
 export interface DynamicRendererProps {
     /** Component schema to render (single or array) */

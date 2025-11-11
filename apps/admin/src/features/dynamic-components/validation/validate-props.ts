@@ -56,7 +56,7 @@ export function validateProps(
 
     if (!valid && validator.errors) {
       const errors = validator.errors.map(error => {
-        const path = error.schemaPath || error.dataPath || 'root';
+        const path = error.instancePath || error.schemaPath || 'root';
         return `${path}: ${error.message}`;
       });
       

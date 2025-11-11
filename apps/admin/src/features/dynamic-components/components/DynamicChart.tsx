@@ -15,7 +15,6 @@ import {
     Tooltip,
     ChartData,
     ChartOptions,
-    ChartType,
 } from 'chart.js';
 import { Bar, Doughnut, Line, Pie, PolarArea, Radar } from 'react-chartjs-2';
 import { cn } from '@synteraiq/design-system';
@@ -44,13 +43,13 @@ const chartComponentMap = {
 
 export type SupportedChartType = keyof typeof chartComponentMap;
 
-export interface DynamicChartProps<TChartType extends ChartType = SupportedChartType> {
+export interface DynamicChartProps {
     /** Chart.js chart type */
     type: SupportedChartType;
     /** Chart.js data object */
-    data: ChartData<TChartType>;
+    data: ChartData<SupportedChartType>;
     /** Optional Chart.js options */
-    options?: ChartOptions<TChartType>;
+    options?: ChartOptions<SupportedChartType>;
     /** Height in pixels */
     height?: number;
     /** Width in pixels */
@@ -77,7 +76,7 @@ const DEFAULT_OPTIONS: ChartOptions<SupportedChartType> = {
     },
 };
 
-export function DynamicChart<TChartType extends ChartType = SupportedChartType>({
+export function DynamicChart({
     type,
     data,
     options,
@@ -86,18 +85,21 @@ export function DynamicChart<TChartType extends ChartType = SupportedChartType>(
     className,
     title,
     description,
-}: DynamicChartProps<TChartType>) {
+}: DynamicChartProps) {
     const ChartComponent = chartComponentMap[type];
 
-    const mergedOptions = useMemo(() => {
-        return {
+    const mergedOptions = useMemo<ChartOptions<SupportedChartType>>(() => {
+        const baseOptions = {
             ...DEFAULT_OPTIONS,
-            ...options,
-            plugins: {
-                ...DEFAULT_OPTIONS.plugins,
-                ...(options?.plugins ?? {}),
-            },
-        } satisfies ChartOptions<SupportedChartType>;
+            ...((options ?? {}) as ChartOptions<SupportedChartType>),
+        } as ChartOptions<SupportedChartType>;
+
+        baseOptions.plugins = {
+            ...DEFAULT_OPTIONS.plugins,
+            ...(options?.plugins ?? {}),
+        };
+
+        return baseOptions;
     }, [options]);
 
     if (!ChartComponent) {
@@ -118,10 +120,7 @@ export function DynamicChart<TChartType extends ChartType = SupportedChartType>(
             )}
 
             <div style={{ height, width: width ?? '100%' }}>
-                <ChartComponent
-                    data={data as ChartData<SupportedChartType>}
-                    options={mergedOptions as ChartOptions<SupportedChartType>}
-                />
+                <ChartComponent data={data as ChartData<any>} options={mergedOptions as ChartOptions<any>} />
             </div>
         </div>
     );

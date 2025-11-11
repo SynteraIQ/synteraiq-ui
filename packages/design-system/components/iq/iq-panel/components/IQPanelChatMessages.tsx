@@ -7,7 +7,6 @@ import { MarkdownRenderer } from '../../../content/MarkdownRenderer';
 import { ChatLoadingAnimationSimple } from '../../../ai/ai-chat/ChatLoadingAnimationSimple';
 import { IQAvatar } from '../../../ai/ai-chat/IQAvatar';
 import { useIqPanel } from './IqPanelProvider';
-import { DynamicRenderer, useDynamicRegistryStatus } from '../../../dynamic-dashboards';
 
 export interface IQPanelMessage {
   id: string;
@@ -24,9 +23,16 @@ export interface IQPanelChatMessagesProps {
 export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
   className
 }) => {
-  const { chatMessages, isLoading, selectedAgent, sendMessage } = useIqPanel();
+  const {
+    chatMessages,
+    isLoading,
+    selectedAgent,
+    sendMessage,
+    renderDynamicSchema,
+    dynamicRegistryStatus,
+  } = useIqPanel();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const { isReady: isRegistryReady, isInitializing: isRegistryInitializing, error: registryError } = useDynamicRegistryStatus();
+  const registryStatus = dynamicRegistryStatus ?? { isReady: true, isInitializing: false, error: null };
 
   // Callback handler for dynamic components
   const handleDynamicCallback = React.useCallback((type: string, message: string) => {
@@ -139,13 +145,13 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
           <div className="space-y-6 pb-4">
             {chatMessages.map((message, index) => {
               let dynamicStatusText = formatDynamicStatus(message.dynamicStatus, message.dynamicError);
-              if (!dynamicStatusText && message.dynamicSchema && !isRegistryReady) {
-                const fallbackStatus = isRegistryInitializing
+              if (!dynamicStatusText && message.dynamicSchema && !registryStatus.isReady) {
+                const fallbackStatus = registryStatus.isInitializing
                   ? 'initializing'
-                  : registryError
+                  : registryStatus.error
                     ? 'error'
                     : 'unavailable';
-                dynamicStatusText = formatDynamicStatus(fallbackStatus, registryError?.message);
+                dynamicStatusText = formatDynamicStatus(fallbackStatus, registryStatus.error?.message);
               }
 
               return (
@@ -193,24 +199,24 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
                           {message.component}
                         </div>
                       )}
-                      {message.dynamicSchema && (
+                      {message.dynamicSchema && renderDynamicSchema && (
                         <div
                           className={cn(
                             "mt-3",
                             !message.text && !message.component && "mt-0"
                           )}
                         >
-                          <DynamicRenderer schema={message.dynamicSchema} onCallback={handleDynamicCallback} />
+                          {renderDynamicSchema(message.dynamicSchema, { onCallback: handleDynamicCallback })}
                         </div>
                       )}
-                      {message.dynamicSchemas && (
+                      {message.dynamicSchemas && renderDynamicSchema && (
                         <div
                           className={cn(
                             "mt-3",
                             !message.text && !message.component && "mt-0"
                           )}
                         >
-                          <DynamicRenderer schema={message.dynamicSchemas} onCallback={handleDynamicCallback} />
+                          {renderDynamicSchema(message.dynamicSchemas, { onCallback: handleDynamicCallback })}
                         </div>
                       )}
                       {dynamicStatusText && (

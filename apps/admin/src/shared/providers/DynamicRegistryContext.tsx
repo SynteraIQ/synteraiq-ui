@@ -2,8 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useMemo } from 'react';
 import { useDynamicRegistry } from '@/src/features/shared/dynamic-dashboards/providers/DynamicRegistryProvider';
-import { DynamicRegistryStatusProvider as DesignSystemRegistryStatusProvider } from '@synteraiq/design-system';
-import type { DynamicFetchClient } from '@synteraiq/design-system';
+import { DynamicRegistryStatusProvider as FeatureRegistryStatusProvider, type DynamicFetchClient } from '@/src/features/dynamic-components';
 
 interface DynamicRegistryStatusContextValue {
     isReady: boolean;
@@ -38,11 +37,11 @@ export const DynamicRegistryStatusProvider = ({ children }: DynamicRegistryStatu
     );
 
     return (
-        <DesignSystemRegistryStatusProvider value={{ isReady, isInitializing, error }}>
+        <FeatureRegistryStatusProvider value={{ isReady, isInitializing, error }}>
             <DynamicRegistryStatusContext.Provider value={value}>
                 {children}
             </DynamicRegistryStatusContext.Provider>
-        </DesignSystemRegistryStatusProvider>
+        </FeatureRegistryStatusProvider>
     );
 };
 

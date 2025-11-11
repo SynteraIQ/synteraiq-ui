@@ -5,7 +5,7 @@
  */
 
 import { LayoutConfig, BaseComponentSchema } from '../types/schema.types';
-import { cn } from '../../../utils/cn';
+import { cn } from '@synteraiq/design-system';
 
 /**
  * Generate Tailwind CSS classes from layout configuration

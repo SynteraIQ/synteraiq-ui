@@ -13,6 +13,7 @@ import {
   DynamicChart,
   ProposalsTable,
   ProposalDetails,
+  FormProposal,
 } from '../components';
 
 /**
@@ -225,6 +226,21 @@ export const dynamicComponentRegistry: DynamicComponentDefinition[] = [
       },
     },
   },
+  {
+    type: 'form-proposal',
+    fileName: 'FormProposal',
+    displayName: 'Proposal Form',
+    description: 'Create or edit CapEx proposals with optional proposal_id for editing',
+    propsSchema: {
+      type: 'object',
+      properties: {
+        proposal_id: {
+          type: 'string',
+          minLength: 1,
+        },
+      },
+    },
+  },
 ];
 
 /**
@@ -238,6 +254,7 @@ const componentMap: Record<string, React.ComponentType<any>> = {
   'card': DynamicCard,
   'chart': DynamicChart,
   'proposal-details': ProposalDetails,
+  'form-proposal': FormProposal,
 };
 
 /**

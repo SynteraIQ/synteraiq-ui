@@ -88,7 +88,7 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
     // Use setTimeout to ensure dynamic components have fully rendered
     const timer = setTimeout(() => {
       scrollRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, 100);
+    }, 500);
     return () => clearTimeout(timer);
   }, [chatMessages]);
 

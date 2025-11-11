@@ -11,6 +11,7 @@ export { DynamicCard } from './DynamicCard';
 export { DynamicChart } from './DynamicChart';
 export { ProposalsTable } from './ProposalsTable';
 export { ProposalDetails } from './ProposalDetails';
+export { FormProposal } from './FormProposal';
 
 export type { DynamicTableProps, TableColumn, TableColumnType } from './DynamicTable';
 export type { DynamicLayoutProps } from './DynamicLayout';
@@ -24,4 +25,5 @@ export type { DynamicChartProps, SupportedChartType } from './DynamicChart';
 export type { ProposalsTableProps } from './ProposalsTable';
 export type { ProposalRecord } from './ProposalsTable/ProposalsTable.types';
 export type { ProposalDetailsProps } from './ProposalDetails/ProposalDetails.types';
+export type { FormProposalProps } from './FormProposal';
 

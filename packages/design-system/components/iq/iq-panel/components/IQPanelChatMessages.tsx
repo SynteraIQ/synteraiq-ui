@@ -7,6 +7,7 @@ import { MarkdownRenderer } from '../../../content/MarkdownRenderer';
 import { ChatLoadingAnimationSimple } from '../../../ai/ai-chat/ChatLoadingAnimationSimple';
 import { IQAvatar } from '../../../ai/ai-chat/IQAvatar';
 import { useIqPanel } from './IqPanelProvider';
+import { DynamicRenderer, useDynamicRegistryStatus } from '../../../dynamic-dashboards';
 
 export interface IQPanelMessage {
   id: string;
@@ -23,23 +24,51 @@ export interface IQPanelChatMessagesProps {
 export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
   className
 }) => {
-  const { chatMessages, isLoading, selectedAgent } = useIqPanel();
+  const { chatMessages, isLoading, selectedAgent, sendMessage } = useIqPanel();
   const scrollRef = useRef<HTMLDivElement>(null);
-  
+  const { isReady: isRegistryReady, isInitializing: isRegistryInitializing, error: registryError } = useDynamicRegistryStatus();
+
+  // Callback handler for dynamic components
+  const handleDynamicCallback = React.useCallback((type: string, message: string) => {
+    if (type === 'chat_message') {
+      sendMessage(message);
+    }
+  }, [sendMessage]);
+
+  const formatDynamicStatus = (status?: string, error?: string) => {
+    if (!status || status === 'rendered') {
+      return null;
+    }
+
+    if (status === 'initializing') {
+      return 'Preparing interactive insight…';
+    }
+
+    if (status === 'unavailable') {
+      return 'Dynamic insight is currently unavailable.';
+    }
+
+    if (status === 'error') {
+      return error ? `Dynamic insight failed to load: ${error}` : 'Dynamic insight failed to load.';
+    }
+
+    return typeof status === 'string' ? status : null;
+  };
+
   const getContextFromAgent = (): 'proposal' | 'approval' | 'aop' | 'project' | 'upload' | 'general' | 'sow' => {
     // Check if this is for SOW generation
     const lastMessage = chatMessages[chatMessages.length - 1];
-    if (lastMessage?.text?.toLowerCase().includes('statement of work') || 
-        lastMessage?.text?.toLowerCase().includes('sow')) {
+    if (lastMessage?.text?.toLowerCase().includes('statement of work') ||
+      lastMessage?.text?.toLowerCase().includes('sow')) {
       return 'sow';
     }
-    
+
     // Check if this is for upload insights
-    if (lastMessage?.text?.toLowerCase().includes('upload insight') || 
-        lastMessage?.text?.toLowerCase().includes('upload history')) {
+    if (lastMessage?.text?.toLowerCase().includes('upload insight') ||
+      lastMessage?.text?.toLowerCase().includes('upload history')) {
       return 'upload';
     }
-    
+
     // Use agent mode if available, otherwise fallback to path detection
     if (selectedAgent?.mode) {
       // Map agent modes to context types
@@ -52,15 +81,15 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
         'capex': 'proposal',
         'budget': 'aop',
       };
-      
+
       const mappedContext = modeMap[selectedAgent.mode.toLowerCase()];
       return mappedContext || 'general';
     }
-    
+
     // Fallback to path-based detection
     if (typeof window === 'undefined') return 'general';
     const path = window.location.pathname;
-    
+
     if (path.includes('proposal')) return 'proposal';
     if (path.includes('approval')) return 'approval';
     if (path.includes('aop')) return 'aop';
@@ -108,72 +137,109 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
         {/* Messages */}
         {chatMessages.length > 0 && (
           <div className="space-y-6 pb-4">
-            {chatMessages.map((message, index) => (
-              <div
-                key={message.id}
-                className={cn(
-                  "flex gap-3 animate-slide-in",
-                  message.sender === 'user' ? "justify-end" : "justify-start"
-                )}
-                style={{ animationDelay: `${index * 0.1}s` }}
-              >
-                {message.sender === 'bot' && (
-                  <div className="flex-shrink-0 mt-1">
-                    <IQAvatar size="md" />
-                  </div>
-                )}
+            {chatMessages.map((message, index) => {
+              let dynamicStatusText = formatDynamicStatus(message.dynamicStatus, message.dynamicError);
+              if (!dynamicStatusText && message.dynamicSchema && !isRegistryReady) {
+                const fallbackStatus = isRegistryInitializing
+                  ? 'initializing'
+                  : registryError
+                    ? 'error'
+                    : 'unavailable';
+                dynamicStatusText = formatDynamicStatus(fallbackStatus, registryError?.message);
+              }
 
+              return (
                 <div
+                  key={message.id}
                   className={cn(
-                    "relative max-w-[85%] group",
-                    message.sender === 'user' ? "order-first" : ""
+                    "flex gap-3 animate-slide-in",
+                    message.sender === 'user' ? "justify-end" : "justify-start"
                   )}
+                  style={{ animationDelay: `${index * 0.1}s` }}
                 >
+                  {message.sender === 'bot' && (
+                    <div className="flex-shrink-0 mt-1">
+                      <IQAvatar size="md" />
+                    </div>
+                  )}
+
                   <div
                     className={cn(
-                      "rounded-lg px-4 py-3 transition-all duration-200",
-                      message.sender === 'user'
-                        ? "bg-primary/10 text-foreground shadow-sm"
-                        : "bg-card border border-border shadow-sm hover:shadow-md"
+                      "relative max-w-[85%] group",
+                      message.sender === 'user' ? "order-first" : ""
                     )}
                   >
-                    {message.text && (
-                      <div className="text-sm leading-relaxed break-words">
-                        <MarkdownRenderer 
-                          markdown={message.text} 
-                          className="text-sm"
-                        />
-                      </div>
-                    )}
-                    {message.component && (
-                      <div className={cn(
-                        "mt-3",
-                        !message.text && "mt-0"
-                      )}>
-                        {message.component}
-                      </div>
-                    )}
+                    <div
+                      className={cn(
+                        "rounded-lg px-4 py-3 transition-all duration-200",
+                        message.sender === 'user'
+                          ? "bg-primary/10 text-foreground shadow-sm"
+                          : "bg-card border border-border shadow-sm hover:shadow-md"
+                      )}
+                    >
+                      {message.text && (
+                        <div className="text-sm leading-relaxed break-words">
+                          <MarkdownRenderer
+                            markdown={message.text}
+                            className="text-sm"
+                          />
+                        </div>
+                      )}
+                      {message.component && (
+                        <div className={cn(
+                          "mt-3",
+                          !message.text && "mt-0"
+                        )}>
+                          {message.component}
+                        </div>
+                      )}
+                      {message.dynamicSchema && (
+                        <div
+                          className={cn(
+                            "mt-3",
+                            !message.text && !message.component && "mt-0"
+                          )}
+                        >
+                          <DynamicRenderer schema={message.dynamicSchema} onCallback={handleDynamicCallback} />
+                        </div>
+                      )}
+                      {message.dynamicSchemas && (
+                        <div
+                          className={cn(
+                            "mt-3",
+                            !message.text && !message.component && "mt-0"
+                          )}
+                        >
+                          <DynamicRenderer schema={message.dynamicSchemas} onCallback={handleDynamicCallback} />
+                        </div>
+                      )}
+                      {dynamicStatusText && (
+                        <div className="mt-2 text-xs text-muted-foreground">
+                          {dynamicStatusText}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Timestamp on hover */}
+                    <div className={cn(
+                      "text-xs text-muted-foreground mt-1 opacity-0 group-hover:opacity-100 transition-opacity",
+                      message.sender === 'user' ? "text-right" : "text-left"
+                    )}>
+                      {new Date(message.timestamp).toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit'
+                      })}
+                    </div>
                   </div>
 
-                  {/* Timestamp on hover */}
-                  <div className={cn(
-                    "text-xs text-muted-foreground mt-1 opacity-0 group-hover:opacity-100 transition-opacity",
-                    message.sender === 'user' ? "text-right" : "text-left"
-                  )}>
-                    {new Date(message.timestamp).toLocaleTimeString([], {
-                      hour: '2-digit',
-                      minute: '2-digit'
-                    })}
-                  </div>
+                  {message.sender === 'user' && (
+                    <div className="flex-shrink-0 w-10 h-10 bg-primary rounded-full flex items-center justify-center shadow-sm">
+                      <User className="w-5 h-5 text-primary-foreground" />
+                    </div>
+                  )}
                 </div>
-
-                {message.sender === 'user' && (
-                  <div className="flex-shrink-0 w-10 h-10 bg-primary rounded-full flex items-center justify-center shadow-sm">
-                    <User className="w-5 h-5 text-primary-foreground" />
-                  </div>
-                )}
-              </div>
-            ))}
+              );
+            })}
 
             {/* Loading indicator with SynteraIQ branding */}
             {isLoading && (

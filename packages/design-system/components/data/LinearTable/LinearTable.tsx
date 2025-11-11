@@ -16,7 +16,7 @@ export interface LinearTableProps<T> {
   itemName?: string; // e.g., "departments", "workspaces"
   onRowClick?: (item: T) => void;
   selectedItem?: T | null;
-  getItemId?: (item: T) => string | number;
+  getItemId?: (item: T, index: number) => string | number;
   className?: string;
   searchFields?: (keyof T | string)[];
   searchPlaceholder?: string;
@@ -34,7 +34,7 @@ export function LinearTable<T>({
   itemName = "items",
   onRowClick,
   selectedItem,
-  getItemId = (item: any) => item.id,
+  getItemId = (item: any, index: number) => item.id ?? `row-${index}`,
   className = "",
   searchFields,
   searchPlaceholder,

@@ -1,7 +1,10 @@
 /**
  * Fetch Projects with Budget API Hook
- * 
- * Fetches projects that have available budget > 0 for cross-utilization.
+ *
+ * Fetches projects from the regular /projects endpoint and filters to only
+ * those with available budget > 0 for cross-utilization.
+ *
+ * Uses the standard /projects endpoint to ensure consistent budget calculations.
  */
 
 import { useQuery } from '@tanstack/react-query';
@@ -9,15 +12,15 @@ import { fetchClient } from '@/src/shared/utils/api-client';
 
 export interface ProjectWithBudget {
   id: string;
-  project_name: string;
+  name: string;  // Regular /projects endpoint uses 'name' not 'project_name'
   project_no: string;
-  available_budget: number;
-  allocated_budget: number;
-  reserved_budget: number;
+  total_available: number;  // Regular endpoint uses total_available
+  total_allocated: number;  // Regular endpoint uses total_allocated
+  total_reserved: number;   // Regular endpoint uses total_reserved
   // Display fields (backend formatted)
-  available_budget_display: string;
-  allocated_budget_display: string;
-  reserved_budget_display: string;
+  total_available_display: string;  // Regular endpoint uses total_available_display
+  total_allocated_display: string;  // Regular endpoint uses total_allocated_display
+  total_reserved_display: string;   // Regular endpoint uses total_reserved_display
 }
 
 interface FetchProjectsParams {
@@ -47,10 +50,11 @@ export const useFetchProjectsWithBudget = ({
   return useQuery<ProjectWithBudget[]>({
     queryKey: ['projects-with-budget', playbookSlug, workspaceSlug, department_id || 'all', fiscal_year],
     queryFn: async () => {
-      // Build query params - if no department_id, fetch from all departments
+      // Build query params using regular /projects endpoint
       const params = new URLSearchParams({
         fiscal_year: fiscal_year.toString(),
-        min_available: '0', // Show all projects, even with minimal budget
+        page: '1',
+        page_size: '1000',  // Get all projects
       });
 
       // Add workspace_slug as query parameter if provided
@@ -62,8 +66,8 @@ export const useFetchProjectsWithBudget = ({
         params.append('department_id', department_id);
       }
 
-      // Build path-based URL: /playbooks/{playbook_slug}/budget/projects/available
-      const url = `/playbooks/${playbookSlug}/budget/projects/available?${params.toString()}`;
+      // Use regular /projects endpoint which has all budget fields
+      const url = `/playbooks/${playbookSlug}/aop/projects?${params.toString()}`;
 
       const response = await fetchClient(url);
 
@@ -73,7 +77,9 @@ export const useFetchProjectsWithBudget = ({
 
       const data = await response.json();
 
-      return data.data as ProjectWithBudget[];
+      // Filter to only projects with available budget > 0 on the client side
+      const allProjects = data.data.items as ProjectWithBudget[];
+      return allProjects.filter(p => p.total_available > 0);
     },
     enabled: enabled && !!fiscal_year, // Only require fiscal_year, department_id is optional
     staleTime: 60 * 1000, // Cache for 1 minute

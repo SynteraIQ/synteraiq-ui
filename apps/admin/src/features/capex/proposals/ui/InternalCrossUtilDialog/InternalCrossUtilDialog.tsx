@@ -31,10 +31,10 @@ export interface InternalProjectSelection {
 
 interface AOPProject {
   id: string;
-  project_name: string;
+  name: string;  // Changed from project_name to match /projects endpoint
   project_no: string;
-  available_budget: number;
-  available_budget_display?: string;
+  total_available: number;  // Changed from available_budget
+  total_available_display?: string;  // Changed from available_budget_display
   department_id?: string;
 }
 
@@ -80,11 +80,11 @@ export const InternalCrossUtilDialog = ({
     } else {
       // Select with smart amount suggestion
       const remainingNeeded = shortfallAmount - totalSelected;
-      const suggestedAmount = Math.min(project.available_budget, remainingNeeded);
-      
+      const suggestedAmount = Math.min(project.total_available, remainingNeeded);
+
       newSelections.set(project.id, {
         project_id: project.id,
-        project_name: project.project_name,
+        project_name: project.name,
         amount: suggestedAmount,
       });
     }
@@ -232,14 +232,14 @@ export const InternalCrossUtilDialog = ({
                             htmlFor={`project-${project.id}`}
                             className="font-medium text-sm cursor-pointer block"
                           >
-                            {project.project_name}
+                            {project.name}
                           </Label>
                           <div className="flex items-center gap-3 mt-0.5">
                             <span className="text-xs text-muted-foreground">
                               {project.project_no}
                             </span>
                             <span className="text-xs font-medium text-green-700">
-                              Available: {project.available_budget_display || '₹0'}
+                              Available: {project.total_available_display || '₹0'}
                             </span>
                           </div>
 
@@ -254,13 +254,13 @@ export const InternalCrossUtilDialog = ({
                                 value={selection?.amount || 0}
                                 onChange={(e) => handleAmountChange(project.id, parseFloat(e.target.value) || 0)}
                                 min={0}
-                                max={project.available_budget}
+                                max={project.total_available}
                                 step={0.1}
                                 className="h-8 w-28 text-sm"
                                 placeholder="0.0"
                               />
                               <span className="text-xs text-muted-foreground">
-                                L (max: {project.available_budget_display || '₹0'})
+                                L (max: {project.total_available_display || '₹0'})
                               </span>
                             </div>
                           )}

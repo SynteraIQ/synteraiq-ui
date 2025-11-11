@@ -59,24 +59,24 @@ export const InternalProjectSelector = ({
     onChange(Array.from(localSelections.values()));
   }, [localSelections]);
 
-  const handleToggleProject = (projectId: string, projectName: string, availableBudget: number) => {
+  const handleToggleProject = (projectId: string, projectName: string, totalAvailable: number) => {
     const newSelections = new Map(localSelections);
-    
+
     if (newSelections.has(projectId)) {
       // Deselect
       newSelections.delete(projectId);
     } else {
       // Select with suggested amount (min of available or remaining needed)
       const remainingNeeded = requiredAmount - totalSelected;
-      const suggestedAmount = Math.min(availableBudget, remainingNeeded);
-      
+      const suggestedAmount = Math.min(totalAvailable, remainingNeeded);
+
       newSelections.set(projectId, {
         project_id: projectId,
         project_name: projectName,
         amount: suggestedAmount
       });
     }
-    
+
     setLocalSelections(newSelections);
   };
 
@@ -151,7 +151,7 @@ export const InternalProjectSelector = ({
           </div>
         </div>
       </CardHeader>
-      
+
       <CardContent className="space-y-2">
         {projects.map((project) => {
           const isSelected = localSelections.has(project.id);
@@ -170,21 +170,21 @@ export const InternalProjectSelector = ({
                 <Checkbox
                   id={`project-${project.id}`}
                   checked={isSelected}
-                  onCheckedChange={() => 
-                    handleToggleProject(project.id, project.project_name, project.available_budget)
+                  onCheckedChange={() =>
+                    handleToggleProject(project.id, project.name, project.total_available)
                   }
                   className="mt-1"
                 />
-                
+
                 <div className="flex-1">
                   <Label
                     htmlFor={`project-${project.id}`}
                     className="font-medium text-sm cursor-pointer"
                   >
-                    {project.project_name}
+                    {project.name}
                   </Label>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    {project.project_no} • Available: {project.available_budget_display || '₹0'}
+                    {project.project_no} • Available: {project.total_available_display || '₹0'}
                   </p>
 
                   {isSelected && (
@@ -197,12 +197,12 @@ export const InternalProjectSelector = ({
                         type="number"
                         value={selection?.amount || 0}
                         onChange={(e) => handleAmountChange(project.id, parseFloat(e.target.value) || 0)}
-                        max={project.available_budget}
+                        max={project.total_available}
                         className="h-8 w-32 text-sm"
                         placeholder="Amount"
                       />
                       <span className="text-xs text-muted-foreground">
-                        (max: {project.available_budget_display || '₹0'})
+                        (max: {project.total_available_display || '₹0'})
                       </span>
                     </div>
                   )}

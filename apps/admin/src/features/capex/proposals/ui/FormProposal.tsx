@@ -509,7 +509,7 @@ export const FormProposal = ({
 
         // TEMPORARY: Backend returns absolute values, frontend input is in lakhs
         // Convert requested amount to absolute values for comparison
-        const availableBudget = selectedProject.planned || selectedProject.total_budget || 0; // Already absolute
+        const availableBudget = selectedProject.total_available || 0; // Use AVAILABLE budget, not total planned
         const requestedAmountInLakhs = formData.amount; // User input in lakhs
         const requestedAmount = requestedAmountInLakhs * 100000; // Convert lakhs to absolute
         const shortfall = requestedAmount - availableBudget;
@@ -1072,8 +1072,8 @@ export const FormProposal = ({
                                 value={(() => {
                                     const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
                                     if (selectedProject) {
-                                        // Use backend's formatted display field
-                                        return selectedProject.total_budget_display || selectedProject.budgetDisplay || '₹0';
+                                        // Show AVAILABLE budget, not total budget
+                                        return selectedProject.total_available_display || '₹0';
                                     }
                                     return '';
                                 })()}
@@ -1552,10 +1552,10 @@ export const FormProposal = ({
                             return match;
                         }).map((p: any) => ({
                             id: p.id,
-                            project_name: p.name || p.project_name,
+                            name: p.name,  // Use standard field name from /projects endpoint
                             project_no: p.project_no,
-                            available_budget: p.planned || p.total_budget || 0,
-                            available_budget_display: p.budget_display || p.planned_display,
+                            total_available: p.total_available || 0,  // Use total_available from /projects
+                            total_available_display: p.total_available_display,  // Use total_available_display
                             department_id: p.department_id
                         }));
 

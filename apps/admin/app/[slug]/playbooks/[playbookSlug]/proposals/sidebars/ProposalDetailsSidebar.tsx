@@ -202,16 +202,6 @@ export function ProposalDetailsSidebar() {
                 </p>
               </div>
 
-              <div className="space-y-1">
-                <p className="text-xs text-muted-foreground">Budget Base</p>
-                <p className="text-sm font-semibold">
-                  {selectedProposal.is_budgeted ?
-                    (selectedProposal.budget_base_display || '₹0') :
-                    'Unbudgeted'
-                  }
-                </p>
-              </div>
-
               {/* Budget Allocation (from AOP Project) */}
               {selectedProposal.budget_available_display && (
                 <div className="space-y-1">

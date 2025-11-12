@@ -20,7 +20,12 @@ import {
   AlertDescription,
 } from '@synteraiq/design-system';
 import { AlertCircle } from 'lucide-react';
-import { InternalProjectSelector, ProjectSelection } from '../../proposals/ui/InternalProjectSelector/InternalProjectSelector';
+
+export interface ProjectSelection {
+  project_id: string;
+  project_name: string;
+  amount: number;
+}
 
 interface ApprovalWithProjectsDialogProps {
   isOpen: boolean;
@@ -102,22 +107,57 @@ export const ApprovalWithProjectsDialog = ({
           <Alert className="bg-blue-50 border-blue-200">
             <AlertCircle className="h-4 w-4 text-blue-600" />
             <AlertDescription className="text-sm text-blue-800">
-              Select projects from your department to allocate budget. You can approve with partial allocation (remaining will go to SPG) or cover the full shortfall.
+              Review the initiator's budget allocation selections below. You can approve as-is or reject.
             </AlertDescription>
           </Alert>
 
-          {/* Project Selector */}
-          <InternalProjectSelector
-            departmentId={departmentId}
-            fiscalYear={fiscalYear}
-            requiredAmount={shortfallAmount}
-            value={projectSelections}
-            onChange={setProjectSelections}
-            allowPartialSelection={true}
-            showPartialWarning={true}
-            title="Select Budget Sources"
-            description="Choose which projects to allocate budget from"
-          />
+          {/* Display Initiator's Selections */}
+          <div className="space-y-3">
+            <div>
+              <h3 className="text-sm font-semibold mb-2">Initiator's Budget Allocation</h3>
+              <p className="text-xs text-muted-foreground mb-3">
+                The initiator has selected the following projects for budget allocation:
+              </p>
+            </div>
+
+            {projectSelections.length > 0 ? (
+              <div className="space-y-2">
+                {projectSelections.map((selection) => (
+                  <div key={selection.project_id} className="flex items-center justify-between p-3 border rounded-md bg-gray-50">
+                    <div className="flex-1">
+                      <p className="text-sm font-medium">{selection.project_name}</p>
+                      <p className="text-xs text-muted-foreground">Project ID: {selection.project_id}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm font-semibold">₹{(selection.amount / 100000).toFixed(2)}L</p>
+                    </div>
+                  </div>
+                ))}
+
+                {/* Total */}
+                <div className="flex items-center justify-between p-3 border-t-2 border-gray-300 pt-3 mt-2">
+                  <p className="text-sm font-semibold">Total Allocation</p>
+                  <p className="text-sm font-bold">₹{(totalSelected / 100000).toFixed(2)}L</p>
+                </div>
+
+                {/* Shortfall comparison */}
+                <div className="text-xs text-muted-foreground">
+                  Required: ₹{(shortfallAmount / 100000).toFixed(2)}L
+                  {!isExactMatch && (
+                    <span className="ml-2 text-orange-600 font-medium">
+                      (Partial allocation - remaining will go to SPG)
+                    </span>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <Alert>
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription className="text-sm">
+                  No project selections found from initiator.
+                </AlertDescription>
+              </Alert>
+            )}
 
           {/* Comment Field */}
           <div className="space-y-2">

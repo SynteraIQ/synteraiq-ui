@@ -41,6 +41,15 @@ export interface Proposal {
         amount: number;
         project_name: string;
     }>;
+
+    // Budget Allocation (from AOP Project)
+    budget_available?: number;
+    budget_allocated?: number;
+    budget_reserved?: number;
+    budget_available_display?: string;
+    budget_allocated_display?: string;
+    budget_reserved_display?: string;
+
     base_currency: string; // Could be more specific: 'INR' | 'USD' | 'EUR' etc.
     original_currency: string;
     total_capex: string; // Decimal as string

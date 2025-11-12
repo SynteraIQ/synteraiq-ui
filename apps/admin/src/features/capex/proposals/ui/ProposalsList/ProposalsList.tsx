@@ -143,6 +143,33 @@ export function ProposalsList({
       )
     },
     {
+      key: 'budget_available',
+      label: 'Available',
+      render: (proposal: Proposal) => (
+        <span className="text-sm text-foreground">
+          {proposal.budget_available_display || '—'}
+        </span>
+      )
+    },
+    {
+      key: 'budget_allocated',
+      label: 'Allocated',
+      render: (proposal: Proposal) => (
+        <span className="text-sm text-foreground">
+          {proposal.budget_allocated_display || '—'}
+        </span>
+      )
+    },
+    {
+      key: 'budget_reserved',
+      label: 'Reserved',
+      render: (proposal: Proposal) => (
+        <span className="text-sm text-foreground">
+          {proposal.budget_reserved_display || '—'}
+        </span>
+      )
+    },
+    {
       key: 'cross_util_type',
       label: 'Type',
       render: (proposal: Proposal) => {
@@ -309,6 +336,9 @@ export function ProposalsList({
                 <tr>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Proposal</th>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Amount</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Available</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Allocated</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Reserved</th>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Type</th>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Requested By</th>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Status</th>
@@ -334,24 +364,39 @@ export function ProposalsList({
                       {columns[1]?.render?.(proposal)}
                     </td>
 
-                    {/* Type */}
+                    {/* Available */}
                     <td className="px-0 py-2">
                       {columns[2]?.render?.(proposal)}
                     </td>
 
-                    {/* Requested By */}
+                    {/* Allocated */}
                     <td className="px-0 py-2">
                       {columns[3]?.render?.(proposal)}
                     </td>
 
-                    {/* Status */}
+                    {/* Reserved */}
                     <td className="px-0 py-2">
                       {columns[4]?.render?.(proposal)}
                     </td>
 
+                    {/* Type */}
+                    <td className="px-0 py-2">
+                      {columns[5]?.render?.(proposal)}
+                    </td>
+
+                    {/* Requested By */}
+                    <td className="px-0 py-2">
+                      {columns[6]?.render?.(proposal)}
+                    </td>
+
+                    {/* Status */}
+                    <td className="px-0 py-2">
+                      {columns[7]?.render?.(proposal)}
+                    </td>
+
                     {/* Actions */}
                     <td className="px-0 py-2 text-right">
-                      {columns[5]?.render?.(proposal)}
+                      {columns[8]?.render?.(proposal)}
                     </td>
                   </tr>
                 ))}

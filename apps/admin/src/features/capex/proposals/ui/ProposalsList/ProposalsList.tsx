@@ -143,13 +143,6 @@ export function ProposalsList({
       )
     },
     {
-      key: 'approval_status',
-      label: 'Status',
-      render: (proposal: Proposal) => (
-        <ProposalBadge proposal={proposal} />
-      )
-    },
-    {
       key: 'cross_util_type',
       label: 'Type',
       render: (proposal: Proposal) => {
@@ -171,6 +164,13 @@ export function ProposalsList({
         <span className={linearTokens.table.column.text.primary}>
           {proposal.submitted_by_name || proposal.submitter_name || '—'}
         </span>
+      )
+    },
+    {
+      key: 'approval_status',
+      label: 'Status',
+      render: (proposal: Proposal) => (
+        <ProposalBadge proposal={proposal} />
       )
     },
     {
@@ -309,9 +309,9 @@ export function ProposalsList({
                 <tr>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Proposal</th>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Amount</th>
-                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Status</th>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Type</th>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Requested By</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Status</th>
                   <th className="text-right px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Actions</th>
                 </tr>
               </thead>
@@ -334,17 +334,17 @@ export function ProposalsList({
                       {columns[1]?.render?.(proposal)}
                     </td>
 
-                    {/* Status */}
+                    {/* Type */}
                     <td className="px-0 py-2">
                       {columns[2]?.render?.(proposal)}
                     </td>
 
-                    {/* Type */}
+                    {/* Requested By */}
                     <td className="px-0 py-2">
                       {columns[3]?.render?.(proposal)}
                     </td>
 
-                    {/* Requested By */}
+                    {/* Status */}
                     <td className="px-0 py-2">
                       {columns[4]?.render?.(proposal)}
                     </td>

@@ -190,9 +190,9 @@ export function ProposalDetailsSidebar() {
             </div>
           </div>
 
-          {/* Financial Information */}
+          {/* Budget Information */}
           <div className="space-y-4">
-            <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">FINANCIAL</h2>
+            <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">BUDGET</h2>
 
             <div className="grid grid-cols-2 gap-x-8 gap-y-6">
               <div className="space-y-1">
@@ -211,6 +211,34 @@ export function ProposalDetailsSidebar() {
                   }
                 </p>
               </div>
+
+              {/* Budget Allocation (from AOP Project) */}
+              {selectedProposal.budget_available_display && (
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground">Available</p>
+                  <p className="text-sm font-semibold">
+                    {selectedProposal.budget_available_display}
+                  </p>
+                </div>
+              )}
+
+              {selectedProposal.budget_allocated_display && (
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground">Allocated</p>
+                  <p className="text-sm font-semibold">
+                    {selectedProposal.budget_allocated_display}
+                  </p>
+                </div>
+              )}
+
+              {selectedProposal.budget_reserved_display && (
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground">Reserved</p>
+                  <p className="text-sm font-semibold">
+                    {selectedProposal.budget_reserved_display}
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 

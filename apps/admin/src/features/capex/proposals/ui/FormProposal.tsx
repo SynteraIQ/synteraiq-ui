@@ -229,7 +229,7 @@ export const FormProposal = ({
             console.log('📝 Resetting form with mapped data:', { category: mappedData.category });
 
             // Reset form with existing data
-            reset(mappedData);
+            reset({ ...mappedData, ...propInitialValues });
 
             // Explicitly set category to ensure it updates (workaround for React Hook Form race condition)
             if (mappedData.category) {

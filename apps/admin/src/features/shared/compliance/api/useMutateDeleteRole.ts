@@ -13,7 +13,9 @@ export const useMutateDeleteRole = () => {
             });
 
             if (!response.ok) {
-                throw new Error('Failed to delete role');
+                const errorData = await response.json().catch(() => ({}));
+                const errorMessage = errorData?.detail?.message || errorData?.message || 'Failed to delete role';
+                throw new Error(errorMessage);
             }
 
             const result = await response.json();

@@ -158,6 +158,7 @@ export const ApprovalWithProjectsDialog = ({
                 </AlertDescription>
               </Alert>
             )}
+          </div>
 
           {/* Comment Field */}
           <div className="space-y-2">

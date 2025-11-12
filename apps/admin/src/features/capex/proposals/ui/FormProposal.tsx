@@ -26,6 +26,7 @@ export const FormProposal = ({
     proposalIdToEdit,
     workflowError = false,
     workflowId,
+    initialValues: propInitialValues,
 }: {
     onSuccessSubmit?: () => void;
     onErrorSubmit?: (error: Error) => void;
@@ -33,6 +34,7 @@ export const FormProposal = ({
     proposalIdToEdit?: string;
     workflowError?: boolean;
     workflowId?: string;
+    initialValues?: Partial<ProposalFormValues>;
 }) => {
 
     // Determine if we're in edit mode
@@ -106,7 +108,7 @@ export const FormProposal = ({
         proposed_end_date: '',
         total_budget: 0,
         cross_util_type: 'none',  // Default: no cross-util
-        cross_util_initiator_selections: []
+        cross_util_initiator_selections: [],
     }
 
     // Initialize React Hook Form
@@ -119,7 +121,7 @@ export const FormProposal = ({
         trigger
     } = useForm<ProposalFormValues>({
         resolver: zodResolver(proposalFormSchema),
-        defaultValues: initialValues
+        defaultValues: { ...initialValues, ...propInitialValues }
     });
 
     const formData = watch();
@@ -677,7 +679,9 @@ export const FormProposal = ({
             }
 
             // Only reset and close on success
-            resetFormData()
+            if (!isEditMode) {
+                resetFormData()
+            }
 
             if (onSuccessSubmit) {
                 onSuccessSubmit()
@@ -1221,7 +1225,7 @@ export const FormProposal = ({
                                     </div>
                                 ) : (
                                     <p className="text-xs text-blue-700">
-                                        Click "Select Projects" to choose budget sources from your department
+                                        Click &quot;Select Projects&quot; to choose budget sources from your department
                                     </p>
                                 )}
                             </div>

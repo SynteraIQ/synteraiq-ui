@@ -234,6 +234,10 @@ export const dynamicComponentRegistry: DynamicComponentDefinition[] = [
     propsSchema: {
       type: 'object',
       properties: {
+        initialValues: {
+          type: 'object',
+          additionalProperties: true,
+        },
         proposal_id: {
           type: 'string',
           minLength: 1,

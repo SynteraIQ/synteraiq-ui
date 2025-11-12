@@ -23,6 +23,13 @@ interface InternalProjectSelectorProps {
   requiredAmount: number;
   value: ProjectSelection[];
   onChange: (selections: ProjectSelection[]) => void;
+
+  // Optional props for approval flow
+  allowPartialSelection?: boolean;  // Allow selecting less than required amount
+  showPartialWarning?: boolean;     // Show warning if partial selection
+  title?: string;                   // Custom title
+  description?: string;             // Custom description
+  mode?: 'edit' | 'readonly';       // Default: 'edit'
 }
 
 export const InternalProjectSelector = ({
@@ -30,7 +37,12 @@ export const InternalProjectSelector = ({
   fiscalYear,
   requiredAmount,
   value: selections,
-  onChange
+  onChange,
+  allowPartialSelection = false,
+  showPartialWarning = true,
+  title = "Select Budget Sources (Same Department)",
+  description,
+  mode = 'edit'
 }: InternalProjectSelectorProps) => {
   const params = useParams();
   const playbookSlug = (params?.playbookSlug as string) || 'capex';
@@ -53,6 +65,8 @@ export const InternalProjectSelector = ({
     .reduce((sum, sel) => sum + sel.amount, 0);
 
   const isValid = Math.abs(totalSelected - requiredAmount) < 0.01; // Allow small floating point difference
+  const isPartial = allowPartialSelection && totalSelected > 0 && totalSelected < requiredAmount;
+  const isReadOnly = mode === 'readonly';
 
   // Update parent when selections change
   useEffect(() => {
@@ -136,17 +150,24 @@ export const InternalProjectSelector = ({
     <Card className="border-blue-200">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-semibold">
-            Select Budget Sources (Same Department)
-          </CardTitle>
+          <div>
+            <CardTitle className="text-sm font-semibold">
+              {title}
+            </CardTitle>
+            {description && (
+              <p className="text-xs text-muted-foreground mt-1">{description}</p>
+            )}
+          </div>
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">
               Total: {previewAmount(totalSelected)} / {previewAmount(requiredAmount)}
             </span>
             {isValid ? (
               <CheckCircle2 className="h-4 w-4 text-green-600" />
-            ) : (
+            ) : isPartial ? (
               <XCircle className="h-4 w-4 text-orange-600" />
+            ) : (
+              <XCircle className="h-4 w-4 text-red-600" />
             )}
           </div>
         </div>
@@ -173,13 +194,14 @@ export const InternalProjectSelector = ({
                   onCheckedChange={() =>
                     handleToggleProject(project.id, project.name, project.total_available)
                   }
+                  disabled={isReadOnly}
                   className="mt-1"
                 />
 
                 <div className="flex-1">
                   <Label
                     htmlFor={`project-${project.id}`}
-                    className="font-medium text-sm cursor-pointer"
+                    className={`font-medium text-sm ${isReadOnly ? 'cursor-default' : 'cursor-pointer'}`}
                   >
                     {project.name}
                   </Label>
@@ -198,6 +220,7 @@ export const InternalProjectSelector = ({
                         value={selection?.amount || 0}
                         onChange={(e) => handleAmountChange(project.id, parseFloat(e.target.value) || 0)}
                         max={project.total_available}
+                        disabled={isReadOnly}
                         className="h-8 w-32 text-sm"
                         placeholder="Amount"
                       />
@@ -212,13 +235,16 @@ export const InternalProjectSelector = ({
           );
         })}
         
-        {!isValid && (
-          <Alert variant="default" className="mt-3">
+        {!isValid && !isReadOnly && (
+          <Alert variant="default" className={`mt-3 ${isPartial && showPartialWarning ? 'border-orange-200 bg-orange-50' : ''}`}>
             <AlertDescription className="text-xs">
-              {totalSelected < requiredAmount && (
+              {isPartial && showPartialWarning ? (
+                <>
+                  ⚠️ Partial allocation - Remaining {previewAmount(requiredAmount - totalSelected)} will be routed to SPG
+                </>
+              ) : totalSelected < requiredAmount ? (
                 <>Still need {previewAmount(requiredAmount - totalSelected)} more</>
-              )}
-              {totalSelected > requiredAmount && (
+              ) : (
                 <>Selected {previewAmount(totalSelected - requiredAmount)} too much</>
               )}
             </AlertDescription>

@@ -124,8 +124,13 @@ export const useMutateCreateAndSubmitCapex = () => {
         throw new Error('playbookSlug is required to create a proposal');
       }
 
+      // Include cross_util_initiator_selections in createData (it was destructured out above)
+      const createPayload = cross_util_initiator_selections
+        ? { ...createData, cross_util_initiator_selections }
+        : createData;
+
       // Step 1: Create the proposal - always use multipart/form-data as per API spec
-      const formData = createProposalFormData(createData, files);
+      const formData = createProposalFormData(createPayload, files);
 
       // Build slug-based endpoint for creation
       const createEndpoint = buildProposalEndpoint(playbookSlug, undefined, workspaceSlug);

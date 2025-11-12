@@ -54,7 +54,7 @@ export const useFetchProjectsWithBudget = ({
       const params = new URLSearchParams({
         fiscal_year: fiscal_year.toString(),
         page: '1',
-        page_size: '1000',  // Get all projects
+        page_size: '100',  // Max allowed by backend
       });
 
       // Add workspace_slug as query parameter if provided

@@ -150,6 +150,21 @@ export function ProposalsList({
       )
     },
     {
+      key: 'cross_util_type',
+      label: 'Type',
+      render: (proposal: Proposal) => {
+        const type = proposal.cross_util_type;
+        if (!type || type === 'none') {
+          return <span className="text-xs text-muted-foreground">Regular</span>;
+        }
+        return (
+          <span className="text-xs font-medium px-2 py-1 rounded-md bg-orange-100 text-orange-700">
+            {type === 'internal' ? 'Cross-Util (Internal)' : 'Cross-Util (External)'}
+          </span>
+        );
+      }
+    },
+    {
       key: 'submitter',
       label: 'Requested By',
       render: (proposal: Proposal) => (
@@ -295,6 +310,7 @@ export function ProposalsList({
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Proposal</th>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Amount</th>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Status</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Type</th>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Requested By</th>
                   <th className="text-right px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Actions</th>
                 </tr>
@@ -312,25 +328,30 @@ export function ProposalsList({
                     <td className="px-0 py-2">
                       {columns[0]?.render?.(proposal)}
                     </td>
-                    
+
                     {/* Amount */}
                     <td className="px-0 py-2">
                       {columns[1]?.render?.(proposal)}
                     </td>
-                    
+
                     {/* Status */}
                     <td className="px-0 py-2">
                       {columns[2]?.render?.(proposal)}
                     </td>
-                    
-                    {/* Requested By */}
+
+                    {/* Type */}
                     <td className="px-0 py-2">
                       {columns[3]?.render?.(proposal)}
                     </td>
-                    
+
+                    {/* Requested By */}
+                    <td className="px-0 py-2">
+                      {columns[4]?.render?.(proposal)}
+                    </td>
+
                     {/* Actions */}
                     <td className="px-0 py-2 text-right">
-                      {columns[4]?.render?.(proposal)}
+                      {columns[5]?.render?.(proposal)}
                     </td>
                   </tr>
                 ))}

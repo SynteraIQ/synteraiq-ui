@@ -1,14 +1,15 @@
+import { ProposalFormValues } from '@/src/features/capex/proposals/model/zod-schemas';
 import { FormProposal as CapexFormProposal } from '@/src/features/capex/proposals/ui/FormProposal';
-import { FormProposalProps } from './FormProposal.types';
 
 /**
  * Dynamic component wrapper for the CapEx FormProposal component.
  * Allows the form to be used as a dynamic component with optional proposal_id for editing.
  */
-export const FormProposal = ({ proposal_id }: FormProposalProps) => {
+export const FormProposal = ({ proposal_id, initial_values }: { proposal_id?: string, initial_values?: Partial<ProposalFormValues> }) => {
     return (
         <CapexFormProposal
             proposalIdToEdit={proposal_id}
+            initialValues={initial_values as Partial<ProposalFormValues>}
         />
     );
 };

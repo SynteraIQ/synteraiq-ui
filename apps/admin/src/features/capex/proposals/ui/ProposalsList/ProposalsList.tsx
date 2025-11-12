@@ -158,7 +158,7 @@ export function ProposalsList({
           return <span className="text-xs text-muted-foreground">Regular</span>;
         }
         return (
-          <span className="text-xs font-medium px-2 py-1 rounded-md bg-orange-100 text-orange-700">
+          <span className="text-xs text-foreground">
             {type === 'internal' ? 'Cross-Util (Internal)' : 'Cross-Util (External)'}
           </span>
         );

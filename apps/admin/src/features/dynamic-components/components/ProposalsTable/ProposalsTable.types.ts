@@ -41,6 +41,9 @@ export interface ProposalsTableProps {
   /** Primary data source for proposals (preferred key) */
   data: ProposalRecord[];
 
+  /** Optional array of action types to display (e.g., 'approve') */
+  actions?: string[];
+
   /** Optional callback for component interactions */
   onCallback?: (type: string, message: string) => void;
 }

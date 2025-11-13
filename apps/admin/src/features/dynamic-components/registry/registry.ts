@@ -97,6 +97,12 @@ export const dynamicComponentRegistry: DynamicComponentDefinition[] = [
             additionalProperties: true,
           },
         },
+        actions: {
+          type: 'array',
+          items: {
+            type: 'string',
+          },
+        },
       },
     },
   },

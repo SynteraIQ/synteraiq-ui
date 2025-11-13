@@ -16,8 +16,10 @@ import { useFetchSingleCapexProposal } from '../api/useFetchSingleCapexProposal'
 import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitProposal';
 import { useMutateSubmitProposal } from '../api/useMutateSubmitProposal';
 import { UpdateCapexRequest, useMutateUpdateCapex } from '../api/useMutateUpdateProposal';
+import { useMutateCapexAutofill } from '../api/useMutateCapexAutofill';
 import { BudgetShortfallAlert } from './BudgetShortfallAlert';
 import { InternalCrossUtilDialog } from './InternalCrossUtilDialog/InternalCrossUtilDialog';
+import { AutofillSection } from './AutofillSection';
 
 export const FormProposal = ({
     onSuccessSubmit,
@@ -129,6 +131,7 @@ export const FormProposal = ({
     const createMutation = useMutateCreateAndSubmitCapex()
     const updateMutation = useMutateUpdateCapex(proposalIdToEdit || '')
     const submitMutation = useMutateSubmitProposal()
+    const autofillMutation = useMutateCapexAutofill()
 
     const [submitError, setSubmitError] = useState<string | null>(null)
 
@@ -1234,80 +1237,93 @@ export const FormProposal = ({
 
                 </div>
 
-                {/* Extract from Documents Section */}
-                <div className="border-t border-border/40 pt-2 mt-2 mb-2">
-                    <div className="p-2 rounded-lg bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border border-primary/20">
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                                <div className="p-1 rounded-md bg-primary/10">
-                                    <Sparkles className="h-3.5 w-3.5 text-primary" />
-                                </div>
-                                <div>
-                                    <span className="text-xs font-medium text-foreground">
-                                        Extract from Documents
-                                    </span>
-                                    <p className="text-[11px] text-muted-foreground">
-                                        Upload files to auto-fill fields below
-                                    </p>
-                                </div>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                {/* Bulk suggestion controls */}
-                                {Object.keys(autofillFieldData).length > 0 && (
-                                    <>
-                                        <Button
-                                            type="button"
-                                            onClick={handleRejectAll}
-                                            variant="outline"
-                                            size="sm"
-                                            className="h-7 text-xs border-destructive/40 text-destructive hover:bg-destructive/10"
-                                            disabled={isAutofilling}
-                                        >
-                                            <XCircle className="h-3 w-3 mr-1" />
-                                            Reject All
-                                        </Button>
-                                        <Button
-                                            type="button"
-                                            onClick={handleRegenerateAll}
-                                            variant="outline"
-                                            size="sm"
-                                            className="h-7 text-xs border-primary/40 text-primary hover:bg-primary/10"
-                                            disabled={isAutofilling}
-                                        >
-                                            <RefreshCw className="h-3 w-3 mr-1" />
-                                            Regenerate
-                                        </Button>
-                                        <Button
-                                            type="button"
-                                            onClick={handleAcceptAll}
-                                            variant="outline"
-                                            size="sm"
-                                            className="h-7 text-xs border-primary/40 text-primary hover:bg-primary/10"
-                                            disabled={isAutofilling}
-                                        >
-                                            <Check className="h-3 w-3 mr-1" />
-                                            Accept All ({Object.keys(autofillFieldData).length})
-                                        </Button>
-                                    </>
-                                )}
-                                <Button
-                                    type="button"
-                                    onClick={() => setShowAutofillDialog(true)}
-                                    variant="default"
-                                    size="sm"
-                                    className="h-7 text-xs bg-primary hover:bg-primary/90 rounded-full"
-                                >
-                                    <Sparkles className="h-3 w-3 mr-1" />
-                                    Upload & Extract
-                                    {formData.files && formData.files.length > 0 && (
-                                        <span className="ml-1 px-1 py-0.5 text-[10px] rounded-full bg-primary-foreground/20">
-                                            {formData.files.length}
-                                        </span>
-                                    )}
-                                </Button>
-                            </div>
-                        </div>
-                    </div>
+                {/* Smart Autofill Section */}
+                <div className="mb-4">
+                    <AutofillSection
+                        onExtract={async (files, context) => {
+                            const result = await autofillMutation.mutateAsync({
+                                files,
+                                proposal_type: formData.aop_project_id ? 'budgeted' : 'unbudgeted',
+                                aop_id: formData.aop_project_id,
+                                additional_context: context || 'Please analyze the uploaded files and provide CapEx proposal details.',
+                            });
+
+                            return result;
+                        }}
+                        onExtractionComplete={(result) => {
+                            // Map extraction results to autofillFieldData format for inline suggestions
+                            const fieldData: Record<string, AutofillFieldGroupData> = {};
+
+                            if (result.project_name) {
+                                fieldData.name = {
+                                    value: result.project_name,
+                                    confidence: result.confidence_scores?.project_name || 0
+                                };
+                            }
+                            if (result.description) {
+                                fieldData.description = {
+                                    value: result.description,
+                                    confidence: result.confidence_scores?.description || 0
+                                };
+                            }
+                            if (result.justification) {
+                                fieldData.justification = {
+                                    value: result.justification,
+                                    confidence: result.confidence_scores?.justification || 0
+                                };
+                            }
+                            if (result.estimated_cost !== undefined && result.estimated_cost !== null) {
+                                fieldData.amount = {
+                                    value: result.estimated_cost,
+                                    confidence: result.confidence_scores?.estimated_cost || 0
+                                };
+                            }
+                            if (result.timeline) {
+                                fieldData.timeline = {
+                                    value: result.timeline,
+                                    confidence: result.confidence_scores?.timeline || 0
+                                };
+                            }
+                            if (result.vendor) {
+                                fieldData.vendor = {
+                                    value: result.vendor,
+                                    confidence: result.confidence_scores?.vendor || 0
+                                };
+                            }
+                            if (result.payback_roi) {
+                                fieldData.payback_roi = {
+                                    value: result.payback_roi,
+                                    confidence: result.confidence_scores?.payback_roi || 0
+                                };
+                            }
+                            if (result.cost_breakdown) {
+                                fieldData.cost_breakdown = {
+                                    value: JSON.stringify(result.cost_breakdown, null, 2),
+                                    confidence: result.confidence_scores?.cost_breakdown || 0
+                                };
+                            }
+
+                            // Update autofillFieldData to show inline suggestions
+                            setAutofillFieldData(fieldData);
+                        }}
+                        onAcceptField={(fieldName, value) => {
+                            updateFormData({ [fieldName]: value });
+                        }}
+                        onAcceptAll={(suggestions) => {
+                            const updates: Partial<ProposalFormValues> = {};
+                            suggestions.forEach(s => {
+                                updates[s.fieldName as keyof ProposalFormValues] = s.value as any;
+                            });
+                            updateFormData(updates);
+                            // Clear inline suggestions after accepting all
+                            setAutofillFieldData({});
+                        }}
+                        onRejectAll={() => {
+                            // Clear all autofill suggestions
+                            setAutofillFieldData({});
+                        }}
+                        disabled={isAutofilling || autofillMutation.isPending}
+                    />
                 </div>
 
                 <div ref={proposalDetailsRef} className='grid grid-cols-1 md:grid-cols-2 gap-3'>

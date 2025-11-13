@@ -7,7 +7,7 @@ import { ProposalStatus } from "@/src/features/capex/proposals/model/types";
 import { ProposalBadge } from "@/src/features/capex/proposals/ui/ProposalBadge";
 import { ProposalButton } from "@/src/features/capex/proposals/ui/ProposalButton";
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
-import { Button, When, linearTokens, LinearTableColumn } from "@synteraiq/design-system";
+import { Button, When, linearTokens, LinearTable, LinearTableColumn } from "@synteraiq/design-system";
 import { Check, X, Pause, FileText, MessageCircle, Info } from 'lucide-react';
 import { useRouter, useSearchParams, useParams } from 'next/navigation';
 import React, { useState, useMemo } from 'react';
@@ -66,6 +66,9 @@ export function ApprovalsList({
     {
       key: 'proposal_name',
       label: 'Proposal',
+      truncate: true,
+      maxWidth: 'max-w-sm',
+      getTooltip: (approval: Approval) => approval.proposal_name,
       render: (approval: Approval) => (
         <div className={linearTokens.table.column.iconText.textContainer}>
           <p className={linearTokens.table.column.iconText.primary}>{approval.proposal_name}</p>
@@ -141,28 +144,28 @@ export function ApprovalsList({
     }
   ];
 
+  // Prepare header actions
+  const headerActionsContent = (
+    <>
+      {/* Toggle Button */}
+      {onToggleMyApprovals && (
+        <Button
+          variant={showOnlyMyApprovals ? "default" : "outline"}
+          size="sm"
+          onClick={() => onToggleMyApprovals(!showOnlyMyApprovals)}
+          className="h-7 px-2 text-xs"
+        >
+          {showOnlyMyApprovals ? 'My Approvals' : 'All Approvals'}
+        </Button>
+      )}
+      {/* Additional Actions */}
+      {additionalActions}
+    </>
+  );
+
   return (
     <div className="space-y-3">
-      {/* Header Actions */}
-      {(additionalActions || onToggleMyApprovals) && (
-        <div className="flex items-center justify-end gap-1.5">
-          {/* Toggle Button */}
-          {onToggleMyApprovals && (
-            <Button
-              variant={showOnlyMyApprovals ? "default" : "outline"}
-              size="sm"
-              onClick={() => onToggleMyApprovals(!showOnlyMyApprovals)}
-              className="h-7 px-2 text-xs"
-            >
-              {showOnlyMyApprovals ? 'My Approvals' : 'All Approvals'}
-            </Button>
-          )}
-          {/* Additional Actions */}
-          {additionalActions}
-        </div>
-      )}
-
-      {/* Approvals Table */}
+      {/* Empty State */}
       {safeApprovals.length === 0 ? (
         <div className="p-16 text-center">
           <FileText className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
@@ -176,39 +179,18 @@ export function ApprovalsList({
           </p>
         </div>
       ) : (
-        <div className="space-y-3">
-          {/* Table */}
-          <div className="border border-border/40 rounded-lg overflow-hidden">
-            <table className="w-full">
-              <thead className="bg-muted/30 border-b border-border/40">
-                <tr>
-                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Proposal</th>
-                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Amount</th>
-                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Status</th>
-                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Requested By</th>
-                  <th className="text-right px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {displayedApprovals.map((approval) => (
-                  <tr 
-                    key={approval.id}
-                    onClick={() => onSelectApproval(approval)}
-                    className={`border-b border-border/20 hover:bg-muted/30 cursor-pointer transition-colors ${
-                      selectedApproval?.id === approval.id ? 'bg-muted/50' : ''
-                    }`}
-                  >
-                    <td className="px-0 py-2">{columns[0]?.render?.(approval)}</td>
-                    <td className="px-0 py-2">{columns[1]?.render?.(approval)}</td>
-                    <td className="px-0 py-2">{columns[2]?.render?.(approval)}</td>
-                    <td className="px-0 py-2">{columns[3]?.render?.(approval)}</td>
-                    <td className="px-4 py-3 text-right">{columns[4]?.render?.(approval)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          
+        <>
+          {/* Approvals Table */}
+          <LinearTable
+            data={displayedApprovals}
+            columns={columns}
+            itemName="approvals"
+            onRowClick={onSelectApproval}
+            selectedItem={selectedApproval}
+            getItemId={(approval) => approval.id}
+            headerActions={(additionalActions || onToggleMyApprovals) ? headerActionsContent : undefined}
+          />
+
           {/* Load More Button */}
           {hasMore && (
             <div className="flex justify-center py-4">
@@ -221,14 +203,14 @@ export function ApprovalsList({
               </Button>
             </div>
           )}
-          
+
           {/* Summary */}
           <div className="flex justify-center">
             <span className={linearTokens.text.body.small}>
               Showing {displayedApprovals.length} of {totalCount} approvals
             </span>
           </div>
-        </div>
+        </>
       )}
     </div>
   );

@@ -1,7 +1,7 @@
 'use client';
 
 import { Proposal, ProposalStatus } from "@/src/features/capex/proposals/model/types";
-import { Button, useChat, linearTokens, LinearTableColumn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@synteraiq/design-system";
+import { Button, useChat, linearTokens, LinearTable, LinearTableColumn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@synteraiq/design-system";
 import { Edit2, FileSignature, MessageCircle, Info, FileText, MoreVertical, Trash2 } from 'lucide-react';
 import { useRouter, useParams } from "next/navigation";
 import React, { useState } from "react";
@@ -124,6 +124,9 @@ export function ProposalsList({
     {
       key: 'name',
       label: 'Proposal',
+      truncate: true,
+      maxWidth: 'max-w-sm',
+      getTooltip: (proposal: Proposal) => proposal.name,
       render: (proposal: Proposal) => (
         <div className={linearTokens.table.column.iconText.textContainer}>
           <p className={linearTokens.table.column.iconText.primary}>{proposal.name}</p>
@@ -309,14 +312,7 @@ export function ProposalsList({
 
   return (
     <div className="space-y-3">
-      {/* Top Filter Bar (Linear-style) */}
-      {additionalActions && (
-        <div className="flex items-center justify-end gap-1.5">
-          {additionalActions}
-        </div>
-      )}
-
-      {/* Proposals Table (Linear-style infinite scroll) */}
+      {/* Empty State */}
       {safeProposals.length === 0 ? (
         <div className="p-16 text-center">
           <FileText className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
@@ -328,82 +324,18 @@ export function ProposalsList({
           </p>
         </div>
       ) : (
-        <div className="space-y-3">
-          {/* Table */}
-          <div className="border border-border/40 rounded-lg overflow-hidden">
-            <table className="w-full">
-              <thead className="bg-muted/30 border-b border-border/40">
-                <tr>
-                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Proposal</th>
-                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Amount</th>
-                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Available</th>
-                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Allocated</th>
-                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Reserved</th>
-                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Type</th>
-                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Requested By</th>
-                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Status</th>
-                  <th className="text-right px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {displayedProposals.map((proposal) => (
-                  <tr 
-                    key={proposal.id || `proposal-${proposal.proposal_no || 'unknown'}`}
-                    onClick={() => onSelectProposal(proposal)}
-                    className={`border-b border-border/20 hover:bg-muted/30 cursor-pointer transition-colors ${
-                      selectedProposal?.id === proposal.id ? 'bg-muted/50' : ''
-                    }`}
-                  >
-                    {/* Proposal Name */}
-                    <td className="px-0 py-2">
-                      {columns[0]?.render?.(proposal)}
-                    </td>
+        <>
+          {/* Proposals Table */}
+          <LinearTable
+            data={displayedProposals}
+            columns={columns}
+            itemName="proposals"
+            onRowClick={onSelectProposal}
+            selectedItem={selectedProposal}
+            getItemId={(proposal) => proposal.id || `proposal-${proposal.proposal_no || 'unknown'}`}
+            headerActions={additionalActions}
+          />
 
-                    {/* Amount */}
-                    <td className="px-0 py-2">
-                      {columns[1]?.render?.(proposal)}
-                    </td>
-
-                    {/* Available */}
-                    <td className="px-0 py-2">
-                      {columns[2]?.render?.(proposal)}
-                    </td>
-
-                    {/* Allocated */}
-                    <td className="px-0 py-2">
-                      {columns[3]?.render?.(proposal)}
-                    </td>
-
-                    {/* Reserved */}
-                    <td className="px-0 py-2">
-                      {columns[4]?.render?.(proposal)}
-                    </td>
-
-                    {/* Type */}
-                    <td className="px-0 py-2">
-                      {columns[5]?.render?.(proposal)}
-                    </td>
-
-                    {/* Requested By */}
-                    <td className="px-0 py-2">
-                      {columns[6]?.render?.(proposal)}
-                    </td>
-
-                    {/* Status */}
-                    <td className="px-0 py-2">
-                      {columns[7]?.render?.(proposal)}
-                    </td>
-
-                    {/* Actions */}
-                    <td className="px-0 py-2 text-right">
-                      {columns[8]?.render?.(proposal)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          
           {/* Load More Button (Linear-style) */}
           {hasMore && (
             <div className="flex justify-center py-4">
@@ -416,14 +348,14 @@ export function ProposalsList({
               </Button>
             </div>
           )}
-          
+
           {/* Summary */}
           <div className="flex justify-center">
             <span className={linearTokens.text.body.small}>
               Showing {displayedProposals.length} of {totalCount} proposals
             </span>
           </div>
-        </div>
+        </>
       )}
     </div>
   );

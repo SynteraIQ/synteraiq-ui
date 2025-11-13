@@ -192,7 +192,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       {/* Drop Zone */}
       <div
         className={cn(
-          "relative border-2 border-dashed rounded-lg p-6 text-center transition-colors",
+          "relative border-2 border-dashed rounded-lg p-4 text-center transition-colors",
           isDragOver
             ? "border-primary bg-primary/5"
             : "border-muted-foreground/25 hover:border-muted-foreground/50",
@@ -213,20 +213,17 @@ export const FileUpload: React.FC<FileUploadProps> = ({
 
         <div className="flex flex-col items-center gap-2">
           <Upload className={cn(
-            "w-8 h-8",
+            "w-4 h-4",
             isDragOver ? "text-primary" : "text-muted-foreground"
           )} />
-          <div className="space-y-1">
-            <p className="text-sm font-medium">
+          <div className="space-y-0.5">
+            <p className="text-xs font-medium">
               {isDragOver
                 ? (!multiple ? "Drop file here" : "Drop files here")
-                : (!multiple ? "Drag and drop file here" : "Drag and drop files here")}
+                : "Drag & drop files here, or click to browse"}
             </p>
-            <p className="text-xs text-muted-foreground">
-              or click to browse from your computer
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Supports: {acceptedFileTypes.join(', ')} • Max {Math.round(maxFileSize / (1024 * 1024))}MB {!multiple ? '' : 'per file'}
+            <p className="text-[11px] text-muted-foreground">
+              {acceptedFileTypes.map(t => t.replace('.', '').toUpperCase()).join(', ')} • Max {maxFiles} files, {Math.round(maxFileSize / (1024 * 1024))}MB each ({Math.round(maxFileSize * maxFiles / (1024 * 1024))}MB total)
             </p>
           </div>
         </div>

@@ -8,6 +8,9 @@ export interface LinearTableColumn<T> {
   render: (item: T) => React.ReactNode;
   className?: string;
   isActions?: boolean; // Special flag for action columns
+  truncate?: boolean; // Enable text truncation with ellipsis
+  maxWidth?: string; // CSS max-width class (e.g., "max-w-xs", "max-w-sm")
+  getTooltip?: (item: T) => string | undefined; // Tooltip text on hover
 }
 
 export interface LinearTableProps<T> {
@@ -90,11 +93,34 @@ export function LinearTable<T>({
                       isSelected ? 'bg-muted/50' : ''
                     } ${onRowClick ? 'cursor-pointer' : ''}`}
                   >
-                    {columns.map((column) => (
-                      <td key={column.key} className={`px-3 py-2.5 ${column.isActions ? 'opacity-0 group-hover:opacity-100 transition-opacity text-right' : ''}`}>
-                        {column.render(item)}
-                      </td>
-                    ))}
+                    {columns.map((column) => {
+                      const content = column.render(item);
+                      const tooltip = column.getTooltip?.(item);
+                      const cellClasses = `px-3 py-2.5 ${column.isActions ? 'opacity-0 group-hover:opacity-100 transition-opacity text-right' : ''}`;
+
+                      // Apply truncation if specified
+                      if (column.truncate) {
+                        return (
+                          <td
+                            key={column.key}
+                            className={cellClasses}
+                            title={tooltip}
+                          >
+                            <div className={`min-w-0 ${column.maxWidth || 'max-w-xs'}`}>
+                              <div className="truncate">
+                                {content}
+                              </div>
+                            </div>
+                          </td>
+                        );
+                      }
+
+                      return (
+                        <td key={column.key} className={cellClasses} title={tooltip}>
+                          {content}
+                        </td>
+                      );
+                    })}
                     {renderRowActions && (
                       <td className="w-16 px-3 py-2.5">
                         {renderRowActions(item)}

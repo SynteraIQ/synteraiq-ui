@@ -135,6 +135,22 @@ export const FormProposal = ({
 
     const [submitError, setSubmitError] = useState<string | null>(null)
 
+    // Check if all mandatory fields are filled
+    const isMandatoryFieldsFilled = useMemo(() => {
+        const hasName = formData.name && formData.name.trim().length > 0;
+        const hasAmount = formData.amount && formData.amount >= 1 && formData.amount <= 10000000;
+        const hasDescription = formData.description && formData.description.trim().length >= 10;
+        const hasJustification = formData.justification && formData.justification.trim().length >= 10;
+        const hasCategory = formData.category === 'budgeted' || formData.category === 'unbudgeted';
+
+        // If budgeted, must have aop_project_id
+        const hasAopProject = formData.category === 'budgeted'
+            ? (formData.aop_project_id && formData.aop_project_id.length > 0)
+            : true;
+
+        return hasName && hasAmount && hasDescription && hasJustification && hasCategory && hasAopProject;
+    }, [formData.name, formData.amount, formData.description, formData.justification, formData.category, formData.aop_project_id])
+
     // Updated updateFormData to work with React Hook Form
     const updateFormData = (data: Partial<ProposalFormValues>) => {
         Object.keys(data).forEach((key) => {
@@ -1496,18 +1512,30 @@ export const FormProposal = ({
                             <Button
                                 type="button"
                                 variant="outline"
-                                disabled={isLoading || workflowError}
+                                disabled={isLoading || workflowError || !isMandatoryFieldsFilled}
                                 className="h-9 text-sm"
                                 onClick={handleSaveAsDraft}
-                                title={workflowError ? "Please configure the workflow before saving" : undefined}
+                                title={
+                                    workflowError
+                                        ? "Please configure the workflow before saving"
+                                        : !isMandatoryFieldsFilled
+                                            ? "Please fill all mandatory fields (Name, Amount, Description, Justification)"
+                                            : undefined
+                                }
                             >
                                 Save as Draft
                             </Button>
                             <Button
                                 type="submit"
-                                disabled={isLoading || isLoadingProposal || workflowError}
+                                disabled={isLoading || isLoadingProposal || workflowError || !isMandatoryFieldsFilled}
                                 className="h-9 text-sm"
-                                title={workflowError ? "Please configure the workflow before submitting" : undefined}
+                                title={
+                                    workflowError
+                                        ? "Please configure the workflow before submitting"
+                                        : !isMandatoryFieldsFilled
+                                            ? "Please fill all mandatory fields (Name, Amount, Description, Justification)"
+                                            : undefined
+                                }
                             >
                                 Submit
                             </Button>
@@ -1517,9 +1545,13 @@ export const FormProposal = ({
                             <Button
                                 type="submit"
                                 variant="outline"
-                                disabled={isLoading || isLoadingProposal}
+                                disabled={isLoading || isLoadingProposal || !isMandatoryFieldsFilled}
                                 className="h-9 text-sm"
-                                title="Save changes to proposal (does not submit for approval)"
+                                title={
+                                    !isMandatoryFieldsFilled
+                                        ? "Please fill all mandatory fields (Name, Amount, Description, Justification)"
+                                        : "Save changes to proposal (does not submit for approval)"
+                                }
                             >
                                 Update
                             </Button>
@@ -1527,10 +1559,16 @@ export const FormProposal = ({
                             {existingProposal?.status === 'draft' && (
                                 <Button
                                     type="button"
-                                    disabled={isLoading || workflowError}
+                                    disabled={isLoading || workflowError || !isMandatoryFieldsFilled}
                                     className="h-9 text-sm"
                                     onClick={handleSubmitForApproval}
-                                    title={workflowError ? "Please configure the workflow before submitting" : "Update and submit proposal for approval workflow"}
+                                    title={
+                                        workflowError
+                                            ? "Please configure the workflow before submitting"
+                                            : !isMandatoryFieldsFilled
+                                                ? "Please fill all mandatory fields (Name, Amount, Description, Justification)"
+                                                : "Update and submit proposal for approval workflow"
+                                    }
                                 >
                                     Submit for Approval
                                 </Button>

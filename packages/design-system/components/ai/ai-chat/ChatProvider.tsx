@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useState } from 'react';
+import React, { createContext, useCallback, useContext, useState, useEffect } from 'react';
 import { ChatAgent, Message, ChatResponse, ChatResponseData, BaseComponentSchema } from './chat.types';
 import { BookOpen, ChartArea, Sparkle } from 'lucide-react';
 import { BudgetSummary } from '../../data/BudgetSummary';
@@ -90,6 +90,53 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
   const [sessionId, setSessionId] = useState<string | undefined>(initialSessionId);
   const [error, setError] = useState<string | null>(null);
   const [showChat, setShowChat] = useState(false);
+
+  // Storage key for persisting messages
+  const STORAGE_KEY = 'synteraiq-chat-messages';
+
+  // Load messages from localStorage on mount
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        // Only restore text messages, not components (they can't be serialized)
+        const restoredMessages = parsed.map((msg: any) => ({
+          ...msg,
+          component: undefined, // Clear components as they can't be persisted
+        }));
+        setMessages(restoredMessages);
+        console.log('ChatProvider: Restored messages from localStorage:', restoredMessages.length);
+      }
+    } catch (error) {
+      console.error('Failed to load messages from localStorage:', error);
+    }
+  }, []);
+
+  // Save messages to localStorage whenever they change
+  useEffect(() => {
+    if (messages.length > 0) {
+      try {
+        // Serialize messages without React components
+        const serializable = messages.map(msg => ({
+          id: msg.id,
+          text: msg.text,
+          sender: msg.sender,
+          timestamp: msg.timestamp,
+          dynamicSchema: msg.dynamicSchema,
+          dynamicSchemas: msg.dynamicSchemas,
+          dynamicMeta: msg.dynamicMeta,
+          dynamicStatus: msg.dynamicStatus,
+          dynamicError: msg.dynamicError,
+          // Exclude 'component' as it contains React elements
+        }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
+        console.log('ChatProvider: Saved messages to localStorage:', serializable.length);
+      } catch (error) {
+        console.error('Failed to save messages to localStorage:', error);
+      }
+    }
+  }, [messages]);
 
 
   const sendMessage = useCallback(async (messageText: string) => {
@@ -320,6 +367,9 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     setMessages([]);
     setSessionId(undefined);
     setError(null);
+    // Clear persisted messages from localStorage
+    localStorage.removeItem(STORAGE_KEY);
+    console.log('ChatProvider: Cleared messages from localStorage');
   }, []);
 
   const resetSession = useCallback(() => {

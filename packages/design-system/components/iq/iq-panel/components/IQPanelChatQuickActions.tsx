@@ -24,15 +24,16 @@ export const IQPanelChatQuickActions: React.FC<IQPanelChatQuickActionsProps> = (
   className,
   title // Kept for backwards compatibility but not rendered
 }) => {
-  const { activeView, handleActionExecution, quickActions, chatMessages } = useIqPanel();
+  const { activeView, handleActionExecution, quickActions, isShowingChat } = useIqPanel();
   const disabled = false; // TODO: Add loading state to context if needed
 
   // Filter quick actions based on when condition
   const filteredQuickActions = quickActions.filter(action => action.when ? action.when() : true);
   if (filteredQuickActions.length === 0) return null;
 
-  // Hide quick actions after first message (Perplexity/ChatGPT style)
-  if (chatMessages.length > 0) return null;
+  // Hide quick actions when in active chat mode
+  // Show them again when user navigates back (isShowingChat = false)
+  if (isShowingChat) return null;
 
   return (
     <div className={cn("", className)}>

@@ -218,6 +218,7 @@ export const useMutateCreateAndSubmitCapex = () => {
       // Invalidate relevant queries
       queryClient.invalidateQueries({ queryKey: ['capex-proposals'] });
       queryClient.invalidateQueries({ queryKey: ['proposals'] });
+      queryClient.invalidateQueries({ queryKey: ['approvals'] });
       queryClient.invalidateQueries({ queryKey: ['capex', 'metrics'] });
 
       // Show success message (you can customize this)

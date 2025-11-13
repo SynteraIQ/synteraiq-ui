@@ -91,6 +91,7 @@ export const useMutateSubmitProposal = () => {
     onSuccess: () => {
       // Invalidate proposals list to refresh the data
       queryClient.invalidateQueries({ queryKey: ['capex-proposals'] });
+      queryClient.invalidateQueries({ queryKey: ['approvals'] });
     },
   });
 };

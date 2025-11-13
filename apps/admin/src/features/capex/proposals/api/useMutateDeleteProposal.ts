@@ -41,6 +41,7 @@ export const useMutateDeleteProposal = () => {
       // Invalidate proposals list to refresh
       queryClient.invalidateQueries({ queryKey: ['proposals'] });
       queryClient.invalidateQueries({ queryKey: ['capex-proposals'] });
+      queryClient.invalidateQueries({ queryKey: ['approvals'] });
     },
   });
 };

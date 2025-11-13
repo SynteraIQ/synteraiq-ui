@@ -14,6 +14,7 @@ import {
   ProposalsTable,
   ProposalDetails,
   FormProposal,
+  ApprovalWorkflowSteps,
 } from '../components';
 
 /**
@@ -245,6 +246,22 @@ export const dynamicComponentRegistry: DynamicComponentDefinition[] = [
       },
     },
   },
+  {
+    type: 'approval-workflow-steps',
+    fileName: 'ApprovalWorkflowSteps',
+    displayName: 'Approval Workflow Steps',
+    description: 'Display approval workflow steps with approval actions',
+    propsSchema: {
+      type: 'object',
+      required: ['proposal_id'],
+      properties: {
+        approval_id: {
+          type: 'string',
+          minLength: 1,
+        },
+      },
+    },
+  },
 ];
 
 /**
@@ -259,6 +276,7 @@ const componentMap: Record<string, React.ComponentType<any>> = {
   'chart': DynamicChart,
   'proposal-details': ProposalDetails,
   'form-proposal': FormProposal,
+  'approval-workflow-steps': ApprovalWorkflowSteps,
 };
 
 /**

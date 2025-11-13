@@ -326,13 +326,16 @@ export const useApprovalAction = () => {
     onSuccess: (_data, variables) => {
       // Invalidate and refetch approvals list
       queryClient.invalidateQueries({ queryKey: ['approvals'] });
-      
+
+      // Invalidate proposals list to refresh proposal status after approval actions
+      queryClient.invalidateQueries({ queryKey: ['capex-proposals'] });
+
       // Invalidate workflow details to refresh workflow steps
       if (variables.workflow_run_id) {
         queryClient.invalidateQueries({ queryKey: ['workflow', 'detail', variables.workflow_run_id] });
         queryClient.invalidateQueries({ queryKey: ['workflow-running-status', variables.workflow_run_id] });
       }
-      
+
       // Also invalidate by approvalId for backward compatibility
       if (variables.approvalId) {
         queryClient.invalidateQueries({ queryKey: ['workflow', 'detail', variables.approvalId] });

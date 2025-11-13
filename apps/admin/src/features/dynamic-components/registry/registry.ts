@@ -14,6 +14,8 @@ import {
   ProposalsTable,
   ProposalDetails,
   FormProposal,
+  ApprovalWorkflowSteps,
+  FormApprovalReason,
 } from '../components';
 
 /**
@@ -95,6 +97,19 @@ export const dynamicComponentRegistry: DynamicComponentDefinition[] = [
             type: 'object',
             additionalProperties: true,
           },
+        },
+        actions: {
+          anyOf: [
+            {
+              type: 'array',
+              items: {
+                type: 'string',
+              },
+            },
+            {
+              type: 'null',
+            },
+          ],
         },
       },
     },
@@ -245,6 +260,48 @@ export const dynamicComponentRegistry: DynamicComponentDefinition[] = [
       },
     },
   },
+  {
+    type: 'approval-workflow-steps',
+    fileName: 'ApprovalWorkflowSteps',
+    displayName: 'Approval Workflow Steps',
+    description: 'Display approval workflow steps with approval actions',
+    propsSchema: {
+      type: 'object',
+      required: ['proposal_id'],
+      properties: {
+        approval_id: {
+          type: 'string',
+          minLength: 1,
+        },
+      },
+    },
+  },
+  {
+    type: 'form-approval-reason',
+    fileName: 'FormApprovalReason',
+    displayName: 'Approval Reason Form',
+    description: 'Form for submitting approval actions with reasons (approve/reject/hold/release)',
+    propsSchema: {
+      type: 'object',
+      required: ['action', 'proposal_id'],
+      properties: {
+        action: {
+          type: 'string',
+          minLength: 1,
+        },
+        proposal_id: {
+          type: 'string',
+          minLength: 1,
+        },
+        workflow_run_id: {
+          type: 'string',
+        },
+        step_id: {
+          type: 'string',
+        },
+      },
+    },
+  },
 ];
 
 /**
@@ -259,6 +316,8 @@ const componentMap: Record<string, React.ComponentType<any>> = {
   'chart': DynamicChart,
   'proposal-details': ProposalDetails,
   'form-proposal': FormProposal,
+  'approval-workflow-steps': ApprovalWorkflowSteps,
+  'form-approval-reason': FormApprovalReason,
 };
 
 /**

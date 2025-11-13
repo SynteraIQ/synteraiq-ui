@@ -13,6 +13,7 @@ export { ProposalsTable } from './ProposalsTable';
 export { ProposalDetails } from './ProposalDetails';
 export { FormProposal } from './FormProposal';
 export { ApprovalWorkflowSteps } from './ApprovalWorkflowSteps';
+export { FormApprovalReason } from './FormApprovalReason';
 
 export type { DynamicTableProps, TableColumn, TableColumnType } from './DynamicTable';
 export type { DynamicLayoutProps } from './DynamicLayout';
@@ -28,4 +29,5 @@ export type { ProposalRecord } from './ProposalsTable/ProposalsTable.types';
 export type { ProposalDetailsProps } from './ProposalDetails/ProposalDetails.types';
 export type { FormProposalProps } from './FormProposal';
 export type { ApprovalWorkflowStepsProps } from './ApprovalWorkflowSteps';
+export type { FormApprovalReasonProps } from './FormApprovalReason';
 

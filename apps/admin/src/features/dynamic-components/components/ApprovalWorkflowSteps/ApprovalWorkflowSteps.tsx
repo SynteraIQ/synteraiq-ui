@@ -42,7 +42,7 @@ export function ApprovalWorkflowSteps({
 
   // Handle approval actions
   const handleApprovalAction = useCallback(async (approval: Approval, action: ApprovalAction) => {
-    const actionMessage = `${approval.proposal_name}, with workflow run id ${approval.workflow_run_id} and step id ${approval.step_id}`;
+    const actionMessage = `${approval.proposal_name}, proposal id ${approval.proposal_id}, with workflow run id ${approval.workflow_run_id} and step id ${approval.step_id}`;
     // For reject, hold (pause), and release actions, send a message in the chat
     if (action === ApprovalActions.REJECT) {
       sendMessage(`Reject approval ${actionMessage}`);

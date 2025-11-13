@@ -10,7 +10,7 @@
 
 import React, { useMemo } from 'react';
 import { Check, Eye } from 'lucide-react';
-import { LinearTable, type LinearTableColumn, Badge, Button } from '@synteraiq/design-system';
+import { LinearTable, type LinearTableColumn, Badge, Button, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@synteraiq/design-system';
 import type { ProposalsTableProps, ProposalRecord } from './ProposalsTable.types';
 
 const badgeVariants = ['default', 'secondary', 'outline', 'destructive', 'success'] as const;
@@ -196,32 +196,46 @@ export function ProposalsTable({
             label: 'Actions',
             render: (item) => (
                 <div className="flex items-center gap-2">
-                    {actions?.includes('approve') && (
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                                const proposalName = resolvePrimaryTitle(item);
-                                onCallback?.('chat_message', `Approve proposal ${proposalName}`);
-                            }}
-                            className="h-8 px-2"
-                        >
-                            <Check className="h-4 w-4" />
-                            <span className="sr-only">Approve</span>
-                        </Button>
+                    {actions?.includes('approval') && (
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => {
+                                        const proposalName = resolvePrimaryTitle(item);
+                                        onCallback?.('chat_message', `Show approval actions for the proposal: "${proposalName}"`);
+                                    }}
+                                    className="h-8 w-8 p-0"
+                                >
+                                    <Check className="h-4 w-4" />
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                Show approval actions
+                            </TooltipContent>
+                        </Tooltip>
                     )}
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                            const proposalName = resolvePrimaryTitle(item);
-                            onCallback?.('chat_message', `Show me the details for the proposal: "${proposalName}"`);
-                        }}
-                        className="h-8 w-8 p-0"
-                    >
-                        <Eye className="h-4 w-4" />
-                        <span className="sr-only">View details</span>
-                    </Button>
+                    {actions?.includes('details') && (
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => {
+                                        const proposalName = resolvePrimaryTitle(item);
+                                        onCallback?.('chat_message', `Show me the details for the proposal: "${proposalName}"`);
+                                    }}
+                                    className="h-8 w-8 p-0"
+                                >
+                                    <Eye className="h-4 w-4" />
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                Show proposal details
+                            </TooltipContent>
+                        </Tooltip>
+                    )}
                 </div>
             ),
             className: 'w-20',
@@ -229,18 +243,20 @@ export function ProposalsTable({
     ], [onCallback, actions]);
 
     return (
-        <div>
-            <LinearTable
-                data={rows}
-                columns={columns}
-                itemName="proposals"
-            />
-            {rows.length === 0 && (
-                <div className="text-center py-8 text-muted-foreground text-sm">
-                    No proposals found
-                </div>
-            )}
-        </div>
+        <TooltipProvider>
+            <div>
+                <LinearTable
+                    data={rows}
+                    columns={columns}
+                    itemName="proposals"
+                />
+                {rows.length === 0 && (
+                    <div className="text-center py-8 text-muted-foreground text-sm">
+                        No proposals found
+                    </div>
+                )}
+            </div>
+        </TooltipProvider>
     );
 }
 

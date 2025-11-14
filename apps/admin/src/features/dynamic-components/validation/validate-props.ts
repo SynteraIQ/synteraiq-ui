@@ -55,9 +55,23 @@ export function validateProps(
     const valid = validator(props);
 
     if (!valid && validator.errors) {
-      const errors = validator.errors.map(error => {
-        const path = error.instancePath || error.schemaPath || 'root';
-        return `${path}: ${error.message}`;
+      const errors = validator.errors.map((error) => {
+        const details = error as {
+          instancePath?: string;
+          dataPath?: string;
+          schemaPath?: string;
+          message?: string;
+        };
+        const path =
+          (details.instancePath && details.instancePath.length > 0
+            ? details.instancePath
+            : undefined) ??
+          (details.dataPath && details.dataPath.length > 0
+            ? details.dataPath
+            : undefined) ??
+          details.schemaPath ??
+          'root';
+        return `${path}: ${details.message ?? 'Validation error'}`;
       });
       
       return { valid: false, errors };

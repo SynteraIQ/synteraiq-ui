@@ -28,9 +28,7 @@ export function ApprovalWorkflowSteps({
   const { sendMessage } = useIqPanel();
 
   // Fetch approvals list
-  const { data: approvalsData, isLoading, error } = useApprovalList({
-    enabled: !!proposal_id,
-  });
+  const { data: approvalsData, isLoading, error } = useApprovalList();
 
   console.log('🔍 approvalsData123:', approvalsData);
 

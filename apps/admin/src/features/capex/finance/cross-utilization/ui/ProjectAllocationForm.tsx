@@ -105,7 +105,7 @@ export const ProjectAllocationForm = ({
     if (field === 'aop_project_id' && value) {
       const project = projects.find(p => p.id === value);
       if (project) {
-        newAllocations[index].project_name = project.project_name;
+        newAllocations[index].project_name = project.name;
       }
     }
     
@@ -178,7 +178,7 @@ export const ProjectAllocationForm = ({
               <option value="">Select project...</option>
               {projects.map((project) => (
                 <option key={project.id} value={project.id}>
-                  {project.project_name} ({project.available_budget_display || '₹0'})
+                  {project.name} ({project.total_available_display || '₹0'})
                 </option>
               ))}
             </select>

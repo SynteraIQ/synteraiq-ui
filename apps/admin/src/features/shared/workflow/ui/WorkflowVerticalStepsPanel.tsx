@@ -750,7 +750,7 @@ export const WorkflowVerticalStepsPanel = ({
                         setShowProjectsDialog(false);
                         setProjectsDialogData(null);
                     }}
-                    stepId={projectsDialogData.step.id}
+                    stepId={String(projectsDialogData.step.id ?? '')}
                     proposalName={workflowResponse?.entity_name || 'Proposal'}
                     departmentId={projectsDialogData.step.context?.config?.data?.metadata?.department_id || ''}
                     fiscalYear={projectsDialogData.step.context?.config?.data?.metadata?.fiscal_year || new Date().getFullYear()}

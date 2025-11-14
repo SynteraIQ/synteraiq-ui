@@ -3,13 +3,15 @@ import { toast } from 'sonner';
 import { useApprovalAction } from '@/src/features/capex/approvals/api/useApprovalsApi';
 import { showErrorToast } from '@/src/shared/utils/error-handler';
 
+type ApprovalActionType = 'approve' | 'reject' | 'hold' | 'release';
+
 interface ExecuteApprovalActionParams {
   approvalId: string;
   workflow_run_id?: string;
   step_id?: string;
-  action: string;
-  reason: string;
-  comment: string;
+  action: ApprovalActionType;
+  reason?: string;
+  comment?: string;
 }
 
 interface UseExecuteApprovalActionReturn {

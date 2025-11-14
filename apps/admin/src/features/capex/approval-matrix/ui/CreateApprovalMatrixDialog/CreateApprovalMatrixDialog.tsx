@@ -26,6 +26,7 @@ import { useFetchBusinessRoles } from '@/src/features/shared/business-roles/api/
 import { usePlaybookFromRoute } from '@/src/shared/hooks/usePlaybookFromRoute';
 import type { ApprovalLevelData } from '../../model/types';
 import { ApprovalLevelItem } from '../shared/ApprovalLevelItem';
+import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 
 interface CreateApprovalMatrixDialogProps {
   isOpen: boolean;
@@ -42,6 +43,7 @@ export const CreateApprovalMatrixDialog = ({
 
   const { playbook } = usePlaybookFromRoute();
   const { data: businessRoles } = useFetchBusinessRoles();
+  const currencySymbol = useCurrencySymbol();
 
   // Form state
   const [matrixName, setMatrixName] = useState('');
@@ -174,7 +176,7 @@ export const CreateApprovalMatrixDialog = ({
                 id="matrixName"
                 value={matrixName}
                 onChange={(e) => setMatrixName(e.target.value)}
-                placeholder="e.g., ₹5L-10L Budgeted"
+                placeholder={`e.g., ${currencySymbol}5L-10L Budgeted`}
                 className={`h-8 text-sm ${errors.matrixName ? 'border-destructive' : ''}`}
               />
             </FormField>
@@ -219,7 +221,7 @@ export const CreateApprovalMatrixDialog = ({
                 error={errors.amountMin}
               >
                 <div className="relative">
-                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">₹</span>
+                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">{currencySymbol}</span>
                   <Input
                     id="amountMin"
                     type="number"
@@ -238,7 +240,7 @@ export const CreateApprovalMatrixDialog = ({
                 error={errors.amountMax}
               >
                 <div className="relative">
-                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">₹</span>
+                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">{currencySymbol}</span>
                   <Input
                     id="amountMax"
                     type="number"

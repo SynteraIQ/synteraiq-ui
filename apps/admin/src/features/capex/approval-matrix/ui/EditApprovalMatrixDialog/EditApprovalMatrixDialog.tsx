@@ -25,6 +25,7 @@ import { useUpdateApprovalMatrix } from '../../api/useUpdateApprovalMatrix';
 import { useFetchBusinessRoles } from '@/src/features/shared/business-roles/api/useFetchBusinessRoles';
 import type { ApprovalMatrix, ApprovalLevelData } from '../../model/types';
 import { ApprovalLevelItem } from '../shared/ApprovalLevelItem';
+import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 
 interface EditApprovalMatrixDialogProps {
   matrix: ApprovalMatrix | null;
@@ -42,6 +43,7 @@ export const EditApprovalMatrixDialog = ({
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
 
   const { data: businessRoles } = useFetchBusinessRoles();
+  const currencySymbol = useCurrencySymbol();
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -184,7 +186,7 @@ export const EditApprovalMatrixDialog = ({
                 id="matrixName"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g., ₹5L-10L Budgeted"
+                placeholder={`e.g., ${currencySymbol}5L-10L Budgeted`}
                 className={`h-8 text-sm ${errors.name ? 'border-destructive' : ''}`}
               />
             </FormField>
@@ -229,7 +231,7 @@ export const EditApprovalMatrixDialog = ({
                 error={errors.amountMin}
               >
                 <div className="relative">
-                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">₹</span>
+                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">{currencySymbol}</span>
                   <Input
                     id="amountMin"
                     type="number"
@@ -248,7 +250,7 @@ export const EditApprovalMatrixDialog = ({
                 error={errors.amountMax}
               >
                 <div className="relative">
-                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">₹</span>
+                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">{currencySymbol}</span>
                   <Input
                     id="amountMax"
                     type="number"

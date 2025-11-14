@@ -38,7 +38,7 @@ export { ChatLoadingAnimation } from './ai/ai-chat/ChatLoadingAnimation';
 export { ChatLoadingAnimationSimple } from './ai/ai-chat/ChatLoadingAnimationSimple';
 export { IQAvatar } from './ai/ai-chat/IQAvatar';
 
-export type { ChatAgent, Message, ChatHistory } from './ai/ai-chat/chat.types';
+export type { ChatAgent, Message, ChatHistory, ChatResponseData, BaseComponentSchema } from './ai/ai-chat/chat.types';
 export { useChat, ChatProvider } from './ai/ai-chat/ChatProvider';
 
 export { AIPopupWrapper } from './forms/dialog/AIPopup/AIPopupWrapper';

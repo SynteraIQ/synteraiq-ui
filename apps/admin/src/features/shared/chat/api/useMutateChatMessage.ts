@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { fetchClient } from '@/src/shared/utils/api-client';
+import type { BaseComponentSchema, ChatResponseData } from '@synteraiq/design-system';
 
 export interface ChatMessageParams {
   message: string;
@@ -16,6 +17,8 @@ export interface ChatMessageResponse {
     timestamp: string;
     agent: string;
     metadata?: Record<string, any>;
+    data?: ChatResponseData;
+    dynamic_components?: BaseComponentSchema[];
   };
   session_id?: string;
 }
@@ -51,7 +54,7 @@ export const useMutateChatMessage = () => {
       }
 
       const data = await response.json();
-      return data;
+      return data as ChatMessageResponse;
     },
   });
 };

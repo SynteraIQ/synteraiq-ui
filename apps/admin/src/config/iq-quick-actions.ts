@@ -88,9 +88,7 @@ export const projectQuickActions: QuickAction[] = [
     category: 'analysis',
     description: 'Get an overview of project health'
   },
-  commonQuickActions.viewProposals,
-  commonQuickActions.createProposal,
-  commonQuickActions.viewApprovals
+  commonQuickActions.viewProposals
 ];
 
 // Proposal IQ specific quick actions

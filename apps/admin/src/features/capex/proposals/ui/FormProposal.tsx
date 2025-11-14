@@ -1002,6 +1002,95 @@ export const FormProposal = ({
                     </div>
                 )}
 
+                {/* Smart Autofill Section - Moved to top to avoid resetting fields below */}
+                <div className="mb-4">
+                    <AutofillSection
+                        onExtract={async (files, context) => {
+                            const result = await autofillMutation.mutateAsync({
+                                files,
+                                proposal_type: formData.aop_project_id ? 'budgeted' : 'unbudgeted',
+                                aop_id: formData.aop_project_id,
+                                additional_context: context || 'Please analyze the uploaded files and provide CapEx proposal details.',
+                            });
+
+                            return result;
+                        }}
+                        onExtractionComplete={(result) => {
+                            // Map extraction results to autofillFieldData format for inline suggestions
+                            const fieldData: Record<string, AutofillFieldGroupData> = {};
+
+                            if (result.project_name) {
+                                fieldData.name = {
+                                    value: result.project_name,
+                                    confidence: result.confidence_scores?.project_name || 0
+                                };
+                            }
+                            if (result.description) {
+                                fieldData.description = {
+                                    value: result.description,
+                                    confidence: result.confidence_scores?.description || 0
+                                };
+                            }
+                            if (result.justification) {
+                                fieldData.justification = {
+                                    value: result.justification,
+                                    confidence: result.confidence_scores?.justification || 0
+                                };
+                            }
+                            if (result.estimated_cost !== undefined && result.estimated_cost !== null) {
+                                fieldData.amount = {
+                                    value: result.estimated_cost,
+                                    confidence: result.confidence_scores?.estimated_cost || 0
+                                };
+                            }
+                            if (result.timeline) {
+                                fieldData.timeline = {
+                                    value: result.timeline,
+                                    confidence: result.confidence_scores?.timeline || 0
+                                };
+                            }
+                            if (result.vendor) {
+                                fieldData.vendor = {
+                                    value: result.vendor,
+                                    confidence: result.confidence_scores?.vendor || 0
+                                };
+                            }
+                            if (result.payback_roi) {
+                                fieldData.payback_roi = {
+                                    value: result.payback_roi,
+                                    confidence: result.confidence_scores?.payback_roi || 0
+                                };
+                            }
+                            if (result.cost_breakdown) {
+                                fieldData.cost_breakdown = {
+                                    value: JSON.stringify(result.cost_breakdown, null, 2),
+                                    confidence: result.confidence_scores?.cost_breakdown || 0
+                                };
+                            }
+
+                            // Update autofillFieldData to show inline suggestions
+                            setAutofillFieldData(fieldData);
+                        }}
+                        onAcceptField={(fieldName, value) => {
+                            updateFormData({ [fieldName]: value });
+                        }}
+                        onAcceptAll={(suggestions) => {
+                            const updates: Partial<ProposalFormValues> = {};
+                            suggestions.forEach(s => {
+                                updates[s.fieldName as keyof ProposalFormValues] = s.value as any;
+                            });
+                            updateFormData(updates);
+                            // Clear inline suggestions after accepting all
+                            setAutofillFieldData({});
+                        }}
+                        onRejectAll={() => {
+                            // Clear all autofill suggestions
+                            setAutofillFieldData({});
+                        }}
+                        disabled={isAutofilling || autofillMutation.isPending}
+                    />
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {/* Category - Budgeted/Unbudgeted */}
                     <div>
@@ -1251,95 +1340,6 @@ export const FormProposal = ({
                         </div>
                     )}
 
-                </div>
-
-                {/* Smart Autofill Section */}
-                <div className="mb-4">
-                    <AutofillSection
-                        onExtract={async (files, context) => {
-                            const result = await autofillMutation.mutateAsync({
-                                files,
-                                proposal_type: formData.aop_project_id ? 'budgeted' : 'unbudgeted',
-                                aop_id: formData.aop_project_id,
-                                additional_context: context || 'Please analyze the uploaded files and provide CapEx proposal details.',
-                            });
-
-                            return result;
-                        }}
-                        onExtractionComplete={(result) => {
-                            // Map extraction results to autofillFieldData format for inline suggestions
-                            const fieldData: Record<string, AutofillFieldGroupData> = {};
-
-                            if (result.project_name) {
-                                fieldData.name = {
-                                    value: result.project_name,
-                                    confidence: result.confidence_scores?.project_name || 0
-                                };
-                            }
-                            if (result.description) {
-                                fieldData.description = {
-                                    value: result.description,
-                                    confidence: result.confidence_scores?.description || 0
-                                };
-                            }
-                            if (result.justification) {
-                                fieldData.justification = {
-                                    value: result.justification,
-                                    confidence: result.confidence_scores?.justification || 0
-                                };
-                            }
-                            if (result.estimated_cost !== undefined && result.estimated_cost !== null) {
-                                fieldData.amount = {
-                                    value: result.estimated_cost,
-                                    confidence: result.confidence_scores?.estimated_cost || 0
-                                };
-                            }
-                            if (result.timeline) {
-                                fieldData.timeline = {
-                                    value: result.timeline,
-                                    confidence: result.confidence_scores?.timeline || 0
-                                };
-                            }
-                            if (result.vendor) {
-                                fieldData.vendor = {
-                                    value: result.vendor,
-                                    confidence: result.confidence_scores?.vendor || 0
-                                };
-                            }
-                            if (result.payback_roi) {
-                                fieldData.payback_roi = {
-                                    value: result.payback_roi,
-                                    confidence: result.confidence_scores?.payback_roi || 0
-                                };
-                            }
-                            if (result.cost_breakdown) {
-                                fieldData.cost_breakdown = {
-                                    value: JSON.stringify(result.cost_breakdown, null, 2),
-                                    confidence: result.confidence_scores?.cost_breakdown || 0
-                                };
-                            }
-
-                            // Update autofillFieldData to show inline suggestions
-                            setAutofillFieldData(fieldData);
-                        }}
-                        onAcceptField={(fieldName, value) => {
-                            updateFormData({ [fieldName]: value });
-                        }}
-                        onAcceptAll={(suggestions) => {
-                            const updates: Partial<ProposalFormValues> = {};
-                            suggestions.forEach(s => {
-                                updates[s.fieldName as keyof ProposalFormValues] = s.value as any;
-                            });
-                            updateFormData(updates);
-                            // Clear inline suggestions after accepting all
-                            setAutofillFieldData({});
-                        }}
-                        onRejectAll={() => {
-                            // Clear all autofill suggestions
-                            setAutofillFieldData({});
-                        }}
-                        disabled={isAutofilling || autofillMutation.isPending}
-                    />
                 </div>
 
                 <div ref={proposalDetailsRef} className='grid grid-cols-1 md:grid-cols-2 gap-3'>

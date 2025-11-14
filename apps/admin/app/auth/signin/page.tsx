@@ -387,7 +387,7 @@ function SignInContent() {
                         Password
                       </label>
                       <a
-                        href="/auth/forgot-password"
+                        href="/auth/reset"
                         className="text-xs text-blue-600 hover:text-blue-700 hover:underline"
                       >
                         Forgot password?

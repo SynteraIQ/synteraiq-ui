@@ -224,6 +224,25 @@ export const useApprovalList = (params: ApprovalsListParams = {}) => {
         items
       };
     },
+
+    // Smart polling for pending approvals
+    refetchInterval: (query) => {
+      const data = query.state.data;
+
+      // Check if any approvals are pending action
+      const hasPendingApprovals = data?.items?.some(approval => {
+        const status = approval.status as string;
+        return status === 'pending' ||
+               status === 'pending_approval' ||
+               status === 'submitted' ||
+               status === 'on_hold' ||
+               status === 'onhold';
+      });
+
+      // Poll every 3 seconds if pending, otherwise stop
+      return hasPendingApprovals ? 3000 : false;
+    },
+
     placeholderData: (previousData) => previousData, // Keep previous data while fetching new page
   });
 };

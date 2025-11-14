@@ -407,8 +407,8 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
         return false;
       }
 
-      // Otherwise, poll every 5 seconds
-      return 5000;
+      // Poll every 3 seconds (consistent with proposals/approvals)
+      return 3000;
     },
     retry: (failureCount, error) => {
       const errorMessage = (error as Error).message;

@@ -154,6 +154,13 @@ export interface LoginResponse {
   iq_modules?: IQModulesData;  // IQ modules included in login
 }
 
+export interface AccountSettings {
+  currency: string;          // "INR" | "USD" | "EUR" | "GBP"
+  currency_symbol: string;   // "₹" | "$" | "€" | "£"
+  timezone: string;          // "Asia/Kolkata" | "America/New_York"
+  locale: string;            // "en-IN" | "en-US"
+}
+
 export interface User {
   user_id: string;
   email: string;
@@ -166,6 +173,7 @@ export interface User {
   workspace_id?: string;
   roles?: string[];
   permissions?: string[];
+  account_settings?: AccountSettings;  // Account settings for formatting
 }
 
 /**

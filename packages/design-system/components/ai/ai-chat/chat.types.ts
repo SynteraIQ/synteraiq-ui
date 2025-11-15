@@ -46,6 +46,13 @@ export interface ChatHistory {
     agent: ChatAgent;
 }
 
+export interface ConversationSummary {
+    id: string;
+    title: string;
+    updatedAt: string;
+    lastMessage?: string;
+}
+
 
 export interface ChatResponseData {
     type: string;
@@ -70,4 +77,14 @@ export interface ChatResponse {
         dynamic_components?: BaseComponentSchema[];
     };
     session_id?: string;
+}
+
+export interface ChatSuggestion {
+    id: string;
+    title: string;
+    prompt: string;
+    description?: string;
+    contexts?: string[];
+    keywords?: string[];
+    autoSend?: boolean;
 }

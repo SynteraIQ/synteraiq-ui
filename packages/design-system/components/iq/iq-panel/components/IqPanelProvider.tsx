@@ -3,7 +3,7 @@
 import { PanelLeft, PanelRight } from 'lucide-react';
 import React, { createContext, JSX, useContext, useEffect, useState } from 'react';
 import { Button } from '../../../shared/ui';
-import { Message } from '../../../ai/ai-chat/chat.types';
+import type { Message, ConversationSummary, ChatSuggestion } from '../../../ai/ai-chat/chat.types';
 import { ChatContextType, ChatProvider, useChat } from '../../../ai/ai-chat/ChatProvider';
 import { IQPanelAction, IQPanelSidebarTab, IQPanelViewType } from './iq-panel.types';
 
@@ -34,6 +34,11 @@ interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMe
   bottomComponent?: React.ReactNode;
   renderDynamicSchema?: DynamicRendererFn;
   dynamicRegistryStatus?: DynamicRendererStatus;
+  chatConversations: ConversationSummary[];
+  chatSuggestions: ChatSuggestion[];
+  chatContext: string;
+  activeConversationId?: string | null;
+  pendingQuote?: string | null;
 
   // View History
   canGoBack: boolean;
@@ -56,6 +61,11 @@ interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMe
   setQuickActions: React.Dispatch<React.SetStateAction<IQPanelAction[]>>;
   setSidebarTabs: React.Dispatch<React.SetStateAction<IQPanelSidebarTab[]>>;
   getMatchedQuickActionFromInput: (input?: string) => IQPanelAction | undefined;
+  matchSuggestions: (input?: string) => ChatSuggestion[];
+  startChatConversation: (title?: string) => void;
+  loadChatConversation: (conversationId: string) => void;
+  quoteMessage: (text: string) => void;
+  clearQuotedMessage: () => void;
 
   // Left Sidebar
   leftSidebarTabs: IQPanelSidebarTab[];
@@ -128,8 +138,22 @@ function IQPanelProviderInner({
   const [isShowingChat, setIsShowingChat] = useState<boolean>(false);
   const [showChatEnabled, setShowChatEnabled] = useState<boolean>(true);
   const [bottomComponent, setBottomComponent] = useState<React.ReactNode | undefined>(undefined);
+  const [pendingQuote, setPendingQuote] = useState<string | null>(null);
 
-  const { messages: chatMessages, appendMessage, sendMessage, isLoading, selectedAgent } = useChat();
+  const {
+    messages: chatMessages,
+    appendMessage,
+    sendMessage,
+    isLoading,
+    selectedAgent,
+    conversations: chatConversations,
+    chatSuggestions,
+    chatContext,
+    activeConversationId: activeChatId,
+    startConversation,
+    loadConversation,
+    matchSuggestions: matchChatSuggestions,
+  } = useChat();
 
   const activeView = views.find(view => view.id === activeViewId);
 
@@ -148,6 +172,18 @@ function IQPanelProviderInner({
       setActiveLeftSidebarTab(tab);
       setIsLeftSidebarOpen(true);
     }
+  };
+
+  const quoteMessage = (text: string) => {
+    if (!text) {
+      return;
+    }
+    setPendingQuote(text);
+    setIsShowingChat(true);
+  };
+
+  const clearQuotedMessage = () => {
+    setPendingQuote(null);
   };
 
   const updateActiveView = (viewId: string, props?: Record<string, any>, addToHistory: boolean = true) => {
@@ -321,6 +357,7 @@ function IQPanelProviderInner({
 
   // Handle sidebar visibility when entering/leaving chat mode
   useEffect(() => {
+
     if (isShowingChat) {
       // Entering chat mode - save current sidebar states and hide both sidebars
       setSidebarStateBeforeChat(isSidebarOpen);
@@ -396,6 +433,11 @@ function IQPanelProviderInner({
 
   const value: IQPanelContext = {
     chatMessages,
+    chatConversations,
+    chatSuggestions,
+    chatContext,
+    activeConversationId: activeChatId,
+    pendingQuote,
     isShowingChat,
     showChatEnabled,
     isLoading,
@@ -427,10 +469,15 @@ function IQPanelProviderInner({
     setShouldShowSidebarHeader,
     handleActionExecution,
     getMatchedQuickActionFromInput,
+    matchSuggestions: (query) => matchChatSuggestions(query ?? ''),
     SidebarButton,
     LeftSidebarButton,
     renderDynamicSchema,
     dynamicRegistryStatus,
+    startChatConversation: startConversation,
+    loadChatConversation: loadConversation,
+    quoteMessage,
+    clearQuotedMessage,
 
     // View History
     canGoBack,

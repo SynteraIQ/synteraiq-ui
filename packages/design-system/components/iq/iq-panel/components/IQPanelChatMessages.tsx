@@ -1,6 +1,6 @@
 'use client';
 
-import { User } from 'lucide-react';
+import { User, Quote } from 'lucide-react';
 import React, { useEffect, useRef } from 'react';
 import { cn } from '../../../../utils/cn';
 import { MarkdownRenderer } from '../../../content/MarkdownRenderer';
@@ -30,6 +30,7 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
     sendMessage,
     renderDynamicSchema,
     dynamicRegistryStatus,
+    quoteMessage,
   } = useIqPanel();
   const scrollRef = useRef<HTMLDivElement>(null);
   const registryStatus = dynamicRegistryStatus ?? { isReady: true, isInitializing: false, error: null };
@@ -196,14 +197,28 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
                     </div>
 
                     {/* Timestamp on hover */}
-                    <div className={cn(
-                      "text-xs text-muted-foreground mt-1 opacity-0 group-hover:opacity-100 transition-opacity",
-                      message.sender === 'user' ? "text-right" : "text-left"
-                    )}>
-                      {new Date(message.timestamp).toLocaleTimeString([], {
-                        hour: '2-digit',
-                        minute: '2-digit'
-                      })}
+                    <div
+                      className={cn(
+                        "mt-1 flex items-center gap-3 text-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity",
+                        message.sender === 'user' ? "justify-end text-right" : "justify-start text-left"
+                      )}
+                    >
+                      <span>
+                        {new Date(message.timestamp).toLocaleTimeString([], {
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        })}
+                      </span>
+                      {message.text && (
+                        <button
+                          type="button"
+                          onClick={() => quoteMessage(message.text || '')}
+                          className="inline-flex items-center gap-1 rounded-full border border-transparent px-2 py-0.5 text-[11px] uppercase tracking-wide hover:border-border/70 hover:bg-muted/50 transition-colors"
+                        >
+                          <Quote className="h-3 w-3" />
+                          Quote
+                        </button>
+                      )}
                     </div>
                   </div>
 

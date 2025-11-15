@@ -1,7 +1,7 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useState, useEffect } from 'react';
-import { ChatAgent, Message, ChatResponse, ChatResponseData, BaseComponentSchema } from './chat.types';
+import React, { createContext, useCallback, useContext, useState, useEffect, useMemo } from 'react';
+import { ChatAgent, Message, ChatResponse, ChatResponseData, BaseComponentSchema, ConversationSummary, ChatSuggestion } from './chat.types';
 import { BookOpen, ChartArea, Sparkle } from 'lucide-react';
 import { BudgetSummary } from '../../data/BudgetSummary';
 import { DocumentDownloadCard } from '../../content/DocumentDownloadCard';
@@ -33,6 +33,10 @@ export interface ChatContextType {
   showChat: boolean;
   isOpen: boolean,
   isFloating: boolean
+  conversations: ConversationSummary[];
+  activeConversationId?: string | null;
+  chatSuggestions: ChatSuggestion[];
+  chatContext: string;
 
   // Actions
   sendMessage: (message: string) => Promise<void>;
@@ -47,6 +51,10 @@ export interface ChatContextType {
   setSelectedModel: (model: string) => void;
   setAgents: (agents: ChatAgent[]) => void;
   setAvailableModels: (models: string[]) => void;
+  startConversation: (title?: string) => void;
+  loadConversation: (id: string) => void;
+  renameConversation: (id: string, title: string) => void;
+  matchSuggestions: (query: string) => ChatSuggestion[];
 }
 
 const ChatContext = createContext<ChatContextType | undefined>(undefined);
@@ -75,6 +83,77 @@ const DEFAULT_AGENT: ChatAgent = {
 
 let messageCounter = 0;
 
+interface StoredConversation {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  lastMessage?: string;
+  sessionId?: string;
+  messages: Message[];
+}
+
+const CONVERSATIONS_STORAGE_KEY = 'synteraiq-chat-conversations';
+const ACTIVE_CONVERSATION_STORAGE_KEY = 'synteraiq-chat-active-id';
+
+const generateConversationId = () => {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `chat-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+};
+
+const SUGGESTION_CATALOG: ChatSuggestion[] = [
+  {
+    id: 'budget-summary',
+    title: 'Budget summary',
+    description: 'Department-wise allocation vs spend',
+    prompt: 'Show me the latest CapEx budget summary with department totals and available amounts.',
+    contexts: ['capex', 'proposal', 'budget'],
+    keywords: ['budget', 'summary', 'allocation'],
+  },
+  {
+    id: 'department-variance',
+    title: 'Department variance',
+    description: 'Identify over/under spending teams',
+    prompt: 'Which departments are over or under their allocated CapEx budgets this quarter?',
+    contexts: ['budget', 'capex'],
+    keywords: ['department', 'variance', 'over', 'under'],
+  },
+  {
+    id: 'pending-approvals',
+    title: 'Pending approvals',
+    description: 'See approvals queue',
+    prompt: 'List the pending CapEx approvals assigned to me along with proposal names and amounts.',
+    contexts: ['approval', 'proposal', 'capex'],
+    keywords: ['pending', 'approval', 'queue'],
+  },
+  {
+    id: 'project-status',
+    title: 'Project status summary',
+    description: 'AOP / project health overview',
+    prompt: 'Give me a status summary for the current AOP projects with counts by status and total budget impact.',
+    contexts: ['aop', 'project'],
+    keywords: ['status', 'project', 'summary'],
+  },
+  {
+    id: 'workspace-spend',
+    title: 'Workspace spend vs plan',
+    description: 'Overall CapEx utilization',
+    prompt: 'What is the total CapEx spend vs plan for this workspace, and how much budget remains?',
+    contexts: ['capex', 'budget'],
+    keywords: ['spend', 'plan', 'workspace'],
+  },
+  {
+    id: 'proposal-insights',
+    title: 'Proposal insights',
+    description: 'Top risks or delays',
+    prompt: 'Highlight any CapEx proposals that are delayed, at risk, or awaiting additional info.',
+    contexts: ['proposal'],
+    keywords: ['proposal', 'insight', 'delay', 'risk'],
+  },
+];
+
 function useHandleAIChat(options: UseAIChatOptions = {}) {
   const { apiUrl = 'http://localhost:8000/api/v1/chat/message', sessionId: initialSessionId, handleFetch, onNewChat } = options;
   console.log('useHandleAIChat initialized with handleFetch:', !!handleFetch);
@@ -90,53 +169,249 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
   const [sessionId, setSessionId] = useState<string | undefined>(initialSessionId);
   const [error, setError] = useState<string | null>(null);
   const [showChat, setShowChat] = useState(false);
+  const [conversations, setConversations] = useState<Record<string, StoredConversation>>({});
+  const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
+  const [currentPath, setCurrentPath] = useState<string>('');
 
-  // Storage key for persisting messages
-  const STORAGE_KEY = 'synteraiq-chat-messages';
-
-  // Load messages from localStorage on mount
-  useEffect(() => {
+  const persistConversations = useCallback((data: Record<string, StoredConversation>) => {
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        // Only restore text messages, not components (they can't be serialized)
-        const restoredMessages = parsed.map((msg: any) => ({
-          ...msg,
-          component: undefined, // Clear components as they can't be persisted
-        }));
-        setMessages(restoredMessages);
-        console.log('ChatProvider: Restored messages from localStorage:', restoredMessages.length);
-      }
-    } catch (error) {
-      console.error('Failed to load messages from localStorage:', error);
+      localStorage.setItem(CONVERSATIONS_STORAGE_KEY, JSON.stringify(data));
+    } catch (storageError) {
+      console.error('Failed to persist conversations', storageError);
     }
   }, []);
 
-  // Save messages to localStorage whenever they change
+  const persistActiveConversation = useCallback((conversationId: string) => {
+    try {
+      localStorage.setItem(ACTIVE_CONVERSATION_STORAGE_KEY, conversationId);
+    } catch (storageError) {
+      console.error('Failed to persist active conversation id', storageError);
+    }
+  }, []);
+
   useEffect(() => {
-    if (messages.length > 0) {
-      try {
-        // Serialize messages without React components
-        const serializable = messages.map(msg => ({
-          id: msg.id,
-          text: msg.text,
-          sender: msg.sender,
-          timestamp: msg.timestamp,
-          dynamicSchema: msg.dynamicSchema,
-          dynamicSchemas: msg.dynamicSchemas,
-          dynamicMeta: msg.dynamicMeta,
-          dynamicStatus: msg.dynamicStatus,
-          dynamicError: msg.dynamicError,
-          // Exclude 'component' as it contains React elements
-        }));
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
-        console.log('ChatProvider: Saved messages to localStorage:', serializable.length);
-      } catch (error) {
-        console.error('Failed to save messages to localStorage:', error);
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const updatePath = () => setCurrentPath(window.location.pathname);
+    updatePath();
+    window.addEventListener('popstate', updatePath);
+    return () => {
+      window.removeEventListener('popstate', updatePath);
+    };
+  }, []);
+
+  const resolveContextFromPath = useCallback((path?: string) => {
+    if (!path) {
+      return 'general';
+    }
+    const normalized = path.toLowerCase();
+    if (normalized.includes('approval')) return 'approval';
+    if (normalized.includes('budget')) return 'budget';
+    if (normalized.includes('aop')) return 'aop';
+    if (normalized.includes('project')) return 'project';
+    if (normalized.includes('proposal')) return 'proposal';
+    return 'general';
+  }, []);
+
+  const currentChatContext = useMemo(() => {
+    if (selectedAgent?.mode) {
+      const map: Record<string, string> = {
+        proposal: 'proposal',
+        approval: 'approval',
+        aop: 'aop',
+        project: 'project',
+        finance: 'budget',
+        capex: 'capex',
+        budget: 'budget',
+      };
+      const mapped = map[selectedAgent.mode.toLowerCase()];
+      if (mapped) {
+        return mapped;
       }
     }
-  }, [messages]);
+    if (currentPath) {
+      return resolveContextFromPath(currentPath);
+    }
+    return 'general';
+  }, [selectedAgent, currentPath, resolveContextFromPath]);
+
+  const contextSuggestions = useMemo(() => {
+    const normalized = currentChatContext || 'general';
+    return SUGGESTION_CATALOG.filter((suggestion) => {
+      if (!suggestion.contexts || suggestion.contexts.length === 0) {
+        return true;
+      }
+      return suggestion.contexts.includes(normalized);
+    });
+  }, [currentChatContext]);
+
+  const matchSuggestions = useCallback(
+    (query: string) => {
+      const normalized = query.trim().toLowerCase();
+      if (!normalized) {
+        return contextSuggestions;
+      }
+      return contextSuggestions.filter((suggestion) => {
+        if (suggestion.title.toLowerCase().includes(normalized)) {
+          return true;
+        }
+        if (suggestion.prompt.toLowerCase().includes(normalized)) {
+          return true;
+        }
+        if (suggestion.keywords?.some((keyword) => keyword.toLowerCase().includes(normalized))) {
+          return true;
+        }
+        return false;
+      });
+    },
+    [contextSuggestions],
+  );
+
+  // Load conversations/messages from localStorage on mount
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(CONVERSATIONS_STORAGE_KEY);
+      const storedActiveId = localStorage.getItem(ACTIVE_CONVERSATION_STORAGE_KEY);
+      if (stored) {
+        const parsed: Record<string, StoredConversation> = JSON.parse(stored);
+        setConversations(parsed);
+        const candidateId = storedActiveId && parsed[storedActiveId] ? storedActiveId : Object.keys(parsed)[0];
+        if (candidateId) {
+          setActiveConversationId(candidateId);
+          const restoredMessages = (parsed[candidateId].messages || []).map(msg => ({
+            ...msg,
+            component: undefined,
+          }));
+          setMessages(restoredMessages);
+          setSessionId(parsed[candidateId].sessionId);
+          return;
+        }
+      }
+    } catch (storageError) {
+      console.error('Failed to load conversations from localStorage:', storageError);
+    }
+
+    // Initialize with a default conversation if none are stored
+    const newId = generateConversationId();
+    const now = new Date().toISOString();
+    const initialConversation: StoredConversation = {
+      id: newId,
+      title: 'New chat',
+      createdAt: now,
+      updatedAt: now,
+      messages: [],
+    };
+    const initialMap = { [newId]: initialConversation };
+    setConversations(initialMap);
+    setActiveConversationId(newId);
+    persistConversations(initialMap);
+    persistActiveConversation(newId);
+  }, [persistConversations, persistActiveConversation]);
+
+  useEffect(() => {
+    if (!activeConversationId) return;
+
+    setConversations(prev => {
+      const existing = prev[activeConversationId] ?? {
+        id: activeConversationId,
+        title: 'New chat',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        messages: [],
+      };
+      const lastText = [...messages].reverse().find(msg => msg.text)?.text || existing.lastMessage || '';
+      const firstUserMessage = messages.find(msg => msg.sender === 'user' && msg.text)?.text;
+
+      const updated: StoredConversation = {
+        ...existing,
+        messages,
+        sessionId,
+        lastMessage: lastText,
+        updatedAt: new Date().toISOString(),
+      };
+
+      if ((!existing.title || existing.title === 'New chat') && firstUserMessage) {
+        updated.title = firstUserMessage.length > 48 ? `${firstUserMessage.slice(0, 48)}…` : firstUserMessage;
+      }
+
+      const next = { ...prev, [activeConversationId]: updated };
+      persistConversations(next);
+      return next;
+    });
+  }, [messages, sessionId, activeConversationId, persistConversations]);
+
+  const startConversation = useCallback((title?: string) => {
+    const newId = generateConversationId();
+    const now = new Date().toISOString();
+    const displayTitle = title?.trim() ? title.trim() : 'New chat';
+    const conversation: StoredConversation = {
+      id: newId,
+      title: displayTitle,
+      createdAt: now,
+      updatedAt: now,
+      messages: [],
+    };
+
+    setConversations(prev => {
+      const next = { ...prev, [newId]: conversation };
+      persistConversations(next);
+      return next;
+    });
+    setActiveConversationId(newId);
+    persistActiveConversation(newId);
+    setMessages([]);
+    setSessionId(undefined);
+    setError(null);
+    if (onNewChat) {
+      onNewChat();
+    }
+  }, [persistConversations, persistActiveConversation, onNewChat]);
+
+  const loadConversation = useCallback((conversationId: string) => {
+    const target = conversations[conversationId];
+    if (!target) {
+      return;
+    }
+    setActiveConversationId(conversationId);
+    persistActiveConversation(conversationId);
+    const restoredMessages = (target.messages || []).map(msg => ({
+      ...msg,
+      component: undefined,
+    }));
+    setMessages(restoredMessages);
+    setSessionId(target.sessionId);
+    setError(null);
+    setShowChat(true);
+  }, [conversations, persistActiveConversation]);
+
+  const renameConversation = useCallback((conversationId: string, title: string) => {
+    setConversations(prev => {
+      const target = prev[conversationId];
+      if (!target) {
+        return prev;
+      }
+      const updated: StoredConversation = {
+        ...target,
+        title: title.trim() ? title.trim() : target.title,
+        updatedAt: new Date().toISOString(),
+      };
+      const next = { ...prev, [conversationId]: updated };
+      persistConversations(next);
+      return next;
+    });
+  }, [persistConversations]);
+
+  const conversationSummaries = useMemo<ConversationSummary[]>(() => {
+    return Object.values(conversations)
+      .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
+      .map(({ id, title, updatedAt, lastMessage }) => ({
+        id,
+        title,
+        updatedAt,
+        lastMessage,
+      }));
+  }, [conversations]);
 
 
   const sendMessage = useCallback(async (messageText: string) => {
@@ -367,19 +642,11 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     setMessages([]);
     setSessionId(undefined);
     setError(null);
-    // Clear persisted messages from localStorage
-    localStorage.removeItem(STORAGE_KEY);
-    console.log('ChatProvider: Cleared messages from localStorage');
   }, []);
 
   const resetSession = useCallback(() => {
-    clearMessages();
-    setSessionId(undefined);
-    // Call the onNewChat callback if provided
-    if (onNewChat) {
-      onNewChat();
-    }
-  }, [clearMessages, onNewChat]);
+    startConversation();
+  }, [startConversation]);
 
   const appendMessage = useCallback(async (messageValue: string | React.ReactNode, role: 'user' | 'bot' = 'bot') => {
     const message: Message = {
@@ -408,6 +675,10 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     sessionId,
     isOpen,
     isFloating,
+    conversations: conversationSummaries,
+    activeConversationId,
+    chatSuggestions: contextSuggestions,
+    chatContext: currentChatContext,
     setAgents,
     setSelectedAgent,
     setSelectedModel,
@@ -421,6 +692,10 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     setIsLoading,
     availableModels,
     setAvailableModels,
+    startConversation,
+    loadConversation,
+    renameConversation,
+    matchSuggestions,
   };
 
   return value;

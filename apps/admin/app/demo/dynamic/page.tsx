@@ -601,6 +601,138 @@ const PROPOSAL_WORKFLOW_SCHEMA: BaseComponentSchema = {
     },
 };
 
+/**
+ * Example 7: Department Budget Summary
+ * Demonstrates the department-budget-summary component with sample data
+ */
+const DEPARTMENT_BUDGET_SCHEMA: BaseComponentSchema = {
+    id: 'department_budget_summary',
+    type: 'department-budget-summary',
+    props: {
+        data: [
+            {
+                department_name: 'S & V',
+                total_budget: 5024000000,
+                total_budget_display: '₹502.40 Cr',
+                allocated_amount: 0,
+                allocated_display: '₹0.00',
+                reserved: 0,
+                reserved_display: '₹0.00',
+                available_budget: 5024000000,
+                available_display: '₹502.40 Cr',
+                allocation_count: 2,
+            },
+            {
+                department_name: 'FMS',
+                total_budget: 2500000000,
+                total_budget_display: '₹250.00 Cr',
+                allocated_amount: 0,
+                allocated_display: '₹0.00',
+                reserved: 0,
+                reserved_display: '₹0.00',
+                available_budget: 2500000000,
+                available_display: '₹250.00 Cr',
+                allocation_count: 1,
+            },
+            {
+                department_name: 'Non-Aero',
+                total_budget: 1700000000,
+                total_budget_display: '₹170.00 Cr',
+                allocated_amount: 0,
+                allocated_display: '₹0.00',
+                reserved: 0,
+                reserved_display: '₹0.00',
+                available_budget: 1700000000,
+                available_display: '₹170.00 Cr',
+                allocation_count: 1,
+            },
+            {
+                department_name: 'CEO Office',
+                total_budget: 1000000000,
+                total_budget_display: '₹100.00 Cr',
+                allocated_amount: 0,
+                allocated_display: '₹0.00',
+                reserved: 0,
+                reserved_display: '₹0.00',
+                available_budget: 1000000000,
+                available_display: '₹100.00 Cr',
+                allocation_count: 2,
+            },
+            {
+                department_name: 'IT',
+                total_budget: 631000000,
+                total_budget_display: '₹63.10 Cr',
+                allocated_amount: 0,
+                allocated_display: '₹0.00',
+                reserved: 0,
+                reserved_display: '₹0.00',
+                available_budget: 631000000,
+                available_display: '₹63.10 Cr',
+                allocation_count: 1,
+            },
+        ],
+        totals: {
+            total_budget: 10855147000,
+            total_allocated: 0,
+            total_reserved: 0,
+            total_available: 10855147000,
+            currency: 'INR',
+        },
+    },
+};
+
+/**
+ * Example 8: Department Budget Summary - Empty State
+ * Demonstrates the component with no data
+ */
+const DEPARTMENT_BUDGET_EMPTY_SCHEMA: BaseComponentSchema = {
+    id: 'department_budget_empty',
+    type: 'department-budget-summary',
+    props: {
+        data: [],
+        totals: {
+            total_budget: 0,
+            total_allocated: 0,
+            total_reserved: 0,
+            total_available: 0,
+            currency: 'INR',
+        },
+    },
+};
+
+/**
+ * Example 9: Department Budget Summary - Loading State
+ * Demonstrates the status metadata for loading skeletons
+ */
+const DEPARTMENT_BUDGET_LOADING_SCHEMA: BaseComponentSchema = {
+    id: 'department_budget_loading',
+    type: 'department-budget-summary',
+    status: {
+        state: 'loading',
+    },
+    props: {
+        data: [],
+        totals: null,
+    },
+};
+
+/**
+ * Example 10: Department Budget Summary - Error State
+ * Demonstrates the status metadata for error messages
+ */
+const DEPARTMENT_BUDGET_ERROR_SCHEMA: BaseComponentSchema = {
+    id: 'department_budget_error',
+    type: 'department-budget-summary',
+    status: {
+        state: 'error',
+        message: 'Failed to load budget data. Please try again later.',
+    },
+    props: {
+        data: [],
+        totals: null,
+    },
+};
+
 const resolveBaseSchema = (tab: string): BaseComponentSchema => {
     switch (tab) {
         case 'simple':
@@ -615,6 +747,14 @@ const resolveBaseSchema = (tab: string): BaseComponentSchema => {
             return CHARTS_SHOWCASE_SCHEMA;
         case 'proposal-workflow':
             return PROPOSAL_WORKFLOW_SCHEMA;
+        case 'budget-summary':
+            return DEPARTMENT_BUDGET_SCHEMA;
+        case 'budget-empty':
+            return DEPARTMENT_BUDGET_EMPTY_SCHEMA;
+        case 'budget-loading':
+            return DEPARTMENT_BUDGET_LOADING_SCHEMA;
+        case 'budget-error':
+            return DEPARTMENT_BUDGET_ERROR_SCHEMA;
         default:
             return SIMPLE_TABLE_SCHEMA;
     }
@@ -724,9 +864,40 @@ export default function DynamicDashboardDemo() {
                     </Button>
                 </div>
 
+                {/* IQPanel chat overlay guidance */}
+                <div className="grid gap-4 md:grid-cols-2">
+                    <div className="rounded-lg border bg-card p-4 space-y-2">
+                        <h2 className="text-sm font-semibold text-foreground">Embedded Ask AI overlay</h2>
+                        <p className="text-xs text-muted-foreground">
+                            Chat lives inside the IQPanel. We never open a new browser window; instead we take over the panel and hide secondary chrome.
+                        </p>
+                        <ul className="list-disc pl-4 space-y-1 text-xs text-muted-foreground">
+                            <li><code>packages/design-system/components/iq/iq-panel/components/IQPanelMain.tsx</code> renders the floating “Ask AI” CTA and swaps the panel body when <code>isShowingChat</code> flips.</li>
+                            <li><code>IqPanelProvider</code> persists sidebar state and automatically hides both left/right sidebars whenever chat is open, restoring them afterward.</li>
+                            <li><code>apps/admin/app/[slug]/playbooks/[playbookSlug]/components/PlaybookIQPanelView.tsx</code> now hides the Playbook submenu when chat overlay is active so users stay focused.</li>
+                            <li>The overlay includes a collapsible left drawer for recent chats so history stays visible without adding global navigation.</li>
+                            <li>Context-aware suggestion chips now live above the input, and the typeahead dropdown offers prompts like “budget summary” as you type.</li>
+                            <li>Each chat bubble has a Quote action that drops the selected text into the compose box so follow-up questions stay contextual.</li>
+                            <li>Chat closes via the inline Back button; no modals or separate pages required.</li>
+                        </ul>
+                    </div>
+                    <div className="rounded-lg border bg-card p-4 space-y-2">
+                        <h2 className="text-sm font-semibold text-foreground">UX checklist</h2>
+                        <ul className="list-disc pl-4 space-y-1 text-xs text-muted-foreground">
+                            <li>Surface Ask AI from the primary panel (button, quick actions, or contextual helpers) instead of a floating window.</li>
+                            <li>Hide navigation, filters, and split panes on entry; restore exactly what the user had open when they exit chat.</li>
+                            <li>Allow quick context injection (e.g., “Ask about this proposal”) by calling <code>handleActionExecution</code> so chat opens with the overlay already visible.</li>
+                            <li>Use the history drawer for quick context switching—keep at least one default conversation so “New chat” always starts fresh.</li>
+                            <li>Suggestion chips should reflect the current playbook (e.g., proposals vs approvals) and typeahead results should send/fill the prompt instantly.</li>
+                            <li>Quoted snippets should render above the input with a dismiss action; sending the message automatically includes a Markdown blockquote.</li>
+                            <li>Keep the input bar sticky within the overlay so long conversations still feel grounded in the current page.</li>
+                        </ul>
+                    </div>
+                </div>
+
                 {/* Tabs */}
                 <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
-                    <TabsList>
+                    <TabsList className="flex-wrap">
                         <TabsTrigger value="simple">Simple Table</TabsTrigger>
                         <TabsTrigger value="nested">Nested Layouts</TabsTrigger>
                         <TabsTrigger value="complex">Complex Dashboard</TabsTrigger>
@@ -734,6 +905,10 @@ export default function DynamicDashboardDemo() {
                         <TabsTrigger value="forms">Dynamic Forms</TabsTrigger>
                         <TabsTrigger value="charts">Charts Showcase</TabsTrigger>
                         <TabsTrigger value="proposal-workflow">Proposal Workflow</TabsTrigger>
+                        <TabsTrigger value="budget-summary">Budget Summary</TabsTrigger>
+                        <TabsTrigger value="budget-empty">Budget Empty</TabsTrigger>
+                        <TabsTrigger value="budget-loading">Budget Loading</TabsTrigger>
+                        <TabsTrigger value="budget-error">Budget Error</TabsTrigger>
                     </TabsList>
 
                     {/* Simple Table Tab */}
@@ -788,6 +963,38 @@ export default function DynamicDashboardDemo() {
                     <TabsContent value="proposal-workflow" className="flex-1 mt-4">
                         <div className="space-y-3">
                             <h2 className="text-sm font-semibold text-muted-foreground">Proposal Workflow Details</h2>
+                            <DynamicRenderer schema={activeSchema} />
+                        </div>
+                    </TabsContent>
+
+                    {/* Budget Summary Tab */}
+                    <TabsContent value="budget-summary" className="flex-1 mt-4">
+                        <div className="space-y-3">
+                            <h2 className="text-sm font-semibold text-muted-foreground">Department Budget Summary</h2>
+                            <DynamicRenderer schema={activeSchema} />
+                        </div>
+                    </TabsContent>
+
+                    {/* Budget Empty Tab */}
+                    <TabsContent value="budget-empty" className="flex-1 mt-4">
+                        <div className="space-y-3">
+                            <h2 className="text-sm font-semibold text-muted-foreground">Budget Summary - Empty State</h2>
+                            <DynamicRenderer schema={activeSchema} />
+                        </div>
+                    </TabsContent>
+
+                    {/* Budget Loading Tab */}
+                    <TabsContent value="budget-loading" className="flex-1 mt-4">
+                        <div className="space-y-3">
+                            <h2 className="text-sm font-semibold text-muted-foreground">Budget Summary - Loading State</h2>
+                            <DynamicRenderer schema={activeSchema} />
+                        </div>
+                    </TabsContent>
+
+                    {/* Budget Error Tab */}
+                    <TabsContent value="budget-error" className="flex-1 mt-4">
+                        <div className="space-y-3">
+                            <h2 className="text-sm font-semibold text-muted-foreground">Budget Summary - Error State</h2>
                             <DynamicRenderer schema={activeSchema} />
                         </div>
                     </TabsContent>

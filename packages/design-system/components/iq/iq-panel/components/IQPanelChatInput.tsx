@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState, useRef, useEffect } from 'react';
+import React, { useMemo, useState, useRef } from 'react';
 import { Send, Sparkles, CornerDownLeft, X } from 'lucide-react';
 import { Button } from '../../../shared/ui';
 import { Input } from '../../../shared/ui';
@@ -45,14 +45,6 @@ export const IQPanelChatInput: React.FC<IQPanelChatInputProps> = ({
     }
     return matchSuggestions(value).slice(0, 6);
   }, [hasQuery, matchSuggestions, value]);
-
-  useEffect(() => {
-    if (!hasQuery || filteredSuggestions.length === 0) {
-      setHighlightIndex(-1);
-      return;
-    }
-    setHighlightIndex(0);
-  }, [hasQuery, filteredSuggestions]);
 
   const formatQuote = (quote: string) => {
     return quote
@@ -130,6 +122,7 @@ export const IQPanelChatInput: React.FC<IQPanelChatInputProps> = ({
       setIsShowingChat(true);
       appendMessage(payload, 'user');
       setValue('');
+      setHighlightIndex(-1);
       clearQuotedMessage();
       handleActionExecution(matchedQuickAction, false);
       return;
@@ -139,6 +132,7 @@ export const IQPanelChatInput: React.FC<IQPanelChatInputProps> = ({
       setIsShowingChat(true);
       sendMessage(payload);
       setValue('');
+      setHighlightIndex(-1);
       clearQuotedMessage();
     }
   };
@@ -153,10 +147,16 @@ export const IQPanelChatInput: React.FC<IQPanelChatInputProps> = ({
       return;
     }
     setValue(prompt);
+    setHighlightIndex(-1);
     setTimeout(() => {
       inputRef.current?.focus();
       inputRef.current?.setSelectionRange(prompt.length, prompt.length);
     }, 0);
+  };
+
+  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setValue(event.target.value);
+    setHighlightIndex(-1);
   };
 
 
@@ -231,7 +231,7 @@ export const IQPanelChatInput: React.FC<IQPanelChatInputProps> = ({
         <Input
           ref={inputRef}
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={handleInputChange}
           placeholder={inputPlaceholder || 'Type your question...'}
           onKeyDown={handleKeyDown}
           disabled={disabled}

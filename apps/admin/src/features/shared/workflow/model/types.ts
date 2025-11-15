@@ -101,10 +101,17 @@ export interface WorkflowStep {
     comments?: string;
     decision?: string;
     metadata?: Record<string, any>;
-    
-    // Full context from backend (includes metadata, inputs, agent_type, etc.)
+
+    // Full context from backend - FLATTENED structure (no config/data wrappers)
+    // Contains all step configuration fields directly at root level:
+    // {id, type, level, metadata: {...}, assignment: {...}, resolved_assignees: [...]}
     context?: {
-        metadata?: Record<string, any>;
+        id?: string;
+        type?: string;
+        level?: number;
+        metadata?: Record<string, any>;  // Cross-util, SLA, etc.
+        assignment?: Record<string, any>;  // Assignment configuration
+        resolved_assignees?: string[];  // Resolved user IDs
         inputs?: Record<string, any>;
         agent_type?: string;
         [key: string]: any;

@@ -28,6 +28,7 @@ export const DynamicTableCard = memo(function DynamicTableCard({
   contentClassName,
   emptyMessage,
   isEmpty,
+  status,
 }: DynamicTableCardProps) {
   const resolvedEmpty = status?.state === 'empty' || isEmpty;
 

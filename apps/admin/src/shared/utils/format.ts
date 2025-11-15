@@ -38,18 +38,79 @@ export const formatCurrency = (
   }).format(amount);
 };
 
+// Number format configurations matching backend
+const NUMBER_FORMATS = {
+  indian: {
+    units: [
+      { threshold: 10000000, divisor: 10000000, suffix: 'Cr' },
+      { threshold: 100000, divisor: 100000, suffix: 'L' },
+      { threshold: 1000, divisor: 1000, suffix: 'K' },
+      { threshold: 0, divisor: 1, suffix: '' },
+    ],
+  },
+  international: {
+    units: [
+      { threshold: 1000000000, divisor: 1000000000, suffix: 'B' },
+      { threshold: 1000000, divisor: 1000000, suffix: 'M' },
+      { threshold: 1000, divisor: 1000, suffix: 'K' },
+      { threshold: 0, divisor: 1, suffix: '' },
+    ],
+  },
+  absolute: {
+    units: [
+      { threshold: 0, divisor: 1, suffix: '' }, // Always show absolute
+    ],
+  },
+} as const;
+
+export type NumberFormat = keyof typeof NUMBER_FORMATS;
+
+/**
+ * Format numbers with appropriate units based on number format configuration
+ *
+ * @param num - Number to format
+ * @param numberFormat - Format type ('indian', 'international', 'absolute')
+ * @param decimals - Number of decimal places (default: 2)
+ * @returns Formatted string with unit (e.g., "50L", "5Cr", "50,000")
+ *
+ * @example
+ * formatNumberWithUnits(5000000, 'indian') // "50L"
+ * formatNumberWithUnits(10000000, 'indian') // "1Cr"
+ * formatNumberWithUnits(50000, 'absolute') // "50,000"
+ * formatNumberWithUnits(5000000, 'international') // "5M"
+ */
+export const formatNumberWithUnits = (
+  num: number,
+  numberFormat: NumberFormat = 'indian',
+  decimals: number = 2
+): string => {
+  const config = NUMBER_FORMATS[numberFormat];
+
+  for (const unit of config.units) {
+    if (Math.abs(num) >= unit.threshold) {
+      const value = num / unit.divisor;
+
+      if (unit.suffix) {
+        return `${value.toFixed(decimals)} ${unit.suffix}`;
+      } else {
+        // Show absolute value with commas
+        return num.toLocaleString('en-US', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals,
+        });
+      }
+    }
+  }
+
+  return num.toFixed(decimals);
+};
+
 /**
  * Format large numbers with Indian numbering system (Lakh, Crore)
+ * @deprecated Use formatNumberWithUnits() with numberFormat parameter instead
  */
 export const formatIndianNumber = (num: number): string => {
-  if (num >= 10000000) {
-    return `${(num / 10000000).toFixed(2)} Cr`;
-  } else if (num >= 100000) {
-    return `${(num / 100000).toFixed(2)} L`;
-  } else if (num >= 1000) {
-    return `${(num / 1000).toFixed(2)} K`;
-  }
-  return num.toString();
+  return formatNumberWithUnits(num, 'indian', 2);
 };
 
 /**

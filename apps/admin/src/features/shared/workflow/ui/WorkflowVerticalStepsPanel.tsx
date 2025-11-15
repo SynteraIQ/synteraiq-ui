@@ -72,7 +72,7 @@ export const WorkflowVerticalStepsPanel = ({
     // Check if this workflow has any cross-util steps
     const hasCrossUtilSteps = useMemo(() => {
         if (!steps || steps.length === 0) return false;
-        return steps.some(step => step.context?.config?.data?.metadata?.is_cross_util_step);
+        return steps.some(step => step.context?.metadata?.is_cross_util_step);
     }, [steps]);
 
     // Fetch cross-util request ONLY if this proposal has cross-util steps
@@ -468,7 +468,7 @@ export const WorkflowVerticalStepsPanel = ({
                                         )}
 
                                         {/* Cross-Utilization Metadata Display */}
-                                        {step.context?.config?.data?.metadata?.is_cross_util_step && (
+                                        {step.context?.metadata?.is_cross_util_step && (
                                             <>
                                                 <div className="col-span-2">
                                                     <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg p-3 space-y-2">
@@ -588,12 +588,12 @@ export const WorkflowVerticalStepsPanel = ({
                                         {console.log('🔍 Step check:', {
                                             stepName: step.step_name,
                                             stepId: step.step_id,
-                                            isCrossUtilStep: step.context?.config?.data?.metadata?.is_cross_util_step,
-                                            crossUtilRequestId: step.context?.config?.data?.metadata?.cross_util_request_id,
+                                            isCrossUtilStep: step.context?.metadata?.is_cross_util_step,
+                                            crossUtilRequestId: step.context?.metadata?.cross_util_request_id,
                                             hasCrossUtilRequest: !!crossUtilRequest,
-                                            configDataMetadata: step.context?.config?.data?.metadata,
+                                            contextMetadata: step.context?.metadata,
                                         })}
-                                        {step.context?.config?.data?.metadata?.is_cross_util_step && (
+                                        {step.context?.metadata?.is_cross_util_step && (
                                             <Button
                                                 variant="ghost"
                                                 size="sm"
@@ -602,13 +602,13 @@ export const WorkflowVerticalStepsPanel = ({
                                                     const currentPath = window.location.pathname;
                                                     const accountSlug = currentPath.split('/')[1]; // Get account slug from URL
                                                     // Get cross_util_request_id from step metadata
-                                                    const crossUtilRequestId = step.context?.config?.data?.metadata?.cross_util_request_id;
+                                                    const crossUtilRequestId = step.context?.metadata?.cross_util_request_id;
                                                     if (!crossUtilRequestId) {
                                                         console.error('No cross_util_request_id in step metadata');
                                                         return;
                                                     }
                                                     // Pass stepAction from metadata to show correct form (HOD vs SPG)
-                                                    const stepAction = step.context?.config?.data?.metadata?.cross_util_action || '';
+                                                    const stepAction = step.context?.metadata?.cross_util_action || '';
                                                     const url = `/${accountSlug}/playbooks/capex/cross-utilization/${crossUtilRequestId}?stepAction=${stepAction}&stepId=${step.id}`;
                                                     router.push(url);
                                                 }}
@@ -616,7 +616,7 @@ export const WorkflowVerticalStepsPanel = ({
                                                 title="View cross-utilization request"
                                             >
                                                 <ExternalLink className="h-3 w-3" />
-                                                <span>Cross-Util #{(step.context?.config?.data?.metadata?.cross_util_request_id || '').slice(0, 8)}</span>
+                                                <span>Cross-Util #{(step.context?.metadata?.cross_util_request_id || '').slice(0, 8)}</span>
                                             </Button>
                                         )}
                                     </div>
@@ -670,12 +670,12 @@ export const WorkflowVerticalStepsPanel = ({
                                                                     };
 
                                                                     // Check if this is cross-util HOD approval requiring project selection
-                                                                    const canEditAllocations = step.context?.config?.data?.metadata?.can_edit_allocations;
+                                                                    const canEditAllocations = step.context?.metadata?.can_edit_allocations;
                                                                     console.log('🔍 Approve clicked:', {
                                                                         stepName: step.step_name,
                                                                         canEditAllocations,
-                                                                        metadata: step.context?.config?.data?.metadata,
-                                                                        initiatorSelections: step.context?.config?.data?.metadata?.initiator_selections
+                                                                        metadata: step.context?.metadata,
+                                                                        initiatorSelections: step.context?.metadata?.initiator_selections
                                                                     });
                                                                     if (canEditAllocations) {
                                                                         // Show project selection dialog
@@ -689,7 +689,7 @@ export const WorkflowVerticalStepsPanel = ({
                                                                 disabled={isApprovalsLoading}
                                                                 useIcon={true}
                                                             >
-                                                                {step.context?.config?.data?.metadata?.can_edit_allocations ? 'Approve & Allocate' : 'Approve'}
+                                                                {step.context?.metadata?.can_edit_allocations ? 'Approve & Allocate' : 'Approve'}
                                                             </ProposalButton>
                                                         )}
                                                         {step.can_reject && (
@@ -752,10 +752,10 @@ export const WorkflowVerticalStepsPanel = ({
                     }}
                     stepId={String(projectsDialogData.step.id ?? '')}
                     proposalName={workflowResponse?.entity_name || 'Proposal'}
-                    departmentId={projectsDialogData.step.context?.config?.data?.metadata?.department_id || ''}
-                    fiscalYear={projectsDialogData.step.context?.config?.data?.metadata?.fiscal_year || new Date().getFullYear()}
-                    shortfallAmount={projectsDialogData.step.context?.config?.data?.metadata?.shortfall_amount || 0}
-                    initiatorSelections={projectsDialogData.step.context?.config?.data?.metadata?.initiator_selections || []}
+                    departmentId={projectsDialogData.step.context?.metadata?.department_id || ''}
+                    fiscalYear={projectsDialogData.step.context?.metadata?.fiscal_year || new Date().getFullYear()}
+                    shortfallAmount={projectsDialogData.step.context?.metadata?.shortfall_amount || 0}
+                    initiatorSelections={projectsDialogData.step.context?.metadata?.initiator_selections || []}
                     isSubmitting={isApprovalsLoading}
                     onSubmit={(values) => {
                         // Call the parent's approval action with project selections

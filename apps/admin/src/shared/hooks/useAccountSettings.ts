@@ -13,6 +13,8 @@ const DEFAULT_SETTINGS: AccountSettings = {
   currency_symbol: '₹',
   timezone: 'Asia/Kolkata',
   locale: 'en-IN',
+  number_format: 'indian',
+  currency_unit: 'lakhs',
 };
 
 export function useAccountSettings(): AccountSettings {
@@ -52,4 +54,22 @@ export function useTimezone(): string {
 export function useLocale(): string {
   const settings = useAccountSettings();
   return settings.locale;
+}
+
+/**
+ * Get number format from account settings
+ * Returns 'indian', 'international', or 'absolute'
+ */
+export function useNumberFormat(): 'indian' | 'international' | 'absolute' {
+  const settings = useAccountSettings();
+  return (settings.number_format as 'indian' | 'international' | 'absolute') || 'indian';
+}
+
+/**
+ * Get currency unit from account settings
+ * Returns 'lakhs', 'absolute', or 'millions'
+ */
+export function useCurrencyUnit(): string {
+  const settings = useAccountSettings();
+  return settings.currency_unit || 'lakhs';
 }

@@ -15,11 +15,16 @@ import { AopDetailsSidebar } from '../sidebars/AopDetailsSidebar';
 import { AopInsightsSidebar } from '../sidebars/AopInsightsSidebar';
 // Removed: exportWithPermissions, PERMISSIONS - READ is public to all authenticated users
 import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
+import { useCurrencyUnit, useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 
 export const AopListViewComponent = () => {
     const params = useParams();
     const playbookSlug = params?.playbookSlug as string;
     const { hasPermissions } = usePermissions();
+
+    // Get currency settings for upload guidance
+    const currencyUnit = useCurrencyUnit();
+    const currencySymbol = useCurrencySymbol();
 
     // Check if user has permission to upload/create projects
     const canUpload = hasPermissions('capex.project.create');
@@ -333,14 +338,28 @@ export const AopListViewComponent = () => {
                                             onChange={handleFileSelect}
                                             className="hidden"
                                         />
-                                        <div className="flex items-center justify-center gap-3">
-                                            <FileUp className="h-6 w-6 text-gray-400" />
-                                            <div className="text-left">
-                                                <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                                                    Drop file or click to browse
+                                        <div className="flex flex-col items-center justify-center gap-3">
+                                            <div className="flex items-center gap-3">
+                                                <FileUp className="h-6 w-6 text-gray-400" />
+                                                <div className="text-left">
+                                                    <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                                        Drop file or click to browse
+                                                    </p>
+                                                    <p className="text-xs text-gray-500">
+                                                        Excel or CSV (max 50MB)
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            {/* Currency unit guidance */}
+                                            <div className="w-full mt-2 p-2 bg-gray-50 dark:bg-gray-800 rounded border border-gray-200 dark:border-gray-700">
+                                                <p className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                                                    Your account uses <strong>{currencyUnit}</strong> format
                                                 </p>
-                                                <p className="text-xs text-gray-500">
-                                                    Excel or CSV (max 50MB)
+                                                <p className="text-xs text-gray-500 mt-0.5">
+                                                    {currencyUnit === 'lakhs' && `Example: Enter 10.5 for ${currencySymbol}10.5 Lakhs (${currencySymbol}1,050,000)`}
+                                                    {currencyUnit === 'crores' && `Example: Enter 1.5 for ${currencySymbol}1.5 Crores (${currencySymbol}15,000,000)`}
+                                                    {currencyUnit === 'absolute' && `Example: Enter 50000 for ${currencySymbol}50,000`}
+                                                    {currencyUnit === 'millions' && `Example: Enter 0.5 for ${currencySymbol}0.5 Million (${currencySymbol}500,000)`}
                                                 </p>
                                             </div>
                                         </div>

@@ -28,11 +28,16 @@ import { useMutateUploadAopProject } from '@/src/features/capex/aop/api/useMutat
 import { toast } from 'sonner';
 import { AopUploadHistoryList } from '@/src/features/capex/aop/ui/AopUploadHistoryList';
 import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
+import { useCurrencyUnit, useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 
 export const AopMergedViewComponent = () => {
     const params = useParams();
     const playbookSlug = params?.playbookSlug as string;
     const { hasPermissions } = usePermissions();
+
+    // Get currency settings for upload guidance
+    const currencyUnit = useCurrencyUnit();
+    const currencySymbol = useCurrencySymbol();
 
     // Check if user has permission to upload/create projects
     const canUpload = hasPermissions('capex.project.create');
@@ -330,6 +335,18 @@ export const AopMergedViewComponent = () => {
                                                 <p className="text-xs text-muted-foreground mt-1">
                                                     Excel (.xlsx, .xls) or CSV (max 50MB)
                                                 </p>
+                                                {/* Currency unit guidance */}
+                                                <div className="mt-3 p-2 bg-muted/50 rounded border border-border">
+                                                    <p className="text-xs font-medium text-foreground">
+                                                        Your account uses <strong>{currencyUnit}</strong> format
+                                                    </p>
+                                                    <p className="text-xs text-muted-foreground mt-1">
+                                                        {currencyUnit === 'lakhs' && `Example: Enter 10.5 for ${currencySymbol}10.5 Lakhs (${currencySymbol}1,050,000)`}
+                                                        {currencyUnit === 'crores' && `Example: Enter 1.5 for ${currencySymbol}1.5 Crores (${currencySymbol}15,000,000)`}
+                                                        {currencyUnit === 'absolute' && `Example: Enter 50000 for ${currencySymbol}50,000`}
+                                                        {currencyUnit === 'millions' && `Example: Enter 0.5 for ${currencySymbol}0.5 Million (${currencySymbol}500,000)`}
+                                                    </p>
+                                                </div>
                                             </div>
                                         </div>
                                     </label>

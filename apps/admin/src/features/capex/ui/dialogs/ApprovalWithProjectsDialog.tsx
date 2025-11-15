@@ -18,8 +18,10 @@ import {
   Textarea,
   Alert,
   AlertDescription,
+  Input,
 } from '@synteraiq/design-system';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, Pencil, X } from 'lucide-react';
+import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 
 export interface ProjectSelection {
   project_id: string;
@@ -57,6 +59,7 @@ export const ApprovalWithProjectsDialog = ({
 }: ApprovalWithProjectsDialogProps) => {
   const [comment, setComment] = useState('');
   const [projectSelections, setProjectSelections] = useState<ProjectSelection[]>(initiatorSelections);
+  const currencySymbol = useCurrencySymbol();
 
   // Reset when dialog opens
   useEffect(() => {
@@ -85,7 +88,7 @@ export const ApprovalWithProjectsDialog = ({
   };
 
   const totalSelected = projectSelections.reduce((sum, sel) => sum + sel.amount, 0);
-  const isValid = totalSelected > 0; // Must have at least some allocation
+  const isValid = totalSelected > 0 && totalSelected <= shortfallAmount; // Must have allocation and not exceed shortfall
   const isExactMatch = Math.abs(totalSelected - shortfallAmount) < 0.01;
 
   return (
@@ -107,46 +110,95 @@ export const ApprovalWithProjectsDialog = ({
           <Alert className="bg-blue-50 border-blue-200">
             <AlertCircle className="h-4 w-4 text-blue-600" />
             <AlertDescription className="text-sm text-blue-800">
-              Review the initiator's budget allocation selections below. You can approve as-is or reject.
+              Review and adjust the budget allocation amounts below. You can edit the amounts before approving.
             </AlertDescription>
           </Alert>
 
           {/* Display Initiator's Selections */}
           <div className="space-y-3">
             <div>
-              <h3 className="text-sm font-semibold mb-2">Initiator's Budget Allocation</h3>
+              <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
+                <Pencil className="h-4 w-4 text-blue-600" />
+                Budget Allocation (Editable)
+              </h3>
               <p className="text-xs text-muted-foreground mb-3">
-                The initiator has selected the following projects for budget allocation:
+                Review and adjust the amounts as needed. Changes will be reflected in the approval.
               </p>
             </div>
 
             {projectSelections.length > 0 ? (
               <div className="space-y-2">
-                {projectSelections.map((selection) => (
-                  <div key={selection.project_id} className="flex items-center justify-between p-3 border rounded-md bg-gray-50">
-                    <div className="flex-1">
-                      <p className="text-sm font-medium">{selection.project_name}</p>
-                      <p className="text-xs text-muted-foreground">Project ID: {selection.project_id}</p>
+                {projectSelections.map((selection, index) => (
+                  <div key={selection.project_id} className="flex items-center gap-2 p-3 border rounded-md bg-white hover:bg-gray-50 transition-colors">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">{selection.project_name}</p>
+                      <p className="text-xs text-muted-foreground">Project ID: {selection.project_id.slice(0, 8)}...</p>
                     </div>
-                    <div className="text-right">
-                      <p className="text-sm font-semibold">₹{(selection.amount / 100000).toFixed(2)}L</p>
+                    <div className="flex items-center gap-2">
+                      <Label htmlFor={`amount-${index}`} className="text-xs text-muted-foreground whitespace-nowrap">
+                        Amount (Lacs):
+                      </Label>
+                      <Input
+                        id={`amount-${index}`}
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={selection.amount}
+                        onChange={(e) => {
+                          const newAmount = parseFloat(e.target.value) || 0;
+                          const updatedSelections = [...projectSelections];
+                          updatedSelections[index] = {
+                            ...selection,
+                            amount: newAmount,
+                          };
+                          setProjectSelections(updatedSelections);
+                        }}
+                        className="w-32 h-9 text-sm text-right font-semibold"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          const updatedSelections = projectSelections.filter((_, i) => i !== index);
+                          setProjectSelections(updatedSelections);
+                        }}
+                        className="h-8 w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50"
+                        title="Remove this project"
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
                     </div>
                   </div>
                 ))}
 
                 {/* Total */}
-                <div className="flex items-center justify-between p-3 border-t-2 border-gray-300 pt-3 mt-2">
+                <div className="flex items-center justify-between p-3 border-t-2 border-gray-300 pt-3 mt-2 bg-gray-50">
                   <p className="text-sm font-semibold">Total Allocation</p>
-                  <p className="text-sm font-bold">₹{(totalSelected / 100000).toFixed(2)}L</p>
+                  <p className={`text-sm font-bold ${isExactMatch ? 'text-green-700' : 'text-orange-700'}`}>
+                    {currencySymbol}{totalSelected}L
+                  </p>
                 </div>
 
                 {/* Shortfall comparison */}
-                <div className="text-xs text-muted-foreground">
-                  Required: ₹{(shortfallAmount / 100000).toFixed(2)}L
-                  {!isExactMatch && (
-                    <span className="ml-2 text-orange-600 font-medium">
-                      (Partial allocation - remaining will go to SPG)
+                <div className="space-y-2 p-3 bg-gray-50 rounded-md border">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-muted-foreground">Required Amount:</span>
+                    <span className="font-semibold">{currencySymbol}{shortfallAmount}L</span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-muted-foreground">Your Allocation:</span>
+                    <span className={`font-semibold ${isExactMatch ? 'text-green-700' : 'text-orange-700'}`}>
+                      {currencySymbol}{totalSelected}L
                     </span>
+                  </div>
+                  {!isExactMatch && totalSelected < shortfallAmount && (
+                    <div className="flex items-center justify-between text-xs pt-2 border-t">
+                      <span className="text-orange-700 font-medium">Remaining (will go to SPG):</span>
+                      <span className="text-orange-700 font-bold">
+                        {currencySymbol}{shortfallAmount - totalSelected}L
+                      </span>
+                    </div>
                   )}
                 </div>
               </div>
@@ -190,8 +242,9 @@ export const ApprovalWithProjectsDialog = ({
             onClick={handleSubmit}
             disabled={!isValid || isSubmitting}
             className="h-9 text-sm"
+            title={!isValid && totalSelected > shortfallAmount ? 'Total allocation exceeds required amount' : !isValid ? 'Please allocate at least some amount' : ''}
           >
-            {isSubmitting ? 'Submitting...' : isExactMatch ? `Approve & Allocate (Full)` : `Approve & Allocate (Partial)`}
+            {isSubmitting ? 'Submitting...' : isExactMatch ? `Approve & Allocate (Full)` : totalSelected > 0 ? `Approve & Allocate (Partial)` : 'Approve & Allocate'}
           </Button>
         </DialogFooter>
       </DialogContent>

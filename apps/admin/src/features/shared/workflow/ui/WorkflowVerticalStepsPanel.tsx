@@ -609,7 +609,7 @@ export const WorkflowVerticalStepsPanel = ({
                                                     }
                                                     // Pass stepAction from metadata to show correct form (HOD vs SPG)
                                                     const stepAction = step.context?.config?.data?.metadata?.cross_util_action || '';
-                                                    const url = `/${accountSlug}/finance/capex/cross-utilization/${crossUtilRequestId}?stepAction=${stepAction}&stepId=${step.id}`;
+                                                    const url = `/${accountSlug}/playbooks/capex/cross-utilization/${crossUtilRequestId}?stepAction=${stepAction}&stepId=${step.id}`;
                                                     router.push(url);
                                                 }}
                                                 className="h-6 px-2 text-xs text-amber-600 hover:text-amber-700 gap-1 border border-amber-200 bg-amber-50 hover:bg-amber-100"

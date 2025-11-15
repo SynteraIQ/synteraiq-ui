@@ -1,16 +1,38 @@
 /**
  * Format Utilities
- * 
+ *
  * Formatting helpers for currency, numbers, dates, etc.
  */
 
+export interface CurrencyFormatOptions {
+  currency?: string;        // Currency code (default: 'INR')
+  currencySymbol?: string;  // Currency symbol (default: '₹')
+  locale?: string;          // Locale for formatting (default: 'en-IN')
+}
+
 /**
- * Format currency in INR
+ * Format currency with dynamic currency support
+ *
+ * @param amount - Amount to format
+ * @param options - Currency formatting options
+ * @returns Formatted currency string
+ *
+ * @example
+ * formatCurrency(1000000) // "₹10,00,000" (INR default)
+ * formatCurrency(1000000, { currency: 'USD', locale: 'en-US' }) // "$1,000,000"
  */
-export const formatCurrency = (amount: number): string => {
-  return new Intl.NumberFormat('en-IN', {
+export const formatCurrency = (
+  amount: number,
+  options: CurrencyFormatOptions = {}
+): string => {
+  const {
+    currency = 'INR',
+    locale = 'en-IN',
+  } = options;
+
+  return new Intl.NumberFormat(locale, {
     style: 'currency',
-    currency: 'INR',
+    currency,
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(amount);

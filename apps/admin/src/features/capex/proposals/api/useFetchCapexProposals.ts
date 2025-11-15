@@ -65,5 +65,26 @@ export const useFetchCapexProposals = (params: FetchCapexProposalsParams = {}) =
       // Use standardized parser
       return parseListResponse<Proposal>(result, page, page_size);
     },
+
+    // Smart polling for active proposals
+    refetchInterval: (query) => {
+      const data = query.state.data;
+
+      // Check if any proposals are in active states
+      const hasActiveProposals = data?.items?.some(proposal => {
+        const status = proposal.status;
+        return status === 'submitted' ||
+               status === 'pending_approval' ||
+               status === 'in_review' ||
+               status === 'in_progress' ||
+               status === 'on_hold';
+      });
+
+      // Poll every 3 seconds if active, otherwise stop
+      return hasActiveProposals ? 3000 : false;
+    },
+
+    // Keep previous data while fetching to prevent flickering
+    placeholderData: (previousData) => previousData,
   });
 };

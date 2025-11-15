@@ -2,10 +2,16 @@
  * Message handlers for CapEx Chat System
  * Extracted from useCapexChat.ts for better organization
  * Contains all the specific message processing logic
+ *
+ * NOTE: This file contains mock/demo data with hardcoded currency values.
+ * The DEMO_CURRENCY constant is used for all mock data examples.
  */
 
 import { ChatTurnResponse, ChatTurnArgs, MESSAGE_PATTERNS } from './chat-types';
 import { ChatComponents, CommonActions } from './chat-components';
+
+// Demo/Mock data currency - used for all example values in mock responses
+const DEMO_CURRENCY = '₹'; // Intentionally hardcoded for demo consistency
 
 export class MessageHandlers {
   

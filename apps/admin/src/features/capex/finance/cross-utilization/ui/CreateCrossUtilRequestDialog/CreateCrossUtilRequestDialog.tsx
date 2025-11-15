@@ -23,6 +23,7 @@ import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
 import { useCreateCrossUtilRequest } from '../../api/useCreateCrossUtilRequest';
 import { formatCurrency } from '@/src/shared/utils/format';
 import type { EntityType, CrossUtilizationType } from '../../model/types';
+import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 
 interface CreateCrossUtilRequestDialogProps {
   isOpen: boolean;
@@ -56,6 +57,7 @@ export const CreateCrossUtilRequestDialog = ({
   const router = useRouter();
   const { slug } = useRequiredSlug();
   const createMutation = useCreateCrossUtilRequest();
+  const currencySymbol = useCurrencySymbol();
 
   const [type, setType] = useState<CrossUtilizationType>('internal');
   const [requestedAmount, setRequestedAmount] = useState(suggestedAmount?.toString() || '');
@@ -169,7 +171,7 @@ export const CreateCrossUtilRequestDialog = ({
             </Label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
-                ₹
+                {currencySymbol}
               </span>
               <Input
                 id="requested-amount"

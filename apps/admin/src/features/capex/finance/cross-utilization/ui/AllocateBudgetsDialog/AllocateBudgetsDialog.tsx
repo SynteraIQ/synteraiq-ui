@@ -22,6 +22,7 @@ import { useFetchAvailableBudgets } from '../../api/useFetchAvailableBudgets';
 import { useAllocateBudgets } from '../../api/useAllocateBudgets';
 import { BudgetSourceSelector } from '../BudgetSourceSelector/BudgetSourceSelector';
 import type { CrossUtilizationRequest, BudgetAllocation } from '../../model/types';
+import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 
 interface AllocateBudgetsDialogProps {
   isOpen: boolean;
@@ -36,6 +37,7 @@ export const AllocateBudgetsDialog = ({
   request,
   onSuccess,
 }: AllocateBudgetsDialogProps) => {
+  const currencySymbol = useCurrencySymbol();
   const [searchQuery, setSearchQuery] = useState('');
   const [allocations, setAllocations] = useState<Record<string, number>>({});
 
@@ -43,7 +45,7 @@ export const AllocateBudgetsDialog = ({
   const { data: budgets = [], isLoading } = useFetchAvailableBudgets({
     filters: {
       workspace_id: request.workspace_id,
-      min_available: 1000, // At least ₹1,000 available
+      min_available: 1000, // At least {currencySymbol}1,000 available
     },
     enabled: isOpen,
   });

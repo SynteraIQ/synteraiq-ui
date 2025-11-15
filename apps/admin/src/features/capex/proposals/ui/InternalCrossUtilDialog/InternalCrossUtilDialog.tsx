@@ -22,6 +22,7 @@ import {
   AlertDescription,
 } from '@synteraiq/design-system';
 import { CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
+import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 
 export interface InternalProjectSelection {
   project_id: string;
@@ -53,6 +54,7 @@ export const InternalCrossUtilDialog = ({
   shortfallAmount,
   onConfirm,
 }: InternalCrossUtilDialogProps) => {
+  const currencySymbol = useCurrencySymbol();
   const [selections, setSelections] = useState<Map<string, InternalProjectSelection>>(new Map());
 
   console.log('🔍 Internal Dialog - Projects:', {
@@ -239,7 +241,7 @@ export const InternalCrossUtilDialog = ({
                               {project.project_no}
                             </span>
                             <span className="text-xs font-medium text-green-700">
-                              Available: {project.total_available_display || '₹0'}
+                              Available: {project.total_available_display || `${currencySymbol}0`}
                             </span>
                           </div>
 
@@ -260,7 +262,7 @@ export const InternalCrossUtilDialog = ({
                                 placeholder="0.0"
                               />
                               <span className="text-xs text-muted-foreground">
-                                L (max: {project.total_available_display || '₹0'})
+                                L (max: {project.total_available_display || `${currencySymbol}0`})
                               </span>
                             </div>
                           )}

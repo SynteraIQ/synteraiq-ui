@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { Button, Input, Badge } from '@synteraiq/design-system';
 import { Plus, Trash2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useFetchProjectsWithBudget } from '@/src/features/capex/proposals/api/useFetchProjectsWithBudget';
+import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 
 /**
  * Preview formatter for user input only (NOT for stored/calculated values)
@@ -50,6 +51,7 @@ export const ProjectAllocationForm = ({
   const params = useParams();
   const playbookSlug = (params?.playbookSlug as string) || 'capex';
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+  const currencySymbol = useCurrencySymbol();
 
   const [allocations, setAllocations] = useState<ProjectAllocation[]>([]);
 
@@ -178,7 +180,7 @@ export const ProjectAllocationForm = ({
               <option value="">Select project...</option>
               {projects.map((project) => (
                 <option key={project.id} value={project.id}>
-                  {project.name} ({project.total_available_display || '₹0'})
+                  {project.name} ({project.total_available_display || `${currencySymbol}0`})
                 </option>
               ))}
             </select>

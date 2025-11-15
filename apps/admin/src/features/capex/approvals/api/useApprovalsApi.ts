@@ -119,9 +119,9 @@ const convertApprovalListItem = (item: any): Approval => {
       category: item.category || '',
       category_display: item.category_label || '',
       budget_available: 0,
-      budget_available_display: '₹0',
+      budget_available_display: 'N/A',
       budget_requested: item.amount || 0,
-      budget_requested_display: item.amount_display || '₹0',
+      budget_requested_display: item.amount_display,
       aop_project_id: item.aop_project_id,
       aop_project_name: item.aop_project_name,
       aop_project_no: item.aop_project_no,
@@ -224,6 +224,25 @@ export const useApprovalList = (params: ApprovalsListParams = {}) => {
         items
       };
     },
+
+    // Smart polling for pending approvals
+    refetchInterval: (query) => {
+      const data = query.state.data;
+
+      // Check if any approvals are pending action
+      const hasPendingApprovals = data?.items?.some(approval => {
+        const status = approval.status as string;
+        return status === 'pending' ||
+               status === 'pending_approval' ||
+               status === 'submitted' ||
+               status === 'on_hold' ||
+               status === 'onhold';
+      });
+
+      // Poll every 3 seconds if pending, otherwise stop
+      return hasPendingApprovals ? 3000 : false;
+    },
+
     placeholderData: (previousData) => previousData, // Keep previous data while fetching new page
   });
 };

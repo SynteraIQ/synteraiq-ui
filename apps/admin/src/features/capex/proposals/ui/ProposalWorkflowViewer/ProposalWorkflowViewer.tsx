@@ -6,6 +6,7 @@ import { TrendingUp, Loader2, GitBranch, FileText, Calendar, IndianRupee } from 
 import { useFetchCapexProposals } from '@/src/features/capex/proposals/api/useFetchCapexProposals';
 import { useFetchProposalWorkflow } from '@/src/features/capex/proposals/api/useFetchProposalWorkflow';
 import { Proposal } from '@/src/features/capex/proposals/model/types';
+import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 
 interface ProposalWorkflowViewerProps {
   onViewWorkflow?: (proposalId: string, proposalName: string) => void;
@@ -15,6 +16,7 @@ interface ProposalWorkflowViewerProps {
 }
 
 export function ProposalWorkflowViewer({ onViewWorkflow, initialProposalName, conversationalMode = false, askMode = false }: ProposalWorkflowViewerProps) {
+  const currencySymbol = useCurrencySymbol();
   const [selectedProposalId, setSelectedProposalId] = useState<string>('');
   const [showWorkflow, setShowWorkflow] = useState(conversationalMode);
 
@@ -248,7 +250,7 @@ export function ProposalWorkflowViewer({ onViewWorkflow, initialProposalName, co
                         <span className="font-medium">{proposal.name}</span>
                         <div className="flex items-center gap-2 mt-1">
                           <span className="text-xs text-muted-foreground">
-                            ₹{proposal.amount?.toLocaleString('en-IN')}
+                            {currencySymbol}{proposal.amount?.toLocaleString('en-IN')}
                           </span>
                           <span className="text-xs px-2 py-0.5 bg-secondary rounded">
                             {proposal.status}

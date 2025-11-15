@@ -5,21 +5,23 @@ import { Button, Card, Select, SelectContent, SelectItem, SelectTrigger, SelectV
 import { FileText, Loader2, ArrowRight } from 'lucide-react';
 import { useFetchCapexProposals } from '@/src/features/capex/proposals/api/useFetchCapexProposals';
 import { useChat } from '@synteraiq/design-system';
+import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 
 interface ProposalDocSelectorProps {
   onProposalSelect?: (proposalId: string, proposalName: string) => void;
 }
 
 export function ProposalDocSelector({ onProposalSelect }: ProposalDocSelectorProps) {
+  const currencySymbol = useCurrencySymbol();
   const [selectedProposalId, setSelectedProposalId] = useState<string>('');
   const [isGenerating, setIsGenerating] = useState(false);
-  
+
   // Fetch proposals for dropdown
   const { data: proposalsResponse, isLoading } = useFetchCapexProposals({
     page: 1,
     page_size: 100
   });
-  
+
   const proposals = proposalsResponse?.items || [];
   const { sendMessage } = useChat();
 
@@ -30,7 +32,7 @@ export function ProposalDocSelector({ onProposalSelect }: ProposalDocSelectorPro
       const proposal = proposals.find(p => p.id === selectedProposalId);
       if (proposal) {
         // Send to backend with proposal information
-        const prompt = `Generate proposal document for: ${proposal.name}, Amount: ₹${proposal.amount?.toLocaleString('en-IN')}, Status: ${proposal.status_display || proposal.status}`;
+        const prompt = `Generate proposal document for: ${proposal.name}, Amount: ${currencySymbol}${proposal.amount?.toLocaleString('en-IN')}, Status: ${proposal.status_display || proposal.status}`;
         await sendMessage(prompt);
         
         // Callback if provided
@@ -71,7 +73,7 @@ export function ProposalDocSelector({ onProposalSelect }: ProposalDocSelectorPro
                   <div className="flex flex-col items-start">
                     <span className="font-medium">{proposal.name}</span>
                     <span className="text-xs text-muted-foreground">
-                      ₹{proposal.amount?.toLocaleString('en-IN')} • {proposal.status_display || proposal.status}
+                      {currencySymbol}{proposal.amount?.toLocaleString('en-IN')} • {proposal.status_display || proposal.status}
                     </span>
                   </div>
                 </SelectItem>

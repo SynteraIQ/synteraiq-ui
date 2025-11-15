@@ -1,18 +1,24 @@
 /**
  * CapEx Chat Hook - Refactored to use modular components
  * Uses extracted API, types, and handlers for better maintainability
+ *
+ * NOTE: This file contains mock/demo data with hardcoded currency values.
+ * The DEMO_CURRENCY constant is used for all mock data examples.
  */
 
 import { useMutation } from '@tanstack/react-query';
 import { chatAPI as baseChatAPI } from './chat-api';
 import { MessageHandlers } from './message-handlers';
-import { 
-  ChatTurnResponse, 
-  ChatTurnArgs, 
-  ChatActionArgs, 
+import {
+  ChatTurnResponse,
+  ChatTurnArgs,
+  ChatActionArgs,
   UiComponent,
-  CHAT_CONFIG 
+  CHAT_CONFIG
 } from './chat-types';
+
+// Demo/Mock data currency - used for all example values in mock responses
+const DEMO_CURRENCY = '₹'; // Intentionally hardcoded for demo consistency
 
 /**
  * Enhanced mock implementation using modular message handlers

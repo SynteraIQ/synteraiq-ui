@@ -10,6 +10,7 @@ import { useParams } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, Checkbox, Input, Label, Alert, AlertDescription } from '@synteraiq/design-system';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { useFetchProjectsWithBudget } from '../../api/useFetchProjectsWithBudget';
+import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 
 export interface ProjectSelection {
   project_id: string;
@@ -47,6 +48,7 @@ export const InternalProjectSelector = ({
   const params = useParams();
   const playbookSlug = (params?.playbookSlug as string) || 'capex';
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+  const currencySymbol = useCurrencySymbol();
 
   const { data: projects, isLoading } = useFetchProjectsWithBudget({
     playbookSlug,
@@ -206,7 +208,7 @@ export const InternalProjectSelector = ({
                     {project.name}
                   </Label>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    {project.project_no} • Available: {project.total_available_display || '₹0'}
+                    {project.project_no} • Available: {project.total_available_display || `${currencySymbol}0`}
                   </p>
 
                   {isSelected && (
@@ -225,7 +227,7 @@ export const InternalProjectSelector = ({
                         placeholder="Amount"
                       />
                       <span className="text-xs text-muted-foreground">
-                        (max: {project.total_available_display || '₹0'})
+                        (max: {project.total_available_display || `${currencySymbol}0`})
                       </span>
                     </div>
                   )}

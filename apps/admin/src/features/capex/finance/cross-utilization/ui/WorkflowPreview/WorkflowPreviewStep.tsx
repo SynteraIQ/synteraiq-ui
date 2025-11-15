@@ -11,6 +11,7 @@ import { CheckCircle2, Circle, Clock, XCircle, User, Users, AlertCircle, Chevron
 import { WorkflowStep, WorkflowSubstep } from '../../api/useFetchWorkflowPreview';
 import { Badge } from '@synteraiq/design-system';
 import { useState } from 'react';
+import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 
 interface WorkflowPreviewStepProps {
   step: WorkflowStep;
@@ -18,6 +19,7 @@ interface WorkflowPreviewStepProps {
 }
 
 export const WorkflowPreviewStep = ({ step, isCurrentStep }: WorkflowPreviewStepProps) => {
+  const currencySymbol = useCurrencySymbol();
   const [isExpanded, setIsExpanded] = useState(isCurrentStep || false);
 
   const getStatusIcon = (status: string) => {
@@ -199,7 +201,7 @@ export const WorkflowPreviewStep = ({ step, isCurrentStep }: WorkflowPreviewStep
                       </div>
                       {substep.amount && (
                         <div className="text-gray-600 dark:text-gray-400">
-                          Amount: ₹{typeof substep.amount === 'number' ? substep.amount.toLocaleString() : substep.amount}
+                          Amount: {currencySymbol}{typeof substep.amount === 'number' ? substep.amount.toLocaleString() : substep.amount}
                         </div>
                       )}
                       {substep.projects && substep.projects.length > 0 && (

@@ -6,12 +6,14 @@ import { Download, Loader2, Archive, FileText, Paperclip } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useFetchCapexProposals } from '@/src/features/capex/proposals/api/useFetchCapexProposals';
 import { downloadProposalAttachments } from '@/src/shared/utils/proposal-download-utils';
+import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 
 interface ProposalAttachmentsDownloaderProps {
   onDownload?: (proposalId: string, proposalName: string) => void;
 }
 
 export function ProposalAttachmentsDownloader({ onDownload }: ProposalAttachmentsDownloaderProps) {
+  const currencySymbol = useCurrencySymbol();
   const params = useParams();
   const playbookSlug = (params?.playbookSlug as string) || 'capex';
   const [selectedProposalId, setSelectedProposalId] = useState<string>('');
@@ -85,7 +87,7 @@ export function ProposalAttachmentsDownloader({ onDownload }: ProposalAttachment
                     <span className="font-medium">{proposal.name}</span>
                     <div className="flex items-center gap-2 mt-1">
                       <span className="text-xs text-muted-foreground">
-                        ₹{proposal.amount?.toLocaleString('en-IN')}
+                        {currencySymbol}{proposal.amount?.toLocaleString('en-IN')}
                       </span>
                       <Badge variant="secondary" className="text-xs">
                         {proposal.status}

@@ -8,6 +8,7 @@ import React, { useState } from "react";
 import { ProposalBadge } from "../ProposalBadge";
 import { toast } from "sonner";
 import { useMutateDeleteProposal } from "../../api/useMutateDeleteProposal";
+import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 
 interface ProposalsListProps {
   proposals?: Proposal[];
@@ -30,6 +31,7 @@ export function ProposalsList({
   additionalActions
 }: ProposalsListProps) {
 
+  const currencySymbol = useCurrencySymbol();
   const router = useRouter();
   const params = useParams();
   const { sendMessage, setIsOpen, setIsFloating } = useChat();
@@ -141,7 +143,7 @@ export function ProposalsList({
       label: 'Amount',
       render: (proposal: Proposal) => (
         <span className="text-sm font-medium text-foreground">
-          {proposal.amount_display || proposal.amountDisplay || proposal.budgetDisplay || '₹0'}
+          {proposal.amount_display || proposal.amountDisplay || proposal.budgetDisplay || `${currencySymbol}0`}
         </span>
       )
     },

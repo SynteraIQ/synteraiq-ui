@@ -4,6 +4,7 @@ import { Badge, Button, Card, ScrollArea } from '@synteraiq/design-system';
 import { X, Calendar, User, DollarSign, AlertCircle, Clock, TrendingUp, FileText } from 'lucide-react';
 import type { Node } from '@xyflow/react';
 import { cn } from '@synteraiq/design-system';
+import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 
 interface CapexWorkflowStepDetailsProps {
     node: Node | null;
@@ -22,6 +23,7 @@ interface CapexWorkflowStepDetailsProps {
  * - Approval notes
  */
 export function CapexWorkflowStepDetails({ node, executionData, onClose }: CapexWorkflowStepDetailsProps) {
+    const currencySymbol = useCurrencySymbol();
     console.log('executionData', executionData, node);
     if (!node || !executionData) {
         return null;
@@ -257,7 +259,7 @@ export function CapexWorkflowStepDetails({ node, executionData, onClose }: Capex
                                 <div>
                                     <p className="text-xs text-muted-foreground">Amount</p>
                                     <p className="text-lg font-bold text-primary">
-                                        {amount_display || `₹${amount?.toLocaleString('en-IN')}`}
+                                        {amount_display || `${currencySymbol}${amount?.toLocaleString('en-IN')}`}
                                     </p>
                                 </div>
                             )}

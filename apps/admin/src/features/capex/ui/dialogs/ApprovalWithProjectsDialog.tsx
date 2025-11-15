@@ -21,6 +21,7 @@ import {
   Input,
 } from '@synteraiq/design-system';
 import { AlertCircle, Pencil, X } from 'lucide-react';
+import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 
 export interface ProjectSelection {
   project_id: string;
@@ -58,6 +59,7 @@ export const ApprovalWithProjectsDialog = ({
 }: ApprovalWithProjectsDialogProps) => {
   const [comment, setComment] = useState('');
   const [projectSelections, setProjectSelections] = useState<ProjectSelection[]>(initiatorSelections);
+  const currencySymbol = useCurrencySymbol();
 
   // Reset when dialog opens
   useEffect(() => {
@@ -174,7 +176,7 @@ export const ApprovalWithProjectsDialog = ({
                 <div className="flex items-center justify-between p-3 border-t-2 border-gray-300 pt-3 mt-2 bg-gray-50">
                   <p className="text-sm font-semibold">Total Allocation</p>
                   <p className={`text-sm font-bold ${isExactMatch ? 'text-green-700' : 'text-orange-700'}`}>
-                    ₹{totalSelected}L
+                    {currencySymbol}{totalSelected}L
                   </p>
                 </div>
 
@@ -182,19 +184,19 @@ export const ApprovalWithProjectsDialog = ({
                 <div className="space-y-2 p-3 bg-gray-50 rounded-md border">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-muted-foreground">Required Amount:</span>
-                    <span className="font-semibold">₹{shortfallAmount}L</span>
+                    <span className="font-semibold">{currencySymbol}{shortfallAmount}L</span>
                   </div>
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-muted-foreground">Your Allocation:</span>
                     <span className={`font-semibold ${isExactMatch ? 'text-green-700' : 'text-orange-700'}`}>
-                      ₹{totalSelected}L
+                      {currencySymbol}{totalSelected}L
                     </span>
                   </div>
                   {!isExactMatch && totalSelected < shortfallAmount && (
                     <div className="flex items-center justify-between text-xs pt-2 border-t">
                       <span className="text-orange-700 font-medium">Remaining (will go to SPG):</span>
                       <span className="text-orange-700 font-bold">
-                        ₹{shortfallAmount - totalSelected}L
+                        {currencySymbol}{shortfallAmount - totalSelected}L
                       </span>
                     </div>
                   )}

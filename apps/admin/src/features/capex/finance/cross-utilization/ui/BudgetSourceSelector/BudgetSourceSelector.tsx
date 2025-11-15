@@ -11,6 +11,7 @@ import { Checkbox, Input, Label } from '@synteraiq/design-system';
 import { DollarSign, Folder, Building2 } from 'lucide-react';
 import { formatCurrency } from '@/src/shared/utils/format';
 import type { BudgetAllocation } from '../../model/types';
+import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 
 interface BudgetSourceSelectorProps {
   budget: BudgetAllocation;
@@ -33,6 +34,7 @@ export const BudgetSourceSelector = ({
   onAllocate,
   maxAmount,
 }: BudgetSourceSelectorProps) => {
+  const currencySymbol = useCurrencySymbol();
   const [localAmount, setLocalAmount] = useState(allocatedAmount.toString());
   const isSelected = allocatedAmount > 0;
 
@@ -112,7 +114,7 @@ export const BudgetSourceSelector = ({
               </Label>
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
-                  ₹
+                  {currencySymbol}
                 </span>
                 <Input
                   id={`amount-${budget.id}`}

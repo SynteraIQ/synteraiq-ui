@@ -3,6 +3,7 @@ import { AutofillResult, useHandleSmartAutoFill } from '@/src/features/capex/pro
 import { proposalFormSchema, ProposalFormValues } from "@/src/features/capex/proposals/model/zod-schemas";
 import { useFetchDepartments } from '@/src/features/shared/departments/api/useFetchDepartments';
 import { usePlaybooks } from '@/src/shared/hooks/usePlaybooks';
+import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Attachment, AutofillFieldGroup, AutoResizeTextarea, Button, Description, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, FileUpload, filterEmptyStrings, Input, Select, SelectOption, Textarea } from "@synteraiq/design-system";
@@ -85,6 +86,7 @@ export const FormProposal = ({
     // Fetch departments for department selector
     const { data: departmentsResponse, isLoading: isLoadingDepartments } = useFetchDepartments()
     const departments = departmentsResponse?.items || []
+    const currencySymbol = useCurrencySymbol();
     const [isLoading, setIsLoading] = useState(false)
     const [isAutofilling, setIsAutofilling] = useState(false)
     const [autofillFieldData, setAutofillFieldData] = useState<Record<string, AutofillFieldGroupData>>({})
@@ -493,7 +495,7 @@ export const FormProposal = ({
 
         const options = filteredProjects.map(project => {
             // Backend MUST send total_budget_display - no frontend formatting
-            const budgetDisplay = project.total_budget_display || project.budgetDisplay || '₹0';
+            const budgetDisplay = project.total_budget_display || project.budgetDisplay || `${currencySymbol}0`;
             return {
                 value: project.id,
                 label: `${project.name} - ${project.project_no} (Budget: ${budgetDisplay})`
@@ -1185,7 +1187,7 @@ export const FormProposal = ({
                                     const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
                                     if (selectedProject) {
                                         // Show AVAILABLE budget, not total budget
-                                        return selectedProject.total_available_display || '₹0';
+                                        return selectedProject.total_available_display || `${currencySymbol}0`;
                                     }
                                     return '';
                                 })()}

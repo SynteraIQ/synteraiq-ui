@@ -5,22 +5,24 @@ import { Button, Card, Select, SelectContent, SelectItem, SelectTrigger, SelectV
 import { Download, Loader2, FileText, FileImage } from 'lucide-react';
 import { useFetchCapexProposals } from '@/src/features/capex/proposals/api/useFetchCapexProposals';
 import { useChat } from '@synteraiq/design-system';
+import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 
 interface ProposalDownloaderProps {
   onDownload?: (proposalId: string, proposalName: string, format: string) => void;
 }
 
 export function ProposalDownloader({ onDownload }: ProposalDownloaderProps) {
+  const currencySymbol = useCurrencySymbol();
   const [selectedProposalId, setSelectedProposalId] = useState<string>('');
   const [selectedFormat, setSelectedFormat] = useState<string>('pdf');
   const [isDownloading, setIsDownloading] = useState(false);
-  
+
   // Fetch proposals for dropdown
   const { data: proposalsResponse, isLoading } = useFetchCapexProposals({
     page: 1,
     page_size: 100
   });
-  
+
   const proposals = proposalsResponse?.items || [];
   const { sendMessage } = useChat();
 
@@ -37,7 +39,7 @@ export function ProposalDownloader({ onDownload }: ProposalDownloaderProps) {
       const proposal = proposals.find(p => p.id === selectedProposalId);
       if (proposal) {
         // Send to backend with proposal and format information
-        const prompt = `Download proposal details: ${proposal.name}, Format: ${selectedFormat.toUpperCase()}, Amount: ₹${proposal.amount?.toLocaleString('en-IN')}, Status: ${proposal.status_display || proposal.status}`;
+        const prompt = `Download proposal details: ${proposal.name}, Format: ${selectedFormat.toUpperCase()}, Amount: ${currencySymbol}${proposal.amount?.toLocaleString('en-IN')}, Status: ${proposal.status_display || proposal.status}`;
         await sendMessage(prompt);
         
         // Callback if provided
@@ -80,7 +82,7 @@ export function ProposalDownloader({ onDownload }: ProposalDownloaderProps) {
                   <div className="flex flex-col items-start">
                     <span className="font-medium">{proposal.name}</span>
                     <span className="text-xs text-muted-foreground">
-                      ₹{proposal.amount?.toLocaleString('en-IN')} • {proposal.status_display || proposal.status}
+                      {currencySymbol}{proposal.amount?.toLocaleString('en-IN')} • {proposal.status_display || proposal.status}
                     </span>
                   </div>
                 </SelectItem>

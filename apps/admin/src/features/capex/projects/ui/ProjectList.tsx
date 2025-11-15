@@ -2,6 +2,7 @@ import { AopProject } from '@/src/features/capex/projects/model/types';
 import { Badge, getStatusBadgeVariant, type SemanticStatus, linearTokens, LinearTable, LinearTableColumn } from "@synteraiq/design-system";
 import { FolderOpen } from 'lucide-react';
 import React from 'react';
+import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 
 interface ProjectListProps {
     project?: AopProject[];
@@ -18,6 +19,7 @@ export function ProjectList({
 }: ProjectListProps) {
   // Ensure project is always an array
   const safeProjects = Array.isArray(project) ? project : [];
+  const currencySymbol = useCurrencySymbol();
 
   const columns: LinearTableColumn<AopProject>[] = [
     {
@@ -37,7 +39,7 @@ export function ProjectList({
       label: 'Planned',
       render: (project: AopProject) => (
         <span className="text-sm font-medium text-foreground">
-          {project.total_budget_display || project.budgetDisplay || '₹0'}
+          {project.total_budget_display || project.budgetDisplay || `${currencySymbol}0`}
         </span>
       )
     },
@@ -46,7 +48,7 @@ export function ProjectList({
       label: 'Allocated',
       render: (project: AopProject) => (
         <span className="text-sm font-medium text-orange-600">
-          {project.total_allocated_display || '₹0'}
+          {project.total_allocated_display || `${currencySymbol}0`}
         </span>
       )
     },
@@ -55,7 +57,7 @@ export function ProjectList({
       label: 'Available',
       render: (project: AopProject) => (
         <span className="text-sm font-medium text-green-600">
-          {project.total_available_display || '₹0'}
+          {project.total_available_display || `${currencySymbol}0`}
         </span>
       )
     },
@@ -64,7 +66,7 @@ export function ProjectList({
       label: 'Reserved',
       render: (project: AopProject) => (
         <span className="text-sm font-medium text-blue-600">
-          {project.total_reserved_display || '₹0'}
+          {project.total_reserved_display || `${currencySymbol}0`}
         </span>
       )
     },

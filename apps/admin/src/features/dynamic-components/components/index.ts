@@ -9,6 +9,8 @@ export { DynamicTable } from './DynamicTable';
 export { DynamicLayout } from './DynamicLayout';
 export { DynamicCard } from './DynamicCard';
 export { DynamicChart } from './DynamicChart';
+export { DepartmentBudgetSummary } from './DepartmentBudgetSummary';
+export { DynamicTableCard } from './common/DynamicTableCard';
 export { ProposalsTable } from './ProposalsTable';
 export { ProposalDetails } from './ProposalDetails';
 export { FormProposal } from './FormProposal';
@@ -24,6 +26,8 @@ export type {
   DynamicCardProgress,
 } from './DynamicCard';
 export type { DynamicChartProps, SupportedChartType } from './DynamicChart';
+export type { DepartmentBudgetSummaryProps } from './DepartmentBudgetSummary';
+export type { DynamicTableCardProps } from './common/DynamicTableCard';
 export type { ProposalsTableProps } from './ProposalsTable';
 export type { ProposalRecord } from './ProposalsTable/ProposalsTable.types';
 export type { ProposalDetailsProps } from './ProposalDetails/ProposalDetails.types';

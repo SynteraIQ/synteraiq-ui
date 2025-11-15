@@ -101,6 +101,10 @@ export function DynamicRenderer({ schema, index, onCallback }: DynamicRendererPr
     const enhancedProps = useMemo(() => {
         const props = { ...schema.props };
 
+        if (typeof props.status === 'undefined' && schema.status) {
+            props.status = schema.status;
+        }
+
         // If component has children schemas, render them recursively
         if (props.children && Array.isArray(props.children)) {
             props.children = props.children.map((childSchema: BaseComponentSchema, idx: number) => (
@@ -109,7 +113,7 @@ export function DynamicRenderer({ schema, index, onCallback }: DynamicRendererPr
         }
 
         return props;
-    }, [schema.props, onCallback]);
+    }, [schema.props, schema.status, onCallback]);
 
     // Render component with layout wrapper
     return (

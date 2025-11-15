@@ -1,6 +1,6 @@
 'use client';
 
-import { IQPanelView, PlaybookSubNavWithDropdown, getPlaybookColors, SubNavTabs, type SubNavTab } from '@synteraiq/design-system';
+import { IQPanelView, PlaybookSubNavWithDropdown, getPlaybookColors, SubNavTabs, type SubNavTab, useIqPanel } from '@synteraiq/design-system';
 import { useRouter, useParams, usePathname } from 'next/navigation';
 import { usePlaybookFromRoute } from '@/src/shared/hooks/usePlaybookFromRoute';
 import { getPlaybookSubMenuTabsV2 } from '@/src/config/playbook-navigation-v2';
@@ -24,17 +24,23 @@ interface PlaybookIQPanelViewProps {
  * Wrapper around IQPanelView that automatically injects the playbook submenu
  * as the first child, ensuring proper positioning and eliminating code duplication.
  */
-export const PlaybookIQPanelView = (props: PlaybookIQPanelViewProps) => {
+export const PlaybookIQPanelView = ({ children, ...panelProps }: PlaybookIQPanelViewProps) => {
   const router = useRouter();
   const pathname = usePathname();
   const params = useParams();
   const slug = params?.slug as string;
 
+  const { isShowingChat } = useIqPanel();
+
   const { playbook, playbookSlug } = usePlaybookFromRoute();
 
   // If no playbook, render without submenu
   if (!playbook) {
-    return <IQPanelView {...props} />;
+    return (
+      <IQPanelView {...panelProps}>
+        {children}
+      </IQPanelView>
+    );
   }
 
   const colors = getPlaybookColors(playbook.code.toLowerCase());
@@ -65,9 +71,9 @@ export const PlaybookIQPanelView = (props: PlaybookIQPanelViewProps) => {
   ];
 
   return (
-    <IQPanelView {...props}>
+      <IQPanelView {...panelProps}>
       {/* Horizontal submenu bar */}
-      {tabs.length > 0 && (
+      {!isShowingChat && tabs.length > 0 && (
         <PlaybookSubNavWithDropdown
           playbook={playbookInfo}
           tabs={tabs}
@@ -78,7 +84,7 @@ export const PlaybookIQPanelView = (props: PlaybookIQPanelViewProps) => {
       )}
 
       {/* Sub-navigation tabs (e.g., Budget → Allocations/Movements) */}
-      {showBudgetSubTabs && (
+      {!isShowingChat && showBudgetSubTabs && (
         <SubNavTabs
           tabs={budgetSubTabs}
           baseRoute={`${baseHref}/budget`}
@@ -88,7 +94,7 @@ export const PlaybookIQPanelView = (props: PlaybookIQPanelViewProps) => {
       )}
 
       {/* Actual content */}
-      {props.children}
+      {children}
     </IQPanelView>
   );
 };

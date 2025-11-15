@@ -83,7 +83,11 @@ export const ProposalsListViewComponent = () => {
     const canCreate = hasPermissions('capex.proposal.create');
 
     return (
-        <PlaybookIQPanelView quickActions={quickActions} sidebarTabs={sidebarTabs} inputPlaceholder="Ask about proposals, templates, workflows, or get best practices..." >
+        <PlaybookIQPanelView
+            quickActions={quickActions}
+            sidebarTabs={sidebarTabs}
+            inputPlaceholder="Ask about proposals, templates, workflows, or get best practices..."
+        >
             <ProposalsList
                 proposals={paginatedProposals}
                 selectedProposal={selectedProposal}

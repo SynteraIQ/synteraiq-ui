@@ -22,6 +22,19 @@ export interface LayoutConfig {
   className?: string;
 }
 
+export type DynamicComponentStatusState = 'loading' | 'empty' | 'error';
+
+export interface DynamicComponentStatus {
+  /** Current lifecycle state */
+  state: DynamicComponentStatusState;
+  /** Optional human-readable message */
+  message?: string;
+  /** Optional call-to-action label */
+  actionLabel?: string;
+  /** Optional call-to-action href */
+  actionHref?: string;
+}
+
 /**
  * Base component schema
  * All dynamic components must conform to this structure
@@ -35,6 +48,8 @@ export interface BaseComponentSchema {
   layout?: LayoutConfig;
   /** Component-specific props (defined per component type) */
   props: Record<string, any>;
+  /** Optional status metadata (loading/empty/error) */
+  status?: DynamicComponentStatus;
 }
 
 /**

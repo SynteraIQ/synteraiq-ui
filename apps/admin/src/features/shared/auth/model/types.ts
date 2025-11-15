@@ -159,6 +159,8 @@ export interface AccountSettings {
   currency_symbol: string;   // "₹" | "$" | "€" | "£"
   timezone: string;          // "Asia/Kolkata" | "America/New_York"
   locale: string;            // "en-IN" | "en-US"
+  number_format: string;     // "indian" | "international" | "absolute" (derived from currency)
+  currency_unit: string;     // "lakhs" | "absolute" | "millions" (derived from currency)
 }
 
 export interface User {

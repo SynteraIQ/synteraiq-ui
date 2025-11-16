@@ -22,7 +22,7 @@ import {
   DropdownMenuSeparator
 } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
-import { Edit, Trash2, MoreVertical, DollarSign } from 'lucide-react';
+import { Edit, Trash2, MoreVertical } from 'lucide-react';
 import { useFetchApprovalMatrices } from '@/src/features/capex/approval-matrix/api/useFetchApprovalMatrices';
 import { useDeleteApprovalMatrix } from '@/src/features/capex/approval-matrix/api/useDeleteApprovalMatrix';
 import { CreateApprovalMatrixDialog } from '@/src/features/capex/approval-matrix/ui/CreateApprovalMatrixDialog/CreateApprovalMatrixDialog';

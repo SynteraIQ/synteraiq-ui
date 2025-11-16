@@ -30,6 +30,8 @@ import { EditApprovalMatrixDialog } from '@/src/features/capex/approval-matrix/u
 import type { ApprovalMatrix } from '@/src/features/capex/approval-matrix/model/types';
 import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
 import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
+import { useCurrencyUnit } from '@/src/shared/hooks/useAccountSettings';
+import { formatNumberWithUnits, type NumberFormat } from '@/src/shared/utils/format';
 
 interface RouteParams {
   slug?: string;
@@ -49,6 +51,15 @@ export const ApprovalMatricesIQViewComponent = () => {
   const slug = params.slug as string;
   const playbookSlug = params.playbookSlug || 'capex';
   const workspaceSlug = params.workspaceSlug;
+
+  // Get currency unit setting
+  const currencyUnit = useCurrencyUnit();
+
+  // Map currency unit to number format
+  const numberFormat: NumberFormat = currencyUnit === 'lakhs' ? 'indian'
+    : currencyUnit === 'crores' ? 'indian'
+    : currencyUnit === 'millions' ? 'international'
+    : 'absolute';
 
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [matrixToEdit, setMatrixToEdit] = useState<ApprovalMatrix | null>(null);
@@ -108,14 +119,13 @@ export const ApprovalMatricesIQViewComponent = () => {
       label: 'Conditions',
       render: (matrix: ApprovalMatrix) => {
         const cond = matrix.conditions;
-        const amountMin = cond.amount_min ? `₹${Number(cond.amount_min).toLocaleString()}` : '₹0';
-        const amountMax = cond.amount_max ? `₹${Number(cond.amount_max).toLocaleString()}` : '∞';
+        const amountMin = cond.amount_min ? formatNumberWithUnits(Number(cond.amount_min), numberFormat, 2) : '0';
+        const amountMax = cond.amount_max ? formatNumberWithUnits(Number(cond.amount_max), numberFormat, 2) : '∞';
 
         return (
           <div className="space-y-1">
             <div className="flex items-center gap-1.5">
-              <DollarSign className="h-3 w-3 text-emerald-600 flex-shrink-0" />
-              <span className="font-mono text-xs">{amountMin} - {amountMax}</span>
+              <span className="font-mono text-xs text-muted-foreground">{amountMin} - {amountMax}</span>
             </div>
             {cond.workflow_type === 'cross_utilization' ? (
               <Badge variant="default" className="text-xs bg-purple-100 text-purple-700 hover:bg-purple-100">

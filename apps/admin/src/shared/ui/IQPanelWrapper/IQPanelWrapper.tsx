@@ -11,6 +11,7 @@ import { useMutateAskDocuments, useMutateAskQuestion } from '@/src/features/shar
 import { useHandlePanelNavigation } from '@/src/shared/ui/IQPanelWrapper/use-handle-panel-navigation';
 import { LeftNav } from '@/src/shared/ui/LeftNav/LeftNav';
 import { IQPanelProvider } from '@synteraiq/design-system';
+import { fetchClient } from '@/src/shared/utils/api-client';
 import { useRouter } from 'next/navigation';
 import React, { useCallback, useState } from 'react';
 
@@ -592,6 +593,35 @@ Document Reference: PROP-${Date.now()}`
         return data;
     };
 
+    const handleOpenContextSession = useCallback(async (params: {
+        context_type: string;
+        context_id: string;
+        title?: string;
+        metadata?: Record<string, unknown>;
+    }) => {
+        try {
+            const response = await fetchClient('/chat/context-session', {
+                method: 'POST',
+                body: JSON.stringify({
+                    context_type: params.context_type,
+                    context_id: params.context_id,
+                    title: params.title,
+                    metadata: params.metadata,
+                }),
+            });
+
+            if (!response.ok) {
+                throw new Error(`Failed to open context session: ${response.status}`);
+            }
+
+            const payload = await response.json();
+            return payload;
+        } catch (error) {
+            console.error('Failed to open context session', error);
+            throw error;
+        }
+    }, []);
+
     const onNavigate = (href: string) => {
         // Handle chat-related URLs contextually instead of navigating away
         if (href.includes('/chat')) {
@@ -613,6 +643,7 @@ Document Reference: PROP-${Date.now()}`
     return (
         <IQPanelProvider
             handleFetch={handleFetch}
+            handleOpenContextSession={handleOpenContextSession}
             onNavigate={onNavigate}
             onNewChat={handleNewChat} // Pass new chat handler to IQ Panel
             renderDynamicSchema={renderDynamicSchema}

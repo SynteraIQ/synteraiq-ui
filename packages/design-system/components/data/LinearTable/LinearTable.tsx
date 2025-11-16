@@ -1,6 +1,8 @@
 'use client';
 
 import React from 'react';
+import { RowChatTrigger } from '../../iq/row-chat/RowChatTrigger';
+import type { RowChatContext } from '../../iq/iq-panel/components/chat-context.types';
 
 export interface LinearTableColumn<T> {
   key: string;
@@ -28,6 +30,11 @@ export interface LinearTableProps<T> {
   renderRowExpanded?: (item: T) => React.ReactNode;
   // Header actions (e.g., buttons)
   headerActions?: React.ReactNode;
+  rowChat?: {
+    getContext: (item: T) => RowChatContext | null | undefined;
+    title?: string;
+    onOpen?: (item: T) => void;
+  };
 }
 
 
@@ -43,13 +50,13 @@ export function LinearTable<T>({
   searchPlaceholder,
   renderRowActions,
   renderRowExpanded,
-  headerActions
+  headerActions,
+  rowChat,
 }: LinearTableProps<T>) {
   void searchFields;
   void searchPlaceholder;
 
-
-
+  const totalColumnCount = columns.length + (rowChat ? 1 : 0) + (renderRowActions ? 1 : 0);
 
   return (
     <div className={`space-y-3 ${className}`}>
@@ -73,6 +80,9 @@ export function LinearTable<T>({
                   {column.isActions ? '' : column.label}
                 </th>
               ))}
+              {rowChat && (
+                <th className="w-12 px-3 py-2 text-right"></th>
+              )}
               {renderRowActions && (
                 <th className="w-16 px-3 py-2"></th>
               )}
@@ -121,6 +131,23 @@ export function LinearTable<T>({
                         </td>
                       );
                     })}
+                    {rowChat && (
+                      <td className="w-12 px-3 py-2.5 text-right">
+                        {(() => {
+                          const context = rowChat.getContext(item);
+                          if (!context) {
+                            return null;
+                          }
+                          return (
+                            <RowChatTrigger
+                              context={context}
+                              onOpen={rowChat.onOpen ? () => rowChat.onOpen?.(item) : undefined}
+                              title={rowChat.title}
+                            />
+                          );
+                        })()}
+                      </td>
+                    )}
                     {renderRowActions && (
                       <td className="w-16 px-3 py-2.5">
                         {renderRowActions(item)}
@@ -129,7 +156,7 @@ export function LinearTable<T>({
                   </tr>
                   {expandedContent ? (
                     <tr className="border-b border-border/10 bg-muted/20">
-                      <td colSpan={columns.length + (renderRowActions ? 1 : 0)} className="px-3 py-3">
+                      <td colSpan={totalColumnCount} className="px-3 py-3">
                         {expandedContent}
                       </td>
                     </tr>

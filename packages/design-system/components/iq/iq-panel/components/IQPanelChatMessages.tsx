@@ -127,7 +127,7 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
 
         {/* Messages */}
         {chatMessages.length > 0 && (
-          <div className="space-y-6 pb-4">
+          <div className="space-y-4 pb-4">
             {chatMessages.map((message, index) => {
               return (
                 <div
@@ -152,10 +152,10 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
                   >
                     <div
                       className={cn(
-                        "rounded-lg px-4 py-3 transition-all duration-200",
+                        "rounded-2xl px-4 py-3 transition-all duration-200",
                         message.sender === 'user'
                           ? "bg-primary/10 text-foreground shadow-sm"
-                          : "bg-card border border-border shadow-sm hover:shadow-md"
+                          : "bg-card border border-border/60 shadow-sm hover:shadow-md"
                       )}
                     >
                       {message.text && (

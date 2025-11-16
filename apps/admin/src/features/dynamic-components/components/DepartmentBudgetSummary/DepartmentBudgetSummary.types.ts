@@ -1,6 +1,7 @@
 import type { DynamicComponentStatus } from '../../types/schema.types';
 
 export interface DepartmentBudgetRow {
+  department_id?: string;
   department_name: string;
   total_budget: number;
   total_budget_display?: string;

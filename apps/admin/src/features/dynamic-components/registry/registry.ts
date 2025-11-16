@@ -15,6 +15,7 @@ import {
   DynamicTableCard,
   ProposalsTable,
   ProposalDetails,
+  ProposalDetailsCard,
   FormProposal,
   ApprovalWorkflowSteps,
   FormApprovalReason,
@@ -266,6 +267,22 @@ export const dynamicComponentRegistry: DynamicComponentDefinition[] = [
             currency: { type: 'string' },
           },
           additionalProperties: false,
+        },
+      },
+    },
+  },
+  {
+    type: 'proposal-details-card',
+    fileName: 'ProposalDetailsCard',
+    displayName: 'Proposal Details Card',
+    description: 'Compact card with proposal status, budget, and requester, styled for chat',
+    propsSchema: {
+      type: 'object',
+      required: ['data'],
+      properties: {
+        data: {
+          type: 'object',
+          additionalProperties: true,
         },
       },
     },

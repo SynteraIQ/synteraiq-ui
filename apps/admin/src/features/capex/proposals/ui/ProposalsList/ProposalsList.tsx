@@ -2,7 +2,8 @@
 
 import { Proposal, ProposalStatus } from "@/src/features/capex/proposals/model/types";
 import { Button, useChat, linearTokens, LinearTable, LinearTableColumn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@synteraiq/design-system";
-import { Edit2, FileSignature, MessageCircle, Info, FileText, MoreVertical, Trash2 } from 'lucide-react';
+import type { RowChatContext } from "@synteraiq/design-system";
+import { Edit2, FileSignature, FileText, MoreVertical, Trash2 } from 'lucide-react';
 import { useRouter, useParams } from "next/navigation";
 import React, { useState } from "react";
 import { ProposalBadge } from "../ProposalBadge";
@@ -120,6 +121,34 @@ export function ProposalsList({
   // Format status for display
   const formatStatus = (status: string) => {
     return status.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+  };
+
+  const buildProposalRowChatContext = (proposal: Proposal): RowChatContext | null => {
+    // Use proposal_no as the canonical identifier (unique, not duplicated like names)
+    // Fallback to id only if proposal_no is missing
+    const contextId = proposal.proposal_no || proposal.id;
+    if (!contextId) {
+      return null;
+    }
+
+    const statusLabel = proposal.status_display || (proposal.status ? formatStatus(proposal.status) : undefined);
+    const subtitle = [proposal.department_name, statusLabel].filter(Boolean).join(' • ') || undefined;
+
+    return {
+      contextType: 'proposal',
+      contextId: String(contextId),
+      title: proposal.name || proposal.proposal_no || 'Proposal',
+      subtitle,
+      metadata: {
+        proposal_id: proposal.id,
+        proposal_no: proposal.proposal_no,
+        status: proposal.status,
+        status_display: statusLabel,
+        amount: proposal.amount_display || proposal.amountDisplay || proposal.budgetDisplay,
+        department: proposal.department_name,
+        requester: proposal.submitted_by_name || proposal.submitter_name,
+      },
+    };
   };
 
   const columns: LinearTableColumn<Proposal>[] = [
@@ -267,19 +296,6 @@ export function ProposalsList({
 
     return (
       <div className={linearTokens.table.actions.containerVisible}>
-        {/* Ask button - always visible */}
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={(e) => {
-            e.stopPropagation();
-            handleAskAboutProposal(proposal);
-          }}
-          title="Ask about this proposal"
-          className={linearTokens.table.actions.button}
-        >
-          <MessageCircle className={linearTokens.table.actions.icon} />
-        </Button>
         {/* Primary action - contextual, always visible */}
         {getPrimaryAction()}
         {/* Three-dot menu */}
@@ -336,6 +352,15 @@ export function ProposalsList({
             selectedItem={selectedProposal}
             getItemId={(proposal) => proposal.id || `proposal-${proposal.proposal_no || 'unknown'}`}
             headerActions={additionalActions}
+            rowChat={{
+              title: 'Chat about this proposal',
+              getContext: (proposal) => buildProposalRowChatContext(proposal),
+              onOpen: onAskAboutProposal
+                ? (proposal) => {
+                    onAskAboutProposal(proposal);
+                  }
+                : undefined,
+            }}
           />
 
           {/* Load More Button (Linear-style) */}

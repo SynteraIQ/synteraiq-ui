@@ -51,6 +51,9 @@ export interface ConversationSummary {
     title: string;
     updatedAt: string;
     lastMessage?: string;
+    contextType?: string;
+    contextId?: string;
+    contextLabel?: string;
 }
 
 

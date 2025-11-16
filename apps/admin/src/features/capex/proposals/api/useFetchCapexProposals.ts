@@ -17,6 +17,7 @@ export interface FetchCapexProposalsParams {
   type?: string;
   playbookSlug?: string; // Optional override for playbook slug
   workspaceSlug?: string; // Optional workspace slug for filtering
+  pauseRefresh?: boolean;
 }
 
 // Use standardized response type
@@ -25,7 +26,18 @@ export type FetchCapexProposalsResponse = PaginatedListResponse<Proposal>;
 
 
 export const useFetchCapexProposals = (params: FetchCapexProposalsParams = {}) => {
-  const { page = 1, page_size = 5, status, search, department, priority, type, playbookSlug: overridePlaybookSlug, workspaceSlug } = params;
+  const {
+    page = 1,
+    page_size = 5,
+    status,
+    search,
+    department,
+    priority,
+    type,
+    playbookSlug: overridePlaybookSlug,
+    workspaceSlug,
+    pauseRefresh = false,
+  } = params;
 
   // Get playbook context from route
   const { playbookSlug: contextPlaybookSlug } = usePlaybookRoute();
@@ -68,6 +80,10 @@ export const useFetchCapexProposals = (params: FetchCapexProposalsParams = {}) =
 
     // Smart polling for active proposals
     refetchInterval: (query) => {
+      if (pauseRefresh) {
+        return false;
+      }
+
       const data = query.state.data;
 
       // Check if any proposals are in active states
@@ -80,8 +96,8 @@ export const useFetchCapexProposals = (params: FetchCapexProposalsParams = {}) =
                status === 'on_hold';
       });
 
-      // Poll every 3 seconds if active, otherwise stop
-      return hasActiveProposals ? 3000 : false;
+      // Poll every 15 seconds if active, otherwise stop
+      return hasActiveProposals ? 15000 : false;
     },
 
     // Keep previous data while fetching to prevent flickering

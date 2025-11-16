@@ -8,7 +8,8 @@ import { ProposalBadge } from "@/src/features/capex/proposals/ui/ProposalBadge";
 import { ProposalButton } from "@/src/features/capex/proposals/ui/ProposalButton";
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
 import { Button, When, linearTokens, LinearTable, LinearTableColumn } from "@synteraiq/design-system";
-import { Check, X, Pause, FileText, MessageCircle, Info } from 'lucide-react';
+import type { RowChatContext } from "@synteraiq/design-system";
+import { Check, X, Pause, FileText, Info } from 'lucide-react';
 import { useRouter, useSearchParams, useParams } from 'next/navigation';
 import React, { useState, useMemo } from 'react';
 
@@ -62,6 +63,32 @@ export function ApprovalsList({
     onHandleAction?.(approval, action);
   };
 
+  const buildApprovalRowChatContext = (approval: Approval): RowChatContext | null => {
+    const contextId = approval.id || approval.approval_id || approval.proposal_id;
+    if (!contextId) {
+      return null;
+    }
+
+    const statusLabel = approval.approval_status_display || approval.approval_status || approval.status;
+    const subtitle = [approval.queue_name || approval.stage_name, statusLabel].filter(Boolean).join(" • ") || undefined;
+
+    return {
+      contextType: "approval",
+      contextId: String(contextId),
+      title: approval.proposal_name || `Approval ${contextId}`,
+      subtitle,
+      metadata: {
+        approval_id: approval.id,
+        proposal_id: approval.proposal_id,
+        status: statusLabel,
+        amount: approval.amount_display,
+        department: approval.department,
+        requester: approval.requester_name,
+        queue: approval.queue_name,
+      },
+    };
+  };
+
   const columns: LinearTableColumn<Approval>[] = [
     {
       key: 'proposal_name',
@@ -108,20 +135,6 @@ export function ApprovalsList({
       render: (approval: Approval) => {
         return (
           <div className={linearTokens.table.actions.containerVisible}>
-            {/* Ask button - for contextual help */}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                onAskAboutApproval?.(approval);
-              }}
-              title="Ask about this approval"
-              className={linearTokens.table.actions.button}
-            >
-              <MessageCircle className={linearTokens.table.actions.icon} />
-            </Button>
-
             {/* Go to Proposal button */}
             <Button
               variant="ghost"
@@ -189,6 +202,15 @@ export function ApprovalsList({
             selectedItem={selectedApproval}
             getItemId={(approval) => approval.id}
             headerActions={(additionalActions || onToggleMyApprovals) ? headerActionsContent : undefined}
+            rowChat={{
+              title: 'Chat about this approval',
+              getContext: (approval) => buildApprovalRowChatContext(approval),
+              onOpen: onAskAboutApproval
+                ? (approval) => {
+                    onAskAboutApproval(approval);
+                  }
+                : undefined,
+            }}
           />
 
           {/* Load More Button */}

@@ -48,9 +48,6 @@ export function LinearTable<T>({
   void searchFields;
   void searchPlaceholder;
 
-
-
-
   return (
     <div className={`space-y-3 ${className}`}>
       {/* Header Actions */}

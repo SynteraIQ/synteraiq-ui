@@ -31,7 +31,6 @@ import type { ApprovalMatrix } from '@/src/features/capex/approval-matrix/model/
 import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
 import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
 import { useCurrencyUnit } from '@/src/shared/hooks/useAccountSettings';
-import { formatNumberWithUnits, type NumberFormat } from '@/src/shared/utils/format';
 
 interface RouteParams {
   slug?: string;
@@ -55,11 +54,26 @@ export const ApprovalMatricesIQViewComponent = () => {
   // Get currency unit setting
   const currencyUnit = useCurrencyUnit();
 
-  // Map currency unit to number format
-  const numberFormat: NumberFormat = currencyUnit === 'lakhs' ? 'indian'
-    : currencyUnit === 'crores' ? 'indian'
-    : currencyUnit === 'millions' ? 'international'
-    : 'absolute';
+  // Get the suffix for the currency unit
+  const getCurrencyUnitSuffix = () => {
+    if (currencyUnit === 'lakhs') return 'L';
+    if (currencyUnit === 'crores') return 'Cr';
+    if (currencyUnit === 'millions') return 'M';
+    return ''; // absolute - no suffix
+  };
+
+  // Format amount with currency unit suffix (amounts are stored in the configured unit)
+  const formatAmountWithUnit = (amount: number) => {
+    const suffix = getCurrencyUnitSuffix();
+    if (suffix) {
+      return `${amount.toFixed(2)} ${suffix}`;
+    }
+    // For absolute, show with commas
+    return amount.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  };
 
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [matrixToEdit, setMatrixToEdit] = useState<ApprovalMatrix | null>(null);
@@ -119,8 +133,8 @@ export const ApprovalMatricesIQViewComponent = () => {
       label: 'Conditions',
       render: (matrix: ApprovalMatrix) => {
         const cond = matrix.conditions;
-        const amountMin = cond.amount_min ? formatNumberWithUnits(Number(cond.amount_min), numberFormat, 2) : '0';
-        const amountMax = cond.amount_max ? formatNumberWithUnits(Number(cond.amount_max), numberFormat, 2) : '∞';
+        const amountMin = cond.amount_min ? formatAmountWithUnit(Number(cond.amount_min)) : `0 ${getCurrencyUnitSuffix()}`.trim();
+        const amountMax = cond.amount_max ? formatAmountWithUnit(Number(cond.amount_max)) : '∞';
 
         return (
           <div className="space-y-1">

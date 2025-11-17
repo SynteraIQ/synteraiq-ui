@@ -330,6 +330,13 @@ export function ProposalsList({
 
   return (
     <div className="space-y-3">
+      {/* Header Actions - Always show even when list is empty */}
+      {additionalActions && (
+        <div className="flex items-center justify-end gap-1.5">
+          {additionalActions}
+        </div>
+      )}
+
       {/* Empty State */}
       {safeProposals.length === 0 ? (
         <div className="p-16 text-center">

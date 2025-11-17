@@ -47,6 +47,7 @@ export const AopMergedViewComponent = () => {
         projects,
         selectedProject,
         handleProjectClick,
+        refreshProjects,
     } = useProjectIQ();
 
     // AOP state
@@ -181,12 +182,14 @@ export const AopMergedViewComponent = () => {
                 setSelectedFile(null);
                 setIsUploadDialogOpen(false);
                 refreshHistory();
+                refreshProjects(); // Refresh the projects list to show newly uploaded projects
             } else if (hasSuccesses && hasErrors) {
                 toast.warning('⚠️ Partial Upload Success', {
                     description: `Created: ${result.projects_created}, Updated: ${result.projects_updated}, Skipped: ${result.projects_skipped}`,
                     duration: 7000,
                 });
                 refreshHistory();
+                refreshProjects(); // Refresh the projects list to show newly uploaded projects
             } else {
                 toast.error('❌ Upload Failed', {
                     description: 'Failed to process projects. Please check your file format and try again.',

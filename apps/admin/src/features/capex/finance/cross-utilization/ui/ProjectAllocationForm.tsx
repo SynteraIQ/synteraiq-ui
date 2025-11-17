@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation';
 import { Button, Input, Badge } from '@synteraiq/design-system';
 import { Plus, Trash2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useFetchProjectsWithBudget } from '@/src/features/capex/proposals/api/useFetchProjectsWithBudget';
-import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
+import { useCurrencySymbol, useCurrencyUnit } from '@/src/shared/hooks/useAccountSettings';
 
 /**
  * Preview formatter for user input only (NOT for stored/calculated values)
@@ -52,6 +52,28 @@ export const ProjectAllocationForm = ({
   const playbookSlug = (params?.playbookSlug as string) || 'capex';
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
   const currencySymbol = useCurrencySymbol();
+  const currencyUnit = useCurrencyUnit();
+
+  // Convert absolute amount to display unit (lakhs, millions, or absolute)
+  const getUnitMultiplier = () => {
+    if (currencyUnit === 'lakhs') return 100000;
+    if (currencyUnit === 'millions') return 1000000;
+    return 1; // absolute
+  };
+
+  const multiplier = getUnitMultiplier();
+  const getDisplayUnit = () => {
+    if (currencyUnit === 'lakhs') return 'Lacs';
+    if (currencyUnit === 'millions') return 'M';
+    return '';
+  };
+
+  // Convert between absolute and display values
+  const toDisplayValue = (absolute: number) => {
+    if (absolute === 0) return '';
+    return (absolute / multiplier).toString();
+  };
+  const toAbsoluteValue = (display: number) => display * multiplier;
 
   const [allocations, setAllocations] = useState<ProjectAllocation[]>([]);
 
@@ -101,8 +123,15 @@ export const ProjectAllocationForm = ({
   // Update allocation
   const handleUpdateAllocation = (index: number, field: keyof ProjectAllocation, value: any) => {
     const newAllocations = [...allocations];
-    newAllocations[index] = { ...newAllocations[index], [field]: value };
-    
+
+    // If updating amount, convert from display value to absolute value
+    if (field === 'allocated_amount') {
+      const displayValue = parseFloat(value) || 0;
+      newAllocations[index] = { ...newAllocations[index], [field]: toAbsoluteValue(displayValue) };
+    } else {
+      newAllocations[index] = { ...newAllocations[index], [field]: value };
+    }
+
     // If project selected, add name
     if (field === 'aop_project_id' && value) {
       const project = projects.find(p => p.id === value);
@@ -110,7 +139,7 @@ export const ProjectAllocationForm = ({
         newAllocations[index].project_name = project.name;
       }
     }
-    
+
     setAllocations(newAllocations);
     onAllocationsChange(newAllocations);
   };
@@ -163,7 +192,7 @@ export const ProjectAllocationForm = ({
       {/* Table header */}
       <div className="grid grid-cols-[1fr,100px,32px] gap-2 text-xs text-muted-foreground font-medium pb-1 border-b">
         <div>AOP Project</div>
-        <div>Amount (Lacs)</div>
+        <div>Amount {getDisplayUnit() && `(${getDisplayUnit()})`}</div>
         <div></div>
       </div>
 
@@ -189,10 +218,10 @@ export const ProjectAllocationForm = ({
             <Input
               type="number"
               placeholder="0.0"
-              value={allocation.allocated_amount || ''}
-              onChange={(e) => handleUpdateAllocation(index, 'allocated_amount', parseFloat(e.target.value) || 0)}
+              value={toDisplayValue(allocation.allocated_amount || 0) || ''}
+              onChange={(e) => handleUpdateAllocation(index, 'allocated_amount', e.target.value)}
               className="h-8 text-sm"
-              step="0.1"
+              step="0.01"
               min="0"
             />
 

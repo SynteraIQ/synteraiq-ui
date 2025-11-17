@@ -58,8 +58,9 @@ export const AllocateBudgetsDialog = ({
     const total = Object.values(allocations).reduce((sum, amount) => sum + amount, 0);
     const rem = request.requested_amount - request.total_allocated - total;
     const complete = rem === 0 && total > 0;
-    const valid = rem >= 0 && total > 0;
-    
+    // Allow any amount - just require that user has allocated something
+    const valid = total > 0;
+
     return {
       totalAllocated: total,
       remaining: rem,
@@ -240,7 +241,6 @@ export const AllocateBudgetsDialog = ({
                     budget={budget}
                     allocatedAmount={allocations[budget.id] || 0}
                     onAllocate={handleAllocate}
-                    maxAmount={remaining > 0 ? remaining : undefined}
                   />
                 ))}
               </div>

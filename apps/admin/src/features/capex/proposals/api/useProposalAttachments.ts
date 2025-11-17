@@ -6,7 +6,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/shared/utils/api-client';
-import { useToast } from '@synteraiq/design-system/components/ui/use-toast';
+import { toast } from 'sonner';
 
 interface ProposalAttachment {
   id: string;

@@ -11,13 +11,12 @@ import { Checkbox, Input, Label } from '@synteraiq/design-system';
 import { DollarSign, Folder, Building2 } from 'lucide-react';
 import { formatCurrency } from '@/src/shared/utils/format';
 import type { BudgetAllocation } from '../../model/types';
-import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
+import { useCurrencySymbol, useCurrencyUnit } from '@/src/shared/hooks/useAccountSettings';
 
 interface BudgetSourceSelectorProps {
   budget: BudgetAllocation;
   allocatedAmount: number;
   onAllocate: (budgetId: string, amount: number) => void;
-  maxAmount?: number;
 }
 
 const entityIcons = {
@@ -32,22 +31,41 @@ export const BudgetSourceSelector = ({
   budget,
   allocatedAmount,
   onAllocate,
-  maxAmount,
 }: BudgetSourceSelectorProps) => {
   const currencySymbol = useCurrencySymbol();
-  const [localAmount, setLocalAmount] = useState(allocatedAmount.toString());
+  const currencyUnit = useCurrencyUnit();
+
+  // Convert absolute amount to display unit (lakhs, millions, or absolute)
+  const getUnitMultiplier = () => {
+    if (currencyUnit === 'lakhs') return 100000;
+    if (currencyUnit === 'millions') return 1000000;
+    return 1; // absolute
+  };
+
+  const multiplier = getUnitMultiplier();
+  const getDisplayUnit = () => {
+    if (currencyUnit === 'lakhs') return 'L';
+    if (currencyUnit === 'millions') return 'M';
+    return '';
+  };
+
+  // Convert between absolute and display values
+  const toDisplayValue = (absolute: number) => {
+    if (absolute === 0) return '';
+    return (absolute / multiplier).toString();
+  };
+  const toAbsoluteValue = (display: number) => display * multiplier;
+
+  const [localAmount, setLocalAmount] = useState(toDisplayValue(allocatedAmount));
   const isSelected = allocatedAmount > 0;
 
   const Icon = entityIcons[budget.entity_type as keyof typeof entityIcons] || entityIcons.default;
 
   const handleCheckChange = (checked: boolean) => {
     if (checked) {
-      // Auto-fill with available or max needed
-      const autoAmount = maxAmount
-        ? Math.min(budget.available_amount, maxAmount)
-        : budget.available_amount;
-      setLocalAmount(autoAmount.toString());
-      onAllocate(budget.id, autoAmount);
+      // Just set to 0, let user enter the amount they want
+      setLocalAmount('');
+      onAllocate(budget.id, 0);
     } else {
       setLocalAmount('0');
       onAllocate(budget.id, 0);
@@ -56,16 +74,11 @@ export const BudgetSourceSelector = ({
 
   const handleAmountChange = (value: string) => {
     setLocalAmount(value);
-    const amount = parseFloat(value) || 0;
-    
-    // Validate: cannot exceed available
-    const validAmount = Math.min(amount, budget.available_amount);
-    if (amount !== validAmount) {
-      setLocalAmount(validAmount.toString());
-      onAllocate(budget.id, validAmount);
-    } else {
-      onAllocate(budget.id, amount);
-    }
+    const displayAmount = parseFloat(value) || 0;
+    const absoluteAmount = toAbsoluteValue(displayAmount);
+
+    // No validation - let user enter any amount they want
+    onAllocate(budget.id, absoluteAmount);
   };
 
   return (
@@ -110,7 +123,7 @@ export const BudgetSourceSelector = ({
           {isSelected && (
             <div className="space-y-1">
               <Label htmlFor={`amount-${budget.id}`} className="text-xs text-muted-foreground">
-                Allocate Amount
+                Allocate Amount {getDisplayUnit() && `(${getDisplayUnit()})`}
               </Label>
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
@@ -122,13 +135,14 @@ export const BudgetSourceSelector = ({
                   className="h-9 pl-7"
                   value={localAmount}
                   onChange={(e) => handleAmountChange(e.target.value)}
-                  max={budget.available_amount}
+                  placeholder="0"
                   min={0}
+                  step="0.01"
                 />
               </div>
               {parseFloat(localAmount) > 0 && (
                 <p className="text-xs text-muted-foreground">
-                  {formatCurrency(parseFloat(localAmount))}
+                  {formatCurrency(toAbsoluteValue(parseFloat(localAmount)))}
                 </p>
               )}
             </div>

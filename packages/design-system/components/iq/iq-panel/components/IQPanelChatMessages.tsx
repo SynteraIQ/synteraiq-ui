@@ -6,6 +6,7 @@ import { cn } from '../../../../utils/cn';
 import { MarkdownRenderer } from '../../../content/MarkdownRenderer';
 import { ChatLoadingAnimationSimple } from '../../../ai/ai-chat/ChatLoadingAnimationSimple';
 import { IQAvatar } from '../../../ai/ai-chat/IQAvatar';
+import { FilterChips } from '../../../ai/ai-chat/FilterChips';
 import { useIqPanel } from './IqPanelProvider';
 
 export interface IQPanelMessage {
@@ -14,6 +15,7 @@ export interface IQPanelMessage {
   component?: React.ReactNode;
   sender: 'user' | 'bot';
   timestamp: string;
+  appliedFilters?: Record<string, any>; // Added for filter display
 }
 
 export interface IQPanelChatMessagesProps {
@@ -32,6 +34,35 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
     dynamicRegistryStatus,
     quoteMessage,
   } = useIqPanel();
+
+  // Handle filter removal - send refinement message
+  const handleFilterRemove = React.useCallback((messageId: string, filterKey: string) => {
+    // Convert filter key to natural language
+    const filterLabels: Record<string, string> = {
+      status: 'status filter',
+      department_id: 'department filter',
+      department_name: 'department filter',
+      department_filter: 'department filter',
+      role_id: 'role filter',
+      role_name: 'role filter',
+      search_term: 'search filter',
+      created_by_me: 'created by me filter',
+      my_approvals: 'my approvals filter',
+      priority: 'priority filter',
+      category: 'category filter',
+      fiscal_year: 'fiscal year filter',
+      fiscal_year_filter: 'fiscal year filter',
+      status_filter: 'status filter',
+    };
+
+    const label = filterLabels[filterKey] || filterKey.replace(/_/g, ' ');
+    sendMessage(`Remove ${label}`);
+  }, [sendMessage]);
+
+  // Handle clear all filters
+  const handleFilterClearAll = React.useCallback((messageId: string) => {
+    sendMessage('Show all without filters');
+  }, [sendMessage]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const registryStatus = dynamicRegistryStatus ?? { isReady: true, isInitializing: false, error: null };
 
@@ -166,10 +197,22 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
                           />
                         </div>
                       )}
+                      
+                      {/* Display filter chips if filters are applied (only for bot messages) */}
+                      {message.sender === 'bot' && message.appliedFilters && (
+                        <div className={cn("mt-3", !message.text && "mt-0")}>
+                          <FilterChips
+                            filters={message.appliedFilters}
+                            onRemove={(filterKey) => handleFilterRemove(message.id, filterKey)}
+                            onClear={() => handleFilterClearAll(message.id)}
+                          />
+                        </div>
+                      )}
+
                       {message.component && (
                         <div className={cn(
                           "mt-3",
-                          !message.text && "mt-0"
+                          !message.text && !message.appliedFilters && "mt-0"
                         )}>
                           {message.component}
                         </div>
@@ -178,7 +221,7 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
                         <div
                           className={cn(
                             "mt-3",
-                            !message.text && !message.component && "mt-0"
+                            !message.text && !message.component && !message.appliedFilters && "mt-0"
                           )}
                         >
                           {renderDynamicSchema(message.dynamicSchema, { onCallback: handleDynamicCallback })}
@@ -188,7 +231,7 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
                         <div
                           className={cn(
                             "mt-3",
-                            !message.text && !message.component && "mt-0"
+                            !message.text && !message.component && !message.appliedFilters && "mt-0"
                           )}
                         >
                           {renderDynamicSchema(message.dynamicSchemas, { onCallback: handleDynamicCallback })}

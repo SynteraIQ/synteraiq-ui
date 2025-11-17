@@ -780,6 +780,9 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
         ? metadata.dynamic_component_error as string
         : undefined;
 
+      // Extract applied_filters from response for filter chips display
+      const appliedFilters = data.response.applied_filters || undefined;
+
       const botMessage: Message = {
         id: data.response.id,
         text: data.response.text,
@@ -791,6 +794,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
         dynamicMeta,
         dynamicStatus: dynamicStatus || metadataStatus,
         dynamicError: dynamicError || metadataError,
+        appliedFilters, // Pass through for FilterChips component
       };
 
       console.log('ChatProvider: Creating bot message:', botMessage);

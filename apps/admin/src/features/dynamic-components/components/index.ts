@@ -18,6 +18,12 @@ export { FormProposal } from './FormProposal';
 export { ApprovalWorkflowSteps } from './ApprovalWorkflowSteps';
 export { FormApprovalReason } from './FormApprovalReason';
 
+// Platform components
+export { UsersTable } from './UsersTable';
+export { RolesTable } from './RolesTable';
+export { DepartmentsTable } from './DepartmentsTable';
+export { AuditEventsTimeline } from './AuditEventsTimeline';
+
 export type { DynamicTableProps, TableColumn, TableColumnType } from './DynamicTable';
 export type { DynamicLayoutProps } from './DynamicLayout';
 export type {
@@ -36,4 +42,10 @@ export type { ProposalDetailsCardProps } from './ProposalDetailsCard/ProposalDet
 export type { FormProposalProps } from './FormProposal';
 export type { ApprovalWorkflowStepsProps } from './ApprovalWorkflowSteps';
 export type { FormApprovalReasonProps } from './FormApprovalReason';
+
+// Platform component types
+export type { UsersTableProps, UserRecord } from './UsersTable';
+export type { RolesTableProps, RoleRecord } from './RolesTable';
+export type { DepartmentsTableProps, DepartmentRecord } from './DepartmentsTable';
+export type { AuditEventsTimelineProps, AuditEventRecord } from './AuditEventsTimeline';
 

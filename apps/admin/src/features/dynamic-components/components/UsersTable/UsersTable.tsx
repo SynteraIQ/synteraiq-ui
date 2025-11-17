@@ -172,8 +172,6 @@ export const UsersTable: React.FC<UsersTableProps> = ({
       columns={columns}
       searchFields={['email', 'full_name', 'first_name', 'last_name', 'department_name']}
       className={className}
-      emptyMessage="No users found"
-      status={status}
     />
   );
 };

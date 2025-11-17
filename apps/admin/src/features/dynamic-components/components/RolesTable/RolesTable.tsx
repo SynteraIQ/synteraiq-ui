@@ -162,8 +162,6 @@ export const RolesTable: React.FC<RolesTableProps> = ({
       columns={columns}
       searchFields={['name', 'description']}
       className={className}
-      emptyMessage="No roles found"
-      status={status}
     />
   );
 };

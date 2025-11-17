@@ -129,8 +129,6 @@ export const DepartmentsTable: React.FC<DepartmentsTableProps> = ({
       columns={columns}
       searchFields={['name', 'code', 'description']}
       className={className}
-      emptyMessage="No departments found"
-      status={status}
     />
   );
 };

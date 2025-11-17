@@ -5,7 +5,7 @@ import { ChatAgent, Message, ChatResponse, ChatResponseData, BaseComponentSchema
 import { BookOpen, ChartArea, Sparkle } from 'lucide-react';
 import { BudgetSummary } from '../../data/BudgetSummary';
 import { DocumentDownloadCard } from '../../content/DocumentDownloadCard';
-import type { RowChatContext } from '../iq/iq-panel/components/chat-context.types';
+import type { RowChatContext } from '../../iq/iq-panel/components/chat-context.types';
 
 interface UseAIChatOptions {
   apiUrl?: string;
@@ -511,7 +511,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
             title: sessionData.title || contextPayload.title || `${contextPayload.contextType} chat`,
             createdAt: sessionData.created_at ?? new Date().toISOString(),
             updatedAt: sessionData.updated_at ?? new Date().toISOString(),
-            lastMessage: existing?.lastMessage || sessionData.context_metadata?.last_message,
+            lastMessage: existing?.lastMessage || (typeof sessionData.context_metadata?.last_message === 'string' ? sessionData.context_metadata.last_message : undefined),
             sessionId: sessionIdentifier,
             messages: existing?.messages ?? [],
             contextType: contextPayload.contextType,

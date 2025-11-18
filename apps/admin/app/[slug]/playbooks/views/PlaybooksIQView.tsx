@@ -34,6 +34,7 @@ import {
     DropdownMenuSeparator,
 } from '@synteraiq/design-system';
 import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
+import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import {
     BookOpen,
     Edit2,
@@ -348,6 +349,28 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                     </Card>
                 ) : (
                     <>
+                        {/* Action Buttons */}
+                        <div className="flex items-center justify-end gap-2 pb-2">
+                            <Button
+                                onClick={handleSeedPlaybooks}
+                                variant="outline"
+                                size="sm"
+                                className="h-9 text-sm"
+                            >
+                                <Sparkles className="h-4 w-4 mr-2" />
+                                Seed Native Assistants
+                            </Button>
+                            {hasPermissions(PERMISSIONS.PLAYBOOK.CREATE) && (
+                                <Button
+                                    onClick={handleAddPlaybook}
+                                    size="sm"
+                                    className="h-9 text-sm"
+                                >
+                                    <Plus className="h-4 w-4 mr-2" />
+                                    Create Custom Assistant
+                                </Button>
+                            )}
+                        </div>
                         <LinearTable
                             data={playbooks}
                             columns={columns}

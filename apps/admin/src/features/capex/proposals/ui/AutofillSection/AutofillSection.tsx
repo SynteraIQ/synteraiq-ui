@@ -268,7 +268,7 @@ export function AutofillSection({
                 <FileUpload
                   onFilesSelected={handleFilesSelected}
                   onFileRemove={handleFileRemove}
-                  acceptedFileTypes={['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.txt']}
+                  acceptedFileTypes={['.pdf', '.docx', '.xlsx', '.pptx', '.txt']}
                   maxFileSize={10 * 1024 * 1024} // 10MB per file
                   maxFiles={5}
                   multiple={true}

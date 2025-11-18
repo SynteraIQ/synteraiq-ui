@@ -10,6 +10,8 @@ import { ProposalBadge } from "../ProposalBadge";
 import { toast } from "sonner";
 import { useMutateDeleteProposal } from "../../api/useMutateDeleteProposal";
 import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
+import { AttachmentIconDropdown } from "../AttachmentIconDropdown/AttachmentIconDropdown";
+import { downloadProposalAttachments } from '@/src/shared/utils/proposal-download-utils';
 
 interface ProposalsListProps {
   proposals?: Proposal[];
@@ -233,6 +235,31 @@ export function ProposalsList({
       render: (proposal: Proposal) => (
         <ProposalBadge proposal={proposal} />
       )
+    },
+    {
+      key: 'attachments',
+      label: '',
+      className: 'w-12 text-center',
+      render: (proposal: Proposal) => {
+        const attachmentCount = proposal.attachment_count || (proposal.attachments?.length || 0);
+        if (attachmentCount === 0) return null;
+        
+        return (
+          <AttachmentIconDropdown
+            attachmentCount={attachmentCount}
+            proposalId={proposal.id}
+            playbookSlug={playbookSlug || 'capex'}
+            onViewAll={() => {
+              // Navigate to sidebar by selecting proposal
+              onSelectProposal(proposal);
+            }}
+            onDownloadAll={() => {
+              // Download all attachments as ZIP
+              downloadProposalAttachments(proposal.id, playbookSlug || 'capex');
+            }}
+          />
+        );
+      }
     },
     {
       key: 'actions',

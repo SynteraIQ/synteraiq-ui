@@ -66,13 +66,13 @@ export function ApprovalsList({
   };
 
   const buildApprovalRowChatContext = (approval: Approval): RowChatContext | null => {
-    const contextId = approval.id || approval.approval_id || approval.proposal_id;
+    const contextId = approval.id || approval.proposal_id;
     if (!contextId) {
       return null;
     }
 
-    const statusLabel = approval.approval_status_display || approval.approval_status || approval.status;
-    const subtitle = [approval.queue_name || approval.stage_name, statusLabel].filter(Boolean).join(" • ") || undefined;
+    const statusLabel = approval.status_display || approval.status;
+    const subtitle = [approval.current_step_name || approval.step_name, statusLabel].filter(Boolean).join(" • ") || undefined;
 
     return {
       contextType: "approval",
@@ -86,7 +86,7 @@ export function ApprovalsList({
         amount: approval.amount_display,
         department: approval.department,
         requester: approval.requester_name,
-        queue: approval.queue_name,
+        step_name: approval.step_name || approval.current_step_name,
       },
     };
   };

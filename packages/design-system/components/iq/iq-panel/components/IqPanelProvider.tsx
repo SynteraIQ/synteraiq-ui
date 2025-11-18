@@ -5,6 +5,7 @@ import React, { createContext, JSX, useContext, useEffect, useState } from 'reac
 import { Button } from '../../../shared/ui';
 import type { Message, ConversationSummary, ChatSuggestion } from '../../../ai/ai-chat/chat.types';
 import { ChatContextType, ChatProvider, useChat } from '../../../ai/ai-chat/ChatProvider';
+import type { RowChatContext } from './chat-context.types';
 import { IQPanelAction, IQPanelSidebarTab, IQPanelViewType } from './iq-panel.types';
 
 interface DynamicRendererStatus {
@@ -39,6 +40,7 @@ interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMe
   chatContext: string;
   activeConversationId?: string | null;
   pendingQuote?: string | null;
+  rowContext?: RowChatContext | null;
 
   // View History
   canGoBack: boolean;
@@ -66,6 +68,7 @@ interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMe
   loadChatConversation: (conversationId: string) => void;
   quoteMessage: (text: string) => void;
   clearQuotedMessage: () => void;
+  openChatContext?: (context: RowChatContext) => Promise<void>;
 
   // Left Sidebar
   leftSidebarTabs: IQPanelSidebarTab[];
@@ -94,6 +97,22 @@ interface IQPanelProviderProps {
     session_id?: string;
     context?: any;
   }) => Promise<any>;
+  handleOpenContextSession?: (params: {
+    context_type: string;
+    context_id: string;
+    title?: string;
+    metadata?: Record<string, unknown>;
+  }) => Promise<{
+    session: {
+      id: string;
+      title?: string;
+      created_at?: string;
+      updated_at?: string;
+      context_metadata?: Record<string, unknown>;
+    };
+    suggestions?: string[];
+    context?: Record<string, unknown>;
+  }>;
   onNavigate?: (href: string) => void;
   onNewChat?: () => void; // Callback when user starts a new chat session
   renderDynamicSchema?: DynamicRendererFn;
@@ -153,6 +172,9 @@ function IQPanelProviderInner({
     startConversation,
     loadConversation,
     matchSuggestions: matchChatSuggestions,
+    rowContext: activeRowContext,
+    openContextSession,
+    clearContextSession,
   } = useChat();
 
   const activeView = views.find(view => view.id === activeViewId);
@@ -185,6 +207,34 @@ function IQPanelProviderInner({
   const clearQuotedMessage = () => {
     setPendingQuote(null);
   };
+
+  const openChatContext = React.useCallback(
+    async (context: RowChatContext) => {
+      if (!context?.contextId || !context?.contextType) {
+        return;
+      }
+
+      try {
+        if (openContextSession) {
+          await openContextSession({
+            contextType: context.contextType,
+            contextId: context.contextId,
+            title: context.title,
+            subtitle: context.subtitle,
+            metadata: context.metadata,
+          });
+        } else {
+          startConversation(context.title, context);
+        }
+      } catch (error) {
+        console.error('Failed to open chat context', error);
+      } finally {
+        setIsShowingChat(true);
+        setShowChatEnabled(true);
+      }
+    },
+    [openContextSession, setIsShowingChat, setShowChatEnabled, startConversation],
+  );
 
   const updateActiveView = (viewId: string, props?: Record<string, any>, addToHistory: boolean = true) => {
     // Don't add to history if we're already on this view with same props
@@ -438,6 +488,7 @@ function IQPanelProviderInner({
     chatContext,
     activeConversationId: activeChatId,
     pendingQuote,
+    rowContext: activeRowContext,
     isShowingChat,
     showChatEnabled,
     isLoading,
@@ -478,6 +529,7 @@ function IQPanelProviderInner({
     loadChatConversation: loadConversation,
     quoteMessage,
     clearQuotedMessage,
+    openChatContext,
 
     // View History
     canGoBack,
@@ -512,6 +564,7 @@ function IQPanelProviderInner({
 export function IQPanelProvider({
   children,
   handleFetch,
+  handleOpenContextSession,
   onNavigate,
   onNewChat,
   renderDynamicSchema,
@@ -520,7 +573,7 @@ export function IQPanelProvider({
   console.log('IQPanelProvider initialized with handleFetch:', !!handleFetch);
 
   return (
-    <ChatProvider handleFetch={handleFetch} onNewChat={onNewChat}>
+    <ChatProvider handleFetch={handleFetch} handleOpenContextSession={handleOpenContextSession} onNewChat={onNewChat}>
       <IQPanelProviderInner
         onNavigate={onNavigate}
         renderDynamicSchema={renderDynamicSchema}

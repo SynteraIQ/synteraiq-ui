@@ -9,6 +9,7 @@ import { useSearchParams, usePathname } from 'next/navigation';
 import { usePlaybooks } from '@/src/shared/hooks/usePlaybooks';
 import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
 import { useDebounce } from '@/src/shared/hooks/useDebounce';
+import { useIqPanel } from '@synteraiq/design-system';
 
 interface ProposalIQContextType {
   proposals: Proposal[];
@@ -41,6 +42,7 @@ interface ProposalIQProviderProps {
 }
 
 export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
+  const { isShowingChat } = useIqPanel();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const [fiscalYear, setFiscalYear] = useState<string>(getCurrentFiscalYear());
@@ -86,7 +88,8 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   const { data: proposalsResponse, isLoading } = useFetchCapexProposals({
     page: 1,
     page_size: 100,
-    search: debouncedSearch
+    search: debouncedSearch,
+    pauseRefresh: isShowingChat,
   });
 
   // Ensure proposals is always an array

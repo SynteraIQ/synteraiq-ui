@@ -1,7 +1,8 @@
 import { memo, useMemo } from 'react';
 
 import { formatCurrency } from '@/src/shared/utils/format';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@synteraiq/design-system';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, RowChatTrigger } from '@synteraiq/design-system';
+import type { RowChatContext } from '@synteraiq/design-system';
 
 import { DynamicTableCard } from '../common/DynamicTableCard';
 import type { DepartmentBudgetSummaryProps } from './DepartmentBudgetSummary.types';
@@ -32,6 +33,29 @@ export const DepartmentBudgetSummary = memo(function DepartmentBudgetSummary({
   }, [totals]);
 
   const showTotals = status?.state !== 'loading' && totalsDisplay;
+
+  const buildRowChatContext = (row: DepartmentBudgetSummaryProps['data'][number]): RowChatContext | null => {
+    const contextId = row.department_id || row.department_name;
+    if (!contextId) {
+      return null;
+    }
+
+    return {
+      contextType: 'department_budget',
+      contextId: String(contextId),
+      title: `${row.department_name} budget`,
+      subtitle: `Allocations: ${row.allocation_count}`,
+      metadata: {
+        department_id: row.department_id,
+        department_name: row.department_name,
+        total_budget: row.total_budget,
+        allocated_amount: row.allocated_amount,
+        reserved: row.reserved,
+        available_budget: row.available_budget,
+        allocation_count: row.allocation_count,
+      },
+    };
+  };
 
   return (
     <DynamicTableCard
@@ -66,6 +90,7 @@ export const DepartmentBudgetSummary = memo(function DepartmentBudgetSummary({
             <TableHead>Reserved</TableHead>
             <TableHead>Available</TableHead>
             <TableHead className="text-right">Allocations</TableHead>
+            <TableHead className="w-12 text-right">Chat</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -77,6 +102,15 @@ export const DepartmentBudgetSummary = memo(function DepartmentBudgetSummary({
               <TableCell>{row.reserved_display ?? formatCurrency(row.reserved)}</TableCell>
               <TableCell>{row.available_display ?? formatCurrency(row.available_budget)}</TableCell>
               <TableCell className="text-right text-muted-foreground">{row.allocation_count}</TableCell>
+              <TableCell className="text-right">
+                {(() => {
+                  const context = buildRowChatContext(row);
+                  if (!context) {
+                    return null;
+                  }
+                  return <RowChatTrigger context={context} title={`Chat about ${row.department_name}`} />;
+                })()}
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>

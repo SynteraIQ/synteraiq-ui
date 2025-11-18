@@ -38,6 +38,7 @@ export interface Message {
     dynamicMeta?: Record<string, unknown>;
     dynamicStatus?: string;
     dynamicError?: string;
+    appliedFilters?: Record<string, any>; // Added for filter chips display
 }
 
 
@@ -51,6 +52,9 @@ export interface ConversationSummary {
     title: string;
     updatedAt: string;
     lastMessage?: string;
+    contextType?: string;
+    contextId?: string;
+    contextLabel?: string;
 }
 
 
@@ -75,6 +79,7 @@ export interface ChatResponse {
         metadata?: Record<string, any>;
         data?: ChatResponseData;
         dynamic_components?: BaseComponentSchema[];
+        applied_filters?: Record<string, any>; // Added for filter tracking
     };
     session_id?: string;
 }

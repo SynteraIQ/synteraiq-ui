@@ -13,9 +13,16 @@ export { DepartmentBudgetSummary } from './DepartmentBudgetSummary';
 export { DynamicTableCard } from './common/DynamicTableCard';
 export { ProposalsTable } from './ProposalsTable';
 export { ProposalDetails } from './ProposalDetails';
+export { ProposalDetailsCard } from './ProposalDetailsCard/ProposalDetailsCard';
 export { FormProposal } from './FormProposal';
 export { ApprovalWorkflowSteps } from './ApprovalWorkflowSteps';
 export { FormApprovalReason } from './FormApprovalReason';
+
+// Platform components
+export { UsersTable } from './UsersTable';
+export { RolesTable } from './RolesTable';
+export { DepartmentsTable } from './DepartmentsTable';
+export { AuditEventsTimeline } from './AuditEventsTimeline';
 
 export type { DynamicTableProps, TableColumn, TableColumnType } from './DynamicTable';
 export type { DynamicLayoutProps } from './DynamicLayout';
@@ -31,7 +38,14 @@ export type { DynamicTableCardProps } from './common/DynamicTableCard';
 export type { ProposalsTableProps } from './ProposalsTable';
 export type { ProposalRecord } from './ProposalsTable/ProposalsTable.types';
 export type { ProposalDetailsProps } from './ProposalDetails/ProposalDetails.types';
+export type { ProposalDetailsCardProps } from './ProposalDetailsCard/ProposalDetailsCard.types';
 export type { FormProposalProps } from './FormProposal';
 export type { ApprovalWorkflowStepsProps } from './ApprovalWorkflowSteps';
 export type { FormApprovalReasonProps } from './FormApprovalReason';
+
+// Platform component types
+export type { UsersTableProps, UserRecord } from './UsersTable';
+export type { RolesTableProps, RoleRecord } from './RolesTable';
+export type { DepartmentsTableProps, DepartmentRecord } from './DepartmentsTable';
+export type { AuditEventsTimelineProps, AuditEventRecord } from './AuditEventsTimeline';
 

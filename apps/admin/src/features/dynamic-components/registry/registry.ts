@@ -15,9 +15,14 @@ import {
   DynamicTableCard,
   ProposalsTable,
   ProposalDetails,
+  ProposalDetailsCard,
   FormProposal,
   ApprovalWorkflowSteps,
   FormApprovalReason,
+  UsersTable,
+  RolesTable,
+  DepartmentsTable,
+  AuditEventsTimeline,
 } from '../components';
 
 /**
@@ -271,6 +276,22 @@ export const dynamicComponentRegistry: DynamicComponentDefinition[] = [
     },
   },
   {
+    type: 'proposal-details-card',
+    fileName: 'ProposalDetailsCard',
+    displayName: 'Proposal Details Card',
+    description: 'Compact card with proposal status, budget, and requester, styled for chat',
+    propsSchema: {
+      type: 'object',
+      required: ['data'],
+      properties: {
+        data: {
+          type: 'object',
+          additionalProperties: true,
+        },
+      },
+    },
+  },
+  {
     type: 'proposal-details',
     fileName: 'ProposalDetails',
     displayName: 'Proposal Details',
@@ -347,6 +368,71 @@ export const dynamicComponentRegistry: DynamicComponentDefinition[] = [
       },
     },
   },
+  // Platform components
+  {
+    type: 'users-table',
+    fileName: 'UsersTable',
+    displayName: 'Users Table',
+    description: 'Displays users with email, roles, department, and status',
+    propsSchema: {
+      type: 'object',
+      required: ['data'],
+      properties: {
+        data: {
+          type: 'array',
+          items: { type: 'object' },
+        },
+      },
+    },
+  },
+  {
+    type: 'roles-table',
+    fileName: 'RolesTable',
+    displayName: 'Roles Table',
+    description: 'Displays roles with scope, permission count, and user count',
+    propsSchema: {
+      type: 'object',
+      required: ['data'],
+      properties: {
+        data: {
+          type: 'array',
+          items: { type: 'object' },
+        },
+      },
+    },
+  },
+  {
+    type: 'departments-table',
+    fileName: 'DepartmentsTable',
+    displayName: 'Departments Table',
+    description: 'Displays departments with member counts and hierarchy',
+    propsSchema: {
+      type: 'object',
+      required: ['data'],
+      properties: {
+        data: {
+          type: 'array',
+          items: { type: 'object' },
+        },
+      },
+    },
+  },
+  {
+    type: 'audit-events-timeline',
+    fileName: 'AuditEventsTimeline',
+    displayName: 'Audit Events Timeline',
+    description: 'Timeline view of audit events with timestamps and actors',
+    propsSchema: {
+      type: 'object',
+      required: ['data'],
+      properties: {
+        data: {
+          type: 'array',
+          items: { type: 'object' },
+        },
+      },
+    },
+  },
 ];
 
 /**
@@ -362,9 +448,15 @@ const componentMap: Record<string, React.ComponentType<any>> = {
   'department-budget-summary': DepartmentBudgetSummary,
   'table-card': DynamicTableCard,
   'proposal-details': ProposalDetails,
+  'proposal-details-card': ProposalDetailsCard,
   'form-proposal': FormProposal,
   'approval-workflow-steps': ApprovalWorkflowSteps,
   'form-approval-reason': FormApprovalReason,
+  // Platform components
+  'users-table': UsersTable,
+  'roles-table': RolesTable,
+  'departments-table': DepartmentsTable,
+  'audit-events-timeline': AuditEventsTimeline,
 };
 
 /**

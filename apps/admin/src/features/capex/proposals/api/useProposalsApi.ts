@@ -29,6 +29,11 @@ export { useMutateCapexAutofill } from './useMutateCapexAutofill';
 export { useMutateCreateAndSubmitCapex } from './useMutateCreateAndSubmitProposal';
 export { useMutateSubmitProposal } from './useMutateSubmitProposal';
 export { useMutateUpdateCapex } from './useMutateUpdateProposal';
+export {
+  useProposalAttachments,
+  useDownloadProposalAttachments,
+  downloadProposalAttachment,
+} from './useProposalAttachments';
 
 // Standardized naming following use{Feature}{Action} pattern
 export { useChatTurn as useProposalChatTurn, useChatAction as useProposalChatAction } from './useCapexChat';

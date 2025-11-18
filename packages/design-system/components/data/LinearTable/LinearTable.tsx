@@ -1,6 +1,9 @@
 'use client';
 
 import React from 'react';
+import { ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-react';
+import { RowChatTrigger } from '../../iq/row-chat/RowChatTrigger';
+import type { RowChatContext } from '../../iq/iq-panel/components/chat-context.types';
 
 export interface LinearTableColumn<T> {
   key: string;
@@ -11,6 +14,8 @@ export interface LinearTableColumn<T> {
   truncate?: boolean; // Enable text truncation with ellipsis
   maxWidth?: string; // CSS max-width class (e.g., "max-w-xs", "max-w-sm")
   getTooltip?: (item: T) => string | undefined; // Tooltip text on hover
+  sortable?: boolean; // Whether this column is sortable
+  sortKey?: string; // Backend sort field name (defaults to column key if not provided)
 }
 
 export interface LinearTableProps<T> {
@@ -23,11 +28,20 @@ export interface LinearTableProps<T> {
   className?: string;
   searchFields?: (keyof T | string)[];
   searchPlaceholder?: string;
+  // Sorting
+  sortBy?: string; // Current sort field
+  sortOrder?: 'asc' | 'desc'; // Current sort order
+  onSort?: (sortBy: string, sortOrder: 'asc' | 'desc') => void; // Callback when column header is clicked
   // Inline actions
   renderRowActions?: (item: T) => React.ReactNode;
   renderRowExpanded?: (item: T) => React.ReactNode;
   // Header actions (e.g., buttons)
   headerActions?: React.ReactNode;
+  rowChat?: {
+    getContext: (item: T) => RowChatContext | null | undefined;
+    title?: string;
+    onOpen?: (item: T) => void;
+  };
 }
 
 
@@ -41,12 +55,33 @@ export function LinearTable<T>({
   className = "",
   searchFields,
   searchPlaceholder,
+  sortBy,
+  sortOrder = 'asc',
+  onSort,
   renderRowActions,
   renderRowExpanded,
-  headerActions
+  headerActions,
+  rowChat,
 }: LinearTableProps<T>) {
   void searchFields;
   void searchPlaceholder;
+
+  const totalColumnCount = columns.length + (rowChat ? 1 : 0) + (renderRowActions ? 1 : 0);
+
+  const handleSort = (column: LinearTableColumn<T>) => {
+    if (!column.sortable || !onSort) return;
+    
+    const sortKey = column.sortKey || column.key;
+    const isCurrentlySorted = sortBy === sortKey;
+    
+    if (isCurrentlySorted) {
+      // Toggle sort order
+      onSort(sortKey, sortOrder === 'asc' ? 'desc' : 'asc');
+    } else {
+      // New column - default to asc
+      onSort(sortKey, 'asc');
+    }
+  };
 
   return (
     <div className={`space-y-3 ${className}`}>
@@ -62,14 +97,45 @@ export function LinearTable<T>({
         <table className="w-full">
           <thead className="bg-muted/30 border-b border-border/40 sticky top-0">
             <tr>
-              {columns.map((column) => (
-                <th
-                  key={column.key}
-                  className={`text-left px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide ${column.className || ''} ${column.isActions ? 'w-20 text-right' : ''}`}
-                >
-                  {column.isActions ? '' : column.label}
-                </th>
-              ))}
+              {columns.map((column) => {
+                const sortKey = column.sortKey || column.key;
+                const isSorted = column.sortable && sortBy === sortKey;
+                const isAsc = sortOrder === 'asc';
+                const isSortable = column.sortable && onSort;
+                
+                return (
+                  <th
+                    key={column.key}
+                    className={`text-left px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide ${column.className || ''} ${column.isActions ? 'w-20 text-right' : ''} ${isSortable ? 'cursor-pointer hover:bg-muted/50 select-none group' : ''}`}
+                    onClick={() => handleSort(column)}
+                    title={isSortable ? `Sort by ${column.label}` : undefined}
+                  >
+                    {column.isActions ? '' : (
+                      <div className="flex items-center gap-1.5">
+                        <span>{column.label}</span>
+                        {isSortable && (
+                          <span className="inline-flex items-center transition-opacity">
+                            {isSorted ? (
+                              // Show active sort direction
+                              isAsc ? (
+                                <ArrowUp className="h-3 w-3 text-foreground opacity-100" />
+                              ) : (
+                                <ArrowDown className="h-3 w-3 text-foreground opacity-100" />
+                              )
+                            ) : (
+                              // Show neutral sort icon on hover
+                              <ArrowUpDown className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-60 transition-opacity" />
+                            )}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </th>
+                );
+              })}
+              {rowChat && (
+                <th className="w-12 px-3 py-2 text-right"></th>
+              )}
               {renderRowActions && (
                 <th className="w-16 px-3 py-2"></th>
               )}
@@ -118,6 +184,23 @@ export function LinearTable<T>({
                         </td>
                       );
                     })}
+                    {rowChat && (
+                      <td className="w-12 px-3 py-2.5 text-right">
+                        {(() => {
+                          const context = rowChat.getContext(item);
+                          if (!context) {
+                            return null;
+                          }
+                          return (
+                            <RowChatTrigger
+                              context={context}
+                              onOpen={rowChat.onOpen ? () => rowChat.onOpen?.(item) : undefined}
+                              title={rowChat.title}
+                            />
+                          );
+                        })()}
+                      </td>
+                    )}
                     {renderRowActions && (
                       <td className="w-16 px-3 py-2.5">
                         {renderRowActions(item)}
@@ -126,7 +209,7 @@ export function LinearTable<T>({
                   </tr>
                   {expandedContent ? (
                     <tr className="border-b border-border/10 bg-muted/20">
-                      <td colSpan={columns.length + (renderRowActions ? 1 : 0)} className="px-3 py-3">
+                      <td colSpan={totalColumnCount} className="px-3 py-3">
                         {expandedContent}
                       </td>
                     </tr>

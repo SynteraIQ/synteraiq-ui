@@ -83,6 +83,15 @@ export const ApprovalLevelItem = ({
           {/* Cross-utilization specific fields */}
           {category === 'cross_util' && (
             <FormSection className="space-y-2">
+              <FormField id={`name-${index}`} label="Step Name" helpText="Human-readable name">
+                <Input
+                  value={level.name || ''}
+                  onChange={(e) => onUpdate(index, 'name', e.target.value)}
+                  placeholder="e.g., Source HOD Approval"
+                  className="h-7 text-xs"
+                />
+              </FormField>
+
               <div className="grid grid-cols-2 gap-2">
                 <FormField id={`resolver-${index}`} label="Resolver" helpText="Who resolves this step">
                   <Select

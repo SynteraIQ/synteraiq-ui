@@ -37,8 +37,7 @@ export const DepartmentsTable: React.FC<DepartmentsTableProps> = ({
     () => [
       {
         key: 'name',
-        header: 'Department',
-        width: 300,
+        label: 'Department',
         render: (dept) => (
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted">
@@ -53,8 +52,7 @@ export const DepartmentsTable: React.FC<DepartmentsTableProps> = ({
       },
       {
         key: 'description',
-        header: 'Description',
-        width: 250,
+        label: 'Description',
         render: (dept) => (
           <span className="text-sm text-muted-foreground line-clamp-2">
             {dept.description || '—'}
@@ -63,8 +61,7 @@ export const DepartmentsTable: React.FC<DepartmentsTableProps> = ({
       },
       {
         key: 'member_count',
-        header: 'Members',
-        width: 100,
+        label: 'Members',
         render: (dept) => (
           <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
             <Users className="h-3.5 w-3.5" />
@@ -74,8 +71,7 @@ export const DepartmentsTable: React.FC<DepartmentsTableProps> = ({
       },
       {
         key: 'is_active',
-        header: 'Status',
-        width: 100,
+        label: 'Status',
         render: (dept) => {
           const isActive = dept.is_active !== false;
           return (
@@ -87,9 +83,7 @@ export const DepartmentsTable: React.FC<DepartmentsTableProps> = ({
       },
       {
         key: 'actions',
-        header: '',
-        width: rowChat ? 100 : 60,
-        align: 'right' as const,
+        label: '',
         render: (dept) => (
           <div className="flex items-center justify-end gap-2">
             {onViewDepartment && (

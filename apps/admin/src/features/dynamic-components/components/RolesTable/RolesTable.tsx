@@ -43,7 +43,7 @@ export const RolesTable: React.FC<RolesTableProps> = ({
     () => [
       {
         key: 'name',
-        header: 'Role',
+        label: 'Role',
         width: 250,
         render: (role) => (
           <div className="flex items-center gap-2">
@@ -70,7 +70,7 @@ export const RolesTable: React.FC<RolesTableProps> = ({
       },
       {
         key: 'scope',
-        header: 'Scope',
+        label: 'Scope',
         width: 120,
         render: (role) => {
           const scope = role.scope || 'account';
@@ -84,7 +84,7 @@ export const RolesTable: React.FC<RolesTableProps> = ({
       },
       {
         key: 'permission_count',
-        header: 'Permissions',
+        label: 'Permissions',
         width: 120,
         render: (role) => (
           <div className="flex items-center gap-1.5 text-sm text-muted-foreground">

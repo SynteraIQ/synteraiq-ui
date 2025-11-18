@@ -39,11 +39,16 @@ export const useProposalAttachments = (proposalId: string | undefined) => {
         throw new Error('Proposal ID is required');
       }
 
-      const response = await fetchClient<{ items: ProposalAttachment[]; total: number }>(
+      const response = await fetchClient(
         `/api/v1/finance/capex/proposals/${proposalId}/attachments`,
       );
 
-      return response.items || [];
+      if (!response.ok) {
+        throw new Error('Failed to fetch attachments');
+      }
+
+      const data: { items?: ProposalAttachment[]; total?: number } = await response.json();
+      return data.items || [];
     },
     enabled: !!proposalId,
     staleTime: 5 * 60 * 1000, // 5 minutes
@@ -119,23 +124,22 @@ export const downloadProposalAttachment = async (
  * Download all attachments for a proposal
  */
 export const useDownloadProposalAttachments = (playbookSlug: string) => {
-  const { toast } = useToast();
-
   const downloadAll = async (proposalId: string) => {
     try {
       // Fetch all attachments for this proposal
-      const response = await fetchClient<{ items: ProposalAttachment[] }>(
+      const response = await fetchClient(
         `/api/v1/finance/capex/proposals/${proposalId}/attachments`,
       );
 
-      const attachments = response.items || [];
+      if (!response.ok) {
+        throw new Error('Failed to fetch attachments');
+      }
+
+      const data: { items?: ProposalAttachment[] } = await response.json();
+      const attachments = data.items || [];
 
       if (attachments.length === 0) {
-        toast({
-          title: 'No attachments',
-          description: 'This proposal has no attachments to download.',
-          variant: 'default',
-        });
+        toast.info('This proposal has no attachments to download.');
         return;
       }
 
@@ -151,26 +155,14 @@ export const useDownloadProposalAttachments = (playbookSlug: string) => {
           }
         } catch (error) {
           console.error(`Failed to download ${attachment.filename}:`, error);
-          toast({
-            title: 'Download failed',
-            description: `Failed to download ${attachment.filename}`,
-            variant: 'destructive',
-          });
+          toast.error(`Failed to download ${attachment.filename}`);
         }
       }
 
-      toast({
-        title: 'Downloads started',
-        description: `Downloading ${attachments.length} attachment(s)`,
-        variant: 'default',
-      });
+      toast.success(`Downloading ${attachments.length} attachment(s)`);
     } catch (error) {
       console.error('Failed to fetch attachments:', error);
-      toast({
-        title: 'Download failed',
-        description: 'Failed to fetch proposal attachments',
-        variant: 'destructive',
-      });
+      toast.error('Failed to fetch proposal attachments');
     }
   };
 

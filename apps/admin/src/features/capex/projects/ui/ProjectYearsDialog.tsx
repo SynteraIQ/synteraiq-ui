@@ -24,13 +24,26 @@ interface ProjectYearsDialogProps {
 }
 
 // Extended type to match API response structure
-interface ProjectYearResponse extends AOPProjectYear {
-  reserved_display?: string;
-  allocated_display?: string;
-  available_budget_display?: string;
+interface ProjectYearResponse {
+  fiscal_year: number;
+  planned: number;
+  actuals_till_date: number;
+  estimate?: number;  // Optional field
+  likely: number;
+  approved: number;
+  balance: number;
+  upload_unit: string;
+  available_budget: number;
+  allocated_amount: number;
+  reserved: number;
+  // Display fields (optional, backend formatted)
   planned_display?: string;
   actuals_till_date_display?: string;
+  likely_display?: string;
   approved_display?: string;
+  available_budget_display?: string;
+  reserved_display?: string;
+  allocated_display?: string;
 }
 
 export function ProjectYearsDialog({
@@ -123,7 +136,7 @@ export function ProjectYearsDialog({
       className: 'w-32 text-right',
       render: (year: ProjectYearResponse) => (
         <span className="text-sm text-blue-600">
-          {(year as any).reserved_display || `₹${Number(year.reserved || 0).toLocaleString('en-IN')}`}
+          {year.reserved_display || `₹${Number(year.reserved || 0).toLocaleString('en-IN')}`}
         </span>
       ),
     },
@@ -133,7 +146,7 @@ export function ProjectYearsDialog({
       className: 'w-32 text-right',
       render: (year: ProjectYearResponse) => (
         <span className="text-sm text-orange-600">
-          {(year as any).allocated_display || `₹${Number(year.allocated_amount || 0).toLocaleString('en-IN')}`}
+          {year.allocated_display || `₹${Number(year.allocated_amount || 0).toLocaleString('en-IN')}`}
         </span>
       ),
     },

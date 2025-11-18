@@ -1,9 +1,10 @@
 import { AopProject } from '@/src/features/capex/projects/model/types';
-import { Badge, getStatusBadgeVariant, type SemanticStatus, linearTokens, LinearTable, LinearTableColumn } from "@synteraiq/design-system";
+import { Badge, getStatusBadgeVariant, type SemanticStatus, linearTokens, LinearTable, LinearTableColumn, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@synteraiq/design-system";
 import type { RowChatContext } from '@synteraiq/design-system';
-import { FolderOpen } from 'lucide-react';
+import { FolderOpen, MoreVertical, FileText, Calendar, Edit2 } from 'lucide-react';
 import React from 'react';
 import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
+import { useRouter, useParams } from 'next/navigation';
 
 interface ProjectListProps {
     project?: AopProject[];
@@ -27,6 +28,12 @@ export function ProjectList({
   // Ensure project is always an array
   const safeProjects = Array.isArray(project) ? project : [];
   const currencySymbol = useCurrencySymbol();
+  const router = useRouter();
+  const params = useParams();
+  
+  // Extract route params
+  const slug = params?.slug as string;
+  const playbookSlug = params?.playbookSlug as string || 'capex';
   const buildProjectRowChatContext = (project: AopProject): RowChatContext | null => {
     const contextId = project.id || project.project_no;
     if (!contextId) {
@@ -160,6 +167,69 @@ export function ProjectList({
     },
   ];
 
+  // Render actions menu for each project
+  const renderRowActions = (project: AopProject) => {
+    const handleViewProposals = (e: React.MouseEvent) => {
+      e.stopPropagation();
+      // Navigate to proposals with project filter
+      // Using project_no or project name as search filter
+      const searchParam = project.project_no || project.name || '';
+      router.push(`/${slug}/playbooks/${playbookSlug}/proposals?search=${encodeURIComponent(searchParam)}`);
+    };
+
+    const handleViewProjectYears = (e: React.MouseEvent) => {
+      e.stopPropagation();
+      // Navigate to project details sidebar with years tab
+      onSelectProject(project);
+      // TODO: Open a specific tab for project years if we add tabs
+    };
+
+    const handleEdit = (e: React.MouseEvent) => {
+      e.stopPropagation();
+      // Disabled for now
+    };
+
+    return (
+      <div className={linearTokens.table.actions.containerVisible}>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={(e) => e.stopPropagation()}
+              title="More actions"
+              className={linearTokens.table.actions.button}
+            >
+              <MoreVertical className={linearTokens.table.actions.icon} />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem
+              onClick={handleViewProposals}
+            >
+              <FileText className="h-4 w-4 mr-2" />
+              View Proposals
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={handleViewProjectYears}
+            >
+              <Calendar className="h-4 w-4 mr-2" />
+              View AOP Project Years
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={handleEdit}
+              disabled={true}
+              className="opacity-50 cursor-not-allowed"
+            >
+              <Edit2 className="h-4 w-4 mr-2" />
+              Edit
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    );
+  };
+
   // Empty state check
   if (safeProjects.length === 0) {
     return (
@@ -201,6 +271,7 @@ export function ProjectList({
       sortBy={sortBy}
       sortOrder={sortOrder}
       onSort={onSort}
+      renderRowActions={renderRowActions}
       rowChat={{
         title: 'Chat about this project',
         getContext: (project) => buildProjectRowChatContext(project),

@@ -44,7 +44,6 @@ export const RolesTable: React.FC<RolesTableProps> = ({
       {
         key: 'name',
         label: 'Role',
-        width: 250,
         render: (role) => (
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted">
@@ -71,7 +70,6 @@ export const RolesTable: React.FC<RolesTableProps> = ({
       {
         key: 'scope',
         label: 'Scope',
-        width: 120,
         render: (role) => {
           const scope = role.scope || 'account';
           const variant = scopeVariantMap[scope.toLowerCase()] || 'secondary';
@@ -85,7 +83,6 @@ export const RolesTable: React.FC<RolesTableProps> = ({
       {
         key: 'permission_count',
         label: 'Permissions',
-        width: 120,
         render: (role) => (
           <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
             <Key className="h-3.5 w-3.5" />
@@ -95,8 +92,7 @@ export const RolesTable: React.FC<RolesTableProps> = ({
       },
       {
         key: 'user_count',
-        header: 'Users',
-        width: 100,
+        label: 'Users',
         render: (role) => (
           <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
             <Users className="h-3.5 w-3.5" />
@@ -106,8 +102,7 @@ export const RolesTable: React.FC<RolesTableProps> = ({
       },
       {
         key: 'created_at',
-        header: 'Created',
-        width: 120,
+        label: 'Created',
         render: (role) => {
           if (!role.created_at) return <span className="text-xs text-muted-foreground">—</span>;
           const date = new Date(role.created_at);
@@ -120,9 +115,7 @@ export const RolesTable: React.FC<RolesTableProps> = ({
       },
       {
         key: 'actions',
-        header: '',
-        width: rowChat ? 100 : 60,
-        align: 'right' as const,
+        label: '',
         render: (role) => (
           <div className="flex items-center justify-end gap-2">
             {onViewRole && (

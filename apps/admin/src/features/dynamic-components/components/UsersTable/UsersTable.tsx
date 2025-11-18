@@ -44,8 +44,7 @@ export const UsersTable: React.FC<UsersTableProps> = ({
     () => [
       {
         key: 'email',
-        header: 'User',
-        width: 250,
+        label: 'User',
         render: (user) => (
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted">
@@ -60,8 +59,7 @@ export const UsersTable: React.FC<UsersTableProps> = ({
       },
       {
         key: 'status',
-        header: 'Status',
-        width: 100,
+        label: 'Status',
         render: (user) => {
           const userStatus = user.is_active ? 'active' : user.status || 'inactive';
           const variant = statusVariantMap[userStatus.toLowerCase()] || 'secondary';
@@ -74,16 +72,14 @@ export const UsersTable: React.FC<UsersTableProps> = ({
       },
       {
         key: 'department_name',
-        header: 'Department',
-        width: 150,
+        label: 'Department',
         render: (user) => (
           <span className="text-sm text-muted-foreground">{user.department_name || '—'}</span>
         ),
       },
       {
         key: 'role_names',
-        header: 'Roles',
-        width: 200,
+        label: 'Roles',
         render: (user) => {
           const roles = user.role_names || [];
           if (roles.length === 0) return <span className="text-xs text-muted-foreground">No roles</span>;
@@ -116,8 +112,7 @@ export const UsersTable: React.FC<UsersTableProps> = ({
       },
       {
         key: 'created_at',
-        header: 'Joined',
-        width: 120,
+        label: 'Joined',
         render: (user) => {
           if (!user.created_at) return <span className="text-xs text-muted-foreground">—</span>;
           const date = new Date(user.created_at);
@@ -130,9 +125,7 @@ export const UsersTable: React.FC<UsersTableProps> = ({
       },
       {
         key: 'actions',
-        header: '',
-        width: rowChat ? 100 : 60,
-        align: 'right' as const,
+        label: '',
         render: (user) => (
           <div className="flex items-center justify-end gap-2">
             {onViewUser && (

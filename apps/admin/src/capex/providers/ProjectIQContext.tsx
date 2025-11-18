@@ -19,11 +19,14 @@ interface ProjectIQContextType {
     totalCount: number;
     isLoading: boolean;
     searchQuery: string;
+    sortBy: string;
+    sortOrder: 'asc' | 'desc';
     setSearchQuery: (query: string) => void;
     handleProjectClick: (project: AopProject) => void;
     handleDetailsTabClick: () => void;
     handlePageChange: (page: number) => void;
     handlePageSizeChange: (pageSize: number) => void;
+    handleSort: (sortBy: string, sortOrder: 'asc' | 'desc') => void;
     setSelectedProject: (project: AopProject | null) => void;
     setFilteredProjects: (projects: AopProject[]) => void;
     refreshProjects: () => void;
@@ -44,17 +47,21 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
     const [searchQuery, setSearchQuery] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(100); // Max allowed by backend for client-side filtering (Linear-style)
+    const [sortBy, setSortBy] = useState('created_at');
+    const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
 
     // Debounce search query
     const debouncedSearch = useDebounce(searchQuery, 300);
 
-    // Fetch projects with search and pagination
+    // Fetch projects with search, pagination, and sorting
     const { data: projectsResponse, isLoading, refetch } = useFetchProjects({
         playbookSlug,
         workspaceSlug,
         page: currentPage,
         page_size: pageSize,
-        search: debouncedSearch
+        search: debouncedSearch,
+        sort_by: sortBy,
+        sort_order: sortOrder
     });
 
     // Ensure projects is always an array
@@ -90,6 +97,12 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         setCurrentPage(1); // Reset to first page when searching
     }, []);
     
+    const handleSort = useCallback((newSortBy: string, newSortOrder: 'asc' | 'desc') => {
+        setSortBy(newSortBy);
+        setSortOrder(newSortOrder);
+        setCurrentPage(1); // Reset to first page when sorting
+    }, []);
+    
     // Handler to update filtered projects (legacy for old filter components)
     // Since we do backend search now, this is mostly a no-op
     const handleSetFilteredProjects = useCallback((newFilteredProjects: AopProject[]) => {
@@ -113,11 +126,14 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         totalCount,
         isLoading: iqState.isLoading,
         searchQuery,
+        sortBy,
+        sortOrder,
         setSearchQuery: handleSearchChange,
         handleProjectClick: iqState.handleItemClick,
         handleDetailsTabClick: iqState.handleDetailsTabClick,
         handlePageChange,
         handlePageSizeChange,
+        handleSort,
         setSelectedProject: iqState.setSelectedItem,
         setFilteredProjects: handleSetFilteredProjects,
         refreshProjects,
@@ -133,9 +149,12 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         pageSize,
         totalCount,
         searchQuery,
+        sortBy,
+        sortOrder,
         handleSearchChange,
         handlePageChange,
         handlePageSizeChange,
+        handleSort,
         handleSetFilteredProjects,
         refreshProjects,
     ]);

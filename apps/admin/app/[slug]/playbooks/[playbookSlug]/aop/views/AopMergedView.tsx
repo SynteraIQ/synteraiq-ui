@@ -48,6 +48,9 @@ export const AopMergedViewComponent = () => {
         selectedProject,
         handleProjectClick,
         refreshProjects,
+        sortBy,
+        sortOrder,
+        handleSort,
     } = useProjectIQ();
 
     // AOP state
@@ -230,6 +233,9 @@ export const AopMergedViewComponent = () => {
                 project={projects}
                 selectedProject={selectedProject}
                 onSelectProject={handleProjectClick}
+                sortBy={sortBy}
+                sortOrder={sortOrder}
+                onSort={handleSort}
                 additionalActions={
                     <div className="flex items-center gap-1.5">
                         <Button

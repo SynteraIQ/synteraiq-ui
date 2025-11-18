@@ -10,6 +10,9 @@ interface ProjectListProps {
     selectedProject: AopProject | null;
     onSelectProject: (project: AopProject) => void;
     additionalActions?: React.ReactNode;
+    sortBy?: string;
+    sortOrder?: 'asc' | 'desc';
+    onSort?: (sortBy: string, sortOrder: 'asc' | 'desc') => void;
 }
 
 export function ProjectList({
@@ -17,6 +20,9 @@ export function ProjectList({
     selectedProject,
     onSelectProject,
     additionalActions,
+    sortBy = 'created_at',
+    sortOrder = 'asc',
+    onSort,
 }: ProjectListProps) {
   // Ensure project is always an array
   const safeProjects = Array.isArray(project) ? project : [];
@@ -53,23 +59,51 @@ export function ProjectList({
     {
       key: 'project',
       label: 'Project',
-      render: (project: AopProject) => (
-        <div className={linearTokens.table.column.iconText.textContainer}>
-          <p className={linearTokens.table.column.iconText.primary}>{project.name}</p>
-          <p className={linearTokens.table.column.iconText.secondary}>
-            {project.project_no || 'No ID'} • {project.department_name || project.department || 'No Dept'}
-          </p>
-        </div>
-      )
+      sortable: true,
+      sortKey: 'name',
+      render: (project: AopProject) => {
+        // Truncate project name to 15 chars with ellipsis
+        const truncatedName = project.name && project.name.length > 15 
+          ? `${project.name.substring(0, 15)}...` 
+          : project.name;
+        
+        return (
+          <div className={linearTokens.table.column.iconText.textContainer}>
+            <p className={linearTokens.table.column.iconText.primary} title={project.name}>
+              {truncatedName}
+            </p>
+            <p className={linearTokens.table.column.iconText.secondary}>
+              {project.project_no || 'No ID'} • {project.department_name || project.department || 'No Dept'}
+            </p>
+          </div>
+        );
+      }
     },
     {
       key: 'total_planned',
       label: 'Planned',
+      sortable: true,
+      sortKey: 'total_budget',
       render: (project: AopProject) => (
         <span className="text-sm font-medium text-foreground">
           {project.total_budget_display || project.budgetDisplay || `${currencySymbol}0`}
         </span>
       )
+    },
+    {
+      key: 'project_cost',
+      label: 'Cost (Ref)',
+      render: (project: AopProject) => {
+        const projectCostDisplay = (project as any).project_cost_display;
+        if (!projectCostDisplay) {
+          return <span className="text-sm text-muted-foreground">—</span>;
+        }
+        return (
+          <span className="text-sm font-medium text-muted-foreground italic" title="Original cost from Excel in Lakhs (reference only)">
+            {projectCostDisplay}
+          </span>
+        );
+      }
     },
     {
       key: 'total_allocated',
@@ -101,6 +135,8 @@ export function ProjectList({
     {
       key: 'status',
       label: 'Status',
+      sortable: true,
+      sortKey: 'status',
       render: (project: AopProject) => {
         const semantic: SemanticStatus = project.statusSemantic || 'neutral';
         const statusLabel = project.statusLabel || project.status || 'Unknown';
@@ -114,6 +150,8 @@ export function ProjectList({
     {
       key: 'type',
       label: 'Type',
+      sortable: true,
+      sortKey: 'type',
       render: (project: AopProject) => (
         <span className={linearTokens.table.column.text.primary}>
           {project.type || '—'}
@@ -160,6 +198,9 @@ export function ProjectList({
       selectedItem={selectedProject}
       getItemId={(item) => item.id}
       headerActions={additionalActions}
+      sortBy={sortBy}
+      sortOrder={sortOrder}
+      onSort={onSort}
       rowChat={{
         title: 'Chat about this project',
         getContext: (project) => buildProjectRowChatContext(project),

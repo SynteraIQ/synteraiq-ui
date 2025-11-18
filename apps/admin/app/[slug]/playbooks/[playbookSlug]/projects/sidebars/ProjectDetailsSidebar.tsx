@@ -16,6 +16,7 @@ import {
 import { useParams } from 'next/navigation';
 import { useProjectIQ } from '@/src/capex/providers/ProjectIQContext';
 import { useFetchAOPProjectDetail } from '@/src/features/capex/finance/aop/api/useFetchAOPProjectDetail';
+import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 
 interface RouteParams {
   slug?: string;
@@ -28,6 +29,7 @@ export function ProjectDetailsSidebar() {
   const params = useParams() as RouteParams;
   const playbookSlug = params.playbookSlug || 'capex';
   const workspaceSlug = params.workspaceSlug;
+  const currencySymbol = useCurrencySymbol();
 
   // Fetch full project details with budget summary (formatted display fields)
   const { data: projectDetail, isLoading: isLoadingDetail } = useFetchAOPProjectDetail({
@@ -208,6 +210,18 @@ export function ProjectDetailsSidebar() {
           {/* Budget Information */}
           <div className="space-y-2">
             <h2 className="text-xs font-semibold text-foreground tracking-wider uppercase">Budget</h2>
+            
+            {/* Project Cost (from Excel, optional reference only) */}
+            {(selectedProject as any).project_cost && (
+              <div className="bg-muted/30 rounded-lg p-2 col-span-2">
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5 flex items-center gap-1">
+                  <DollarSign className="h-2.5 w-2.5" />
+                  Project Cost (Reference)
+                </p>
+                <p className="text-xs font-medium">{currencySymbol}{Number((selectedProject as any).project_cost).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                <p className="text-[10px] text-muted-foreground mt-1 italic">Original cost from Excel (for reference only)</p>
+              </div>
+            )}
             
             {isLoadingDetail ? (
               <div className="flex items-center justify-center py-8">

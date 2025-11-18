@@ -13,6 +13,8 @@ interface FetchProjectsParams {
   type?: string;
   nature?: string;
   search?: string;
+  sort_by?: string;  // Sort field (default: created_at)
+  sort_order?: 'asc' | 'desc';  // Sort order (default: asc)
   enabled?: boolean;  // Allow conditional fetching
 }
 
@@ -30,11 +32,13 @@ export const useFetchProjects = (params: FetchProjectsParams) => {
     type,
     nature,
     search,
+    sort_by,
+    sort_order,
     enabled = true
   } = params;
 
   return useQuery<FetchProjectsResponse>({
-    queryKey: ['aop-projects', playbookSlug, workspaceSlug, page, page_size, status, priority, type, nature, search],
+    queryKey: ['aop-projects', playbookSlug, workspaceSlug, page, page_size, status, priority, type, nature, search, sort_by, sort_order],
     enabled,
     queryFn: async () => {
       // Always use search endpoint - it works with empty query for listing all
@@ -60,9 +64,9 @@ export const useFetchProjects = (params: FetchProjectsParams) => {
       searchParams.set('page', page.toString());
       searchParams.set('page_size', page_size.toString());
 
-      // Add sorting
-      searchParams.set('sort_by', 'created_at');
-      searchParams.set('sort_order', 'desc');
+      // Add sorting (default: created_at ASC for insertion order matching spreadsheet)
+      searchParams.set('sort_by', sort_by || 'created_at');
+      searchParams.set('sort_order', sort_order || 'asc');
 
       // Build path-based URL: /playbooks/{playbook_slug}/aop/projects/search
       const url = `/playbooks/${playbookSlug}/aop/projects/search?${searchParams.toString()}`;

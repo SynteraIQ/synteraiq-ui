@@ -153,15 +153,17 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
                 ) : (
                     <div className="h-full overflow-y-auto px-2 relative">
                         {activeView?.mainComponent}
-                        <div className="absolute bottom-4 right-4">
-                            <Button
-                                size="sm"
-                                className="gap-2 shadow-lg"
-                                onClick={() => setIsShowingChat(true)}
-                            >
-                                <MessageSquare className="h-4 w-4" />
-                                Ask AI
-                            </Button>
+                        <div className="sticky bottom-4 z-10 w-full pointer-events-none" style={{ height: 0 }}>
+                            <div className="absolute right-4 pointer-events-auto">
+                                <Button
+                                    size="sm"
+                                    className="gap-2 shadow-lg"
+                                    onClick={() => setIsShowingChat(true)}
+                                >
+                                    <MessageSquare className="h-4 w-4" />
+                                    Ask AI
+                                </Button>
+                            </div>
                         </div>
                     </div>
                 )}

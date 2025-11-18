@@ -26,13 +26,26 @@ interface ProjectSpreadsheetViewProps {
 }
 
 // Extended type to match API response structure
-interface ProjectYearResponse extends AOPProjectYear {
-  reserved_display?: string;
-  allocated_display?: string;
-  available_budget_display?: string;
+interface ProjectYearResponse {
+  fiscal_year: number;
+  planned: number;
+  actuals_till_date: number;
+  estimate?: number;  // Optional field
+  likely: number;
+  approved: number;
+  balance: number;
+  upload_unit: string;
+  available_budget: number;
+  allocated_amount: number;
+  reserved: number;
+  // Display fields (optional, backend formatted)
   planned_display?: string;
   actuals_till_date_display?: string;
+  likely_display?: string;
   approved_display?: string;
+  available_budget_display?: string;
+  reserved_display?: string;
+  allocated_display?: string;
 }
 
 // Flattened project data with year allocations as columns

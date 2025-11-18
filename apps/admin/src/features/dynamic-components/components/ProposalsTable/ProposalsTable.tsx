@@ -12,6 +12,8 @@ import React, { useMemo } from 'react';
 import { Check, Eye } from 'lucide-react';
 import { LinearTable, type LinearTableColumn, Badge, Button, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@synteraiq/design-system';
 import type { ProposalsTableProps, ProposalRecord } from './ProposalsTable.types';
+import { AttachmentIconDropdown } from '@/src/features/capex/proposals/ui/AttachmentIconDropdown/AttachmentIconDropdown';
+import { downloadProposalAttachments } from '@/src/shared/utils/proposal-download-utils';
 
 const badgeVariants = ['default', 'secondary', 'outline', 'destructive', 'success'] as const;
 type BadgeVariant = (typeof badgeVariants)[number];
@@ -190,6 +192,34 @@ export function ProposalsTable({
                     {resolveRequester(item)}
                 </span>
             ),
+        },
+        {
+            key: 'attachments',
+            label: '',
+            className: 'w-12 text-center',
+            render: (item: ProposalRecord) => {
+                const proposalId = item.id || (item as any).proposal_id;
+                const attachmentCount = (item as any).attachment_count || 
+                                      ((item as any).attachments?.length || 0);
+                
+                if (!proposalId || attachmentCount === 0) return null;
+                
+                // For dynamic components, "View All" triggers chat callback
+                return (
+                    <AttachmentIconDropdown
+                        attachmentCount={attachmentCount}
+                        proposalId={proposalId}
+                        playbookSlug="capex"
+                        onViewAll={() => {
+                            const proposalName = resolvePrimaryTitle(item);
+                            onCallback?.('chat_message', `Show me the details for the proposal: "${proposalName}"`);
+                        }}
+                        onDownloadAll={() => {
+                            downloadProposalAttachments(proposalId, "capex");
+                        }}
+                    />
+                );
+            },
         },
         {
             key: 'actions',

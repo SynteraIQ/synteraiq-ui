@@ -80,6 +80,8 @@ export { ChatChip } from './ai/chat';
 export type { ChatChipProps } from './ai/chat';
 
 export * from './iq/iq-panel';
+export { RowChatTrigger } from './iq/row-chat/RowChatTrigger';
+export type { RowChatContext } from './iq/iq-panel/components/chat-context.types';
 
 export { BudgetSummary } from './data/BudgetSummary';
 export type { BudgetSummaryProps, Department } from './data/BudgetSummary';

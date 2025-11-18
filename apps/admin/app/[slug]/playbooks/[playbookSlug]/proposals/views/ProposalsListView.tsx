@@ -42,7 +42,7 @@ export const ProposalsListViewComponent = () => {
         router.push(`/${slug}/playbooks/${playbookSlug}`);
     };
 
-    const handleAskAboutProposal = (proposal: Proposal) => {
+    const handleAskAboutProposal = async (proposal: Proposal) => {
         // Select the proposal to show its details
         handleProposalClick(proposal);
 
@@ -53,8 +53,13 @@ export const ProposalsListViewComponent = () => {
 
         const proposalContext = `Tell me about proposal "${proposal.name}" (${proposal.proposal_no}). Status: ${proposal.status_display || proposal.status}, Budget: ${proposal.amount_display || proposal.budgetDisplay || 'N/A'}, Department: ${proposal.department_name || 'N/A'}${attachmentInfo}. You can ask me about the proposal details, workflow, or any attached documents.`;
 
+        // Note: The row chat trigger already opens the context session via openChatContext()
+        // We wait a brief moment to ensure React state has propagated the sessionId before sending
+        // This ensures the message is sent with the correct context session ID
+        await new Promise(resolve => setTimeout(resolve, 100));
+
         // Use handleActionExecution to properly trigger the chat in the same panel
-        // This will show the chat messages area and send the message
+        // This will show the chat messages area and send the message with the session ID
         handleActionExecution({
             id: `ask-proposal-${proposal.id}`,
             label: 'Ask about proposal',

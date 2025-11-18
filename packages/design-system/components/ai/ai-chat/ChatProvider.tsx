@@ -5,6 +5,7 @@ import { ChatAgent, Message, ChatResponse, ChatResponseData, BaseComponentSchema
 import { BookOpen, ChartArea, Sparkle } from 'lucide-react';
 import { BudgetSummary } from '../../data/BudgetSummary';
 import { DocumentDownloadCard } from '../../content/DocumentDownloadCard';
+import type { RowChatContext } from '../../iq/iq-panel/components/chat-context.types';
 
 interface UseAIChatOptions {
   apiUrl?: string;
@@ -15,6 +16,22 @@ interface UseAIChatOptions {
     session_id?: string;
     context?: any;
   }) => Promise<ChatResponse>;
+  handleOpenContextSession?: (params: {
+    context_type: string;
+    context_id: string;
+    title?: string;
+    metadata?: Record<string, unknown>;
+  }) => Promise<{
+    session: {
+      id: string;
+      title?: string;
+      created_at?: string;
+      updated_at?: string;
+      context_metadata?: Record<string, unknown>;
+    };
+    suggestions?: string[];
+    context?: Record<string, unknown>;
+  }>;
   onNewChat?: () => void; // Callback when user starts a new chat session
 }
 
@@ -37,6 +54,8 @@ export interface ChatContextType {
   activeConversationId?: string | null;
   chatSuggestions: ChatSuggestion[];
   chatContext: string;
+  conversationMeta?: ConversationContextMeta | null;
+  rowContext?: RowChatContext | null;
 
   // Actions
   sendMessage: (message: string) => Promise<void>;
@@ -51,10 +70,13 @@ export interface ChatContextType {
   setSelectedModel: (model: string) => void;
   setAgents: (agents: ChatAgent[]) => void;
   setAvailableModels: (models: string[]) => void;
-  startConversation: (title?: string) => void;
+  startConversation: (title?: string, context?: ConversationContextMeta | null) => void;
   loadConversation: (id: string) => void;
   renameConversation: (id: string, title: string) => void;
   matchSuggestions: (query: string) => ChatSuggestion[];
+  setConversationMeta: (meta: ConversationContextMeta | null) => void;
+  openContextSession?: (context: RowChatContext) => Promise<void>;
+  clearContextSession?: () => void;
 }
 
 const ChatContext = createContext<ChatContextType | undefined>(undefined);
@@ -83,6 +105,8 @@ const DEFAULT_AGENT: ChatAgent = {
 
 let messageCounter = 0;
 
+type ConversationContextMeta = RowChatContext;
+
 interface StoredConversation {
   id: string;
   title: string;
@@ -91,6 +115,11 @@ interface StoredConversation {
   lastMessage?: string;
   sessionId?: string;
   messages: Message[];
+  contextType?: string;
+  contextId?: string;
+  contextLabel?: string;
+  contextSubtitle?: string;
+  contextMetadata?: Record<string, unknown>;
 }
 
 const CONVERSATIONS_STORAGE_KEY = 'synteraiq-chat-conversations';
@@ -155,7 +184,7 @@ const SUGGESTION_CATALOG: ChatSuggestion[] = [
 ];
 
 function useHandleAIChat(options: UseAIChatOptions = {}) {
-  const { apiUrl = 'http://localhost:8000/api/v1/chat/message', sessionId: initialSessionId, handleFetch, onNewChat } = options;
+  const { apiUrl = 'http://localhost:8000/api/v1/chat/message', sessionId: initialSessionId, handleFetch, handleOpenContextSession, onNewChat } = options;
   console.log('useHandleAIChat initialized with handleFetch:', !!handleFetch);
 
   const [selectedAgent, setSelectedAgent] = useState<ChatAgent | undefined>(undefined);
@@ -172,6 +201,19 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
   const [conversations, setConversations] = useState<Record<string, StoredConversation>>({});
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [currentPath, setCurrentPath] = useState<string>('');
+  const [rowContext, setRowContext] = useState<RowChatContext | null>(null);
+  const [overrideSuggestions, setOverrideSuggestions] = useState<ChatSuggestion[] | null>(null);
+
+  const contextSessionUrl = useMemo(() => {
+    if (!apiUrl) {
+      return '/api/v1/chat/context-session';
+    }
+    if (apiUrl.includes('/chat/message')) {
+      return apiUrl.replace(/\/chat\/message.*$/, '/chat/context-session');
+    }
+    const trimmed = apiUrl.endsWith('/') ? apiUrl.slice(0, -1) : apiUrl;
+    return `${trimmed}/chat/context-session`;
+  }, [apiUrl]);
 
   const persistConversations = useCallback((data: Record<string, StoredConversation>) => {
     try {
@@ -215,6 +257,9 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
   }, []);
 
   const currentChatContext = useMemo(() => {
+    if (rowContext?.contextType) {
+      return rowContext.contextType;
+    }
     if (selectedAgent?.mode) {
       const map: Record<string, string> = {
         proposal: 'proposal',
@@ -234,7 +279,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
       return resolveContextFromPath(currentPath);
     }
     return 'general';
-  }, [selectedAgent, currentPath, resolveContextFromPath]);
+  }, [rowContext, selectedAgent, currentPath, resolveContextFromPath]);
 
   const contextSuggestions = useMemo(() => {
     const normalized = currentChatContext || 'general';
@@ -246,13 +291,15 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     });
   }, [currentChatContext]);
 
+  const effectiveSuggestions = overrideSuggestions ?? contextSuggestions;
+
   const matchSuggestions = useCallback(
     (query: string) => {
       const normalized = query.trim().toLowerCase();
       if (!normalized) {
-        return contextSuggestions;
+        return effectiveSuggestions;
       }
-      return contextSuggestions.filter((suggestion) => {
+      return effectiveSuggestions.filter((suggestion) => {
         if (suggestion.title.toLowerCase().includes(normalized)) {
           return true;
         }
@@ -265,7 +312,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
         return false;
       });
     },
-    [contextSuggestions],
+    [effectiveSuggestions],
   );
 
   // Load conversations/messages from localStorage on mount
@@ -307,7 +354,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     setActiveConversationId(newId);
     persistConversations(initialMap);
     persistActiveConversation(newId);
-  }, [persistConversations, persistActiveConversation]);
+  }, [persistConversations, persistActiveConversation, contextSessionUrl]);
 
   useEffect(() => {
     if (!activeConversationId) return;
@@ -329,6 +376,11 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
         sessionId,
         lastMessage: lastText,
         updatedAt: new Date().toISOString(),
+        contextType: rowContext?.contextType ?? existing.contextType,
+        contextId: rowContext?.contextId ?? existing.contextId,
+        contextLabel: rowContext?.title ?? existing.contextLabel,
+        contextSubtitle: rowContext?.subtitle ?? existing.contextSubtitle,
+        contextMetadata: rowContext?.metadata ?? existing.contextMetadata,
       };
 
       if ((!existing.title || existing.title === 'New chat') && firstUserMessage) {
@@ -339,9 +391,9 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
       persistConversations(next);
       return next;
     });
-  }, [messages, sessionId, activeConversationId, persistConversations]);
+  }, [messages, sessionId, activeConversationId, persistConversations, rowContext]);
 
-  const startConversation = useCallback((title?: string) => {
+  const startConversation = useCallback((title?: string, context?: ConversationContextMeta | null) => {
     const newId = generateConversationId();
     const now = new Date().toISOString();
     const displayTitle = title?.trim() ? title.trim() : 'New chat';
@@ -351,6 +403,11 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
       createdAt: now,
       updatedAt: now,
       messages: [],
+      contextType: context?.contextType,
+      contextId: context?.contextId,
+      contextLabel: context?.title,
+      contextSubtitle: context?.subtitle,
+      contextMetadata: context?.metadata,
     };
 
     setConversations(prev => {
@@ -363,10 +420,11 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     setMessages([]);
     setSessionId(undefined);
     setError(null);
+    setRowContext(context ?? null);
     if (onNewChat) {
       onNewChat();
     }
-  }, [persistConversations, persistActiveConversation, onNewChat]);
+  }, [persistConversations, persistActiveConversation, onNewChat, setRowContext]);
 
   const loadConversation = useCallback((conversationId: string) => {
     const target = conversations[conversationId];
@@ -383,7 +441,116 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     setSessionId(target.sessionId);
     setError(null);
     setShowChat(true);
+    if (target.contextType && target.contextId) {
+      setRowContext({
+        contextType: target.contextType,
+        contextId: target.contextId,
+        title: target.contextLabel ?? target.title,
+        subtitle: target.contextSubtitle,
+        metadata: target.contextMetadata,
+      });
+    } else {
+      setRowContext(null);
+    }
   }, [conversations, persistActiveConversation]);
+
+  const openContextSession = useCallback(async (contextPayload: RowChatContext) => {
+    try {
+      let payload: {
+        session: {
+          id: string;
+          title?: string;
+          created_at?: string;
+          updated_at?: string;
+          context_metadata?: Record<string, unknown>;
+        };
+        suggestions?: string[];
+        context?: Record<string, unknown>;
+      };
+
+      if (handleOpenContextSession) {
+        // Use provided authenticated handler
+        payload = await handleOpenContextSession({
+          context_type: contextPayload.contextType,
+          context_id: contextPayload.contextId,
+          title: contextPayload.title,
+          metadata: contextPayload.metadata,
+        });
+      } else {
+        // Fallback to direct fetch (may fail without auth)
+        const response = await fetch(contextSessionUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            context_type: contextPayload.contextType,
+            context_id: contextPayload.contextId,
+            title: contextPayload.title,
+            metadata: contextPayload.metadata,
+          }),
+          credentials: 'include',
+        });
+
+        if (!response.ok) {
+          throw new Error(`Failed to open context session: ${response.status}`);
+        }
+
+        payload = await response.json();
+      }
+
+      const sessionData = payload?.session;
+
+      if (sessionData?.id) {
+        const sessionIdentifier = sessionData.id as string;
+        setSessionId(sessionIdentifier);
+        setActiveConversationId(sessionIdentifier);
+        persistActiveConversation(sessionIdentifier);
+        setConversations(prev => {
+          const existing = prev[sessionIdentifier];
+          const stored: StoredConversation = {
+            id: sessionIdentifier,
+            title: sessionData.title || contextPayload.title || `${contextPayload.contextType} chat`,
+            createdAt: sessionData.created_at ?? new Date().toISOString(),
+            updatedAt: sessionData.updated_at ?? new Date().toISOString(),
+            lastMessage: existing?.lastMessage || (typeof sessionData.context_metadata?.last_message === 'string' ? sessionData.context_metadata.last_message : undefined),
+            sessionId: sessionIdentifier,
+            messages: existing?.messages ?? [],
+            contextType: contextPayload.contextType,
+            contextId: contextPayload.contextId,
+            contextLabel: sessionData.title || contextPayload.title,
+            contextSubtitle: contextPayload.subtitle,
+            contextMetadata: { ...(contextPayload.metadata ?? {}), ...(sessionData.context_metadata ?? {}) },
+          };
+          const next = { ...prev, [sessionIdentifier]: stored };
+          persistConversations(next);
+          return next;
+        });
+      }
+
+      const suggestionList = Array.isArray(payload?.suggestions) ? payload.suggestions : [];
+      if (suggestionList.length) {
+        setOverrideSuggestions(suggestionList.map((prompt: string, index: number) => ({
+          id: `${contextPayload.contextType}-${contextPayload.contextId}-${index}`,
+          title: prompt,
+          prompt,
+          contexts: [contextPayload.contextType],
+        })));
+      } else {
+        setOverrideSuggestions(null);
+      }
+
+      setRowContext(contextPayload);
+      setShowChat(true);
+      setIsOpen(true);
+    } catch (error) {
+      console.error('Failed to open context session', error);
+      throw error;
+    }
+  }, [persistConversations, persistActiveConversation, handleOpenContextSession, contextSessionUrl]);
+
+  const clearContextSession = useCallback(() => {
+    setRowContext(null);
+    setOverrideSuggestions(null);
+  }, []);
 
   const renameConversation = useCallback((conversationId: string, title: string) => {
     setConversations(prev => {
@@ -405,11 +572,14 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
   const conversationSummaries = useMemo<ConversationSummary[]>(() => {
     return Object.values(conversations)
       .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
-      .map(({ id, title, updatedAt, lastMessage }) => ({
+      .map(({ id, title, updatedAt, lastMessage, contextType, contextId, contextLabel }) => ({
         id,
         title,
         updatedAt,
         lastMessage,
+        contextType,
+        contextId,
+        contextLabel,
       }));
   }, [conversations]);
 
@@ -436,6 +606,16 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     try {
       let data: ChatResponse;
 
+      const rowContextPayload = rowContext
+        ? {
+            context_type: rowContext.contextType,
+            context_id: rowContext.contextId,
+            title: rowContext.title,
+            subtitle: rowContext.subtitle,
+            metadata: rowContext.metadata,
+          }
+        : undefined;
+
       if (handleFetch) {
         console.log('ChatProvider: Using custom handleFetch');
         console.log('About to call handleFetch with message:', messageText);
@@ -447,7 +627,8 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
             agent_type: selectedAgent?.mode || 'general',
             session_id: sessionId,
             context: {
-              current_page: window.location.pathname
+              current_page: window.location.pathname,
+              row_context: rowContextPayload,
             }
           });
           console.log('handleFetch returned data:', data);
@@ -471,7 +652,8 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
             agent_type: selectedAgent?.mode || 'general',
             session_id: sessionId,
             context: {
-              current_page: window.location.pathname
+              current_page: window.location.pathname,
+              row_context: rowContextPayload,
             }
           }),
         });
@@ -598,6 +780,9 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
         ? metadata.dynamic_component_error as string
         : undefined;
 
+      // Extract applied_filters from response for filter chips display
+      const appliedFilters = data.response.applied_filters || undefined;
+
       const botMessage: Message = {
         id: data.response.id,
         text: data.response.text,
@@ -609,6 +794,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
         dynamicMeta,
         dynamicStatus: dynamicStatus || metadataStatus,
         dynamicError: dynamicError || metadataError,
+        appliedFilters, // Pass through for FilterChips component
       };
 
       console.log('ChatProvider: Creating bot message:', botMessage);
@@ -636,7 +822,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     } finally {
       setIsLoading(false);
     }
-  }, [apiUrl, sessionId, selectedAgent, handleFetch]);
+  }, [apiUrl, sessionId, selectedAgent, handleFetch, rowContext]);
 
   const clearMessages = useCallback(() => {
     setMessages([]);
@@ -679,6 +865,8 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     activeConversationId,
     chatSuggestions: contextSuggestions,
     chatContext: currentChatContext,
+    conversationMeta: rowContext,
+    rowContext,
     setAgents,
     setSelectedAgent,
     setSelectedModel,
@@ -696,6 +884,9 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     loadConversation,
     renameConversation,
     matchSuggestions,
+    setConversationMeta: setRowContext,
+    openContextSession,
+    clearContextSession,
   };
 
   return value;
@@ -709,11 +900,27 @@ interface ChatProviderProps {
     session_id?: string;
     context?: any;
   }) => Promise<ChatResponse>;
+  handleOpenContextSession?: (params: {
+    context_type: string;
+    context_id: string;
+    title?: string;
+    metadata?: Record<string, unknown>;
+  }) => Promise<{
+    session: {
+      id: string;
+      title?: string;
+      created_at?: string;
+      updated_at?: string;
+      context_metadata?: Record<string, unknown>;
+    };
+    suggestions?: string[];
+    context?: Record<string, unknown>;
+  }>;
   onNewChat?: () => void; // Callback when user starts a new chat session
 }
 
-export function ChatProvider({ children, handleFetch, onNewChat }: ChatProviderProps) {
-  const chatState = useHandleAIChat({ handleFetch, onNewChat });
+export function ChatProvider({ children, handleFetch, handleOpenContextSession, onNewChat }: ChatProviderProps) {
+  const chatState = useHandleAIChat({ handleFetch, handleOpenContextSession, onNewChat });
 
   return (
     <ChatContext.Provider value={chatState}>

@@ -12,6 +12,7 @@
 
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { ProjectList } from '@/src/features/capex/projects/ui/ProjectList';
+import { ProjectsSpreadsheetView } from '@/src/features/capex/projects/ui/ProjectsSpreadsheetView';
 import { useProjectIQ } from '@/src/capex/providers/ProjectIQContext';
 import { useAopIQ } from '@/src/capex/providers/AopIQContext';
 import { ProjectDetailsTabWrapper } from '../../projects/sidebars/ProjectDetailsTabWrapper';
@@ -21,7 +22,7 @@ import { AopInsightsSidebar } from '../sidebars/AopInsightsSidebar';
 import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
 // Removed: exportWithPermissions, PERMISSIONS - READ is public to all authenticated users
 import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@synteraiq/design-system';
-import { Upload, History, FileUp, FileText, X } from 'lucide-react';
+import { Upload, History, FileUp, FileText, X, List, FileSpreadsheet } from 'lucide-react';
 import { useState, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import { useMutateUploadAopProject } from '@/src/features/capex/aop/api/useMutateUploadAopProject';
@@ -30,10 +31,13 @@ import { AopUploadHistoryList } from '@/src/features/capex/aop/ui/AopUploadHisto
 import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
 import { useCurrencyUnit, useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 
+type ViewMode = 'list' | 'spreadsheet';
+
 export const AopMergedViewComponent = () => {
     const params = useParams();
     const playbookSlug = params?.playbookSlug as string;
     const { hasPermissions } = usePermissions();
+    const [viewMode, setViewMode] = useState<ViewMode>('list');
 
     // Get currency settings for upload guidance
     const currencyUnit = useCurrencyUnit();
@@ -51,6 +55,10 @@ export const AopMergedViewComponent = () => {
         sortBy,
         sortOrder,
         handleSort,
+        totalCount,
+        hasMore,
+        isLoadingMore,
+        loadMoreProjects,
     } = useProjectIQ();
 
     // AOP state
@@ -228,39 +236,80 @@ export const AopMergedViewComponent = () => {
             inputPlaceholder="Ask about AOP projects, budgets, timelines, or get insights..."
             isSidebarOpenByDefault={true}
         >
-            {/* Projects List with AOP actions - Proposals-style */}
-            <ProjectList
-                project={projects}
-                selectedProject={selectedProject}
-                onSelectProject={handleProjectClick}
-                sortBy={sortBy}
-                sortOrder={sortOrder}
-                onSort={handleSort}
-                additionalActions={
-                    <div className="flex items-center gap-1.5">
+            {/* View Toggle */}
+            <div className="flex items-center justify-between gap-2 mb-4 px-4">
+                <div className="flex items-center gap-1 p-1 bg-muted rounded-lg">
+                    <Button
+                        variant={viewMode === 'list' ? 'default' : 'ghost'}
+                        size="sm"
+                        onClick={() => setViewMode('list')}
+                        className="text-xs h-7"
+                    >
+                        <List className="h-3.5 w-3.5 mr-1.5" />
+                        List View
+                    </Button>
+                    <Button
+                        variant={viewMode === 'spreadsheet' ? 'default' : 'ghost'}
+                        size="sm"
+                        onClick={() => setViewMode('spreadsheet')}
+                        className="text-xs h-7"
+                    >
+                        <FileSpreadsheet className="h-3.5 w-3.5 mr-1.5" />
+                        Excel View
+                    </Button>
+                </div>
+                <div className="flex items-center gap-1.5">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setIsHistoryOpen(true)}
+                        className="h-7 px-2 text-xs"
+                    >
+                        <History className="h-3 w-3 mr-1" />
+                        History
+                    </Button>
+                    {canUpload && (
                         <Button
-                            variant="outline"
+                            variant="default"
                             size="sm"
-                            onClick={() => setIsHistoryOpen(true)}
+                            onClick={() => setIsUploadDialogOpen(true)}
                             className="h-7 px-2 text-xs"
                         >
-                            <History className="h-3 w-3 mr-1" />
-                            History
+                            <Upload className="h-3 w-3 mr-1" />
+                            Upload AOP
                         </Button>
-                        {canUpload && (
-                            <Button
-                                variant="default"
-                                size="sm"
-                                onClick={() => setIsUploadDialogOpen(true)}
-                                className="h-7 px-2 text-xs"
-                            >
-                                <Upload className="h-3 w-3 mr-1" />
-                                Upload AOP
-                            </Button>
-                        )}
-                    </div>
-                }
-            />
+                    )}
+                </div>
+            </div>
+
+            {/* Conditional Render */}
+            {viewMode === 'list' ? (
+                <ProjectList
+                    project={projects}
+                    selectedProject={selectedProject}
+                    onSelectProject={handleProjectClick}
+                    sortBy={sortBy}
+                    sortOrder={sortOrder}
+                    onSort={handleSort}
+                    totalCount={totalCount}
+                    hasMore={hasMore}
+                    isLoadingMore={isLoadingMore}
+                    onLoadMore={loadMoreProjects}
+                />
+            ) : (
+                <ProjectsSpreadsheetView
+                    projects={projects}
+                    selectedProject={selectedProject}
+                    onSelectProject={handleProjectClick}
+                    sortBy={sortBy}
+                    sortOrder={sortOrder}
+                    onSort={handleSort}
+                    totalCount={totalCount}
+                    hasMore={hasMore}
+                    isLoadingMore={isLoadingMore}
+                    onLoadMore={loadMoreProjects}
+                />
+            )}
 
             {/* Upload Dialog */}
             <Dialog open={isUploadDialogOpen} onOpenChange={setIsUploadDialogOpen}>

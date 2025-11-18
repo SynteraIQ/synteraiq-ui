@@ -11,6 +11,9 @@ export const ProjectListViewComponent = () => {
         projects,
         selectedProject,
         handleProjectClick,
+        sortBy,
+        sortOrder,
+        handleSort,
     } = useProjectIQ();
 
     // Get rich quick actions for Project IQ filtered by permissions
@@ -30,6 +33,9 @@ export const ProjectListViewComponent = () => {
                 project={projects}
                 selectedProject={selectedProject}
                 onSelectProject={handleProjectClick}
+                sortBy={sortBy}
+                sortOrder={sortOrder}
+                onSort={handleSort}
             />
         </PlaybookIQPanelView>
     );

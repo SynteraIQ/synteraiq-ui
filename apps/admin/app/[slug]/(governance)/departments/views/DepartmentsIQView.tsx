@@ -319,6 +319,21 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
             inputPlaceholder="Ask about departments, hierarchy, or organizational structure..."
             quickActions={quickActions}
         >
+            {/* Unified Toolbar: Actions - On the right */}
+            {hasPermissions(PERMISSIONS.DEPARTMENT.CREATE) && (
+                <div className="flex items-center justify-end gap-2 mb-4">
+                    <Button
+                        variant="default"
+                        size="sm"
+                        onClick={handleAddDepartment}
+                        className="h-8 px-3 text-xs"
+                    >
+                        <Plus className="h-3.5 w-3.5 mr-1.5" />
+                        Add Department
+                    </Button>
+                </div>
+            )}
+
             <div className="px-6 py-4 space-y-3">
                 {/* Content */}
                 {error ? (

@@ -602,14 +602,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                     </div>
                 )}
 
-                {/* Info Card - Linear style */}
-                <Alert className="bg-blue-500/5 border-blue-500/20 rounded-lg">
-                    <Info className="h-3.5 w-3.5 text-blue-600" />
-                    <AlertDescription className="text-xs text-muted-foreground/80">
-                        Manage users, assign roles, and control access across your organization
-                    </AlertDescription>
-                </Alert>
-
+               
                 {/* Users Table */}
                 {isLoading ? (
                     <Card className="p-10 text-center border-border/20 rounded-lg">

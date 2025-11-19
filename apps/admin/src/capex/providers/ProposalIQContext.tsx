@@ -5,11 +5,13 @@ import { useFetchCapexProposals } from '@/src/features/capex/proposals/api/useFe
 import { Proposal, ProposalStatus } from '@/src/features/capex/proposals/model/types';
 import { useIQContext } from '@/src/shared/hooks/useIQContext';
 import { getCurrentFiscalYear } from '@/src/features/shared/budget/utils/budget-utils';
-import { useSearchParams, usePathname } from 'next/navigation';
+import { useSearchParams, usePathname, useParams } from 'next/navigation';
 import { usePlaybooks } from '@/src/shared/hooks/usePlaybooks';
 import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
 import { useDebounce } from '@/src/shared/hooks/useDebounce';
 import { useIqPanel } from '@synteraiq/design-system';
+import { useFetchProposalMetadata } from '@/src/features/capex/proposals/api/useFetchProposalMetadata';
+import { useFetchDepartments } from '@/src/features/shared/departments/api/useFetchDepartments';
 
 interface ProposalIQContextType {
   proposals: Proposal[];
@@ -27,6 +29,9 @@ interface ProposalIQContextType {
   handleProposalClick: (proposal: Proposal) => void;
   handleDetailsTabClick: () => void;
   setSelectedProposal: (proposal: Proposal | null) => void;
+  // Filter state for IQFilterBar
+  filterValues: Record<string, string>;
+  handleFilterChange: (key: string, value: string) => void;
   // Pagination
   currentPage: number;
   totalPages: number;
@@ -43,94 +48,87 @@ interface ProposalIQProviderProps {
 
 export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   const { isShowingChat } = useIqPanel();
+  const params = useParams();
+  const playbookSlug = (params?.playbookSlug as string) || 'capex';
+  const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const [fiscalYear, setFiscalYear] = useState<string>(getCurrentFiscalYear());
+  
+  // Filter state (keys must match useMetadataFilters: departments, statuses, priorities, categories, cross_util_types)
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({
+    departments: 'all',
+    statuses: 'all',
+    priorities: 'all',
+    categories: 'all',
+    cross_util_types: 'all',
+  });
+
+  // Fetch metadata for filter options
+  const { data: metadata } = useFetchProposalMetadata({
+    playbookSlug,
+    workspaceSlug,
+  });
+
+  // Fetch departments to map names to IDs
+  const { data: departmentsResponse } = useFetchDepartments({ page_size: 100 });
+  const departments = departmentsResponse?.items || [];
 
   // Debounce search query
   const debouncedSearch = useDebounce(searchQuery, 300);
 
-  const pathname = usePathname();
-  const isNewRouting = pathname.includes('/playbooks/');
-
-  // New path-based routing: Get playbook from route context
-  const { playbook: playbookFromRoute } = usePlaybookRoute();
-
-  // Legacy query param routing (for backward compatibility during migration)
-  const searchParams = useSearchParams();
-  const playbookIdFromUrl = searchParams?.get('playbook_id');
-  const { playbooks } = usePlaybooks();
-
-  // Note: playbookId logic kept for backward compatibility with legacy routes
-  // In new slug-based routing, useFetchCapexProposals automatically gets playbookSlug from usePlaybookRoute()
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const playbookId = useMemo(() => {
-    // New routing: use playbook from route context
-    if (isNewRouting && playbookFromRoute) {
-      return playbookFromRoute.id;
+  // Map filter values to API parameters
+  // Department: convert name to ID using departments API
+  const departmentId = useMemo(() => {
+    if (filterValues.departments === 'all' || !departments.length) {
+      return undefined;
     }
+    // Find department by name
+    const dept = departments.find((d: any) => {
+      const name = d.name || (d as any).department_name;
+      return name === filterValues.departments;
+    });
+    return dept?.id || undefined;
+  }, [filterValues.departments, departments]);
 
-    // Legacy routing: use query param or playbooks lookup
-    if (playbookIdFromUrl) return playbookIdFromUrl;
+  // Extract API filter values (exclude 'all' values)
+  const apiFilters = useMemo(() => {
+    const status = filterValues.statuses !== 'all' ? filterValues.statuses : undefined;
+    const priority = filterValues.priorities !== 'all' ? filterValues.priorities : undefined;
+    const category = filterValues.categories !== 'all' ? filterValues.categories : undefined;
+    const cross_util_type = filterValues.cross_util_types !== 'all' ? filterValues.cross_util_types : undefined;
+    const department_id = departmentId || undefined;
+    
+    return {
+      status,
+      priority,
+      category,
+      cross_util_type,
+      department_id,
+    };
+  }, [filterValues.statuses, filterValues.priorities, filterValues.categories, filterValues.cross_util_types, departmentId]);
 
-    // Find CapEx playbook as fallback
-    const capexPlaybook = playbooks.find((p: any) =>
-      p.code === 'CAPEX' ||
-      p.code === 'capex-iq' ||
-      p.route_base === 'finance/capex'
-    );
-    return capexPlaybook?.id;
-  }, [isNewRouting, playbookFromRoute, playbookIdFromUrl, playbooks]);
-
-  // Fetch proposals with playbook filter and search
-  // Note: playbookSlug is automatically retrieved from usePlaybookRoute() inside useFetchCapexProposals
-  // Note: We fetch a large page size (100) for client-side filtering/infinite scroll
+  // Fetch proposals with all filters (backend-driven)
   const { data: proposalsResponse, isLoading } = useFetchCapexProposals({
     page: 1,
     page_size: 100,
-    search: debouncedSearch,
+    search_term: debouncedSearch,
+    status: apiFilters.status,
+    priority: apiFilters.priority,
+    category: apiFilters.category,
+    cross_util_type: apiFilters.cross_util_type,
+    department_id: apiFilters.department_id,
     pauseRefresh: isShowingChat,
   });
 
-  // Ensure proposals is always an array
+  // Ensure proposals is always an array - all filtering is backend-driven
   const items = proposalsResponse?.items;
   const proposals = Array.isArray(items) ? items : [];
   const totalCount = proposalsResponse?.total ?? 0;
 
-  // Filter proposals based on active filter
-  const filteredProposals = useMemo(() => {
-    if (!activeFilter) return proposals;
-    
-    switch (activeFilter) {
-      case 'draft':
-        return proposals.filter(p => p.status === ProposalStatus.DRAFT);
-      case 'pending_approval':
-        return proposals.filter(p => 
-          p.status === ProposalStatus.PENDING_APPROVAL ||
-          p.status === ProposalStatus.SUBMITTED
-        );
-      case 'approved':
-        return proposals.filter(p => 
-          p.status === ProposalStatus.APPROVED || p.is_approved
-        );
-      case 'rejected':
-        return proposals.filter(p => p.status === ProposalStatus.REJECTED);
-      case 'on_hold':
-        return proposals.filter(p => p.status === ProposalStatus.ON_HOLD);
-      case 'budgeted':
-        return proposals.filter(p => p.is_budgeted || p.category === 'budgeted');
-      case 'unbudgeted':
-        return proposals.filter(p => !p.is_budgeted || p.category === 'unbudgeted');
-      case 'high_priority':
-        return proposals.filter(p => p.priority === 'high');
-      case 'medium_priority':
-        return proposals.filter(p => p.priority === 'medium');
-      case 'low_priority':
-        return proposals.filter(p => p.priority === 'low');
-      default:
-        return proposals;
-    }
-  }, [proposals, activeFilter]);
+  // All filtering is backend-driven now, so filteredProposals = proposals
+  const filteredProposals = proposals;
 
   // Use the reusable IQ context hook
   const iqState = useIQContext(proposals, isLoading, {
@@ -168,7 +166,11 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   });
 
   // Memoize callback functions to prevent infinite re-renders
-  const handleFilterChange = useCallback((filter: string | null) => {
+  const handleFilterChange = useCallback((key: string, value: string) => {
+    setFilterValues(prev => ({ ...prev, [key]: value }));
+  }, []);
+
+  const handleActiveFilterChange = useCallback((filter: string | null) => {
     setActiveFilter(filter);
   }, []);
 
@@ -182,13 +184,16 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     searchQuery,
     setSearchQuery,
     activeFilter,
-    setActiveFilter: handleFilterChange,
+    setActiveFilter: handleActiveFilterChange,
     filteredProposals,
     fiscalYear,
     setFiscalYear,
     handleProposalClick: iqState.handleItemClick,
     handleDetailsTabClick: iqState.handleDetailsTabClick,
     setSelectedProposal: iqState.setSelectedItem,
+    // Filter state for IQFilterBar
+    filterValues,
+    handleFilterChange,
     // Pagination (client-side - all data fetched)
     currentPage: 1,
     totalPages: 1,
@@ -206,7 +211,9 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     totalCount,
     searchQuery,
     activeFilter,
+    handleActiveFilterChange,
     handleFilterChange,
+    filterValues,
     fiscalYear,
   ]);
 

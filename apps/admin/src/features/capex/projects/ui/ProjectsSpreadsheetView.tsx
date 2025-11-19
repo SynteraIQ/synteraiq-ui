@@ -9,8 +9,6 @@ import { type AOPProjectYear } from '@/src/features/capex/finance/aop/api/useFet
 import { useParams } from 'next/navigation';
 import { fetchClient } from '@/src/shared/utils/api-client';
 import { parseErrorResponse } from '@/src/shared/utils/error-handler';
-import { IQFilterBar } from '@synteraiq/design-system';
-import { useFetchAOPProjectMetadata } from '@/src/features/capex/projects/api/useFetchAOPProjectMetadata';
 
 interface ProjectsSpreadsheetViewProps {
   projects: AopProject[];
@@ -73,19 +71,6 @@ export function ProjectsSpreadsheetView({
   const playbookSlug = (params?.playbookSlug as string) || 'capex';
   const workspaceSlug = params?.workspaceSlug as string | undefined;
 
-  // Fetch metadata for filter options (has all departments, statuses, etc.)
-  const { data: metadata } = useFetchAOPProjectMetadata({
-    playbookSlug,
-    workspaceSlug,
-  });
-
-  // Filter state
-  const [searchQuery, setSearchQuery] = useState('');
-  const [departmentFilter, setDepartmentFilter] = useState<string>('all');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [typeFilter, setTypeFilter] = useState<string>('all');
-  const [priorityFilter, setPriorityFilter] = useState<string>('all');
-
   // Fetch details for all projects to get year allocations using useQueries
   const projectDetailsQueries = useQueries({
     queries: projects.map(project => ({
@@ -120,98 +105,8 @@ export function ProjectsSpreadsheetView({
     })),
   });
 
-  // Filter values object for framework component
-  const filterValues = useMemo(() => ({
-    department: departmentFilter,
-    status: statusFilter,
-    type: typeFilter,
-    priority: priorityFilter,
-  }), [departmentFilter, statusFilter, typeFilter, priorityFilter]);
-
-  // Filter change handler
-  const handleFilterChange = useCallback((key: string, value: string) => {
-    switch (key) {
-      case 'department':
-        setDepartmentFilter(value);
-        break;
-      case 'status':
-        setStatusFilter(value);
-        break;
-      case 'type':
-        setTypeFilter(value);
-        break;
-      case 'priority':
-        setPriorityFilter(value);
-        break;
-    }
-  }, []);
-
-  // Clear all filters
-  const clearFilters = useCallback(() => {
-    setSearchQuery('');
-    setDepartmentFilter('all');
-    setStatusFilter('all');
-    setTypeFilter('all');
-    setPriorityFilter('all');
-  }, []);
-
-  // Filter projects based on filter state
-  const filteredProjects = useMemo(() => {
-    return projects.filter(project => {
-      // Search filter
-      if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase();
-        const matchesSearch = 
-          project.name?.toLowerCase().includes(query) ||
-          project.project_no?.toLowerCase().includes(query) ||
-          project.description?.toLowerCase().includes(query) ||
-          (project.department_name || project.department)?.toLowerCase().includes(query) ||
-          (project as any).location?.toLowerCase().includes(query) ||
-          (project as any).wbs_number?.toLowerCase().includes(query);
-        if (!matchesSearch) return false;
-      }
-
-      // Department filter - match by name
-      if (departmentFilter !== 'all') {
-        const projectDept = project.department_name || project.department;
-        // Find selected department from metadata (supports {code, name} format)
-        const selectedDept = metadata?.departments?.find(dept => {
-          if (typeof dept === 'string') {
-            return dept === departmentFilter;
-          }
-          // Object format: match by name (preferred) or value
-          const deptName = dept.name || dept.value || String(dept);
-          return deptName === departmentFilter;
-        });
-        
-        if (selectedDept) {
-          // Match project department by name
-          const selectedDeptName = typeof selectedDept === 'string' ? selectedDept : (selectedDept.name || selectedDept.value);
-          if (projectDept !== selectedDeptName) return false;
-        } else {
-          // Fallback: direct string comparison
-          if (projectDept !== departmentFilter) return false;
-        }
-      }
-
-      // Status filter - compare against raw status value, not statusLabel
-      if (statusFilter !== 'all') {
-        if (project.status !== statusFilter) return false;
-      }
-
-      // Type filter
-      if (typeFilter !== 'all') {
-        if (project.type !== typeFilter) return false;
-      }
-
-      // Priority filter
-      if (priorityFilter !== 'all') {
-        if (project.priority !== priorityFilter) return false;
-      }
-
-      return true;
-    });
-  }, [projects, searchQuery, departmentFilter, statusFilter, typeFilter, priorityFilter, metadata]);
+  // All filtering is backend-driven now, so use projects directly from props (already filtered)
+  const filteredProjects = projects;
 
 
   // Build columns: project fields + dynamic year allocation columns
@@ -510,17 +405,6 @@ export function ProjectsSpreadsheetView({
 
   return (
     <div className="space-y-4">
-      {/* Framework-level Filter Bar - Auto-generated from metadata */}
-      <IQFilterBar
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        searchPlaceholder="Search projects..."
-        metadata={metadata || null}
-        filterValues={filterValues}
-        onFilterChange={handleFilterChange}
-        filteredCount={filteredProjects.length}
-        totalCount={totalCount !== undefined ? totalCount : projects.length}
-      />
 
       {/* Spreadsheet Table */}
       {filteredProjects.length > 0 && (
@@ -638,20 +522,12 @@ export function ProjectsSpreadsheetView({
         </div>
       )}
 
-      {/* Empty State */}
+      {/* Empty State - Filtering is handled by parent AopMergedView */}
       {filteredProjects.length === 0 && projects.length > 0 && (
         <div className="flex items-center justify-center py-12 border border-border/40 rounded-lg bg-background">
           <div className="text-center">
             <div className="text-sm font-medium text-foreground mb-1">No projects match your filters</div>
-            <div className="text-xs text-muted-foreground mb-3">Try adjusting your search or filter criteria</div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={clearFilters}
-              className="h-7 text-xs"
-            >
-              Clear all filters
-            </Button>
+            <div className="text-xs text-muted-foreground">Try adjusting your search or filter criteria in the filter bar above</div>
           </div>
         </div>
       )}

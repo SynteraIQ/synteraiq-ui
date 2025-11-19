@@ -13,8 +13,9 @@
 
 import React, { useMemo, useCallback } from 'react';
 import { Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Button } from '@synteraiq/design-system';
-import { Search, X } from 'lucide-react';
+import { Search, X, MessageSquare } from 'lucide-react';
 import { useMetadataFilters, type MetadataStructure } from './useMetadataFilters';
+import { useIqPanel } from '../IqPanelProvider';
 
 export interface FilterConfig {
   key: string;
@@ -120,8 +121,21 @@ export function IQFilterBar({
     });
   }, [onSearchChange, filters, onFilterChange]);
 
+  // Chat toggle from IQPanel context
+  const iqPanelContext = useIqPanel();
+  const isShowingChat = iqPanelContext?.isShowingChat ?? false;
+  const setIsShowingChat = iqPanelContext?.setIsShowingChat;
+  const showChatEnabled = iqPanelContext?.showChatEnabled ?? false;
+
+  // Memoize chat toggle handler to prevent infinite loops
+  const handleChatToggle = useCallback(() => {
+    if (setIsShowingChat) {
+      setIsShowingChat(!isShowingChat);
+    }
+  }, [isShowingChat, setIsShowingChat]);
+
   return (
-    <div className={`flex items-center gap-2 p-4 bg-muted/30 rounded-lg border border-border/40 mb-3 overflow-x-auto ${className}`} style={{ scrollbarWidth: 'thin' }}>
+    <div className={`flex items-center gap-1.5 py-1.5 border-b border-border/40 overflow-x-auto ${className}`} style={{ scrollbarWidth: 'thin' }}>
       {/* Search */}
       <div className="relative flex-shrink-0 w-[200px]">
         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -199,9 +213,30 @@ export function IQFilterBar({
 
       {/* Results Count */}
       {(filteredCount !== undefined || totalCount !== undefined) && (
-        <div className="text-xs text-muted-foreground ml-auto whitespace-nowrap flex-shrink-0">
+        <div className="text-xs text-muted-foreground whitespace-nowrap flex-shrink-0">
           {filteredCount !== undefined ? filteredCount : '—'} of {totalCount !== undefined ? totalCount : '—'}
         </div>
+      )}
+
+      {/* Chat Toggle Button - Prominent primary action with AI-themed purple gradient */}
+      {showChatEnabled && (
+        <Button
+          variant="outline"
+          size="default"
+          onClick={handleChatToggle}
+          disabled={!setIsShowingChat}
+          className={`
+            flex-shrink-0 gap-2 ml-auto shadow-sm hover:shadow-md font-medium
+            ${isShowingChat 
+              ? 'bg-purple-600 text-white border-purple-600 hover:bg-purple-700 hover:border-purple-700' 
+              : 'bg-gradient-to-r from-purple-500 to-purple-600 text-white border-purple-600 hover:from-purple-600 hover:to-purple-700 hover:border-purple-700'
+            }
+          `}
+          title={isShowingChat ? "Hide chat" : "Ask AI"}
+        >
+          <MessageSquare className="h-4 w-4" />
+          {isShowingChat ? 'Hide Chat' : 'Ask AI'}
+        </Button>
       )}
     </div>
   );

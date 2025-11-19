@@ -7,8 +7,6 @@ import React, { useState, useMemo, useCallback } from 'react';
 import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 import { useRouter, useParams } from 'next/navigation';
 import { ProjectSpreadsheetView } from './ProjectSpreadsheetView';
-import { IQFilterBar } from '@synteraiq/design-system';
-import { useFetchAOPProjectMetadata } from '@/src/features/capex/projects/api/useFetchAOPProjectMetadata';
 import { useProjectIQ } from '@/src/capex/providers/ProjectIQContext';
 
 interface ProjectListProps {
@@ -51,26 +49,18 @@ export function ProjectList({
   // Extract route params
   const slug = params?.slug as string;
   const playbookSlug = params?.playbookSlug as string || 'capex';
-  const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
-
-  // Fetch metadata for filter options (has all departments, statuses, etc.)
-  const { data: metadata } = useFetchAOPProjectMetadata({
-    playbookSlug,
-    workspaceSlug,
-  });
-
-  // Get filter state from context (API-driven filters)
-  const { filterValues, handleFilterChange, setSearchQuery, searchQuery: contextSearchQuery } = useProjectIQ();
-  
-  // Use search query from context (synced with API)
-  const searchQuery = contextSearchQuery;
 
   // State for project spreadsheet view dialog
   const [spreadsheetDialogOpen, setSpreadsheetDialogOpen] = useState(false);
   const [selectedProjectForSpreadsheet, setSelectedProjectForSpreadsheet] = useState<AopProject | null>(null);
 
-  // All filtering is backend-driven now, so use projects directly from context
-  // Clear all filters
+  // Get filter state from context for clearFilters callback
+  const { handleFilterChange, setSearchQuery } = useProjectIQ();
+
+  // All filtering is backend-driven now, so use projects directly from props (already filtered)
+  const filteredProjects = safeProjects;
+
+  // Clear all filters (used in empty state)
   const clearFilters = useCallback(() => {
     setSearchQuery('');
     handleFilterChange('departments', 'all');
@@ -78,10 +68,6 @@ export function ProjectList({
     handleFilterChange('types', 'all');
     handleFilterChange('priorities', 'all');
   }, [setSearchQuery, handleFilterChange]);
-
-  // Projects are already filtered by backend - use directly from context
-  // No client-side filtering needed since all filtering happens on the backend
-  const filteredProjects = safeProjects;
 
 
   const buildProjectRowChatContext = (project: AopProject): RowChatContext | null => {
@@ -275,17 +261,6 @@ export function ProjectList({
 
   return (
     <>
-      {/* Framework-level Filter Bar - Auto-generated from metadata */}
-      <IQFilterBar
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        searchPlaceholder="Search projects..."
-        metadata={metadata || null}
-        filterValues={filterValues}
-        onFilterChange={handleFilterChange}
-        filteredCount={filteredProjects.length}
-        totalCount={totalCount !== undefined ? totalCount : safeProjects.length}
-      />
 
       {/* Empty State for Filtered Results */}
       {filteredProjects.length === 0 && safeProjects.length > 0 && (

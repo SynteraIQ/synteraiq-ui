@@ -21,7 +21,7 @@ import { AopDetailsSidebar } from '../sidebars/AopDetailsSidebar';
 import { AopInsightsSidebar } from '../sidebars/AopInsightsSidebar';
 import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
 // Removed: exportWithPermissions, PERMISSIONS - READ is public to all authenticated users
-import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@synteraiq/design-system';
+import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, IQFilterBar, useMetadataFilters } from '@synteraiq/design-system';
 import { Upload, History, FileUp, FileText, X, List, Table } from 'lucide-react';
 import { useState, useRef } from 'react';
 import { useParams } from 'next/navigation';
@@ -30,6 +30,7 @@ import { toast } from 'sonner';
 import { AopUploadHistoryList } from '@/src/features/capex/aop/ui/AopUploadHistoryList';
 import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
 import { useCurrencyUnit, useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
+import { useFetchAOPProjectMetadata } from '@/src/features/capex/projects/api/useFetchAOPProjectMetadata';
 
 type ViewMode = 'list' | 'spreadsheet';
 
@@ -61,7 +62,21 @@ export const AopMergedViewComponent = () => {
         pageSize,
         handlePageChange,
         handlePageSizeChange,
+        filterValues,
+        handleFilterChange,
+        setSearchQuery,
+        searchQuery,
     } = useProjectIQ();
+
+    // Fetch metadata for filter options
+    const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+    const { data: metadata } = useFetchAOPProjectMetadata({
+        playbookSlug,
+        workspaceSlug,
+    });
+
+    // Generate filter configs from metadata
+    const filterConfigs = useMetadataFilters(metadata);
 
     // AOP state
     const {
@@ -238,19 +253,31 @@ export const AopMergedViewComponent = () => {
             inputPlaceholder="Ask about AOP projects, budgets, timelines, or get insights..."
             isSidebarOpenByDefault={true}
         >
-            {/* Toolbar: View Toggle + Actions */}
-            <div className="flex items-center justify-between gap-3 mb-4 px-4 py-2 border-b border-border/40">
-                {/* View Toggle - More prominent */}
-                <div className="flex items-center gap-1 p-0.5 bg-muted/50 rounded-md border border-border/40">
+            {/* Unified Toolbar: Filter Bar + View Toggle + Actions - All on Same Row */}
+            <div className="flex items-center gap-3 mb-4">
+                {/* Filter Bar - Takes up remaining space */}
+                {metadata && (
+                    <div className="flex-1 min-w-0">
+                        <IQFilterBar
+                            searchQuery={searchQuery}
+                            onSearchChange={setSearchQuery}
+                            filters={filterConfigs}
+                            filterValues={filterValues}
+                            onFilterChange={handleFilterChange}
+                            data={projects}
+                            filteredCount={projects.length}
+                            totalCount={totalCount}
+                        />
+                    </div>
+                )}
+                
+                {/* View Toggle - Middle */}
+                <div className="flex-shrink-0 flex items-center gap-1 p-0.5 bg-muted/50 rounded-md border border-border/40">
                     <Button
                         variant={viewMode === 'list' ? 'default' : 'ghost'}
                         size="sm"
                         onClick={() => setViewMode('list')}
-                        className={`text-xs h-8 px-3 transition-all ${
-                            viewMode === 'list' 
-                                ? 'bg-background shadow-sm' 
-                                : 'hover:bg-muted/80'
-                        }`}
+                        className="text-xs h-8 px-3"
                     >
                         <List className="h-4 w-4 mr-1.5" />
                         List
@@ -259,19 +286,15 @@ export const AopMergedViewComponent = () => {
                         variant={viewMode === 'spreadsheet' ? 'default' : 'ghost'}
                         size="sm"
                         onClick={() => setViewMode('spreadsheet')}
-                        className={`text-xs h-8 px-3 transition-all ${
-                            viewMode === 'spreadsheet' 
-                                ? 'bg-background shadow-sm' 
-                                : 'hover:bg-muted/80'
-                        }`}
+                        className="text-xs h-8 px-3"
                     >
                         <Table className="h-4 w-4 mr-1.5" />
                         Table
                     </Button>
                 </div>
                 
-                {/* Actions Group */}
-                <div className="flex items-center gap-2">
+                {/* Actions Group - On the right */}
+                <div className="flex-shrink-0 flex items-center gap-2">
                     <Button
                         variant="outline"
                         size="sm"

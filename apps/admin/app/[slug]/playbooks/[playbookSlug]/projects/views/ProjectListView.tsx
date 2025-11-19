@@ -51,11 +51,7 @@ export const ProjectListViewComponent = () => {
                         variant={viewMode === 'list' ? 'default' : 'ghost'}
                         size="sm"
                         onClick={() => setViewMode('list')}
-                        className={`text-xs h-8 px-3 transition-all ${
-                            viewMode === 'list' 
-                                ? 'bg-background shadow-sm' 
-                                : 'hover:bg-muted/80'
-                        }`}
+                        className="text-xs h-8 px-3"
                     >
                         <List className="h-4 w-4 mr-1.5" />
                         List
@@ -64,11 +60,7 @@ export const ProjectListViewComponent = () => {
                         variant={viewMode === 'spreadsheet' ? 'default' : 'ghost'}
                         size="sm"
                         onClick={() => setViewMode('spreadsheet')}
-                        className={`text-xs h-8 px-3 transition-all ${
-                            viewMode === 'spreadsheet' 
-                                ? 'bg-background shadow-sm' 
-                                : 'hover:bg-muted/80'
-                        }`}
+                        className="text-xs h-8 px-3"
                     >
                         <Table className="h-4 w-4 mr-1.5" />
                         Table

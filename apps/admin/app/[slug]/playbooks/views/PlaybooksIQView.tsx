@@ -32,6 +32,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
     DropdownMenuSeparator,
+    ChatButton,
 } from '@synteraiq/design-system';
 import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
@@ -370,6 +371,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                                     Create Custom Assistant
                                 </Button>
                             )}
+                            <ChatButton size="sm" className="h-9 text-sm" />
                         </div>
                         <LinearTable
                             data={playbooks}

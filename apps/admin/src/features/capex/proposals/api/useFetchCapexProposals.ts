@@ -12,8 +12,12 @@ export interface FetchCapexProposalsParams {
   page_size?: number;
   status?: string;
   search?: string;
+  search_term?: string; // Backend API uses search_term
   department?: string;
+  department_id?: string; // Backend API uses department_id
   priority?: string;
+  category?: string;
+  cross_util_type?: string;
   type?: string;
   playbookSlug?: string; // Optional override for playbook slug
   workspaceSlug?: string; // Optional workspace slug for filtering
@@ -31,8 +35,12 @@ export const useFetchCapexProposals = (params: FetchCapexProposalsParams = {}) =
     page_size = 5,
     status,
     search,
+    search_term,
     department,
+    department_id,
     priority,
+    category,
+    cross_util_type,
     type,
     playbookSlug: overridePlaybookSlug,
     workspaceSlug,
@@ -46,7 +54,7 @@ export const useFetchCapexProposals = (params: FetchCapexProposalsParams = {}) =
   const playbookSlug = overridePlaybookSlug || contextPlaybookSlug;
 
   return useQuery<FetchCapexProposalsResponse>({
-    queryKey: ['capex-proposals', playbookSlug, workspaceSlug, page, page_size, status, search, department, priority, type],
+    queryKey: ['capex-proposals', playbookSlug, workspaceSlug, page, page_size, status, search, search_term, department, department_id, priority, category, cross_util_type, type],
     enabled: !!playbookSlug, // Only run query if we have a playbook slug
     queryFn: async () => {
       // Build slug-based endpoint
@@ -57,9 +65,11 @@ export const useFetchCapexProposals = (params: FetchCapexProposalsParams = {}) =
         page,
         page_size,
         status,
-        search,
-        department,
+        search: search_term || search, // Prefer search_term for backend API
+        department_id: department_id || department, // Prefer department_id for backend API
         priority,
+        category,
+        cross_util_type,
         type,
         sort_by: 'created_at',
         sort_order: 'desc'

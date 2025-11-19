@@ -14,6 +14,8 @@ export interface MetadataStructure {
   types?: Array<string | { label?: string; value?: string }>;
   natures?: Array<string | { label?: string; value?: string }>;
   priorities?: Array<string | { label?: string; value?: string }>;
+  categories?: Array<string | { label?: string; value?: string }>;
+  cross_util_types?: Array<string | { label?: string; value?: string }>;
   [key: string]: any; // Allow any other fields
 }
 
@@ -41,6 +43,8 @@ export function useMetadataFilters(metadata: MetadataStructure | null | undefine
       statuses: { label: 'Status', width: DEFAULT_WIDTHS.status },
       types: { label: 'Type', width: DEFAULT_WIDTHS.type },
       priorities: { label: 'Priority', width: DEFAULT_WIDTHS.priority },
+      categories: { label: 'Category', width: '120px' },
+      cross_util_types: { label: 'Type', width: '140px' },
     };
 
     Object.entries(filterMapping).forEach(([key, config]) => {

@@ -1,9 +1,9 @@
 'use client';
 
 import { Proposal, ProposalStatus } from "@/src/features/capex/proposals/model/types";
-import { Button, useChat, linearTokens, LinearTable, LinearTableColumn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@synteraiq/design-system";
+import { Button, useChat, linearTokens, LinearTable, LinearTableColumn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, IQFilterBar } from "@synteraiq/design-system";
 import type { RowChatContext } from "@synteraiq/design-system";
-import { Edit2, FileSignature, FileText, MoreVertical, Trash2, Search, X } from 'lucide-react';
+import { Edit2, FileSignature, FileText, MoreVertical, Trash2 } from 'lucide-react';
 import { useRouter, useParams } from "next/navigation";
 import React, { useState, useMemo, useCallback } from "react";
 import { ProposalBadge } from "../ProposalBadge";
@@ -12,6 +12,9 @@ import { useMutateDeleteProposal } from "../../api/useMutateDeleteProposal";
 import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 import { AttachmentIconDropdown } from "../AttachmentIconDropdown/AttachmentIconDropdown";
 import { downloadProposalAttachments } from '@/src/shared/utils/proposal-download-utils';
+import { useFetchProposalMetadata } from '@/src/features/capex/proposals/api/useFetchProposalMetadata';
+import { useMetadataFilters } from '@synteraiq/design-system';
+import { useProposalIQ } from '@/src/capex/providers/ProposalIQContext';
 
 interface ProposalsListProps {
   proposals?: Proposal[];
@@ -42,136 +45,48 @@ export function ProposalsList({
 
   // Extract route params
   const slug = params?.slug as string;
-  const playbookSlug = params?.playbookSlug as string;
+  const playbookSlug = params?.playbookSlug as string || 'capex';
+  const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
 
   // Ensure proposals is always an array
   const safeProposals = Array.isArray(proposals) ? proposals : [];
 
-  // Filter state
-  const [searchQuery, setSearchQuery] = useState('');
-  const [departmentFilter, setDepartmentFilter] = useState<string>('all');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [priorityFilter, setPriorityFilter] = useState<string>('all');
-  const [categoryFilter, setCategoryFilter] = useState<string>('all');
-  const [crossUtilFilter, setCrossUtilFilter] = useState<string>('all');
+  // Get filter state from context (API-driven filters)
+  const { filterValues, handleFilterChange, setSearchQuery, searchQuery: contextSearchQuery, totalCount: contextTotalCount } = useProposalIQ();
+  
+  // Use search query from context (synced with API)
+  const searchQuery = contextSearchQuery;
+
+  // Fetch metadata for filter options (has all departments, statuses, etc.)
+  const { data: metadata } = useFetchProposalMetadata({
+    playbookSlug,
+    workspaceSlug,
+  });
+
+  // Generate filter configs from metadata
+  const filterConfigs = useMetadataFilters(metadata);
+
+  // All filtering is backend-driven now, so use proposals directly from props (already filtered)
+  // Clear all filters
+  const clearFilters = useCallback(() => {
+    setSearchQuery('');
+    handleFilterChange('departments', 'all');
+    handleFilterChange('statuses', 'all');
+    handleFilterChange('priorities', 'all');
+    handleFilterChange('categories', 'all');
+    handleFilterChange('cross_util_types', 'all');
+  }, [setSearchQuery, handleFilterChange]);
 
   // Infinite scroll state (Linear-style)
   const [itemsToShow, setItemsToShow] = useState<number>(50);
 
-  // Extract unique filter values from proposals
-  const filterOptions = useMemo(() => {
-    const departments = new Set<string>();
-    const statuses = new Set<string>();
-    const priorities = new Set<string>();
-    const categories = new Set<string>();
-    const crossUtilTypes = new Set<string>();
-
-    safeProposals.forEach(proposal => {
-      if (proposal.department_name || proposal.department) {
-        departments.add(proposal.department_name || proposal.department || '');
-      }
-      if (proposal.status) {
-        statuses.add(proposal.status);
-      }
-      if (proposal.priority) {
-        priorities.add(proposal.priority);
-      }
-      if (proposal.category) {
-        categories.add(proposal.category);
-      }
-      if (proposal.cross_util_type && proposal.cross_util_type !== 'none') {
-        crossUtilTypes.add(proposal.cross_util_type);
-      }
-    });
-
-    return {
-      departments: Array.from(departments).sort(),
-      statuses: Array.from(statuses).sort(),
-      priorities: Array.from(priorities).sort(),
-      categories: Array.from(categories).sort(),
-      crossUtilTypes: Array.from(crossUtilTypes).sort(),
-    };
-  }, [safeProposals]);
-
-  // Filter proposals based on filter state
-  const filteredProposals = useMemo(() => {
-    return safeProposals.filter(proposal => {
-      // Search filter
-      if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase();
-        const matchesSearch = 
-          proposal.name?.toLowerCase().includes(query) ||
-          proposal.proposal_no?.toLowerCase().includes(query) ||
-          proposal.description?.toLowerCase().includes(query) ||
-          (proposal.department_name || proposal.department)?.toLowerCase().includes(query) ||
-          proposal.submitted_by_name?.toLowerCase().includes(query) ||
-          proposal.submitter_name?.toLowerCase().includes(query);
-        if (!matchesSearch) return false;
-      }
-
-      // Department filter
-      if (departmentFilter !== 'all') {
-        const dept = proposal.department_name || proposal.department;
-        if (dept !== departmentFilter) return false;
-      }
-
-      // Status filter
-      if (statusFilter !== 'all') {
-        if (proposal.status !== statusFilter) return false;
-      }
-
-      // Priority filter
-      if (priorityFilter !== 'all') {
-        if (proposal.priority !== priorityFilter) return false;
-      }
-
-      // Category filter
-      if (categoryFilter !== 'all') {
-        if (proposal.category !== categoryFilter) return false;
-      }
-
-      // Cross-util type filter
-      if (crossUtilFilter !== 'all') {
-        const crossUtil = proposal.cross_util_type || 'none';
-        if (crossUtil !== crossUtilFilter) return false;
-      }
-
-      return true;
-    });
-  }, [safeProposals, searchQuery, departmentFilter, statusFilter, priorityFilter, categoryFilter, crossUtilFilter]);
-
-  // Clear all filters
-  const clearFilters = useCallback(() => {
-    setSearchQuery('');
-    setDepartmentFilter('all');
-    setStatusFilter('all');
-    setPriorityFilter('all');
-    setCategoryFilter('all');
-    setCrossUtilFilter('all');
-  }, []);
-
-  // Check if any filters are active
-  const hasActiveFilters = useMemo(() => {
-    return searchQuery.trim() !== '' ||
-      departmentFilter !== 'all' ||
-      statusFilter !== 'all' ||
-      priorityFilter !== 'all' ||
-      categoryFilter !== 'all' ||
-      crossUtilFilter !== 'all';
-  }, [searchQuery, departmentFilter, statusFilter, priorityFilter, categoryFilter, crossUtilFilter]);
-
-  // Reset infinite scroll when filters change
-  React.useEffect(() => {
-    setItemsToShow(50);
-  }, [searchQuery, departmentFilter, statusFilter, priorityFilter, categoryFilter, crossUtilFilter]);
-
-  // Infinite scroll on filtered results
+  // Infinite scroll on proposals (all filtering is backend-driven)
   const displayedProposals = React.useMemo(() => {
-    return filteredProposals.slice(0, itemsToShow);
-  }, [filteredProposals, itemsToShow]);
+    return safeProposals.slice(0, itemsToShow);
+  }, [safeProposals, itemsToShow]);
 
-  const hasMore = displayedProposals.length < filteredProposals.length;
-  const totalCount = filteredProposals.length;
+  const hasMore = displayedProposals.length < safeProposals.length;
+  const totalCount = contextTotalCount || safeProposals.length;
 
   const handleNavigateToApproval = (proposalId: string) => {
     // Navigate to approvals page within playbook context
@@ -472,117 +387,30 @@ export function ProposalsList({
 
   return (
     <div className="space-y-3">
-      {/* Filter Bar */}
-      {safeProposals.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 p-4 bg-muted/30 rounded-lg border border-border/40">
-          {/* Search */}
-          <div className="relative flex-1 min-w-[200px]">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Search proposals..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-8 h-8 text-sm"
-            />
-          </div>
-
-          {/* Department Filter */}
-          <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
-            <SelectTrigger className="w-[140px] h-8 text-sm">
-              <SelectValue placeholder="Department" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Departments</SelectItem>
-              {filterOptions.departments.map(dept => (
-                <SelectItem key={dept} value={dept}>{dept}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          {/* Status Filter */}
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[140px] h-8 text-sm">
-              <SelectValue placeholder="Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Statuses</SelectItem>
-              {filterOptions.statuses.map(status => (
-                <SelectItem key={status} value={status}>
-                  {status.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          {/* Priority Filter */}
-          {filterOptions.priorities.length > 0 && (
-            <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-              <SelectTrigger className="w-[120px] h-8 text-sm">
-                <SelectValue placeholder="Priority" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Priorities</SelectItem>
-                {filterOptions.priorities.map(priority => (
-                  <SelectItem key={priority} value={priority}>
-                    {priority.charAt(0).toUpperCase() + priority.slice(1)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+      {/* Filter Bar + Action Buttons - Same Row */}
+      {(metadata || additionalActions) && (
+        <div className="flex items-center gap-3">
+          {/* Filter Bar - Takes up remaining space */}
+          {metadata && (
+            <div className="flex-1 min-w-0">
+              <IQFilterBar
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                filters={filterConfigs}
+                filterValues={filterValues}
+                onFilterChange={handleFilterChange}
+                data={safeProposals}
+                filteredCount={safeProposals.length}
+                totalCount={totalCount}
+              />
+            </div>
           )}
-
-          {/* Category Filter */}
-          {filterOptions.categories.length > 0 && (
-            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-              <SelectTrigger className="w-[120px] h-8 text-sm">
-                <SelectValue placeholder="Category" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Categories</SelectItem>
-                {filterOptions.categories.map(category => (
-                  <SelectItem key={category} value={category}>
-                    {category.charAt(0).toUpperCase() + category.slice(1)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          {/* Action Buttons - On the right */}
+          {additionalActions && (
+            <div className="flex-shrink-0 flex items-center gap-2">
+              {additionalActions}
+            </div>
           )}
-
-          {/* Cross-Util Type Filter */}
-          {filterOptions.crossUtilTypes.length > 0 && (
-            <Select value={crossUtilFilter} onValueChange={setCrossUtilFilter}>
-              <SelectTrigger className="w-[140px] h-8 text-sm">
-                <SelectValue placeholder="Type" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Types</SelectItem>
-                <SelectItem value="none">Regular</SelectItem>
-                {filterOptions.crossUtilTypes.map(type => (
-                  <SelectItem key={type} value={type}>
-                    {type === 'internal' ? 'Cross-Util (Internal)' : 'Cross-Util (External)'}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-
-          {/* Clear Filters Button */}
-          {hasActiveFilters && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={clearFilters}
-              className="h-8 text-xs"
-            >
-              <X className="h-3.5 w-3.5 mr-1" />
-              Clear
-            </Button>
-          )}
-
-          {/* Results Count */}
-          <div className="text-xs text-muted-foreground ml-auto">
-            {filteredProposals.length} of {safeProposals.length} proposals
-          </div>
         </div>
       )}
 
@@ -608,7 +436,7 @@ export function ProposalsList({
       ) : (
         <>
           {/* Empty State for Filtered Results */}
-          {filteredProposals.length === 0 && (
+          {safeProposals.length === 0 && totalCount > 0 && (
             <div className="flex items-center justify-center py-12 border border-border/40 rounded-lg bg-background">
               <div className="text-center">
                 <div className="text-sm font-medium text-foreground mb-1">No proposals match your filters</div>
@@ -626,7 +454,7 @@ export function ProposalsList({
           )}
 
           {/* Proposals Table */}
-          {filteredProposals.length > 0 && (
+          {safeProposals.length > 0 && (
             <>
               <LinearTable
                 data={displayedProposals}
@@ -635,7 +463,6 @@ export function ProposalsList({
                 onRowClick={onSelectProposal}
                 selectedItem={selectedProposal}
                 getItemId={(proposal) => proposal.id || `proposal-${proposal.proposal_no || 'unknown'}`}
-                headerActions={additionalActions}
                 rowChat={{
                   title: 'Chat about this proposal',
                   getContext: (proposal) => buildProposalRowChatContext(proposal),
@@ -655,7 +482,7 @@ export function ProposalsList({
                     onClick={() => setItemsToShow(prev => prev + 50)}
                     className="h-9 text-sm"
                   >
-                    Load more ({filteredProposals.length - displayedProposals.length} remaining)
+                    Load more ({safeProposals.length - displayedProposals.length} remaining)
                   </Button>
                 </div>
               )}

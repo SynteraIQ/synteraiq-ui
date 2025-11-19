@@ -20,7 +20,8 @@ import {
     DropdownMenuTrigger,
     DropdownMenuSeparator,
     getAccountModuleIcon,
-    AddButton
+    AddButton,
+    ChatButton
 } from '@synteraiq/design-system';
 import {
     Users,
@@ -579,28 +580,31 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                 quickActions={quickActions}
             >
                 {/* Unified Toolbar: Actions - On the right */}
-                {hasPermissions(PERMISSIONS.USER.CREATE) && (
-                    <div className="flex items-center justify-end gap-2 mb-4">
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={handleInviteUser}
-                            className="h-8 px-3 text-xs"
-                        >
-                            <Mail className="h-3.5 w-3.5 mr-1.5" />
-                            Invite User
-                        </Button>
-                        <Button
-                            variant="default"
-                            size="sm"
-                            onClick={handleAddUser}
-                            className="h-8 px-3 text-xs"
-                        >
-                            <UserPlus className="h-3.5 w-3.5 mr-1.5" />
-                            Add User
-                        </Button>
-                    </div>
-                )}
+                <div className="flex items-center justify-end gap-2 mb-4">
+                    {hasPermissions(PERMISSIONS.USER.CREATE) && (
+                        <>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={handleInviteUser}
+                                className="h-8 px-3 text-xs"
+                            >
+                                <Mail className="h-3.5 w-3.5 mr-1.5" />
+                                Invite User
+                            </Button>
+                            <Button
+                                variant="default"
+                                size="sm"
+                                onClick={handleAddUser}
+                                className="h-8 px-3 text-xs"
+                            >
+                                <UserPlus className="h-3.5 w-3.5 mr-1.5" />
+                                Add User
+                            </Button>
+                        </>
+                    )}
+                    <ChatButton size="sm" className="h-8 text-xs" />
+                </div>
 
                
                 {/* Users Table */}

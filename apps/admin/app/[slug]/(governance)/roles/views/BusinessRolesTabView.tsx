@@ -8,7 +8,7 @@
 
 import { useState, useMemo, useCallback } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { LinearTable, type LinearTableColumn, Button, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, AddButton } from '@synteraiq/design-system';
+import { LinearTable, type LinearTableColumn, Button, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, AddButton, ChatButton } from '@synteraiq/design-system';
 import { Edit, Trash2, MoreVertical, Users, UserCheck } from 'lucide-react';
 import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
 import { useFetchBusinessRoles } from '@/src/features/shared/business-roles/api/useFetchBusinessRoles';
@@ -116,17 +116,20 @@ export const BusinessRolesTabView = () => {
   return (
     <>
       <div className="space-y-4">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-base font-semibold">Business Roles</h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              Manage organizational roles for approval workflows
-            </p>
-          </div>
+        {/* Unified Toolbar: Actions - On the right */}
+        <div className="flex items-center justify-end gap-2 mb-4">
           <AddButton onClick={() => setIsCreateDialogOpen(true)}>
             New Role
           </AddButton>
+          <ChatButton size="sm" className="h-8 text-xs" />
+        </div>
+
+        {/* Header */}
+        <div className="mb-4">
+          <h2 className="text-base font-semibold">Business Roles</h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            Manage organizational roles for approval workflows
+          </p>
         </div>
 
         {/* Table */}

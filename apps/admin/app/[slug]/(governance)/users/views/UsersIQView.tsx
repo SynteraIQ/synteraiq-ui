@@ -578,6 +578,30 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                 inputPlaceholder="Search users by name, email or role..."
                 quickActions={quickActions}
             >
+                {/* Unified Toolbar: Actions - On the right */}
+                {hasPermissions(PERMISSIONS.USER.CREATE) && (
+                    <div className="flex items-center justify-end gap-2 mb-4">
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={handleInviteUser}
+                            className="h-8 px-3 text-xs"
+                        >
+                            <Mail className="h-3.5 w-3.5 mr-1.5" />
+                            Invite User
+                        </Button>
+                        <Button
+                            variant="default"
+                            size="sm"
+                            onClick={handleAddUser}
+                            className="h-8 px-3 text-xs"
+                        >
+                            <UserPlus className="h-3.5 w-3.5 mr-1.5" />
+                            Add User
+                        </Button>
+                    </div>
+                )}
+
                 {/* Info Card - Linear style */}
                 <Alert className="bg-blue-500/5 border-blue-500/20 rounded-lg">
                     <Info className="h-3.5 w-3.5 text-blue-600" />

@@ -124,6 +124,19 @@ export const ApprovalLevelItem = ({
                   />
                 </FormField>
               )}
+
+              <div className="flex items-center gap-2 pt-1">
+                <input
+                  type="checkbox"
+                  id={`can-edit-allocations-${index}`}
+                  checked={level.can_edit_allocations || false}
+                  onChange={(e) => onUpdate(index, 'can_edit_allocations', e.target.checked)}
+                  className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                />
+                <label htmlFor={`can-edit-allocations-${index}`} className="text-xs text-gray-700">
+                  Allow Budget Allocation (shows "Approve & Allocate" button)
+                </label>
+              </div>
             </FormSection>
           )}
         </div>

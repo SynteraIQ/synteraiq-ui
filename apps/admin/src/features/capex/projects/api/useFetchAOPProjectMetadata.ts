@@ -26,8 +26,9 @@ export const useFetchAOPProjectMetadata = (params: FetchAOPProjectMetadataParams
         throw new Error('Failed to fetch project metadata');
       }
 
-      const data = await response.json();
-      return data;
+      const result = await response.json();
+      // Extract data field from response: { success: true, data: {...}, message: "..." }
+      return result.data || result;
     },
     staleTime: 5 * 60 * 1000, // Consider data stale after 5 minutes
     gcTime: 10 * 60 * 1000,   // Keep in cache for 10 minutes

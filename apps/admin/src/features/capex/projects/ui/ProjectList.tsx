@@ -1,11 +1,15 @@
 import { AopProject } from '@/src/features/capex/projects/model/types';
-import { Badge, getStatusBadgeVariant, type SemanticStatus, linearTokens, LinearTable, LinearTableColumn, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@synteraiq/design-system";
+
+import { Badge, getStatusBadgeVariant, type SemanticStatus, linearTokens, LinearTable, LinearTableColumn, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Pagination } from "@synteraiq/design-system";
 import type { RowChatContext } from '@synteraiq/design-system';
-import { FolderOpen, MoreVertical, FileText, Edit2, Search, X } from 'lucide-react';
+import { FolderOpen, MoreVertical, FileText, Edit2 } from 'lucide-react';
 import React, { useState, useMemo, useCallback } from 'react';
 import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 import { useRouter, useParams } from 'next/navigation';
 import { ProjectSpreadsheetView } from './ProjectSpreadsheetView';
+import { IQFilterBar } from '@synteraiq/design-system';
+import { useFetchAOPProjectMetadata } from '@/src/features/capex/projects/api/useFetchAOPProjectMetadata';
+import { useProjectIQ } from '@/src/capex/providers/ProjectIQContext';
 
 interface ProjectListProps {
     project?: AopProject[];
@@ -16,9 +20,11 @@ interface ProjectListProps {
     sortOrder?: 'asc' | 'desc';
     onSort?: (sortBy: string, sortOrder: 'asc' | 'desc') => void;
     totalCount?: number;
-    hasMore?: boolean;
-    isLoadingMore?: boolean;
-    onLoadMore?: () => Promise<void>;
+    currentPage?: number;
+    totalPages?: number;
+    pageSize?: number;
+    onPageChange?: (page: number) => void;
+    onPageSizeChange?: (pageSize: number) => void;
 }
 
 export function ProjectList({
@@ -30,9 +36,11 @@ export function ProjectList({
     sortOrder = 'asc',
     onSort,
     totalCount,
-    hasMore = false,
-    isLoadingMore = false,
-    onLoadMore,
+    currentPage = 1,
+    totalPages = 1,
+    pageSize = 25,
+    onPageChange,
+    onPageSizeChange,
 }: ProjectListProps) {
   // Ensure project is always an array
   const safeProjects = Array.isArray(project) ? project : [];
@@ -43,119 +51,38 @@ export function ProjectList({
   // Extract route params
   const slug = params?.slug as string;
   const playbookSlug = params?.playbookSlug as string || 'capex';
+  const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+
+  // Fetch metadata for filter options (has all departments, statuses, etc.)
+  const { data: metadata } = useFetchAOPProjectMetadata({
+    playbookSlug,
+    workspaceSlug,
+  });
+
+  // Get filter state from context (API-driven filters)
+  const { filterValues, handleFilterChange, setSearchQuery, searchQuery: contextSearchQuery } = useProjectIQ();
   
-  // Filter state
-  const [searchQuery, setSearchQuery] = useState('');
-  const [departmentFilter, setDepartmentFilter] = useState<string>('all');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [typeFilter, setTypeFilter] = useState<string>('all');
-  const [natureFilter, setNatureFilter] = useState<string>('all');
-  const [priorityFilter, setPriorityFilter] = useState<string>('all');
-  
+  // Use search query from context (synced with API)
+  const searchQuery = contextSearchQuery;
+
   // State for project spreadsheet view dialog
   const [spreadsheetDialogOpen, setSpreadsheetDialogOpen] = useState(false);
   const [selectedProjectForSpreadsheet, setSelectedProjectForSpreadsheet] = useState<AopProject | null>(null);
-  // Extract unique filter values from projects
-  const filterOptions = useMemo(() => {
-    const departments = new Set<string>();
-    const statuses = new Set<string>();
-    const types = new Set<string>();
-    const natures = new Set<string>();
-    const priorities = new Set<string>();
 
-    safeProjects.forEach(project => {
-      if (project.department_name || project.department) {
-        departments.add(project.department_name || project.department || '');
-      }
-      if (project.statusLabel || project.status) {
-        statuses.add(project.statusLabel || project.status || '');
-      }
-      if (project.type) {
-        types.add(project.type);
-      }
-      if ((project as any).nature) {
-        natures.add((project as any).nature);
-      }
-      if (project.priority) {
-        priorities.add(project.priority);
-      }
-    });
-
-    return {
-      departments: Array.from(departments).sort(),
-      statuses: Array.from(statuses).sort(),
-      types: Array.from(types).sort(),
-      natures: Array.from(natures).sort(),
-      priorities: Array.from(priorities).sort(),
-    };
-  }, [safeProjects]);
-
-  // Filter projects based on filter state
-  const filteredProjects = useMemo(() => {
-    return safeProjects.filter(project => {
-      // Search filter
-      if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase();
-        const matchesSearch = 
-          project.name?.toLowerCase().includes(query) ||
-          project.project_no?.toLowerCase().includes(query) ||
-          project.description?.toLowerCase().includes(query) ||
-          (project.department_name || project.department)?.toLowerCase().includes(query) ||
-          (project as any).location?.toLowerCase().includes(query) ||
-          (project as any).wbs_number?.toLowerCase().includes(query);
-        if (!matchesSearch) return false;
-      }
-
-      // Department filter
-      if (departmentFilter !== 'all') {
-        const dept = project.department_name || project.department;
-        if (dept !== departmentFilter) return false;
-      }
-
-      // Status filter
-      if (statusFilter !== 'all') {
-        const status = project.statusLabel || project.status;
-        if (status !== statusFilter) return false;
-      }
-
-      // Type filter
-      if (typeFilter !== 'all') {
-        if (project.type !== typeFilter) return false;
-      }
-
-      // Nature filter
-      if (natureFilter !== 'all') {
-        if ((project as any).nature !== natureFilter) return false;
-      }
-
-      // Priority filter
-      if (priorityFilter !== 'all') {
-        if (project.priority !== priorityFilter) return false;
-      }
-
-      return true;
-    });
-  }, [safeProjects, searchQuery, departmentFilter, statusFilter, typeFilter, natureFilter, priorityFilter]);
-
+  // All filtering is backend-driven now, so use projects directly from context
   // Clear all filters
   const clearFilters = useCallback(() => {
     setSearchQuery('');
-    setDepartmentFilter('all');
-    setStatusFilter('all');
-    setTypeFilter('all');
-    setNatureFilter('all');
-    setPriorityFilter('all');
-  }, []);
+    handleFilterChange('departments', 'all');
+    handleFilterChange('statuses', 'all');
+    handleFilterChange('types', 'all');
+    handleFilterChange('priorities', 'all');
+  }, [setSearchQuery, handleFilterChange]);
 
-  // Check if any filters are active
-  const hasActiveFilters = useMemo(() => {
-    return searchQuery.trim() !== '' ||
-      departmentFilter !== 'all' ||
-      statusFilter !== 'all' ||
-      typeFilter !== 'all' ||
-      natureFilter !== 'all' ||
-      priorityFilter !== 'all';
-  }, [searchQuery, departmentFilter, statusFilter, typeFilter, natureFilter, priorityFilter]);
+  // Projects are already filtered by backend - use directly from context
+  // No client-side filtering needed since all filtering happens on the backend
+  const filteredProjects = safeProjects;
+
 
   const buildProjectRowChatContext = (project: AopProject): RowChatContext | null => {
     const contextId = project.id || project.project_no;
@@ -187,8 +114,19 @@ export function ProjectList({
 
   const columns: LinearTableColumn<AopProject>[] = [
     {
-      key: 'project',
-      label: 'Project',
+      key: 'project_no',
+      label: 'Project Number',
+      sortable: true,
+      sortKey: 'project_no',
+      render: (project: AopProject) => (
+        <span className={linearTokens.table.column.text.primary}>
+          {project.project_no || '—'}
+        </span>
+      )
+    },
+    {
+      key: 'name',
+      label: 'Project Name',
       sortable: true,
       sortKey: 'name',
       render: (project: AopProject) => {
@@ -198,67 +136,31 @@ export function ProjectList({
           : project.name;
         
         return (
-          <div className={linearTokens.table.column.iconText.textContainer}>
-            <p className={linearTokens.table.column.iconText.primary} title={project.name}>
-              {truncatedName}
-            </p>
-            <p className={linearTokens.table.column.iconText.secondary}>
-              {project.project_no || 'No ID'} • {project.department_name || project.department || 'No Dept'}
-            </p>
-          </div>
-        );
-      }
-    },
-    {
-      key: 'total_planned',
-      label: 'Planned',
-      sortable: true,
-      sortKey: 'total_budget',
-      render: (project: AopProject) => (
-        <span className="text-sm font-medium text-foreground">
-          {project.total_budget_display || project.budgetDisplay || `${currencySymbol}0`}
-        </span>
-      )
-    },
-    {
-      key: 'project_cost',
-      label: 'Cost (Ref)',
-      render: (project: AopProject) => {
-        const projectCostDisplay = (project as any).project_cost_display;
-        if (!projectCostDisplay) {
-          return <span className="text-sm text-muted-foreground">—</span>;
-        }
-        return (
-          <span className="text-sm font-medium text-muted-foreground italic" title="Original cost from Excel in Lakhs (reference only)">
-            {projectCostDisplay}
+          <span className={linearTokens.table.column.text.primary} title={project.name}>
+            {truncatedName}
           </span>
         );
       }
     },
     {
-      key: 'total_allocated',
-      label: 'Allocated',
+      key: 'department',
+      label: 'Department',
+      sortable: true,
+      sortKey: 'department_name',
       render: (project: AopProject) => (
-        <span className="text-sm font-medium text-orange-600">
-          {project.total_allocated_display || `${currencySymbol}0`}
+        <span className={linearTokens.table.column.text.primary}>
+          {project.department_name || project.department || '—'}
         </span>
       )
     },
     {
-      key: 'total_available',
-      label: 'Available',
+      key: 'type',
+      label: 'Type',
+      sortable: true,
+      sortKey: 'type',
       render: (project: AopProject) => (
-        <span className="text-sm font-medium text-green-600">
-          {project.total_available_display || `${currencySymbol}0`}
-        </span>
-      )
-    },
-    {
-      key: 'total_reserved',
-      label: 'Reserved',
-      render: (project: AopProject) => (
-        <span className="text-sm font-medium text-blue-600">
-          {project.total_reserved_display || `${currencySymbol}0`}
+        <span className={linearTokens.table.column.text.primary}>
+          {project.type || '—'}
         </span>
       )
     },
@@ -276,17 +178,6 @@ export function ProjectList({
           </Badge>
         );
       }
-    },
-    {
-      key: 'type',
-      label: 'Type',
-      sortable: true,
-      sortKey: 'type',
-      render: (project: AopProject) => (
-        <span className={linearTokens.table.column.text.primary}>
-          {project.type || '—'}
-        </span>
-      )
     },
   ];
 
@@ -384,106 +275,17 @@ export function ProjectList({
 
   return (
     <>
-      {/* Filter Bar */}
-      <div className="flex flex-wrap items-center gap-2 p-4 bg-muted/30 rounded-lg border border-border/40 mb-4">
-        {/* Search */}
-        <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search projects..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-8 h-8 text-sm"
-          />
-        </div>
-
-        {/* Department Filter */}
-        <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
-          <SelectTrigger className="w-[140px] h-8 text-sm">
-            <SelectValue placeholder="Department" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Departments</SelectItem>
-            {filterOptions.departments.map(dept => (
-              <SelectItem key={dept} value={dept}>{dept}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        {/* Status Filter */}
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-[140px] h-8 text-sm">
-            <SelectValue placeholder="Status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Statuses</SelectItem>
-            {filterOptions.statuses.map(status => (
-              <SelectItem key={status} value={status}>{status}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        {/* Type Filter */}
-        <Select value={typeFilter} onValueChange={setTypeFilter}>
-          <SelectTrigger className="w-[120px] h-8 text-sm">
-            <SelectValue placeholder="Type" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Types</SelectItem>
-            {filterOptions.types.map(type => (
-              <SelectItem key={type} value={type}>{type}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        {/* Nature Filter */}
-        {filterOptions.natures.length > 0 && (
-          <Select value={natureFilter} onValueChange={setNatureFilter}>
-            <SelectTrigger className="w-[120px] h-8 text-sm">
-              <SelectValue placeholder="Nature" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Natures</SelectItem>
-              {filterOptions.natures.map(nature => (
-                <SelectItem key={nature} value={nature}>{nature}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-
-        {/* Priority Filter */}
-        {filterOptions.priorities.length > 0 && (
-          <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-            <SelectTrigger className="w-[120px] h-8 text-sm">
-              <SelectValue placeholder="Priority" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Priorities</SelectItem>
-              {filterOptions.priorities.map(priority => (
-                <SelectItem key={priority} value={priority}>{priority}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-
-        {/* Clear Filters Button */}
-        {hasActiveFilters && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={clearFilters}
-            className="h-8 text-xs"
-          >
-            <X className="h-3.5 w-3.5 mr-1" />
-            Clear
-          </Button>
-        )}
-
-        {/* Results Count */}
-        <div className="text-xs text-muted-foreground ml-auto">
-          {filteredProjects.length} of {totalCount !== undefined ? totalCount : safeProjects.length} projects
-        </div>
-      </div>
+      {/* Framework-level Filter Bar - Auto-generated from metadata */}
+      <IQFilterBar
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder="Search projects..."
+        metadata={metadata || null}
+        filterValues={filterValues}
+        onFilterChange={handleFilterChange}
+        filteredCount={filteredProjects.length}
+        totalCount={totalCount !== undefined ? totalCount : safeProjects.length}
+      />
 
       {/* Empty State for Filtered Results */}
       {filteredProjects.length === 0 && safeProjects.length > 0 && (
@@ -524,17 +326,21 @@ export function ProjectList({
             }}
           />
 
-          {/* Load More Button */}
-          {hasMore && onLoadMore && (
-            <div className="flex justify-center py-4">
-              <Button
-                variant="outline"
-                onClick={onLoadMore}
-                disabled={isLoadingMore}
-                className="h-9 text-sm"
-              >
-                {isLoadingMore ? 'Loading...' : `Load more (${totalCount !== undefined ? totalCount - safeProjects.length : 'more'} remaining)`}
-              </Button>
+          {/* Pagination Controls */}
+          {totalPages > 1 && onPageChange && onPageSizeChange && totalCount !== undefined && (
+            <div className="mt-4 pt-4 border-t">
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                pageSize={pageSize}
+                totalCount={totalCount}
+                onPageChange={onPageChange}
+                onPageSizeChange={onPageSizeChange}
+                pageSizeOptions={[10, 25, 50, 100]}
+                showPageSizeSelector={true}
+                showResultsCount={true}
+                maxPageButtons={7}
+              />
             </div>
           )}
         </>

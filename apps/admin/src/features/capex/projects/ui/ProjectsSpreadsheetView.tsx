@@ -3,12 +3,14 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { AopProject } from '@/src/features/capex/projects/model/types';
-import { Badge, getStatusBadgeVariant, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Button } from '@synteraiq/design-system';
-import { CheckCircle, XCircle, Search, X } from 'lucide-react';
+import { Badge, getStatusBadgeVariant, Button, Pagination } from '@synteraiq/design-system';
+import { CheckCircle, XCircle } from 'lucide-react';
 import { type AOPProjectYear } from '@/src/features/capex/finance/aop/api/useFetchAOPProjectDetail';
 import { useParams } from 'next/navigation';
 import { fetchClient } from '@/src/shared/utils/api-client';
 import { parseErrorResponse } from '@/src/shared/utils/error-handler';
+import { IQFilterBar } from '@synteraiq/design-system';
+import { useFetchAOPProjectMetadata } from '@/src/features/capex/projects/api/useFetchAOPProjectMetadata';
 
 interface ProjectsSpreadsheetViewProps {
   projects: AopProject[];
@@ -18,9 +20,11 @@ interface ProjectsSpreadsheetViewProps {
   sortOrder?: 'asc' | 'desc';
   onSort?: (sortBy: string, sortOrder: 'asc' | 'desc') => void;
   totalCount?: number;
-  hasMore?: boolean;
-  isLoadingMore?: boolean;
-  onLoadMore?: () => Promise<void>;
+  currentPage?: number;
+  totalPages?: number;
+  pageSize?: number;
+  onPageChange?: (page: number) => void;
+  onPageSizeChange?: (pageSize: number) => void;
 }
 
 // Extended type to match API response structure
@@ -59,20 +63,27 @@ export function ProjectsSpreadsheetView({
   sortOrder,
   onSort,
   totalCount,
-  hasMore = false,
-  isLoadingMore = false,
-  onLoadMore,
+  currentPage = 1,
+  totalPages = 1,
+  pageSize = 25,
+  onPageChange,
+  onPageSizeChange,
 }: ProjectsSpreadsheetViewProps) {
   const params = useParams();
   const playbookSlug = (params?.playbookSlug as string) || 'capex';
   const workspaceSlug = params?.workspaceSlug as string | undefined;
+
+  // Fetch metadata for filter options (has all departments, statuses, etc.)
+  const { data: metadata } = useFetchAOPProjectMetadata({
+    playbookSlug,
+    workspaceSlug,
+  });
 
   // Filter state
   const [searchQuery, setSearchQuery] = useState('');
   const [departmentFilter, setDepartmentFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');
-  const [natureFilter, setNatureFilter] = useState<string>('all');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
 
   // Fetch details for all projects to get year allocations using useQueries
@@ -109,40 +120,40 @@ export function ProjectsSpreadsheetView({
     })),
   });
 
-  // Extract unique filter values from projects
-  const filterOptions = useMemo(() => {
-    const departments = new Set<string>();
-    const statuses = new Set<string>();
-    const types = new Set<string>();
-    const natures = new Set<string>();
-    const priorities = new Set<string>();
+  // Filter values object for framework component
+  const filterValues = useMemo(() => ({
+    department: departmentFilter,
+    status: statusFilter,
+    type: typeFilter,
+    priority: priorityFilter,
+  }), [departmentFilter, statusFilter, typeFilter, priorityFilter]);
 
-    projects.forEach(project => {
-      if (project.department_name || project.department) {
-        departments.add(project.department_name || project.department || '');
-      }
-      if (project.statusLabel || project.status) {
-        statuses.add(project.statusLabel || project.status || '');
-      }
-      if (project.type) {
-        types.add(project.type);
-      }
-      if ((project as any).nature) {
-        natures.add((project as any).nature);
-      }
-      if (project.priority) {
-        priorities.add(project.priority);
-      }
-    });
+  // Filter change handler
+  const handleFilterChange = useCallback((key: string, value: string) => {
+    switch (key) {
+      case 'department':
+        setDepartmentFilter(value);
+        break;
+      case 'status':
+        setStatusFilter(value);
+        break;
+      case 'type':
+        setTypeFilter(value);
+        break;
+      case 'priority':
+        setPriorityFilter(value);
+        break;
+    }
+  }, []);
 
-    return {
-      departments: Array.from(departments).sort(),
-      statuses: Array.from(statuses).sort(),
-      types: Array.from(types).sort(),
-      natures: Array.from(natures).sort(),
-      priorities: Array.from(priorities).sort(),
-    };
-  }, [projects]);
+  // Clear all filters
+  const clearFilters = useCallback(() => {
+    setSearchQuery('');
+    setDepartmentFilter('all');
+    setStatusFilter('all');
+    setTypeFilter('all');
+    setPriorityFilter('all');
+  }, []);
 
   // Filter projects based on filter state
   const filteredProjects = useMemo(() => {
@@ -160,26 +171,37 @@ export function ProjectsSpreadsheetView({
         if (!matchesSearch) return false;
       }
 
-      // Department filter
+      // Department filter - match by name
       if (departmentFilter !== 'all') {
-        const dept = project.department_name || project.department;
-        if (dept !== departmentFilter) return false;
+        const projectDept = project.department_name || project.department;
+        // Find selected department from metadata (supports {code, name} format)
+        const selectedDept = metadata?.departments?.find(dept => {
+          if (typeof dept === 'string') {
+            return dept === departmentFilter;
+          }
+          // Object format: match by name (preferred) or value
+          const deptName = dept.name || dept.value || String(dept);
+          return deptName === departmentFilter;
+        });
+        
+        if (selectedDept) {
+          // Match project department by name
+          const selectedDeptName = typeof selectedDept === 'string' ? selectedDept : (selectedDept.name || selectedDept.value);
+          if (projectDept !== selectedDeptName) return false;
+        } else {
+          // Fallback: direct string comparison
+          if (projectDept !== departmentFilter) return false;
+        }
       }
 
-      // Status filter
+      // Status filter - compare against raw status value, not statusLabel
       if (statusFilter !== 'all') {
-        const status = project.statusLabel || project.status;
-        if (status !== statusFilter) return false;
+        if (project.status !== statusFilter) return false;
       }
 
       // Type filter
       if (typeFilter !== 'all') {
         if (project.type !== typeFilter) return false;
-      }
-
-      // Nature filter
-      if (natureFilter !== 'all') {
-        if ((project as any).nature !== natureFilter) return false;
       }
 
       // Priority filter
@@ -189,27 +211,8 @@ export function ProjectsSpreadsheetView({
 
       return true;
     });
-  }, [projects, searchQuery, departmentFilter, statusFilter, typeFilter, natureFilter, priorityFilter]);
+  }, [projects, searchQuery, departmentFilter, statusFilter, typeFilter, priorityFilter, metadata]);
 
-  // Clear all filters
-  const clearFilters = useCallback(() => {
-    setSearchQuery('');
-    setDepartmentFilter('all');
-    setStatusFilter('all');
-    setTypeFilter('all');
-    setNatureFilter('all');
-    setPriorityFilter('all');
-  }, []);
-
-  // Check if any filters are active
-  const hasActiveFilters = useMemo(() => {
-    return searchQuery.trim() !== '' ||
-      departmentFilter !== 'all' ||
-      statusFilter !== 'all' ||
-      typeFilter !== 'all' ||
-      natureFilter !== 'all' ||
-      priorityFilter !== 'all';
-  }, [searchQuery, departmentFilter, statusFilter, typeFilter, natureFilter, priorityFilter]);
 
   // Build columns: project fields + dynamic year allocation columns
   const { columns, rowsData } = useMemo(() => {
@@ -507,106 +510,17 @@ export function ProjectsSpreadsheetView({
 
   return (
     <div className="space-y-4">
-      {/* Filter Bar */}
-      <div className="flex flex-wrap items-center gap-2 p-4 bg-muted/30 rounded-lg border border-border/40">
-        {/* Search */}
-        <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search projects..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-8 h-8 text-sm"
-          />
-        </div>
-
-        {/* Department Filter */}
-        <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
-          <SelectTrigger className="w-[140px] h-8 text-sm">
-            <SelectValue placeholder="Department" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Departments</SelectItem>
-            {filterOptions.departments.map(dept => (
-              <SelectItem key={dept} value={dept}>{dept}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        {/* Status Filter */}
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-[140px] h-8 text-sm">
-            <SelectValue placeholder="Status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Statuses</SelectItem>
-            {filterOptions.statuses.map(status => (
-              <SelectItem key={status} value={status}>{status}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        {/* Type Filter */}
-        <Select value={typeFilter} onValueChange={setTypeFilter}>
-          <SelectTrigger className="w-[120px] h-8 text-sm">
-            <SelectValue placeholder="Type" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Types</SelectItem>
-            {filterOptions.types.map(type => (
-              <SelectItem key={type} value={type}>{type}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        {/* Nature Filter */}
-        {filterOptions.natures.length > 0 && (
-          <Select value={natureFilter} onValueChange={setNatureFilter}>
-            <SelectTrigger className="w-[120px] h-8 text-sm">
-              <SelectValue placeholder="Nature" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Natures</SelectItem>
-              {filterOptions.natures.map(nature => (
-                <SelectItem key={nature} value={nature}>{nature}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-
-        {/* Priority Filter */}
-        {filterOptions.priorities.length > 0 && (
-          <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-            <SelectTrigger className="w-[120px] h-8 text-sm">
-              <SelectValue placeholder="Priority" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Priorities</SelectItem>
-              {filterOptions.priorities.map(priority => (
-                <SelectItem key={priority} value={priority}>{priority}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-
-        {/* Clear Filters Button */}
-        {hasActiveFilters && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={clearFilters}
-            className="h-8 text-xs"
-          >
-            <X className="h-3.5 w-3.5 mr-1" />
-            Clear
-          </Button>
-        )}
-
-          {/* Results Count */}
-          <div className="text-xs text-muted-foreground ml-auto">
-            {filteredProjects.length} of {totalCount !== undefined ? totalCount : projects.length} projects
-          </div>
-      </div>
+      {/* Framework-level Filter Bar - Auto-generated from metadata */}
+      <IQFilterBar
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder="Search projects..."
+        metadata={metadata || null}
+        filterValues={filterValues}
+        onFilterChange={handleFilterChange}
+        filteredCount={filteredProjects.length}
+        totalCount={totalCount !== undefined ? totalCount : projects.length}
+      />
 
       {/* Spreadsheet Table */}
       {filteredProjects.length > 0 && (
@@ -706,17 +620,21 @@ export function ProjectsSpreadsheetView({
       </div>
       )}
 
-      {/* Load More Button */}
-      {hasMore && onLoadMore && filteredProjects.length > 0 && (
-        <div className="flex justify-center py-4">
-          <Button
-            variant="outline"
-            onClick={onLoadMore}
-            disabled={isLoadingMore}
-            className="h-9 text-sm"
-          >
-            {isLoadingMore ? 'Loading...' : `Load more (${totalCount !== undefined ? totalCount - projects.length : 'more'} remaining)`}
-          </Button>
+      {/* Pagination Controls */}
+      {totalPages > 1 && onPageChange && onPageSizeChange && totalCount !== undefined && filteredProjects.length > 0 && (
+        <div className="mt-4 pt-4 border-t">
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            pageSize={pageSize}
+            totalCount={totalCount}
+            onPageChange={onPageChange}
+            onPageSizeChange={onPageSizeChange}
+            pageSizeOptions={[10, 25, 50, 100]}
+            showPageSizeSelector={true}
+            showResultsCount={true}
+            maxPageButtons={7}
+          />
         </div>
       )}
 

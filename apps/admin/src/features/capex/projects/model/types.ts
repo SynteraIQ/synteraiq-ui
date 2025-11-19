@@ -16,7 +16,7 @@ interface MetadataOption {
 
 // AOP Projects metadata response
 export interface AOPProjectMetadata {
-  departments: string[];
+  departments: Array<string | { code: string; name: string; value?: string; count?: number }>;
   statuses: MetadataOption[];
   types: MetadataOption[];
   natures: MetadataOption[];

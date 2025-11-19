@@ -22,7 +22,7 @@ import { AopInsightsSidebar } from '../sidebars/AopInsightsSidebar';
 import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
 // Removed: exportWithPermissions, PERMISSIONS - READ is public to all authenticated users
 import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@synteraiq/design-system';
-import { Upload, History, FileUp, FileText, X, List, FileSpreadsheet } from 'lucide-react';
+import { Upload, History, FileUp, FileText, X, List, Table } from 'lucide-react';
 import { useState, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import { useMutateUploadAopProject } from '@/src/features/capex/aop/api/useMutateUploadAopProject';
@@ -56,9 +56,11 @@ export const AopMergedViewComponent = () => {
         sortOrder,
         handleSort,
         totalCount,
-        hasMore,
-        isLoadingMore,
-        loadMoreProjects,
+        currentPage,
+        totalPages,
+        pageSize,
+        handlePageChange,
+        handlePageSizeChange,
     } = useProjectIQ();
 
     // AOP state
@@ -236,36 +238,47 @@ export const AopMergedViewComponent = () => {
             inputPlaceholder="Ask about AOP projects, budgets, timelines, or get insights..."
             isSidebarOpenByDefault={true}
         >
-            {/* View Toggle */}
-            <div className="flex items-center justify-between gap-2 mb-4 px-4">
-                <div className="flex items-center gap-1 p-1 bg-muted rounded-lg">
+            {/* Toolbar: View Toggle + Actions */}
+            <div className="flex items-center justify-between gap-3 mb-4 px-4 py-2 border-b border-border/40">
+                {/* View Toggle - More prominent */}
+                <div className="flex items-center gap-1 p-0.5 bg-muted/50 rounded-md border border-border/40">
                     <Button
                         variant={viewMode === 'list' ? 'default' : 'ghost'}
                         size="sm"
                         onClick={() => setViewMode('list')}
-                        className="text-xs h-7"
+                        className={`text-xs h-8 px-3 transition-all ${
+                            viewMode === 'list' 
+                                ? 'bg-background shadow-sm' 
+                                : 'hover:bg-muted/80'
+                        }`}
                     >
-                        <List className="h-3.5 w-3.5 mr-1.5" />
-                        List View
+                        <List className="h-4 w-4 mr-1.5" />
+                        List
                     </Button>
                     <Button
                         variant={viewMode === 'spreadsheet' ? 'default' : 'ghost'}
                         size="sm"
                         onClick={() => setViewMode('spreadsheet')}
-                        className="text-xs h-7"
+                        className={`text-xs h-8 px-3 transition-all ${
+                            viewMode === 'spreadsheet' 
+                                ? 'bg-background shadow-sm' 
+                                : 'hover:bg-muted/80'
+                        }`}
                     >
-                        <FileSpreadsheet className="h-3.5 w-3.5 mr-1.5" />
-                        Excel View
+                        <Table className="h-4 w-4 mr-1.5" />
+                        Table
                     </Button>
                 </div>
-                <div className="flex items-center gap-1.5">
+                
+                {/* Actions Group */}
+                <div className="flex items-center gap-2">
                     <Button
                         variant="outline"
                         size="sm"
                         onClick={() => setIsHistoryOpen(true)}
-                        className="h-7 px-2 text-xs"
+                        className="h-8 px-3 text-xs border-border/60 hover:bg-muted/50"
                     >
-                        <History className="h-3 w-3 mr-1" />
+                        <History className="h-3.5 w-3.5 mr-1.5" />
                         History
                     </Button>
                     {canUpload && (
@@ -273,9 +286,9 @@ export const AopMergedViewComponent = () => {
                             variant="default"
                             size="sm"
                             onClick={() => setIsUploadDialogOpen(true)}
-                            className="h-7 px-2 text-xs"
+                            className="h-8 px-3 text-xs shadow-sm"
                         >
-                            <Upload className="h-3 w-3 mr-1" />
+                            <Upload className="h-3.5 w-3.5 mr-1.5" />
                             Upload AOP
                         </Button>
                     )}
@@ -292,9 +305,11 @@ export const AopMergedViewComponent = () => {
                     sortOrder={sortOrder}
                     onSort={handleSort}
                     totalCount={totalCount}
-                    hasMore={hasMore}
-                    isLoadingMore={isLoadingMore}
-                    onLoadMore={loadMoreProjects}
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    pageSize={pageSize}
+                    onPageChange={handlePageChange}
+                    onPageSizeChange={handlePageSizeChange}
                 />
             ) : (
                 <ProjectsSpreadsheetView
@@ -305,9 +320,11 @@ export const AopMergedViewComponent = () => {
                     sortOrder={sortOrder}
                     onSort={handleSort}
                     totalCount={totalCount}
-                    hasMore={hasMore}
-                    isLoadingMore={isLoadingMore}
-                    onLoadMore={loadMoreProjects}
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    pageSize={pageSize}
+                    onPageChange={handlePageChange}
+                    onPageSizeChange={handlePageSizeChange}
                 />
             )}
 

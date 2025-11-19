@@ -9,7 +9,7 @@ import { ProjectDetailsTabWrapper } from '../sidebars/ProjectDetailsTabWrapper';
 import { ProjectInsightsSidebar } from '../sidebars/ProjectInsightsSidebar';
 import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
 import { Button } from '@synteraiq/design-system';
-import { List, FileSpreadsheet } from 'lucide-react';
+import { List, Table } from 'lucide-react';
 // Removed: exportWithPermissions, PERMISSIONS - READ is public to all authenticated users
 
 type ViewMode = 'list' | 'spreadsheet';
@@ -25,9 +25,11 @@ export const ProjectListViewComponent = () => {
         sortOrder,
         handleSort,
         totalCount,
-        hasMore,
-        isLoadingMore,
-        loadMoreProjects,
+        currentPage,
+        totalPages,
+        pageSize,
+        handlePageChange,
+        handlePageSizeChange,
     } = useProjectIQ();
 
     // Get rich quick actions for Project IQ filtered by permissions
@@ -43,25 +45,33 @@ export const ProjectListViewComponent = () => {
             ]}
         >
             {/* View Toggle */}
-            <div className="flex items-center justify-end gap-2 mb-4 px-4">
-                <div className="flex items-center gap-1 p-1 bg-muted rounded-lg">
+            <div className="flex items-center justify-end gap-2 mb-4 px-4 py-2 border-b border-border/40">
+                <div className="flex items-center gap-1 p-0.5 bg-muted/50 rounded-md border border-border/40">
                     <Button
                         variant={viewMode === 'list' ? 'default' : 'ghost'}
                         size="sm"
                         onClick={() => setViewMode('list')}
-                        className="text-xs h-7"
+                        className={`text-xs h-8 px-3 transition-all ${
+                            viewMode === 'list' 
+                                ? 'bg-background shadow-sm' 
+                                : 'hover:bg-muted/80'
+                        }`}
                     >
-                        <List className="h-3.5 w-3.5 mr-1.5" />
-                        List View
+                        <List className="h-4 w-4 mr-1.5" />
+                        List
                     </Button>
                     <Button
                         variant={viewMode === 'spreadsheet' ? 'default' : 'ghost'}
                         size="sm"
                         onClick={() => setViewMode('spreadsheet')}
-                        className="text-xs h-7"
+                        className={`text-xs h-8 px-3 transition-all ${
+                            viewMode === 'spreadsheet' 
+                                ? 'bg-background shadow-sm' 
+                                : 'hover:bg-muted/80'
+                        }`}
                     >
-                        <FileSpreadsheet className="h-3.5 w-3.5 mr-1.5" />
-                        Excel View
+                        <Table className="h-4 w-4 mr-1.5" />
+                        Table
                     </Button>
                 </div>
             </div>
@@ -76,9 +86,11 @@ export const ProjectListViewComponent = () => {
                     sortOrder={sortOrder}
                     onSort={handleSort}
                     totalCount={totalCount}
-                    hasMore={hasMore}
-                    isLoadingMore={isLoadingMore}
-                    onLoadMore={loadMoreProjects}
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    pageSize={pageSize}
+                    onPageChange={handlePageChange}
+                    onPageSizeChange={handlePageSizeChange}
                 />
             ) : (
                 <ProjectsSpreadsheetView
@@ -89,9 +101,11 @@ export const ProjectListViewComponent = () => {
                     sortOrder={sortOrder}
                     onSort={handleSort}
                     totalCount={totalCount}
-                    hasMore={hasMore}
-                    isLoadingMore={isLoadingMore}
-                    onLoadMore={loadMoreProjects}
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    pageSize={pageSize}
+                    onPageChange={handlePageChange}
+                    onPageSizeChange={handlePageSizeChange}
                 />
             )}
         </PlaybookIQPanelView>

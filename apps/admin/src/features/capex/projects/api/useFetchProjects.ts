@@ -11,7 +11,7 @@ interface FetchProjectsParams {
   status?: string;
   priority?: string;
   type?: string;
-  nature?: string;
+  department_id?: string;  // UUID as string
   search?: string;
   sort_by?: string;  // Sort field (default: created_at)
   sort_order?: 'asc' | 'desc';  // Sort order (default: asc)
@@ -30,7 +30,7 @@ export const useFetchProjects = (params: FetchProjectsParams) => {
     status,
     priority,
     type,
-    nature,
+    department_id,
     search,
     sort_by,
     sort_order,
@@ -38,7 +38,7 @@ export const useFetchProjects = (params: FetchProjectsParams) => {
   } = params;
 
   return useQuery<FetchProjectsResponse>({
-    queryKey: ['aop-projects', playbookSlug, workspaceSlug, page, page_size, status, priority, type, nature, search, sort_by, sort_order],
+    queryKey: ['aop-projects', playbookSlug, workspaceSlug, page, page_size, status, priority, type, department_id, search, sort_by, sort_order],
     enabled,
     queryFn: async () => {
       // Always use search endpoint - it works with empty query for listing all
@@ -49,16 +49,16 @@ export const useFetchProjects = (params: FetchProjectsParams) => {
         searchParams.set('workspace_slug', workspaceSlug);
       }
 
-      // Add search query if present
+      // Add search query if present (backend expects 'search_term')
       if (search) {
-        searchParams.set('search', search);
+        searchParams.set('search_term', search);
       }
 
       // Add filters
       if (status) searchParams.set('status', status);
       if (priority) searchParams.set('priority', priority);
       if (type) searchParams.set('type', type);
-      if (nature) searchParams.set('nature', nature);
+      if (department_id) searchParams.set('department_id', department_id);
 
       // Add pagination
       searchParams.set('page', page.toString());

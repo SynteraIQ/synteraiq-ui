@@ -17,6 +17,7 @@ export interface ApprovalLevelData {
   step_type?: string;
   resolver?: string;
   when?: string;
+  can_edit_allocations?: boolean;  // Allow editing project allocations (cross-util only)
   description?: string;
   note?: string;
 }

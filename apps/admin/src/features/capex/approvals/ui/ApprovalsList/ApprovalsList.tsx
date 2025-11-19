@@ -189,24 +189,7 @@ export function ApprovalsList({
     }
   ];
 
-  // Prepare header actions
-  const headerActionsContent = (
-    <>
-      {/* Toggle Button */}
-      {onToggleMyApprovals && (
-        <Button
-          variant={showOnlyMyApprovals ? "default" : "outline"}
-          size="sm"
-          onClick={() => onToggleMyApprovals(!showOnlyMyApprovals)}
-          className="h-7 px-2 text-xs"
-        >
-          {showOnlyMyApprovals ? 'My Approvals' : 'All Approvals'}
-        </Button>
-      )}
-      {/* Additional Actions */}
-      {additionalActions}
-    </>
-  );
+  // Header actions removed - now in parent toolbar
 
   return (
     <div className="space-y-3">
@@ -233,7 +216,6 @@ export function ApprovalsList({
             onRowClick={onSelectApproval}
             selectedItem={selectedApproval}
             getItemId={(approval) => approval.id}
-            headerActions={(additionalActions || onToggleMyApprovals) ? headerActionsContent : undefined}
             rowChat={{
               title: 'Chat about this approval',
               getContext: (approval) => buildApprovalRowChatContext(approval),

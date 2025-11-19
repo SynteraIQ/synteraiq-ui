@@ -9,6 +9,9 @@ import React, { createContext, useContext, useEffect, useState, useCallback, use
 import { useIQContext } from '@/src/shared/hooks/useIQContext';
 import { useDebounce } from '@/src/shared/hooks/useDebounce';
 import { toast } from 'sonner';
+import { useFetchProposalMetadata } from '@/src/features/capex/proposals/api/useFetchProposalMetadata';
+import { useFetchDepartments } from '@/src/features/shared/departments/api/useFetchDepartments';
+import { useParams } from 'next/navigation';
 
 interface ApprovalIQContextType {
   approvals: Approval[];
@@ -27,6 +30,9 @@ interface ApprovalIQContextType {
   handleApprovalAction: (approval: Approval, action: ApprovalAction) => void;
   handleDetailsTabClick: () => void;
   setSelectedApproval: (approval: Approval | null) => void;
+  // Filter state for IQFilterBar
+  filterValues: Record<string, string>;
+  handleFilterChange: (key: string, value: string) => void;
 }
 
 const ApprovalIQContext = createContext<ApprovalIQContextType | undefined>(undefined);
@@ -37,99 +43,89 @@ interface ApprovalIQProviderProps {
 
 export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   const { updateActiveView, viewProps } = useIqPanel();
+  const params = useParams();
+  const playbookSlug = (params?.playbookSlug as string) || 'capex';
+  const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const [showOnlyMyApprovals, setShowOnlyMyApprovals] = useState(true); // Default to showing only my approvals
 
+  // Filter state (keys must match useMetadataFilters: departments, statuses, priorities, categories, cross_util_types)
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({
+    departments: 'all',
+    statuses: 'all',
+    priorities: 'all',
+    categories: 'all',
+    cross_util_types: 'all',
+  });
+
+  // Fetch metadata for filter options (reuse proposal metadata since approvals are filtered proposals)
+  const { data: metadata } = useFetchProposalMetadata({
+    playbookSlug,
+    workspaceSlug,
+  });
+
+  // Fetch departments to map names to IDs
+  const { data: departmentsResponse } = useFetchDepartments({ page_size: 100 });
+  const departments = departmentsResponse?.items || [];
+
   // Debounce search query
   const debouncedSearch = useDebounce(searchQuery, 300);
 
-  // Fetch approvals - get more items for client-side filtering
-  // Note: We fetch a large page size (100) for client-side filtering/infinite scroll
+  // Map filter values to API parameters
+  // Department: convert name to ID using departments API
+  const departmentId = useMemo(() => {
+    if (filterValues.departments === 'all' || !departments.length) {
+      return undefined;
+    }
+    // Find department by name
+    const dept = departments.find((d: any) => {
+      const name = d.name || (d as any).department_name;
+      return name === filterValues.departments;
+    });
+    return dept?.id || undefined;
+  }, [filterValues.departments, departments]);
+
+  // Extract API filter values (exclude 'all' values)
+  const apiFilters = useMemo(() => {
+    const status = filterValues.statuses !== 'all' ? filterValues.statuses : undefined;
+    const priority = filterValues.priorities !== 'all' ? filterValues.priorities : undefined;
+    const category = filterValues.categories !== 'all' ? filterValues.categories : undefined;
+    const cross_util_type = filterValues.cross_util_types !== 'all' ? filterValues.cross_util_types : undefined;
+    const department_id = departmentId || undefined;
+    
+    return {
+      status,
+      priority,
+      category,
+      cross_util_type,
+      department_id,
+    };
+  }, [filterValues.statuses, filterValues.priorities, filterValues.categories, filterValues.cross_util_types, departmentId]);
+
+  // Fetch approvals with all filters (backend-driven)
   const { data: approvalsResponse, isLoading: isLoadingFetch, refetch } = useApprovalList({
     page: 1,
     page_size: 100,
     search: debouncedSearch,
-    my_approvals: showOnlyMyApprovals // Filter by current user's approvals
+    my_approvals: showOnlyMyApprovals,
+    status: apiFilters.status,
+    priority: apiFilters.priority,
+    category: apiFilters.category,
+    cross_util_type: apiFilters.cross_util_type,
+    department_id: apiFilters.department_id,
   });
   const { executeApprovalAction, isExecuting } = useExecuteApprovalAction();
 
-  // Ensure approvals is always an array
+  // Ensure approvals is always an array - all filtering is backend-driven
   const items = approvalsResponse?.items;
   const approvals = Array.isArray(items) ? items : [];
   const totalCount = approvalsResponse?.total ?? 0;
   const isLoadingTotal = isLoadingFetch || isExecuting;
 
-  // Filter approvals based on active filter
-  const filteredApprovals = useMemo(() => {
-    if (!activeFilter) return approvals;
-
-    switch (activeFilter) {
-      case 'pending':
-        return approvals.filter(a => {
-          const status = a.status as string;
-          return status === 'pending' ||
-            status === 'pending_approval' ||
-            a.status === ProposalStatus.PENDING_APPROVAL ||
-            a.status === ProposalStatus.SUBMITTED;
-        });
-      case 'approved':
-        return approvals.filter(a => {
-          const status = a.status as string;
-          return status === 'approved' ||
-            a.status === ProposalStatus.APPROVED;
-        });
-      case 'rejected':
-        return approvals.filter(a => {
-          const status = a.status as string;
-          return status === 'rejected' ||
-            a.status === ProposalStatus.REJECTED;
-        });
-      case 'on_hold':
-        return approvals.filter(a => {
-          const status = a.status as string;
-          return status === 'on_hold' ||
-            status === 'onhold' ||
-            a.status === ProposalStatus.ON_HOLD;
-        });
-      case 'overdue':
-        // Filter for overdue approvals (pending approvals with due date passed)
-        return approvals.filter(a => {
-          const status = a.status as string;
-          const isPending = status === 'pending' ||
-            status === 'pending_approval' ||
-            a.status === ProposalStatus.PENDING_APPROVAL ||
-            a.status === ProposalStatus.SUBMITTED;
-          if (!isPending) return false;
-
-          // Check if due date has passed
-          if (a.due_date) {
-            return new Date(a.due_date) < new Date();
-          }
-          // Or check if it's been pending for more than 7 days
-          if (a.created_at) {
-            const daysPending = Math.floor(
-              (new Date().getTime() - new Date(a.created_at).getTime()) / (1000 * 60 * 60 * 24)
-            );
-            return daysPending > 7;
-          }
-          return false;
-        });
-      case 'high_priority':
-        return approvals.filter(a => a.priority === 'high');
-      case 'medium_priority':
-        return approvals.filter(a => a.priority === 'medium');
-      case 'low_priority':
-        return approvals.filter(a => a.priority === 'low');
-      default:
-        // Check if it's a department filter
-        if (activeFilter.startsWith('dept_')) {
-          const department = activeFilter.replace('dept_', '');
-          return approvals.filter(a => a.department?.toLowerCase() === department.toLowerCase());
-        }
-        return approvals;
-    }
-  }, [approvals, activeFilter]);
+  // All filtering is backend-driven now, so filteredApprovals = approvals
+  const filteredApprovals = approvals;
 
   // Use the reusable IQ context hook
   const iqState = useIQContext(approvals, isLoadingTotal, {
@@ -154,7 +150,11 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     setSearchQuery(query);
   }, []);
 
-  const handleFilterChange = useCallback((filter: string | null) => {
+  const handleFilterChange = useCallback((key: string, value: string) => {
+    setFilterValues(prev => ({ ...prev, [key]: value }));
+  }, []);
+
+  const handleActiveFilterChange = useCallback((filter: string | null) => {
     setActiveFilter(filter);
     // Don't reset page when filtering - keep current page if possible
   }, []);
@@ -208,7 +208,7 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     searchQuery,
     setSearchQuery: handleSearchChange,
     activeFilter,
-    setActiveFilter: handleFilterChange,
+    setActiveFilter: handleActiveFilterChange,
     filteredApprovals,
     showOnlyMyApprovals,
     setShowOnlyMyApprovals,
@@ -216,6 +216,9 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     handleApprovalAction,
     handleDetailsTabClick: iqState.handleDetailsTabClick,
     setSelectedApproval: iqState.setSelectedItem,
+    // Filter state for IQFilterBar
+    filterValues,
+    handleFilterChange,
   }), [
     approvals,
     filteredApprovals,
@@ -228,9 +231,11 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     searchQuery,
     handleSearchChange,
     activeFilter,
-    handleFilterChange,
+    handleActiveFilterChange,
     showOnlyMyApprovals,
     handleApprovalAction,
+    filterValues,
+    handleFilterChange,
   ]);
 
   return (

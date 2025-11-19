@@ -46,10 +46,13 @@ interface ApprovalsMetadata {
 interface ApprovalsListParams {
   page?: number;
   page_size?: number;
-  department?: string;
+  department?: string; // Legacy support
+  department_id?: string; // New: UUID for department
   status?: string;
   search?: string;
   priority?: string;
+  category?: string;
+  cross_util_type?: string;
   time_range?: string;
   my_approvals?: boolean;
 }
@@ -192,10 +195,13 @@ export const useApprovalList = (params: ApprovalsListParams = {}) => {
       const queryParams = buildQueryParams({
         page: params.page,
         page_size: params.page_size,
-        department: params.department,
+        department: params.department, // Legacy support
+        department_id: params.department_id, // New: UUID for department
         status: params.status,
         search: params.search,
         priority: params.priority,
+        category: params.category,
+        cross_util_type: params.cross_util_type,
         time_range: params.time_range,
         my_approvals: params.my_approvals,
         sort_by: 'started_at',

@@ -19,3 +19,5 @@ export type { MetadataStructure } from './components/FilterBar';
 
 export { ChatButton } from './components/ChatButton';
 export type { ChatButtonProps } from './components/ChatButton';
+export { FloatingChatButton } from './components/FloatingChatButton';
+export type { FloatingChatButtonProps } from './components/FloatingChatButton';

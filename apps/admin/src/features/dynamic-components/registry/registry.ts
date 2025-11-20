@@ -12,6 +12,7 @@ import {
   DynamicCard,
   DynamicChart,
   DepartmentBudgetSummary,
+  AOPProjectStatusSummary,
   DynamicTableCard,
   ProposalsTable,
   ProposalDetails,
@@ -276,6 +277,63 @@ export const dynamicComponentRegistry: DynamicComponentDefinition[] = [
     },
   },
   {
+    type: 'aop-project-status-summary',
+    fileName: 'AOPProjectStatusSummary',
+    displayName: 'AOP Project Status Summary',
+    description: 'Status breakdown and department budget allocation for AOP projects',
+    propsSchema: {
+      type: 'object',
+      properties: {
+        data: {
+          type: 'object',
+          properties: {
+            status_breakdown: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  status: { type: 'string' },
+                  count: { type: 'number' },
+                  budget: { type: 'number' },
+                  budget_display: { type: 'string' },
+                },
+              },
+            },
+            department_budgets: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  department: { type: 'string' },
+                  count: { type: 'number' },
+                  budget: { type: 'number' },
+                  budget_display: { type: 'string' },
+                  actuals: { type: 'number' },
+                  actuals_display: { type: 'string' },
+                  balance: { type: 'number' },
+                  balance_display: { type: 'string' },
+                },
+              },
+            },
+            totals: {
+              type: 'object',
+              properties: {
+                total_projects: { type: 'number' },
+                total_budget: { type: 'number' },
+                total_budget_display: { type: 'string' },
+                total_actuals: { type: 'number' },
+                total_actuals_display: { type: 'string' },
+                total_balance: { type: 'number' },
+                total_balance_display: { type: 'string' },
+                currency: { type: 'string' },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+  {
     type: 'proposal-details-card',
     fileName: 'ProposalDetailsCard',
     displayName: 'Proposal Details Card',
@@ -446,6 +504,7 @@ const componentMap: Record<string, React.ComponentType<any>> = {
   'card': DynamicCard,
   'chart': DynamicChart,
   'department-budget-summary': DepartmentBudgetSummary,
+  'aop-project-status-summary': AOPProjectStatusSummary,
   'table-card': DynamicTableCard,
   'proposal-details': ProposalDetails,
   'proposal-details-card': ProposalDetailsCard,

@@ -33,7 +33,8 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
     DropdownMenuSeparator,
-    AddButton
+    AddButton,
+    ChatButton
 } from '@synteraiq/design-system';
 // Using LinearTableColumn from design system
 import { tokens } from '@/src/shared/ui/styles/tokens';
@@ -320,8 +321,8 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
             quickActions={quickActions}
         >
             {/* Unified Toolbar: Actions - On the right */}
-            {hasPermissions(PERMISSIONS.DEPARTMENT.CREATE) && (
-                <div className="flex items-center justify-end gap-2 mb-4">
+            <div className="flex items-center justify-end gap-2 mb-4">
+                {hasPermissions(PERMISSIONS.DEPARTMENT.CREATE) && (
                     <Button
                         variant="default"
                         size="sm"
@@ -331,8 +332,9 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                         <Plus className="h-3.5 w-3.5 mr-1.5" />
                         Add Department
                     </Button>
-                </div>
-            )}
+                )}
+                <ChatButton size="sm" className="h-8 text-xs" />
+            </div>
 
             <div className="px-6 py-4 space-y-3">
                 {/* Content */}

@@ -8,7 +8,8 @@ import {
   Button, Badge,
   IQPanelView, LinearTable, LinearTableColumn,
   linearTokens,
-  getAccountModuleIcon
+  getAccountModuleIcon,
+  ChatButton
 } from '@synteraiq/design-system';
 import { useAuth } from '@/src/shared/providers/AuthContext';
 import { useFetchAuditActivity } from '@/src/features/shared/audit/api/use-fetch-audit-activity';
@@ -345,6 +346,11 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
       quickActions={quickActions}
       inputPlaceholder="Ask about audit events, activity, or compliance..."
     >
+      {/* Unified Toolbar: Actions - On the right */}
+      <div className="flex items-center justify-end gap-2 mb-4">
+        <ChatButton size="sm" className="h-8 text-xs" />
+      </div>
+
       {/* Top Filter Bar (Linear-style) */}
       <div className="flex items-center justify-between gap-3 mb-4 p-3 rounded-lg bg-gradient-to-r from-blue-50/50 via-purple-50/30 to-pink-50/50 border border-border/40">
         {/* Info text + active filters count */}

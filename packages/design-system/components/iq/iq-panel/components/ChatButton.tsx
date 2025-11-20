@@ -3,6 +3,7 @@
 import React, { useCallback } from 'react';
 import { Button } from '../../../shared/ui/Button/Button';
 import { MessageSquare } from 'lucide-react';
+import { cn } from '../../../../utils';
 import { useIqPanel } from './IqPanelProvider';
 
 export interface ChatButtonProps {
@@ -60,13 +61,16 @@ export const ChatButton: React.FC<ChatButtonProps> = ({
       variant="outline"
       size={size}
       onClick={handleChatToggle}
-      className={`
-        gap-2 shadow-sm hover:shadow-md font-medium
-        bg-gradient-to-r from-purple-500 to-purple-600 text-white border-purple-600 
-        hover:from-purple-600 hover:to-purple-700 hover:border-purple-700
-        ${className}
-      `}
+      type="button"
+      className={cn(
+        "gap-2 shadow-sm hover:shadow-md font-medium",
+        "bg-gradient-to-r from-purple-500 to-purple-600 text-white border-purple-600",
+        "hover:from-purple-600 hover:to-purple-700 hover:border-purple-700",
+        "cursor-pointer relative z-10",
+        className
+      )}
       title={isShowingChat ? "Hide chat" : "Ask AI"}
+      aria-label={isShowingChat ? "Hide AI chat" : "Open AI chat"}
     >
       <MessageSquare className="h-4 w-4" />
       {isShowingChat ? 'Hide Chat' : 'Ask AI'}

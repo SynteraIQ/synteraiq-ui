@@ -14,7 +14,8 @@ import {
   LinearTable, LinearTableColumn,
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuTrigger, DropdownMenuSeparator,
-  AddButton
+  AddButton,
+  ChatButton
 } from '@synteraiq/design-system';
 
 import {
@@ -414,19 +415,22 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
         quickActions={quickActions}
         inputPlaceholder="Ask about roles, permissions, or best practices..."
       >
-          {/* Header */}
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-base font-semibold">Platform Roles</h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                Define roles and assign permissions across your organization
-              </p>
-            </div>
+          {/* Unified Toolbar: Actions - On the right */}
+          <div className="flex items-center justify-end gap-2 mb-4">
             {hasPermissions(PERMISSIONS.ROLE.CREATE) && !isLoading && roles.length > 0 && (
               <AddButton onClick={handleCreateRole}>
                 New Role
               </AddButton>
             )}
+            <ChatButton size="sm" className="h-8 text-xs" />
+          </div>
+
+          {/* Header */}
+          <div className="mb-4">
+            <h2 className="text-base font-semibold">Platform Roles</h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              Define roles and assign permissions across your organization
+            </p>
           </div>
 
           {/* Roles Table */}

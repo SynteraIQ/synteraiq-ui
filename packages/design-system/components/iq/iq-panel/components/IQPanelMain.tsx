@@ -5,6 +5,7 @@ import { ArrowLeft, MessageSquare, History, Plus } from 'lucide-react';
 import { IQPanelChatMessages } from './IQPanelChatMessages';
 import { IQPanelChatInput } from './IQPanelChatInput';
 import { IQPanelChatQuickActions } from './IQPanelChatQuickActions';
+import { FloatingChatButton } from './FloatingChatButton';
 import { useIqPanel } from './IqPanelProvider';
 import { Button } from '../../../shared/ui/Button/Button';
 
@@ -58,8 +59,13 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
     }
 
     return (
-        <div className="w-full h-full flex flex-col px-2 pb-3">
-            {isShowingChat && (
+        <>
+            {/* Floating "Ask AI" button - fixed position fallback for pages without pagination */}
+            {/* Pages with pagination show the button below pagination instead */}
+            <FloatingChatButton position="fixed" />
+            
+            <div className="w-full h-full flex flex-col px-2 pb-3">
+                {isShowingChat && (
                 <div className="flex items-center justify-between mb-3 flex-shrink-0 gap-2">
                     <div className="flex items-center gap-2">
                         <Button
@@ -161,6 +167,7 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
                 bottomComponent && <div className="flex-shrink-0 mt-auto">{bottomComponent}</div>
             )}
         </div>
+        </>
     );
 };
 

@@ -33,7 +33,7 @@ export function AutofillSection({
   onRejectAll,
   disabled = false
 }: AutofillSectionProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(true); // Open by default - frequently used feature
   const [state, setState] = useState<AutofillState>('initial');
   const [files, setFiles] = useState<File[]>([]);
   const [context, setContext] = useState('');
@@ -218,27 +218,33 @@ export function AutofillSection({
 
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-      <div className="border border-border/40 rounded-md overflow-hidden">
-        {/* Header */}
+      <div className="border-2 border-primary/20 rounded-lg overflow-hidden bg-gradient-to-br from-primary/5 via-primary/3 to-background shadow-sm">
+        {/* Header - More prominent styling */}
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="w-full flex items-center justify-between px-3 py-2 bg-muted/20 hover:bg-muted/30 transition-colors"
+          className="w-full flex items-center justify-between px-4 py-3 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent hover:from-primary/15 hover:via-primary/8 transition-all"
           disabled={disabled}
         >
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             {isOpen ? (
-              <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+              <ChevronDown className="h-4 w-4 text-primary" />
             ) : (
-              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
+              <ChevronRight className="h-4 w-4 text-primary" />
             )}
-            <Sparkles className="h-3.5 w-3.5 text-primary" />
-            <span className="text-xs font-medium text-foreground">
-              Smart Autofill
-            </span>
-            <span className="text-[11px] text-muted-foreground">
-              • {getBadgeText()}
-            </span>
+            <div className="flex items-center gap-2">
+              <div className="p-1.5 rounded-md bg-primary/10">
+                <Sparkles className="h-4 w-4 text-primary" />
+              </div>
+              <div className="flex flex-col items-start">
+                <span className="text-sm font-semibold text-foreground">
+                  Smart Autofill
+                </span>
+                <span className="text-[11px] text-muted-foreground font-normal">
+                  {getBadgeText()}
+                </span>
+              </div>
+            </div>
           </div>
 
           {!isOpen && state === 'ready' && files.length > 0 && (
@@ -250,9 +256,9 @@ export function AutofillSection({
                 handleExtract();
               }}
               disabled={disabled}
-              className="h-6 text-[11px] px-2"
+              className="h-7 text-xs px-3 bg-primary hover:bg-primary/90"
             >
-              <Sparkles className="h-3 w-3 mr-1" />
+              <Sparkles className="h-3.5 w-3.5 mr-1.5" />
               Extract
             </Button>
           )}
@@ -260,52 +266,51 @@ export function AutofillSection({
 
         {/* Content */}
         <CollapsibleContent>
-          <div className="p-3 space-y-2.5">
-            {/* State: Initial or Ready */}
+          <div className="p-4 space-y-3 bg-background/50">
+            {/* File Upload - Always render to preserve state */}
             {(state === 'initial' || state === 'ready') && (
-              <>
-                {/* File Upload */}
-                <FileUpload
-                  onFilesSelected={handleFilesSelected}
-                  onFileRemove={handleFileRemove}
-                  acceptedFileTypes={['.pdf', '.docx', '.xlsx', '.pptx', '.txt']}
-                  maxFileSize={10 * 1024 * 1024} // 10MB per file
-                  maxFiles={5}
-                  multiple={true}
-                  disabled={disabled}
-                />
+              <FileUpload
+                key="autofill-file-upload" // Stable key to prevent remounting
+                onFilesSelected={handleFilesSelected}
+                onFileRemove={handleFileRemove}
+                acceptedFileTypes={['.pdf', '.docx', '.xlsx', '.pptx', '.txt']}
+                maxFileSize={10 * 1024 * 1024} // 10MB per file
+                maxFiles={5}
+                multiple={true}
+                disabled={disabled || (state !== 'initial' && state !== 'ready')}
+              />
+            )}
 
+            {/* State: Initial or Ready - Additional Context and Extract */}
+            {(state === 'initial' || state === 'ready') && files.length > 0 && (
+              <>
                 {/* Additional Context */}
-                {files.length > 0 && (
-                  <div>
-                    <label className="block text-[11px] font-medium text-foreground mb-1">
-                      Additional Context (Optional)
-                    </label>
-                    <Textarea
-                      value={context}
-                      onChange={(e) => setContext(e.target.value)}
-                      placeholder="e.g., Focus on cloud infrastructure costs..."
-                      className="text-[11px] min-h-[50px] resize-none px-2 py-1.5"
-                      disabled={disabled}
-                    />
-                  </div>
-                )}
+                <div>
+                  <label className="block text-[11px] font-medium text-foreground mb-1">
+                    Additional Context (Optional)
+                  </label>
+                  <Textarea
+                    value={context}
+                    onChange={(e) => setContext(e.target.value)}
+                    placeholder="e.g., Focus on cloud infrastructure costs..."
+                    className="text-[11px] min-h-[50px] resize-none px-2 py-1.5"
+                    disabled={disabled}
+                  />
+                </div>
 
                 {/* Extract Button */}
-                {files.length > 0 && (
-                  <div className="flex justify-end">
-                    <Button
-                      variant="default"
-                      size="sm"
-                      onClick={handleExtract}
-                      disabled={disabled}
-                      className="h-6 text-[11px] px-3"
-                    >
-                      <Sparkles className="h-3 w-3 mr-1" />
-                      Extract
-                    </Button>
-                  </div>
-                )}
+                <div className="flex justify-end">
+                  <Button
+                    variant="default"
+                    size="sm"
+                    onClick={handleExtract}
+                    disabled={disabled}
+                    className="h-6 text-[11px] px-3"
+                  >
+                    <Sparkles className="h-3 w-3 mr-1" />
+                    Extract
+                  </Button>
+                </div>
               </>
             )}
 

@@ -45,7 +45,8 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
       department_filter: 'department filter',
       role_id: 'role filter',
       role_name: 'role filter',
-      search_term: 'search filter',
+      search: 'search filter',  // Backend uses "search" for consistency
+      search_term: 'search filter',  // Legacy support
       created_by_me: 'created by me filter',
       my_approvals: 'my approvals filter',
       priority: 'priority filter',
@@ -53,6 +54,8 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
       fiscal_year: 'fiscal year filter',
       fiscal_year_filter: 'fiscal year filter',
       status_filter: 'status filter',
+      scope: 'scope filter',
+      budget_type: 'budget type filter',
     };
 
     const label = filterLabels[filterKey] || filterKey.replace(/_/g, ' ');

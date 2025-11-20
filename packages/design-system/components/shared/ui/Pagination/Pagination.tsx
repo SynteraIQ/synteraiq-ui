@@ -3,6 +3,7 @@
 import React from 'react';
 import { Button } from '../';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { FloatingChatButton } from '../../../iq/iq-panel';
 
 interface PaginationProps {
   currentPage: number;
@@ -31,6 +32,9 @@ export function Pagination({
 }: PaginationProps): React.JSX.Element | null {
   const startItem = ((currentPage - 1) * pageSize) + 1;
   const endItem = Math.min(currentPage * pageSize, totalCount);
+  
+  // Signal to FloatingChatButton that pagination exists (to hide fixed button)
+  // We'll use a data attribute on the pagination container that FloatingChatButton can detect
 
   const getPageNumbers = () => {
     const pages: number[] = [];
@@ -63,7 +67,10 @@ export function Pagination({
   }
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 px-4 sm:px-6 py-4 border-t border-border">
+    <div 
+      className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 px-4 sm:px-6 py-4 border-t border-border"
+      data-pagination-present="true"
+    >
       {/* Results count and page size selector */}
       <div className="flex flex-row items-center gap-3">
         {showResultsCount && (
@@ -141,6 +148,11 @@ export function Pagination({
           </Button>
         </div>
       )}
+      
+      {/* Floating "Ask AI" button below pagination */}
+      <div className="mt-4 flex justify-end">
+        <FloatingChatButton position="relative" />
+      </div>
     </div>
   );
 }

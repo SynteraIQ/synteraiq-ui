@@ -459,8 +459,12 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     setActiveConversationId(newId);
     persistActiveConversation(newId);
     setMessages([]);
+    // Clear sessionId to force backend to create a new page-scoped session
+    // The backend will use page_path from context to scope the new session
     setSessionId(undefined);
     setError(null);
+    // Only set rowContext if explicitly provided (for row-level chats)
+    // For page-level "New Chat", context will be null, clearing rowContext
     setRowContext(context ?? null);
     if (onNewChat) {
       onNewChat();

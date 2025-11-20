@@ -183,6 +183,47 @@ const SUGGESTION_CATALOG: ChatSuggestion[] = [
   },
 ];
 
+/**
+ * Derive page type from pathname.
+ * 
+ * Returns:
+ * - "list" for list pages (e.g., /proposals, /aop, /users)
+ * - "detail" for detail pages (e.g., /proposals/[id], /users/[id])
+ * - "general" for other pages
+ */
+function _derivePageType(pathname: string): string {
+  if (!pathname) return 'general';
+  
+  // Check for detail pages (contain UUID pattern or [id] segments)
+  const uuidPattern = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+  if (uuidPattern.test(pathname)) {
+    return 'detail';
+  }
+  
+  // Check for common list page patterns
+  const listPagePatterns = [
+    '/proposals',
+    '/approvals',
+    '/aop',
+    '/projects',
+    '/budget',
+    '/users',
+    '/roles',
+    '/departments',
+    '/business-roles',
+    '/platform-roles',
+    '/audit',
+  ];
+  
+  // Check if pathname ends with a list page pattern
+  if (listPagePatterns.some(pattern => pathname.endsWith(pattern))) {
+    return 'list';
+  }
+  
+  // Default to general
+  return 'general';
+}
+
 function useHandleAIChat(options: UseAIChatOptions = {}) {
   const { apiUrl = 'http://localhost:8000/api/v1/chat/message', sessionId: initialSessionId, handleFetch, handleOpenContextSession, onNewChat } = options;
   console.log('useHandleAIChat initialized with handleFetch:', !!handleFetch);
@@ -621,13 +662,20 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
         console.log('About to call handleFetch with message:', messageText);
         console.log('handleFetch function:', handleFetch.toString().substring(0, 100));
         // Use the provided fetch handler
+        // Derive page_path and page_type from current location
+        const page_path = window.location.pathname;
+        const page_type = _derivePageType(page_path);
+
         try {
           data = await handleFetch({
             message: messageText,
             agent_type: selectedAgent?.mode || 'general',
             session_id: sessionId,
             context: {
-              current_page: window.location.pathname,
+              current_page: page_path,
+              current_module: selectedAgent?.mode || undefined,
+              page_path: page_path,
+              page_type: page_type,
               row_context: rowContextPayload,
             }
           });
@@ -647,12 +695,19 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
             'Content-Type': 'application/json',
             'Authorization': token ? `Bearer ${token}` : '',
           },
+          // Derive page_path and page_type from current location
+          const page_path = window.location.pathname;
+          const page_type = _derivePageType(page_path);
+
           body: JSON.stringify({
             message: messageText,
             agent_type: selectedAgent?.mode || 'general',
             session_id: sessionId,
             context: {
-              current_page: window.location.pathname,
+              current_page: page_path,
+              current_module: selectedAgent?.mode || undefined,
+              page_path: page_path,
+              page_type: page_type,
               row_context: rowContextPayload,
             }
           }),

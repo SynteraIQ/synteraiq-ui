@@ -1,14 +1,10 @@
 'use client';
 
 import React, { useMemo, useState, useCallback } from 'react';
-import { useQueries } from '@tanstack/react-query';
 import { AopProject } from '@/src/features/capex/projects/model/types';
 import { Badge, getStatusBadgeVariant, Button, Pagination } from '@synteraiq/design-system';
-import { CheckCircle, XCircle } from 'lucide-react';
+import { CheckCircle, XCircle, Download } from 'lucide-react';
 import { type AOPProjectYear } from '@/src/features/capex/finance/aop/api/useFetchAOPProjectDetail';
-import { useParams } from 'next/navigation';
-import { fetchClient } from '@/src/shared/utils/api-client';
-import { parseErrorResponse } from '@/src/shared/utils/error-handler';
 
 interface ProjectsSpreadsheetViewProps {
   projects: AopProject[];
@@ -67,45 +63,8 @@ export function ProjectsSpreadsheetView({
   onPageChange,
   onPageSizeChange,
 }: ProjectsSpreadsheetViewProps) {
-  const params = useParams();
-  const playbookSlug = (params?.playbookSlug as string) || 'capex';
-  const workspaceSlug = params?.workspaceSlug as string | undefined;
-
-  // Fetch details for all projects to get year allocations using useQueries
-  const projectDetailsQueries = useQueries({
-    queries: projects.map(project => ({
-      queryKey: ['aop-project', project.id, playbookSlug, workspaceSlug, { includeBudgetSummary: false, includeLinkedProposals: false }],
-      enabled: !!project.id,
-      queryFn: async () => {
-        const params = new URLSearchParams({
-          include_budget_summary: 'false',
-          include_linked_proposals: 'false'
-        });
-
-        if (workspaceSlug) {
-          params.append('workspace_slug', workspaceSlug);
-        }
-
-        const response = await fetchClient(
-          `/playbooks/${playbookSlug}/aop/projects/${project.id}?${params.toString()}`
-        );
-
-        if (!response.ok) {
-          const error = await parseErrorResponse(
-            response,
-            'Failed to fetch AOP project details'
-          );
-          throw error;
-        }
-
-        const result = await response.json();
-        return result.data;
-      },
-      staleTime: 30000,
-    })),
-  });
-
-  // All filtering is backend-driven now, so use projects directly from props (already filtered)
+  // All filtering is backend-driven, use projects directly from props
+  // Years data is already included in the list response (eagerly loaded in backend)
   const filteredProjects = projects;
 
 
@@ -115,20 +74,16 @@ export function ProjectsSpreadsheetView({
       return { columns: [], rowsData: [] };
     }
 
-    // Collect all unique fiscal years from filtered projects
+    // Collect all unique fiscal years from projects
+    // Years data is already included in projects (eagerly loaded in backend)
     const allFiscalYears = new Set<number>();
     const projectYearsMap = new Map<string, ProjectYearResponse[]>();
 
-    projectDetailsQueries.forEach((query, idx) => {
-      if (query.data?.years && projects[idx]) {
-        // Only include years for projects that are in the filtered list
-        const projectId = projects[idx].id;
-        const isInFiltered = filteredProjects.some(p => p.id === projectId);
-        if (isInFiltered) {
-          const years = query.data.years as ProjectYearResponse[];
-          projectYearsMap.set(projectId, years);
-          years.forEach(y => allFiscalYears.add(y.fiscal_year));
-        }
+    filteredProjects.forEach((project) => {
+      if (project.years && Array.isArray(project.years)) {
+        const years = project.years as ProjectYearResponse[];
+        projectYearsMap.set(project.id, years);
+        years.forEach(y => allFiscalYears.add(y.fiscal_year));
       }
     });
 
@@ -218,6 +173,66 @@ export function ProjectsSpreadsheetView({
         render: (row: ProjectSpreadsheetRow) => (
           <div className="text-sm text-foreground py-1">{(row as any).category || '—'}</div>
         ),
+      },
+      {
+        key: 'project_cost',
+        label: 'Project Cost',
+        className: 'w-36 text-right',
+        sortable: true,
+        render: (row: ProjectSpreadsheetRow) => {
+          const cost = (row as any).project_cost;
+          if (!cost) return <div className="text-sm text-muted-foreground py-1 text-right">—</div>;
+          return (
+            <div className="text-sm text-foreground py-1 text-right font-medium">
+              {(row as any).project_cost_display || `₹${Number(cost).toLocaleString('en-IN')}`}
+            </div>
+          );
+        },
+      },
+      {
+        key: 'total_budget',
+        label: 'Total Budget',
+        className: 'w-36 text-right',
+        sortable: true,
+        render: (row: ProjectSpreadsheetRow) => {
+          const budget = (row as any).total_budget;
+          if (!budget) return <div className="text-sm text-muted-foreground py-1 text-right">—</div>;
+          return (
+            <div className="text-sm text-blue-600 py-1 text-right font-semibold">
+              {(row as any).total_budget_display || `₹${Number(budget).toLocaleString('en-IN')}`}
+            </div>
+          );
+        },
+      },
+      {
+        key: 'total_approved',
+        label: 'Total Approved',
+        className: 'w-36 text-right',
+        sortable: true,
+        render: (row: ProjectSpreadsheetRow) => {
+          const approved = (row as any).total_approved;
+          if (!approved) return <div className="text-sm text-muted-foreground py-1 text-right">—</div>;
+          return (
+            <div className="text-sm text-orange-600 py-1 text-right font-semibold">
+              {(row as any).total_approved_display || `₹${Number(approved).toLocaleString('en-IN')}`}
+            </div>
+          );
+        },
+      },
+      {
+        key: 'total_available',
+        label: 'Available',
+        className: 'w-36 text-right',
+        sortable: true,
+        render: (row: ProjectSpreadsheetRow) => {
+          const available = (row as any).total_available;
+          if (!available) return <div className="text-sm text-muted-foreground py-1 text-right">—</div>;
+          return (
+            <div className="text-sm text-green-600 py-1 text-right font-semibold">
+              {(row as any).total_available_display || `₹${Number(available).toLocaleString('en-IN')}`}
+            </div>
+          );
+        },
       },
       {
         key: 'description',
@@ -375,7 +390,7 @@ export function ProjectsSpreadsheetView({
     }));
 
     return { columns: allColumns, rowsData: rows };
-  }, [filteredProjects, projectDetailsQueries]);
+  }, [filteredProjects]);
 
   // Handle column header click for sorting
   const handleColumnSort = (columnKey: string) => {
@@ -384,8 +399,47 @@ export function ProjectsSpreadsheetView({
     onSort(columnKey, newSortOrder);
   };
 
-  // Check if any queries are still loading
-  const isLoading = projectDetailsQueries.some(query => query.isLoading);
+  // Export to Excel/CSV
+  const handleExport = useCallback((format: 'excel' | 'csv') => {
+    // Create CSV content
+    const headers = columns.filter(c => c.key !== '_separator').map(c => c.label);
+    const csvRows = [
+      headers.join(','),
+      ...rowsData.map(row =>
+        columns
+          .filter(c => c.key !== '_separator')
+          .map(col => {
+            // Get raw value without HTML
+            let value = (row as any)[col.key];
+            if (value === null || value === undefined) return '—';
+
+            // Format numbers with proper locale
+            if (typeof value === 'number') {
+              return value.toLocaleString('en-IN');
+            }
+
+            // Escape quotes in strings
+            if (typeof value === 'string') {
+              return `"${value.replace(/"/g, '""')}"`;
+            }
+
+            return value;
+          })
+          .join(',')
+      )
+    ];
+
+    const csvContent = csvRows.join('\n');
+    const blob = new Blob([csvContent], { type: format === 'excel' ? 'application/vnd.ms-excel' : 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `aop-projects-${new Date().toISOString().split('T')[0]}.${format === 'excel' ? 'xlsx' : 'csv'}`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }, [columns, rowsData]);
 
   if (projects.length === 0) {
     return (
@@ -395,16 +449,31 @@ export function ProjectsSpreadsheetView({
     );
   }
 
-  if (isLoading && projectDetailsQueries.length > 0) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <div className="text-sm text-muted-foreground">Loading project details...</div>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-4">
+      {/* Export Button */}
+      {filteredProjects.length > 0 && (
+        <div className="flex justify-end gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => handleExport('csv')}
+            className="h-8 px-3 text-xs"
+          >
+            <Download className="h-3.5 w-3.5 mr-1.5" />
+            Export CSV
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => handleExport('excel')}
+            className="h-8 px-3 text-xs"
+          >
+            <Download className="h-3.5 w-3.5 mr-1.5" />
+            Export Excel
+          </Button>
+        </div>
+      )}
 
       {/* Spreadsheet Table */}
       {filteredProjects.length > 0 && (

@@ -688,6 +688,10 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
         console.log('ChatProvider: No handleFetch provided, using default endpoint:', apiUrl);
         // Fallback to direct fetch
         const token = localStorage.getItem('token');
+        
+        // Derive page_path and page_type from current location
+        const page_path = window.location.pathname;
+        const page_type = _derivePageType(page_path);
 
         const response = await fetch(apiUrl, {
           method: 'POST',
@@ -695,10 +699,6 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
             'Content-Type': 'application/json',
             'Authorization': token ? `Bearer ${token}` : '',
           },
-          // Derive page_path and page_type from current location
-          const page_path = window.location.pathname;
-          const page_type = _derivePageType(page_path);
-
           body: JSON.stringify({
             message: messageText,
             agent_type: selectedAgent?.mode || 'general',

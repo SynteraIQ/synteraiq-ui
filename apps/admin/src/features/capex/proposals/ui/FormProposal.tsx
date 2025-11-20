@@ -392,7 +392,34 @@ export const FormProposal = ({
             return;
         }
 
-        // Clear all autofill suggestions without applying
+        // Clear form fields that were populated by autofill
+        const fieldsToClear: Partial<ProposalFormValues> = {};
+        Object.keys(autofillFieldData).forEach(fieldKey => {
+            // Reset to empty/undefined based on field type
+            const fieldValue = formData[fieldKey as keyof ProposalFormValues];
+            if (fieldValue !== undefined && fieldValue !== null && fieldValue !== '') {
+                // Only clear if the field value matches the autofill suggestion
+                // This prevents clearing manually edited fields
+                const autofillValue = autofillFieldData[fieldKey]?.value;
+                if (JSON.stringify(fieldValue) === JSON.stringify(autofillValue)) {
+                    // Reset to empty based on type
+                    if (typeof fieldValue === 'string') {
+                        fieldsToClear[fieldKey as keyof ProposalFormValues] = '' as any;
+                    } else if (typeof fieldValue === 'number') {
+                        fieldsToClear[fieldKey as keyof ProposalFormValues] = undefined as any;
+                    } else {
+                        fieldsToClear[fieldKey as keyof ProposalFormValues] = undefined as any;
+                    }
+                }
+            }
+        });
+
+        // Apply field clearing
+        if (Object.keys(fieldsToClear).length > 0) {
+            updateFormData(fieldsToClear);
+        }
+
+        // Clear all autofill suggestions
         setAutofillFieldData({});
 
         toast.info(`Dismissed ${fieldCount} suggestion${fieldCount > 1 ? 's' : ''}`);

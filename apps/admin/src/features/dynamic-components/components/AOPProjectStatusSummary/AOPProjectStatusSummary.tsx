@@ -30,9 +30,9 @@ export const AOPProjectStatusSummary = memo(function AOPProjectStatusSummary({
     }
     return {
       totalProjects: totals.total_projects,
-      totalBudget: totals.total_budget_display || totals.total_budget,
-      totalActuals: totals.total_actuals_display || totals.total_actuals,
-      totalBalance: totals.total_balance_display || totals.total_balance,
+      totalBudget: totals.total_budget_display || String(totals.total_budget || 0),
+      totalActuals: totals.total_actuals_display || String(totals.total_actuals || 0),
+      totalBalance: totals.total_balance_display || String(totals.total_balance || 0),
     };
   }, [totals]);
 

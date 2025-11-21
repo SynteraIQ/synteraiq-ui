@@ -17,10 +17,10 @@ import type { PlaybookSubNavTab } from '@synteraiq/design-system';
  * Landing: Overview (dashboard/summary)
  *
  * Phase 1: Setup & Planning
- * - Approval Chains: Configure DOP (Delegation of Power)
  * - AOP: Upload Annual Operating Plan data
  * - Projects: View and manage all projects
  * - Budget: Monitor spend vs. plan
+ * - Approval Chains: Configure DOP (Delegation of Power)
  *
  * Phase 2: Workflow
  * - Proposals: Create funding requests
@@ -39,13 +39,6 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
   },
   // Setup & Planning
   {
-    id: 'approval-chains',
-    label: 'Approval Chains',
-    route: '/approval-matrices',
-    type: 'link'
-    // READ permissions removed - all authenticated users can view
-  },
-  {
     id: 'aop',
     label: 'AOP',
     route: '/aop',
@@ -63,6 +56,13 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
     id: 'budget',
     label: 'Budget',
     route: '/budget',
+    type: 'link'
+    // READ permissions removed - all authenticated users can view
+  },
+  {
+    id: 'approval-chains',
+    label: 'Approval Chains',
+    route: '/approval-matrices',
     type: 'link'
     // READ permissions removed - all authenticated users can view
   },

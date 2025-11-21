@@ -1,16 +1,17 @@
 import { useFetchProjects } from '@/src/features/capex/projects/api/useFetchProjects';
+import { useSearchProjects } from '@/src/features/capex/projects/api/useSearchProjects';
 import { AutofillResult, useHandleSmartAutoFill } from '@/src/features/capex/proposals/hooks/useHandleSmartAutoFill.hook';
 import { proposalFormSchema, ProposalFormValues } from "@/src/features/capex/proposals/model/zod-schemas";
-import { useFetchDepartments } from '@/src/features/shared/departments/api/useFetchDepartments';
+import { useSearchDepartments } from '@/src/features/shared/departments/api/useSearchDepartments';
 import { usePlaybooks } from '@/src/shared/hooks/usePlaybooks';
 import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Attachment, AutofillFieldGroup, AutoResizeTextarea, Button, Description, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, FileUpload, filterEmptyStrings, Input, Select, SelectOption, Textarea } from "@synteraiq/design-system";
+import { Attachment, AsyncSelect, AutofillFieldGroup, AutoResizeTextarea, Button, Description, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, FileUpload, filterEmptyStrings, Input, Select, SelectOption, Textarea } from "@synteraiq/design-system";
 import { AutofillFieldGroupData } from '@synteraiq/design-system/components/forms/form/AutofillFormGroup/AutofillFieldGroup';
 import { AlertCircle, Check, Loader2, RefreshCw, Sparkles, X, XCircle } from "lucide-react";
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { useFetchSingleCapexProposal } from '../api/useFetchSingleCapexProposal';
@@ -83,9 +84,9 @@ export const FormProposal = ({
         firstProject: aopProjects[0]?.name
     });
 
-    // Fetch departments for department selector
-    const { data: departmentsResponse, isLoading: isLoadingDepartments } = useFetchDepartments()
-    const departments = departmentsResponse?.items || []
+    const { searchDepartments } = useSearchDepartments();
+    const [selectedDepartmentOption, setSelectedDepartmentOption] = useState<SelectOption | null>(null);
+    const [selectedProjectOption, setSelectedProjectOption] = useState<SelectOption | null>(null);
     const currencySymbol = useCurrencySymbol();
     const [isLoading, setIsLoading] = useState(false)
     const [isAutofilling, setIsAutofilling] = useState(false)
@@ -129,6 +130,14 @@ export const FormProposal = ({
     });
 
     const formData = watch();
+    
+    // Get department_id from form for useSearchProjects
+    const departmentId = watch('department_id');
+    const { searchProjects } = useSearchProjects({
+        playbookSlug,
+        workspaceSlug,
+        departmentId: departmentId || undefined,
+    });
     const [attachments, setAttachments] = useState<Attachment[]>([])
     const createMutation = useMutateCreateAndSubmitCapex()
     const updateMutation = useMutateUpdateCapex(proposalIdToEdit || '')
@@ -195,12 +204,6 @@ export const FormProposal = ({
             // Determine if proposal is budgeted
             const isBudgeted = existingProposal.category === 'budgeted';
 
-            // Wait for departments to load before initializing form (always required)
-            if (isLoadingDepartments) {
-                console.log('📝 Edit Mode: Waiting for departments to load...');
-                return;
-            }
-
             // For budgeted proposals, wait for AOP projects to load before initializing form
             if (isBudgeted && isLoadingAOP) {
                 console.log('📝 Edit Mode: Waiting for AOP projects to load...');
@@ -258,9 +261,29 @@ export const FormProposal = ({
                 console.log('📝 Explicitly set category to:', mappedData.category);
             }
 
+            if (existingProposal.department_id) {
+                const departmentLabel =
+                    existingProposal.department_display ||
+                    existingProposal.department_name ||
+                    existingProposal.department ||
+                    'Selected department';
+
+                setSelectedDepartmentOption({
+                    value: existingProposal.department_id,
+                    label: departmentLabel,
+                });
+            }
+
+            if (existingProposal.aop_project_id && existingProposal.aop_project_name) {
+                setSelectedProjectOption({
+                    value: existingProposal.aop_project_id,
+                    label: `${existingProposal.aop_project_name} · ${existingProposal.aop_project_id}`,
+                });
+            }
+
             setIsFormInitialized(true);
         }
-    }, [isEditMode, existingProposal, isLoadingProposal, isLoadingDepartments, isLoadingAOP, reset, setValue, aopProjects.length, isFormInitialized]);
+    }, [isEditMode, existingProposal, isLoadingProposal, isLoadingAOP, reset, setValue, aopProjects.length, isFormInitialized]);
 
     // Reset initialization flag when proposal ID changes
     useEffect(() => {
@@ -464,79 +487,6 @@ export const FormProposal = ({
     );
 
 
-    const aopProjectOptions: SelectOption[] = useMemo(() => {
-        console.log('🔄 [FormProposal] Computing aopProjectOptions:', {
-            isLoadingAOP,
-            aopProjectsLength: aopProjects.length,
-            hasDepartmentId: !!formData.department_id,
-            departmentId: formData.department_id,
-            departmentsLength: departments.length
-        });
-
-        if (isLoadingAOP) {
-            console.log('⏳ Still loading AOP projects...');
-            return [];
-        }
-
-        if (!aopProjects || aopProjects.length === 0) {
-            console.log('⚠️ No AOP projects available');
-            return [];
-        }
-
-        // Filter projects by selected department (if department is selected)
-        let filteredProjects = aopProjects;
-
-        if (formData.department_id) {
-            // Find the selected department to get its name
-            const selectedDepartment = departments.find((d: any) => d.id === formData.department_id);
-
-            console.log('🔍 Department filter:', {
-                selectedDeptId: formData.department_id,
-                foundDepartment: !!selectedDepartment,
-                deptName: selectedDepartment?.name || (selectedDepartment as any)?.department_name
-            });
-
-            if (selectedDepartment) {
-                const deptName = selectedDepartment.name || (selectedDepartment as any)?.department_name;
-
-                // Filter by department - try both department_id and department_name
-                filteredProjects = aopProjects.filter((p: any) => {
-                    // First try matching by department_id
-                    if (p.department_id === formData.department_id) {
-                        return true;
-                    }
-                    // Fallback to matching by department_name
-                    if (p.department_name && deptName &&
-                        p.department_name.toLowerCase() === deptName.toLowerCase()) {
-                        return true;
-                    }
-                    return false;
-                });
-
-                console.log('📊 After department filter:', {
-                    beforeFilter: aopProjects.length,
-                    afterFilter: filteredProjects.length
-                });
-            }
-        }
-
-        const options = filteredProjects.map(project => {
-            // Backend MUST send total_budget_display - no frontend formatting
-            const budgetDisplay = project.total_budget_display || project.budgetDisplay || `${currencySymbol}0`;
-            return {
-                value: project.id,
-                label: `${project.name} - ${project.project_no} (Budget: ${budgetDisplay})`
-            };
-        });
-
-        console.log('✅ Generated AOP project options:', {
-            optionsCount: options.length,
-            firstOption: options[0]?.label
-        });
-
-        return options;
-    }, [isLoadingAOP, aopProjects, formData.department_id, departments]);
-
     // Client-side budget check for budgeted proposals
     const budgetCheck = useMemo(() => {
         console.log('🔍 Budget Check - Inputs:', {
@@ -584,10 +534,29 @@ export const FormProposal = ({
         return null;
     }, [formData.category, formData.department_id, formData.aop_project_id, formData.amount, aopProjects]);
 
+    const handleDepartmentChange = useCallback(
+        (departmentId: string, option?: SelectOption) => {
+            setValue('department_id', departmentId, { shouldDirty: true });
+            if (option) {
+                setSelectedDepartmentOption(option);
+            } else if (!departmentId) {
+                setSelectedDepartmentOption(null);
+            }
+            // Clear AOP project selection when department changes since projects are filtered by department
+            if (formData.aop_project_id) {
+                setValue('aop_project_id', '', { shouldDirty: true });
+                setSelectedProjectOption(null);
+                setValue('name', '', { shouldDirty: true });
+            }
+        },
+        [setValue, formData.aop_project_id]
+    );
+
     // Handle AOP project selection
-    const handleAOPProjectChange = (aopProjectId: string) => {
+    const handleAOPProjectChange = (aopProjectId: string, option?: SelectOption | null) => {
         if (!aopProjectId) {
             // Reset form if no AOP project selected
+            setSelectedProjectOption(null);
             updateFormData({
                 aop_project_id: '',
                 name: '',
@@ -596,19 +565,18 @@ export const FormProposal = ({
             return;
         }
 
+        if (option) {
+            setSelectedProjectOption(option);
+        }
+
         // Find the selected AOP project
         const selectedProject = aopProjects.find(project => project.id === aopProjectId);
-        if (selectedProject) {
-            // When an AOP project is selected:
-            // 1. Set the project ID
-            // 2. Use the project name as the proposal name
-            // 3. Don't pre-fill amount - let user enter their required amount
-            updateFormData({
-                aop_project_id: aopProjectId,
-                name: selectedProject.name,
-                // Removed: amount pre-fill - user should enter their own required amount
-            });
-        }
+        const fallbackName = option?.label?.split("·")[0]?.trim();
+
+        updateFormData({
+            aop_project_id: aopProjectId,
+            name: selectedProject?.name || fallbackName || '',
+        });
     };
 
     // Handle category change
@@ -987,9 +955,7 @@ export const FormProposal = ({
         // Determine what we're waiting for
         let loadingMessage = 'Loading proposal...';
         if (!isLoadingProposal && existingProposal) {
-            if (isLoadingDepartments) {
-                loadingMessage = 'Loading departments...';
-            } else if (existingProposal.category === 'budgeted' && isLoadingAOP) {
+            if (existingProposal.category === 'budgeted' && isLoadingAOP) {
                 loadingMessage = 'Loading AOP projects...';
             } else {
                 loadingMessage = 'Initializing form...';
@@ -1145,16 +1111,15 @@ export const FormProposal = ({
                             Department*
                             {isEditMode && <span className="text-xs text-muted-foreground ml-1">(Read-only after creation)</span>}
                         </label>
-                        <Select
-                            value={formData.department_id || undefined}
-                            onValueChange={(value) => setValue('department_id', value)}
-                            options={departments.map((dept: any) => ({
-                                value: dept.id,
-                                label: dept.name || dept.department_name || 'Unknown'
-                            }))}
-                            placeholder="Select Department..."
-                            size="sm"
-                            disabled={isEditMode || isLoadingDepartments}
+                        <AsyncSelect
+                            value={formData.department_id || ''}
+                            selectedOption={selectedDepartmentOption}
+                            onValueChange={handleDepartmentChange}
+                            searchFn={searchDepartments}
+                            placeholder="Search departments..."
+                            searchPlaceholder="Type to search departments"
+                            minQueryLength={0}
+                            disabled={isEditMode}
                         />
                     </div>
 
@@ -1169,13 +1134,16 @@ export const FormProposal = ({
                                         {isEditMode && " - Read-only after creation"}
                                     </span>
                                 </label>
-                                <Select
+                                <AsyncSelect
+                                    key={formData.department_id || 'no-dept'} // Force re-mount when department changes
                                     value={formData.aop_project_id || ''}
-                                    onValueChange={handleAOPProjectChange}
-                                    options={aopProjectOptions}
-                                    placeholder={isLoadingAOP ? "Loading AOP projects..." : aopProjectOptions.length === 0 ? "No AOP projects available" : "Select AOP Project"}
-                                    size="sm"
-                                    disabled={isLoadingAOP || isEditMode}
+                                    selectedOption={selectedProjectOption}
+                                    onValueChange={(projectId, option) => handleAOPProjectChange(projectId, option)}
+                                    searchFn={searchProjects}
+                                    placeholder={formData.department_id ? "Search AOP project..." : "Select department first"}
+                                    searchPlaceholder="Type to search AOP projects"
+                                    minQueryLength={0}
+                                    disabled={isEditMode || !formData.department_id}
                                 />
                             </>
                         ) : (

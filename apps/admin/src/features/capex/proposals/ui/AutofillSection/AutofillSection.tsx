@@ -1,20 +1,13 @@
 'use client';
 
 import { Button, Collapsible, CollapsibleContent, Textarea, FileUpload } from '@synteraiq/design-system';
-import { ChevronDown, ChevronRight, Sparkles, Check, X, RotateCcw } from 'lucide-react';
-import React, { useState, useCallback, useMemo } from 'react';
+import { ChevronDown, ChevronRight, Sparkles, Check, X, RotateCcw, AlertCircle } from 'lucide-react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
+import { buildAutofillSuggestions, FieldSuggestion } from '@/src/features/capex/proposals/config/autofill-field-mapping';
 
 type AutofillState = 'initial' | 'ready' | 'extracting' | 'complete' | 'accepted';
-
-interface FieldSuggestion {
-  fieldName: string;
-  fieldLabel: string;
-  value: string | number | null | undefined;
-  confidence: number;
-  source?: string;
-  isLongText?: boolean;
-}
+type FileStatus = 'pending' | 'processing' | 'completed' | 'failed';
 
 interface AutofillSectionProps {
   onExtract: (files: File[], context?: string) => Promise<AutofillCapexResponse>;
@@ -28,7 +21,7 @@ interface AutofillSectionProps {
 export function AutofillSection({
   onExtract,
   onExtractionComplete,
-  onAcceptField: _onAcceptField, // Not used here - handled by inline AutofillFieldGroup components
+  onAcceptField,
   onAcceptAll,
   onRejectAll,
   disabled = false
@@ -39,100 +32,53 @@ export function AutofillSection({
   const [context, setContext] = useState('');
   const [extractionResult, setExtractionResult] = useState<AutofillCapexResponse | null>(null);
   const [extractionProgress, setExtractionProgress] = useState(0);
+  const [fileStatuses, setFileStatuses] = useState<FileStatus[]>([]);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Map extraction result to field suggestions
-  // Use form field names (not API field names) so Accept All works correctly
+  useEffect(() => {
+    setFileStatuses((prev) => {
+      if (files.length === prev.length) {
+        return prev;
+      }
+
+      const next = [...prev];
+
+      if (files.length > prev.length) {
+        while (next.length < files.length) {
+          next.push('pending');
+        }
+      } else {
+        next.length = files.length;
+      }
+
+      return next;
+    });
+  }, [files.length]);
+
+  const EXTRACT_TIMEOUT_MS = 30_000;
+
+  // Build suggestions from configurable mapping table
   const suggestions = useMemo((): FieldSuggestion[] => {
-    if (!extractionResult) return [];
-
-    const fields: FieldSuggestion[] = [];
-
-    if (extractionResult.project_name) {
-      fields.push({
-        fieldName: 'name', // Form field name
-        fieldLabel: 'Project Name',
-        value: extractionResult.project_name,
-        confidence: extractionResult.confidence_scores?.project_name || 0,
-        isLongText: false
-      });
-    }
-
-    if (extractionResult.description) {
-      fields.push({
-        fieldName: 'description', // Same in form and API
-        fieldLabel: 'Description',
-        value: extractionResult.description,
-        confidence: extractionResult.confidence_scores?.description || 0,
-        isLongText: true
-      });
-    }
-
-    if (extractionResult.justification) {
-      fields.push({
-        fieldName: 'justification', // Same in form and API
-        fieldLabel: 'Business Justification',
-        value: extractionResult.justification,
-        confidence: extractionResult.confidence_scores?.justification || 0,
-        isLongText: true
-      });
-    }
-
-    if (extractionResult.estimated_cost !== undefined && extractionResult.estimated_cost !== null) {
-      fields.push({
-        fieldName: 'amount', // Form field name
-        fieldLabel: 'Estimated Cost',
-        value: extractionResult.estimated_cost,
-        confidence: extractionResult.confidence_scores?.estimated_cost || 0,
-        isLongText: false
-      });
-    }
-
-    if (extractionResult.timeline) {
-      fields.push({
-        fieldName: 'timeline', // Same in form and API
-        fieldLabel: 'Timeline',
-        value: extractionResult.timeline,
-        confidence: extractionResult.confidence_scores?.timeline || 0,
-        isLongText: false
-      });
-    }
-
-    if (extractionResult.vendor) {
-      fields.push({
-        fieldName: 'vendor', // Same in form and API
-        fieldLabel: 'Vendor',
-        value: extractionResult.vendor,
-        confidence: extractionResult.confidence_scores?.vendor || 0,
-        isLongText: false
-      });
-    }
-
-    if (extractionResult.payback_roi) {
-      fields.push({
-        fieldName: 'payback_roi', // Same in form and API
-        fieldLabel: 'ROI & Payback',
-        value: extractionResult.payback_roi,
-        confidence: extractionResult.confidence_scores?.payback_roi || 0,
-        isLongText: false
-      });
-    }
-
-    if (extractionResult.cost_breakdown) {
-      fields.push({
-        fieldName: 'cost_breakdown', // Same in form and API
-        fieldLabel: 'Cost Breakdown',
-        value: JSON.stringify(extractionResult.cost_breakdown, null, 2),
-        confidence: extractionResult.confidence_scores?.cost_breakdown || 0,
-        isLongText: true
-      });
-    }
-
-    return fields;
+    return buildAutofillSuggestions(extractionResult);
   }, [extractionResult]);
+
+  const renderFileStatusIcon = useCallback((status: FileStatus) => {
+    switch (status) {
+      case 'completed':
+        return <Check className="h-3 w-3 text-emerald-500" />;
+      case 'failed':
+        return <AlertCircle className="h-3 w-3 text-destructive" />;
+      case 'processing':
+        return <div className="h-3 w-3 border-2 border-primary border-t-transparent rounded-full animate-spin" />;
+      default:
+        return <AlertCircle className="h-3 w-3 text-muted-foreground" />;
+    }
+  }, []);
 
   const handleFilesSelected = useCallback((newFiles: File[]) => {
     setFiles(prev => [...prev, ...newFiles]);
     setState('ready');
+    setErrorMessage(null);
 
     // Auto-open if was closed
     if (!isOpen) {
@@ -157,24 +103,43 @@ export function AutofillSection({
 
       return updated;
     });
+    setErrorMessage(null);
   }, []);
 
   const handleExtract = useCallback(async () => {
-    if (files.length === 0) return;
+    if (files.length === 0) {
+      setErrorMessage('Please upload at least one document before running Smart Autofill.');
+      return;
+    }
 
     setState('extracting');
     setExtractionProgress(0);
+    setErrorMessage(null);
+    setFileStatuses((prev) => prev.map(() => 'processing'));
+
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
 
     try {
-      // Simulate progress
       const progressInterval = setInterval(() => {
         setExtractionProgress(prev => Math.min(prev + 15, 90));
       }, 500);
 
-      const result = await onExtract(files, context || undefined);
+      const extractPromise = onExtract(files, context || undefined);
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        timeoutId = setTimeout(() => {
+          reject(new Error(`Extraction timed out after ${EXTRACT_TIMEOUT_MS / 1000} seconds.`));
+        }, EXTRACT_TIMEOUT_MS);
+      });
+
+      const result = await Promise.race([extractPromise, timeoutPromise]);
+
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
 
       clearInterval(progressInterval);
       setExtractionProgress(100);
+      setFileStatuses((prev) => prev.map(() => 'completed'));
 
       setExtractionResult(result);
       setState('complete');
@@ -182,9 +147,18 @@ export function AutofillSection({
       // Notify parent component with extraction results
       onExtractionComplete?.(result);
     } catch (error) {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
       console.error('Extraction failed:', error);
       setState('ready');
       setExtractionProgress(0);
+      setFileStatuses((prev) => prev.map(() => 'failed'));
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'Failed to extract proposal details. Please try again.';
+      setErrorMessage(message);
     }
   }, [files, context, onExtract, onExtractionComplete]);
 
@@ -274,6 +248,24 @@ export function AutofillSection({
         {/* Content */}
         <CollapsibleContent>
           <div className="p-4 space-y-3 bg-background/50">
+            {errorMessage && (
+              <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2">
+                <AlertCircle className="h-4 w-4 text-destructive mt-0.5" />
+                <div className="flex-1 text-xs text-destructive">
+                  {errorMessage}
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleExtract}
+                  disabled={disabled || files.length === 0 || state === 'extracting'}
+                  className="h-6 text-[11px]"
+                >
+                  Retry
+                </Button>
+              </div>
+            )}
+
             {/* File Upload - Always render to preserve state */}
             {(state === 'initial' || state === 'ready') && (
               <FileUpload
@@ -344,10 +336,32 @@ export function AutofillSection({
                   </div>
                 </div>
 
-                {/* File Count */}
-                <p className="text-[10px] text-muted-foreground text-center">
-                  Processing {files.length} {files.length === 1 ? 'file' : 'files'}...
-                </p>
+                {/* File Statuses */}
+                {files.length > 0 && (
+                  <div className="space-y-1">
+                    {files.map((file, index) => {
+                      const status = fileStatuses[index] ?? 'processing';
+                      return (
+                        <div
+                          key={`extracting-${file.name}-${index}`}
+                          className="flex items-center justify-between rounded-md border border-dashed border-muted/40 px-2 py-1 text-[11px]"
+                        >
+                          <div className="flex items-center gap-2">
+                            {renderFileStatusIcon(status)}
+                            <span className="truncate">{file.name}</span>
+                          </div>
+                          <span className="text-muted-foreground text-[10px]">
+                            {status === 'processing'
+                              ? 'Processing…'
+                              : status === 'failed'
+                              ? 'Failed'
+                              : 'Completed'}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
 
@@ -374,18 +388,25 @@ export function AutofillSection({
                       Processed {files.length} {files.length === 1 ? 'file' : 'files'}:
                     </p>
                     <div className="space-y-1">
-                      {files.map((file, index) => (
-                        <div
-                          key={`${file.name}-${index}`}
-                          className="flex items-center gap-2 text-[10px] text-muted-foreground bg-muted/20 rounded px-2 py-1"
-                        >
-                          <Check className="h-3 w-3 text-green-600 flex-shrink-0" />
-                          <span className="truncate">{file.name}</span>
-                          <span className="text-[9px] flex-shrink-0">
-                            ({(file.size / 1024).toFixed(1)} KB)
-                          </span>
-                        </div>
-                      ))}
+                      {files.map((file, index) => {
+                        const status = fileStatuses[index] ?? 'completed';
+                        return (
+                          <div
+                            key={`${file.name}-${index}`}
+                            className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground bg-muted/20 rounded px-2 py-1"
+                          >
+                            <div className="flex items-center gap-2">
+                              {renderFileStatusIcon(status)}
+                              <span className="truncate">{file.name}</span>
+                            </div>
+                            <span className="text-[9px] flex-shrink-0">
+                              {status === 'failed'
+                                ? 'Failed'
+                                : `${(file.size / 1024).toFixed(1)} KB`}
+                            </span>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -451,18 +472,25 @@ export function AutofillSection({
                       Processed {files.length} {files.length === 1 ? 'file' : 'files'}:
                     </p>
                     <div className="space-y-1">
-                      {files.map((file, index) => (
-                        <div
-                          key={`${file.name}-${index}`}
-                          className="flex items-center gap-2 text-[10px] text-muted-foreground bg-muted/20 rounded px-2 py-1"
-                        >
-                          <Check className="h-3 w-3 text-green-600 flex-shrink-0" />
-                          <span className="truncate">{file.name}</span>
-                          <span className="text-[9px] flex-shrink-0">
-                            ({(file.size / 1024).toFixed(1)} KB)
-                          </span>
-                        </div>
-                      ))}
+                      {files.map((file, index) => {
+                        const status = fileStatuses[index] ?? 'completed';
+                        return (
+                          <div
+                            key={`${file.name}-${index}`}
+                            className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground bg-muted/20 rounded px-2 py-1"
+                          >
+                            <div className="flex items-center gap-2">
+                              {renderFileStatusIcon(status)}
+                              <span className="truncate">{file.name}</span>
+                            </div>
+                            <span className="text-[9px] flex-shrink-0">
+                              {status === 'failed'
+                                ? 'Failed'
+                                : `${(file.size / 1024).toFixed(1)} KB`}
+                            </span>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 )}

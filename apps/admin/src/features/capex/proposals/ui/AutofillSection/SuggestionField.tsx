@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@synteraiq/design-system';
+import { Badge, Button, Checkbox } from '@synteraiq/design-system';
 import { Check, X, RotateCcw, ChevronDown, ChevronUp, AlertCircle } from 'lucide-react';
 import React, { useState } from 'react';
 
@@ -15,6 +15,11 @@ interface SuggestionFieldProps {
   onRetry?: () => void;
   disabled?: boolean;
   isLongText?: boolean;
+  type?: string;
+  group?: string;
+  selectable?: boolean;
+  selected?: boolean;
+  onToggleSelect?: () => void;
 }
 
 export function SuggestionField({
@@ -27,11 +32,16 @@ export function SuggestionField({
   onReject,
   onRetry,
   disabled = false,
-  isLongText = false
+  isLongText = false,
+  type,
+  group,
+  selectable = false,
+  selected = false,
+  onToggleSelect,
 }: SuggestionFieldProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const confidencePercent = Math.round(confidence * 100);
+  const confidencePercent = Math.round((confidence ?? 0) * 100);
 
   const getConfidenceColor = () => {
     if (confidence >= 0.8) return 'text-green-600';
@@ -62,6 +72,14 @@ export function SuggestionField({
     return `${filename}, ${cleanLocation}`;
   };
 
+  const formatGroupLabel = (label?: string) => {
+    if (!label) return null;
+    return label
+      .split('_')
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(' ');
+  };
+
   const shouldTruncate = isLongText && !isExpanded && typeof value === 'string' && value.length > 150;
   const displayValue = shouldTruncate ? `${String(value).substring(0, 150)}...` : value;
 
@@ -70,17 +88,37 @@ export function SuggestionField({
       {/* Header */}
       <div className="flex items-start justify-between gap-3 mb-2">
         <div className="flex items-center gap-2 flex-1 min-w-0">
+          {selectable && (
+            <Checkbox
+              checked={selected}
+              onCheckedChange={() => onToggleSelect?.()}
+              disabled={disabled}
+              className="mt-0.5"
+            />
+          )}
           {getConfidenceIcon()}
           <div className="flex-1 min-w-0">
             <h4 className="text-sm font-medium text-foreground">
               {fieldLabel}
             </h4>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              <span className={getConfidenceColor()}>
+            <div className="flex flex-wrap gap-1 mt-1">
+              <Badge
+                variant="outline"
+                className={`text-[10px] font-medium ${getConfidenceColor().replace('text-', 'border-')}`}
+              >
                 {confidencePercent}% confidence
-              </span>
-              {confidence < 0.6 && <span className="text-red-600 ml-1">• Low confidence</span>}
-            </p>
+              </Badge>
+              {group && (
+                <Badge variant="secondary" className="text-[10px] capitalize">
+                  {formatGroupLabel(group)}
+                </Badge>
+              )}
+              {type && (
+                <Badge variant="secondary" className="text-[10px] capitalize">
+                  {type.replace('-', ' ')}
+                </Badge>
+              )}
+            </div>
           </div>
         </div>
       </div>

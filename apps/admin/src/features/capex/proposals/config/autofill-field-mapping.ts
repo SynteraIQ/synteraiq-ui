@@ -1,4 +1,4 @@
-import { AutofillCapexResponse } from "@/src/types/capex/autofill-capex";
+import { AutofillCapexResponse } from "@/types/capex/autofill-capex";
 
 export type AutofillFieldType =
   | "text"
@@ -163,7 +163,7 @@ export const buildAutofillSuggestions = (
   const confidenceScores = result.confidence_scores ?? {};
 
   AUTOFILL_FIELD_MAPPINGS.forEach((mapping) => {
-    const rawValue = (result as Record<string, unknown>)[mapping.extractionKey as string];
+    const rawValue = (result as unknown as Record<string, unknown>)[mapping.extractionKey as string];
 
     if (rawValue === undefined || rawValue === null) {
       return;

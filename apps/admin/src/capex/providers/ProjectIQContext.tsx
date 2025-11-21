@@ -54,11 +54,9 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
     const [pageSize, setPageSize] = useState(10); // Set to 10 to ensure all projects fit on one page
     const [sortBy, setSortBy] = useState('created_at');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
-    // Filter state (keys must match useMetadataFilters: departments, statuses, types, priorities)
+    // Filter state (only departments and priorities - removed statuses and types per UI requirements)
     const [filterValues, setFilterValues] = useState<Record<string, string>>({
         departments: 'all',
-        statuses: 'all',
-        types: 'all',
         priorities: 'all',
     });
     // Removed accumulatedProjects and isLoadingMore - using pagination instead of infinite scroll
@@ -92,20 +90,16 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
 
     // Extract API filter values (exclude 'all' values) - use useMemo to ensure stable references
     const apiFilters = useMemo(() => {
-        const status = filterValues.statuses !== 'all' ? filterValues.statuses : undefined;
-        const type = filterValues.types !== 'all' ? filterValues.types : undefined;
         const priority = filterValues.priorities !== 'all' ? filterValues.priorities : undefined;
         const department_id = departmentId || undefined;
-        
+
         return {
-            status,
-            type,
             priority,
             department_id,
         };
-    }, [filterValues.statuses, filterValues.types, filterValues.priorities, departmentId, filterValues]);
+    }, [filterValues.priorities, departmentId, filterValues]);
 
-    // Fetch projects with search, pagination, sorting, and ALL filters (backend-driven)
+    // Fetch projects with search, pagination, sorting, and filters (backend-driven)
     const { data: projectsResponse, isLoading, refetch, isFetching } = useFetchProjects({
         playbookSlug,
         workspaceSlug,
@@ -114,8 +108,6 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         search: debouncedSearch,
         sort_by: sortBy,
         sort_order: sortOrder,
-        status: apiFilters.status,
-        type: apiFilters.type,
         priority: apiFilters.priority,
         department_id: apiFilters.department_id,
     });

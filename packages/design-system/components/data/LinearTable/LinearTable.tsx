@@ -16,6 +16,8 @@ export interface LinearTableColumn<T> {
   getTooltip?: (item: T) => string | undefined; // Tooltip text on hover
   sortable?: boolean; // Whether this column is sortable
   sortKey?: string; // Backend sort field name (defaults to column key if not provided)
+  align?: 'left' | 'right' | 'center'; // Column alignment
+  width?: string; // Column width
 }
 
 export interface LinearTableProps<T> {
@@ -102,16 +104,19 @@ export function LinearTable<T>({
                 const isSorted = column.sortable && sortBy === sortKey;
                 const isAsc = sortOrder === 'asc';
                 const isSortable = column.sortable && onSort;
-                
+                const alignClass = column.align === 'right' ? 'text-right' : column.align === 'center' ? 'text-center' : 'text-left';
+                const justifyClass = column.align === 'right' ? 'justify-end' : column.align === 'center' ? 'justify-center' : '';
+
                 return (
                   <th
                     key={column.key}
-                    className={`text-left px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide ${column.className || ''} ${column.isActions ? 'w-20 text-right' : ''} ${isSortable ? 'cursor-pointer hover:bg-muted/50 select-none group' : ''}`}
+                    className={`px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide ${alignClass} ${column.className || ''} ${column.isActions ? 'w-20 text-right' : ''} ${isSortable ? 'cursor-pointer hover:bg-muted/50 select-none group' : ''}`}
+                    style={column.width ? { width: column.width } : undefined}
                     onClick={() => handleSort(column)}
                     title={isSortable ? `Sort by ${column.label}` : undefined}
                   >
                     {column.isActions ? '' : (
-                      <div className="flex items-center gap-1.5">
+                      <div className={`flex items-center gap-1.5 ${justifyClass}`}>
                         <span>{column.label}</span>
                         {isSortable && (
                           <span className="inline-flex items-center transition-opacity">

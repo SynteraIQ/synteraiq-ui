@@ -64,8 +64,6 @@ export function ProjectList({
   const clearFilters = useCallback(() => {
     setSearchQuery('');
     handleFilterChange('departments', 'all');
-    handleFilterChange('statuses', 'all');
-    handleFilterChange('types', 'all');
     handleFilterChange('priorities', 'all');
   }, [setSearchQuery, handleFilterChange]);
 
@@ -101,9 +99,10 @@ export function ProjectList({
   const columns: LinearTableColumn<AopProject>[] = [
     {
       key: 'project_no',
-      label: 'Project Number',
+      label: 'Project No',
       sortable: true,
       sortKey: 'project_no',
+      width: '120px',
       render: (project: AopProject) => (
         <span className={linearTokens.table.column.text.primary}>
           {project.project_no || '—'}
@@ -115,12 +114,13 @@ export function ProjectList({
       label: 'Project Name',
       sortable: true,
       sortKey: 'name',
+      width: '300px',
       render: (project: AopProject) => {
-        // Truncate project name to 15 chars with ellipsis
-        const truncatedName = project.name && project.name.length > 15 
-          ? `${project.name.substring(0, 15)}...` 
+        // Truncate project name to 25 chars with ellipsis for more space
+        const truncatedName = project.name && project.name.length > 25
+          ? `${project.name.substring(0, 25)}...`
           : project.name;
-        
+
         return (
           <span className={linearTokens.table.column.text.primary} title={project.name}>
             {truncatedName}
@@ -133,6 +133,7 @@ export function ProjectList({
       label: 'Department',
       sortable: true,
       sortKey: 'department_name',
+      width: '150px',
       render: (project: AopProject) => (
         <span className={linearTokens.table.column.text.primary}>
           {project.department_name || project.department || '—'}
@@ -140,28 +141,76 @@ export function ProjectList({
       )
     },
     {
-      key: 'type',
-      label: 'Type',
+      key: 'total_budget',
+      label: 'Total Budget',
       sortable: true,
-      sortKey: 'type',
+      sortKey: 'total_budget',
+      width: '140px',
+      align: 'right',
       render: (project: AopProject) => (
-        <span className={linearTokens.table.column.text.primary}>
-          {project.type || '—'}
-        </span>
+        <div className="text-right">
+          <span className={`${linearTokens.table.column.text.primary} font-medium`}>
+            {project.total_budget_display || project.budgetDisplay || '₹0'}
+          </span>
+        </div>
       )
     },
     {
-      key: 'status',
-      label: 'Status',
+      key: 'total_available',
+      label: 'Available',
       sortable: true,
-      sortKey: 'status',
+      sortKey: 'total_available',
+      width: '140px',
+      align: 'right',
       render: (project: AopProject) => {
-        const semantic: SemanticStatus = project.statusSemantic || 'neutral';
-        const statusLabel = project.statusLabel || project.status || 'Unknown';
+        const hasAvailable = (project.total_available || 0) > 0;
         return (
-          <Badge variant={getStatusBadgeVariant(semantic)}>
-            {statusLabel}
-          </Badge>
+          <div className="text-right">
+            <span className={`font-medium ${
+              hasAvailable
+                ? 'text-green-600 dark:text-green-400'
+                : 'text-muted-foreground'
+            }`}>
+              {project.total_available_display || '₹0'}
+            </span>
+          </div>
+        );
+      }
+    },
+    {
+      key: 'total_approved',
+      label: 'Approved',
+      sortable: true,
+      sortKey: 'total_approved',
+      width: '140px',
+      align: 'right',
+      render: (project: AopProject) => (
+        <div className="text-right">
+          <span className={`${linearTokens.table.column.text.primary} font-medium`}>
+            {project.total_approved_display || '₹0'}
+          </span>
+        </div>
+      )
+    },
+    {
+      key: 'total_reserved',
+      label: 'Reserved',
+      sortable: true,
+      sortKey: 'total_reserved',
+      width: '140px',
+      align: 'right',
+      render: (project: AopProject) => {
+        const hasReserved = (project.total_reserved || 0) > 0;
+        return (
+          <div className="text-right">
+            <span className={`font-medium ${
+              hasReserved
+                ? 'text-orange-600 dark:text-orange-400'
+                : 'text-muted-foreground'
+            }`}>
+              {project.total_reserved_display || '₹0'}
+            </span>
+          </div>
         );
       }
     },

@@ -416,23 +416,15 @@ export function ProposalsList({
 
       {/* Empty State */}
       {safeProposals.length === 0 ? (
-        <>
-          {/* Header Actions - Show when list is empty */}
-          {additionalActions && (
-            <div className="flex items-center justify-end gap-1.5 mb-4">
-              {additionalActions}
-            </div>
-          )}
-          <div className="p-16 text-center">
-            <FileText className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
-            <h3 className={`${linearTokens.text.body.primary} mb-2`}>
-              No proposals yet
-            </h3>
-            <p className={linearTokens.text.body.secondary}>
-              Create your first proposal to get started
-            </p>
-          </div>
-        </>
+        <div className="p-16 text-center">
+          <FileText className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+          <h3 className={`${linearTokens.text.body.primary} mb-2`}>
+            No proposals yet
+          </h3>
+          <p className={linearTokens.text.body.secondary}>
+            Create your first proposal to get started
+          </p>
+        </div>
       ) : (
         <>
           {/* Empty State for Filtered Results */}

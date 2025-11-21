@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useMemo, useState, useCallback } from 'react';
+import React, { useMemo } from 'react';
 import { AopProject } from '@/src/features/capex/projects/model/types';
-import { Badge, getStatusBadgeVariant, Button, Pagination } from '@synteraiq/design-system';
-import { CheckCircle, XCircle, Download } from 'lucide-react';
+import { Badge, getStatusBadgeVariant, Pagination } from '@synteraiq/design-system';
+import { CheckCircle, XCircle } from 'lucide-react';
 import { type AOPProjectYear } from '@/src/features/capex/finance/aop/api/useFetchAOPProjectDetail';
 
 interface ProjectsSpreadsheetViewProps {
@@ -166,25 +166,16 @@ export function ProjectsSpreadsheetView({
         },
       },
       {
-        key: 'category',
-        label: 'Category',
-        className: 'w-32',
-        sortable: true,
-        render: (row: ProjectSpreadsheetRow) => (
-          <div className="text-sm text-foreground py-1">{(row as any).category || '—'}</div>
-        ),
-      },
-      {
         key: 'project_cost',
         label: 'Project Cost',
         className: 'w-36 text-right',
         sortable: true,
         render: (row: ProjectSpreadsheetRow) => {
-          const cost = (row as any).project_cost;
-          if (!cost) return <div className="text-sm text-muted-foreground py-1 text-right">—</div>;
+          const display = (row as any).project_cost_display;
+          if (!display) return <div className="text-sm text-muted-foreground py-1 text-right">—</div>;
           return (
             <div className="text-sm text-foreground py-1 text-right font-medium">
-              {(row as any).project_cost_display || `₹${Number(cost).toLocaleString('en-IN')}`}
+              {display}
             </div>
           );
         },
@@ -195,11 +186,11 @@ export function ProjectsSpreadsheetView({
         className: 'w-36 text-right',
         sortable: true,
         render: (row: ProjectSpreadsheetRow) => {
-          const budget = (row as any).total_budget;
-          if (!budget) return <div className="text-sm text-muted-foreground py-1 text-right">—</div>;
+          const display = (row as any).total_budget_display;
+          if (!display) return <div className="text-sm text-muted-foreground py-1 text-right">—</div>;
           return (
             <div className="text-sm text-blue-600 py-1 text-right font-semibold">
-              {(row as any).total_budget_display || `₹${Number(budget).toLocaleString('en-IN')}`}
+              {display}
             </div>
           );
         },
@@ -210,11 +201,11 @@ export function ProjectsSpreadsheetView({
         className: 'w-36 text-right',
         sortable: true,
         render: (row: ProjectSpreadsheetRow) => {
-          const approved = (row as any).total_approved;
-          if (!approved) return <div className="text-sm text-muted-foreground py-1 text-right">—</div>;
+          const display = (row as any).total_approved_display;
+          if (!display) return <div className="text-sm text-muted-foreground py-1 text-right">—</div>;
           return (
             <div className="text-sm text-orange-600 py-1 text-right font-semibold">
-              {(row as any).total_approved_display || `₹${Number(approved).toLocaleString('en-IN')}`}
+              {display}
             </div>
           );
         },
@@ -225,11 +216,11 @@ export function ProjectsSpreadsheetView({
         className: 'w-36 text-right',
         sortable: true,
         render: (row: ProjectSpreadsheetRow) => {
-          const available = (row as any).total_available;
-          if (!available) return <div className="text-sm text-muted-foreground py-1 text-right">—</div>;
+          const display = (row as any).total_available_display;
+          if (!display) return <div className="text-sm text-muted-foreground py-1 text-right">—</div>;
           return (
             <div className="text-sm text-green-600 py-1 text-right font-semibold">
-              {(row as any).total_available_display || `₹${Number(available).toLocaleString('en-IN')}`}
+              {display}
             </div>
           );
         },
@@ -243,15 +234,6 @@ export function ProjectsSpreadsheetView({
           <div className="text-sm text-muted-foreground py-1" title={row.description || ''}>
             <div className="line-clamp-2">{row.description || '—'}</div>
           </div>
-        ),
-      },
-      {
-        key: 'location',
-        label: 'Location',
-        className: 'w-32',
-        sortable: true,
-        render: (row: ProjectSpreadsheetRow) => (
-          <div className="text-sm text-foreground py-1">{(row as any).location || '—'}</div>
         ),
       },
       {
@@ -399,48 +381,6 @@ export function ProjectsSpreadsheetView({
     onSort(columnKey, newSortOrder);
   };
 
-  // Export to Excel/CSV
-  const handleExport = useCallback((format: 'excel' | 'csv') => {
-    // Create CSV content
-    const headers = columns.filter(c => c.key !== '_separator').map(c => c.label);
-    const csvRows = [
-      headers.join(','),
-      ...rowsData.map(row =>
-        columns
-          .filter(c => c.key !== '_separator')
-          .map(col => {
-            // Get raw value without HTML
-            let value = (row as any)[col.key];
-            if (value === null || value === undefined) return '—';
-
-            // Format numbers with proper locale
-            if (typeof value === 'number') {
-              return value.toLocaleString('en-IN');
-            }
-
-            // Escape quotes in strings
-            if (typeof value === 'string') {
-              return `"${value.replace(/"/g, '""')}"`;
-            }
-
-            return value;
-          })
-          .join(',')
-      )
-    ];
-
-    const csvContent = csvRows.join('\n');
-    const blob = new Blob([csvContent], { type: format === 'excel' ? 'application/vnd.ms-excel' : 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `aop-projects-${new Date().toISOString().split('T')[0]}.${format === 'excel' ? 'xlsx' : 'csv'}`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  }, [columns, rowsData]);
-
   if (projects.length === 0) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -451,30 +391,6 @@ export function ProjectsSpreadsheetView({
 
   return (
     <div className="space-y-4">
-      {/* Export Button */}
-      {filteredProjects.length > 0 && (
-        <div className="flex justify-end gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => handleExport('csv')}
-            className="h-8 px-3 text-xs"
-          >
-            <Download className="h-3.5 w-3.5 mr-1.5" />
-            Export CSV
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => handleExport('excel')}
-            className="h-8 px-3 text-xs"
-          >
-            <Download className="h-3.5 w-3.5 mr-1.5" />
-            Export Excel
-          </Button>
-        </div>
-      )}
-
       {/* Spreadsheet Table */}
       {filteredProjects.length > 0 && (
         <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-300px)] border border-border/40 rounded-lg bg-background" style={{ scrollbarWidth: 'thin' }}>
@@ -496,14 +412,14 @@ export function ProjectsSpreadsheetView({
                     key={column.key}
                     className={`
                       ${isSeparator ? 'bg-border/60 p-0' : 'border-r border-border/60 bg-muted/60'}
-                      ${!isSeparator ? 'px-3 py-2.5 text-left text-xs font-semibold text-foreground' : ''}
+                      ${!isSeparator ? 'px-3 py-2.5 text-xs font-semibold text-foreground' : ''}
                       ${column.className || ''}
                       ${isFirstColumn ? 'border-l-0' : ''}
                       ${isLastColumn ? 'border-r-0' : ''}
                       ${isYearColumn ? 'bg-muted/40' : ''}
                       ${column.sortable && !isSeparator ? 'cursor-pointer hover:bg-muted/70 select-none' : ''}
                     `}
-                    style={{ 
+                    style={{
                       minWidth: isSeparator ? '1px' : (column.className?.includes('w-') ? undefined : '120px'),
                       whiteSpace: isSeparator ? 'nowrap' : 'nowrap',
                       position: 'sticky',
@@ -514,7 +430,7 @@ export function ProjectsSpreadsheetView({
                     title={column.sortable && !isSeparator ? `Sort by ${column.label}` : undefined}
                   >
                     {!isSeparator && (
-                      <div className="flex items-center gap-1.5">
+                      <div className={`flex items-center gap-1.5 ${column.className?.includes('text-right') ? 'justify-end' : ''}`}>
                         <span className={isYearColumn ? 'text-orange-600/80' : ''}>{column.label}</span>
                         {isSorted && (
                           <span className="text-foreground">

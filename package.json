@@ -26,7 +26,9 @@
     "generate:types:all": "./scripts/generate-all-types.sh",
     "clean": "./scripts/clean-node-modules.sh",
     "test": "cd apps/playwright && npm run test",
-    "test:ui": "cd apps/playwright && npm run test:ui"
+    "test:ui": "cd apps/playwright && npm run test:ui",
+    "storybook": "npm run storybook --workspace=@synteraiq/design-system",
+    "build-storybook": "npm run build-storybook --workspace=@synteraiq/design-system"
   },
   "packageManager": "npm@10.9.2",
   "devDependencies": {

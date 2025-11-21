@@ -4,6 +4,11 @@ import type { NextRequest } from 'next/server';
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Skip middleware for ai-playground (public page)
+  if (pathname.startsWith('/ai-playground')) {
+    return NextResponse.next();
+  }
+
   // Skip middleware for static files and assets
   if (
     pathname.startsWith('/_next') ||
@@ -20,6 +25,10 @@ export function middleware(request: NextRequest) {
   // Define auth pages that don't require authentication
   const authPages = ['/auth/signin', '/auth/signup', '/auth/reset', '/auth/verify-otp', '/auth/redirect', '/auth/magic-link'];
   const isAuthPage = authPages.some(page => pathname.startsWith(page));
+  
+  // Public pages (no auth required)
+  const publicPages = ['/ai-playground'];
+  const isPublicPage = publicPages.some(page => pathname.startsWith(page));
 
   // If user has access token and is on auth page, redirect to main app
   if (accessToken && isAuthPage) {
@@ -27,8 +36,8 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(redirectPath, request.url));
   }
 
-  // If user doesn't have access token and is not on auth page, redirect to signin
-  if (!accessToken && !isAuthPage) {
+  // If user doesn't have access token and is not on auth page or public page, redirect to signin
+  if (!accessToken && !isAuthPage && !isPublicPage) {
     return NextResponse.redirect(new URL('/auth/signin', request.url));
   }
 
@@ -68,7 +77,7 @@ export function middleware(request: NextRequest) {
 // Configure which routes the middleware should run on
 export const config = {
   matcher: [
-    // Match all paths except static files and api routes
-    '/((?!api|_next/static|_next/image|favicon.ico).*)',
+    // Match all paths except static files, api routes, and ai-playground
+    '/((?!api|_next/static|_next/image|favicon.ico|ai-playground).*)',
   ],
 };

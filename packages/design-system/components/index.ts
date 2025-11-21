@@ -114,3 +114,13 @@ export type { PlaybookIconProps } from './playbook/PlaybookIcon';
 
 // Dynamic Forms - Schema-driven input utilities
 export * from './dynamic-forms';
+
+// Chat components - New modular chat system (Cursor-style)
+export { MentionChip, MentionDropdown, useMentions } from './chat/MentionSystem';
+export type { MentionType, MentionItem, AnyMention, MentionSearchResult, MentionChipProps, MentionDropdownProps } from './chat/MentionSystem/mention.types';
+export { AutoExpandTextarea, useAutoExpand } from './chat/AutoExpandTextarea';
+export type { AutoExpandTextareaProps } from './chat/AutoExpandTextarea/AutoExpandTextarea';
+export { ActionBar } from './chat/ActionBar';
+export type { ActionBarProps, ActionConfig } from './chat/ActionBar/ActionBar';
+export { ChatInput as AdvancedChatInput } from './chat/ChatInput';
+export type { ChatInputProps as AdvancedChatInputProps, ModelOption } from './chat/ChatInput/ChatInput';

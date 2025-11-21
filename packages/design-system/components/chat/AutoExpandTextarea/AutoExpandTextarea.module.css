@@ -1,0 +1,25 @@
+.textarea {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 1rem;
+  resize: none;
+  background: transparent;
+  min-height: 24px;
+  padding: 0;
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  color: var(--geist-foreground);
+  overflow-y: hidden;
+  transition: height 0.1s ease;
+}
+
+.textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.textarea::placeholder {
+  color: var(--accents-5);
+}
+

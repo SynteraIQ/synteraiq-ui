@@ -60,9 +60,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [pathname]);
 
   const checkIsOnAuthPage = () => {
-    // Check for auth pages (including OTP verification and Azure redirect) and standalone ask-segs page (not under a slug)
+    // Check for auth pages (including OTP verification and Azure redirect), standalone ask-segs page, and public pages
     const isAuthPage = pathname?.startsWith('/auth') ||
       pathname === '/ask-segs' ||  // Only the root ask-segs page, not under a slug
+      pathname?.startsWith('/ai-playground') ||  // Public AI playground
       false;
     console.log('Current pathname:', pathname, 'isAuthPage:', isAuthPage);
     return isAuthPage;

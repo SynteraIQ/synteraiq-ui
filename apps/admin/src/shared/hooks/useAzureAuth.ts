@@ -50,9 +50,9 @@ export function useAzureAuth() {
   const [error, setError] = useState<string | null>(null);
   const [isBackendAuthenticated, setIsBackendAuthenticated] = useState(false);
 
-  // Helper function to check if we're on an auth page
+  // Helper function to check if we're on an auth page or public page
   const isOnAuthPage = () => {
-    return pathname?.startsWith('/auth') || false;
+    return pathname?.startsWith('/auth') || pathname?.startsWith('/ai-playground') || false;
   };
 
   // Handle Azure authentication state (but don't automatically call backend)

@@ -1,0 +1,318 @@
+/* Main container */
+.container {
+  background: white;
+  border: 2px solid transparent;
+  background-image: 
+    linear-gradient(white, white),
+    linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(168, 85, 247, 0.2);
+  transition: box-shadow 0.2s ease, background-image 0.2s ease;
+}
+
+.container:focus-within {
+  background-image: 
+    linear-gradient(white, white),
+    linear-gradient(135deg, #9333ea 0%, #db2777 100%);
+  box-shadow: 0 6px 20px rgba(147, 51, 234, 0.35);
+}
+
+/* Chat with header */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 10px 16px;
+  border-bottom: 1px solid #f3f4f6;
+  color: #6b7280;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.headerIcon {
+  background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Mentions container */
+.mentionsContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 12px 16px 0 16px;
+}
+
+/* Input area */
+.inputArea {
+  padding: 16px 16px 4px 16px;
+  position: relative;
+}
+
+/* Large @ symbol */
+.atSymbol {
+  font-size: 1.75rem;
+  background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 600;
+  line-height: 1;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+/* Textarea wrapper */
+.textareaWrapper {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Bottom controls bar - Fixed at bottom */
+.bottomControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px 10px 16px;
+  gap: 12px;
+}
+
+/* Left controls */
+.leftControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Right controls */
+.rightControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* Improve toggle */
+.improveToggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  color: #6b7280;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.improveToggle:hover {
+  background: #f9fafb;
+  border-color: #d1d5db;
+}
+
+.improveToggle.active {
+  background: linear-gradient(135deg, #faf5ff 0%, #fce7f3 100%);
+  border: 2px solid transparent;
+  background-image: 
+    linear-gradient(135deg, #faf5ff 0%, #fce7f3 100%),
+    linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  color: #9333ea;
+  font-weight: 500;
+}
+
+.improveToggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.improveIcon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Model selector */
+.modelSelector {
+  position: relative;
+}
+
+.modelButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  color: #374151;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.modelButton:hover {
+  background: #f9fafb;
+  border-color: #d1d5db;
+}
+
+.modelButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.modelIcon {
+  width: 16px;
+  height: 16px;
+}
+
+.chevron {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.2s ease;
+}
+
+.chevron.open {
+  transform: rotate(180deg);
+}
+
+/* Model dropdown */
+.modelDropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  min-width: 200px;
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 1000;
+}
+
+.modelOption {
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.modelOption:last-child {
+  border-bottom: none;
+}
+
+.modelOption:hover {
+  background: #f9fafb;
+}
+
+.modelOption.selected {
+  background: linear-gradient(135deg, #faf5ff 0%, #fce7f3 100%);
+  color: #9333ea;
+}
+
+.modelOptionLabel {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+}
+
+.modelOption.selected .modelOptionLabel {
+  background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 600;
+}
+
+.modelOptionDescription {
+  font-size: 0.75rem;
+  color: #6b7280;
+  margin-top: 2px;
+}
+
+/* Send/Stop button */
+.sendButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.sendButton:hover:not(:disabled) {
+  background: linear-gradient(135deg, #9333ea 0%, #db2777 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(168, 85, 247, 0.4);
+}
+
+.sendButton:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.sendButton:disabled {
+  background: #e5e7eb;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.sendButton.loading {
+  background: #ef4444;
+}
+
+.sendButton.loading:hover {
+  background: #dc2626;
+}
+
+.sendIcon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Attachment icon */
+.attachmentButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: none;
+  color: #6b7280;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.attachmentButton:hover {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.attachmentIcon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Autocomplete dropdown positioning */
+.autocompleteContainer {
+  position: relative;
+}
+

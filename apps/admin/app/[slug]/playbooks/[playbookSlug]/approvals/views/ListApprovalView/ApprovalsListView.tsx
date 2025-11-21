@@ -8,15 +8,11 @@ import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar'
 import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
 // Removed: exportWithPermissions, PERMISSIONS - READ is public to all authenticated users
 import type { Approval } from '@/src/features/capex/approvals/model/types';
-import { IQFilterBar, useMetadataFilters, Button } from '@synteraiq/design-system';
-import { useFetchProposalMetadata } from '@/src/features/capex/proposals/api/useFetchProposalMetadata';
-import { useParams } from 'next/navigation';
+import { Button, Input } from '@synteraiq/design-system';
+import { Search, X } from 'lucide-react';
 
 export const ApprovalsListViewComponent = () => {
     const { handleActionExecution } = useIqPanel();
-    const params = useParams();
-    const playbookSlug = (params?.playbookSlug as string) || 'capex';
-    const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
 
     const {
         approvals,
@@ -26,21 +22,10 @@ export const ApprovalsListViewComponent = () => {
         isLoading,
         showOnlyMyApprovals,
         setShowOnlyMyApprovals,
-        filterValues,
-        handleFilterChange,
         setSearchQuery,
         searchQuery,
         totalCount,
     } = useApprovalIQ();
-
-    // Fetch metadata for filter options (reuse proposal metadata since approvals are filtered proposals)
-    const { data: metadata } = useFetchProposalMetadata({
-        playbookSlug,
-        workspaceSlug,
-    });
-
-    // Generate filter configs from metadata
-    const filterConfigs = useMetadataFilters(metadata);
 
     const handleAskAboutApproval = (approval: Approval) => {
         // Select the approval to show its details
@@ -77,35 +62,36 @@ export const ApprovalsListViewComponent = () => {
                 { id: 'details', label: 'Details', component: <ApprovalDetailsSidebar /> },
             ]}
         >
-            {/* Unified Toolbar: Filter Bar + Actions - All on Same Row */}
+            {/* Unified Toolbar: Search + Actions */}
             <div className="flex items-center gap-3 mb-4">
-                {/* Filter Bar - Takes up remaining space */}
-                {metadata && (
-                    <div className="flex-1 min-w-0">
-                        <IQFilterBar
-                            searchQuery={searchQuery}
-                            onSearchChange={setSearchQuery}
-                            filters={filterConfigs}
-                            filterValues={filterValues}
-                            onFilterChange={handleFilterChange}
-                            data={approvals}
-                            filteredCount={approvals.length}
-                            totalCount={totalCount}
-                        />
-                    </div>
-                )}
-                
-                {/* Actions - On the right */}
-                <div className="flex-shrink-0 flex items-center gap-2">
-                    <Button
-                        variant={showOnlyMyApprovals ? "default" : "outline"}
-                        size="sm"
-                        onClick={() => setShowOnlyMyApprovals(!showOnlyMyApprovals)}
-                        className="h-8 px-3 text-xs"
-                    >
-                        {showOnlyMyApprovals ? 'My Approvals' : 'All Approvals'}
-                    </Button>
+                {/* Search Bar - takes remaining space */}
+                <div className="relative flex-1 min-w-0">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                        placeholder="Search approvals..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="pl-10 h-9"
+                    />
+                    {searchQuery && (
+                        <button
+                            onClick={() => setSearchQuery('')}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                            <X className="h-4 w-4" />
+                        </button>
+                    )}
                 </div>
+
+                {/* My Approvals Toggle */}
+                <Button
+                    variant={showOnlyMyApprovals ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setShowOnlyMyApprovals(!showOnlyMyApprovals)}
+                    className="h-9 px-3 text-xs"
+                >
+                    {showOnlyMyApprovals ? 'My Approvals' : 'All Approvals'}
+                </Button>
             </div>
 
             <ApprovalsList

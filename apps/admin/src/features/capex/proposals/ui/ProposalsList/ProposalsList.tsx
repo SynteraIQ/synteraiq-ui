@@ -1,8 +1,8 @@
 'use client';
 
 import { Proposal, ProposalStatus } from "@/src/features/capex/proposals/model/types";
-import { Button, useChat, linearTokens, LinearTable, LinearTableColumn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, IQFilterBar } from "@synteraiq/design-system";
-import { Edit2, FileSignature, FileText, MoreVertical, Trash2 } from 'lucide-react';
+import { Button, useChat, linearTokens, LinearTable, LinearTableColumn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Input } from "@synteraiq/design-system";
+import { Edit2, FileSignature, FileText, MoreVertical, Trash2, Search, X } from 'lucide-react';
 import { useRouter, useParams } from "next/navigation";
 import React, { useState, useMemo, useCallback } from "react";
 import { ProposalBadge } from "../ProposalBadge";
@@ -11,8 +11,6 @@ import { useMutateDeleteProposal } from "../../api/useMutateDeleteProposal";
 import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
 import { AttachmentIconDropdown } from "../AttachmentIconDropdown/AttachmentIconDropdown";
 import { downloadProposalAttachments } from '@/src/shared/utils/proposal-download-utils';
-import { useFetchProposalMetadata } from '@/src/features/capex/proposals/api/useFetchProposalMetadata';
-import { useMetadataFilters } from '@synteraiq/design-system';
 import { useProposalIQ } from '@/src/capex/providers/ProposalIQContext';
 
 interface ProposalsListProps {
@@ -50,31 +48,11 @@ export function ProposalsList({
   // Ensure proposals is always an array
   const safeProposals = Array.isArray(proposals) ? proposals : [];
 
-  // Get filter state from context (API-driven filters)
-  const { filterValues, handleFilterChange, setSearchQuery, searchQuery: contextSearchQuery, totalCount: contextTotalCount } = useProposalIQ();
-  
-  // Use search query from context (synced with API)
-  const searchQuery = contextSearchQuery;
+  // Get search query from context
+  const { setSearchQuery, searchQuery, totalCount: contextTotalCount } = useProposalIQ();
 
-  // Fetch metadata for filter options (has all departments, statuses, etc.)
-  const { data: metadata } = useFetchProposalMetadata({
-    playbookSlug,
-    workspaceSlug,
-  });
-
-  // Generate filter configs from metadata
-  const filterConfigs = useMetadataFilters(metadata);
-
-  // All filtering is backend-driven now, so use proposals directly from props (already filtered)
-  // Clear all filters
-  const clearFilters = useCallback(() => {
-    setSearchQuery('');
-    handleFilterChange('departments', 'all');
-    handleFilterChange('statuses', 'all');
-    handleFilterChange('priorities', 'all');
-    handleFilterChange('categories', 'all');
-    handleFilterChange('cross_util_types', 'all');
-  }, [setSearchQuery, handleFilterChange]);
+  // Use total count from context
+  const totalCount = contextTotalCount || safeProposals.length;
 
   // Infinite scroll state (Linear-style)
   const [itemsToShow, setItemsToShow] = useState<number>(50);
@@ -85,7 +63,6 @@ export function ProposalsList({
   }, [safeProposals, itemsToShow]);
 
   const hasMore = displayedProposals.length < safeProposals.length;
-  const totalCount = contextTotalCount || safeProposals.length;
 
   const handleNavigateToApproval = (proposalId: string) => {
     // Navigate to approvals page within playbook context
@@ -353,63 +330,58 @@ export function ProposalsList({
 
   return (
     <div className="space-y-3">
-      {/* Filter Bar + Action Buttons - Same Row */}
-      {(metadata || additionalActions) && (
-        <div className="flex items-center gap-3">
-          {/* Filter Bar - Takes up remaining space */}
-          {metadata && (
-            <div className="flex-1 min-w-0">
-              <IQFilterBar
-                searchQuery={searchQuery}
-                onSearchChange={setSearchQuery}
-                filters={filterConfigs}
-                filterValues={filterValues}
-                onFilterChange={handleFilterChange}
-                data={safeProposals}
-                filteredCount={safeProposals.length}
-                totalCount={totalCount}
-              />
-            </div>
-          )}
-          {/* Action Buttons - On the right */}
-          {additionalActions && (
-            <div className="flex-shrink-0 flex items-center gap-2">
-              {additionalActions}
-            </div>
+      {/* Unified Toolbar: Search + Actions */}
+      <div className="flex items-center gap-3 mb-4">
+        {/* Search Bar - takes remaining space */}
+        <div className="relative flex-1 min-w-0">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search proposals..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-10 h-9"
+          />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <X className="h-4 w-4" />
+            </button>
           )}
         </div>
-      )}
+
+        {/* Action Buttons */}
+        {additionalActions && (
+          <div className="flex-shrink-0 flex items-center gap-2">
+            {additionalActions}
+          </div>
+        )}
+      </div>
 
       {/* Empty State */}
       {safeProposals.length === 0 ? (
         <div className="p-16 text-center">
           <FileText className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
           <h3 className={`${linearTokens.text.body.primary} mb-2`}>
-            No proposals yet
+            {searchQuery ? 'No proposals found' : 'No proposals yet'}
           </h3>
           <p className={linearTokens.text.body.secondary}>
-            Create your first proposal to get started
+            {searchQuery ? 'Try adjusting your search query' : 'Create your first proposal to get started'}
           </p>
+          {searchQuery && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setSearchQuery('')}
+              className="mt-3 h-7 text-xs"
+            >
+              Clear search
+            </Button>
+          )}
         </div>
       ) : (
         <>
-          {/* Empty State for Filtered Results */}
-          {safeProposals.length === 0 && totalCount > 0 && (
-            <div className="flex items-center justify-center py-12 border border-border/40 rounded-lg bg-background">
-              <div className="text-center">
-                <div className="text-sm font-medium text-foreground mb-1">No proposals match your filters</div>
-                <div className="text-xs text-muted-foreground mb-3">Try adjusting your search or filter criteria</div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={clearFilters}
-                  className="h-7 text-xs"
-                >
-                  Clear all filters
-                </Button>
-              </div>
-            </div>
-          )}
 
           {/* Proposals Table */}
           {safeProposals.length > 0 && (

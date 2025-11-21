@@ -9,11 +9,9 @@ import { useProjectIQ } from '@/src/capex/providers/ProjectIQContext';
 import { ProjectDetailsTabWrapper } from '../sidebars/ProjectDetailsTabWrapper';
 import { ProjectInsightsSidebar } from '../sidebars/ProjectInsightsSidebar';
 import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
-import { Button, IQFilterBar, useMetadataFilters } from '@synteraiq/design-system';
-import { List, Table, Download, Loader2 } from 'lucide-react';
+import { Button, Input } from '@synteraiq/design-system';
+import { List, Table, Download, Loader2, Search, X } from 'lucide-react';
 import { useParams } from 'next/navigation';
-import { useFetchAOPProjectMetadata } from '@/src/features/capex/projects/api/useFetchAOPProjectMetadata';
-import { useFetchDepartments } from '@/src/features/shared/departments/api/useFetchDepartments';
 import { fetchClient } from '@/src/shared/utils/api-client';
 import type { AopProject } from '@/src/features/capex/projects/model/types';
 import { toast } from 'sonner';
@@ -42,37 +40,9 @@ export const ProjectListViewComponent = () => {
         pageSize,
         handlePageChange,
         handlePageSizeChange,
-        filterValues,
-        handleFilterChange,
         setSearchQuery,
         searchQuery,
     } = useProjectIQ();
-
-    // Fetch departments to get department ID for export
-    const { data: departmentsResponse } = useFetchDepartments({ page_size: 100 });
-    const departments = departmentsResponse?.items || [];
-
-    // Map department name to ID for export
-    const departmentId = React.useMemo(() => {
-        if (filterValues.departments === 'all' || !departments.length) {
-            return undefined;
-        }
-        const dept = departments.find((d: any) => {
-            const name = d.name || (d as any).department_name;
-            return name === filterValues.departments;
-        });
-        return dept?.id || undefined;
-    }, [filterValues.departments, departments]);
-
-    // Fetch metadata for filter options
-    const { data: metadata } = useFetchAOPProjectMetadata({
-        playbookSlug,
-        workspaceSlug,
-    });
-
-    // Generate filter configs from metadata (exclude statuses and types per UI requirements)
-    const allFilterConfigs = useMetadataFilters(metadata);
-    const filterConfigs = allFilterConfigs.filter(f => f.key !== 'statuses' && f.key !== 'types');
 
     // Get rich quick actions for Project IQ filtered by permissions
     const quickActions = useFilteredQuickActions('project');
@@ -119,20 +89,6 @@ export const ProjectListViewComponent = () => {
 
                 if (searchQuery) {
                     searchParams.set('search_term', searchQuery);
-                }
-
-                // Add current filters
-                if (filterValues.statuses && filterValues.statuses !== 'all') {
-                    searchParams.set('status', filterValues.statuses);
-                }
-                if (filterValues.types && filterValues.types !== 'all') {
-                    searchParams.set('type', filterValues.types);
-                }
-                if (filterValues.priorities && filterValues.priorities !== 'all') {
-                    searchParams.set('priority', filterValues.priorities);
-                }
-                if (departmentId) {
-                    searchParams.set('department_id', departmentId);
                 }
 
                 searchParams.set('page', batch.toString());
@@ -298,26 +254,29 @@ export const ProjectListViewComponent = () => {
                 { id: 'details', label: 'Details', component: <ProjectDetailsTabWrapper /> },
             ]}
         >
-            {/* Unified Toolbar: Filter Bar + View Toggle + Actions - All on Same Row */}
+            {/* Unified Toolbar: Search + View Toggle + Actions */}
             <div className="flex items-center gap-3 mb-4">
-                {/* Filter Bar - Takes up remaining space */}
-                {metadata && (
-                    <div className="flex-1 min-w-0">
-                        <IQFilterBar
-                            searchQuery={searchQuery}
-                            onSearchChange={setSearchQuery}
-                            filters={filterConfigs}
-                            filterValues={filterValues}
-                            onFilterChange={handleFilterChange}
-                            data={projects}
-                            filteredCount={projects.length}
-                            totalCount={totalCount}
-                        />
-                    </div>
-                )}
+                {/* Search Bar - takes remaining space */}
+                <div className="relative flex-1 min-w-0">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                        placeholder="Search by Project No, Name, or Department..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="pl-10 h-9"
+                    />
+                    {searchQuery && (
+                        <button
+                            onClick={() => setSearchQuery('')}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                            <X className="h-4 w-4" />
+                        </button>
+                    )}
+                </div>
 
-                {/* View Toggle - Middle */}
-                <div className="flex-shrink-0 flex items-center gap-1 p-0.5 bg-muted/50 rounded-md border border-border/40">
+                {/* View Toggle */}
+                <div className="flex items-center gap-1 p-0.5 bg-muted/50 rounded-md border border-border/40">
                     <Button
                         variant={viewMode === 'list' ? 'default' : 'ghost'}
                         size="sm"
@@ -338,28 +297,26 @@ export const ProjectListViewComponent = () => {
                     </Button>
                 </div>
 
-                {/* Export Button - On the right */}
-                <div className="flex-shrink-0 flex items-center gap-2">
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={handleExport}
-                        disabled={isExporting || totalCount === 0}
-                        className="h-8 px-3 text-xs border-border/60 hover:bg-muted/50"
-                    >
-                        {isExporting ? (
-                            <>
-                                <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
-                                Exporting...
-                            </>
-                        ) : (
-                            <>
-                                <Download className="h-3.5 w-3.5 mr-1.5" />
-                                Export Excel
-                            </>
-                        )}
-                    </Button>
-                </div>
+                {/* Export Button */}
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleExport}
+                    disabled={isExporting || totalCount === 0}
+                    className="h-8 px-3 text-xs border-border/60 hover:bg-muted/50"
+                >
+                    {isExporting ? (
+                        <>
+                            <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+                            Exporting...
+                        </>
+                    ) : (
+                        <>
+                            <Download className="h-3.5 w-3.5 mr-1.5" />
+                            Export
+                        </>
+                    )}
+                </Button>
             </div>
 
             {/* Conditional Render */}

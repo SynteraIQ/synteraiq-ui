@@ -33,3 +33,4 @@ export function MentionChip({ mention, onRemove, className }: MentionChipProps) 
   )
 }
 
+

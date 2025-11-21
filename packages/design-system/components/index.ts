@@ -124,3 +124,5 @@ export { ActionBar } from './chat/ActionBar';
 export type { ActionBarProps, ActionConfig } from './chat/ActionBar/ActionBar';
 export { ChatInput as AdvancedChatInput } from './chat/ChatInput';
 export type { ChatInputProps as AdvancedChatInputProps, ModelOption } from './chat/ChatInput/ChatInput';
+export { FloatingChatButton } from './chat/FloatingChatButton';
+export type { FloatingChatButtonProps } from './chat/FloatingChatButton';

@@ -2,8 +2,21 @@ export interface AopProjectYear {
   fiscal_year: number;
   planned: number;
   approved: number;
-  actuals: number;
+  actuals_till_date: number;
   likely: number;
+  balance?: number;
+  upload_unit?: string;
+  available_budget?: number;
+  allocated_amount?: number;
+  reserved?: number;
+  // Display fields from backend
+  planned_display?: string;
+  approved_display?: string;
+  actuals_till_date_display?: string;
+  likely_display?: string;
+  available_budget_display?: string;
+  reserved_display?: string;
+  allocated_display?: string;
 }
 
 export interface AopProject {
@@ -39,6 +52,7 @@ export interface AopProject {
   total_actuals?: number;
   total_actuals_display?: string; // Formatted actuals display
   total_approved?: number;
+  total_approved_display?: string;
   balance?: number; // Remaining balance
 
   // Budget breakdown fields (NEW)

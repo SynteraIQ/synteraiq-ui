@@ -18,14 +18,15 @@ import type { PlaybookSubNavTab } from '@synteraiq/design-system';
  *
  * Phase 1: Setup & Planning
  * - Approval Chains: Configure DOP (Delegation of Power)
- * - AOP: Import Annual Operating Plan + Manage Projects (MERGED)
+ * - AOP: Upload Annual Operating Plan data
+ * - Projects: View and manage all projects
+ * - Budget: Monitor spend vs. plan
  *
  * Phase 2: Workflow
  * - Proposals: Create funding requests
  * - Approvals: Approve/track proposals
  *
  * Phase 3: Tracking & Optimization
- * - Budget: Monitor spend vs. plan
  * - Cross-Utilization: Share assets across organization
  */
 export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
@@ -51,6 +52,20 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
     type: 'link'
     // READ permissions removed - all authenticated users can view
   },
+  {
+    id: 'projects',
+    label: 'Projects',
+    route: '/projects',
+    type: 'link'
+    // READ permissions removed - all authenticated users can view
+  },
+  {
+    id: 'budget',
+    label: 'Budget',
+    route: '/budget',
+    type: 'link'
+    // READ permissions removed - all authenticated users can view
+  },
   // Workflow
   {
     id: 'proposals',
@@ -67,13 +82,6 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
     // READ permissions removed - all authenticated users can view
   },
   // Tracking & Optimization
-  {
-    id: 'budget',
-    label: 'Budget',
-    route: '/budget',
-    type: 'link'
-    // READ permissions removed - all authenticated users can view
-  },
   {
     id: 'cross-utilization',
     label: 'Cross-Utilization',

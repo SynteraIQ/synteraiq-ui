@@ -26,7 +26,6 @@ import { LeftNavErrorBoundary } from './components/LeftNavErrorBoundary';
 
 // Import utilities
 import { getHoverClass, getFocusClass } from './utils/animations';
-import { getPlaybookSubMenuTabs } from '@/src/config/playbook-navigation';
 
 function LeftNavInner() {
   const { hasPermissions } = usePermissions();

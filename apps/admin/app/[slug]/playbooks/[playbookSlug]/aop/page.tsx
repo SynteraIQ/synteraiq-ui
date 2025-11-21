@@ -3,23 +3,30 @@
 import { IQPanelWrapper } from '@/src/shared/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { AopIQProvider } from '@/src/capex/providers/AopIQContext';
-import { ProjectIQProvider } from '@/src/capex/providers/ProjectIQContext';
-import { AopMergedView } from './views/AopMergedView';
+import { AopListView } from './views/AopListView';
 
+/**
+ * AOP Management Page
+ *
+ * Focus: Annual Operating Plan upload and management
+ * - Upload AOP files (Excel/CSV)
+ * - View upload history
+ * - AOP insights and analytics
+ *
+ * For viewing projects, use /projects page instead
+ */
 export default function AOPIQPage() {
   const views: IQPanelViewType[] = [
     {
-      id: 'aop-projects',
-      mainComponent: <AopMergedView />,
+      id: 'aop-uploads',
+      mainComponent: <AopListView />,
     },
   ];
 
   return (
     <IQPanelWrapper>
       <AopIQProvider>
-        <ProjectIQProvider>
-          <IQPanel views={views} />
-        </ProjectIQProvider>
+        <IQPanel views={views} />
       </AopIQProvider>
     </IQPanelWrapper>
   );

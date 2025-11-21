@@ -1,7 +1,6 @@
 import { AopProject } from '@/src/features/capex/projects/model/types';
 
 import { Badge, getStatusBadgeVariant, type SemanticStatus, linearTokens, LinearTable, LinearTableColumn, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Pagination } from "@synteraiq/design-system";
-import type { RowChatContext } from '@synteraiq/design-system';
 import { FolderOpen, MoreVertical, FileText, Edit2 } from 'lucide-react';
 import React, { useState, useMemo, useCallback } from 'react';
 import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
@@ -66,35 +65,6 @@ export function ProjectList({
     handleFilterChange('departments', 'all');
     handleFilterChange('priorities', 'all');
   }, [setSearchQuery, handleFilterChange]);
-
-
-  const buildProjectRowChatContext = (project: AopProject): RowChatContext | null => {
-    const contextId = project.id || project.project_no;
-    if (!contextId) {
-      return null;
-    }
-
-    const statusLabel = project.statusLabel || project.status;
-    const subtitle = [project.department_name || project.department, statusLabel].filter(Boolean).join(' • ') || undefined;
-
-    return {
-      contextType: 'project',
-      contextId: String(contextId),
-      title: project.name || project.project_no || 'Project',
-      subtitle,
-      metadata: {
-        project_id: project.id,
-        project_no: project.project_no,
-        status: statusLabel,
-        type: project.type,
-        department: project.department_name || project.department,
-        planned: project.total_budget_display || project.budgetDisplay,
-        allocated: project.total_allocated_display,
-        reserved: project.total_reserved_display,
-        available: project.total_available_display,
-      },
-    };
-  };
 
   const columns: LinearTableColumn<AopProject>[] = [
     {
@@ -344,10 +314,6 @@ export function ProjectList({
             sortOrder={sortOrder}
             onSort={onSort}
             renderRowActions={renderRowActions}
-            rowChat={{
-              title: 'Chat about this project',
-              getContext: (project) => buildProjectRowChatContext(project),
-            }}
           />
 
           {/* Pagination Controls */}

@@ -1,5 +1,5 @@
 import React, { useRef, useState, useCallback, useEffect } from 'react'
-import { Send, Square, Sparkles, ChevronDown, Paperclip } from 'lucide-react'
+import { Send, Square, ChevronDown } from 'lucide-react'
 import { AutoExpandTextarea } from '../AutoExpandTextarea'
 import { MentionChip } from '../MentionSystem/MentionChip'
 import { MentionDropdown } from '../MentionSystem/MentionDropdown'
@@ -16,7 +16,7 @@ export interface ModelOption {
 
 export interface ChatInputProps {
   value: string
-  onChange: (value: string) => void
+  onChange: (value: string, cursorPosition?: number) => void
   onSubmit: () => void
   onStop?: () => void
   placeholder?: string
@@ -108,18 +108,42 @@ export function ChatInput({
   
   // Handle keyboard shortcuts
   const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    // Cmd/Ctrl + Enter to submit
-    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+    // If autocomplete is shown, handle navigation keys
+    if (showMentionAutocomplete) {
+      if (e.key === 'Enter') {
+        e.preventDefault()
+        onMentionSelect?.(selectedMentionIndex)
+        return
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onMentionAutocompleteClose?.()
+        return
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault()
+        // Handle up arrow if needed
+        return
+      }
+      if (e.key === 'ArrowDown') {
+        e.preventDefault()
+        // Handle down arrow if needed
+        return
+      }
+    }
+    
+    // Enter to submit (unless Shift is held for new line)
+    if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
       handleSubmit()
     }
     
-    // Escape to close autocomplete
-    if (e.key === 'Escape' && showMentionAutocomplete) {
+    // Cmd/Ctrl + Enter also submits (alternative)
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
       e.preventDefault()
-      onMentionAutocompleteClose?.()
+      handleSubmit()
     }
-  }, [handleSubmit, showMentionAutocomplete, onMentionAutocompleteClose])
+  }, [handleSubmit, showMentionAutocomplete, onMentionAutocompleteClose, onMentionSelect, selectedMentionIndex])
   
   // Close model dropdown when clicking outside
   useEffect(() => {
@@ -169,34 +193,8 @@ export function ChatInput({
         
         {/* Bottom controls bar - Always fixed at bottom */}
         <div className={styles.bottomControls}>
-          {/* Left side - Attachment */}
+          {/* Left side - Model selector */}
           <div className={styles.leftControls}>
-            {onAttachmentClick && (
-              <button
-                className={styles.attachmentButton}
-                onClick={onAttachmentClick}
-                disabled={disabled}
-                aria-label="Attach file"
-              >
-                <Paperclip className={styles.attachmentIcon} />
-              </button>
-            )}
-          </div>
-          
-          {/* Right side - Improve, Model, Send */}
-          <div className={styles.rightControls}>
-            {/* Improve toggle */}
-            {onImproveToggle && (
-              <button
-                className={`${styles.improveToggle} ${improveEnabled ? styles.active : ''}`}
-                onClick={() => onImproveToggle(!improveEnabled)}
-                disabled={disabled}
-              >
-                <Sparkles className={styles.improveIcon} />
-                <span>Improve</span>
-              </button>
-            )}
-            
             {/* Model selector */}
             {models.length > 0 && onModelChange && (
               <div className={styles.modelSelector} ref={modelDropdownRef}>
@@ -230,7 +228,10 @@ export function ChatInput({
                 )}
               </div>
             )}
-            
+          </div>
+          
+          {/* Right side - Send button */}
+          <div className={styles.rightControls}>
             {/* Send/Stop button */}
             <button
               className={`${styles.sendButton} ${isLoading ? styles.loading : ''}`}

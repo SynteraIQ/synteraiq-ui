@@ -194,7 +194,9 @@ function MyChat() {
 
 ## Keyboard Shortcuts
 
-- **Cmd/Ctrl + Enter** - Submit message
+- **Enter** - Submit message
+- **Shift + Enter** - New line
+- **Cmd/Ctrl + Enter** - Submit message (alternative)
 - **Escape** - Close autocomplete dropdown
 - **Arrow Up/Down** - Navigate autocomplete (when using `useMentions`)
 - **Enter** - Select autocomplete item (when using `useMentions`)

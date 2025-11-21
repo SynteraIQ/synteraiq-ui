@@ -4,7 +4,7 @@ import styles from './AutoExpandTextarea.module.css'
 
 export interface AutoExpandTextareaProps {
   value: string
-  onChange: (value: string) => void
+  onChange: (value: string, cursorPosition?: number) => void
   onKeyDown?: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void
   placeholder?: string
   disabled?: boolean
@@ -40,7 +40,7 @@ export const AutoExpandTextarea = forwardRef<HTMLTextAreaElement, AutoExpandText
       <textarea
         ref={textareaRef}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => onChange(e.target.value, e.target.selectionStart)}
         onKeyDown={onKeyDown}
         placeholder={placeholder}
         disabled={disabled}

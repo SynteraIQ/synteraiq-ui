@@ -40,6 +40,7 @@ export function useMentions(options: UseMentionsOptions = {}): UseMentionsResult
   const [autocompleteLoading, setAutocompleteLoading] = useState(false)
   const [selectedIndex, setSelectedIndex] = useState(0)
 
+
   const addMention = useCallback((mention: AnyMention) => {
     setMentions(prev => {
       // Prevent duplicates
@@ -74,21 +75,21 @@ export function useMentions(options: UseMentionsOptions = {}): UseMentionsResult
     const lastAtIndex = textBeforeCursor.lastIndexOf('@')
 
     if (lastAtIndex === -1) {
-      closeAutocomplete()
+      setShowAutocomplete(false)
       return
     }
 
     // Check if there's a space after the @ (which would end the mention)
     const textAfterAt = textBeforeCursor.substring(lastAtIndex + 1)
     if (textAfterAt.includes(' ')) {
-      closeAutocomplete()
+      setShowAutocomplete(false)
       return
     }
 
     // Check if @ is at start or preceded by space
     const charBeforeAt = lastAtIndex > 0 ? textBeforeCursor[lastAtIndex - 1] : ' '
     if (charBeforeAt !== ' ' && lastAtIndex !== 0) {
-      closeAutocomplete()
+      setShowAutocomplete(false)
       return
     }
 
@@ -97,13 +98,15 @@ export function useMentions(options: UseMentionsOptions = {}): UseMentionsResult
     setAutocompleteQuery(query)
     setShowAutocomplete(true)
     setSelectedIndex(0)
-  }, [closeAutocomplete])
+  }, [])
 
   /**
    * Search for mentions when query changes
    */
   useEffect(() => {
-    if (!showAutocomplete || !onSearch) return
+    if (!showAutocomplete || !onSearch) {
+      return
+    }
 
     const search = async () => {
       setAutocompleteLoading(true)

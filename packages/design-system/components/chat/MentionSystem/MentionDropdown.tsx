@@ -53,12 +53,21 @@ export function MentionDropdown({
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        console.log('🖱️ Click outside detected, closing dropdown')
         onClose()
       }
     }
 
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    // Add a small delay before enabling click-outside detection
+    // This prevents the dropdown from closing immediately after opening
+    const timer = setTimeout(() => {
+      document.addEventListener('mousedown', handleClickOutside)
+    }, 100)
+
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
   }, [onClose])
 
   if (!results.length && !loading) {

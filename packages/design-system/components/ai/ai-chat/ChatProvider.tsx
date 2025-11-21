@@ -438,15 +438,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     const newId = generateConversationId();
     const now = new Date().toISOString();
     const displayTitle = title?.trim() ? title.trim() : 'New chat';
-    
-    // Store page_path in metadata for page-scoped filtering
-    // Row-level chats (with context) don't need page_path filtering
-    const metadata = context?.metadata ? { ...context.metadata } : {};
-    if (!context?.contextType && typeof window !== 'undefined') {
-      metadata.page_path = window.location.pathname;
-      metadata.page_type = _derivePageType(window.location.pathname);
-    }
-    
+
     const conversation: StoredConversation = {
       id: newId,
       title: displayTitle,
@@ -457,7 +449,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
       contextId: context?.contextId,
       contextLabel: context?.title,
       contextSubtitle: context?.subtitle,
-      contextMetadata: Object.keys(metadata).length > 0 ? metadata : undefined,
+      contextMetadata: context?.metadata,
     };
 
     setConversations(prev => {
@@ -468,8 +460,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     setActiveConversationId(newId);
     persistActiveConversation(newId);
     setMessages([]);
-    // Clear sessionId to force backend to create a new page-scoped session
-    // The backend will use page_path from context to scope the new session
+    // Clear sessionId to force backend to create a new conversation on next send
     setSessionId(undefined);
     setError(null);
     // Only set rowContext if explicitly provided (for row-level chats)
@@ -624,33 +615,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
   }, [persistConversations]);
 
   const conversationSummaries = useMemo<ConversationSummary[]>(() => {
-    const currentPagePath = typeof window !== 'undefined' ? window.location.pathname : null;
-    
     return Object.values(conversations)
-      .filter((conversation) => {
-        // Row-level conversations (with contextType and contextId) are always shown
-        // They are scoped by context, not by page
-        if (conversation.contextType && conversation.contextId) {
-          return true;
-        }
-        
-        // Page-level conversations: filter by current page_path
-        const storedPagePath = conversation.contextMetadata?.page_path as string | undefined;
-        if (storedPagePath && currentPagePath) {
-          return storedPagePath === currentPagePath;
-        }
-        
-        // Legacy conversations without page_path: only show if on same page
-        // (fallback for conversations created before page scoping was added)
-        if (!storedPagePath && currentPagePath) {
-          // For now, show all legacy conversations to avoid hiding user data
-          // In the future, we might want to filter these out or migrate them
-          return true;
-        }
-        
-        // If no current page path, show all (fallback)
-        return true;
-      })
       .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
       .map(({ id, title, updatedAt, lastMessage, contextType, contextId, contextLabel }) => ({
         id,

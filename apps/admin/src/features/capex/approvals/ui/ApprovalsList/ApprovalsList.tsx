@@ -8,7 +8,7 @@ import { ProposalBadge } from "@/src/features/capex/proposals/ui/ProposalBadge";
 import { ProposalButton } from "@/src/features/capex/proposals/ui/ProposalButton";
 import { AttachmentIconDropdown } from "@/src/features/capex/proposals/ui/AttachmentIconDropdown/AttachmentIconDropdown";
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
-import { Button, When, linearTokens, LinearTable, LinearTableColumn } from "@synteraiq/design-system";
+import { Button, When, linearTokens, LinearTable, LinearTableColumn, Pagination } from "@synteraiq/design-system";
 import type { RowChatContext } from "@synteraiq/design-system";
 import { Check, X, Pause, FileText, Info } from 'lucide-react';
 import { downloadProposalAttachments } from '@/src/shared/utils/proposal-download-utils';
@@ -25,6 +25,12 @@ interface ApprovalsListProps {
   showOnlyMyApprovals?: boolean;
   onToggleMyApprovals?: (show: boolean) => void;
   additionalActions?: React.ReactNode;
+  totalCount?: number;
+  currentPage?: number;
+  totalPages?: number;
+  pageSize?: number;
+  onPageChange?: (page: number) => void;
+  onPageSizeChange?: (pageSize: number) => void;
 }
 
 export function ApprovalsList({
@@ -36,7 +42,13 @@ export function ApprovalsList({
   onAskAboutApproval,
   showOnlyMyApprovals = true,
   onToggleMyApprovals,
-  additionalActions
+  additionalActions,
+  totalCount = 0,
+  currentPage = 1,
+  totalPages = 1,
+  pageSize = 10,
+  onPageChange,
+  onPageSizeChange,
 }: ApprovalsListProps) {
   const router = useRouter();
   const params = useParams();
@@ -50,16 +62,8 @@ export function ApprovalsList({
   // Ensure approvals is always an array
   const safeApprovals = Array.isArray(approvals) ? approvals : [];
 
-  // Infinite scroll state (Linear-style)
-  const [itemsToShow, setItemsToShow] = useState<number>(50);
-
-  // Infinite scroll
-  const displayedApprovals = useMemo(() => {
-    return safeApprovals.slice(0, itemsToShow);
-  }, [safeApprovals, itemsToShow]);
-
-  const hasMore = displayedApprovals.length < safeApprovals.length;
-  const totalCount = safeApprovals.length;
+  // Use approvals directly (pagination handled by backend)
+  const displayedApprovals = safeApprovals;
 
   const handleAction = (approval: Approval, action: ApprovalAction) => {
     onHandleAction?.(approval, action);
@@ -227,25 +231,17 @@ export function ApprovalsList({
             }}
           />
 
-          {/* Load More Button */}
-          {hasMore && (
-            <div className="flex justify-center py-4">
-              <Button
-                variant="outline"
-                onClick={() => setItemsToShow(prev => prev + 50)}
-                className="h-9 text-sm"
-              >
-                Load more ({safeApprovals.length - displayedApprovals.length} remaining)
-              </Button>
-            </div>
+          {/* Pagination Footer */}
+          {onPageChange && onPageSizeChange && (
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              pageSize={pageSize}
+              totalCount={totalCount}
+              onPageChange={onPageChange}
+              onPageSizeChange={onPageSizeChange}
+            />
           )}
-
-          {/* Summary */}
-          <div className="flex justify-center">
-            <span className={linearTokens.text.body.small}>
-              Showing {displayedApprovals.length} of {totalCount} approvals
-            </span>
-          </div>
         </>
       )}
     </div>

@@ -55,7 +55,9 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const [fiscalYear, setFiscalYear] = useState<string>(getCurrentFiscalYear());
-  
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
   // Filter state (keys must match useMetadataFilters: departments, statuses, priorities, categories, cross_util_types)
   const [filterValues, setFilterValues] = useState<Record<string, string>>({
     departments: 'all',
@@ -77,6 +79,11 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
 
   // Debounce search query
   const debouncedSearch = useDebounce(searchQuery, 300);
+
+  // Reset to page 1 when search or filters change
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearch, filterValues]);
 
   // Map filter values to API parameters
   // Department: convert name to ID using departments API
@@ -109,10 +116,10 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     };
   }, [filterValues.statuses, filterValues.priorities, filterValues.categories, filterValues.cross_util_types, departmentId]);
 
-  // Fetch proposals with all filters (backend-driven)
+  // Fetch proposals with all filters and pagination (backend-driven)
   const { data: proposalsResponse, isLoading } = useFetchCapexProposals({
-    page: 1,
-    page_size: 100,
+    page: currentPage,
+    page_size: pageSize,
     search_term: debouncedSearch,
     status: apiFilters.status,
     priority: apiFilters.priority,
@@ -174,6 +181,15 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     setActiveFilter(filter);
   }, []);
 
+  const handlePageChange = useCallback((page: number) => {
+    setCurrentPage(page);
+  }, []);
+
+  const handlePageSizeChange = useCallback((size: number) => {
+    setPageSize(size);
+    setCurrentPage(1); // Reset to first page when changing page size
+  }, []);
+
   // Memoize the context value to prevent unnecessary re-renders
   const value: ProposalIQContextType = useMemo(() => ({
     proposals: proposals,
@@ -194,12 +210,12 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     // Filter state for IQFilterBar
     filterValues,
     handleFilterChange,
-    // Pagination (client-side - all data fetched)
-    currentPage: 1,
-    totalPages: 1,
-    pageSize: 100,
-    handlePageChange: () => {}, // No-op for now
-    handlePageSizeChange: () => {}, // No-op for now
+    // Pagination (backend-driven)
+    currentPage,
+    totalPages: proposalsResponse?.total_pages || 1,
+    pageSize,
+    handlePageChange,
+    handlePageSizeChange,
   }), [
     proposals,
     filteredProposals,
@@ -215,6 +231,11 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     handleFilterChange,
     filterValues,
     fiscalYear,
+    currentPage,
+    pageSize,
+    proposalsResponse?.total_pages,
+    handlePageChange,
+    handlePageSizeChange,
   ]);
 
   return (

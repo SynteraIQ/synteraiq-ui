@@ -18,6 +18,9 @@ interface ApprovalIQContextType {
   paginatedApprovals: Approval[];
   selectedApproval: Approval | null;
   totalCount: number;
+  currentPage: number;
+  totalPages: number;
+  pageSize: number;
   isLoading: boolean;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
@@ -30,6 +33,8 @@ interface ApprovalIQContextType {
   handleApprovalAction: (approval: Approval, action: ApprovalAction) => void;
   handleDetailsTabClick: () => void;
   setSelectedApproval: (approval: Approval | null) => void;
+  handlePageChange: (page: number) => void;
+  handlePageSizeChange: (pageSize: number) => void;
   // Filter state for IQFilterBar
   filterValues: Record<string, string>;
   handleFilterChange: (key: string, value: string) => void;
@@ -50,6 +55,8 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const [showOnlyMyApprovals, setShowOnlyMyApprovals] = useState(true); // Default to showing only my approvals
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   // Filter state (keys must match useMetadataFilters: departments, statuses, priorities, categories, cross_util_types)
   const [filterValues, setFilterValues] = useState<Record<string, string>>({
@@ -72,6 +79,11 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
 
   // Debounce search query
   const debouncedSearch = useDebounce(searchQuery, 300);
+
+  // Reset to page 1 when search, filters, or showOnlyMyApprovals changes
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearch, filterValues, showOnlyMyApprovals]);
 
   // Map filter values to API parameters
   // Department: convert name to ID using departments API
@@ -104,10 +116,10 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     };
   }, [filterValues.statuses, filterValues.priorities, filterValues.categories, filterValues.cross_util_types, departmentId]);
 
-  // Fetch approvals with all filters (backend-driven)
+  // Fetch approvals with all filters and pagination (backend-driven)
   const { data: approvalsResponse, isLoading: isLoadingFetch, refetch } = useApprovalList({
-    page: 1,
-    page_size: 100,
+    page: currentPage,
+    page_size: pageSize,
     search: debouncedSearch,
     my_approvals: showOnlyMyApprovals,
     status: apiFilters.status,
@@ -159,6 +171,15 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     // Don't reset page when filtering - keep current page if possible
   }, []);
 
+  const handlePageChange = useCallback((page: number) => {
+    setCurrentPage(page);
+  }, []);
+
+  const handlePageSizeChange = useCallback((size: number) => {
+    setPageSize(size);
+    setCurrentPage(1); // Reset to first page when changing page size
+  }, []);
+
   const handleApprovalAction = useCallback(async (approval: Approval, action: ApprovalAction) => {
     // For reject and hold actions, show the reason form
     if (action === ApprovalActions.REJECT || action === ApprovalActions.HOLD || action === ApprovalActions.RELEASE) {
@@ -204,6 +225,9 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     paginatedApprovals: filteredApprovals, // Use filtered approvals
     selectedApproval: iqState.selectedItem,
     totalCount,
+    currentPage,
+    totalPages: approvalsResponse?.total_pages || 1,
+    pageSize,
     isLoading: iqState.isLoading,
     searchQuery,
     setSearchQuery: handleSearchChange,
@@ -216,6 +240,8 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     handleApprovalAction,
     handleDetailsTabClick: iqState.handleDetailsTabClick,
     setSelectedApproval: iqState.setSelectedItem,
+    handlePageChange,
+    handlePageSizeChange,
     // Filter state for IQFilterBar
     filterValues,
     handleFilterChange,
@@ -228,12 +254,17 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     iqState.handleDetailsTabClick,
     iqState.setSelectedItem,
     totalCount,
+    currentPage,
+    pageSize,
+    approvalsResponse?.total_pages,
     searchQuery,
     handleSearchChange,
     activeFilter,
     handleActiveFilterChange,
     showOnlyMyApprovals,
     handleApprovalAction,
+    handlePageChange,
+    handlePageSizeChange,
     filterValues,
     handleFilterChange,
   ]);

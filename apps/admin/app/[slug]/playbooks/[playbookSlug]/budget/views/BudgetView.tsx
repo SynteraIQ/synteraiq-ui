@@ -2,21 +2,23 @@
 
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { BudgetAllocationsView } from './BudgetAllocationsView';
-import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
+import { BudgetIQProvider } from '@/src/capex/providers/BudgetIQContext';
 
 /**
- * Budget View - Unified budget tracking
+ * Budget View - Unified budget tracking with multi-year data
  *
  * Shows budget allocations and utilization across departments.
- * Simplified from previous two-tab design to single unified view.
+ * Supports both list and spreadsheet views with year columns.
  */
 export function BudgetViewComponent() {
   return (
-    <PlaybookIQPanelView
-      inputPlaceholder="Ask about budget allocations, utilization, or department spending..."
-    >
-      <BudgetAllocationsView />
-    </PlaybookIQPanelView>
+    <BudgetIQProvider>
+      <PlaybookIQPanelView
+        inputPlaceholder="Ask about budget allocations, utilization, or department spending..."
+      >
+        <BudgetAllocationsView />
+      </PlaybookIQPanelView>
+    </BudgetIQProvider>
   );
 }
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { Proposal, ProposalStatus } from "@/src/features/capex/proposals/model/types";
-import { Button, useChat, linearTokens, LinearTable, LinearTableColumn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Input } from "@synteraiq/design-system";
+import { Button, useChat, linearTokens, LinearTable, LinearTableColumn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Input, Pagination } from "@synteraiq/design-system";
 import { Edit2, FileSignature, FileText, MoreVertical, Trash2, Search, X } from 'lucide-react';
 import { useRouter, useParams } from "next/navigation";
 import React, { useState, useMemo, useCallback } from "react";
@@ -48,21 +48,23 @@ export function ProposalsList({
   // Ensure proposals is always an array
   const safeProposals = Array.isArray(proposals) ? proposals : [];
 
-  // Get search query from context
-  const { setSearchQuery, searchQuery, totalCount: contextTotalCount } = useProposalIQ();
+  // Get search query and pagination from context
+  const {
+    setSearchQuery,
+    searchQuery,
+    totalCount: contextTotalCount,
+    currentPage,
+    totalPages,
+    pageSize,
+    handlePageChange,
+    handlePageSizeChange,
+  } = useProposalIQ();
 
   // Use total count from context
   const totalCount = contextTotalCount || safeProposals.length;
 
-  // Infinite scroll state (Linear-style)
-  const [itemsToShow, setItemsToShow] = useState<number>(50);
-
-  // Infinite scroll on proposals (all filtering is backend-driven)
-  const displayedProposals = React.useMemo(() => {
-    return safeProposals.slice(0, itemsToShow);
-  }, [safeProposals, itemsToShow]);
-
-  const hasMore = displayedProposals.length < safeProposals.length;
+  // Use proposals directly (pagination handled by backend)
+  const displayedProposals = safeProposals;
 
   const handleNavigateToApproval = (proposalId: string) => {
     // Navigate to approvals page within playbook context
@@ -395,25 +397,15 @@ export function ProposalsList({
                 getItemId={(proposal) => proposal.id || `proposal-${proposal.proposal_no || 'unknown'}`}
               />
 
-              {/* Load More Button (Linear-style) */}
-              {hasMore && (
-                <div className="flex justify-center py-4">
-                  <Button
-                    variant="outline"
-                    onClick={() => setItemsToShow(prev => prev + 50)}
-                    className="h-9 text-sm"
-                  >
-                    Load more ({safeProposals.length - displayedProposals.length} remaining)
-                  </Button>
-                </div>
-              )}
-
-              {/* Summary */}
-              <div className="flex justify-center">
-                <span className={linearTokens.text.body.small}>
-                  Showing {displayedProposals.length} of {totalCount} proposals
-                </span>
-              </div>
+              {/* Pagination Footer */}
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                pageSize={pageSize}
+                totalCount={totalCount}
+                onPageChange={handlePageChange}
+                onPageSizeChange={handlePageSizeChange}
+              />
             </>
           )}
         </>

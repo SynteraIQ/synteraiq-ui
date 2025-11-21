@@ -25,6 +25,11 @@ export const ApprovalsListViewComponent = () => {
         setSearchQuery,
         searchQuery,
         totalCount,
+        currentPage,
+        totalPages,
+        pageSize,
+        handlePageChange,
+        handlePageSizeChange,
     } = useApprovalIQ();
 
     const handleAskAboutApproval = (approval: Approval) => {
@@ -103,6 +108,12 @@ export const ApprovalsListViewComponent = () => {
                 onAskAboutApproval={handleAskAboutApproval}
                 showOnlyMyApprovals={showOnlyMyApprovals}
                 onToggleMyApprovals={setShowOnlyMyApprovals}
+                totalCount={totalCount}
+                currentPage={currentPage}
+                totalPages={totalPages}
+                pageSize={pageSize}
+                onPageChange={handlePageChange}
+                onPageSizeChange={handlePageSizeChange}
             />
         </PlaybookIQPanelView>
     );

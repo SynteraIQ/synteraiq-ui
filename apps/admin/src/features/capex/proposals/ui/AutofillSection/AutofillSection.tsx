@@ -190,6 +190,10 @@ export function AutofillSection({
 
   const handleAcceptAll = useCallback(() => {
     onAcceptAll(suggestions);
+    // Change state to 'accepted' to hide the Accept All/Reject All buttons
+    setState('accepted');
+    // Collapse the autofill section after accepting all
+    setIsOpen(false);
   }, [suggestions, onAcceptAll]);
 
   const handleRejectAll = useCallback(() => {
@@ -208,6 +212,9 @@ export function AutofillSection({
   // Header badge text
   const getBadgeText = () => {
     if (state === 'extracting') return 'Analyzing documents...';
+    if (state === 'accepted' && extractionResult) {
+      return 'All accepted';
+    }
     if (state === 'complete' && extractionResult) {
       const confidence = Math.round(extractionResult.overall_confidence);
       return `${confidence}% confidence • ${suggestions.length} fields found`;
@@ -413,6 +420,61 @@ export function AutofillSection({
                     onClick={handleRegenerate}
                     disabled={disabled}
                     className="h-6 text-[11px] px-2 ml-auto"
+                  >
+                    <RotateCcw className="h-3 w-3 mr-1" />
+                    Regenerate
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* State: Accepted (after Accept All is clicked) */}
+            {state === 'accepted' && extractionResult && (
+              <div className="space-y-2.5">
+                <div className="space-y-1">
+                  <p className="text-[11px] text-green-600 flex items-center gap-1.5">
+                    <Check className="h-3.5 w-3.5" />
+                    All suggestions accepted! Fields have been filled.
+                  </p>
+
+                  {extractionResult.overall_confidence && (
+                    <p className="text-[10px] text-muted-foreground">
+                      Overall confidence: {Math.round(extractionResult.overall_confidence)}% • {suggestions.length} fields applied
+                    </p>
+                  )}
+                </div>
+
+                {/* Uploaded Files */}
+                {files.length > 0 && (
+                  <div>
+                    <p className="text-[11px] font-medium text-foreground mb-1.5">
+                      Processed {files.length} {files.length === 1 ? 'file' : 'files'}:
+                    </p>
+                    <div className="space-y-1">
+                      {files.map((file, index) => (
+                        <div
+                          key={`${file.name}-${index}`}
+                          className="flex items-center gap-2 text-[10px] text-muted-foreground bg-muted/20 rounded px-2 py-1"
+                        >
+                          <Check className="h-3 w-3 text-green-600 flex-shrink-0" />
+                          <span className="truncate">{file.name}</span>
+                          <span className="text-[9px] flex-shrink-0">
+                            ({(file.size / 1024).toFixed(1)} KB)
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Only show Regenerate button after accepting all */}
+                <div className="flex items-center justify-end pt-1 border-t">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleRegenerate}
+                    disabled={disabled}
+                    className="h-6 text-[11px] px-2"
                   >
                     <RotateCcw className="h-3 w-3 mr-1" />
                     Regenerate

@@ -30,6 +30,7 @@
     "@tanstack/react-query": "^5.84.1",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
+    "@types/xlsx": "^0.0.35",
     "@uiw/react-json-view": "^2.0.0-alpha.39",
     "@xyflow/react": "^12.8.6",
     "ajv": "^8.17.1",
@@ -62,6 +63,7 @@
     "tailwind-merge": "^3.3.1",
     "tailwindcss": "^3.4.0",
     "tailwindcss-animate": "^1.0.7",
+    "xlsx": "^0.18.5",
     "zod": "^4.0.15"
   },
   "devDependencies": {

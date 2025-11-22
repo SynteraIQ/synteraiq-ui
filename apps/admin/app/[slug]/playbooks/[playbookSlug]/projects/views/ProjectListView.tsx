@@ -9,8 +9,8 @@ import { useProjectIQ } from '@/src/capex/providers/ProjectIQContext';
 import { ProjectDetailsTabWrapper } from '../sidebars/ProjectDetailsTabWrapper';
 import { ProjectInsightsSidebar } from '../sidebars/ProjectInsightsSidebar';
 import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
-import { Button, Input } from '@synteraiq/design-system';
-import { List, Table, Download, Loader2, Search, X } from 'lucide-react';
+import { Button, SearchBar } from '@synteraiq/design-system';
+import { List, Table, Download, Loader2 } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { fetchClient } from '@/src/shared/utils/api-client';
 import type { AopProject } from '@/src/features/capex/projects/model/types';
@@ -257,23 +257,11 @@ export const ProjectListViewComponent = () => {
             {/* Unified Toolbar: Search + View Toggle + Actions */}
             <div className="flex items-center gap-3 mb-4">
                 {/* Search Bar - takes remaining space */}
-                <div className="relative flex-1 min-w-0">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                        placeholder="Search by Project No, Name, or Department..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-10 h-9"
-                    />
-                    {searchQuery && (
-                        <button
-                            onClick={() => setSearchQuery('')}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                        >
-                            <X className="h-4 w-4" />
-                        </button>
-                    )}
-                </div>
+                <SearchBar
+                    value={searchQuery}
+                    onChange={setSearchQuery}
+                    placeholder="Search by Project No, Name, or Department..."
+                />
 
                 {/* View Toggle */}
                 <div className="flex items-center gap-1 p-0.5 bg-muted/50 rounded-md border border-border/40">

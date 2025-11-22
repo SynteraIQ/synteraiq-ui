@@ -71,10 +71,17 @@ export const AopListViewComponent = () => {
     ];
 
     const {
-        uploadHistory, // Use all uploads for client-side filtering
+        uploadHistory,
         selectedUpload,
         handleUploadClick,
         refreshHistory,
+        // Pagination state from context
+        totalCount: uploadTotalCount,
+        currentPage: uploadCurrentPage,
+        totalPages: uploadTotalPages,
+        pageSize: uploadPageSize,
+        handlePageChange: handleUploadPageChange,
+        handlePageSizeChange: handleUploadPageSizeChange,
     } = useAopIQ();
     const { isSidebarOpen, setIsSidebarOpen, setActiveSidebarTabById } = useIqPanel();
 
@@ -440,11 +447,17 @@ export const AopListViewComponent = () => {
                 </Card>
                 )}
 
-                {/* Upload History List (Linear-style with built-in filters) */}
+                {/* Upload History List with backend-driven pagination */}
                 <AopUploadHistoryList
                     uploads={uploadHistory}
                     selectedUpload={selectedUpload}
                     onSelectUpload={handleUploadClick}
+                    totalCount={uploadTotalCount}
+                    currentPage={uploadCurrentPage}
+                    totalPages={uploadTotalPages}
+                    pageSize={uploadPageSize}
+                    onPageChange={handleUploadPageChange}
+                    onPageSizeChange={handleUploadPageSizeChange}
                 />
             </div>
         </PlaybookIQPanelView>

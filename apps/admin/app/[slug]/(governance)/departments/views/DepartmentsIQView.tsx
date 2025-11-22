@@ -33,8 +33,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
     DropdownMenuSeparator,
-    AddButton,
-    ChatButton
+    AddButton
 } from '@synteraiq/design-system';
 // Using LinearTableColumn from design system
 import { tokens } from '@/src/shared/ui/styles/tokens';
@@ -50,7 +49,6 @@ import {
     Plus,
     PlusIcon,
     RefreshCw,
-    Search,
     Trash2,
     Users,
     MoreVertical
@@ -71,9 +69,23 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     const { slug } = useRequiredSlug();
     const { hasPermissions } = usePermissions();
 
-    // State
+    // Pagination and search state
     const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(100);
+    const [pageSize, setPageSize] = useState(10);
+    const [searchQuery, setSearchQuery] = useState('');
+
+    // Handle page change
+    const handlePageChange = useCallback((page: number) => {
+        setCurrentPage(page);
+    }, []);
+
+    // Handle page size change
+    const handlePageSizeChange = useCallback((size: number) => {
+        setPageSize(size);
+        setCurrentPage(1); // Reset to first page when changing page size
+    }, []);
+
+    // State
     const [selectedDepartment, setSelectedDepartment] = useState<Department | null>(null);
     const [departmentToDelete, setDepartmentToDelete] = useState<Department | null>(null);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -83,7 +95,8 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     // Fetch departments data - using standardized parser
     const { data: departmentsResponse, isLoading, error, refetch } = useFetchDepartments({
         page: currentPage,
-        page_size: pageSize
+        page_size: pageSize,
+        search: searchQuery || undefined
     });
     const departments = departmentsResponse?.items || [];
     const pagination = departmentsResponse ? {
@@ -320,22 +333,6 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
             inputPlaceholder="Ask about departments, hierarchy, or organizational structure..."
             quickActions={quickActions}
         >
-            {/* Unified Toolbar: Actions - On the right */}
-            <div className="flex items-center justify-end gap-2 mb-4">
-                {hasPermissions(PERMISSIONS.DEPARTMENT.CREATE) && (
-                    <Button
-                        variant="default"
-                        size="sm"
-                        onClick={handleAddDepartment}
-                        className="h-8 px-3 text-xs"
-                    >
-                        <Plus className="h-3.5 w-3.5 mr-1.5" />
-                        Add Department
-                    </Button>
-                )}
-                <ChatButton size="sm" className="h-8 text-xs" />
-            </div>
-
             <div className="px-6 py-4 space-y-3">
                 {/* Content */}
                 {error ? (
@@ -355,89 +352,113 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                         </div>
                     </Card>
                 ) : (
-                    <>
-                        <LinearTable
-                            data={departments}
-                            columns={columns}
-                            searchFields={['name', 'code', 'description']}
-                            searchPlaceholder="Search departments..."
-                            itemName="departments"
-                            onRowClick={setSelectedDepartment}
-                            selectedItem={selectedDepartment}
-                            getItemId={(dept) => dept.id}
-                            renderRowActions={(department) => (
-                                <div className="flex items-center gap-1">
-                                    {/* Primary Action: Manage Members - Always Visible */}
-                                    {hasPermissions(PERMISSIONS.DEPARTMENT.READ) && (
+                    <LinearTable
+                        data={departments}
+                        columns={columns}
+                        itemName="departments"
+                        onRowClick={setSelectedDepartment}
+                        selectedItem={selectedDepartment}
+                        getItemId={(dept) => dept.id}
+                        // Built-in search
+                        searchValue={searchQuery}
+                        onSearchChange={(value) => {
+                            setSearchQuery(value);
+                            setCurrentPage(1);
+                        }}
+                        searchPlaceholder="Search by name, code..."
+                        // Built-in pagination
+                        pagination={pagination ? {
+                            currentPage,
+                            totalPages: pagination.total_pages,
+                            pageSize,
+                            totalCount: pagination.total,
+                            onPageChange: handlePageChange,
+                            onPageSizeChange: handlePageSizeChange,
+                        } : undefined}
+                        // Action button in header
+                        headerActions={hasPermissions(PERMISSIONS.DEPARTMENT.CREATE) && (
+                            <Button
+                                variant="default"
+                                size="sm"
+                                onClick={handleAddDepartment}
+                                className="h-9 px-3 text-xs"
+                            >
+                                <Plus className="h-3.5 w-3.5 mr-1.5" />
+                                Add Department
+                            </Button>
+                        )}
+                        renderRowActions={(department) => (
+                            <div className="flex items-center gap-1">
+                                {/* Primary Action: Manage Members - Always Visible */}
+                                {hasPermissions(PERMISSIONS.DEPARTMENT.READ) && (
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleManageMembers(department);
+                                        }}
+                                        className="h-7 px-2.5 text-xs font-medium text-green-600 hover:bg-green-50 hover:text-green-700 dark:text-green-400 dark:hover:bg-green-950/50 dark:hover:text-green-300"
+                                        title="Manage Members"
+                                    >
+                                        <div className="relative mr-1.5">
+                                            <Users className="h-3.5 w-3.5" />
+                                            {department.member_count !== undefined && department.member_count > 0 && (
+                                                <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-green-600 text-[9px] font-bold text-white dark:bg-green-500">
+                                                    {department.member_count}
+                                                </span>
+                                            )}
+                                        </div>
+                                        Members
+                                    </Button>
+                                )}
+
+                                {/* Secondary Actions: Edit/Delete - Hidden in Menu */}
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
                                         <Button
                                             variant="ghost"
                                             size="sm"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                handleManageMembers(department);
-                                            }}
-                                            className="h-7 px-2.5 text-xs font-medium text-green-600 hover:bg-green-50 hover:text-green-700 dark:text-green-400 dark:hover:bg-green-950/50 dark:hover:text-green-300"
-                                            title="Manage Members"
+                                            className="h-6 w-6 p-0 hover:bg-muted"
+                                            onClick={(e) => e.stopPropagation()}
                                         >
-                                            <div className="relative mr-1.5">
-                                                <Users className="h-3.5 w-3.5" />
-                                                {department.member_count !== undefined && department.member_count > 0 && (
-                                                    <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-green-600 text-[9px] font-bold text-white dark:bg-green-500">
-                                                        {department.member_count}
-                                                    </span>
-                                                )}
-                                            </div>
-                                            Members
+                                            <MoreVertical className="h-3.5 w-3.5 text-muted-foreground" />
                                         </Button>
-                                    )}
-
-                                    {/* Secondary Actions: Edit/Delete - Hidden in Menu */}
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                className="h-6 w-6 p-0 hover:bg-muted"
-                                                onClick={(e) => e.stopPropagation()}
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end" className="w-44">
+                                        {hasPermissions(PERMISSIONS.DEPARTMENT.UPDATE) && (
+                                            <DropdownMenuItem
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleEditDepartment(department);
+                                                }}
+                                                className="text-xs cursor-pointer"
                                             >
-                                                <MoreVertical className="h-3.5 w-3.5 text-muted-foreground" />
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end" className="w-44">
-                                            {hasPermissions(PERMISSIONS.DEPARTMENT.UPDATE) && (
+                                                <Edit2 className="h-3 w-3 mr-2" />
+                                                Edit Details
+                                            </DropdownMenuItem>
+                                        )}
+                                        {hasPermissions(PERMISSIONS.DEPARTMENT.DELETE) && (
+                                            <>
+                                                <DropdownMenuSeparator />
                                                 <DropdownMenuItem
                                                     onClick={(e) => {
                                                         e.stopPropagation();
-                                                        handleEditDepartment(department);
+                                                        setDepartmentToDelete(department);
+                                                        setIsDeleteDialogOpen(true);
                                                     }}
-                                                    className="text-xs cursor-pointer"
+                                                    className="text-xs cursor-pointer text-destructive focus:text-destructive"
                                                 >
-                                                    <Edit2 className="h-3 w-3 mr-2" />
-                                                    Edit Details
+                                                    <Trash2 className="h-3 w-3 mr-2" />
+                                                    Delete Department
                                                 </DropdownMenuItem>
-                                            )}
-                                            {hasPermissions(PERMISSIONS.DEPARTMENT.DELETE) && (
-                                                <>
-                                                    <DropdownMenuSeparator />
-                                                    <DropdownMenuItem
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            setDepartmentToDelete(department);
-                                                            setIsDeleteDialogOpen(true);
-                                                        }}
-                                                        className="text-xs cursor-pointer text-destructive focus:text-destructive"
-                                                    >
-                                                        <Trash2 className="h-3 w-3 mr-2" />
-                                                        Delete Department
-                                                    </DropdownMenuItem>
-                                                </>
-                                            )}
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
-                                </div>
-                            )}
-                        />
-                    </>
+                                            </>
+                                        )}
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            </div>
+                        )}
+                    />
                 )}
             </div>
 

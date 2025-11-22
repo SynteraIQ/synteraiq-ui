@@ -14,8 +14,7 @@ import {
   LinearTable, LinearTableColumn,
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuTrigger, DropdownMenuSeparator,
-  AddButton,
-  ChatButton
+  AddButton
 } from '@synteraiq/design-system';
 
 import {
@@ -51,17 +50,43 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
   console.log('RolesListView - currentUser:', currentUser);
   console.log('RolesListView - currentUser.roles:', currentUser?.roles);
 
+  // Pagination and search state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [searchQuery, setSearchQuery] = useState('');
+
   // Dialog states
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isAssignUsersDialogOpen, setIsAssignUsersDialogOpen] = useState(false);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
-  
 
-  // Fetch roles data
-  const { data: rolesResponse, isLoading, refetch } = useFetchRoles({ page: 1, page_size: 100 });
+
+  // Fetch roles data with pagination and search
+  const { data: rolesResponse, isLoading, refetch } = useFetchRoles({
+    page: currentPage,
+    page_size: pageSize,
+    search: searchQuery || undefined
+  });
   const roles = rolesResponse?.items || [];
+  const pagination = rolesResponse ? {
+    total: rolesResponse.total,
+    page: rolesResponse.page,
+    page_size: rolesResponse.page_size,
+    total_pages: rolesResponse.total_pages
+  } : undefined;
+
+  // Handle page change
+  const handlePageChange = useCallback((page: number) => {
+    setCurrentPage(page);
+  }, []);
+
+  // Handle page size change
+  const handlePageSizeChange = useCallback((size: number) => {
+    setPageSize(size);
+    setCurrentPage(1); // Reset to first page when changing page size
+  }, []);
 
   // Fetch permissions catalog
   const { sortedCategories, isLoading: isLoadingPermissions } = usePermissionCatalog();
@@ -415,16 +440,6 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
         quickActions={quickActions}
         inputPlaceholder="Ask about roles, permissions, or best practices..."
       >
-          {/* Unified Toolbar: Actions - On the right */}
-          <div className="flex items-center justify-end gap-2 mb-4">
-            {hasPermissions(PERMISSIONS.ROLE.CREATE) && !isLoading && roles.length > 0 && (
-              <AddButton onClick={handleCreateRole}>
-                New Role
-              </AddButton>
-            )}
-            <ChatButton size="sm" className="h-8 text-xs" />
-          </div>
-
           {/* Header */}
           <div className="mb-4">
             <h2 className="text-base font-semibold">Platform Roles</h2>
@@ -456,12 +471,32 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
             <LinearTable
               data={roles}
               columns={columns}
-              searchFields={['name', 'slug', 'description']}
-              searchPlaceholder="Search roles..."
               itemName="roles"
               onRowClick={setSelectedRole}
               selectedItem={selectedRole}
               getItemId={(role) => role.id}
+              // Built-in search
+              searchValue={searchQuery}
+              onSearchChange={(value) => {
+                setSearchQuery(value);
+                setCurrentPage(1);
+              }}
+              searchPlaceholder="Search by name, description..."
+              // Built-in pagination
+              pagination={pagination ? {
+                currentPage,
+                totalPages: pagination.total_pages,
+                pageSize,
+                totalCount: pagination.total,
+                onPageChange: handlePageChange,
+                onPageSizeChange: handlePageSizeChange,
+              } : undefined}
+              // Action button in header
+              headerActions={hasPermissions(PERMISSIONS.ROLE.CREATE) && (
+                <AddButton onClick={handleCreateRole}>
+                  New Role
+                </AddButton>
+              )}
               renderRowActions={(role) => renderActions(role)}
             />
           )}

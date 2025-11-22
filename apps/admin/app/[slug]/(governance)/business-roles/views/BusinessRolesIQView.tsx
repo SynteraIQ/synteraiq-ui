@@ -8,7 +8,7 @@
 
 import { useState, useMemo, useCallback } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { LinearTable, type LinearTableColumn, Button, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, IQPanelView, type IQPanelSidebarTab, Card, AddButton, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, ChatButton } from '@synteraiq/design-system';
+import { LinearTable, type LinearTableColumn, Button, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, IQPanelView, type IQPanelSidebarTab, Card, AddButton, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@synteraiq/design-system';
 import { Plus, UserCheck, Edit, Trash2, MoreVertical, Users, Shield, Key, Info, AlertTriangle } from 'lucide-react';
 import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
 import { useFetchBusinessRoles } from '@/src/features/shared/business-roles/api/useFetchBusinessRoles';
@@ -29,14 +29,41 @@ export const BusinessRolesIQViewComponent = () => {
   const canUpdate = hasPermissions('core.business_role.update');
   const canDelete = hasPermissions('core.business_role.delete');
 
+  // Pagination and search state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [searchQuery, setSearchQuery] = useState('');
+
   // Dialog state management with auto-cleanup
   const createDialog = useDialogToggle();
   const editDialog = useDialogState<BusinessRole>();
   const assignDialog = useDialogState<BusinessRole>();
   const deleteDialog = useDialogState<BusinessRole>();
 
-  // Fetch business roles
-  const { data: businessRoles = [], isLoading, error, refetch } = useFetchBusinessRoles();
+  // Fetch business roles with pagination and search
+  const { data: rolesResponse, isLoading, error, refetch } = useFetchBusinessRoles({
+    page: currentPage,
+    page_size: pageSize,
+    search: searchQuery || undefined
+  });
+  const businessRoles = rolesResponse?.items || [];
+  const pagination = rolesResponse ? {
+    total: rolesResponse.total,
+    page: rolesResponse.page,
+    page_size: rolesResponse.page_size,
+    total_pages: rolesResponse.total_pages
+  } : undefined;
+
+  // Handle page change
+  const handlePageChange = useCallback((page: number) => {
+    setCurrentPage(page);
+  }, []);
+
+  // Handle page size change
+  const handlePageSizeChange = useCallback((size: number) => {
+    setPageSize(size);
+    setCurrentPage(1); // Reset to first page when changing page size
+  }, []);
 
   // Delete mutation
   const deleteMutation = useDeleteBusinessRole();
@@ -238,16 +265,6 @@ export const BusinessRolesIQViewComponent = () => {
         isSidebarOpenByDefault={false}
       >
       <div className="space-y-4">
-        {/* Unified Toolbar: Actions - On the right */}
-        <div className="flex items-center justify-end gap-2 mb-4">
-          {canCreate && (
-            <AddButton onClick={createDialog.handleOpen}>
-              New Role
-            </AddButton>
-          )}
-          <ChatButton size="sm" className="h-8 text-xs" />
-        </div>
-
         {/* Header */}
         <div className="mb-4">
           <h2 className="text-base font-semibold">Business Roles</h2>
@@ -256,34 +273,56 @@ export const BusinessRolesIQViewComponent = () => {
           </p>
         </div>
 
-        {/* Table */}
+        {/* Table with built-in search and pagination */}
         <LinearTable
           data={businessRoles}
           columns={columns}
-          searchFields={['code', 'name', 'description', 'category']}
+          itemName="business roles"
+          // Built-in search
+          searchValue={searchQuery}
+          onSearchChange={(value) => {
+            setSearchQuery(value);
+            setCurrentPage(1);
+          }}
+          searchPlaceholder="Search by name, code..."
+          // Built-in pagination
+          pagination={pagination ? {
+            currentPage,
+            totalPages: pagination.total_pages,
+            pageSize,
+            totalCount: pagination.total,
+            onPageChange: handlePageChange,
+            onPageSizeChange: handlePageSizeChange,
+          } : undefined}
+          // Action button in header
+          headerActions={canCreate && (
+            <AddButton onClick={createDialog.handleOpen}>
+              New Role
+            </AddButton>
+          )}
           renderRowActions={(role: BusinessRole) => (
             <div className="flex items-center gap-1">
               {/* Prominent: Users (with badge) - Same pattern as Departments/Workspaces */}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                assignDialog.handleOpen(role);
-              }}
-              className="h-7 px-2.5 text-xs font-medium text-green-600 hover:bg-green-50 hover:text-green-700 dark:text-green-400 dark:hover:bg-green-950/50 dark:hover:text-green-300"
-              title="Assign Users"
-            >
-              <div className="relative mr-1.5">
-                <Users className="h-3.5 w-3.5" />
-                {role.user_count !== undefined && role.user_count > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-green-600 text-[9px] font-bold text-white dark:bg-green-500">
-                    {role.user_count}
-                  </span>
-                )}
-              </div>
-              Users
-            </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  assignDialog.handleOpen(role);
+                }}
+                className="h-7 px-2.5 text-xs font-medium text-green-600 hover:bg-green-50 hover:text-green-700 dark:text-green-400 dark:hover:bg-green-950/50 dark:hover:text-green-300"
+                title="Assign Users"
+              >
+                <div className="relative mr-1.5">
+                  <Users className="h-3.5 w-3.5" />
+                  {role.user_count !== undefined && role.user_count > 0 && (
+                    <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-green-600 text-[9px] font-bold text-white dark:bg-green-500">
+                      {role.user_count}
+                    </span>
+                  )}
+                </div>
+                Users
+              </Button>
 
               {/* Secondary: Edit/Delete */}
               <DropdownMenu>

@@ -94,7 +94,7 @@ export function ProjectsSpreadsheetView({
       {
         key: 'project_no',
         label: 'Project No',
-        className: 'w-32',
+        className: 'w-40',
         sortable: true,
         render: (row: ProjectSpreadsheetRow) => (
           <div className="text-sm font-medium text-foreground py-1">{row.project_no || '—'}</div>

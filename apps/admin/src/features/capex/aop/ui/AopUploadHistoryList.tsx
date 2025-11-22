@@ -1,10 +1,10 @@
 'use client';
 
 import { AopUploadHistory } from '@/src/features/capex/aop/model/types';
-import { Badge, Button, getStatusBadgeVariant, getStatusIconContainerClasses, type SemanticStatus, linearTokens } from '@synteraiq/design-system';
+import { Badge, Button, getStatusBadgeVariant, getStatusIconContainerClasses, type SemanticStatus, linearTokens, Pagination } from '@synteraiq/design-system';
 import { FileSpreadsheet, Calendar, Info } from 'lucide-react';
 import { formatFinancialYear } from '@/src/shared/utils/date-formatter';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 
 // Column type definition
 interface Column<T> {
@@ -20,6 +20,13 @@ interface AopUploadHistoryListProps {
   selectedUpload: AopUploadHistory | null;
   onSelectUpload: (upload: AopUploadHistory) => void;
   isLoading?: boolean;
+  // Backend-driven pagination props (optional - if provided, use backend pagination)
+  totalCount?: number;
+  currentPage?: number;
+  totalPages?: number;
+  pageSize?: number;
+  onPageChange?: (page: number) => void;
+  onPageSizeChange?: (pageSize: number) => void;
 }
 
 export function AopUploadHistoryList({
@@ -27,20 +34,57 @@ export function AopUploadHistoryList({
   selectedUpload,
   onSelectUpload,
   isLoading = false,
+  // Backend pagination props
+  totalCount: propTotalCount,
+  currentPage: propCurrentPage,
+  totalPages: propTotalPages,
+  pageSize: propPageSize,
+  onPageChange: propOnPageChange,
+  onPageSizeChange: propOnPageSizeChange,
 }: AopUploadHistoryListProps) {
   // Ensure uploads is always an array
   const safeUploads = Array.isArray(uploads) ? uploads : [];
 
-  // Infinite scroll state (Linear-style)
-  const [itemsToShow, setItemsToShow] = useState<number>(50);
+  // Determine if using backend-driven pagination (props provided)
+  const isBackendPagination = propOnPageChange !== undefined && propOnPageSizeChange !== undefined;
 
-  // Infinite scroll
+  // Local pagination state (fallback when backend pagination not provided)
+  const [localCurrentPage, setLocalCurrentPage] = useState(1);
+  const [localPageSize, setLocalPageSize] = useState(10);
+
+  // Use backend props if provided, otherwise use local state
+  const currentPage = isBackendPagination ? (propCurrentPage ?? 1) : localCurrentPage;
+  const pageSize = isBackendPagination ? (propPageSize ?? 10) : localPageSize;
+  const totalCount = isBackendPagination ? (propTotalCount ?? safeUploads.length) : safeUploads.length;
+  const totalPages = isBackendPagination ? (propTotalPages ?? 1) : Math.ceil(totalCount / pageSize);
+
+  // For backend pagination, uploads are already paginated; for local, slice them
   const displayedUploads = useMemo(() => {
-    return safeUploads.slice(0, itemsToShow);
-  }, [safeUploads, itemsToShow]);
+    if (isBackendPagination) {
+      return safeUploads; // Already paginated from backend
+    }
+    // Client-side pagination
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return safeUploads.slice(startIndex, endIndex);
+  }, [safeUploads, currentPage, pageSize, isBackendPagination]);
 
-  const hasMore = displayedUploads.length < safeUploads.length;
-  const totalCount = safeUploads.length;
+  const handlePageChange = useCallback((page: number) => {
+    if (isBackendPagination && propOnPageChange) {
+      propOnPageChange(page);
+    } else {
+      setLocalCurrentPage(page);
+    }
+  }, [isBackendPagination, propOnPageChange]);
+
+  const handlePageSizeChange = useCallback((size: number) => {
+    if (isBackendPagination && propOnPageSizeChange) {
+      propOnPageSizeChange(size);
+    } else {
+      setLocalPageSize(size);
+      setLocalCurrentPage(1); // Reset to first page when changing page size
+    }
+  }, [isBackendPagination, propOnPageSizeChange]);
   
   // Format status for display
   const formatStatus = (status: string) => {
@@ -187,25 +231,15 @@ export function AopUploadHistoryList({
             </table>
           </div>
           
-          {/* Load More Button */}
-          {hasMore && (
-            <div className="flex justify-center py-4">
-              <Button
-                variant="outline"
-                onClick={() => setItemsToShow(prev => prev + 50)}
-                className="h-9 text-sm"
-              >
-                Load more ({safeUploads.length - displayedUploads.length} remaining)
-              </Button>
-            </div>
-          )}
-          
-          {/* Summary */}
-          <div className="flex justify-center">
-            <span className={linearTokens.text.body.small}>
-              Showing {displayedUploads.length} of {totalCount} uploads
-            </span>
-          </div>
+          {/* Pagination Footer */}
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            pageSize={pageSize}
+            totalCount={totalCount}
+            onPageChange={handlePageChange}
+            onPageSizeChange={handlePageSizeChange}
+          />
         </div>
       )}
     </div>

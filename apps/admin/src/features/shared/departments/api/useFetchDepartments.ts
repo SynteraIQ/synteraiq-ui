@@ -1,19 +1,35 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/shared/utils/api-client';
 import { parseListResponse, PaginatedListResponse } from '@/src/shared/utils/api-response-parser';
+import { buildQueryParams } from '@/src/shared/utils/pagination-utils';
 import type { Department } from '@synteraiq/compliance-iq';
+
+export interface FetchDepartmentsParams {
+    page?: number;
+    page_size?: number;
+    search?: string;
+}
 
 // Use standardized response type
 type FetchDepartmentsResponse = PaginatedListResponse<Department>;
 
-export const useFetchDepartments = (params?: { page?: number; page_size?: number }) => {
-    const page = params?.page || 1;
-    const page_size = params?.page_size || 100;
+export const useFetchDepartments = (params?: FetchDepartmentsParams) => {
+    const {
+        page = 1,
+        page_size = 10,
+        search
+    } = params || {};
 
     return useQuery<FetchDepartmentsResponse>({
-        queryKey: ['departments', { page, page_size }],
+        queryKey: ['departments', page, page_size, search],
         queryFn: async () => {
-            const response = await fetchClient(`/core/departments?page=${page}&page_size=${page_size}`);
+            const queryParams = buildQueryParams({
+                page,
+                page_size,
+                search
+            });
+
+            const response = await fetchClient(`/core/departments?${queryParams.toString()}`);
             if (!response.ok) {
                 throw new Error('Failed to fetch departments');
             }
@@ -26,4 +42,3 @@ export const useFetchDepartments = (params?: { page?: number; page_size?: number
         staleTime: 5 * 60 * 1000, // 5 minutes
     });
 };
-

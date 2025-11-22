@@ -223,6 +223,9 @@ export interface AllocationQueryParams {
   department_id?: string;
   budget_type?: BudgetType;
   workspace_id?: string;
+  search?: string;
+  sort_by?: string;
+  sort_order?: 'asc' | 'desc';
   page?: number;
   page_size?: number;
 }

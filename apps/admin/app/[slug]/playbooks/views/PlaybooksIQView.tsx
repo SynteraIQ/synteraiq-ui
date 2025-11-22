@@ -32,7 +32,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
     DropdownMenuSeparator,
-    ChatButton,
+    SearchBar,
 } from '@synteraiq/design-system';
 import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
@@ -131,6 +131,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
     const [isSeedDialogOpen, setIsSeedDialogOpen] = useState(false);
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
     const [seedResult, setSeedResult] = useState<any>(null);
+    const [searchQuery, setSearchQuery] = useState('');
 
     // Form state for create dialog
     const [formTemplate, setFormTemplate] = useState('capex-like');
@@ -142,6 +143,18 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
     // Fetch playbooks data
     const { data: playbooksResponse, isLoading, error, refetch } = useFetchPlaybooks();
     const playbooks = playbooksResponse?.items || [];
+
+    // Filter playbooks based on search query
+    const filteredPlaybooks = playbooks.filter((playbook) => {
+        if (!searchQuery) return true;
+        const query = searchQuery.toLowerCase();
+        return (
+            playbook.name?.toLowerCase().includes(query) ||
+            playbook.code?.toLowerCase().includes(query) ||
+            playbook.description?.toLowerCase().includes(query) ||
+            playbook.domain?.toLowerCase().includes(query)
+        );
+    });
 
     // Mutations
     const deleteMutation = useMutateDeletePlaybook();
@@ -350,8 +363,15 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                     </Card>
                 ) : (
                     <>
-                        {/* Action Buttons */}
-                        <div className="flex items-center justify-end gap-2 pb-2">
+                        {/* Unified Toolbar: Search + Actions */}
+                        <div className="flex items-center gap-3 mb-4">
+                            {/* Search Bar - takes remaining space */}
+                            <SearchBar
+                                value={searchQuery}
+                                onChange={setSearchQuery}
+                                placeholder="Search assistants..."
+                            />
+                            {/* Action Buttons */}
                             <Button
                                 onClick={handleSeedPlaybooks}
                                 variant="outline"
@@ -371,13 +391,10 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                                     Create Custom Assistant
                                 </Button>
                             )}
-                            <ChatButton size="sm" className="h-9 text-sm" />
                         </div>
                         <LinearTable
-                            data={playbooks}
+                            data={filteredPlaybooks}
                             columns={columns}
-                            searchFields={['name', 'code', 'description', 'domain']}
-                            searchPlaceholder="Search assistants..."
                             itemName="assistants"
                             onRowClick={(playbook) => {
                                 // Navigate to playbook using new path-based routing

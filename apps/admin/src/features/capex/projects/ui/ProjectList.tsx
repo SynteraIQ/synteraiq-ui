@@ -1,6 +1,6 @@
 import { AopProject } from '@/src/features/capex/projects/model/types';
 
-import { Badge, getStatusBadgeVariant, type SemanticStatus, linearTokens, LinearTable, LinearTableColumn, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Pagination } from "@synteraiq/design-system";
+import { Badge, getStatusBadgeVariant, type SemanticStatus, linearTokens, LinearTable, LinearTableColumn, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@synteraiq/design-system";
 import { FolderOpen, MoreVertical, FileText, Edit2 } from 'lucide-react';
 import React, { useState, useMemo, useCallback } from 'react';
 import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
@@ -72,7 +72,7 @@ export function ProjectList({
       label: 'Project No',
       sortable: true,
       sortKey: 'project_no',
-      width: '120px',
+      width: '160px',
       render: (project: AopProject) => (
         <span className={linearTokens.table.column.text.primary}>
           {project.project_no || '—'}
@@ -301,39 +301,29 @@ export function ProjectList({
 
       {/* Projects Table */}
       {filteredProjects.length > 0 && (
-        <>
-          <LinearTable
-            data={filteredProjects}
-            columns={columns}
-            itemName="projects"
-            onRowClick={onSelectProject}
-            selectedItem={selectedProject}
-            getItemId={(item) => item.id}
-            headerActions={additionalActions}
-            sortBy={sortBy}
-            sortOrder={sortOrder}
-            onSort={onSort}
-            renderRowActions={renderRowActions}
-          />
-
-          {/* Pagination Controls */}
-          {totalPages > 1 && onPageChange && onPageSizeChange && totalCount !== undefined && (
-            <div className="mt-4 pt-4 border-t">
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                pageSize={pageSize}
-                totalCount={totalCount}
-                onPageChange={onPageChange}
-                onPageSizeChange={onPageSizeChange}
-                pageSizeOptions={[10, 25, 50, 100]}
-                showPageSizeSelector={true}
-                showResultsCount={true}
-                maxPageButtons={7}
-              />
-            </div>
-          )}
-        </>
+        <LinearTable
+          data={filteredProjects}
+          columns={columns}
+          itemName="projects"
+          onRowClick={onSelectProject}
+          selectedItem={selectedProject}
+          getItemId={(item) => item.id}
+          headerActions={additionalActions}
+          sortBy={sortBy}
+          sortOrder={sortOrder}
+          onSort={onSort}
+          renderRowActions={renderRowActions}
+          // Built-in pagination
+          pagination={onPageChange && onPageSizeChange && totalCount !== undefined ? {
+            currentPage,
+            totalPages,
+            pageSize,
+            totalCount,
+            onPageChange,
+            onPageSizeChange,
+            pageSizeOptions: [10, 25, 50, 100],
+          } : undefined}
+        />
       )}
       
       {/* Project Spreadsheet View Dialog */}

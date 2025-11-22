@@ -8,8 +8,6 @@ import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar'
 import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
 // Removed: exportWithPermissions, PERMISSIONS - READ is public to all authenticated users
 import type { Approval } from '@/src/features/capex/approvals/model/types';
-import { Button, Input } from '@synteraiq/design-system';
-import { Search, X } from 'lucide-react';
 
 export const ApprovalsListViewComponent = () => {
     const { handleActionExecution } = useIqPanel();
@@ -67,38 +65,6 @@ export const ApprovalsListViewComponent = () => {
                 { id: 'details', label: 'Details', component: <ApprovalDetailsSidebar /> },
             ]}
         >
-            {/* Unified Toolbar: Search + Actions */}
-            <div className="flex items-center gap-3 mb-4">
-                {/* Search Bar - takes remaining space */}
-                <div className="relative flex-1 min-w-0">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                        placeholder="Search approvals..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-10 h-9"
-                    />
-                    {searchQuery && (
-                        <button
-                            onClick={() => setSearchQuery('')}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                        >
-                            <X className="h-4 w-4" />
-                        </button>
-                    )}
-                </div>
-
-                {/* My Approvals Toggle */}
-                <Button
-                    variant={showOnlyMyApprovals ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setShowOnlyMyApprovals(!showOnlyMyApprovals)}
-                    className="h-9 px-3 text-xs"
-                >
-                    {showOnlyMyApprovals ? 'My Approvals' : 'All Approvals'}
-                </Button>
-            </div>
-
             <ApprovalsList
                 approvals={approvals}
                 selectedApproval={selectedApproval}
@@ -108,6 +74,10 @@ export const ApprovalsListViewComponent = () => {
                 onAskAboutApproval={handleAskAboutApproval}
                 showOnlyMyApprovals={showOnlyMyApprovals}
                 onToggleMyApprovals={setShowOnlyMyApprovals}
+                // Search props
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                // Pagination props
                 totalCount={totalCount}
                 currentPage={currentPage}
                 totalPages={totalPages}

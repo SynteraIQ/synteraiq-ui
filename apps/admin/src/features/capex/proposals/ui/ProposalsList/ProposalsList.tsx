@@ -1,8 +1,8 @@
 'use client';
 
 import { Proposal, ProposalStatus } from "@/src/features/capex/proposals/model/types";
-import { Button, useChat, linearTokens, LinearTable, LinearTableColumn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Input, Pagination } from "@synteraiq/design-system";
-import { Edit2, FileSignature, FileText, MoreVertical, Trash2, Search, X } from 'lucide-react';
+import { Button, useChat, linearTokens, LinearTable, LinearTableColumn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@synteraiq/design-system";
+import { Edit2, FileSignature, FileText, MoreVertical, Trash2 } from 'lucide-react';
 import { useRouter, useParams } from "next/navigation";
 import React, { useState, useMemo, useCallback } from "react";
 import { ProposalBadge } from "../ProposalBadge";
@@ -332,83 +332,41 @@ export function ProposalsList({
 
   return (
     <div className="space-y-3">
-      {/* Unified Toolbar: Search + Actions */}
-      <div className="flex items-center gap-3 mb-4">
-        {/* Search Bar - takes remaining space */}
-        <div className="relative flex-1 min-w-0">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search proposals..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 h-9"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-
-        {/* Action Buttons */}
-        {additionalActions && (
-          <div className="flex-shrink-0 flex items-center gap-2">
-            {additionalActions}
-          </div>
-        )}
-      </div>
-
       {/* Empty State */}
-      {safeProposals.length === 0 ? (
+      {safeProposals.length === 0 && !searchQuery ? (
         <div className="p-16 text-center">
           <FileText className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
           <h3 className={`${linearTokens.text.body.primary} mb-2`}>
-            {searchQuery ? 'No proposals found' : 'No proposals yet'}
+            No proposals yet
           </h3>
           <p className={linearTokens.text.body.secondary}>
-            {searchQuery ? 'Try adjusting your search query' : 'Create your first proposal to get started'}
+            Create your first proposal to get started
           </p>
-          {searchQuery && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setSearchQuery('')}
-              className="mt-3 h-7 text-xs"
-            >
-              Clear search
-            </Button>
-          )}
         </div>
       ) : (
-        <>
-
-          {/* Proposals Table */}
-          {safeProposals.length > 0 && (
-            <>
-              <LinearTable
-                data={displayedProposals}
-                columns={columns}
-                itemName="proposals"
-                onRowClick={onSelectProposal}
-                selectedItem={selectedProposal}
-                getItemId={(proposal) => proposal.id || `proposal-${proposal.proposal_no || 'unknown'}`}
-              />
-
-              {/* Pagination Footer */}
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                pageSize={pageSize}
-                totalCount={totalCount}
-                onPageChange={handlePageChange}
-                onPageSizeChange={handlePageSizeChange}
-              />
-            </>
-          )}
-        </>
+        <LinearTable
+          data={displayedProposals}
+          columns={columns}
+          itemName="proposals"
+          onRowClick={onSelectProposal}
+          selectedItem={selectedProposal}
+          getItemId={(proposal) => proposal.id || `proposal-${proposal.proposal_no || 'unknown'}`}
+          // Built-in search
+          searchValue={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchPlaceholder="Search proposals..."
+          // Action buttons in header
+          headerActions={additionalActions}
+          // Built-in pagination
+          pagination={{
+            currentPage,
+            totalPages,
+            pageSize,
+            totalCount,
+            onPageChange: handlePageChange,
+            onPageSizeChange: handlePageSizeChange,
+          }}
+        />
       )}
     </div>
   );

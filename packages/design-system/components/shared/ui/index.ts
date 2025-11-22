@@ -16,6 +16,8 @@ export {
 } from './Card/Card';
 
 export { Pagination } from './Pagination/Pagination';
+export { SearchBar } from './SearchBar/SearchBar';
+export type { SearchBarProps } from './SearchBar/SearchBar';
 export { Sidebar, sidebarVariants, sidebarItemVariants } from './Sidebar/Sidebar';
 export type { SidebarItem } from './Sidebar/Sidebar';
 export { Badge, type BadgeProps } from './Badge/Badge';

@@ -9,12 +9,11 @@ import {
   Select,
   LinearTable,
   type LinearTableColumn,
-  Input,
-  Pagination,
+  SearchBar,
 } from '@synteraiq/design-system';
 import { useBudgetIQ } from '@/src/capex/providers/BudgetIQContext';
 import { BudgetSpreadsheetView } from '@/src/features/shared/budget/ui/BudgetSpreadsheetView';
-import { Search, X, List, Table, Download, Loader2 } from 'lucide-react';
+import { List, Table, Download, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 type ViewMode = 'list' | 'spreadsheet';
@@ -243,23 +242,11 @@ export function BudgetAllocationsView() {
       {/* Unified Toolbar: Search + Fiscal Year + Department Filter + View Toggle + Export */}
       <div className="flex items-center gap-3 mb-4">
         {/* Search Bar - takes remaining space */}
-        <div className="relative flex-1 min-w-0">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search by Project No, Name, or Department..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 h-9"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-        </div>
+        <SearchBar
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder="Search by Project No, Name, or Department..."
+        />
 
         {/* Fiscal Year Selector */}
         <Select
@@ -458,6 +445,15 @@ export function BudgetAllocationsView() {
         onSort={handleSort}
         onRowClick={handleBudgetClick}
         selectedItem={selectedBudget}
+        // Built-in pagination
+        pagination={{
+          currentPage,
+          totalPages,
+          pageSize,
+          totalCount,
+          onPageChange: handlePageChange,
+          onPageSizeChange: handlePageSizeChange,
+        }}
       />
       ) : (
         <BudgetSpreadsheetView
@@ -471,16 +467,6 @@ export function BudgetAllocationsView() {
           onSort={handleSort}
         />
       )}
-
-      {/* Pagination Footer */}
-      <Pagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        pageSize={pageSize}
-        totalCount={totalCount}
-        onPageChange={handlePageChange}
-        onPageSizeChange={handlePageSizeChange}
-      />
     </div>
   );
 }

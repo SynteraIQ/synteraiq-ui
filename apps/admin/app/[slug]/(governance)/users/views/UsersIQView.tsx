@@ -20,13 +20,11 @@ import {
     DropdownMenuTrigger,
     DropdownMenuSeparator,
     getAccountModuleIcon,
-    AddButton,
-    ChatButton
+    AddButton
 } from '@synteraiq/design-system';
 import {
     Users,
     PlusIcon,
-    Search,
     Filter,
     Download,
     Upload,
@@ -78,7 +76,18 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(100); // Max for client-side filtering (Linear-style)
+    const [pageSize, setPageSize] = useState(10);
+
+    // Handle page change
+    const handlePageChange = useCallback((page: number) => {
+        setCurrentPage(page);
+    }, []);
+
+    // Handle page size change
+    const handlePageSizeChange = useCallback((size: number) => {
+        setPageSize(size);
+        setCurrentPage(1); // Reset to first page when changing page size
+    }, []);
     const [showAddUserDialog, setShowAddUserDialog] = useState(false);
     const [showInviteUserDialog, setShowInviteUserDialog] = useState(false);
     const [showEditUserDialog, setShowEditUserDialog] = useState(false);
@@ -579,34 +588,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                 inputPlaceholder="Search users by name, email or role..."
                 quickActions={quickActions}
             >
-                {/* Unified Toolbar: Actions - On the right */}
-                <div className="flex items-center justify-end gap-2 mb-4">
-                    {hasPermissions(PERMISSIONS.USER.CREATE) && (
-                        <>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={handleInviteUser}
-                                className="h-8 px-3 text-xs"
-                            >
-                                <Mail className="h-3.5 w-3.5 mr-1.5" />
-                                Invite User
-                            </Button>
-                            <Button
-                                variant="default"
-                                size="sm"
-                                onClick={handleAddUser}
-                                className="h-8 px-3 text-xs"
-                            >
-                                <UserPlus className="h-3.5 w-3.5 mr-1.5" />
-                                Add User
-                            </Button>
-                        </>
-                    )}
-                    <ChatButton size="sm" className="h-8 text-xs" />
-                </div>
-
-               
                 {/* Users Table */}
                 {isLoading ? (
                     <Card className="p-10 text-center border-border/20 rounded-lg">
@@ -643,12 +624,49 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                     <LinearTable
                         data={users}
                         columns={columns}
-                        searchFields={['first_name', 'last_name', 'email']}
-                        searchPlaceholder="Search users..."
                         itemName="users"
                         onRowClick={setSelectedUser}
                         selectedItem={selectedUser}
                         getItemId={(user) => user.id}
+                        // Built-in search
+                        searchValue={searchQuery}
+                        onSearchChange={(value) => {
+                            setSearchQuery(value);
+                            setCurrentPage(1);
+                        }}
+                        searchPlaceholder="Search by name, email..."
+                        // Built-in pagination
+                        pagination={pagination ? {
+                            currentPage,
+                            totalPages: pagination.total_pages,
+                            pageSize,
+                            totalCount: pagination.total,
+                            onPageChange: handlePageChange,
+                            onPageSizeChange: handlePageSizeChange,
+                        } : undefined}
+                        // Action buttons in header
+                        headerActions={hasPermissions(PERMISSIONS.USER.CREATE) && (
+                            <>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={handleInviteUser}
+                                    className="h-9 px-3 text-xs"
+                                >
+                                    <Mail className="h-3.5 w-3.5 mr-1.5" />
+                                    Invite User
+                                </Button>
+                                <Button
+                                    variant="default"
+                                    size="sm"
+                                    onClick={handleAddUser}
+                                    className="h-9 px-3 text-xs"
+                                >
+                                    <UserPlus className="h-3.5 w-3.5 mr-1.5" />
+                                    Add User
+                                </Button>
+                            </>
+                        )}
                     />
                 )}
             

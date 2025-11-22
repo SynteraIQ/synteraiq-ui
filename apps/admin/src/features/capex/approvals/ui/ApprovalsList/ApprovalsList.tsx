@@ -8,7 +8,7 @@ import { ProposalBadge } from "@/src/features/capex/proposals/ui/ProposalBadge";
 import { ProposalButton } from "@/src/features/capex/proposals/ui/ProposalButton";
 import { AttachmentIconDropdown } from "@/src/features/capex/proposals/ui/AttachmentIconDropdown/AttachmentIconDropdown";
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
-import { Button, When, linearTokens, LinearTable, LinearTableColumn, Pagination } from "@synteraiq/design-system";
+import { Button, When, linearTokens, LinearTable, LinearTableColumn } from "@synteraiq/design-system";
 import type { RowChatContext } from "@synteraiq/design-system";
 import { Check, X, Pause, FileText, Info } from 'lucide-react';
 import { downloadProposalAttachments } from '@/src/shared/utils/proposal-download-utils';
@@ -31,6 +31,9 @@ interface ApprovalsListProps {
   pageSize?: number;
   onPageChange?: (page: number) => void;
   onPageSizeChange?: (pageSize: number) => void;
+  // Search props
+  searchQuery?: string;
+  onSearchChange?: (value: string) => void;
 }
 
 export function ApprovalsList({
@@ -49,6 +52,8 @@ export function ApprovalsList({
   pageSize = 10,
   onPageChange,
   onPageSizeChange,
+  searchQuery = '',
+  onSearchChange,
 }: ApprovalsListProps) {
   const router = useRouter();
   const params = useParams();
@@ -211,38 +216,47 @@ export function ApprovalsList({
           </p>
         </div>
       ) : (
-        <>
-          {/* Approvals Table */}
-          <LinearTable
-            data={displayedApprovals}
-            columns={columns}
-            itemName="approvals"
-            onRowClick={onSelectApproval}
-            selectedItem={selectedApproval}
-            getItemId={(approval) => approval.id}
-            rowChat={{
-              title: 'Chat about this approval',
-              getContext: (approval) => buildApprovalRowChatContext(approval),
-              onOpen: onAskAboutApproval
-                ? (approval) => {
-                    onAskAboutApproval(approval);
-                  }
-                : undefined,
-            }}
-          />
-
-          {/* Pagination Footer */}
-          {onPageChange && onPageSizeChange && (
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              pageSize={pageSize}
-              totalCount={totalCount}
-              onPageChange={onPageChange}
-              onPageSizeChange={onPageSizeChange}
-            />
+        <LinearTable
+          data={displayedApprovals}
+          columns={columns}
+          itemName="approvals"
+          onRowClick={onSelectApproval}
+          selectedItem={selectedApproval}
+          getItemId={(approval) => approval.id}
+          // Built-in search
+          searchValue={searchQuery}
+          onSearchChange={onSearchChange}
+          searchPlaceholder="Search approvals..."
+          // My Approvals toggle in header
+          headerActions={onToggleMyApprovals && (
+            <Button
+              variant={showOnlyMyApprovals ? "default" : "outline"}
+              size="sm"
+              onClick={() => onToggleMyApprovals(!showOnlyMyApprovals)}
+              className="h-9 px-3 text-xs"
+            >
+              {showOnlyMyApprovals ? 'My Approvals' : 'All Approvals'}
+            </Button>
           )}
-        </>
+          // Built-in pagination
+          pagination={onPageChange && onPageSizeChange ? {
+            currentPage,
+            totalPages,
+            pageSize,
+            totalCount,
+            onPageChange,
+            onPageSizeChange,
+          } : undefined}
+          rowChat={{
+            title: 'Chat about this approval',
+            getContext: (approval) => buildApprovalRowChatContext(approval),
+            onOpen: onAskAboutApproval
+              ? (approval) => {
+                  onAskAboutApproval(approval);
+                }
+              : undefined,
+          }}
+        />
       )}
     </div>
   );

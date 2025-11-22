@@ -1,9 +1,10 @@
 'use client';
 
 import React from 'react';
-import { ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-react';
+import { ArrowUp, ArrowDown, ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { RowChatTrigger } from '../../iq/row-chat/RowChatTrigger';
 import type { RowChatContext } from '../../iq/iq-panel/components/chat-context.types';
+import { SearchBar } from '../../shared/ui/SearchBar/SearchBar';
 
 export interface LinearTableColumn<T> {
   key: string;
@@ -28,12 +29,26 @@ export interface LinearTableProps<T> {
   selectedItem?: T | null;
   getItemId?: (item: T, index: number) => string | number;
   className?: string;
-  searchFields?: (keyof T | string)[];
+  // Search - controlled externally
+  searchValue?: string;
+  onSearchChange?: (value: string) => void;
   searchPlaceholder?: string;
+  // Legacy props (kept for backward compatibility)
+  searchFields?: (keyof T | string)[];
   // Sorting
   sortBy?: string; // Current sort field
   sortOrder?: 'asc' | 'desc'; // Current sort order
   onSort?: (sortBy: string, sortOrder: 'asc' | 'desc') => void; // Callback when column header is clicked
+  // Pagination
+  pagination?: {
+    currentPage: number;
+    totalPages: number;
+    pageSize: number;
+    totalCount: number;
+    onPageChange: (page: number) => void;
+    onPageSizeChange?: (size: number) => void;
+    pageSizeOptions?: number[];
+  };
   // Inline actions
   renderRowActions?: (item: T) => React.ReactNode;
   renderRowExpanded?: (item: T) => React.ReactNode;
@@ -55,18 +70,23 @@ export function LinearTable<T>({
   selectedItem,
   getItemId = (item: any, index: number) => item.id ?? `row-${index}`,
   className = "",
+  searchValue,
+  onSearchChange,
+  searchPlaceholder = "Search...",
   searchFields,
-  searchPlaceholder,
   sortBy,
   sortOrder = 'asc',
   onSort,
+  pagination,
   renderRowActions,
   renderRowExpanded,
   headerActions,
   rowChat,
 }: LinearTableProps<T>) {
-  void searchFields;
-  void searchPlaceholder;
+  void searchFields; // Legacy prop - kept for backward compatibility
+
+  const showSearch = searchValue !== undefined && onSearchChange !== undefined;
+  const showPagination = pagination && pagination.totalPages > 0;
 
   const totalColumnCount = columns.length + (rowChat ? 1 : 0) + (renderRowActions ? 1 : 0);
 
@@ -86,11 +106,22 @@ export function LinearTable<T>({
   };
 
   return (
-    <div className={`space-y-3 ${className}`}>
-      {/* Header Actions */}
-      {headerActions && (
-        <div className="flex items-center justify-end gap-1.5">
-          {headerActions}
+    <div className={`space-y-0 ${className}`}>
+      {/* Toolbar: Search + Header Actions */}
+      {(showSearch || headerActions) && (
+        <div className="flex items-center gap-3 mb-3">
+          {showSearch && (
+            <SearchBar
+              value={searchValue}
+              onChange={onSearchChange}
+              placeholder={searchPlaceholder}
+            />
+          )}
+          {headerActions && (
+            <div className="flex items-center gap-1.5 flex-shrink-0">
+              {headerActions}
+            </div>
+          )}
         </div>
       )}
 
@@ -225,6 +256,88 @@ export function LinearTable<T>({
           </tbody>
         </table>
       </div>
+
+      {/* Pagination - compact inline style */}
+      {showPagination && (
+        <div className="flex items-center justify-between px-2 py-2.5 mt-1 bg-muted/20 rounded-md border border-border/30">
+          {/* Left side: Results count + Page size selector */}
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <span>
+              {pagination.totalCount > 0 ? (
+                <>
+                  {((pagination.currentPage - 1) * pagination.pageSize) + 1}
+                  –{Math.min(pagination.currentPage * pagination.pageSize, pagination.totalCount)} of {pagination.totalCount.toLocaleString()}
+                </>
+              ) : (
+                `No ${itemName}`
+              )}
+            </span>
+            {pagination.onPageSizeChange && (
+              <select
+                value={pagination.pageSize}
+                onChange={(e) => pagination.onPageSizeChange?.(parseInt(e.target.value))}
+                className="border border-border/50 rounded px-1.5 py-0.5 text-xs bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+              >
+                {(pagination.pageSizeOptions || [10, 20, 50]).map((option) => (
+                  <option key={option} value={option}>{option} / page</option>
+                ))}
+              </select>
+            )}
+          </div>
+
+          {/* Right side: Page controls */}
+          {pagination.totalPages > 1 && (
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => pagination.onPageChange(pagination.currentPage - 1)}
+                disabled={pagination.currentPage <= 1}
+                className="p-1 rounded hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                aria-label="Previous page"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+
+              <div className="flex items-center gap-0.5">
+                {Array.from({ length: Math.min(5, pagination.totalPages) }, (_, i) => {
+                  let pageNum: number;
+                  if (pagination.totalPages <= 5) {
+                    pageNum = i + 1;
+                  } else if (pagination.currentPage <= 3) {
+                    pageNum = i + 1;
+                  } else if (pagination.currentPage >= pagination.totalPages - 2) {
+                    pageNum = pagination.totalPages - 4 + i;
+                  } else {
+                    pageNum = pagination.currentPage - 2 + i;
+                  }
+
+                  return (
+                    <button
+                      key={pageNum}
+                      onClick={() => pagination.onPageChange(pageNum)}
+                      className={`min-w-[28px] h-7 px-2 text-xs rounded transition-colors ${
+                        pageNum === pagination.currentPage
+                          ? 'bg-primary text-primary-foreground font-medium'
+                          : 'hover:bg-muted text-muted-foreground'
+                      }`}
+                    >
+                      {pageNum}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                onClick={() => pagination.onPageChange(pagination.currentPage + 1)}
+                disabled={pagination.currentPage >= pagination.totalPages}
+                className="p-1 rounded hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                aria-label="Next page"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

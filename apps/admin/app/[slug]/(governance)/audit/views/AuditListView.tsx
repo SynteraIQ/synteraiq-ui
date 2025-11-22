@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useCallback, useEffect } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { Activity, Clock, User, Database, FileText, Info, Download, Filter } from 'lucide-react';
 
@@ -9,7 +9,7 @@ import {
   IQPanelView, LinearTable, LinearTableColumn,
   linearTokens,
   getAccountModuleIcon,
-  ChatButton
+  Pagination
 } from '@synteraiq/design-system';
 import { useAuth } from '@/src/shared/providers/AuthContext';
 import { useFetchAuditActivity } from '@/src/features/shared/audit/api/use-fetch-audit-activity';
@@ -39,99 +39,81 @@ interface AuditListViewProps {
 export function AuditListView({ userName, userRole, accountSlug }: AuditListViewProps) {
   const { user: currentUser } = useAuth();
   const [selectedEvent, setSelectedEvent] = useState<AuditEvent | null>(null);
-  
-  // Infinite scroll state (Linear-style: load more)
-  const [itemsToShow, setItemsToShow] = useState<number>(50);
-  
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
   // Filter state (multiple filters)
-  const [eventTypeFilter, setEventTypeFilter] = useState<string | null>(null);
   const [entityTypeFilter, setEntityTypeFilter] = useState<string | null>(null);
   const [actionFilter, setActionFilter] = useState<string | null>(null);
   const [userFilter, setUserFilter] = useState<string | null>(null);
   const [timeFilter, setTimeFilter] = useState<string>('7');  // Default: Last 7 days
 
-  // Fetch more data upfront for client-side filtering (500 events)
-  // This is acceptable for audit logs - better UX than paginated server filtering
-  const { data: activityResponse, isLoading } = useFetchAuditActivity({
-    limit: 500,  // Fetch more data for better client-side filtering
-    offset: 0
-  });
-  const allEvents = activityResponse?.events || [];
+  // Calculate start_time based on timeFilter
+  const startTime = useMemo(() => {
+    if (timeFilter === 'all') return undefined;
+    const daysAgo = parseInt(timeFilter);
+    const date = new Date();
+    date.setDate(date.getDate() - daysAgo);
+    return date.toISOString();
+  }, [timeFilter]);
 
-  // Fetch audit stats
+  // Build API parameters for backend-driven filtering and pagination
+  const apiParams = useMemo(() => ({
+    start_time: startTime,
+    entity_types: entityTypeFilter ? [entityTypeFilter] : undefined,
+    actions: actionFilter ? [actionFilter] : undefined,
+    actor_id: userFilter && userFilter !== 'system' ? userFilter : undefined,
+    system_only: userFilter === 'system' ? true : undefined,
+    page: currentPage,
+    page_size: pageSize,
+  }), [startTime, entityTypeFilter, actionFilter, userFilter, currentPage, pageSize]);
+
+  // Fetch audit activity with backend-driven filtering and pagination
+  const { data: activityResponse, isLoading } = useFetchAuditActivity(apiParams);
+  const displayedEvents = activityResponse?.events || [];
+
+  // Get pagination info from backend response
+  const totalCount = activityResponse?.total_count || 0;
+  const totalPages = activityResponse?.total_pages || 1;
+
+  // Fetch audit stats for filter dropdown options
   const { data: statsData } = useFetchAuditStats(90);  // Last 90 days for stats
-  
-  // Client-side filtering (ALL filters applied here)
-  const filteredEvents = useMemo(() => {
-    let filtered = allEvents;
-    
-    // Filter by time period
-    if (timeFilter !== 'all') {
-      const daysAgo = parseInt(timeFilter);
-      const cutoffDate = new Date();
-      cutoffDate.setDate(cutoffDate.getDate() - daysAgo);
-      
-      filtered = filtered.filter(e => new Date(e.timestamp) >= cutoffDate);
-    }
-    
-    // Filter by entity type
-    if (entityTypeFilter) {
-      filtered = filtered.filter(e => e.entity_type === entityTypeFilter);
-    }
-    
-    // Filter by action
-    if (actionFilter) {
-      filtered = filtered.filter(e => {
-        if (actionFilter === 'created') return e.event_type.includes('created');
-        if (actionFilter === 'updated') return e.event_type.includes('updated');
-        if (actionFilter === 'deleted') return e.event_type.includes('deleted');
-        if (actionFilter === 'approved') return e.event_type.includes('approved');
-        if (actionFilter === 'rejected') return e.event_type.includes('rejected');
-        return true;
-      });
-    }
-    
-    // Filter by user
-    if (userFilter) {
-      if (userFilter === 'system') {
-        filtered = filtered.filter(e => !e.actor_id);
-      } else {
-        filtered = filtered.filter(e => e.actor_id === userFilter);
-      }
-    }
-    
-    return filtered;
-  }, [allEvents, timeFilter, entityTypeFilter, actionFilter, userFilter]);
-  
-  // Infinite scroll: Show first N items from filtered results
-  const displayedEvents = useMemo(() => {
-    return filteredEvents.slice(0, itemsToShow);
-  }, [filteredEvents, itemsToShow]);
-  
-  const totalFilteredCount = filteredEvents.length;
-  const totalCount = allEvents.length;
-  const hasMore = displayedEvents.length < filteredEvents.length;
-  
-  // Reset itemsToShow when filters change
-  const resetScroll = () => {
-    setItemsToShow(50);
-  };
-  
-  // Extract unique values for filter dropdowns (from all events, not filtered)
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [entityTypeFilter, actionFilter, userFilter, timeFilter]);
+
+  const handlePageChange = useCallback((page: number) => {
+    setCurrentPage(page);
+  }, []);
+
+  const handlePageSizeChange = useCallback((size: number) => {
+    setPageSize(size);
+    setCurrentPage(1); // Reset to first page when changing page size
+  }, []);
+
+  // Extract unique entity types from stats data for dropdown
   const uniqueEntityTypes = useMemo(() => {
-    const types = new Set(allEvents.map(e => e.entity_type));
-    return Array.from(types).sort();
-  }, [allEvents]);
-  
+    if (!statsData?.by_entity_type) return [];
+    return Object.keys(statsData.by_entity_type).sort();
+  }, [statsData]);
+
+  // Extract unique users from stats data for dropdown
   const uniqueUsers = useMemo(() => {
+    // Stats API returns active_users as array of user IDs
+    // For proper display names, we'd need a separate user lookup
+    // For now, extract from displayed events as a fallback
     const users = new Map<string, string>();
-    allEvents.forEach((e: AuditEvent) => {
+    displayedEvents.forEach((e: AuditEvent) => {
       if (e.actor_id && e.actor_display) {
         users.set(e.actor_id, e.actor_display);
       }
     });
     return Array.from(users.entries()).map(([id, name]) => ({ id, name }));
-  }, [allEvents]);
+  }, [displayedEvents]);
 
   // Get event type badge variant with light, vibrant colors
   const getEventTypeBadge = (eventType: string) => {
@@ -346,20 +328,13 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
       quickActions={quickActions}
       inputPlaceholder="Ask about audit events, activity, or compliance..."
     >
-      {/* Unified Toolbar: Actions - On the right */}
-      <div className="flex items-center justify-end gap-2 mb-4">
-        <ChatButton size="sm" className="h-8 text-xs" />
-      </div>
-
       {/* Top Filter Bar (Linear-style) */}
       <div className="flex items-center justify-between gap-3 mb-4 p-3 rounded-lg bg-gradient-to-r from-blue-50/50 via-purple-50/30 to-pink-50/50 border border-border/40">
         {/* Info text + active filters count */}
         <div className="flex items-center gap-2">
           <Info className="h-3.5 w-3.5 text-blue-500" />
           <p className={`${linearTokens.text.body.small} font-medium`}>
-            {totalFilteredCount === totalCount 
-              ? `${totalCount} events` 
-              : `Showing ${totalFilteredCount} of ${totalCount} events`}
+            {totalCount} events
             {(entityTypeFilter || actionFilter || userFilter || timeFilter !== '7') && (
               <span className="text-purple-600 ml-1">
                 • {[entityTypeFilter, actionFilter, userFilter, timeFilter !== '7' ? true : null].filter(Boolean).length} filter(s) active
@@ -367,16 +342,13 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
             )}
           </p>
         </div>
-        
+
         {/* Multiple filters (Linear-style) */}
         <div className="flex items-center gap-2">
           {/* Time Period Filter */}
           <select
             value={timeFilter}
-            onChange={(e) => {
-              setTimeFilter(e.target.value);
-              resetScroll();
-            }}
+            onChange={(e) => setTimeFilter(e.target.value)}
             className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
           >
             <option value="1">Last 24 hours</option>
@@ -385,14 +357,11 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
             <option value="90">Last 90 days</option>
             <option value="all">All time</option>
           </select>
-          
+
           {/* Entity Type Filter */}
           <select
             value={entityTypeFilter || 'all'}
-            onChange={(e) => {
-              setEntityTypeFilter(e.target.value === 'all' ? null : e.target.value);
-              resetScroll();
-            }}
+            onChange={(e) => setEntityTypeFilter(e.target.value === 'all' ? null : e.target.value)}
             className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
           >
             <option value="all">All Types</option>
@@ -402,14 +371,11 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
               </option>
             ))}
           </select>
-          
+
           {/* Action Filter */}
           <select
             value={actionFilter || 'all'}
-            onChange={(e) => {
-              setActionFilter(e.target.value === 'all' ? null : e.target.value);
-              resetScroll();
-            }}
+            onChange={(e) => setActionFilter(e.target.value === 'all' ? null : e.target.value)}
             className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
           >
             <option value="all">All Actions</option>
@@ -419,14 +385,11 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
             <option value="approved">Approved</option>
             <option value="rejected">Rejected</option>
           </select>
-          
+
           {/* User Filter */}
           <select
             value={userFilter || 'all'}
-            onChange={(e) => {
-              setUserFilter(e.target.value === 'all' ? null : e.target.value);
-              resetScroll();
-            }}
+            onChange={(e) => setUserFilter(e.target.value === 'all' ? null : e.target.value)}
             className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
           >
             <option value="all">All Users</option>
@@ -437,7 +400,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
               </option>
             ))}
           </select>
-          
+
           {/* Clear Filters Button */}
           {(entityTypeFilter || actionFilter || userFilter || timeFilter !== '7') && (
             <Button
@@ -448,7 +411,6 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
                 setEntityTypeFilter(null);
                 setActionFilter(null);
                 setUserFilter(null);
-                resetScroll();
               }}
               className="h-8 text-xs"
             >
@@ -464,7 +426,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
           <Activity className="h-8 w-8 text-muted-foreground/40 mx-auto mb-3 animate-pulse" />
           <p className={linearTokens.text.body.secondary}>Loading audit events...</p>
         </div>
-      ) : allEvents.length === 0 ? (
+      ) : displayedEvents.length === 0 && !entityTypeFilter && !actionFilter && !userFilter && timeFilter === '7' ? (
         <div className="p-16 text-center">
           <Activity className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
           <h3 className={`${linearTokens.text.body.primary} mb-2`}>No audit events yet</h3>
@@ -472,7 +434,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
             Audit events will appear here as users perform actions in your account
           </p>
         </div>
-      ) : filteredEvents.length === 0 ? (
+      ) : displayedEvents.length === 0 ? (
         <div className="p-16 text-center">
           <Activity className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
           <h3 className={`${linearTokens.text.body.primary} mb-2`}>No events match your filters</h3>
@@ -556,25 +518,15 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
             </table>
           </div>
           
-          {/* Load More Button (Linear-style) */}
-          {hasMore && (
-            <div className="flex justify-center py-4">
-              <Button
-                variant="outline"
-                onClick={() => setItemsToShow(prev => prev + 50)}
-                className="h-9 text-sm"
-              >
-                Load more ({filteredEvents.length - displayedEvents.length} remaining)
-              </Button>
-            </div>
-          )}
-          
-          {/* Summary at bottom */}
-          <div className="flex justify-center">
-            <span className={linearTokens.text.body.small}>
-              Showing {displayedEvents.length} of {totalFilteredCount} events
-            </span>
-          </div>
+          {/* Pagination Footer */}
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            pageSize={pageSize}
+            totalCount={totalCount}
+            onPageChange={handlePageChange}
+            onPageSizeChange={handlePageSizeChange}
+          />
         </div>
       )}
     </IQPanelView>

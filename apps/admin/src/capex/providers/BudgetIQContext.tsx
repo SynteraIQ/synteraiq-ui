@@ -105,15 +105,20 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
         setCurrentPage(1);
     }, [debouncedSearch, departmentFilter, sortBy, sortOrder, selectedFiscalYear]);
 
-    // Fetch budget allocations for selected fiscal year only
+    // Fetch budget allocations with backend-driven pagination, search, and sort
     const { data: budgetResponse, isLoading, refetch } = useFetchBudgetAllocations({
         fiscal_year: selectedFiscalYear.toString(),
-        page: 1,
-        page_size: 1000, // Fetch all for client-side pagination
+        department_id: departmentFilter !== 'all' ? departmentFilter : undefined,
+        search: debouncedSearch || undefined,
+        sort_by: sortBy,
+        sort_order: sortOrder,
+        page: currentPage,
+        page_size: pageSize,
     });
 
     // Convert budget allocations to merged format (single year)
-    const mergedBudgetData = useMemo(() => {
+    // Backend handles search, filter, sort, and pagination - just transform the data
+    const budgetData = useMemo(() => {
         const allocations = budgetResponse?.allocations || [];
 
         return allocations.map((allocation: BudgetAllocation) => {
@@ -147,89 +152,9 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
         });
     }, [budgetResponse, selectedFiscalYear]);
 
-    // Apply client-side filtering and sorting (search, department filter, and sorting)
-    const filteredBudgetData = useMemo(() => {
-        let filtered = mergedBudgetData;
-
-        // Apply search filter
-        if (debouncedSearch) {
-            const searchLower = debouncedSearch.toLowerCase();
-            filtered = filtered.filter((item) => {
-                return (
-                    item.project_no?.toLowerCase().includes(searchLower) ||
-                    item.project_name?.toLowerCase().includes(searchLower) ||
-                    item.department_name.toLowerCase().includes(searchLower)
-                );
-            });
-        }
-
-        // Apply department filter
-        if (departmentFilter !== 'all') {
-            filtered = filtered.filter((item) => item.department_name === departmentFilter);
-        }
-
-        // Apply sorting
-        const sorted = [...filtered].sort((a, b) => {
-            let aValue: any;
-            let bValue: any;
-
-            switch (sortBy) {
-                case 'project_no':
-                    aValue = a.project_no || '';
-                    bValue = b.project_no || '';
-                    break;
-                case 'project_name':
-                    aValue = a.project_name || '';
-                    bValue = b.project_name || '';
-                    break;
-                case 'department_name':
-                    aValue = a.department_name || '';
-                    bValue = b.department_name || '';
-                    break;
-                case 'total':
-                    aValue = a.years[selectedFiscalYear]?.budget || 0;
-                    bValue = b.years[selectedFiscalYear]?.budget || 0;
-                    break;
-                case 'allocated':
-                    aValue = a.years[selectedFiscalYear]?.allocated || 0;
-                    bValue = b.years[selectedFiscalYear]?.allocated || 0;
-                    break;
-                case 'reserved':
-                    aValue = a.years[selectedFiscalYear]?.reserved || 0;
-                    bValue = b.years[selectedFiscalYear]?.reserved || 0;
-                    break;
-                case 'available':
-                    aValue = a.years[selectedFiscalYear]?.available || 0;
-                    bValue = b.years[selectedFiscalYear]?.available || 0;
-                    break;
-                default:
-                    aValue = a.project_no || '';
-                    bValue = b.project_no || '';
-            }
-
-            // Handle string vs number comparison
-            if (typeof aValue === 'string' && typeof bValue === 'string') {
-                const comparison = aValue.localeCompare(bValue);
-                return sortOrder === 'asc' ? comparison : -comparison;
-            } else {
-                const comparison = aValue - bValue;
-                return sortOrder === 'asc' ? comparison : -comparison;
-            }
-        });
-
-        return sorted;
-    }, [mergedBudgetData, debouncedSearch, departmentFilter, sortBy, sortOrder, selectedFiscalYear]);
-
-    // Calculate pagination info
-    const totalCount = filteredBudgetData.length;
-    const totalPages = Math.ceil(totalCount / pageSize);
-
-    // Apply client-side pagination
-    const paginatedBudgetData = useMemo(() => {
-        const startIndex = (currentPage - 1) * pageSize;
-        const endIndex = startIndex + pageSize;
-        return filteredBudgetData.slice(startIndex, endIndex);
-    }, [filteredBudgetData, currentPage, pageSize]);
+    // Pagination info from backend response
+    const totalCount = budgetResponse?.total_count || 0;
+    const totalPages = budgetResponse?.total_pages || Math.ceil(totalCount / pageSize);
 
     // Calculate summary from selected fiscal year
     const summary = useMemo(() => {
@@ -271,7 +196,7 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
     }, [refetch]);
 
     const value: BudgetIQContextType = {
-        budgetData: paginatedBudgetData,
+        budgetData,
         selectedBudget,
         isLoading,
         searchQuery,

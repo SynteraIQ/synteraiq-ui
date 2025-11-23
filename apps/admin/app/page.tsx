@@ -1,7 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/src/shared/providers/AuthContext';
+import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
 
 export default function HomePage() {
   const router = useRouter();

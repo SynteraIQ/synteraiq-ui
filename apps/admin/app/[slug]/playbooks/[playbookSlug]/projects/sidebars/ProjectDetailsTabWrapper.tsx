@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useProjectIQ } from '@/src/capex/providers/ProjectIQContext';
+import { useProjectIQ } from '@/src/features/playbooks/capex/providers/ProjectIQContext';
 import { ProjectDetailsSidebar } from './ProjectDetailsSidebar';
 
 export function ProjectDetailsTabWrapper() {

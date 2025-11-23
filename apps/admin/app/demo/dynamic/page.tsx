@@ -10,7 +10,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from '@synteraiq/design-system';
-import { DynamicRenderer, type BaseComponentSchema } from '@/src/features/dynamic-components';
+import { DynamicRenderer, type BaseComponentSchema } from '@/src/features/platform/dynamic-components';
 import { Code2, X, Copy, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import JsonView from '@uiw/react-json-view';

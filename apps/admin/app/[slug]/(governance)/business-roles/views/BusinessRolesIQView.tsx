@@ -10,17 +10,17 @@ import { useState, useMemo, useCallback } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { LinearTable, type LinearTableColumn, Button, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, IQPanelView, type IQPanelSidebarTab, Card, AddButton, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@synteraiq/design-system';
 import { Plus, UserCheck, Edit, Trash2, MoreVertical, Users, Shield, Key, Info, AlertTriangle } from 'lucide-react';
-import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
-import { useFetchBusinessRoles } from '@/src/features/shared/business-roles/api/useFetchBusinessRoles';
-import { useDeleteBusinessRole } from '@/src/features/shared/business-roles/api/useDeleteBusinessRole';
-import { CreateBusinessRoleDialog } from '@/src/features/shared/business-roles/ui/CreateBusinessRoleDialog/CreateBusinessRoleDialog';
-import { EditBusinessRoleDialog } from '@/src/features/shared/business-roles/ui/EditBusinessRoleDialog/EditBusinessRoleDialog';
-import { AssignUsersDialog } from '@/src/features/shared/business-roles/ui/AssignUsersDialog/AssignUsersDialog';
-import type { BusinessRole } from '@/src/features/shared/business-roles/model/types';
-import { useDialogState, useDialogToggle } from '@/src/shared/hooks/useDialogState';
+import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';
+import { useFetchBusinessRoles } from '@/src/features/platform/business-roles/api/useFetchBusinessRoles';
+import { useDeleteBusinessRole } from '@/src/features/platform/business-roles/api/useDeleteBusinessRole';
+import { CreateBusinessRoleDialog } from '@/src/features/platform/business-roles/ui/CreateBusinessRoleDialog/CreateBusinessRoleDialog';
+import { EditBusinessRoleDialog } from '@/src/features/platform/business-roles/ui/EditBusinessRoleDialog/EditBusinessRoleDialog';
+import { AssignUsersDialog } from '@/src/features/platform/business-roles/ui/AssignUsersDialog/AssignUsersDialog';
+import type { BusinessRole } from '@/src/features/platform/business-roles/model/types';
+import { useDialogState, useDialogToggle } from '@/src/lib/hooks/useDialogState';
 import { toast } from 'sonner';
-import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
-import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
+import { exportWithPermissions } from '@/src/features/platform/compliance/hoc/export-with-permissions';
+import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
 
 export const BusinessRolesIQViewComponent = () => {
   // Permission checks

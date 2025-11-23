@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { SlugProvider } from '@/src/shared/providers/SlugContext';
+import { SlugProvider } from '@/src/features/platform/common/providers/SlugContext';
 
 // Function to validate slug - only check for reserved routes
 async function validateSlug(slug: string): Promise<boolean> {

@@ -2,8 +2,8 @@
 
 import React from 'react';
 import { IQPanelView, PlaybookIcon, getPlaybookColors, playbookTokens } from '@synteraiq/design-system';
-import { useAuth } from '@/src/shared/providers/AuthContext';
-import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
+import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
+import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 
 interface AccountIQLandingProps {

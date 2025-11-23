@@ -5,7 +5,7 @@
  * Once OpenAPI generation is working, these will be auto-generated.
  */
 
-import { ProposalStatus } from "@/src/features/capex/proposals/model/types";
+import { ProposalStatus } from "@/src/features/playbooks/capex/proposals/model/types";
 
 // Status options from backend
 export interface StatusOption {

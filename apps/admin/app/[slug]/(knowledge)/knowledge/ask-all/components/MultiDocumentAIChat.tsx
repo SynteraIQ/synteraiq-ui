@@ -3,12 +3,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { Card, Button, Input, Badge, ScrollArea, ChatMessages, ChatInput, useSpeechToText, cn } from '@synteraiq/design-system';
 import { MessageSquare, Send, Sparkles, FileText, Files, Database, PanelLeftClose, PanelLeftOpen, Mic, MicOff, Edit2, Check, X } from 'lucide-react';
-import { useMutateAskDocuments } from '@/src/features/shared/knowledge/api/useMutateAskQuestion';
-import { useFetchChatSession } from '@/src/features/shared/knowledge/api/useFetchChatSession';
-import { useFetchChatSessions } from '@/src/features/shared/knowledge/api/useFetchChatSessions';
-import { useMutateUpdateChatSessionTitle } from '@/src/features/shared/knowledge/api/useMutateUpdateChatSessionTitle';
+import { useMutateAskDocuments } from '@/src/features/platform/knowledge/api/useMutateAskQuestion';
+import { useFetchChatSession } from '@/src/features/platform/knowledge/api/useFetchChatSession';
+import { useFetchChatSessions } from '@/src/features/platform/knowledge/api/useFetchChatSessions';
+import { useMutateUpdateChatSessionTitle } from '@/src/features/platform/knowledge/api/useMutateUpdateChatSessionTitle';
 import { ChatHistorySidebar, type ChatHistory } from './ChatHistorySidebar';
-import { VoiceInputBar } from '@/src/features/shared/chat/ui/VoiceInputBar/VoiceInputBar';
+import { VoiceInputBar } from '@/src/features/platform/chat/ui/VoiceInputBar/VoiceInputBar';
 
 interface Message {
   id: string;

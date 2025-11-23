@@ -3,14 +3,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Node, Edge } from '@xyflow/react';
-import { IQPanelWrapper } from '@/src/shared/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanelWrapper } from '@/src/lib/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelView, type IQPanelViewType } from '@synteraiq/design-system';
-import { WorkflowBuilder } from '@/src/features/shared/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
-import { getSchemaForWorkflowType } from '@/src/features/shared/workflow-builder/config/workflow-schemas';
-import { createEmptyTemplate } from '@/src/features/shared/workflow-builder/utils/template-generator';
-import { useMutateSubmitWorkflow, useMutateSaveDraft, useMutateUpdateDraft } from '@/src/features/shared/workflow-builder/api/use-workflow-api';
+import { WorkflowBuilder } from '@/src/features/platform/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
+import { getSchemaForWorkflowType } from '@/src/features/platform/workflow-builder/config/workflow-schemas';
+import { createEmptyTemplate } from '@/src/features/platform/workflow-builder/utils/template-generator';
+import { useMutateSubmitWorkflow, useMutateSaveDraft, useMutateUpdateDraft } from '@/src/features/platform/workflow-builder/api/use-workflow-api';
 import { toast } from 'sonner';
-import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
+import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';
 
 export default function NewWorkflowBuilderPage() {
     const router = useRouter();

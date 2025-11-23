@@ -1,22 +1,22 @@
 'use client';
 
 import { CAPEX_DRAFT_WORKFLOW_DATA } from '@/app/demo/workflow/workflow-config';
-import { CAPEX_WORKFLOW_SCHEMA_CONFIG } from '@/src/features/shared/workflow-builder/config/workflow-schemas';
-import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
+import { CAPEX_WORKFLOW_SCHEMA_CONFIG } from '@/src/features/platform/workflow-builder/config/workflow-schemas';
+import { exportWithPermissions } from '@/src/features/platform/compliance/hoc/export-with-permissions';
 import {
     useMutateSubmitWorkflow,
     useMutateUpdateWorkflow
-} from '@/src/features/shared/workflow-builder/api/use-workflow-api';
-import { useFetchCapexWorkflow } from '@/src/features/capex/api/useFetchCapexWorkflow';
-import { useStepApprovalAction } from '@/src/features/capex/api/useStepApprovalAction';
-import { ApprovalReasonDialog } from '@/src/features/capex/ui/dialogs/ApprovalReasonDialog';
-import { CapexWorkflowStepDetails } from '@/src/features/capex/ui/CapexWorkflowStepDetails';
-import { mapWorkflowDetailToStepStatus } from '@/src/features/capex/utils/workflow-capex';
-import { WorkflowBuilder, WorkflowStepStatus } from '@/src/features/shared/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
-import { useFetchWorkflowSteps } from '@/src/features/shared/workflow/api/useFetchWorkflowStatus';
-import { ApprovalActions } from '@/src/features/capex/approvals/model/types';
-import { shouldShowAction } from '@/src/features/capex/approvals/utils/actions';
-import { showErrorToast } from '@/src/shared/utils/error-handler';
+} from '@/src/features/platform/workflow-builder/api/use-workflow-api';
+import { useFetchCapexWorkflow } from '@/src/features/playbooks/capex/workflow/api/useFetchCapexWorkflow';
+import { useStepApprovalAction } from '@/src/features/playbooks/capex/workflow/api/useStepApprovalAction';
+import { ApprovalReasonDialog } from '@/src/features/playbooks/capex/workflow/ui/dialogs/ApprovalReasonDialog';
+import { CapexWorkflowStepDetails } from '@/src/features/playbooks/capex/workflow/ui/CapexWorkflowStepDetails';
+import { mapWorkflowDetailToStepStatus } from '@/src/features/playbooks/capex/workflow/utils/workflow-capex';
+import { WorkflowBuilder, WorkflowStepStatus } from '@/src/features/platform/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
+import { useFetchWorkflowSteps } from '@/src/features/platform/workflow/api/useFetchWorkflowStatus';
+import { ApprovalActions } from '@/src/features/playbooks/capex/approvals/model/types';
+import { shouldShowAction } from '@/src/features/playbooks/capex/approvals/utils/actions';
+import { showErrorToast } from '@/src/lib/utils/error-handler';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { IQPanelView, PlaybookSubNavWithDropdown, getPlaybookColors } from '@synteraiq/design-system';
 import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
@@ -25,7 +25,7 @@ import type { Edge, Node } from '@xyflow/react';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState, useMemo } from 'react';
 import { toast } from 'sonner';
-import { useRequiredPlaybookContext } from '@/src/shared/hooks/usePlaybookContext';
+import { useRequiredPlaybookContext } from '@/src/features/platform/playbooks/hooks/usePlaybookContext';
 
 // ============================================================================
 // MAIN VIEW COMPONENT

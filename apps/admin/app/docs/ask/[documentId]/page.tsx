@@ -1,6 +1,6 @@
 'use client';
 
-import { IQPanelWrapper } from '@/src/shared/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanelWrapper } from '@/src/lib/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { AskDocumentView } from '../../views/AskDocumentView';
 import { use } from 'react';

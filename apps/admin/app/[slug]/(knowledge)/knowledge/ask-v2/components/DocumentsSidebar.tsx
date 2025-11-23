@@ -1,8 +1,8 @@
 'use client';
 
-import { KnowledgeDocument } from '@/src/features/shared/knowledge/model/types';
-import { DocumentFilters } from '@/src/features/shared/knowledge/ui/DocumentFilters/DocumentFilters';
-import { calculateDocumentStats } from '@/src/shared/utils/document-stats-utils';
+import { KnowledgeDocument } from '@/src/features/platform/knowledge/model/types';
+import { DocumentFilters } from '@/src/features/platform/knowledge/ui/DocumentFilters/DocumentFilters';
+import { calculateDocumentStats } from '@/src/lib/utils/document-stats-utils';
 import {
   Button,
   Checkbox,

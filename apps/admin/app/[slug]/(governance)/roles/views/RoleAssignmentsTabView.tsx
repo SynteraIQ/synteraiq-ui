@@ -9,10 +9,10 @@
 import { useMemo, useState } from 'react';
 import { LinearTable, type LinearTableColumn, Badge, cn, AddButton } from '@synteraiq/design-system';
 import { UserCheck, Users, Shield } from 'lucide-react';
-import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
-import { useFetchUsers } from '@/src/features/shared/auth/api/useFetchUsers';
-import { useFetchRoles } from '@/src/features/shared/auth/api/useFetchRoles';
-import { useFetchBusinessRoles } from '@/src/features/shared/business-roles/api/useFetchBusinessRoles';
+import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';
+import { useFetchUsers } from '@/src/features/platform/auth/api/useFetchUsers';
+import { useFetchRoles } from '@/src/features/platform/auth/api/useFetchRoles';
+import { useFetchBusinessRoles } from '@/src/features/platform/business-roles/api/useFetchBusinessRoles';
 import { AssignRoleDialog } from '../../role-mappings/views/AssignRoleDialog';
 import type { User } from '@synteraiq/compliance-iq';
 

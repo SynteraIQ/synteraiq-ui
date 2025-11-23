@@ -11,9 +11,9 @@ import {
   getAccountModuleIcon,
   Pagination
 } from '@synteraiq/design-system';
-import { useAuth } from '@/src/shared/providers/AuthContext';
-import { useFetchAuditActivity } from '@/src/features/shared/audit/api/use-fetch-audit-activity';
-import { useFetchAuditStats } from '@/src/features/shared/audit/api/use-fetch-audit-stats';
+import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
+import { useFetchAuditActivity } from '@/src/features/platform/audit/api/use-fetch-audit-activity';
+import { useFetchAuditStats } from '@/src/features/platform/audit/api/use-fetch-audit-stats';
 
 interface AuditEvent {
   id: string;

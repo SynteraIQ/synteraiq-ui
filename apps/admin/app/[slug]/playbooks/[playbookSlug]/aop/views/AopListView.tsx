@@ -1,10 +1,10 @@
 'use client';
 
 import { QuickAction } from '@/src/config/iq-quick-actions';
-import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
-import { useMutateUploadAopProject } from '@/src/features/capex/aop/api/useMutateUploadAopProject';
-import { AopUploadHistoryList } from '@/src/features/capex/aop/ui/AopUploadHistoryList';
-import { useAopIQ } from '@/src/capex/providers/AopIQContext';
+import { useFilteredQuickActions } from '@/src/lib/hooks/use-filtered-quick-actions';
+import { useMutateUploadAopProject } from '@/src/features/playbooks/capex/aop/api/useMutateUploadAopProject';
+import { AopUploadHistoryList } from '@/src/features/playbooks/capex/aop/ui/AopUploadHistoryList';
+import { useAopIQ } from '@/src/features/playbooks/capex/providers/AopIQContext';
 import { Button, Card, Input, useIqPanel, When } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { useParams } from 'next/navigation';
@@ -14,8 +14,8 @@ import { toast } from 'sonner';
 import { AopDetailsSidebar } from '../sidebars/AopDetailsSidebar';
 import { AopInsightsSidebar } from '../sidebars/AopInsightsSidebar';
 // Removed: exportWithPermissions, PERMISSIONS - READ is public to all authenticated users
-import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
-import { useCurrencyUnit, useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
+import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
+import { useCurrencyUnit, useCurrencySymbol } from '@/src/lib/hooks/useAccountSettings';
 
 export const AopListViewComponent = () => {
     const params = useParams();

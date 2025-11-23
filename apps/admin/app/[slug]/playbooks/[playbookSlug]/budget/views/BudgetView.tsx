@@ -2,7 +2,7 @@
 
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { BudgetAllocationsView } from './BudgetAllocationsView';
-import { BudgetIQProvider } from '@/src/capex/providers/BudgetIQContext';
+import { BudgetIQProvider } from '@/src/features/playbooks/capex/providers/BudgetIQContext';
 
 /**
  * Budget View - Unified budget tracking with multi-year data

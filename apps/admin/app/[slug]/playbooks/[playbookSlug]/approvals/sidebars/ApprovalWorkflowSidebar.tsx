@@ -1,11 +1,11 @@
 'use client';
 
-import { WorkflowVerticalStepsPanel } from '@/src/features/shared/workflow/ui/WorkflowVerticalStepsPanel';
+import { WorkflowVerticalStepsPanel } from '@/src/features/platform/workflow/ui/WorkflowVerticalStepsPanel';
 import { Badge } from '@synteraiq/design-system';
 import { FileText, User, Calendar, Building2, Hash, Layers } from 'lucide-react';
-import { useApprovalIQ } from '@/src/capex/providers/ApprovalIQContext';
-import { ProposalBadge } from '@/src/features/capex/proposals/ui/ProposalBadge';
-import { extractWorkflowProgress, extractStringField } from '@/src/shared/utils/workflow-progress-utils';
+import { useApprovalIQ } from '@/src/features/playbooks/capex/providers/ApprovalIQContext';
+import { ProposalBadge } from '@/src/features/playbooks/capex/proposals/ui/ProposalBadge';
+import { extractWorkflowProgress, extractStringField } from '@/src/lib/utils/workflow-progress-utils';
 
 
 export function ApprovalWorkflowSidebar() {

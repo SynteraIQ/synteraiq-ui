@@ -1,9 +1,9 @@
 'use client';
 
-import { IQPanelWrapper } from '@/src/shared/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanelWrapper } from '@/src/lib/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { InsightsView } from './views/InsightsView';
-import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
+import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';
 
 export default function InsightsPage() {
   const { slug } = useRequiredSlug();

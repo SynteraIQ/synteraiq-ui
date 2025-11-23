@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { SpeechToText } from './SpeechToText/SpeechToText';
-import { VoiceRecordingDialog } from '@/src/features/shared/chat/ui/VoiceRecordingDialog';
-import { VoiceInputBar } from '@/src/features/shared/chat/ui/VoiceInputBar';
+import { VoiceRecordingDialog } from '@/src/features/platform/chat/ui/VoiceRecordingDialog';
+import { VoiceInputBar } from '@/src/features/platform/chat/ui/VoiceInputBar';
 import { Button, useSpeechToText } from '@synteraiq/design-system';
 import { Mic, MicOff, Send, Copy, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';

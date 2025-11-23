@@ -15,7 +15,7 @@
 'use client';
 
 import React, { createContext, useContext, ReactNode } from 'react';
-import { usePlaybookFromRoute, Playbook } from '@/src/shared/hooks/usePlaybookFromRoute';
+import { usePlaybookFromRoute, Playbook } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
 
 interface PlaybookRouteContextValue {
   playbook: Playbook | null;

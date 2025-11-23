@@ -3,9 +3,9 @@
 import React from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { IQPanel, IQPanelViewType, getPlaybookColors } from '@synteraiq/design-system';
-import { IQPanelWrapper } from '@/src/shared/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanelWrapper } from '@/src/lib/ui/IQPanelWrapper/IQPanelWrapper';
 import { Sparkles, Upload, TrendingUp, FolderOpen, FileText, CheckCircle } from 'lucide-react';
-import { usePlaybookFromRoute } from '@/src/shared/hooks/usePlaybookFromRoute';
+import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
 import { PlaybookIQPanelView } from './components/PlaybookIQPanelView';
 import { QuickAction } from '@/src/config/iq-quick-actions';
 

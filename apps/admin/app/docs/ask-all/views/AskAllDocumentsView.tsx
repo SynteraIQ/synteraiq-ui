@@ -3,11 +3,11 @@
 import { HeaderV2, Card, Button, Skeleton } from '@synteraiq/design-system';
 import { FileText } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useSmartNavigation } from '@/src/shared/hooks/useSmartNavigation';
+import { useSmartNavigation } from '@/src/lib/hooks/useSmartNavigation';
 import React, { useState, useEffect } from 'react';
 import { MultiDocumentViewer } from '../components/MultiDocumentViewer';
 import { MultiDocumentAIChat } from '../components/MultiDocumentAIChat';
-import { useFetchKnowledgeDocuments } from '@/src/features/shared/knowledge/api/useFetchKnowledgeDocuments';
+import { useFetchKnowledgeDocuments } from '@/src/features/platform/knowledge/api/useFetchKnowledgeDocuments';
 
 interface Document {
   id: string;

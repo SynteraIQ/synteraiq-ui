@@ -13,7 +13,7 @@ import {
   ErrorBoundary,
 } from '@synteraiq/design-system';
 import { useRouter, useParams, usePathname } from 'next/navigation';
-import { IQPanelWrapper } from '@/src/shared/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanelWrapper } from '@/src/lib/ui/IQPanelWrapper/IQPanelWrapper';
 import { Upload, MessageCircle, Search, BarChart3, Lightbulb } from 'lucide-react';
 
 const KnowledgeInsightsView = () => {

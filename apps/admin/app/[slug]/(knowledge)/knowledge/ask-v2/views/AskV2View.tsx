@@ -1,11 +1,11 @@
 'use client';
 
-import { useFetchKnowledgeDocuments } from '@/src/features/shared/knowledge/api/useFetchKnowledgeDocuments';
-import { useFetchDocumentTags } from '@/src/features/shared/knowledge/api/useFetchDocumentTags';
-import { useFetchAllFAQs } from '@/src/features/shared/knowledge/api/useFetchAllFAQs';
-import { useFetchDocumentFAQs } from '@/src/features/shared/knowledge/api/useFetchDocumentFAQs';
-import { useSmartNavigation } from '@/src/shared/hooks/useSmartNavigation';
-import { formatSlugToTitle } from '@/src/shared/utils/slug-formatter-utils';
+import { useFetchKnowledgeDocuments } from '@/src/features/platform/knowledge/api/useFetchKnowledgeDocuments';
+import { useFetchDocumentTags } from '@/src/features/platform/knowledge/api/useFetchDocumentTags';
+import { useFetchAllFAQs } from '@/src/features/platform/knowledge/api/useFetchAllFAQs';
+import { useFetchDocumentFAQs } from '@/src/features/platform/knowledge/api/useFetchDocumentFAQs';
+import { useSmartNavigation } from '@/src/lib/hooks/useSmartNavigation';
+import { formatSlugToTitle } from '@/src/lib/utils/slug-formatter-utils';
 import {
   PanelWrapper,
   Panel,
@@ -22,7 +22,7 @@ import { DocumentsSidebar } from '../components/DocumentsSidebar';
 import { AskV2Chat, AskV2ChatHandle } from '../components/AskV2Chat';
 import { FAQSidebar } from '../components/FAQSidebar';
 import { PageHeader } from '@synteraiq/design-system';
-import { KnowledgeDocument, DocumentStatus } from '@/src/features/shared/knowledge/model/types';
+import { KnowledgeDocument, DocumentStatus } from '@/src/features/platform/knowledge/model/types';
 
 interface AskV2ViewProps {
   slug: string;
@@ -92,7 +92,7 @@ function AskV2ViewComponent({ slug }: AskV2ViewProps) {
         setIsFetchingFAQs(true);
         try {
           // Import the API function
-          const { fetchDocumentFAQs } = await import('@/src/features/shared/knowledge/api/knowledge-api');
+          const { fetchDocumentFAQs } = await import('@/src/features/platform/knowledge/api/knowledge-api');
 
           // Fetch FAQs for each selected document
           const faqPromises = selectedDocuments.map(doc =>

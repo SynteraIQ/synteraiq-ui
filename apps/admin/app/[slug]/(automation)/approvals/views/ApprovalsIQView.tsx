@@ -1,6 +1,6 @@
 'use client';
 
-import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
+import { exportWithPermissions } from '@/src/features/platform/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import {
     IQPanelView,
@@ -10,9 +10,9 @@ import {
 } from '@synteraiq/design-system';
 import { Clock, Eye, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useFetchWorkflowRuns } from '@/src/features/shared/workflow/api/useFetchWorkflowRuns';
+import { useFetchWorkflowRuns } from '@/src/features/platform/workflow/api/useFetchWorkflowRuns';
 import { useState } from 'react';
-import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
+import { useFilteredQuickActions } from '@/src/lib/hooks/use-filtered-quick-actions';
 
 interface ApprovalsIQViewProps {
     accountSlug: string;

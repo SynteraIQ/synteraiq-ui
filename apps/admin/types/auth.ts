@@ -1,4 +1,4 @@
-import { User } from "@/src/features/shared/auth/model/types";
+import { User } from "@/src/features/platform/auth/model/types";
 import { Account } from "./account";
 import { Workspace } from "./workspace";
 

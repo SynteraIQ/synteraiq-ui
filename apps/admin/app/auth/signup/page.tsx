@@ -1,11 +1,11 @@
 "use client";
 
-import { useMutateSignup } from "@/src/features/shared/auth/api/useMutatesSignup";
-import { PasswordStrengthMeter } from "@/src/features/shared/auth/ui/PasswordStrengthMeter/PasswordStrengthMeter";
-import { signupSchema, type SignupFormData, emailSchema } from "@/src/features/shared/auth/utils/password-validation";
+import { useMutateSignup } from "@/src/features/platform/auth/api/useMutatesSignup";
+import { PasswordStrengthMeter } from "@/src/features/platform/auth/ui/PasswordStrengthMeter/PasswordStrengthMeter";
+import { signupSchema, type SignupFormData, emailSchema } from "@/src/features/platform/auth/utils/password-validation";
 import { z } from "zod";
-import { useAuth } from "@/src/shared/providers/AuthContext";
-import { authStorage } from "@/src/features/shared/auth/utils/auth-storage";
+import { useAuth } from "@/src/features/platform/auth/providers/AuthContext";
+import { authStorage } from "@/src/features/platform/auth/utils/auth-storage";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Input } from "@synteraiq/design-system";
 import { Eye, EyeOff } from "lucide-react";
@@ -14,9 +14,9 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { otpApiService } from "@/src/shared/services/otp-api-service";
-import { magicLinkApiService } from "@/src/shared/services/magic-link-api-service";
-import { fetchAuthMe } from "@/src/features/shared/auth/api/auth-api";
+import { otpApiService } from "@/src/lib/services/otp-api-service";
+import { magicLinkApiService } from "@/src/lib/services/magic-link-api-service";
+import { fetchAuthMe } from "@/src/features/platform/auth/api/auth-api";
 import Image from "next/image";
 import imgSrc from "@/public/GMRLogo.png";
 interface AzureUserDetails {

@@ -1,10 +1,10 @@
 'use client';
 
 import { Suspense } from 'react';
-import { IQPanelWrapper } from '@/src/shared/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanelWrapper } from '@/src/lib/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
-import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
-import { useAuth } from '@/src/shared/providers/AuthContext';
+import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';
+import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
 import { RolesListView } from './views/RolesListView';
 
 function RolesPageContent() {

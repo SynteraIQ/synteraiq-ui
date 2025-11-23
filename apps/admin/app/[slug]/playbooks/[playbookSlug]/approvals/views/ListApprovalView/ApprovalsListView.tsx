@@ -1,13 +1,13 @@
-import { useApprovalIQ } from '@/src/capex/providers/ApprovalIQContext';
-import { ApprovalsList } from '@/src/features/capex/approvals/ui/ApprovalsList/ApprovalsList';
+import { useApprovalIQ } from '@/src/features/playbooks/capex/providers/ApprovalIQContext';
+import { ApprovalsList } from '@/src/features/playbooks/capex/approvals/ui/ApprovalsList/ApprovalsList';
 import { useIqPanel } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../../components/PlaybookIQPanelView';
 import { ApprovalDetailsSidebar } from '../../sidebars/ApprovalDetailsSidebar';
 import { ApprovalInsightsSidebar } from '../../sidebars/ApprovalInsightsSidebar';
 import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar';
-import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
+import { useFilteredQuickActions } from '@/src/lib/hooks/use-filtered-quick-actions';
 // Removed: exportWithPermissions, PERMISSIONS - READ is public to all authenticated users
-import type { Approval } from '@/src/features/capex/approvals/model/types';
+import type { Approval } from '@/src/features/playbooks/capex/approvals/model/types';
 
 export const ApprovalsListViewComponent = () => {
     const { handleActionExecution } = useIqPanel();

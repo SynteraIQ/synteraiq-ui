@@ -17,8 +17,8 @@ import {
     Unlock
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
-import { useRolesIQ } from '@/src/shared/providers/RolesIQContext';
-import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
+import { useRolesIQ } from '@/src/features/platform/permissions/providers/RolesIQContext';
+import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 
 export const RoleDetails = () => {

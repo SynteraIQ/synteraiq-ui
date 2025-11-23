@@ -10,12 +10,12 @@ import { useState, useMemo, useCallback } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { LinearTable, type LinearTableColumn, Button, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, AddButton, ChatButton } from '@synteraiq/design-system';
 import { Edit, Trash2, MoreVertical, Users, UserCheck } from 'lucide-react';
-import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
-import { useFetchBusinessRoles } from '@/src/features/shared/business-roles/api/useFetchBusinessRoles';
-import { CreateBusinessRoleDialog } from '@/src/features/shared/business-roles/ui/CreateBusinessRoleDialog/CreateBusinessRoleDialog';
-import { EditBusinessRoleDialog } from '@/src/features/shared/business-roles/ui/EditBusinessRoleDialog/EditBusinessRoleDialog';
-import { AssignUsersDialog } from '@/src/features/shared/business-roles/ui/AssignUsersDialog/AssignUsersDialog';
-import type { BusinessRole } from '@/src/features/shared/business-roles/model/types';
+import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';
+import { useFetchBusinessRoles } from '@/src/features/platform/business-roles/api/useFetchBusinessRoles';
+import { CreateBusinessRoleDialog } from '@/src/features/platform/business-roles/ui/CreateBusinessRoleDialog/CreateBusinessRoleDialog';
+import { EditBusinessRoleDialog } from '@/src/features/platform/business-roles/ui/EditBusinessRoleDialog/EditBusinessRoleDialog';
+import { AssignUsersDialog } from '@/src/features/platform/business-roles/ui/AssignUsersDialog/AssignUsersDialog';
+import type { BusinessRole } from '@/src/features/platform/business-roles/model/types';
 
 export const BusinessRolesTabView = () => {
   console.log('[BusinessRolesTabView] Component mounting');

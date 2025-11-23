@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Card, Button, Input, Badge, ScrollArea, ChatMessages, ChatInput } from '@synteraiq/design-system';
 import { MessageSquare, Send, Sparkles, FileText, Files, Database, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
-import { useMutateAskDocuments } from '@/src/features/shared/knowledge/api/useMutateAskQuestion';
+import { useMutateAskDocuments } from '@/src/features/platform/knowledge/api/useMutateAskQuestion';
 import { ChatHistorySidebar, type ChatHistory } from '../../components/ChatHistorySidebar';
 
 interface Message {

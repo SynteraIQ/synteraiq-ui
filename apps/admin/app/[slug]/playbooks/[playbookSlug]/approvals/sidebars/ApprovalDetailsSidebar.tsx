@@ -10,11 +10,11 @@ import {
   Paperclip,
   File
 } from 'lucide-react';
-import { useApprovalIQ } from '@/src/capex/providers/ApprovalIQContext';
-import { ProposalBadge } from '@/src/features/capex/proposals/ui/ProposalBadge';
-import { AttachmentsList } from '@/src/features/capex/proposals/ui/AttachmentsList';
-import { extractWorkflowProgress, extractStringField } from '@/src/shared/utils/workflow-progress-utils';
-import { authStorage } from '@/src/features/shared/auth/utils/auth-storage';
+import { useApprovalIQ } from '@/src/features/playbooks/capex/providers/ApprovalIQContext';
+import { ProposalBadge } from '@/src/features/playbooks/capex/proposals/ui/ProposalBadge';
+import { AttachmentsList } from '@/src/features/playbooks/capex/proposals/ui/AttachmentsList';
+import { extractWorkflowProgress, extractStringField } from '@/src/lib/utils/workflow-progress-utils';
+import { authStorage } from '@/src/features/platform/auth/utils/auth-storage';
 
 interface ApprovalComment {
   author?: string;

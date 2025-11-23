@@ -22,18 +22,18 @@ import {
   type Role, type RoleFormData
 } from '@synteraiq/compliance-iq';
 
-import { AssignUsersDialog } from '@/src/features/shared/auth/ui/AssignUsersDialog';
+import { AssignUsersDialog } from '@/src/features/platform/auth/ui/AssignUsersDialog';
 
-import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
-import { tokens } from '@/src/shared/ui/styles/tokens';
-import { useAuth } from '@/src/shared/providers/AuthContext';
-import { useMutateCreateRole } from '@/src/features/shared/auth/api/useMutateCreateRole';
-import { useMutateUpdateRole } from '@/src/features/shared/auth/api/useMutateUpdateRole';
-import { useMutateDeleteRole } from '@/src/features/shared/compliance/api/useMutateDeleteRole';
-import { useFetchRoles } from '@/src/features/shared/auth/api/useFetchRoles';
-import { usePermissionCatalog } from '@/src/features/shared/permissions/hooks/use-permission-catalog';
+import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
+import { tokens } from '@/src/lib/ui/styles/tokens';
+import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
+import { useMutateCreateRole } from '@/src/features/platform/auth/api/useMutateCreateRole';
+import { useMutateUpdateRole } from '@/src/features/platform/auth/api/useMutateUpdateRole';
+import { useMutateDeleteRole } from '@/src/features/platform/compliance/api/useMutateDeleteRole';
+import { useFetchRoles } from '@/src/features/platform/auth/api/useFetchRoles';
+import { usePermissionCatalog } from '@/src/features/platform/permissions/hooks/use-permission-catalog';
 import type { DynamicPermissionGroup } from '@synteraiq/compliance-iq';
-import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
+import { exportWithPermissions } from '@/src/features/platform/compliance/hoc/export-with-permissions';
 
 interface RolesListViewProps {
   userName: string;

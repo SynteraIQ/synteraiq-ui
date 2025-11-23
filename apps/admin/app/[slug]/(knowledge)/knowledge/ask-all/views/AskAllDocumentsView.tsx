@@ -112,7 +112,7 @@ export function AskAllDocumentsView({ slug }: AskAllDocumentsViewProps) {
               variant="outline"
               size="sm"
               className="mt-3"
-              onClick={() => router.push('/docs')}
+              onClick={() => router.push(`/${slug}/knowledge`)}
             >
               Go to Documents
             </Button>

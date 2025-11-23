@@ -10,7 +10,7 @@ import { useState, useEffect } from 'react';
 import { Button, Badge } from '@synteraiq/design-system';
 import { Mail, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
 import { outlookConnectionService } from '@/src/features/platform/integrations/services/outlook-connection-service';
-import { OutlookConnectionStatus } from '@/src/types/email';
+import { OutlookConnectionStatus } from '@/src/features/platform/integrations/model/email';
 import { toast } from 'sonner';
 
 interface OutlookIntegrationCardProps {

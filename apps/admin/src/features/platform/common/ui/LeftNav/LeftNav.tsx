@@ -10,7 +10,7 @@ import { useWorkspacePlaybooks, useAccountPlaybooks } from '@/src/features/platf
 import { useWorkspacesCache } from '@/src/features/platform/workspace/hooks/useWorkspacesCache';
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
 import { User, LogOut, ChevronDown, ChevronRight, Building2, AlertCircle, Zap, Puzzle, Shield, BookOpen, Sparkles, Layers, GitBranch, PlayCircle, Bot, FileText, CheckCircle, Folder, MessageCircle, Upload, ArrowRightLeft } from 'lucide-react';
-import type { Playbook } from '@/src/types/playbook';
+import type { Playbook } from '@/src/features/platform/playbooks/model/playbook';
 
 // Import new hooks
 import { useActiveNavState } from './hooks/useActiveNavState';

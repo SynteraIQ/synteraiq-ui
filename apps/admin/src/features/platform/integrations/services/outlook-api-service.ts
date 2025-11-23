@@ -5,7 +5,7 @@
  * Backend manages tokens and makes Microsoft Graph API calls
  */
 
-import { EmailOptions, SendEmailResult, ReadEmailsResult, MockEmail } from '@/src/types/email';
+import { EmailOptions, SendEmailResult, ReadEmailsResult, MockEmail } from '@/src/features/platform/integrations/model/email';
 import { authStorage } from '@/src/features/platform/auth/utils/auth-storage';
 import { env } from '@/config/env';
 

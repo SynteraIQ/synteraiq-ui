@@ -6,7 +6,7 @@
  */
 
 import { outlookLoginRequest, OUTLOOK_CONNECTION_STORAGE_KEY } from '@/src/features/platform/integrations/config/outlook-config';
-import { OutlookConnectionStatus } from '@/src/types/email';
+import { OutlookConnectionStatus } from '@/src/features/platform/integrations/model/email';
 import { azureAuthService } from './azure-auth-service';
 import { microsoftServicesApi } from './microsoft-services-api';
 import { MicrosoftService } from '@/src/features/platform/integrations/config/microsoft-services-config';

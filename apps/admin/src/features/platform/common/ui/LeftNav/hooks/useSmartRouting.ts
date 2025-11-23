@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { usePlaybookWorkspaces } from '@/src/features/platform/playbooks/hooks/usePlaybookWorkspaces';
-import type { Playbook } from '@/src/types/playbook';
+import type { Playbook } from '@/src/features/platform/playbooks/model/playbook';
 
 interface Workspace {
   id: string;

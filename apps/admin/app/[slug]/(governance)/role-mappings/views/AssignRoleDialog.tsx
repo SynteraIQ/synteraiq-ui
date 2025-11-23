@@ -51,7 +51,8 @@ export const AssignRoleDialog = ({ roleType, isOpen, onClose }: AssignRoleDialog
   const { data: rolesResponse, isLoading: isLoadingPlatformRoles } = useFetchRoles({ page_size: 100 });
   const platformRoles = rolesResponse?.items || [];
   
-  const { data: businessRoles = [], isLoading: isLoadingBusinessRoles } = useFetchBusinessRoles();
+  const { data: businessRolesResponse, isLoading: isLoadingBusinessRoles } = useFetchBusinessRoles({ page_size: 100 });
+  const businessRoles = businessRolesResponse?.items || [];
 
   const roles = roleType === 'platform' ? platformRoles : businessRoles;
   const isLoadingRoles = roleType === 'platform' ? isLoadingPlatformRoles : isLoadingBusinessRoles;

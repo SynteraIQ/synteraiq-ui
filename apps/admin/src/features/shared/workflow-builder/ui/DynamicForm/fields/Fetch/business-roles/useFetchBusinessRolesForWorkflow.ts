@@ -5,10 +5,10 @@ import { useFetchBusinessRoles } from '@/src/features/shared/business-roles/api/
  * Wraps the existing API hook and provides a clean interface
  */
 export function useFetchBusinessRolesForWorkflow() {
-    const { data: rolesData, isLoading, isError } = useFetchBusinessRoles();
+    const { data: rolesResponse, isLoading, isError } = useFetchBusinessRoles({ page_size: 100 });
 
     return {
-        data: rolesData || [],
+        data: rolesResponse?.items || [],
         isLoading,
         isError,
     };

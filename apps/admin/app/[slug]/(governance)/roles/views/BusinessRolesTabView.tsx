@@ -28,7 +28,8 @@ export const BusinessRolesTabView = () => {
   const [roleToAssignUsers, setRoleToAssignUsers] = useState<BusinessRole | null>(null);
 
   // Fetch business roles
-  const { data: businessRoles = [], isLoading, error } = useFetchBusinessRoles();
+  const { data: businessRolesResponse, isLoading, error } = useFetchBusinessRoles({ page_size: 100 });
+  const businessRoles = businessRolesResponse?.items || [];
 
   console.log('[BusinessRolesTabView] State:', {
     businessRolesCount: businessRoles.length,

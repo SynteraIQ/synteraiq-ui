@@ -1,4 +1,4 @@
-import { BaseResponse } from "../fetch";
+import { BaseResponse } from '@/src/lib/types/base';
 
 export interface AutofillCapexRequest {
   files: File[];
@@ -23,13 +23,13 @@ export interface AutofillCapexResponse extends BaseResponse {
   currency: string;
   timeline?: string;
   vendor?: string;
-  
+
   confidence_scores: Record<string, number>;
-  
+
   cost_breakdown?: CostBreakdown;
   payback_roi?: string;
   risks?: string[];
-  
+
   overall_confidence: number;
   extraction_method: string;
   processing_time_ms?: number;

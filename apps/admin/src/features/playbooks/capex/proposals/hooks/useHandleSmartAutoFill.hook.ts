@@ -1,6 +1,6 @@
 import { Attachment } from '@synteraiq/design-system';
 import { useMutateCapexAutofill } from '@/src/features/playbooks/capex/proposals/api/useMutateCapexAutofill';
-import { AutofillCapexRequest, AutofillCapexResponse } from '@/types/capex/autofill-capex';
+import { AutofillCapexRequest, AutofillCapexResponse } from '../model/autofill-types';
 
 export type AutofillResult =
     | { success: true; data: AutofillCapexResponse }

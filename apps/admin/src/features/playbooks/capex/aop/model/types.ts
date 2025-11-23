@@ -1,4 +1,4 @@
-import { BaseResponse } from '@/types/fetch';
+import { BaseResponse } from '@/src/lib/types/base';
 
 // Upload params and response types for AOP
 export interface UploadAopProjectParams {

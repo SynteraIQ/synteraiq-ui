@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchClient } from '@/src/lib/utils/api-client';
-import { AutofillCapexRequest, AutofillCapexResponse } from '@/types/capex/autofill-capex';
+import { AutofillCapexRequest, AutofillCapexResponse } from '../model/autofill-types';
 import { appendToFormData } from '@synteraiq/design-system';
 import { buildPlaybookEndpoint } from '@/src/lib/utils/api-url-builder';
 import { usePlaybookRoute } from '@/src/features/platform/playbooks/providers/PlaybookRouteContext';

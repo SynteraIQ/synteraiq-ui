@@ -3,7 +3,7 @@
 import { Button, Collapsible, CollapsibleContent, Textarea, FileUpload } from '@synteraiq/design-system';
 import { ChevronDown, ChevronRight, Sparkles, Check, X, RotateCcw, AlertCircle } from 'lucide-react';
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
-import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
+import { AutofillCapexResponse } from '../../model/autofill-types';
 import { buildAutofillSuggestions, FieldSuggestion } from '@/src/features/playbooks/capex/proposals/config/autofill-field-mapping';
 
 type AutofillState = 'initial' | 'ready' | 'extracting' | 'complete' | 'accepted';

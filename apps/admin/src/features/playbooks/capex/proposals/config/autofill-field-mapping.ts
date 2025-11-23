@@ -1,4 +1,4 @@
-import { AutofillCapexResponse } from "@/types/capex/autofill-capex";
+import { AutofillCapexResponse } from "../model/autofill-types";
 
 export type AutofillFieldType =
   | "text"

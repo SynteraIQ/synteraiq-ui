@@ -25,7 +25,7 @@ import {
 import { AssignUsersDialog } from '@/src/features/platform/auth/ui/AssignUsersDialog';
 
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
-import { tokens } from '@/src/lib/ui/styles/tokens';
+import { tokens } from '@/src/features/platform/common/styles/tokens';
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
 import { useMutateCreateRole } from '@/src/features/platform/auth/api/useMutateCreateRole';
 import { useMutateUpdateRole } from '@/src/features/platform/auth/api/useMutateUpdateRole';

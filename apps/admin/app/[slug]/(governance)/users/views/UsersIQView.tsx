@@ -47,7 +47,7 @@ import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
 import { useFetchUsers } from '@/src/features/platform/users/api/use-fetch-users';
 import { PERMISSIONS, User, UserQueryParams, Role, AddUserDialog, InviteUserDialog, EditUserDialog, type AddUserFormData, type InviteUserDialogData, type EditUserFormData } from '@synteraiq/compliance-iq';
 import { exportWithPermissions } from '@/src/features/platform/compliance/hoc/export-with-permissions';
-import { tokens } from '@/src/lib/ui/styles/tokens';
+import { tokens } from '@/src/features/platform/common/styles/tokens';
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
 import { toast } from 'sonner';
 import { useFetchRoles } from '@/src/features/platform/auth/api/useFetchRoles';

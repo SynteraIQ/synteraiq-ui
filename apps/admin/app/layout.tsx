@@ -7,8 +7,8 @@ import { WorkspaceProvider } from "@/src/features/platform/workspace/providers/W
 import { AzureAuthProvider } from "@/src/features/platform/integrations/AzureAuthProvider";
 import { LightingThemeProvider, Theme } from "@/src/features/platform/common/providers/LightingThemeContext";
 import { ReactQueryContext } from "@/src/features/platform/common/providers/ReactQueryContext";
-import ClientLayoutShell from "@/src/lib/ui/ClientLayoutShell/ClientLayoutShell";
-import { ThemeClientWrapper } from "@/src/lib/ui/ThemeClientWrapper";
+import ClientLayoutShell from "@/src/features/platform/common/ui/ClientLayoutShell/ClientLayoutShell";
+import { ThemeClientWrapper } from "@/src/features/platform/common/ui/ThemeClientWrapper";
 import { ErrorBoundary } from "@/src/features/platform/common/ui/ErrorBoundary";
 import SwInstaller from './SwInstaller';
 

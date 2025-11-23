@@ -36,7 +36,7 @@ import {
     AddButton
 } from '@synteraiq/design-system';
 // Using LinearTableColumn from design system
-import { tokens } from '@/src/lib/ui/styles/tokens';
+import { tokens } from '@/src/features/platform/common/styles/tokens';
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
 import { formatDistanceToNow } from 'date-fns';
 import {

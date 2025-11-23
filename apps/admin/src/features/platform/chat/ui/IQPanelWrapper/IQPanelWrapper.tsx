@@ -9,7 +9,7 @@ import { DynamicRenderer } from '@/src/features/platform/dynamic-components';
 import { useMutateChatMessage } from '@/src/features/platform/chat/api/useMutateChatMessage';
 import { useMutateAskDocuments, useMutateAskQuestion } from '@/src/features/platform/knowledge/api/useMutateAskQuestion';
 import { useHandlePanelNavigation } from './use-handle-panel-navigation';
-import { LeftNav } from '@/src/lib/ui/LeftNav/LeftNav';
+import { LeftNav } from '@/src/features/platform/common/ui/LeftNav/LeftNav';
 import { IQPanelProvider } from '@synteraiq/design-system';
 import { fetchClient } from '@/src/lib/utils/api-client';
 import { useRouter } from 'next/navigation';

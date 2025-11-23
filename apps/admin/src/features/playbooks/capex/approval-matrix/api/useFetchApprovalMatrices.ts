@@ -14,15 +14,16 @@ interface FetchMatricesParams {
   playbookSlug: string;  // Required for path-based routing
   workspaceSlug?: string | null;  // Optional workspace scoping
   is_active?: boolean | null;
+  search?: string;  // Search by name
   page?: number;
   page_size?: number;
 }
 
 export const useFetchApprovalMatrices = (params: FetchMatricesParams) => {
-  const { playbookSlug, workspaceSlug, is_active, page = 1, page_size = 100 } = params;
+  const { playbookSlug, workspaceSlug, is_active, search, page = 1, page_size = 15 } = params;
 
   return useQuery<PaginatedListResponse<ApprovalMatrix>>({
-    queryKey: ['approval-matrices', playbookSlug, workspaceSlug, is_active, page, page_size],
+    queryKey: ['approval-matrices', playbookSlug, workspaceSlug, is_active, search, page, page_size],
     queryFn: async () => {
       const searchParams = new URLSearchParams();
 
@@ -33,6 +34,9 @@ export const useFetchApprovalMatrices = (params: FetchMatricesParams) => {
 
       if (is_active !== undefined && is_active !== null) {
         searchParams.append('is_active', is_active.toString());
+      }
+      if (search) {
+        searchParams.append('search', search);
       }
       searchParams.append('page', page.toString());
       searchParams.append('page_size', page_size.toString());

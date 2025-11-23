@@ -132,6 +132,7 @@ export interface CrossUtilFilters {
   type?: CrossUtilizationType;
   playbook_id?: string;
   workspace_id?: string;
+  search?: string;  // Search by entity name, ID
   page?: number;
   page_size?: number;
 }

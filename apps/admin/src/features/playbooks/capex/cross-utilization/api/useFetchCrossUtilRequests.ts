@@ -32,6 +32,7 @@ export const useFetchCrossUtilRequests = (
       if (filters?.status) params.append('status', filters.status);
       if (filters?.type) params.append('type', filters.type);
       if (filters?.workspace_id) params.append('workspace_id', filters.workspace_id);
+      if (filters?.search) params.append('search', filters.search);
       if (filters?.page) params.append('page', filters.page.toString());
       if (filters?.page_size) params.append('page_size', filters.page_size.toString());
 
@@ -50,12 +51,15 @@ export const useFetchCrossUtilRequests = (
       const json = await response.json();
       
       // Backend returns: { data: { items: [...], total, page, page_size } }
-      // Transform to expected format: { requests: [...], total, page, page_size }
+      // Transform to expected format: { requests: [...], total, page, page_size, total_pages }
+      const total = json.data?.total || 0;
+      const page_size = json.data?.page_size || 15;
       const data = {
         requests: json.data?.items || [],
-        total: json.data?.total || 0,
+        total,
         page: json.data?.page || 1,
-        page_size: json.data?.page_size || 10,
+        page_size,
+        total_pages: json.data?.total_pages || Math.ceil(total / page_size) || 1,
       };
 
       return data;

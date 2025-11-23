@@ -158,7 +158,7 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
 
     // Pagination info from backend response
     const totalCount = budgetResponse?.total_count || 0;
-    const totalPages = budgetResponse?.total_pages || Math.ceil(totalCount / pageSize);
+    const totalPages = budgetResponse?.total_pages || Math.ceil(totalCount / pagination.pageSize);
 
     // Calculate summary from selected fiscal year
     const summary = useMemo(() => {

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { DocumentIngestRequest, DocumentIngestResponse } from '../model/types';
 import { mutateKnowledgeDocumentIngest } from './knowledge-api';
-import { env } from '@/src/lib/config/env';
+import { env } from '@/src/features/platform/common/config/env';
 
 /**
  * Hook for triggering document ingestion in the knowledge base

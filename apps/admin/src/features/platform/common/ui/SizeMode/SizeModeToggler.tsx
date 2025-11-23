@@ -1,6 +1,6 @@
 "use client";
 
-import { SizeMode, useSizeMode } from "@/src/features/platform/size-mode/provider/SizeModeContext";
+import { SizeMode, useSizeMode } from "@/src/features/platform/common/providers/SizeModeContext";
 import { Button } from "@synteraiq/design-system";
 import { Laptop, LaptopMinimal, Smartphone } from "lucide-react";
 import { useEffect } from "react";

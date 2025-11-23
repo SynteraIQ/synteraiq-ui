@@ -54,7 +54,7 @@ import { useFetchRoles } from '@/src/features/platform/auth/api/useFetchRoles';
 import { useMutateCreateUser } from '@/src/features/platform/users/api/use-mutate-create-user';
 import { useMutateInviteUser } from '@/src/features/platform/users/api/useMutateInviteUser';
 import { useMutateUpdateUser } from '@/src/features/platform/users/api/use-mutate-update-user';
-import { fetchClient } from '@/src/lib/utils/api-client';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import { cn } from '@synteraiq/design-system/utils';
 
 

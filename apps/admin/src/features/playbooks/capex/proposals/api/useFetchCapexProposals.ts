@@ -1,9 +1,9 @@
-import { fetchClient } from '@/src/lib/utils/api-client';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { Proposal } from '@/src/features/playbooks/capex/proposals/model/types';
-import { parseListResponse, PaginatedListResponse } from '@/src/lib/utils/api-response-parser';
-import { buildQueryParams } from '@/src/lib/utils/pagination-utils';
-import { buildProposalEndpoint } from '@/src/lib/utils/api-url-builder';
+import { parseListResponse, PaginatedListResponse } from '@/src/features/platform/common/utils/api-response-parser';
+import { buildQueryParams } from '@/src/features/platform/common/utils/pagination-utils';
+import { buildProposalEndpoint } from '@/src/features/platform/common/utils/api-url-builder';
 import { usePlaybookRoute } from '@/src/features/platform/playbooks/providers/PlaybookRouteContext';
 
 export interface FetchCapexProposalsParams {

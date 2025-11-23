@@ -1,6 +1,6 @@
 import { ApprovalActions } from '@/src/features/playbooks/capex/approvals/model/types';
 import { FormApprovalReason } from '@/src/features/playbooks/capex/approvals/ui/FormApprovalReason/FormApprovalReason';
-import { showErrorToast } from '@/src/lib/utils/error-handler';
+import { showErrorToast } from '@/src/features/platform/common/utils/error-handler';
 import { Card, CardContent, Header, IQPanelView, useIqPanel, When } from '@synteraiq/design-system';
 import { ShieldQuestionMark } from 'lucide-react';
 import { useRouter } from 'next/navigation';

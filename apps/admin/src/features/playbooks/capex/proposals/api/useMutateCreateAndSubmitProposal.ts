@@ -1,7 +1,7 @@
-import { fetchClient } from '@/src/lib/utils/api-client';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import { getErrorMessage } from '@synteraiq/design-system';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { buildProposalEndpoint } from '@/src/lib/utils/api-url-builder';
+import { buildProposalEndpoint } from '@/src/features/platform/common/utils/api-url-builder';
 import { usePlaybookRoute } from '@/src/features/platform/playbooks/providers/PlaybookRouteContext';
 
 /**

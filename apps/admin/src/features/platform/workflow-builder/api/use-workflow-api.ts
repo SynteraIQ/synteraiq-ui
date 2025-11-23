@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Node, Edge } from '@xyflow/react';
-import { fetchClient } from '@/src/lib/utils/api-client';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import { saveWorkflowToLocalStorage, getWorkflowFromLocalStorage } from '../utils/workflow-local-storage';
 
 // ============================================================================

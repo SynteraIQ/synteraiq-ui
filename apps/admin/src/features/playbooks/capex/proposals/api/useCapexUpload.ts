@@ -1,6 +1,6 @@
 // @apps/admin/shared/fetch/capex/useCapexUpload.ts
 import { useMutation } from '@tanstack/react-query';
-import { fetchClient } from '@/src/lib/utils/api-client';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import { chatAPI, type ChatTurnResponse } from './useCapexChat';
 
 /**

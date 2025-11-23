@@ -4,7 +4,7 @@
  * Handles OTP send and verify operations for Azure SSO signup flow
  */
 
-import { fetchClient } from '@/src/lib/utils/api-client';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 
 export interface SendOTPRequest {
   email: string;

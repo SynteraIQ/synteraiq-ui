@@ -1,4 +1,4 @@
-import { fetchClient } from "@/src/lib/utils/api-client";
+import { fetchClient } from "@/src/features/platform/common/utils/api-client";
 import { getErrorMessage } from "@synteraiq/design-system";
 import {
     CreateChatSessionRequest,

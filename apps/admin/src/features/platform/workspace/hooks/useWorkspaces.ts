@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { fetchClient } from '@/src/lib/utils/api-client';
-import { parseListResponse, PaginatedListResponse } from '@/src/lib/utils/api-response-parser';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
+import { parseListResponse, PaginatedListResponse } from '@/src/features/platform/common/utils/api-response-parser';
 
 export interface Workspace {
   id: string;

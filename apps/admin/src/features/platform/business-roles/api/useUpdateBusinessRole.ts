@@ -5,7 +5,7 @@
  */
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { fetchClient } from '@/src/lib/utils/api-client';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import type { UpdateBusinessRoleInput, BusinessRole } from '../model/types';
 
 export const useUpdateBusinessRole = (roleId: string) => {

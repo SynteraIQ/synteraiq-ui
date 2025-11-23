@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import { useFetchBudgetAllocations } from '@/src/features/platform/budget/api/use-fetch-budget-allocations';
-import { useDebounce } from '@/src/lib/hooks/useDebounce';
+import { useDebounce } from '@/src/features/platform/common/hooks/useDebounce';
 import type { BudgetAllocation } from '@/src/features/platform/budget/model/budget-types';
 
 /**

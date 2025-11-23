@@ -1,4 +1,4 @@
-import { fetchClient } from '@/src/lib/utils/api-client';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
 
 // Define ChatHistory interface locally until proper types file is created

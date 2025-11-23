@@ -1,9 +1,9 @@
 'use client';
 
-import { useDeleteDepartment } from '@/src/features/platform/auth/api/useDeleteDepartment';
+import { useDeleteDepartment } from '@/src/features/platform/departments/api/useDeleteDepartment';
 import { useFetchDepartments } from '@/src/features/platform/departments/api/useFetchDepartments';
-import { useMutateCreateDepartment } from '@/src/features/platform/auth/api/useMutateCreateDepartment';
-import { useMutateUpdateDepartment } from '@/src/features/platform/auth/api/useMutateUpdateDepartment';
+import { useMutateCreateDepartment } from '@/src/features/platform/departments/api/useMutateCreateDepartment';
+import { useMutateUpdateDepartment } from '@/src/features/platform/departments/api/useMutateUpdateDepartment';
 // Removed: exportWithPermissions - READ is public to all authenticated users
 import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';
 import { Department, PERMISSIONS } from '@synteraiq/compliance-iq';

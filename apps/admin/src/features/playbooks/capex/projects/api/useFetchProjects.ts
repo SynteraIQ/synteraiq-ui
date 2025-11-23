@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { fetchClient } from '@/src/lib/utils/api-client';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import { AopProject } from '@/src/features/playbooks/capex/projects/model/types';
-import { parseListResponse, PaginatedListResponse } from '@/src/lib/utils/api-response-parser';
+import { parseListResponse, PaginatedListResponse } from '@/src/features/platform/common/utils/api-response-parser';
 
 interface FetchProjectsParams {
   playbookSlug: string;  // Required for path-based routing

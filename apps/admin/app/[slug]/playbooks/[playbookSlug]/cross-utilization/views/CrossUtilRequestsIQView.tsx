@@ -10,7 +10,7 @@ import { useMemo } from 'react';
 import { LinearTable, type LinearTableColumn as Column, useIqPanel } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { DollarSign } from 'lucide-react';
-import { formatCurrency } from '@/src/lib/utils/format';
+import { formatCurrency } from '@/src/features/platform/common/utils/format';
 import { formatDistanceToNow } from 'date-fns';
 import { useFetchCrossUtilRequests } from '@/src/features/playbooks/capex/cross-utilization/api/useFetchCrossUtilRequests';
 import { CrossUtilStatusBadge } from '@/src/features/playbooks/capex/cross-utilization/ui/CrossUtilStatusBadge/CrossUtilStatusBadge';

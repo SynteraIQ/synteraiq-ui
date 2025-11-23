@@ -1,4 +1,4 @@
-import { SizeModeProvider } from "@/src/features/platform/size-mode/provider/SizeModeContext";
+import { SizeModeProvider } from "@/src/features/platform/common/providers/SizeModeContext";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Toaster } from 'sonner';
@@ -15,7 +15,7 @@ import SwInstaller from './SwInstaller';
 import "./globals.css";
 
 // Import size mode styles, to handle size mode changes
-import "@/src/features/platform/size-mode/ui/style.css";
+import "@/src/features/platform/common/ui/SizeMode/style.css";
 
 const inter = Inter({ subsets: ["latin"] });
 

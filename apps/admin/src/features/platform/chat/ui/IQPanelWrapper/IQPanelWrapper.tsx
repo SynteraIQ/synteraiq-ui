@@ -11,7 +11,7 @@ import { useMutateAskDocuments, useMutateAskQuestion } from '@/src/features/plat
 import { useHandlePanelNavigation } from './use-handle-panel-navigation';
 import { LeftNav } from '@/src/features/platform/common/ui/LeftNav/LeftNav';
 import { IQPanelProvider } from '@synteraiq/design-system';
-import { fetchClient } from '@/src/lib/utils/api-client';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import { useRouter } from 'next/navigation';
 import React, { useCallback, useState } from 'react';
 

@@ -11,7 +11,7 @@ import { azureAuthService } from './azure-auth-service';
 import { microsoftServicesApi } from './microsoft-services-api';
 import { MicrosoftService } from '@/src/features/platform/integrations/config/microsoft-services-config';
 import { authStorage } from '@/src/features/platform/auth/utils/auth-storage';
-import { env } from '@/src/lib/config/env';
+import { env } from '@/src/features/platform/common/config/env';
 
 /**
  * Get the current Outlook connection status from localStorage

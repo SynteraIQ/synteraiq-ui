@@ -12,7 +12,7 @@ import { useFilteredQuickActions } from '@/src/features/platform/common/hooks/us
 import { Button, SearchBar } from '@synteraiq/design-system';
 import { List, Table, Download, Loader2 } from 'lucide-react';
 import { useParams } from 'next/navigation';
-import { fetchClient } from '@/src/lib/utils/api-client';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import type { AopProject } from '@/src/features/playbooks/capex/projects/model/types';
 import { toast } from 'sonner';
 // Removed: exportWithPermissions, PERMISSIONS - READ is public to all authenticated users

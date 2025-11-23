@@ -1,4 +1,4 @@
-import { BaseResponse } from '@/src/lib/types/base';
+import { BaseResponse } from '@/src/features/platform/common/types/base';
 
 // Upload params and response types for AOP
 export interface UploadAopProjectParams {

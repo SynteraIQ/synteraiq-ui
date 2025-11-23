@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { fetchClient } from '@/src/lib/utils/api-client';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import { AopUploadHistory } from '@/src/features/playbooks/capex/aop/model/types';
-import { parseListResponse, PaginatedListResponse } from '@/src/lib/utils/api-response-parser';
+import { parseListResponse, PaginatedListResponse } from '@/src/features/platform/common/utils/api-response-parser';
 
 interface FetchAOPUploadHistoryParams {
   playbookSlug: string;  // Required for path-based routing

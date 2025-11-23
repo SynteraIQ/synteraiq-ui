@@ -1,8 +1,8 @@
 import { Role } from '@synteraiq/compliance-iq';
 import { useQuery } from '@tanstack/react-query';
-import { fetchClient } from '@/src/lib/utils/api-client';
-import { parseListResponse, PaginatedListResponse } from '@/src/lib/utils/api-response-parser';
-import { buildQueryParams } from '@/src/lib/utils/pagination-utils';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
+import { parseListResponse, PaginatedListResponse } from '@/src/features/platform/common/utils/api-response-parser';
+import { buildQueryParams } from '@/src/features/platform/common/utils/pagination-utils';
 
 /**
  * Query parameters for fetching roles

@@ -9,7 +9,7 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { fetchClient } from '@/src/lib/utils/api-client';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import { Proposal } from '../model/types';
 import { useFetchCapexProposals } from './useFetchCapexProposals';
 import { useMutateCreateAndSubmitCapex } from './useMutateCreateAndSubmitProposal';

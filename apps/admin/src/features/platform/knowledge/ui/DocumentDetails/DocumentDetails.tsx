@@ -5,7 +5,7 @@ import { useKnowledgeDocumentIQ } from '@/src/features/platform/knowledge/provid
 import { downloadKnowledgeDocument } from '@/src/features/platform/knowledge/utils/document-download-utils';
 import { toast } from 'sonner';
 import { getStatusBadge, isDocumentReady } from '@/src/features/platform/knowledge/utils/document-status-utils';
-import { formatFileSize, formatFileType } from '@/src/lib/utils/file-display-utils';
+import { formatFileSize, formatFileType } from '@/src/features/platform/common/utils/file-display-utils';
 import { Badge, Button, Card, Skeleton } from '@synteraiq/design-system';
 import { formatDistanceToNow } from 'date-fns';
 import { useFetchDepartments } from '@/src/features/platform/departments/api/useFetchDepartments';

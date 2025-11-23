@@ -7,7 +7,7 @@
  * - Complete signup for new users
  */
 
-import { fetchClient } from '@/src/lib/utils/api-client';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 
 export interface SendMagicLinkRequest {
   email: string;

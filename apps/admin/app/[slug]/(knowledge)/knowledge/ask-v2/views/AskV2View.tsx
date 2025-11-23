@@ -5,7 +5,7 @@ import { useFetchDocumentTags } from '@/src/features/platform/knowledge/api/useF
 import { useFetchAllFAQs } from '@/src/features/platform/knowledge/api/useFetchAllFAQs';
 import { useFetchDocumentFAQs } from '@/src/features/platform/knowledge/api/useFetchDocumentFAQs';
 import { useSmartNavigation } from '@/src/features/platform/common/hooks/useSmartNavigation';
-import { formatSlugToTitle } from '@/src/lib/utils/slug-formatter-utils';
+import { formatSlugToTitle } from '@/src/features/platform/common/utils/slug-formatter-utils';
 import {
   PanelWrapper,
   Panel,

@@ -1,4 +1,4 @@
-import { BaseResponse } from '@/src/lib/types/base';
+import { BaseResponse } from '@/src/features/platform/common/types/base';
 
 export interface AutofillCapexRequest {
   files: File[];

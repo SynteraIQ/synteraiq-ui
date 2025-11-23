@@ -21,7 +21,7 @@ import {
 } from '@synteraiq/design-system';
 import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';
 import { useCreateCrossUtilRequest } from '../../api/useCreateCrossUtilRequest';
-import { formatCurrency } from '@/src/lib/utils/format';
+import { formatCurrency } from '@/src/features/platform/common/utils/format';
 import type { EntityType, CrossUtilizationType } from '../../model/types';
 import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 

@@ -8,7 +8,7 @@ import { useFetchDepartments } from '@/src/features/platform/departments/api/use
 import { AopProject } from '@/src/features/playbooks/capex/projects/model/types';
 import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext';
 import { useIqPanel } from '@synteraiq/design-system';
-import { useDebounce } from '@/src/lib/hooks/useDebounce';
+import { useDebounce } from '@/src/features/platform/common/hooks/useDebounce';
 
 interface ProjectIQContextType {
     projects: AopProject[];

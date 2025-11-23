@@ -1,7 +1,7 @@
 'use client';
 
 import { Badge, cn, linearTokens } from '@synteraiq/design-system';
-import { formatDate, formatFinancialYear } from '@/src/lib/utils/date-formatter';
+import { formatDate, formatFinancialYear } from '@/src/features/platform/common/utils/date-formatter';
 import { 
   FileSpreadsheet, 
   Calendar, 

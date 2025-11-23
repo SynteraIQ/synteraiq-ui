@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { DocumentListRequest, DocumentListResponse } from '../model/types';
 import { fetchKnowledgeDocuments } from './knowledge-api';
-import { env } from '@/src/lib/config/env';
+import { env } from '@/src/features/platform/common/config/env';
 
 /**
  * Hook for fetching paginated list of documents from the knowledge base

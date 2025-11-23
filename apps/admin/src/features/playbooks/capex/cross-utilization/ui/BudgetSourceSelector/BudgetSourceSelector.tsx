@@ -9,7 +9,7 @@
 import { useState } from 'react';
 import { Checkbox, Input, Label } from '@synteraiq/design-system';
 import { DollarSign, Folder, Building2 } from 'lucide-react';
-import { formatCurrency } from '@/src/lib/utils/format';
+import { formatCurrency } from '@/src/features/platform/common/utils/format';
 import type { BudgetAllocation } from '../../model/types';
 import { useCurrencySymbol, useCurrencyUnit } from '@/src/features/platform/account/hooks/useAccountSettings';
 

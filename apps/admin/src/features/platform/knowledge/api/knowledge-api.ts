@@ -1,5 +1,5 @@
-import { fetchClient } from "@/src/lib/utils/api-client";
-import { ApiUtils } from "@/src/lib/utils/api-utils";
+import { fetchClient } from "@/src/features/platform/common/utils/api-client";
+import { ApiUtils } from "@/src/features/platform/common/utils/api-utils";
 import { getErrorMessage, removeUndefined } from "@synteraiq/design-system";
 import { mockAGLTopics } from "./mock";
 import {

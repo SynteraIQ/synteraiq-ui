@@ -23,10 +23,10 @@ import {
   Badge
 } from '@synteraiq/design-system';
 import { Shield, UserCheck } from 'lucide-react';
-import { useFetchUsers } from '@/src/features/platform/auth/api/useFetchUsers';
+import { useFetchUsers } from '@/src/features/platform/users/api/use-fetch-users';
 import { useFetchRoles } from '@/src/features/platform/auth/api/useFetchRoles';
 import { useFetchBusinessRoles } from '@/src/features/platform/business-roles/api/useFetchBusinessRoles';
-import { useMutateAssignUserRole } from '@/src/features/platform/auth/api/useMutateAssignUserRole';
+import { useMutateAssignUserRole } from '@/src/features/platform/users/api/useMutateAssignUserRole';
 import { useMutateAssignRole } from '@/src/features/platform/business-roles/api/useMutateAssignRole';
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
 import type { User, Role } from '@synteraiq/compliance-iq';

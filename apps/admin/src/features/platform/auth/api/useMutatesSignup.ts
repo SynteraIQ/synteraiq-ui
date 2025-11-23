@@ -1,5 +1,5 @@
 import { SignupRequest, SignupResponse } from '@/src/features/platform/auth/model/types';
-import { fetchClient } from '@/src/lib/utils/api-client';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import { useMutation } from '@tanstack/react-query';
 
 export const useMutateSignup = () => {

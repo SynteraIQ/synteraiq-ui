@@ -1,4 +1,4 @@
-import { env } from '@/src/lib/config/env';
+import { env } from '@/src/features/platform/common/config/env';
 
 export interface ApiTestResult {
   success: boolean;

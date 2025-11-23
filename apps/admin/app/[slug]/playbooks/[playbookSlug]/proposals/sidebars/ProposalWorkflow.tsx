@@ -3,7 +3,7 @@
 import { useMutateSubmitProposal } from "@/src/features/playbooks/capex/proposals/api/useMutateSubmitProposal";
 import { WorkflowVerticalStepsPanel } from '@/src/features/platform/workflow/ui/WorkflowVerticalStepsPanel';
 import { useFetchWorkflowSteps } from '@/src/features/platform/workflow/api/useFetchWorkflowStatus';
-import { showErrorToast } from '@/src/lib/utils/error-handler';
+import { showErrorToast } from '@/src/features/platform/common/utils/error-handler';
 import { Badge, Button, StatusBadge } from "@synteraiq/design-system";
 import {
     ArrowRight,

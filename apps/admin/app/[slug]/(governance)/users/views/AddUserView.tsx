@@ -9,7 +9,7 @@ import { useWorkspaces } from '@/src/features/platform/workspace/hooks/useWorksp
 import { useMutateCreateUser } from '@/src/features/platform/users/api/use-mutate-create-user';
 import { useMutateCreateWorkspace } from '@/src/features/platform/compliance/api/use-mutate-create-workspace';
 import { useMutateCreateRole } from '@/src/features/platform/auth/api/useMutateCreateRole';
-import { useMutateCreateDepartment } from '@/src/features/platform/auth/api/useMutateCreateDepartment';
+import { useMutateCreateDepartment } from '@/src/features/platform/departments/api/useMutateCreateDepartment';
 import { ComplianceIQClient, InviteUserForm, PERMISSIONS, WorkspaceFormData } from '@synteraiq/compliance-iq';
 import type { Workspace as SdkWorkspace } from '@synteraiq/compliance-iq/src/client/types';
 import { InviteUserFormData } from '@synteraiq/compliance-iq/src/ui/user/InviteUserForm';

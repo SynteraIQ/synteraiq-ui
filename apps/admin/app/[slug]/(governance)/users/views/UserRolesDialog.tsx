@@ -22,10 +22,10 @@ import {
     SelectValue,
 } from '@synteraiq/design-system';
 import { ShieldCheck, X } from 'lucide-react';
-import { useFetchUserRoles } from '@/src/features/platform/auth/api/useFetchUserRoles';
+import { useFetchUserRoles } from '@/src/features/platform/users/api/useFetchUserRoles';
 import { useFetchRoles } from '@/src/features/platform/auth/api/useFetchRoles';
-import { useMutateAssignUserRole } from '@/src/features/platform/auth/api/useMutateAssignUserRole';
-import { useMutateRemoveUserRole } from '@/src/features/platform/auth/api/useMutateRemoveUserRole';
+import { useMutateAssignUserRole } from '@/src/features/platform/users/api/useMutateAssignUserRole';
+import { useMutateRemoveUserRole } from '@/src/features/platform/users/api/useMutateRemoveUserRole';
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
 
 interface User {

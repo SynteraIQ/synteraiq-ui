@@ -16,7 +16,7 @@ import { WorkflowBuilder, WorkflowStepStatus } from '@/src/features/platform/wor
 import { useFetchWorkflowSteps } from '@/src/features/platform/workflow/api/useFetchWorkflowStatus';
 import { ApprovalActions } from '@/src/features/playbooks/capex/approvals/model/types';
 import { shouldShowAction } from '@/src/features/playbooks/capex/approvals/utils/actions';
-import { showErrorToast } from '@/src/lib/utils/error-handler';
+import { showErrorToast } from '@/src/features/platform/common/utils/error-handler';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { IQPanelView, PlaybookSubNavWithDropdown, getPlaybookColors } from '@synteraiq/design-system';
 import { CAPEX_SUBMENU_TABS_V2 } from '@/src/features/platform/playbooks/config/playbook-navigation-v2';

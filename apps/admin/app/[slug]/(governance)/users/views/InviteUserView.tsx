@@ -7,7 +7,7 @@ import { useFetchUser } from '@/src/features/platform/users/api/use-fetch-user';
 import { useMutateUpdateUser } from '@/src/features/platform/users/api/use-mutate-update-user';
 import { useMutateCreateWorkspace } from '@/src/features/platform/compliance/api/use-mutate-create-workspace';
 import { useMutateCreateRole } from '@/src/features/platform/auth/api/useMutateCreateRole';
-import { useMutateCreateDepartment } from '@/src/features/platform/auth/api/useMutateCreateDepartment';
+import { useMutateCreateDepartment } from '@/src/features/platform/departments/api/useMutateCreateDepartment';
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
 import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';
 import { ComplianceIQClient, InviteUserForm, PERMISSIONS, WorkspaceFormData } from '@synteraiq/compliance-iq';

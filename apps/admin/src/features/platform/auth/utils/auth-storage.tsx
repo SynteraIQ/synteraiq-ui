@@ -1,7 +1,7 @@
 'use client';
 
 import { User, IQModulesData } from '../model/types';
-import { safeStorage } from '@/src/lib/utils/local-storage';
+import { safeStorage } from '@/src/features/platform/common/utils/local-storage';
 
 
 // TODO - Move to server side cookies for better security

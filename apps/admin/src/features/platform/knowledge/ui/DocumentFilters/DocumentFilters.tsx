@@ -4,7 +4,7 @@ import { Autocomplete, Input, Select, SelectContent, SelectItem, SelectTrigger, 
 import { Search } from 'lucide-react';
 import React, { useState, useEffect } from 'react';
 import { DocumentStatus } from '../../model/types';
-import { useDebounce } from '@/src/lib/hooks/useDebounce';
+import { useDebounce } from '@/src/features/platform/common/hooks/useDebounce';
 
 // Status filter options - subset of DocumentStatus that are typically used for filtering
 export const DOCUMENT_STATUS_FILTER_OPTIONS = [

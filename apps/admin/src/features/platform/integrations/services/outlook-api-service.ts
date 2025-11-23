@@ -7,7 +7,7 @@
 
 import { EmailOptions, SendEmailResult, ReadEmailsResult, MockEmail } from '@/src/features/platform/integrations/model/email';
 import { authStorage } from '@/src/features/platform/auth/utils/auth-storage';
-import { env } from '@/src/lib/config/env';
+import { env } from '@/src/features/platform/common/config/env';
 
 /**
  * List emails from a specific folder

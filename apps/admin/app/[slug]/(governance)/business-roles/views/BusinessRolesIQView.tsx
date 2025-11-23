@@ -17,7 +17,7 @@ import { CreateBusinessRoleDialog } from '@/src/features/platform/business-roles
 import { EditBusinessRoleDialog } from '@/src/features/platform/business-roles/ui/EditBusinessRoleDialog/EditBusinessRoleDialog';
 import { AssignUsersDialog } from '@/src/features/platform/business-roles/ui/AssignUsersDialog/AssignUsersDialog';
 import type { BusinessRole } from '@/src/features/platform/business-roles/model/types';
-import { useDialogState, useDialogToggle } from '@/src/lib/hooks/useDialogState';
+import { useDialogState, useDialogToggle } from '@/src/features/platform/common/hooks/useDialogState';
 import { toast } from 'sonner';
 import { exportWithPermissions } from '@/src/features/platform/compliance/hoc/export-with-permissions';
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';

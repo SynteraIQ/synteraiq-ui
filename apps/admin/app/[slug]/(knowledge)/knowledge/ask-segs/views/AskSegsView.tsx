@@ -2,7 +2,7 @@
 
 import { useFetchKnowledgeDocuments } from '@/src/features/platform/knowledge/api/useFetchKnowledgeDocuments';
 import { useFetchAllFAQs } from '@/src/features/platform/knowledge/api/useFetchAllFAQs';
-import { SizeToggle } from '@/src/features/platform/size-mode/ui/SizeModeToggler';
+import { SizeToggle } from '@/src/features/platform/common/ui/SizeMode/SizeModeToggler';
 import {
   Button,
   DropdownMenu,

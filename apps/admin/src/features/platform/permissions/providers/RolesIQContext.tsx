@@ -5,7 +5,7 @@ import { useFetchRoles } from '@/src/features/platform/auth/api/useFetchRoles';
 import { PERMISSIONS, Role, DeleteRoleDialog } from '@synteraiq/compliance-iq';
 import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext';
 import { useIqPanel } from '@synteraiq/design-system';
-import { useDebounce } from '@/src/lib/hooks/useDebounce';
+import { useDebounce } from '@/src/features/platform/common/hooks/useDebounce';
 import { useMutateDeleteRole } from '@/src/features/platform/compliance/api/useMutateDeleteRole';
 import { toast } from 'sonner';
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';

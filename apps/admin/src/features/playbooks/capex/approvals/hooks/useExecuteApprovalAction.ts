@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { toast } from 'sonner';
 import { useApprovalAction } from '@/src/features/playbooks/capex/approvals/api/useApprovalsApi';
-import { showErrorToast } from '@/src/lib/utils/error-handler';
+import { showErrorToast } from '@/src/features/platform/common/utils/error-handler';
 
 type ApprovalActionType = 'approve' | 'reject' | 'hold' | 'release';
 

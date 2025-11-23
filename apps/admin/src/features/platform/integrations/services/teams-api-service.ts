@@ -6,7 +6,7 @@
  */
 
 import { authStorage } from '@/src/features/platform/auth/utils/auth-storage';
-import { env } from '@/src/lib/config/env';
+import { env } from '@/src/features/platform/common/config/env';
 
 export interface SendTeamsMessageOptions {
   recipientEmail: string;

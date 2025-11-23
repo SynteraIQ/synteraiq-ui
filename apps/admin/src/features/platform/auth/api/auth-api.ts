@@ -1,4 +1,4 @@
-import { fetchClient } from "@/src/lib/utils/api-client";
+import { fetchClient } from "@/src/features/platform/common/utils/api-client";
 import { useMutation } from "@tanstack/react-query";
 import { RefreshTokenResponse } from "../model/types";
 

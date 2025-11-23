@@ -17,7 +17,7 @@ import {
   Input,
 } from '@synteraiq/design-system';
 import { Search, CheckCircle, AlertCircle } from 'lucide-react';
-import { formatCurrency } from '@/src/lib/utils/format';
+import { formatCurrency } from '@/src/features/platform/common/utils/format';
 import { useFetchAvailableBudgets } from '../../api/useFetchAvailableBudgets';
 import { useAllocateBudgets } from '../../api/useAllocateBudgets';
 import { BudgetSourceSelector } from '../BudgetSourceSelector/BudgetSourceSelector';

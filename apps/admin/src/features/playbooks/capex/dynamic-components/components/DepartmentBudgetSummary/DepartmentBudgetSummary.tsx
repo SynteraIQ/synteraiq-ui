@@ -1,6 +1,6 @@
 import { memo, useMemo } from 'react';
 
-import { formatCurrency } from '@/src/lib/utils/format';
+import { formatCurrency } from '@/src/features/platform/common/utils/format';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, RowChatTrigger } from '@synteraiq/design-system';
 import type { RowChatContext } from '@synteraiq/design-system';
 

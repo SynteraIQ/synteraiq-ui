@@ -6,7 +6,7 @@ import { useFetchAOPUploadHistory } from '@/src/features/playbooks/capex/aop/api
 import { useIqPanel } from '@synteraiq/design-system';
 import { AopUploadHistory } from '@/src/features/playbooks/capex/aop/model/types';
 import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext';
-import { useDebounce } from '@/src/lib/hooks/useDebounce';
+import { useDebounce } from '@/src/features/platform/common/hooks/useDebounce';
 
 interface AopIQContextType {
   uploadHistory: AopUploadHistory[];

@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { fetchClient } from "@/src/lib/utils/api-client";
+import { fetchClient } from "@/src/features/platform/common/utils/api-client";
 import type { SelectOption } from "@synteraiq/design-system";
 
 interface DepartmentRecord {

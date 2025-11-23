@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { DocumentUploadRequest, DocumentUploadResponse } from '../model/types';
 import { mutateKnowledgeDocumentUpload } from './knowledge-api';
-import { env } from '@/src/lib/config/env';
+import { env } from '@/src/features/platform/common/config/env';
 
 /**
  * Hook for uploading documents to the knowledge base

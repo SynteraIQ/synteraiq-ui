@@ -16,7 +16,7 @@ import {
   ArrowRightLeft,
   AlertCircle,
 } from 'lucide-react';
-import { formatCurrency } from '@/src/lib/utils/format';
+import { formatCurrency } from '@/src/features/platform/common/utils/format';
 import { formatDistanceToNow } from 'date-fns';
 import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';
 import { useFetchCrossUtilRequest } from '@/src/features/playbooks/capex/cross-utilization/api/useFetchCrossUtilRequest';

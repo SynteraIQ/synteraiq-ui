@@ -8,7 +8,7 @@ import { getCurrentFiscalYear } from '@/src/features/platform/budget/utils/budge
 import { useSearchParams, usePathname, useParams } from 'next/navigation';
 import { usePlaybooks } from '@/src/features/platform/playbooks/hooks/usePlaybooks';
 import { usePlaybookRoute } from '@/src/features/platform/playbooks/providers/PlaybookRouteContext';
-import { useDebounce } from '@/src/lib/hooks/useDebounce';
+import { useDebounce } from '@/src/features/platform/common/hooks/useDebounce';
 import { useIqPanel } from '@synteraiq/design-system';
 import { useFetchProposalMetadata } from '@/src/features/playbooks/capex/proposals/api/useFetchProposalMetadata';
 import { useFetchDepartments } from '@/src/features/platform/departments/api/useFetchDepartments';

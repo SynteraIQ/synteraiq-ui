@@ -4,7 +4,7 @@
  * Simple configuration to get MSAL working
  */
 
-import { env } from '@/src/lib/config/env';
+import { env } from '@/src/features/platform/common/config/env';
 
 export const azureConfig = {
   // Azure AD App Registration details

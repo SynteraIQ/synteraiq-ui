@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { DocumentStatusResponse, DocumentStatus } from '../model/types';
 import { fetchKnowledgeDocumentStatus } from './knowledge-api';
-import { env } from '@/src/lib/config/env';
+import { env } from '@/src/features/platform/common/config/env';
 
 /**
  * Hook for fetching document processing status from the knowledge base

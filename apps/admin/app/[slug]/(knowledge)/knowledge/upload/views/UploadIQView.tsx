@@ -11,7 +11,7 @@ import { useFetchDepartments } from '@/src/features/platform/departments/api/use
 import { useKnowledgeDocumentIQ } from '@/src/features/platform/knowledge/providers/KnowledgeDocumentIQContext';
 import { calculateDocumentStats } from '@/src/features/platform/knowledge/utils/document-stats-utils';
 import { getStatusBadge } from '@/src/features/platform/knowledge/utils/document-status-utils';
-import { formatFileSize, formatFileType, formatPageCount } from '@/src/lib/utils/file-display-utils';
+import { formatFileSize, formatFileType, formatPageCount } from '@/src/features/platform/common/utils/file-display-utils';
 import { Badge, Button, Column, DataTable, Input, IQPanelView, useIqPanel, When, playbookTokens } from '@synteraiq/design-system';
 import { formatDistanceToNow } from 'date-fns';
 import {

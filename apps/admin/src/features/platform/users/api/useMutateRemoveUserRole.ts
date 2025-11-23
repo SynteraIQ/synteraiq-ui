@@ -1,32 +1,25 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { fetchClient } from '@/src/lib/utils/api-client';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import { toast } from 'sonner';
 
-interface AssignRoleRequest {
+interface RemoveRoleRequest {
     userId: string;
     roleId: string;
-    accountId: string;
 }
 
-export const useMutateAssignUserRole = () => {
+export const useMutateRemoveUserRole = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async ({ userId, roleId, accountId }: AssignRoleRequest) => {
+        mutationFn: async ({ userId, roleId }: RemoveRoleRequest) => {
             const response = await fetchClient(
-                `/core/user-roles/assign`,
+                `/core/user-roles/remove?user_id=${userId}&role_id=${roleId}`,
                 {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        user_id: userId,
-                        role_id: roleId,
-                        scope: 'account',
-                        account_id: accountId,
-                    }),
+                    method: 'DELETE',
                 }
             );
             if (!response.ok) {
-                const error = await response.json().catch(() => ({ detail: 'Failed to assign role' }));
+                const error = await response.json().catch(() => ({ detail: 'Failed to remove role' }));
                 throw new Error(error.detail);
             }
             return response.json();
@@ -36,10 +29,10 @@ export const useMutateAssignUserRole = () => {
             queryClient.invalidateQueries({ queryKey: ['role-users', variables.roleId] });
             queryClient.invalidateQueries({ queryKey: ['users'] });
             queryClient.invalidateQueries({ queryKey: ['roles'] });
-            toast.success('Role assigned successfully');
+            toast.success('Role removed successfully');
         },
         onError: (error: any) => {
-            toast.error(error.message || 'Failed to assign role');
+            toast.error(error.message || 'Failed to remove role');
         },
     });
 };

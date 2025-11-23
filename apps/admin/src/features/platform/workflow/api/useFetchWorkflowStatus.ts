@@ -1,6 +1,6 @@
 import { WorkflowStep } from '@/src/features/platform/workflow/model/types';
 import { WorkflowRunContext } from '@/src/features/playbooks/capex/proposals/model/types';
-import { fetchClient } from '@/src/lib/utils/api-client';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
 
 export interface WorkflowStatusResponse {

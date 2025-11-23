@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { UpdateDepartmentResponse } from '@synteraiq/compliance-iq';
 import { getErrorMessage } from '@synteraiq/design-system';
-import { fetchClient } from '@/src/lib/utils/api-client';
-import { parseItemResponse } from '@/src/lib/utils/api-response-parser';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
+import { parseItemResponse } from '@/src/features/platform/common/utils/api-response-parser';
 
 interface UpdateDepartmentData {
     name: string;

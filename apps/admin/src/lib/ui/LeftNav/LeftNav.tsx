@@ -5,9 +5,9 @@ import { Button, getPlaybookIconElement, getPlaybookColors, getAccountModuleIcon
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
 import { usePathname, useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';
-import { useWorkspaceTerminology } from '@/src/lib/hooks/useWorkspaceTerminology';
+import { useWorkspaceTerminology } from '@/src/features/platform/workspace/hooks/useWorkspaceTerminology';
 import { useWorkspacePlaybooks, useAccountPlaybooks } from '@/src/features/platform/playbooks/hooks/usePlaybooks';
-import { useWorkspacesCache } from '@/src/lib/hooks/useWorkspacesCache';
+import { useWorkspacesCache } from '@/src/features/platform/workspace/hooks/useWorkspacesCache';
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
 import { User, LogOut, ChevronDown, ChevronRight, Building2, AlertCircle, Zap, Puzzle, Shield, BookOpen, Sparkles, Layers, GitBranch, PlayCircle, Bot, FileText, CheckCircle, Folder, MessageCircle, Upload, ArrowRightLeft } from 'lucide-react';
 import type { Playbook } from '@/src/types/playbook';

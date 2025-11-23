@@ -2,7 +2,7 @@
 
 import { KnowledgeDocument } from '@/src/features/platform/knowledge/model/types';
 import { DocumentFilters } from '@/src/features/platform/knowledge/ui/DocumentFilters/DocumentFilters';
-import { calculateDocumentStats } from '@/src/lib/utils/document-stats-utils';
+import { calculateDocumentStats } from '@/src/features/platform/knowledge/utils/document-stats-utils';
 import {
   Button,
   Checkbox,

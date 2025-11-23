@@ -3,7 +3,7 @@ import { useFetchCrossUtilByProposal } from "@/src/features/playbooks/capex/cros
 import { ProposalStatus } from "@/src/features/playbooks/capex/proposals/model/types";
 import { ProposalButton } from "@/src/features/playbooks/capex/proposals/ui/ProposalButton";
 import { ApprovalWithProjectsDialog } from "@/src/features/playbooks/capex/workflow/ui/dialogs/ApprovalWithProjectsDialog";
-import { extractStringField } from "@/src/lib/utils/workflow-progress-utils";
+import { extractStringField } from "@/src/features/platform/workflow/utils/workflow-progress-utils";
 import { Badge, Button, Loading, beautifyText, cn } from "@synteraiq/design-system";
 import { AlertCircle, AlertTriangle, CalendarClock, Clock, ExternalLink, UserCheck, XCircle } from "lucide-react";
 import { useRouter } from 'next/navigation';

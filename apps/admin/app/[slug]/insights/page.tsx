@@ -1,6 +1,6 @@
 'use client';
 
-import { IQPanelWrapper } from '@/src/lib/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanelWrapper } from '@/src/features/platform/chat/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { InsightsView } from './views/InsightsView';
 import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';

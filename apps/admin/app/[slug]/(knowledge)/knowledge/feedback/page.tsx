@@ -5,7 +5,7 @@ import { Card, HeaderV2, Button, Input, Textarea } from '@synteraiq/design-syste
 import { MessageSquare, ThumbsUp, ThumbsDown, Star, TrendingUp, AlertCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useSmartNavigation } from '@/src/lib/hooks/useSmartNavigation';
+import { useSmartNavigation } from '@/src/features/platform/common/hooks/useSmartNavigation';
 
 interface FeedbackIQPageProps {
   params: Promise<{

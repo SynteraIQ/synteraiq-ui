@@ -26,7 +26,7 @@ import { useFetchBusinessRoles } from '@/src/features/platform/business-roles/ap
 import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
 import type { ApprovalLevelData } from '../../model/types';
 import { ApprovalLevelItem } from '../shared/ApprovalLevelItem';
-import { useCurrencySymbol } from '@/src/lib/hooks/useAccountSettings';
+import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 
 interface CreateApprovalMatrixDialogProps {
   isOpen: boolean;

@@ -1,6 +1,6 @@
 'use client';
 
-import { IQPanelWrapper } from '@/src/lib/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanelWrapper } from '@/src/features/platform/chat/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { AopIQProvider } from '@/src/features/playbooks/capex/providers/AopIQContext';
 import { AopListView } from './views/AopListView';

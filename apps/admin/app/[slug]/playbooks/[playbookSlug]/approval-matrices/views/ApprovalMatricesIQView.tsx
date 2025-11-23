@@ -30,7 +30,7 @@ import { EditApprovalMatrixDialog } from '@/src/features/playbooks/capex/approva
 import type { ApprovalMatrix } from '@/src/features/playbooks/capex/approval-matrix/model/types';
 import { exportWithPermissions } from '@/src/features/platform/compliance/hoc/export-with-permissions';
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
-import { useCurrencyUnit } from '@/src/lib/hooks/useAccountSettings';
+import { useCurrencyUnit } from '@/src/features/platform/account/hooks/useAccountSettings';
 
 interface RouteParams {
   slug?: string;

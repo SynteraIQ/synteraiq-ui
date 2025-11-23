@@ -10,7 +10,7 @@ import { useParams } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, Checkbox, Input, Label, Alert, AlertDescription } from '@synteraiq/design-system';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { useFetchProjectsWithBudget } from '../../api/useFetchProjectsWithBudget';
-import { useCurrencySymbol } from '@/src/lib/hooks/useAccountSettings';
+import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 
 export interface ProjectSelection {
   project_id: string;

@@ -3,7 +3,7 @@
 import React from 'react';
 import { Button, Card } from '@synteraiq/design-system';
 import { Plus, Briefcase } from 'lucide-react';
-import { useWorkspaceTerminology } from '@/src/lib/hooks/useWorkspaceTerminology';
+import { useWorkspaceTerminology } from '@/src/features/platform/workspace/hooks/useWorkspaceTerminology';
 
 interface EmptyWorkspaceStateProps {
   onCreateWorkspace?: () => void;

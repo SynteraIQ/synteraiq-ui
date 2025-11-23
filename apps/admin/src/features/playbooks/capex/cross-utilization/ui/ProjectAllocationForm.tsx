@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation';
 import { Button, Input, Badge } from '@synteraiq/design-system';
 import { Plus, Trash2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useFetchProjectsWithBudget } from '@/src/features/playbooks/capex/proposals/api/useFetchProjectsWithBudget';
-import { useCurrencySymbol, useCurrencyUnit } from '@/src/lib/hooks/useAccountSettings';
+import { useCurrencySymbol, useCurrencyUnit } from '@/src/features/platform/account/hooks/useAccountSettings';
 
 /**
  * Preview formatter for user input only (NOT for stored/calculated values)

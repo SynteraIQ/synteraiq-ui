@@ -4,7 +4,7 @@ import { Badge, Button, Card, ScrollArea } from '@synteraiq/design-system';
 import { X, Calendar, User, DollarSign, AlertCircle, Clock, TrendingUp, FileText } from 'lucide-react';
 import type { Node } from '@xyflow/react';
 import { cn } from '@synteraiq/design-system';
-import { useCurrencySymbol } from '@/src/lib/hooks/useAccountSettings';
+import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 
 interface CapexWorkflowStepDetailsProps {
     node: Node | null;

@@ -6,7 +6,7 @@ import { Mail, Eye, EyeOff, Lock, ArrowRight } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, Suspense } from "react";
 import { useIsAuthenticated } from "@azure/msal-react";
-import { magicLinkApiService } from "@/src/lib/services/magic-link-api-service";
+import { magicLinkApiService } from "@/src/features/platform/auth/services/magic-link-api-service";
 import { toast } from "sonner";
 import Image from "next/image";
 import imgSrc from "@/public/GMRLogo.png";

@@ -18,7 +18,7 @@ import { useRouter } from 'next/navigation';
 import { useFetchWorkflowRuns } from '@/src/features/platform/workflow/api/useFetchWorkflowRuns';
 import { useState } from 'react';
 import { RunDetailView } from './RunDetailView';
-import { useFilteredQuickActions } from '@/src/lib/hooks/use-filtered-quick-actions';
+import { useFilteredQuickActions } from '@/src/features/platform/common/hooks/use-filtered-quick-actions';
 
 interface WorkflowRunsIQViewProps {
     accountSlug: string;

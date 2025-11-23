@@ -11,7 +11,7 @@ import { PERMISSIONS } from "@synteraiq/compliance-iq";
 import { Button, When, linearTokens, LinearTable, LinearTableColumn } from "@synteraiq/design-system";
 import type { RowChatContext } from "@synteraiq/design-system";
 import { Check, X, Pause, FileText, Info } from 'lucide-react';
-import { downloadProposalAttachments } from '@/src/lib/utils/proposal-download-utils';
+import { downloadProposalAttachments } from '@/src/features/playbooks/capex/proposals/utils/proposal-download-utils';
 import { useRouter, useSearchParams, useParams } from 'next/navigation';
 import React, { useState, useMemo } from 'react';
 

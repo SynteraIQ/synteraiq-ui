@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import { useFetchCapexProposals } from '@/src/features/playbooks/capex/proposals/api/useFetchCapexProposals';
 import { Proposal, ProposalStatus } from '@/src/features/playbooks/capex/proposals/model/types';
-import { useIQContext } from '@/src/lib/hooks/useIQContext';
+import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext';
 import { getCurrentFiscalYear } from '@/src/features/platform/budget/utils/budget-utils';
 import { useSearchParams, usePathname, useParams } from 'next/navigation';
 import { usePlaybooks } from '@/src/features/platform/playbooks/hooks/usePlaybooks';

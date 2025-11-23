@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation';
 import { useFetchAOPUploadHistory } from '@/src/features/playbooks/capex/aop/api/useFetchAOPUploadHistory';
 import { useIqPanel } from '@synteraiq/design-system';
 import { AopUploadHistory } from '@/src/features/playbooks/capex/aop/model/types';
-import { useIQContext } from '@/src/lib/hooks/useIQContext';
+import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext';
 import { useDebounce } from '@/src/lib/hooks/useDebounce';
 
 interface AopIQContextType {

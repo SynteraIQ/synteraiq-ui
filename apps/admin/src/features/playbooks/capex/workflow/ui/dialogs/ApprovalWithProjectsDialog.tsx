@@ -21,7 +21,7 @@ import {
   Input,
 } from '@synteraiq/design-system';
 import { AlertCircle, Pencil, X } from 'lucide-react';
-import { useCurrencySymbol } from '@/src/lib/hooks/useAccountSettings';
+import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 
 export interface ProjectSelection {
   project_id: string;

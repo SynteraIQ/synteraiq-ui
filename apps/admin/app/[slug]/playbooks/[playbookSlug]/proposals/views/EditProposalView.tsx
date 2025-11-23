@@ -7,7 +7,7 @@ import { useIqPanel } from "@synteraiq/design-system";
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { useEffect } from "react";
 import { toast } from "sonner";
-import { useFilteredQuickActions } from '@/src/lib/hooks/use-filtered-quick-actions';
+import { useFilteredQuickActions } from '@/src/features/platform/common/hooks/use-filtered-quick-actions';
 
 export const EditProposalViewComponent = () => {
     const { viewProps, updateActiveView } = useIqPanel();

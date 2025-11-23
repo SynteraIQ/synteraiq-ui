@@ -4,7 +4,7 @@ import React, { useEffect, useState, useRef, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Button, Input } from "@synteraiq/design-system";
 import { Eye, EyeOff, CheckCircle, XCircle, Loader2, Mail } from "lucide-react";
-import { magicLinkApiService, type VerifyMagicLinkExistingUserResponse, type VerifyMagicLinkNewUserResponse } from "@/src/lib/services/magic-link-api-service";
+import { magicLinkApiService, type VerifyMagicLinkExistingUserResponse, type VerifyMagicLinkNewUserResponse } from "@/src/features/platform/auth/services/magic-link-api-service";
 import { authStorage } from "@/src/features/platform/auth/utils/auth-storage";
 import { toast } from "sonner";
 import Image from "next/image";

@@ -1,7 +1,7 @@
 'use client';
 
 import { use, useState } from 'react';
-import { IQPanelWrapper } from '@/src/lib/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanelWrapper } from '@/src/features/platform/chat/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelView, IQPanelViewType, Card, getPlaybookColors, PlaybookSubNav } from '@synteraiq/design-system';
 import { Search, Filter, Clock, TrendingUp, FileText, Hash, Sparkles } from 'lucide-react';
 import { useRouter, usePathname } from 'next/navigation';

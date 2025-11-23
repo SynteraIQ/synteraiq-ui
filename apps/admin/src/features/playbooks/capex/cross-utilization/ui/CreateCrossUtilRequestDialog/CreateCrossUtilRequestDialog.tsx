@@ -23,7 +23,7 @@ import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugCo
 import { useCreateCrossUtilRequest } from '../../api/useCreateCrossUtilRequest';
 import { formatCurrency } from '@/src/lib/utils/format';
 import type { EntityType, CrossUtilizationType } from '../../model/types';
-import { useCurrencySymbol } from '@/src/lib/hooks/useAccountSettings';
+import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 
 interface CreateCrossUtilRequestDialogProps {
   isOpen: boolean;

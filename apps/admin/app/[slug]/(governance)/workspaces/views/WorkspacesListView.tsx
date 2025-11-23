@@ -12,7 +12,7 @@ import { toast } from 'sonner';
 import { exportWithPermissions } from '@/src/features/platform/compliance/hoc/export-with-permissions';
 import { EmptyWorkspaceState } from '@/src/features/platform/workspace/ui/EmptyWorkspaceState';
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
-import { useWorkspaceTerminology } from '@/src/lib/hooks/useWorkspaceTerminology';
+import { useWorkspaceTerminology } from '@/src/features/platform/workspace/hooks/useWorkspaceTerminology';
 import { WorkspaceMembersDialog } from './WorkspaceMembersDialog';
 
 export const WorkspacesListViewComponent = () => {

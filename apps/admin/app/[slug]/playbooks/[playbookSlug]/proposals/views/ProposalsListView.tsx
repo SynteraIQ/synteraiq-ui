@@ -1,4 +1,4 @@
-import { useFilteredQuickActions } from '@/src/lib/hooks/use-filtered-quick-actions';
+import { useFilteredQuickActions } from '@/src/features/platform/common/hooks/use-filtered-quick-actions';
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
 import { Proposal } from '@/src/features/playbooks/capex/proposals/model/types';
 import { ProposalsList } from '@/src/features/playbooks/capex/proposals/ui/ProposalsList/ProposalsList';

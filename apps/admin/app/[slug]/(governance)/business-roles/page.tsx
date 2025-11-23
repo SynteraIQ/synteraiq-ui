@@ -6,7 +6,7 @@
 
 'use client';
 
-import { IQPanelWrapper } from '@/src/lib/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanelWrapper } from '@/src/features/platform/chat/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, type IQPanelViewType } from '@synteraiq/design-system';
 import { BusinessRolesIQView } from './views/BusinessRolesIQView';
 

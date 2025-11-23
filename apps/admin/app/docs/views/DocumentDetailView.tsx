@@ -3,7 +3,7 @@
 import { HeaderV2, Card, Button, Skeleton } from '@synteraiq/design-system';
 import { Download, ExternalLink } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useSmartNavigation } from '@/src/lib/hooks/useSmartNavigation';
+import { useSmartNavigation } from '@/src/features/platform/common/hooks/useSmartNavigation';
 import React, { useState, useEffect } from 'react';
 import { DocumentViewer } from '../components/DocumentViewer';
 import { DocumentAIChat } from '../components/DocumentAIChat';

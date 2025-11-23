@@ -5,7 +5,7 @@ import { Button, Card, Select, SelectContent, SelectItem, SelectTrigger, SelectV
 import { Download, Loader2, FileText, FileImage } from 'lucide-react';
 import { useFetchCapexProposals } from '@/src/features/playbooks/capex/proposals/api/useFetchCapexProposals';
 import { useChat } from '@synteraiq/design-system';
-import { useCurrencySymbol } from '@/src/lib/hooks/useAccountSettings';
+import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 
 interface ProposalDownloaderProps {
   onDownload?: (proposalId: string, proposalName: string, format: string) => void;

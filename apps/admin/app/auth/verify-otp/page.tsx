@@ -4,7 +4,7 @@ import { Button, Input } from "@synteraiq/design-system";
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
-import { otpApiService } from "@/src/lib/services/otp-api-service";
+import { otpApiService } from "@/src/features/platform/auth/services/otp-api-service";
 import Image from "next/image";
 import imgSrc from "@/public/GMRLogo.png";
 

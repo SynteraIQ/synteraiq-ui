@@ -9,8 +9,8 @@ import { DocumentFilters } from '@/src/features/platform/knowledge/ui/DocumentFi
 import { KnowledgeDocumentUpload } from '@/src/features/platform/knowledge/ui/KnowledgeDocumentUpload/KnowledgeDocumentUpload';
 import { useFetchDepartments } from '@/src/features/platform/departments/api/useFetchDepartments';
 import { useKnowledgeDocumentIQ } from '@/src/features/platform/knowledge/providers/KnowledgeDocumentIQContext';
-import { calculateDocumentStats } from '@/src/lib/utils/document-stats-utils';
-import { getStatusBadge } from '@/src/lib/utils/document-status-utils';
+import { calculateDocumentStats } from '@/src/features/platform/knowledge/utils/document-stats-utils';
+import { getStatusBadge } from '@/src/features/platform/knowledge/utils/document-status-utils';
 import { formatFileSize, formatFileType, formatPageCount } from '@/src/lib/utils/file-display-utils';
 import { Badge, Button, Column, DataTable, Input, IQPanelView, useIqPanel, When, playbookTokens } from '@synteraiq/design-system';
 import { formatDistanceToNow } from 'date-fns';

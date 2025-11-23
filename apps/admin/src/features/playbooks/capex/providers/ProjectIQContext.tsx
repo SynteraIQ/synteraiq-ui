@@ -6,7 +6,7 @@ import { useFetchProjects } from '@/src/features/playbooks/capex/projects/api/us
 import { useFetchAOPProjectMetadata } from '@/src/features/playbooks/capex/projects/api/useFetchAOPProjectMetadata';
 import { useFetchDepartments } from '@/src/features/platform/departments/api/useFetchDepartments';
 import { AopProject } from '@/src/features/playbooks/capex/projects/model/types';
-import { useIQContext } from '@/src/lib/hooks/useIQContext';
+import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext';
 import { useIqPanel } from '@synteraiq/design-system';
 import { useDebounce } from '@/src/lib/hooks/useDebounce';
 

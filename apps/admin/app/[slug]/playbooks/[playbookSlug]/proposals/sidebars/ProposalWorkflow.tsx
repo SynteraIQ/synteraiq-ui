@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { toast } from "sonner";
 import { ProposalBadge } from "@/src/features/playbooks/capex/proposals/ui/ProposalBadge";
-import { extractWorkflowProgress, extractStringField } from "@/src/lib/utils/workflow-progress-utils";
+import { extractWorkflowProgress, extractStringField } from "@/src/features/platform/workflow/utils/workflow-progress-utils";
 import { isApprovalMatrixError, ApprovalMatrixError } from "@/src/features/playbooks/capex/proposals/api/useMutateSubmitProposal";
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@synteraiq/design-system";

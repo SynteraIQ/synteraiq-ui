@@ -22,7 +22,7 @@ import {
   AlertDescription,
 } from '@synteraiq/design-system';
 import { CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
-import { useCurrencySymbol } from '@/src/lib/hooks/useAccountSettings';
+import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 
 export interface InternalProjectSelection {
   project_id: string;

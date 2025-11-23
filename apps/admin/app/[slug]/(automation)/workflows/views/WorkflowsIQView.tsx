@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { CreateWorkflowDialog } from '@/src/features/platform/workflow/ui/CreateWorkflowDialog';
 import { useFetchWorkflows } from '@/src/features/platform/workflow/api/useFetchWorkflows';
-import { useFilteredQuickActions } from '@/src/lib/hooks/use-filtered-quick-actions';
+import { useFilteredQuickActions } from '@/src/features/platform/common/hooks/use-filtered-quick-actions';
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
 import type { QuickAction } from '@/src/config/iq-quick-actions';
 

@@ -2,7 +2,7 @@
 
 import { WorkspaceIQProvider } from '@/src/features/platform/workspace/providers/WorkspaceIQContext';
 import { WorkspacesListView } from './views/WorkspacesListView';
-import { IQPanelWrapper } from '@/src/lib/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanelWrapper } from '@/src/features/platform/chat/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 
 export default function WorkspaceIQPage() {

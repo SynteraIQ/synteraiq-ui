@@ -8,9 +8,9 @@ import React, { useState, useMemo, useCallback } from "react";
 import { ProposalBadge } from "../ProposalBadge";
 import { toast } from "sonner";
 import { useMutateDeleteProposal } from "../../api/useMutateDeleteProposal";
-import { useCurrencySymbol } from '@/src/lib/hooks/useAccountSettings';
+import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 import { AttachmentIconDropdown } from "../AttachmentIconDropdown/AttachmentIconDropdown";
-import { downloadProposalAttachments } from '@/src/lib/utils/proposal-download-utils';
+import { downloadProposalAttachments } from '@/src/features/playbooks/capex/proposals/utils/proposal-download-utils';
 import { useProposalIQ } from '@/src/features/playbooks/capex/providers/ProposalIQContext';
 
 interface ProposalsListProps {

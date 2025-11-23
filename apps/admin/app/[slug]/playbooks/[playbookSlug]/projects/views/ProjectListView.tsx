@@ -8,7 +8,7 @@ import { ProjectsSpreadsheetView } from '@/src/features/playbooks/capex/projects
 import { useProjectIQ } from '@/src/features/playbooks/capex/providers/ProjectIQContext';
 import { ProjectDetailsTabWrapper } from '../sidebars/ProjectDetailsTabWrapper';
 import { ProjectInsightsSidebar } from '../sidebars/ProjectInsightsSidebar';
-import { useFilteredQuickActions } from '@/src/lib/hooks/use-filtered-quick-actions';
+import { useFilteredQuickActions } from '@/src/features/platform/common/hooks/use-filtered-quick-actions';
 import { Button, SearchBar } from '@synteraiq/design-system';
 import { List, Table, Download, Loader2 } from 'lucide-react';
 import { useParams } from 'next/navigation';

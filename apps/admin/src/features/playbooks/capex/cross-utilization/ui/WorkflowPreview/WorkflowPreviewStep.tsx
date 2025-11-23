@@ -11,7 +11,7 @@ import { CheckCircle2, Circle, Clock, XCircle, User, Users, AlertCircle, Chevron
 import { WorkflowStep, WorkflowSubstep } from '../../api/useFetchWorkflowPreview';
 import { Badge } from '@synteraiq/design-system';
 import { useState } from 'react';
-import { useCurrencySymbol } from '@/src/lib/hooks/useAccountSettings';
+import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 
 interface WorkflowPreviewStepProps {
   step: WorkflowStep;

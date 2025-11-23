@@ -1,6 +1,6 @@
 'use client';
 
-import { IQPanelWrapper } from '@/src/lib/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanelWrapper } from '@/src/features/platform/chat/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { UsersIQView } from '../users/views/UsersIQView';
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';

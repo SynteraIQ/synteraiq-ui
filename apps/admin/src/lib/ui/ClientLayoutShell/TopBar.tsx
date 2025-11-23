@@ -1,7 +1,7 @@
 'use client';
 
 import { NotificationBell } from '@/src/features/platform/notifications/ui';
-import { WorkspaceSwitcher } from '@/src/lib/ui/WorkspaceSwitcher/WorkspaceSwitcher';
+import { WorkspaceSwitcher } from '@/src/features/platform/workspace/ui/WorkspaceSwitcher/WorkspaceSwitcher';
 import { Sparkles, User, LogOut } from 'lucide-react';
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
 import { useRouter } from 'next/navigation';

@@ -6,7 +6,7 @@ import { ProposalStatus } from '@/src/features/playbooks/capex/proposals/model/t
 import { useExecuteApprovalAction } from '@/src/features/playbooks/capex/approvals/hooks';
 import { useIqPanel } from '@synteraiq/design-system';
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
-import { useIQContext } from '@/src/lib/hooks/useIQContext';
+import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext';
 import { useDebounce } from '@/src/lib/hooks/useDebounce';
 import { toast } from 'sonner';
 import { useFetchProposalMetadata } from '@/src/features/playbooks/capex/proposals/api/useFetchProposalMetadata';

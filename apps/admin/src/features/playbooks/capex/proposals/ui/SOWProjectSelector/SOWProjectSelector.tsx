@@ -6,7 +6,7 @@ import { Button, Card, Label, Input, cn } from '@synteraiq/design-system';
 import { FileText, Loader2, ArrowRight, Building2, CreditCard, CheckCircle, Plus } from 'lucide-react';
 import { useFetchProjects } from '@/src/features/playbooks/capex/projects/api/useFetchProjects';
 import { useChat } from '@synteraiq/design-system';
-import { useCurrencySymbol } from '@/src/lib/hooks/useAccountSettings';
+import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 
 interface SOWProjectSelectorProps {
   onProjectSelect?: (projectId: string, projectName: string, budget?: string) => void;

@@ -19,7 +19,7 @@ import {
 import { formatDistanceToNow } from 'date-fns';
 import { useFetchKnowledgeDocuments } from '@/src/features/platform/knowledge/api/useFetchKnowledgeDocuments';
 import { KnowledgeDocument } from '@/src/features/platform/knowledge/model/types';
-import { getStatusBadge } from '@/src/lib/utils/document-status-utils';
+import { getStatusBadge } from '@/src/features/platform/knowledge/utils/document-status-utils';
 import { formatFileSize } from '@/src/lib/utils/file-display-utils';
 import { DocumentViewerSlider } from '../ask-segs/components/DocumentViewerSlider';
 import { DEFAULT_SOP_TAG, DEFAULT_MANUAL_TAG } from '@/src/features/platform/knowledge/model/constants';

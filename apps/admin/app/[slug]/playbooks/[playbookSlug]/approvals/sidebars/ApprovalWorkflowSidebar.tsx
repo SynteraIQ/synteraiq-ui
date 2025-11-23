@@ -5,7 +5,7 @@ import { Badge } from '@synteraiq/design-system';
 import { FileText, User, Calendar, Building2, Hash, Layers } from 'lucide-react';
 import { useApprovalIQ } from '@/src/features/playbooks/capex/providers/ApprovalIQContext';
 import { ProposalBadge } from '@/src/features/playbooks/capex/proposals/ui/ProposalBadge';
-import { extractWorkflowProgress, extractStringField } from '@/src/lib/utils/workflow-progress-utils';
+import { extractWorkflowProgress, extractStringField } from '@/src/features/platform/workflow/utils/workflow-progress-utils';
 
 
 export function ApprovalWorkflowSidebar() {

@@ -3,7 +3,7 @@ import { AopProject } from '@/src/features/playbooks/capex/projects/model/types'
 import { Badge, getStatusBadgeVariant, type SemanticStatus, linearTokens, LinearTable, LinearTableColumn, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@synteraiq/design-system";
 import { FolderOpen, MoreVertical, FileText, Edit2 } from 'lucide-react';
 import React, { useState, useMemo, useCallback } from 'react';
-import { useCurrencySymbol } from '@/src/lib/hooks/useAccountSettings';
+import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 import { useRouter, useParams } from 'next/navigation';
 import { ProjectSpreadsheetView } from './ProjectSpreadsheetView';
 import { useProjectIQ } from '@/src/features/playbooks/capex/providers/ProjectIQContext';

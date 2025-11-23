@@ -3,7 +3,7 @@
 import { HeaderV2, Card, Button, Skeleton, Badge, ScrollArea, Input, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@synteraiq/design-system';
 import { FileText, Clock, MessageSquare, AlertCircle, Search, Download, ChevronRight, HelpCircle, Hash, Users, TrendingUp, BookOpen, FileQuestion, Calendar, Folder, Star, Send, Sparkles, PanelRightClose, PanelRightOpen } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useSmartNavigation } from '@/src/lib/hooks/useSmartNavigation';
+import { useSmartNavigation } from '@/src/features/platform/common/hooks/useSmartNavigation';
 import { useFetchKnowledgeDocuments } from '@/src/features/platform/knowledge/api/useFetchKnowledgeDocuments';
 import { formatDistanceToNow } from 'date-fns';
 import { useState, useEffect } from 'react';

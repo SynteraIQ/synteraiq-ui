@@ -2,7 +2,7 @@
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Button, Card, PlaybookIcon } from '@synteraiq/design-system';
 import { ArrowRight } from 'lucide-react';
-import { useWorkspaceTerminology } from '@/src/lib/hooks/useWorkspaceTerminology';
+import { useWorkspaceTerminology } from '@/src/features/platform/workspace/hooks/useWorkspaceTerminology';
 
 interface Workspace {
   id: string;

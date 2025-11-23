@@ -6,7 +6,7 @@ import { useFetchDocumentTopics } from '@/src/features/platform/knowledge/api/us
 import { useFetchDocumentFAQs } from '@/src/features/platform/knowledge/api/useFetchDocumentFAQs';
 import { useMutateKnowledgeDocumentDelete } from '@/src/features/platform/knowledge/api/useMutateKnowledgeDocumentDelete';
 import { KnowledgeDocument, TopicItem } from '@/src/features/platform/knowledge/model/types';
-import { useIQContext } from '@/src/lib/hooks/useIQContext';
+import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext';
 import { useIqPanel } from '@synteraiq/design-system';
 import { UpdateTagsDialog } from '@/src/features/platform/knowledge/ui/UpdateTagsDialog/UpdateTagsDialog';
 

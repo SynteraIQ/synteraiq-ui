@@ -13,7 +13,7 @@ import { Check, Eye } from 'lucide-react';
 import { LinearTable, type LinearTableColumn, Badge, Button, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@synteraiq/design-system';
 import type { ProposalsTableProps, ProposalRecord } from './ProposalsTable.types';
 import { AttachmentIconDropdown } from '@/src/features/playbooks/capex/proposals/ui/AttachmentIconDropdown/AttachmentIconDropdown';
-import { downloadProposalAttachments } from '@/src/lib/utils/proposal-download-utils';
+import { downloadProposalAttachments } from '@/src/features/playbooks/capex/proposals/utils/proposal-download-utils';
 
 const badgeVariants = ['default', 'secondary', 'outline', 'destructive', 'success'] as const;
 type BadgeVariant = (typeof badgeVariants)[number];

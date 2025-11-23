@@ -4,7 +4,7 @@ import { AutofillResult, useHandleSmartAutoFill } from '@/src/features/playbooks
 import { proposalFormSchema, ProposalFormValues } from "@/src/features/playbooks/capex/proposals/model/zod-schemas";
 import { useSearchDepartments } from '@/src/features/platform/departments/api/useSearchDepartments';
 import { usePlaybooks } from '@/src/features/platform/playbooks/hooks/usePlaybooks';
-import { useCurrencySymbol } from '@/src/lib/hooks/useAccountSettings';
+import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Attachment, AsyncSelect, AutofillFieldGroup, AutoResizeTextarea, Button, Description, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, FileUpload, filterEmptyStrings, Input, Select, SelectOption, Textarea } from "@synteraiq/design-system";

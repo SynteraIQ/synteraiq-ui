@@ -1,7 +1,7 @@
 'use client';
 
 import { QuickAction } from '@/src/config/iq-quick-actions';
-import { useFilteredQuickActions } from '@/src/lib/hooks/use-filtered-quick-actions';
+import { useFilteredQuickActions } from '@/src/features/platform/common/hooks/use-filtered-quick-actions';
 import { useMutateUploadAopProject } from '@/src/features/playbooks/capex/aop/api/useMutateUploadAopProject';
 import { AopUploadHistoryList } from '@/src/features/playbooks/capex/aop/ui/AopUploadHistoryList';
 import { useAopIQ } from '@/src/features/playbooks/capex/providers/AopIQContext';
@@ -15,7 +15,7 @@ import { AopDetailsSidebar } from '../sidebars/AopDetailsSidebar';
 import { AopInsightsSidebar } from '../sidebars/AopInsightsSidebar';
 // Removed: exportWithPermissions, PERMISSIONS - READ is public to all authenticated users
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
-import { useCurrencyUnit, useCurrencySymbol } from '@/src/lib/hooks/useAccountSettings';
+import { useCurrencyUnit, useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 
 export const AopListViewComponent = () => {
     const params = useParams();

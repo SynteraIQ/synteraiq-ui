@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import { useKnowledgeDocumentIQ } from '@/src/features/platform/knowledge/providers/KnowledgeDocumentIQContext';
-import { downloadKnowledgeDocument } from '@/src/lib/utils/document-download-utils';
+import { downloadKnowledgeDocument } from '@/src/features/platform/knowledge/utils/document-download-utils';
 import { toast } from 'sonner';
-import { getStatusBadge, isDocumentReady } from '@/src/lib/utils/document-status-utils';
+import { getStatusBadge, isDocumentReady } from '@/src/features/platform/knowledge/utils/document-status-utils';
 import { formatFileSize, formatFileType } from '@/src/lib/utils/file-display-utils';
 import { Badge, Button, Card, Skeleton } from '@synteraiq/design-system';
 import { formatDistanceToNow } from 'date-fns';

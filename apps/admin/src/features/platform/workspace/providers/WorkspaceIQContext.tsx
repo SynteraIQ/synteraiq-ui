@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import { useWorkspaces, type Workspace } from '@/src/features/platform/workspace/hooks/useWorkspaces';
-import { useIQContext } from '@/src/lib/hooks/useIQContext';
+import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext';
 import { useDebounce } from '@/src/lib/hooks/useDebounce';
 import type { Workspace as SdkWorkspace } from '@synteraiq/compliance-iq';
 

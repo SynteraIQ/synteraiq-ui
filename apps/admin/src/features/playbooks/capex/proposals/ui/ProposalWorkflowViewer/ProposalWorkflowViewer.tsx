@@ -6,7 +6,7 @@ import { TrendingUp, Loader2, GitBranch, FileText, Calendar, IndianRupee } from 
 import { useFetchCapexProposals } from '@/src/features/playbooks/capex/proposals/api/useFetchCapexProposals';
 import { useFetchProposalWorkflow } from '@/src/features/playbooks/capex/proposals/api/useFetchProposalWorkflow';
 import { Proposal } from '@/src/features/playbooks/capex/proposals/model/types';
-import { useCurrencySymbol } from '@/src/lib/hooks/useAccountSettings';
+import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 
 interface ProposalWorkflowViewerProps {
   onViewWorkflow?: (proposalId: string, proposalName: string) => void;

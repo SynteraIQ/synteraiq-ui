@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import { useFetchRoles } from '@/src/features/platform/auth/api/useFetchRoles';
 import { PERMISSIONS, Role, DeleteRoleDialog } from '@synteraiq/compliance-iq';
-import { useIQContext } from '@/src/lib/hooks/useIQContext';
+import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext';
 import { useIqPanel } from '@synteraiq/design-system';
 import { useDebounce } from '@/src/lib/hooks/useDebounce';
 import { useMutateDeleteRole } from '@/src/features/platform/compliance/api/useMutateDeleteRole';

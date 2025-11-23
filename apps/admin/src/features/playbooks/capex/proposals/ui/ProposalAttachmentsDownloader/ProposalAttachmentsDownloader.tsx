@@ -5,8 +5,8 @@ import { Button, Card, Select, SelectContent, SelectItem, SelectTrigger, SelectV
 import { Download, Loader2, Archive, FileText, Paperclip } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useFetchCapexProposals } from '@/src/features/playbooks/capex/proposals/api/useFetchCapexProposals';
-import { downloadProposalAttachments } from '@/src/lib/utils/proposal-download-utils';
-import { useCurrencySymbol } from '@/src/lib/hooks/useAccountSettings';
+import { downloadProposalAttachments } from '@/src/features/playbooks/capex/proposals/utils/proposal-download-utils';
+import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 
 interface ProposalAttachmentsDownloaderProps {
   onDownload?: (proposalId: string, proposalName: string) => void;

@@ -31,10 +31,17 @@ export interface BaseRole {
   name: string;
 }
 
+// Minimal user info needed for display in the dialog
+export interface AssignedItemUser {
+  id: string;
+  full_name?: string;
+  email: string;
+}
+
 // Assigned item can be a User directly or an object with user data
 export interface AssignedItem {
   id: string;
-  user?: User;
+  user?: User | AssignedItemUser;
   user_id?: string;
   is_primary?: boolean;
 }
@@ -55,9 +62,10 @@ export interface FetchAssignedResult {
   isLoading: boolean;
 }
 
-export interface MutationResult {
-  mutateAsync: (payload: Record<string, unknown>) => Promise<unknown>;
-  mutate: (payload: Record<string, unknown>) => void;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export interface MutationResult<TPayload = any> {
+  mutateAsync: (payload: TPayload) => Promise<unknown>;
+  mutate: (payload: TPayload) => void;
   isPending: boolean;
 }
 
@@ -85,7 +93,7 @@ export interface GenericAssignUsersDialogProps<TRole extends BaseRole> {
   // Data extractors
   getAssignedItems: (data: FetchAssignedResult['data']) => AssignedItem[];
   getAssignedUserIds: (items: AssignedItem[]) => Set<string>;
-  getUserFromItem: (item: AssignedItem, allUsers: User[]) => User | undefined;
+  getUserFromItem: (item: AssignedItem, allUsers: User[]) => User | AssignedItemUser | undefined;
 }
 
 export function GenericAssignUsersDialog<TRole extends BaseRole>({

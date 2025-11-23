@@ -9,6 +9,7 @@
 import {
   GenericAssignUsersDialog,
   type AssignedItem,
+  type AssignedItemUser,
   type FetchAssignedResult,
 } from '@/src/features/platform/common/ui/AssignUsersDialog';
 import { useFetchRoleMaps } from '../../api/useFetchRoleMaps';
@@ -44,9 +45,10 @@ export const AssignUsersDialog = ({ role, open, onOpenChange }: AssignUsersDialo
   };
 
   // For business roles, the assigned data is { items: RoleMap[] }
+  // We cast items to RoleMap[] since FetchAssignedResult uses AssignedItem[] for the generic interface
   const getAssignedItems = (data: FetchAssignedResult['data']): AssignedItem[] => {
-    const items = data?.items || [];
-    return items.map((roleMap: RoleMap) => ({
+    const items = (data?.items || []) as unknown as RoleMap[];
+    return items.map((roleMap) => ({
       id: roleMap.id,
       user: roleMap.user,
       user_id: roleMap.user_id,
@@ -58,7 +60,7 @@ export const AssignUsersDialog = ({ role, open, onOpenChange }: AssignUsersDialo
     return new Set(items.map((item) => item.user_id || ''));
   };
 
-  const getUserFromItem = (item: AssignedItem, allUsers: User[]): User | undefined => {
+  const getUserFromItem = (item: AssignedItem, allUsers: User[]): User | AssignedItemUser | undefined => {
     // Try to get user from item first, then look up in allUsers
     if (item.user) return item.user;
     return allUsers.find((u: User) => u.id === item.user_id);

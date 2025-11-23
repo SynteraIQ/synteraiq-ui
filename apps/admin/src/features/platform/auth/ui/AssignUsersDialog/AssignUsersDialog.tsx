@@ -9,6 +9,7 @@
 import {
   GenericAssignUsersDialog,
   type AssignedItem,
+  type AssignedItemUser,
   type FetchAssignedResult,
 } from '@/src/features/platform/common/ui/AssignUsersDialog';
 import { useFetchRoleUsers } from '../../api/useFetchRoleUsers';
@@ -60,7 +61,7 @@ export const AssignUsersDialog = ({ role, open, onOpenChange }: AssignUsersDialo
     return new Set(items.map((item) => item.user_id || item.id));
   };
 
-  const getUserFromItem = (item: AssignedItem, _allUsers: User[]): User | undefined => {
+  const getUserFromItem = (item: AssignedItem, _allUsers: User[]): User | AssignedItemUser | undefined => {
     // For platform roles, user is directly on the item
     return item.user;
   };

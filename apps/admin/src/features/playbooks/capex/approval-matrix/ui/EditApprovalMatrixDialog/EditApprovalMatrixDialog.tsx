@@ -42,7 +42,8 @@ export const EditApprovalMatrixDialog = ({
   const playbookSlug = (params?.playbookSlug as string) || 'capex';
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
 
-  const { data: businessRoles } = useFetchBusinessRoles();
+  const { data: businessRolesResponse } = useFetchBusinessRoles({ page_size: 100 });
+  const businessRoles = businessRolesResponse?.items || [];
   const currencySymbol = useCurrencySymbol();
 
   const [name, setName] = useState('');

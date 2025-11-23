@@ -42,7 +42,8 @@ export const CreateApprovalMatrixDialog = ({
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
 
   const { playbook } = usePlaybookFromRoute();
-  const { data: businessRoles } = useFetchBusinessRoles();
+  const { data: businessRolesResponse } = useFetchBusinessRoles({ page_size: 100 });
+  const businessRoles = businessRolesResponse?.items || [];
   const currencySymbol = useCurrencySymbol();
 
   // Form state

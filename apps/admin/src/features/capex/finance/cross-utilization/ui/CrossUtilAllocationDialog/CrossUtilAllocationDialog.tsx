@@ -14,7 +14,7 @@ import {
   Textarea,
 } from '@synteraiq/design-system';
 import { AlertCircle, CheckCircle2, Pencil, X } from 'lucide-react';
-import { useCurrencySymbol, useCurrencyUnit } from '@/src/shared/hooks/useAccountSettings';
+import { useCurrencySymbol, useCurrencyUnit } from '@/src/features/platform/account/hooks/useAccountSettings';
 
 export type CrossUtilSelection = {
   project_id: string;

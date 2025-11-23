@@ -13,7 +13,7 @@ import {
 } from '@/src/features/platform/integrations/services/integrations-api-service';
 import { outlookConnectionService } from '@/src/features/platform/integrations/services/outlook-connection-service';
 import { microsoftServicesApi, MicrosoftServiceStatus } from '@/src/features/platform/integrations/services/microsoft-services-api';
-import { MICROSOFT_SERVICES, MicrosoftService } from '@/src/config/microsoft-services-config';
+import { MICROSOFT_SERVICES, MicrosoftService } from '@/src/features/platform/integrations/config/microsoft-services-config';
 import { toast } from 'sonner';
 import { Loader2, CheckCircle2, XCircle, Settings } from 'lucide-react';
 

@@ -7,7 +7,7 @@ import { IQPanelWrapper } from '@/src/features/platform/chat/ui/IQPanelWrapper/I
 import { Sparkles, Upload, TrendingUp, FolderOpen, FileText, CheckCircle } from 'lucide-react';
 import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
 import { PlaybookIQPanelView } from './components/PlaybookIQPanelView';
-import { QuickAction } from '@/src/config/iq-quick-actions';
+import { QuickAction } from '@/src/features/platform/chat/config/iq-quick-actions';
 
 /**
  * AI Insights Page

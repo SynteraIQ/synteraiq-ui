@@ -7,7 +7,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useMsal, useAccount, useIsAuthenticated } from '@azure/msal-react';
-import { loginRequest } from '@/src/config/azure-config';
+import { loginRequest } from '@/src/features/platform/integrations/config/azure-config';
 import { authStorage } from '@/src/features/platform/auth/utils/auth-storage';
 
 export interface AzureAuthUser {

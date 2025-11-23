@@ -10,7 +10,7 @@
 import { useState } from 'react';
 import { Button, Badge } from '@synteraiq/design-system';
 import { CheckCircle2, XCircle, Loader2 } from 'lucide-react';
-import { MicrosoftService } from '@/src/config/microsoft-services-config';
+import { MicrosoftService } from '@/src/features/platform/integrations/config/microsoft-services-config';
 import { toast } from 'sonner';
 
 interface MicrosoftServiceCardProps {

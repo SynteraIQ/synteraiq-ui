@@ -1,6 +1,6 @@
 'use client';
 
-import type { QuickAction } from '@/src/config/iq-quick-actions';
+import type { QuickAction } from '@/src/features/platform/chat/config/iq-quick-actions';
 import { ProposalAttachmentsDownloader } from '@/src/features/playbooks/capex/proposals/ui/ProposalAttachmentsDownloader/ProposalAttachmentsDownloader';
 import { ProposalDownloader } from '@/src/features/playbooks/capex/proposals/ui/ProposalDownloader/ProposalDownloader';
 import { ProposalWorkflowViewer } from '@/src/features/playbooks/capex/proposals/ui/ProposalWorkflowViewer/ProposalWorkflowViewer';

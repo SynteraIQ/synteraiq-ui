@@ -10,7 +10,7 @@
  */
 
 import { PublicClientApplication, AccountInfo, AuthenticationResult } from '@azure/msal-browser';
-import { msalConfig, loginRequest, azureConfig } from '@/src/config/azure-config';
+import { msalConfig, loginRequest, azureConfig } from '@/src/features/platform/integrations/config/azure-config';
 import { authStorage } from '@/src/features/platform/auth/utils/auth-storage';
 import { exchangeAzureTokenWithBackend, BackendAuthResponse } from './azure-backend-api';
 export interface AzureTokens {
@@ -709,7 +709,7 @@ export class AzureAuthService {
    */
   async acquireEmailToken(): Promise<string | null> {
     console.log('[Azure Auth Service] ⚠️ acquireEmailToken() is deprecated, use acquireServiceToken() instead');
-    const { outlookLoginRequest } = await import('@/src/config/outlook-config');
+    const { outlookLoginRequest } = await import('@/src/features/platform/integrations/config/outlook-config');
     return this.acquireServiceToken(outlookLoginRequest.scopes);
   }
 

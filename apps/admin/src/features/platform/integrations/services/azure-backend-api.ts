@@ -4,7 +4,7 @@
  * Service to exchange Azure tokens with backend
  */
 
-import { azureConfig } from '@/src/config/azure-config';
+import { azureConfig } from '@/src/features/platform/integrations/config/azure-config';
 
 export interface AzureTokenExchangeRequest {
   azure_token: string;

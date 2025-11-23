@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import type { Playbook } from '@/src/types/playbook';
 import { useWorkspaceTerminology } from '@/src/features/platform/workspace/hooks/useWorkspaceTerminology';
-import { useFeatureFlags } from '@/src/config/feature-flags';
+import { useFeatureFlags } from '@/src/features/platform/common/config/feature-flags';
 import type { NavSection } from '../types';
 
 interface UseNavItemsParams {

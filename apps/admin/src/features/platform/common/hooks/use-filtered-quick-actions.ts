@@ -1,8 +1,8 @@
 'use client';
 
 import { useMemo } from 'react';
-import type { QuickAction } from '@/src/config/iq-quick-actions';
-import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
+import type { QuickAction } from '@/src/features/platform/chat/config/iq-quick-actions';
+import { getQuickActionsForIQ } from '@/src/features/platform/chat/config/iq-quick-actions';
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
 
 /**

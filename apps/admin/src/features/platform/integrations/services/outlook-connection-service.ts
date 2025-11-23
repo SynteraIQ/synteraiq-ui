@@ -5,11 +5,11 @@
  * Uses MSAL for token acquisition and backend for storage/validation
  */
 
-import { outlookLoginRequest, OUTLOOK_CONNECTION_STORAGE_KEY } from '@/src/config/outlook-config';
+import { outlookLoginRequest, OUTLOOK_CONNECTION_STORAGE_KEY } from '@/src/features/platform/integrations/config/outlook-config';
 import { OutlookConnectionStatus } from '@/src/types/email';
 import { azureAuthService } from './azure-auth-service';
 import { microsoftServicesApi } from './microsoft-services-api';
-import { MicrosoftService } from '@/src/config/microsoft-services-config';
+import { MicrosoftService } from '@/src/features/platform/integrations/config/microsoft-services-config';
 import { authStorage } from '@/src/features/platform/auth/utils/auth-storage';
 import { env } from '@/config/env';
 
@@ -176,7 +176,7 @@ export async function connectOutlook(): Promise<{
   integrationId?: string;
   error?: string;
 }> {
-  const { MICROSOFT_SERVICES } = await import('@/src/config/microsoft-services-config');
+  const { MICROSOFT_SERVICES } = await import('@/src/features/platform/integrations/config/microsoft-services-config');
   const outlookService = MICROSOFT_SERVICES.find(s => s.id === 'outlook');
   if (!outlookService) {
     return { success: false, error: 'Outlook service not found' };
@@ -334,7 +334,7 @@ function clearForceConsentFlag(serviceId: string): void {
  * @deprecated Use disconnectMicrosoftService() instead
  */
 export async function disconnectOutlook(): Promise<void> {
-  const { MICROSOFT_SERVICES } = await import('@/src/config/microsoft-services-config');
+  const { MICROSOFT_SERVICES } = await import('@/src/features/platform/integrations/config/microsoft-services-config');
   const outlookService = MICROSOFT_SERVICES.find(s => s.id === 'outlook');
   if (!outlookService) {
     throw new Error('Outlook service not found');

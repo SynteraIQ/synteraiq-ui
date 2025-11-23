@@ -10,7 +10,7 @@ import { CreateWorkflowDialog } from '@/src/features/platform/workflow/ui/Create
 import { useFetchWorkflows } from '@/src/features/platform/workflow/api/useFetchWorkflows';
 import { useFilteredQuickActions } from '@/src/features/platform/common/hooks/use-filtered-quick-actions';
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
-import type { QuickAction } from '@/src/config/iq-quick-actions';
+import type { QuickAction } from '@/src/features/platform/chat/config/iq-quick-actions';
 
 interface WorkflowsIQViewProps {
     accountSlug: string;

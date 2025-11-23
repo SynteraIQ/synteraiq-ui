@@ -19,7 +19,7 @@ import { shouldShowAction } from '@/src/features/playbooks/capex/approvals/utils
 import { showErrorToast } from '@/src/lib/utils/error-handler';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { IQPanelView, PlaybookSubNavWithDropdown, getPlaybookColors } from '@synteraiq/design-system';
-import { CAPEX_SUBMENU_TABS_V2 } from '@/src/config/playbook-navigation-v2';
+import { CAPEX_SUBMENU_TABS_V2 } from '@/src/features/platform/playbooks/config/playbook-navigation-v2';
 import { CheckCircle, XCircle, Pause, PlayCircle, ExternalLink } from 'lucide-react';
 import type { Edge, Node } from '@xyflow/react';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';

@@ -10,7 +10,7 @@
 import React, { ReactNode, useState, useEffect } from 'react';
 import { PublicClientApplication } from '@azure/msal-browser';
 import { MsalProvider } from '@azure/msal-react';
-import { msalConfig } from '@/src/config/azure-config';
+import { msalConfig } from '@/src/features/platform/integrations/config/azure-config';
 import { azureAuthService } from '@/src/features/platform/integrations/services/azure-auth-service';
 
 interface AzureAuthProviderProps {

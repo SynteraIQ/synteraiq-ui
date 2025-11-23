@@ -1,6 +1,6 @@
 'use client';
 
-import { QuickAction } from '@/src/config/iq-quick-actions';
+import { QuickAction } from '@/src/features/platform/chat/config/iq-quick-actions';
 import { useFilteredQuickActions } from '@/src/features/platform/common/hooks/use-filtered-quick-actions';
 import { useMutateUploadAopProject } from '@/src/features/playbooks/capex/aop/api/useMutateUploadAopProject';
 import { AopUploadHistoryList } from '@/src/features/playbooks/capex/aop/ui/AopUploadHistoryList';

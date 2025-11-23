@@ -1,8 +1,13 @@
 import type { Preview } from '@storybook/react'
 import React from 'react'
 import { withResponsiveTesting } from './ResponsiveDecorator'
+// TODO: Uncomment after running: npm install
+// import { initialize, mswLoader } from 'msw-storybook-addon'
+// initialize()
 
 const preview: Preview = {
+  // TODO: Uncomment after running: npm install
+  // loaders: [mswLoader],
   parameters: {
     controls: {
       matchers: {

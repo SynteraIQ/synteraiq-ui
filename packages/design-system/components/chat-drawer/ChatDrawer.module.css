@@ -1,0 +1,118 @@
+/* ChatDrawer CSS Module */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 9998;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  background: white;
+  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.15);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+  animation: slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.drawerRight {
+  right: 0;
+  border-left: 1px solid #e5e7eb;
+}
+
+.drawerLeft {
+  left: 0;
+  border-right: 1px solid #e5e7eb;
+}
+
+.drawerClosing {
+  animation: slideOut 0.2s cubic-bezier(0.4, 0, 0.6, 1) forwards;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideOut {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.drawerLeft {
+  animation: slideInLeft 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.drawerLeft.drawerClosing {
+  animation: slideOutLeft 0.2s cubic-bezier(0.4, 0, 0.6, 1) forwards;
+}
+
+@keyframes slideInLeft {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideOutLeft {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* Responsive sizing */
+@media (max-width: 768px) {
+  .drawer {
+    width: 100% !important;
+    max-width: 100%;
+  }
+}
+
+@media (min-width: 769px) {
+  .drawer {
+    max-width: 600px;
+  }
+}
+
+/* Performance optimizations */
+.drawer,
+.backdrop {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Prevent body scroll when drawer is open */
+body.drawerOpen {
+  overflow: hidden;
+}
+

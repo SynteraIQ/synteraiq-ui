@@ -41,6 +41,32 @@ export { IQAvatar } from './ai/ai-chat/IQAvatar';
 export type { ChatAgent, Message, ChatHistory, ChatResponseData, BaseComponentSchema } from './ai/ai-chat/chat.types';
 export { useChat, ChatProvider } from './ai/ai-chat/ChatProvider';
 
+// ChatDrawer Component
+export { 
+  ChatDrawer, 
+  ChatDrawerHeader, 
+  ChatDrawerContent, 
+  ChatDrawerFooter 
+} from './chat-drawer';
+export type { 
+  ChatDrawerProps, 
+  ChatDrawerHeaderProps, 
+  ChatDrawerContentProps, 
+  ChatDrawerFooterProps, 
+  PageContext 
+} from './chat-drawer';
+export {
+  CAPEX_PROPOSALS_CONTEXT,
+  DASHBOARD_CONTEXT,
+  KNOWLEDGE_BASE_CONTEXT,
+  APPROVALS_CONTEXT,
+  SETTINGS_CONTEXT,
+  AOP_PROJECTS_CONTEXT,
+  GENERAL_CONTEXT,
+  getContextForPage,
+  ALL_CONTEXTS,
+} from './chat-drawer/page-contexts.config';
+
 export { AIPopupWrapper } from './forms/dialog/AIPopup/AIPopupWrapper';
 export { FlowCard } from './workflow/flow/FlowCard/FlowCard';
 export { Flow } from './workflow/flow/Flow/Flow';

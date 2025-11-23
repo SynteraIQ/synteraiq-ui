@@ -5,7 +5,7 @@ import { ArrowLeft, MessageSquare, History, Plus } from 'lucide-react';
 import { IQPanelChatMessages } from './IQPanelChatMessages';
 import { IQPanelChatInput } from './IQPanelChatInput';
 import { IQPanelChatQuickActions } from './IQPanelChatQuickActions';
-import { FloatingChatButton } from '../../chat/FloatingChatButton';
+import { FloatingChatButton } from '../../../chat/FloatingChatButton';
 import { useIqPanel } from './IqPanelProvider';
 import { Button } from '../../../shared/ui/Button/Button';
 

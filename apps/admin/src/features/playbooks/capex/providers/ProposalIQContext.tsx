@@ -4,11 +4,10 @@ import React, { createContext, useContext, useState, useCallback, useMemo } from
 import { useFetchCapexProposals } from '@/src/features/playbooks/capex/proposals/api/useFetchCapexProposals';
 import { Proposal, ProposalStatus } from '@/src/features/playbooks/capex/proposals/model/types';
 import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext';
+import { usePagination } from '@/src/features/platform/common/hooks/usePagination';
+import { useSearchWithDebounce } from '@/src/features/platform/common/hooks/useSearchWithDebounce';
 import { getCurrentFiscalYear } from '@/src/features/platform/budget/utils/budget-utils';
-import { useSearchParams, usePathname, useParams } from 'next/navigation';
-import { usePlaybooks } from '@/src/features/platform/playbooks/hooks/usePlaybooks';
-import { usePlaybookRoute } from '@/src/features/platform/playbooks/providers/PlaybookRouteContext';
-import { useDebounce } from '@/src/features/platform/common/hooks/useDebounce';
+import { useParams } from 'next/navigation';
 import { useIqPanel } from '@synteraiq/design-system';
 import { useFetchProposalMetadata } from '@/src/features/playbooks/capex/proposals/api/useFetchProposalMetadata';
 import { useFetchDepartments } from '@/src/features/platform/departments/api/useFetchDepartments';
@@ -52,11 +51,17 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   const playbookSlug = (params?.playbookSlug as string) || 'capex';
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
 
-  const [searchQuery, setSearchQuery] = useState('');
+  // Use common pagination hook
+  const pagination = usePagination({ initialPageSize: 10 });
+
+  // Use common search hook with debounce
+  const search = useSearchWithDebounce({
+    debounceMs: 300,
+    onSearchChange: () => pagination.resetToFirstPage(),
+  });
+
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const [fiscalYear, setFiscalYear] = useState<string>(getCurrentFiscalYear());
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
 
   // Filter state (keys must match useMetadataFilters: departments, statuses, priorities, categories, cross_util_types)
   const [filterValues, setFilterValues] = useState<Record<string, string>>({
@@ -77,13 +82,10 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   const { data: departmentsResponse } = useFetchDepartments({ page_size: 100 });
   const departments = departmentsResponse?.items || [];
 
-  // Debounce search query
-  const debouncedSearch = useDebounce(searchQuery, 300);
-
-  // Reset to page 1 when search or filters change
+  // Reset to page 1 when filters change
   React.useEffect(() => {
-    setCurrentPage(1);
-  }, [debouncedSearch, filterValues]);
+    pagination.resetToFirstPage();
+  }, [filterValues]);
 
   // Map filter values to API parameters
   // Department: convert name to ID using departments API
@@ -118,9 +120,9 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
 
   // Fetch proposals with all filters and pagination (backend-driven)
   const { data: proposalsResponse, isLoading } = useFetchCapexProposals({
-    page: currentPage,
-    page_size: pageSize,
-    search_term: debouncedSearch,
+    page: pagination.currentPage,
+    page_size: pagination.pageSize,
+    search_term: search.debouncedSearchQuery,
     status: apiFilters.status,
     priority: apiFilters.priority,
     category: apiFilters.category,
@@ -175,19 +177,11 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   // Memoize callback functions to prevent infinite re-renders
   const handleFilterChange = useCallback((key: string, value: string) => {
     setFilterValues(prev => ({ ...prev, [key]: value }));
+    // pagination reset handled by useEffect
   }, []);
 
   const handleActiveFilterChange = useCallback((filter: string | null) => {
     setActiveFilter(filter);
-  }, []);
-
-  const handlePageChange = useCallback((page: number) => {
-    setCurrentPage(page);
-  }, []);
-
-  const handlePageSizeChange = useCallback((size: number) => {
-    setPageSize(size);
-    setCurrentPage(1); // Reset to first page when changing page size
   }, []);
 
   // Memoize the context value to prevent unnecessary re-renders
@@ -197,8 +191,8 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     selectedProposal: iqState.selectedItem,
     totalCount,
     isLoading: iqState.isLoading,
-    searchQuery,
-    setSearchQuery,
+    searchQuery: search.searchQuery,
+    setSearchQuery: search.setSearchQuery,
     activeFilter,
     setActiveFilter: handleActiveFilterChange,
     filteredProposals,
@@ -211,11 +205,11 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     filterValues,
     handleFilterChange,
     // Pagination (backend-driven)
-    currentPage,
+    currentPage: pagination.currentPage,
     totalPages: proposalsResponse?.total_pages || 1,
-    pageSize,
-    handlePageChange,
-    handlePageSizeChange,
+    pageSize: pagination.pageSize,
+    handlePageChange: pagination.handlePageChange,
+    handlePageSizeChange: pagination.handlePageSizeChange,
   }), [
     proposals,
     filteredProposals,
@@ -225,17 +219,18 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     iqState.handleDetailsTabClick,
     iqState.setSelectedItem,
     totalCount,
-    searchQuery,
+    search.searchQuery,
+    search.setSearchQuery,
     activeFilter,
     handleActiveFilterChange,
     handleFilterChange,
     filterValues,
     fiscalYear,
-    currentPage,
-    pageSize,
+    pagination.currentPage,
+    pagination.pageSize,
+    pagination.handlePageChange,
+    pagination.handlePageSizeChange,
     proposalsResponse?.total_pages,
-    handlePageChange,
-    handlePageSizeChange,
   ]);
 
   return (

@@ -4,8 +4,9 @@ import React, { createContext, useContext, useState, useCallback, useMemo } from
 import { useFetchRoles } from '@/src/features/platform/auth/api/useFetchRoles';
 import { PERMISSIONS, Role, DeleteRoleDialog } from '@synteraiq/compliance-iq';
 import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext';
+import { usePagination } from '@/src/features/platform/common/hooks/usePagination';
+import { useSearchWithDebounce } from '@/src/features/platform/common/hooks/useSearchWithDebounce';
 import { useIqPanel } from '@synteraiq/design-system';
-import { useDebounce } from '@/src/features/platform/common/hooks/useDebounce';
 import { useMutateDeleteRole } from '@/src/features/platform/compliance/api/useMutateDeleteRole';
 import { toast } from 'sonner';
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
@@ -44,10 +45,16 @@ interface RolesIQProviderProps {
 
 export function RolesIQProvider({ children }: RolesIQProviderProps) {
     const { setIsSidebarOpen, setActiveSidebarTabById, updateActiveView } = useIqPanel();
-    const [searchQuery, setSearchQuery] = useState('');
-    const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(15);
     const { hasPermissions } = usePermissions();
+
+    // Use common pagination hook
+    const pagination = usePagination({ initialPageSize: 15 });
+
+    // Use common search hook with debounce
+    const search = useSearchWithDebounce({
+        debounceMs: 300,
+        onSearchChange: () => pagination.resetToFirstPage(),
+    });
 
     // Delete dialog state
     const [deleteDialogState, setDeleteDialogState] = useState<{
@@ -63,16 +70,13 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
     // Delete role mutation
     const deleteRoleMutation = useMutateDeleteRole();
 
-    // Debounce search query
-    const debouncedSearch = useDebounce(searchQuery, 300);
-
     // Fetch roles with pagination parameters
     // Roles are account-level only, no workspace filtering
     const roleQueryParams = useMemo(() => ({
-        page: currentPage,
-        page_size: pageSize,
-        search: debouncedSearch || undefined,
-    }), [currentPage, pageSize, debouncedSearch]);
+        page: pagination.currentPage,
+        page_size: pagination.pageSize,
+        search: search.debouncedSearchQuery || undefined,
+    }), [pagination.currentPage, pagination.pageSize, search.debouncedSearchQuery]);
 
     const { data: rolesResponse, isLoading, refetch } = useFetchRoles(roleQueryParams);
 
@@ -85,12 +89,12 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
 
     // Apply pagination locally
     const paginatedRoles = useMemo(() => {
-        const startIndex = (currentPage - 1) * pageSize;
-        const endIndex = startIndex + pageSize;
+        const startIndex = (pagination.currentPage - 1) * pagination.pageSize;
+        const endIndex = startIndex + pagination.pageSize;
         return filteredRoles.slice(startIndex, endIndex);
-    }, [filteredRoles, currentPage, pageSize]);
+    }, [filteredRoles, pagination.currentPage, pagination.pageSize]);
 
-    const totalPages = Math.ceil(filteredRoles.length / pageSize);
+    const totalPages = Math.ceil(filteredRoles.length / pagination.pageSize);
     const totalCount = filteredRoles.length;
 
     // Memoize the onItemSelect callback to show details tab when role is selected
@@ -108,22 +112,6 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
         defaultSidebarTab: 'insights',  // Default to insights
         onItemSelect: handleItemSelect
     });
-
-    // Memoize all callback functions to prevent infinite re-renders
-    const handlePageChange = useCallback((page: number) => {
-        setCurrentPage(page);
-    }, []);
-
-    const handlePageSizeChange = useCallback((size: number) => {
-        setPageSize(size);
-        setCurrentPage(1); // Reset to first page when changing page size
-    }, []);
-
-    const handleSearchChange = useCallback((query: string) => {
-        setSearchQuery(query);
-        setCurrentPage(1); // Reset to first page when searching
-    }, []);
-
 
     // Handler to update filtered roles (for compatibility)
     const handleSetFilteredRoles = useCallback((newFilteredRoles: Role[]) => {
@@ -232,17 +220,17 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
         filteredRoles: filteredRoles, // Filtered based on search and type
         paginatedRoles: paginatedRoles, // Current page of filtered roles
         selectedRole: iqState.selectedItem,
-        currentPage,
+        currentPage: pagination.currentPage,
         totalPages,
-        pageSize,
+        pageSize: pagination.pageSize,
         totalCount,
         isLoading: iqState.isLoading,
-        searchQuery,
-        setSearchQuery: handleSearchChange,
+        searchQuery: search.searchQuery,
+        setSearchQuery: search.setSearchQuery,
         handleRoleClick: iqState.handleItemClick,
         handleDetailsTabClick: iqState.handleDetailsTabClick,
-        handlePageChange,
-        handlePageSizeChange,
+        handlePageChange: pagination.handlePageChange,
+        handlePageSizeChange: pagination.handlePageSizeChange,
         setSelectedRole: iqState.setSelectedItem,
         setFilteredRoles: handleSetFilteredRoles,
         refreshRoles,
@@ -259,14 +247,14 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
         iqState.handleItemClick,
         iqState.handleDetailsTabClick,
         iqState.setSelectedItem,
-        currentPage,
+        pagination.currentPage,
+        pagination.pageSize,
+        pagination.handlePageChange,
+        pagination.handlePageSizeChange,
         totalPages,
-        pageSize,
         totalCount,
-        searchQuery,
-        handleSearchChange,
-        handlePageChange,
-        handlePageSizeChange,
+        search.searchQuery,
+        search.setSearchQuery,
         handleSetFilteredRoles,
         refreshRoles,
         handleEditRole,

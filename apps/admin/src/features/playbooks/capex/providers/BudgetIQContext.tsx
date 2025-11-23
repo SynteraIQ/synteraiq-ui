@@ -3,7 +3,8 @@
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import { useFetchBudgetAllocations } from '@/src/features/platform/budget/api/use-fetch-budget-allocations';
-import { useDebounce } from '@/src/features/platform/common/hooks/useDebounce';
+import { usePagination } from '@/src/features/platform/common/hooks/usePagination';
+import { useSearchWithDebounce } from '@/src/features/platform/common/hooks/useSearchWithDebounce';
 import type { BudgetAllocation } from '@/src/features/platform/budget/model/budget-types';
 
 /**
@@ -88,32 +89,35 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
         ];
     }, [currentYear]);
 
-    const [searchQuery, setSearchQuery] = useState('');
-    const [departmentFilter, setDepartmentFilter] = useState('all');
+    // Use common pagination hook
+    const pagination = usePagination({ initialPageSize: 10 });
+
+    // Use common search hook with debounce
+    const search = useSearchWithDebounce({
+        debounceMs: 300,
+        onSearchChange: () => pagination.resetToFirstPage(),
+    });
+
+    const [departmentFilter, setDepartmentFilterState] = useState('all');
     const [selectedBudget, setSelectedBudget] = useState<MergedBudgetData | null>(null);
-    const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(10);
     const [sortBy, setSortBy] = useState('project_no');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
-    const [selectedFiscalYear, setSelectedFiscalYear] = useState(currentYear); // Default to current year
+    const [selectedFiscalYear, setSelectedFiscalYearState] = useState(currentYear); // Default to current year
 
-    // Debounce search query
-    const debouncedSearch = useDebounce(searchQuery, 300);
-
-    // Reset to page 1 when search, filters, sorting, or fiscal year change
+    // Reset to page 1 when filters, sorting, or fiscal year change
     React.useEffect(() => {
-        setCurrentPage(1);
-    }, [debouncedSearch, departmentFilter, sortBy, sortOrder, selectedFiscalYear]);
+        pagination.resetToFirstPage();
+    }, [departmentFilter, sortBy, sortOrder, selectedFiscalYear]);
 
     // Fetch budget allocations with backend-driven pagination, search, and sort
     const { data: budgetResponse, isLoading, refetch } = useFetchBudgetAllocations({
         fiscal_year: selectedFiscalYear.toString(),
         department_id: departmentFilter !== 'all' ? departmentFilter : undefined,
-        search: debouncedSearch || undefined,
+        search: search.debouncedSearchQuery || undefined,
         sort_by: sortBy,
         sort_order: sortOrder,
-        page: currentPage,
-        page_size: pageSize,
+        page: pagination.currentPage,
+        page_size: pagination.pageSize,
     });
 
     // Convert budget allocations to merged format (single year)
@@ -176,19 +180,20 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
         setSelectedBudget(budget);
     }, []);
 
-    const handlePageChange = useCallback((page: number) => {
-        setCurrentPage(page);
-    }, []);
-
-    const handlePageSizeChange = useCallback((size: number) => {
-        setPageSize(size);
-        setCurrentPage(1); // Reset to first page when changing page size
-    }, []);
-
     const handleSort = useCallback((newSortBy: string, newSortOrder: 'asc' | 'desc') => {
         setSortBy(newSortBy);
         setSortOrder(newSortOrder);
-        setCurrentPage(1); // Reset to first page when sorting
+        // pagination reset handled by useEffect
+    }, []);
+
+    const setDepartmentFilter = useCallback((department: string) => {
+        setDepartmentFilterState(department);
+        // pagination reset handled by useEffect
+    }, []);
+
+    const setSelectedFiscalYear = useCallback((year: number) => {
+        setSelectedFiscalYearState(year);
+        // pagination reset handled by useEffect
     }, []);
 
     const refreshBudget = useCallback(() => {
@@ -199,23 +204,23 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
         budgetData,
         selectedBudget,
         isLoading,
-        searchQuery,
+        searchQuery: search.searchQuery,
         departmentFilter,
         totalCount,
-        currentPage,
+        currentPage: pagination.currentPage,
         totalPages,
-        pageSize,
+        pageSize: pagination.pageSize,
         sortBy,
         sortOrder,
         selectedFiscalYear,
         summary,
         fiscalYears,
-        setSearchQuery,
+        setSearchQuery: search.setSearchQuery,
         setDepartmentFilter,
         setSelectedFiscalYear,
         handleBudgetClick,
-        handlePageChange,
-        handlePageSizeChange,
+        handlePageChange: pagination.handlePageChange,
+        handlePageSizeChange: pagination.handlePageSizeChange,
         handleSort,
         refreshBudget,
     };

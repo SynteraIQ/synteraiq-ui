@@ -7,6 +7,7 @@ import { useFetchDocumentFAQs } from '@/src/features/platform/knowledge/api/useF
 import { useMutateKnowledgeDocumentDelete } from '@/src/features/platform/knowledge/api/useMutateKnowledgeDocumentDelete';
 import { KnowledgeDocument, TopicItem } from '@/src/features/platform/knowledge/model/types';
 import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext';
+import { usePagination } from '@/src/features/platform/common/hooks/usePagination';
 import { useIqPanel } from '@synteraiq/design-system';
 import { UpdateTagsDialog } from '@/src/features/platform/knowledge/ui/UpdateTagsDialog/UpdateTagsDialog';
 
@@ -70,13 +71,16 @@ interface KnowledgeDocumentIQProviderProps {
 
 export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQProviderProps) {
   const { updateActiveView } = useIqPanel();
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(15);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [selectedTagsFilter, setSelectedTagsFilter] = useState<string[]>([]);
+
+  // Use common pagination hook
+  const pagination = usePagination({ initialPageSize: 15 });
+
+  // Filter states (specific to knowledge documents)
+  const [searchQuery, setSearchQueryState] = useState('');
+  const [statusFilter, setStatusFilterState] = useState('all');
+  const [selectedTagsFilter, setSelectedTagsFilterState] = useState<string[]>([]);
   const [tagFilterInput, setTagFilterInput] = useState('');
-  const [departmentFilter, setDepartmentFilter] = useState('all');
+  const [departmentFilter, setDepartmentFilterState] = useState('all');
   const [deletingDocumentId, setDeletingDocumentId] = useState<string | null>(null);
 
   // UpdateTagsDialog state
@@ -88,13 +92,13 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
 
   // Memoize query params to ensure proper React Query cache key behavior
   const queryParams = useMemo(() => ({
-    page: currentPage,
-    page_size: pageSize,
+    page: pagination.currentPage,
+    page_size: pagination.pageSize,
     search_query: searchQuery || undefined,
     status_filter: statusFilter !== 'all' ? statusFilter as any : undefined,
     tags: selectedTagsFilter.length > 0 ? selectedTagsFilter : undefined,
     department_ids: departmentFilter !== 'all' ? [departmentFilter] : undefined,
-  }), [currentPage, pageSize, searchQuery, statusFilter, selectedTagsFilter, departmentFilter]);
+  }), [pagination.currentPage, pagination.pageSize, searchQuery, statusFilter, selectedTagsFilter, departmentFilter]);
 
   // Fetch documents with server-side filtering
   const { data: documentsResponse, isLoading, refetch } = useFetchKnowledgeDocuments(queryParams);
@@ -129,39 +133,30 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
     isLoading: isLoadingDocumentFAQs
   } = useFetchDocumentFAQs(iqState.selectedItem?.id);
 
-  // Memoize callback functions to prevent infinite re-renders
-  const handlePageChange = useCallback((page: number) => {
-    setCurrentPage(page);
-  }, []);
-
-  const handlePageSizeChange = useCallback((newPageSize: number) => {
-    setPageSize(newPageSize);
-    setCurrentPage(1); // Reset to first page when page size changes
-  }, []);
-
+  // Filter change handlers with pagination reset
   const handleSearchQueryChange = useCallback((query: string) => {
-    setSearchQuery(query);
-    setCurrentPage(1); // Reset to first page when searching
-  }, []);
+    setSearchQueryState(query);
+    pagination.resetToFirstPage();
+  }, [pagination]);
 
   const handleStatusFilterChange = useCallback((status: string) => {
-    setStatusFilter(status);
-    setCurrentPage(1); // Reset to first page when filtering
-  }, []);
+    setStatusFilterState(status);
+    pagination.resetToFirstPage();
+  }, [pagination]);
 
   const handleSelectedTagsFilterChange = useCallback((tags: string[]) => {
-    setSelectedTagsFilter(tags);
-    setCurrentPage(1); // Reset to first page when filtering
-  }, []);
+    setSelectedTagsFilterState(tags);
+    pagination.resetToFirstPage();
+  }, [pagination]);
 
   const handleTagFilterInputChange = useCallback((input: string) => {
     setTagFilterInput(input);
   }, []);
 
   const handleDepartmentFilterChange = useCallback((department: string) => {
-    setDepartmentFilter(department);
-    setCurrentPage(1); // Reset to first page when filtering
-  }, []);
+    setDepartmentFilterState(department);
+    pagination.resetToFirstPage();
+  }, [pagination]);
 
   // UpdateTagsDialog handlers
   const openUpdateTagsDialog = useCallback((document: KnowledgeDocument) => {
@@ -239,9 +234,9 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
   const value: KnowledgeDocumentIQContextType = useMemo(() => ({
     documents,
     selectedDocument: iqState.selectedItem,
-    currentPage,
+    currentPage: pagination.currentPage,
     totalPages,
-    pageSize,
+    pageSize: pagination.pageSize,
     totalCount,
     isLoading: iqState.isLoading,
 
@@ -266,8 +261,8 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
     // Actions
     handleDocumentClick: iqState.handleItemClick,
     handleDetailsTabClick: iqState.handleDetailsTabClick,
-    handlePageChange,
-    handlePageSizeChange,
+    handlePageChange: pagination.handlePageChange,
+    handlePageSizeChange: pagination.handlePageSizeChange,
     setSelectedDocument: iqState.setSelectedItem,
 
     // UpdateTagsDialog state
@@ -293,9 +288,11 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
     iqState.handleItemClick,
     iqState.handleDetailsTabClick,
     iqState.setSelectedItem,
-    currentPage,
+    pagination.currentPage,
+    pagination.pageSize,
+    pagination.handlePageChange,
+    pagination.handlePageSizeChange,
     totalPages,
-    pageSize,
     totalCount,
     documentTopics,
     documentFAQs,
@@ -311,8 +308,6 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
     handleTagFilterInputChange,
     departmentFilter,
     handleDepartmentFilterChange,
-    handlePageChange,
-    handlePageSizeChange,
     updateTagsOpen,
     selectedDocumentForTags,
     openUpdateTagsDialog,

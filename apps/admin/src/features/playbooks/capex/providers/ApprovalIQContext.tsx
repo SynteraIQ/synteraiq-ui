@@ -7,7 +7,8 @@ import { useExecuteApprovalAction } from '@/src/features/playbooks/capex/approva
 import { useIqPanel } from '@synteraiq/design-system';
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
 import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext';
-import { useDebounce } from '@/src/features/platform/common/hooks/useDebounce';
+import { usePagination } from '@/src/features/platform/common/hooks/usePagination';
+import { useSearchWithDebounce } from '@/src/features/platform/common/hooks/useSearchWithDebounce';
 import { toast } from 'sonner';
 import { useFetchProposalMetadata } from '@/src/features/playbooks/capex/proposals/api/useFetchProposalMetadata';
 import { useFetchDepartments } from '@/src/features/platform/departments/api/useFetchDepartments';
@@ -52,11 +53,17 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   const playbookSlug = (params?.playbookSlug as string) || 'capex';
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
 
-  const [searchQuery, setSearchQuery] = useState('');
+  // Use common pagination hook
+  const pagination = usePagination({ initialPageSize: 10 });
+
+  // Use common search hook with debounce
+  const search = useSearchWithDebounce({
+    debounceMs: 300,
+    onSearchChange: () => pagination.resetToFirstPage(),
+  });
+
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
-  const [showOnlyMyApprovals, setShowOnlyMyApprovals] = useState(true); // Default to showing only my approvals
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [showOnlyMyApprovals, setShowOnlyMyApprovalsState] = useState(true); // Default to showing only my approvals
 
   // Filter state (keys must match useMetadataFilters: departments, statuses, priorities, categories, cross_util_types)
   const [filterValues, setFilterValues] = useState<Record<string, string>>({
@@ -77,13 +84,10 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   const { data: departmentsResponse } = useFetchDepartments({ page_size: 100 });
   const departments = departmentsResponse?.items || [];
 
-  // Debounce search query
-  const debouncedSearch = useDebounce(searchQuery, 300);
-
-  // Reset to page 1 when search, filters, or showOnlyMyApprovals changes
+  // Reset to page 1 when filters or showOnlyMyApprovals changes
   React.useEffect(() => {
-    setCurrentPage(1);
-  }, [debouncedSearch, filterValues, showOnlyMyApprovals]);
+    pagination.resetToFirstPage();
+  }, [filterValues, showOnlyMyApprovals]);
 
   // Map filter values to API parameters
   // Department: convert name to ID using departments API
@@ -118,9 +122,9 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
 
   // Fetch approvals with all filters and pagination (backend-driven)
   const { data: approvalsResponse, isLoading: isLoadingFetch, refetch } = useApprovalList({
-    page: currentPage,
-    page_size: pageSize,
-    search: debouncedSearch,
+    page: pagination.currentPage,
+    page_size: pagination.pageSize,
+    search: search.debouncedSearchQuery,
     my_approvals: showOnlyMyApprovals,
     status: apiFilters.status,
     priority: apiFilters.priority,
@@ -157,13 +161,9 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     }
   });
 
-  // Memoize callback functions to prevent infinite re-renders
-  const handleSearchChange = useCallback((query: string) => {
-    setSearchQuery(query);
-  }, []);
-
   const handleFilterChange = useCallback((key: string, value: string) => {
     setFilterValues(prev => ({ ...prev, [key]: value }));
+    // pagination reset handled by useEffect
   }, []);
 
   const handleActiveFilterChange = useCallback((filter: string | null) => {
@@ -171,13 +171,9 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     // Don't reset page when filtering - keep current page if possible
   }, []);
 
-  const handlePageChange = useCallback((page: number) => {
-    setCurrentPage(page);
-  }, []);
-
-  const handlePageSizeChange = useCallback((size: number) => {
-    setPageSize(size);
-    setCurrentPage(1); // Reset to first page when changing page size
+  const setShowOnlyMyApprovals = useCallback((show: boolean) => {
+    setShowOnlyMyApprovalsState(show);
+    // pagination reset handled by useEffect
   }, []);
 
   const handleApprovalAction = useCallback(async (approval: Approval, action: ApprovalAction) => {
@@ -225,12 +221,12 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     paginatedApprovals: filteredApprovals, // Use filtered approvals
     selectedApproval: iqState.selectedItem,
     totalCount,
-    currentPage,
+    currentPage: pagination.currentPage,
     totalPages: approvalsResponse?.total_pages || 1,
-    pageSize,
+    pageSize: pagination.pageSize,
     isLoading: iqState.isLoading,
-    searchQuery,
-    setSearchQuery: handleSearchChange,
+    searchQuery: search.searchQuery,
+    setSearchQuery: search.setSearchQuery,
     activeFilter,
     setActiveFilter: handleActiveFilterChange,
     filteredApprovals,
@@ -240,8 +236,8 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     handleApprovalAction,
     handleDetailsTabClick: iqState.handleDetailsTabClick,
     setSelectedApproval: iqState.setSelectedItem,
-    handlePageChange,
-    handlePageSizeChange,
+    handlePageChange: pagination.handlePageChange,
+    handlePageSizeChange: pagination.handlePageSizeChange,
     // Filter state for IQFilterBar
     filterValues,
     handleFilterChange,
@@ -254,17 +250,18 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     iqState.handleDetailsTabClick,
     iqState.setSelectedItem,
     totalCount,
-    currentPage,
-    pageSize,
+    pagination.currentPage,
+    pagination.pageSize,
+    pagination.handlePageChange,
+    pagination.handlePageSizeChange,
     approvalsResponse?.total_pages,
-    searchQuery,
-    handleSearchChange,
+    search.searchQuery,
+    search.setSearchQuery,
     activeFilter,
     handleActiveFilterChange,
     showOnlyMyApprovals,
+    setShowOnlyMyApprovals,
     handleApprovalAction,
-    handlePageChange,
-    handlePageSizeChange,
     filterValues,
     handleFilterChange,
   ]);

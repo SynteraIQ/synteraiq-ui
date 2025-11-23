@@ -6,7 +6,8 @@ import { useFetchAOPUploadHistory } from '@/src/features/playbooks/capex/aop/api
 import { useIqPanel } from '@synteraiq/design-system';
 import { AopUploadHistory } from '@/src/features/playbooks/capex/aop/model/types';
 import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext';
-import { useDebounce } from '@/src/features/platform/common/hooks/useDebounce';
+import { usePagination } from '@/src/features/platform/common/hooks/usePagination';
+import { useSearchWithDebounce } from '@/src/features/platform/common/hooks/useSearchWithDebounce';
 
 interface AopIQContextType {
   uploadHistory: AopUploadHistory[];
@@ -43,20 +44,23 @@ export function AopIQProvider({ children }: AopIQProviderProps) {
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
 
   const { setActiveSidebarTabById, setIsSidebarOpen } = useIqPanel();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10); // Default page size for pagination
 
-  // Debounce search query
-  const debouncedSearch = useDebounce(searchQuery, 300);
+  // Use common pagination hook
+  const pagination = usePagination({ initialPageSize: 10 });
+
+  // Use common search hook with debounce
+  const search = useSearchWithDebounce({
+    debounceMs: 300,
+    onSearchChange: () => pagination.resetToFirstPage(),
+  });
 
   // Pass search parameter and playbook slug to the fetch hook
   const { data: historyData, refetch, isLoading } = useFetchAOPUploadHistory({
     playbookSlug,
     workspaceSlug,
-    page: currentPage,
-    page_size: pageSize,
-    search: debouncedSearch
+    page: pagination.currentPage,
+    page_size: pagination.pageSize,
+    search: search.debouncedSearchQuery
   });
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -95,39 +99,23 @@ export function AopIQProvider({ children }: AopIQProviderProps) {
     refetch();
   };
 
-  // Handle page change
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page);
-  };
-  
-  const handlePageSizeChange = (size: number) => {
-    setPageSize(size);
-    setCurrentPage(1); // Reset to first page when changing page size
-  };
-  
-  // Handle search change
-  const handleSearchChange = (query: string) => {
-    setSearchQuery(query);
-    setCurrentPage(1); // Reset to first page when searching
-  };
-
   // Map the generic state to our specific type
   const value: AopIQContextType = {
     uploadHistory: uploadHistory,
     paginatedUploads: uploadHistory, // Already paginated from backend
     selectedUpload: iqState.selectedItem,
-    currentPage,
+    currentPage: pagination.currentPage,
     totalPages,
-    pageSize,
+    pageSize: pagination.pageSize,
     totalCount,
     isLoading: iqState.isLoading,
     isUploading,
     uploadProgress,
-    searchQuery,
-    setSearchQuery: handleSearchChange,
+    searchQuery: search.searchQuery,
+    setSearchQuery: search.setSearchQuery,
     handleUploadClick: iqState.handleItemClick,
-    handlePageChange,
-    handlePageSizeChange,
+    handlePageChange: pagination.handlePageChange,
+    handlePageSizeChange: pagination.handlePageSizeChange,
     setSelectedUpload: iqState.setSelectedItem,
     handleUploadStart,
     handleUploadComplete,

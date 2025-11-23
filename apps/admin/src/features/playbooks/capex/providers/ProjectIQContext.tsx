@@ -7,8 +7,9 @@ import { useFetchAOPProjectMetadata } from '@/src/features/playbooks/capex/proje
 import { useFetchDepartments } from '@/src/features/platform/departments/api/useFetchDepartments';
 import { AopProject } from '@/src/features/playbooks/capex/projects/model/types';
 import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext';
+import { usePagination } from '@/src/features/platform/common/hooks/usePagination';
+import { useSearchWithDebounce } from '@/src/features/platform/common/hooks/useSearchWithDebounce';
 import { useIqPanel } from '@synteraiq/design-system';
-import { useDebounce } from '@/src/features/platform/common/hooks/useDebounce';
 
 interface ProjectIQContextType {
     projects: AopProject[];
@@ -49,9 +50,16 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
 
     const { setIsSidebarOpen } = useIqPanel();
-    const [searchQuery, setSearchQuery] = useState('');
-    const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(10); // Set to 10 to ensure all projects fit on one page
+
+    // Use common pagination hook
+    const pagination = usePagination({ initialPageSize: 10 });
+
+    // Use common search hook with debounce
+    const search = useSearchWithDebounce({
+        debounceMs: 300,
+        onSearchChange: () => pagination.resetToFirstPage(),
+    });
+
     const [sortBy, setSortBy] = useState('created_at');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
     // Filter state (only departments and priorities - removed statuses and types per UI requirements)
@@ -70,9 +78,6 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
     // Fetch departments to map names to IDs
     const { data: departmentsResponse } = useFetchDepartments({ page_size: 100 });
     const departments = departmentsResponse?.items || [];
-
-    // Debounce search query
-    const debouncedSearch = useDebounce(searchQuery, 300);
 
     // Map filter values to API parameters
     // Department: convert name to ID using departments API
@@ -103,9 +108,9 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
     const { data: projectsResponse, isLoading, refetch, isFetching } = useFetchProjects({
         playbookSlug,
         workspaceSlug,
-        page: currentPage,
-        page_size: pageSize,
-        search: debouncedSearch,
+        page: pagination.currentPage,
+        page_size: pagination.pageSize,
+        search: search.debouncedSearchQuery,
         sort_by: sortBy,
         sort_order: sortOrder,
         priority: apiFilters.priority,
@@ -120,10 +125,10 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
     const totalPages = projectsResponse?.total_pages ?? 1;
     const totalCount = projectsResponse?.total ?? 0;
 
-    // Reset to page 1 when search, sort, or filters change
+    // Reset to page 1 when sort or filters change
     React.useEffect(() => {
-        setCurrentPage(1);
-    }, [debouncedSearch, sortBy, sortOrder, filterValues]);
+        pagination.resetToFirstPage();
+    }, [sortBy, sortOrder, filterValues]);
 
     // Use current page projects directly (pagination, not infinite scroll)
     const projects = currentPageProjects;
@@ -140,25 +145,10 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         onItemSelect: handleItemSelect
     });
     
-    // Memoize all callback functions to prevent infinite re-renders
-    const handlePageChange = useCallback((page: number) => {
-        setCurrentPage(page);
-    }, []);
-    
-    const handlePageSizeChange = useCallback((size: number) => {
-        setPageSize(size);
-        setCurrentPage(1); // Reset to first page when changing page size
-    }, []);
-    
-    const handleSearchChange = useCallback((query: string) => {
-        setSearchQuery(query);
-        setCurrentPage(1); // Reset to first page when searching
-    }, []);
-    
     const handleSort = useCallback((newSortBy: string, newSortOrder: 'asc' | 'desc') => {
         setSortBy(newSortBy);
         setSortOrder(newSortOrder);
-        setCurrentPage(1); // Reset to first page when sorting
+        // pagination reset handled by useEffect
     }, []);
 
     // Handle filter changes
@@ -167,7 +157,7 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
             ...prev,
             [key]: value,
         }));
-        setCurrentPage(1); // Reset to first page when filters change
+        // pagination reset handled by useEffect
     }, []);
     
     // Handler to update filtered projects (legacy for old filter components)
@@ -178,9 +168,9 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
 
     // Refresh projects
     const refreshProjects = useCallback(() => {
-        setCurrentPage(1);
+        pagination.resetToFirstPage();
         refetch();
-    }, [refetch]);
+    }, [refetch, pagination]);
 
     // Memoize the context value to prevent unnecessary re-renders
     const value: ProjectIQContextType = useMemo(() => ({
@@ -188,21 +178,21 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         filteredProjects: projects, // Same as projects since backend filters
         paginatedProjects: projects, // Current page projects (pagination)
         selectedProject: iqState.selectedItem,
-        currentPage,
+        currentPage: pagination.currentPage,
         totalPages,
-        pageSize,
+        pageSize: pagination.pageSize,
         totalCount,
         isLoading: iqState.isLoading,
-        searchQuery,
+        searchQuery: search.searchQuery,
         sortBy,
         sortOrder,
         filterValues,
-        setSearchQuery: handleSearchChange,
+        setSearchQuery: search.setSearchQuery,
         handleFilterChange,
         handleProjectClick: iqState.handleItemClick,
         handleDetailsTabClick: iqState.handleDetailsTabClick,
-        handlePageChange,
-        handlePageSizeChange,
+        handlePageChange: pagination.handlePageChange,
+        handlePageSizeChange: pagination.handlePageSizeChange,
         handleSort,
         setSelectedProject: iqState.setSelectedItem,
         setFilteredProjects: handleSetFilteredProjects,
@@ -214,18 +204,18 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         iqState.handleItemClick,
         iqState.handleDetailsTabClick,
         iqState.setSelectedItem,
-        currentPage,
+        pagination.currentPage,
+        pagination.pageSize,
+        pagination.handlePageChange,
+        pagination.handlePageSizeChange,
         totalPages,
-        pageSize,
         totalCount,
-        searchQuery,
+        search.searchQuery,
+        search.setSearchQuery,
         sortBy,
         sortOrder,
         filterValues,
-        handleSearchChange,
         handleFilterChange,
-        handlePageChange,
-        handlePageSizeChange,
         handleSort,
         handleSetFilteredProjects,
         refreshProjects,

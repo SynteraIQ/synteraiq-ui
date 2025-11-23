@@ -334,14 +334,21 @@ export function ProposalsList({
     <div className="space-y-3">
       {/* Empty State */}
       {safeProposals.length === 0 && !searchQuery ? (
-        <div className="p-16 text-center">
-          <FileText className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
-          <h3 className={`${linearTokens.text.body.primary} mb-2`}>
-            No proposals yet
-          </h3>
-          <p className={linearTokens.text.body.secondary}>
-            Create your first proposal to get started
-          </p>
+        <div className="p-16 text-center space-y-4">
+          <div>
+            <FileText className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+            <h3 className={`${linearTokens.text.body.primary} mb-2`}>
+              No proposals yet
+            </h3>
+            <p className={linearTokens.text.body.secondary}>
+              Create your first proposal to get started
+            </p>
+          </div>
+          {additionalActions && (
+            <div className="flex justify-center">
+              {additionalActions}
+            </div>
+          )}
         </div>
       ) : (
         <LinearTable

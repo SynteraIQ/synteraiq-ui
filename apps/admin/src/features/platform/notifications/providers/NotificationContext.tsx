@@ -5,7 +5,7 @@
  * notification state management across the application.
  */
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
-import { env } from '@/config/env';
+import { env } from '@/src/lib/config/env';
 
 export interface Notification {
   id: string;

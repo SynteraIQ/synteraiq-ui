@@ -3,7 +3,7 @@
  * Provides functions to check API connectivity and health status
  */
 
-import { env } from '@/config/env';
+import { env } from '@/src/lib/config/env';
 
 export interface HealthCheckResult {
   isHealthy: boolean;

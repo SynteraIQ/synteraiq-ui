@@ -1,4 +1,4 @@
-import { env } from '@/config/env';
+import { env } from '@/src/lib/config/env';
 import { toast } from 'sonner';
 import * as authUtils from '@/src/features/platform/auth/utils/auth-utils';
 

@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { getErrorMessage } from '@synteraiq/design-system';
 import * as authUtils from '@/src/features/platform/auth/utils/auth-utils';
-import { env } from '@/config/env';
+import { env } from '@/src/lib/config/env';
 
 interface AskDocumentsStreamRequest {
   question: string;

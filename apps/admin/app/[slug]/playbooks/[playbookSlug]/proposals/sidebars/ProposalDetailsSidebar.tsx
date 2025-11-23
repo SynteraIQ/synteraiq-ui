@@ -1,7 +1,7 @@
 'use client';
 
 import { cn, Button, linearTokens } from '@synteraiq/design-system';
-import { env } from '@/config/env';
+import { env } from '@/src/lib/config/env';
 import {
   AlertCircle,
   CheckCircle,

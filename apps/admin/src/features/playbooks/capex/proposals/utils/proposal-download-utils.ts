@@ -1,4 +1,4 @@
-import { env } from '@/config/env';
+import { env } from '@/src/lib/config/env';
 import { authStorage } from '@/src/features/platform/auth/utils/auth-storage';
 
 /**

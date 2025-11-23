@@ -16,8 +16,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useMemo } from 'react';
-import { Proposal } from '@/src/features/capex/proposals/model/types';
-import { useProposalIQ } from '@/src/capex/providers/ProposalIQContext';
+import { Proposal } from '@/src/features/playbooks/capex/proposals/model/types';
+import { useProposalIQ } from '@/src/features/playbooks/capex/providers/ProposalIQContext';
 
 export function ProposalInsightsPanel({ proposals, fiscalYear }: {
   proposals: Proposal[];

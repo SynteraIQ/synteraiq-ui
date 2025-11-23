@@ -1,0 +1,68 @@
+{
+  "$schema": "https://unpkg.com/knip@latest/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/*.sh"],
+      "ignore": ["**/node_modules/**", "**/.next/**", "apps/mobile/**", "apps/playwright/**", "tools/**"]
+    },
+    "apps/admin": {
+      "entry": [
+        "app/**/*.{ts,tsx}",
+        "src/**/*.{ts,tsx}"
+      ],
+      "project": ["**/*.{ts,tsx}"],
+      "ignore": ["**/node_modules/**", "**/.next/**"],
+      "next": true
+    },
+    "apps/website": {
+      "entry": ["app/**/*.{ts,tsx}", "src/**/*.{ts,tsx}"],
+      "project": ["**/*.{ts,tsx}"],
+      "ignore": ["**/node_modules/**", "**/.next/**"],
+      "next": true
+    },
+    "packages/design-system": {
+      "entry": ["index.ts"],
+      "project": ["**/*.{ts,tsx}"],
+      "ignore": ["**/node_modules/**"]
+    },
+    "packages/compliance-iq": {
+      "entry": ["src/index.ts"],
+      "project": ["src/**/*.{ts,tsx}"],
+      "ignore": ["**/node_modules/**", "**/dist/**"]
+    }
+  },
+  "ignore": [
+    "apps/mobile/**",
+    "apps/playwright/**",
+    "tools/**"
+  ],
+  "ignoreDependencies": [
+    "autoprefixer",
+    "postcss",
+    "tailwindcss",
+    "tailwindcss-animate",
+    "sharp",
+    "eslint-config-next",
+    "@radix-ui/*",
+    "class-variance-authority",
+    "clsx",
+    "tailwind-merge",
+    "pdfjs-dist",
+    "react-pdf",
+    "xlsx",
+    "@types/xlsx",
+    "recharts",
+    "react-hook-form",
+    "react-syntax-highlighter",
+    "react-speech-recognition",
+    "@azure/msal-browser",
+    "@azure/msal-react",
+    "react-dropzone",
+    "react-icons",
+    "eslint",
+    "husky",
+    "openapi-typescript",
+    "@types/react-speech-recognition"
+  ],
+  "ignoreExportsUsedInFile": true
+}

@@ -7,7 +7,7 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import {
   LinearTable,
@@ -23,14 +23,13 @@ import {
 } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { Edit, Trash2, MoreVertical } from 'lucide-react';
-import { useFetchApprovalMatrices } from '@/src/features/capex/approval-matrix/api/useFetchApprovalMatrices';
-import { useDeleteApprovalMatrix } from '@/src/features/capex/approval-matrix/api/useDeleteApprovalMatrix';
-import { CreateApprovalMatrixDialog } from '@/src/features/capex/approval-matrix/ui/CreateApprovalMatrixDialog/CreateApprovalMatrixDialog';
-import { EditApprovalMatrixDialog } from '@/src/features/capex/approval-matrix/ui/EditApprovalMatrixDialog/EditApprovalMatrixDialog';
-import type { ApprovalMatrix } from '@/src/features/capex/approval-matrix/model/types';
-import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
-import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
-import { useCurrencyUnit } from '@/src/shared/hooks/useAccountSettings';
+import { useFetchApprovalMatrices } from '@/src/features/playbooks/capex/approval-matrix/api/useFetchApprovalMatrices';
+import { useDeleteApprovalMatrix } from '@/src/features/playbooks/capex/approval-matrix/api/useDeleteApprovalMatrix';
+import { CreateApprovalMatrixDialog } from '@/src/features/playbooks/capex/approval-matrix/ui/CreateApprovalMatrixDialog/CreateApprovalMatrixDialog';
+import { EditApprovalMatrixDialog } from '@/src/features/playbooks/capex/approval-matrix/ui/EditApprovalMatrixDialog/EditApprovalMatrixDialog';
+import type { ApprovalMatrix } from '@/src/features/playbooks/capex/approval-matrix/model/types';
+import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
+import { useCurrencyUnit } from '@/src/features/platform/account/hooks/useAccountSettings';
 
 interface RouteParams {
   slug?: string;
@@ -78,16 +77,39 @@ export const ApprovalMatricesIQViewComponent = () => {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [matrixToEdit, setMatrixToEdit] = useState<ApprovalMatrix | null>(null);
 
-  // Fetch matrices with playbook filter
+  // Pagination and search state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(15);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Handle page change
+  const handlePageChange = useCallback((page: number) => {
+    setCurrentPage(page);
+  }, []);
+
+  // Handle page size change
+  const handlePageSizeChange = useCallback((size: number) => {
+    setPageSize(size);
+    setCurrentPage(1);
+  }, []);
+
+  // Fetch matrices with playbook filter, pagination, and search
   const { data, isLoading, error } = useFetchApprovalMatrices({
     playbookSlug,
     workspaceSlug,
     is_active: true,
-    page: 1,
-    page_size: 100,
+    search: searchQuery || undefined,
+    page: currentPage,
+    page_size: pageSize,
   });
 
   const matrices = data?.items || [];
+  const pagination = data ? {
+    total: data.total,
+    page: data.page,
+    page_size: data.page_size,
+    total_pages: data.total_pages
+  } : undefined;
   const deleteMutation = useDeleteApprovalMatrix();
 
   // Quick actions
@@ -227,6 +249,22 @@ export const ApprovalMatricesIQViewComponent = () => {
           data={matrices}
           columns={columns}
           itemName="approval chains"
+          // Built-in search
+          searchValue={searchQuery}
+          onSearchChange={(value) => {
+            setSearchQuery(value);
+            setCurrentPage(1);
+          }}
+          searchPlaceholder="Search by name..."
+          // Built-in pagination
+          pagination={pagination ? {
+            currentPage,
+            totalPages: pagination.total_pages,
+            pageSize,
+            totalCount: pagination.total,
+            onPageChange: handlePageChange,
+            onPageSizeChange: handlePageSizeChange,
+          } : undefined}
           headerActions={
             canCreate ? (
               <AddButton onClick={() => setIsCreateDialogOpen(true)}>

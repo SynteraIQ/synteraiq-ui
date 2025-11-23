@@ -20,7 +20,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { useParams } from 'next/navigation';
-import { useFetchProjectInsights } from '@/src/features/capex/projects/api/useFetchProjectInsights';
+import { useFetchProjectInsights } from '@/src/features/playbooks/capex/projects/api/useFetchProjectInsights';
 
 export function ProjectInsightsSidebar() {
   const params = useParams();

@@ -1,7 +1,7 @@
 'use client';
 
 import { Badge, cn, linearTokens } from '@synteraiq/design-system';
-import { formatDate, formatFinancialYear } from '@/src/shared/utils/date-formatter';
+import { formatDate, formatFinancialYear } from '@/src/features/platform/common/utils/date-formatter';
 import { 
   FileSpreadsheet, 
   Calendar, 
@@ -20,7 +20,7 @@ import {
   CheckCircle2,
   FileUp
 } from 'lucide-react';
-import { useAopIQ } from '@/src/capex/providers/AopIQContext';
+import { useAopIQ } from '@/src/features/playbooks/capex/providers/AopIQContext';
 
 interface ErrorDetail {
   row?: number;

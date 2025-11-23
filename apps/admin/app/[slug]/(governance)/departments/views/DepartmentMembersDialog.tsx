@@ -24,10 +24,10 @@ import {
 } from '@synteraiq/design-system';
 import { Users, X, Building2 } from 'lucide-react';
 import { Department } from '@synteraiq/compliance-iq';
-import { useFetchDepartmentMembers } from '@/src/features/shared/auth/api/useFetchDepartmentMembers';
-import { useFetchUsers } from '@/src/features/shared/users/api/use-fetch-users';
-import { useMutateAssignDepartmentMember } from '@/src/features/shared/auth/api/useMutateAssignDepartmentMember';
-import { useMutateRemoveDepartmentMember } from '@/src/features/shared/auth/api/useMutateRemoveDepartmentMember';
+import { useFetchDepartmentMembers } from '@/src/features/platform/departments/api/useFetchDepartmentMembers';
+import { useFetchUsers } from '@/src/features/platform/users/api/use-fetch-users';
+import { useMutateAssignDepartmentMember } from '@/src/features/platform/departments/api/useMutateAssignDepartmentMember';
+import { useMutateRemoveDepartmentMember } from '@/src/features/platform/departments/api/useMutateRemoveDepartmentMember';
 
 interface DepartmentMembersDialogProps {
     department: Department | null;

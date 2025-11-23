@@ -1,11 +1,11 @@
 'use client';
 
-import { useDeleteDepartment } from '@/src/features/shared/auth/api/useDeleteDepartment';
-import { useFetchDepartments } from '@/src/features/shared/departments/api/useFetchDepartments';
-import { useMutateCreateDepartment } from '@/src/features/shared/auth/api/useMutateCreateDepartment';
-import { useMutateUpdateDepartment } from '@/src/features/shared/auth/api/useMutateUpdateDepartment';
+import { useDeleteDepartment } from '@/src/features/platform/departments/api/useDeleteDepartment';
+import { useFetchDepartments } from '@/src/features/platform/departments/api/useFetchDepartments';
+import { useMutateCreateDepartment } from '@/src/features/platform/departments/api/useMutateCreateDepartment';
+import { useMutateUpdateDepartment } from '@/src/features/platform/departments/api/useMutateUpdateDepartment';
 // Removed: exportWithPermissions - READ is public to all authenticated users
-import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
+import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';
 import { Department, PERMISSIONS } from '@synteraiq/compliance-iq';
 import { toast } from 'sonner';
 import {
@@ -36,8 +36,8 @@ import {
     AddButton
 } from '@synteraiq/design-system';
 // Using LinearTableColumn from design system
-import { tokens } from '@/src/shared/ui/styles/tokens';
-import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
+import { tokens } from '@/src/features/platform/common/styles/tokens';
+import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
 import { formatDistanceToNow } from 'date-fns';
 import {
     Building2,

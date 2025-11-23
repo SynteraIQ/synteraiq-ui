@@ -1,6 +1,6 @@
 'use client';
 
-import { useProposalIQ } from "@/src/capex/providers/ProposalIQContext";
+import { useProposalIQ } from "@/src/features/playbooks/capex/providers/ProposalIQContext";
 import { ProposalWorkflow } from './ProposalWorkflow';
 
 /**

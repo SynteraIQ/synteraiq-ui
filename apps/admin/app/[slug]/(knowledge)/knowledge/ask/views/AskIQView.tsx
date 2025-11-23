@@ -1,12 +1,12 @@
 'use client';
 
-import { useFetchDocumentTags } from '@/src/features/shared/knowledge/api/useFetchDocumentTags';
-import { KnowledgeDocument } from '@/src/features/shared/knowledge/model/types';
-import { DocumentFilters } from '@/src/features/shared/knowledge/ui/DocumentFilters/DocumentFilters';
-import { useKnowledgeDocumentIQ } from '@/src/shared/providers/KnowledgeDocumentIQContext';
-import { calculateDocumentStats } from '@/src/shared/utils/document-stats-utils';
-import { getStatusBadge } from '@/src/shared/utils/document-status-utils';
-import { formatFileSize, formatFileType, formatPageCount } from '@/src/shared/utils/file-display-utils';
+import { useFetchDocumentTags } from '@/src/features/platform/knowledge/api/useFetchDocumentTags';
+import { KnowledgeDocument } from '@/src/features/platform/knowledge/model/types';
+import { DocumentFilters } from '@/src/features/platform/knowledge/ui/DocumentFilters/DocumentFilters';
+import { useKnowledgeDocumentIQ } from '@/src/features/platform/knowledge/providers/KnowledgeDocumentIQContext';
+import { calculateDocumentStats } from '@/src/features/platform/knowledge/utils/document-stats-utils';
+import { getStatusBadge } from '@/src/features/platform/knowledge/utils/document-status-utils';
+import { formatFileSize, formatFileType, formatPageCount } from '@/src/features/platform/common/utils/file-display-utils';
 import { Badge, Button, Column, DataTable, Input, IQPanelView, useIqPanel, playbookTokens } from '@synteraiq/design-system';
 import { formatDistanceToNow } from 'date-fns';
 import {

@@ -5,7 +5,7 @@ import { X, ChevronLeft, ChevronRight, Loader2, FileText, Download } from 'lucid
 import { Button, Badge } from '@synteraiq/design-system';
 import { DocumentViewer } from './DocumentViewer';
 import { cn } from '@synteraiq/design-system';
-import { downloadKnowledgeDocument } from '@/src/shared/utils/document-download-utils';
+import { downloadKnowledgeDocument } from '@/src/features/platform/knowledge/utils/document-download-utils';
 import { toast } from 'sonner';
 
 interface DocumentViewerSliderProps {

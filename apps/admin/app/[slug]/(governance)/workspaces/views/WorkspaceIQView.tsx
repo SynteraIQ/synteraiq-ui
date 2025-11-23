@@ -1,7 +1,7 @@
 'use client';
 
-import { useWorkspaces, useHasWorkspaces } from '@/src/features/shared/workspace/hooks/useWorkspaces';
-import { useSlug } from '@/src/shared/providers/SlugContext';
+import { useWorkspaces, useHasWorkspaces } from '@/src/features/platform/workspace/hooks/useWorkspaces';
+import { useSlug } from '@/src/features/platform/common/providers/SlugContext';
 import {
   Badge,
   Button,

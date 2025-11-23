@@ -1,15 +1,15 @@
 'use client';
 
-import { useFetchDepartments } from '@/src/features/shared/departments/api/useFetchDepartments';
-import { useFetchRoles } from '@/src/features/shared/auth/api/useFetchRoles';
-import { useMutateInviteUser } from '@/src/features/shared/users/api/useMutateInviteUser';
-import { useFetchUser } from '@/src/features/shared/users/api/use-fetch-user';
-import { useMutateUpdateUser } from '@/src/features/shared/users/api/use-mutate-update-user';
-import { useMutateCreateWorkspace } from '@/src/features/shared/compliance/api/use-mutate-create-workspace';
-import { useMutateCreateRole } from '@/src/features/shared/auth/api/useMutateCreateRole';
-import { useMutateCreateDepartment } from '@/src/features/shared/auth/api/useMutateCreateDepartment';
-import { useAuth } from '@/src/shared/providers/AuthContext';
-import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
+import { useFetchDepartments } from '@/src/features/platform/departments/api/useFetchDepartments';
+import { useFetchRoles } from '@/src/features/platform/auth/api/useFetchRoles';
+import { useMutateInviteUser } from '@/src/features/platform/users/api/useMutateInviteUser';
+import { useFetchUser } from '@/src/features/platform/users/api/use-fetch-user';
+import { useMutateUpdateUser } from '@/src/features/platform/users/api/use-mutate-update-user';
+import { useMutateCreateWorkspace } from '@/src/features/platform/compliance/api/use-mutate-create-workspace';
+import { useMutateCreateRole } from '@/src/features/platform/auth/api/useMutateCreateRole';
+import { useMutateCreateDepartment } from '@/src/features/platform/departments/api/useMutateCreateDepartment';
+import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
+import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';
 import { ComplianceIQClient, InviteUserForm, PERMISSIONS, WorkspaceFormData } from '@synteraiq/compliance-iq';
 import type { Workspace, UpdateUserRequest, Role } from '@synteraiq/compliance-iq/src/client/types';
 import { InviteUserFormData } from '@synteraiq/compliance-iq/src/ui/user/InviteUserForm';
@@ -28,8 +28,8 @@ import {
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { useWorkspaces } from '@/src/features/shared/workspace/hooks/useWorkspaces';
-import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
+import { useWorkspaces } from '@/src/features/platform/workspace/hooks/useWorkspaces';
+import { exportWithPermissions } from '@/src/features/platform/compliance/hoc/export-with-permissions';
 import type { Workspace as SdkWorkspace } from '@synteraiq/compliance-iq';
 
 interface InviteUserViewProps {

@@ -3,11 +3,11 @@
 import { HeaderV2, Card, Button, Skeleton } from '@synteraiq/design-system';
 import { FileText } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useSmartNavigation } from '@/src/shared/hooks/useSmartNavigation';
+import { useSmartNavigation } from '@/src/features/platform/common/hooks/useSmartNavigation';
 import React, { useState, useEffect } from 'react';
 import { MultiDocumentViewer } from '../components/MultiDocumentViewer';
 import { MultiDocumentAIChat } from '../components/MultiDocumentAIChat';
-import { useFetchKnowledgeDocuments } from '@/src/features/shared/knowledge/api/useFetchKnowledgeDocuments';
+import { useFetchKnowledgeDocuments } from '@/src/features/platform/knowledge/api/useFetchKnowledgeDocuments';
 
 interface Document {
   id: string;
@@ -112,7 +112,7 @@ export function AskAllDocumentsView({ slug }: AskAllDocumentsViewProps) {
               variant="outline"
               size="sm"
               className="mt-3"
-              onClick={() => router.push('/docs')}
+              onClick={() => router.push(`/${slug}/knowledge`)}
             >
               Go to Documents
             </Button>

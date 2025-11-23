@@ -2,13 +2,13 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { IQPanelWrapper } from '@/src/shared/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanelWrapper } from '@/src/features/platform/chat/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { AccountIQLanding } from './views/AccountIQLanding';
-import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
-import { useAccountPlaybooks } from '@/src/shared/hooks/usePlaybooks';
-import type { Playbook } from '@/src/shared/hooks/usePlaybooks';
-import { useAuth } from '@/src/shared/providers/AuthContext';
+import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';
+import { useAccountPlaybooks } from '@/src/features/platform/playbooks/hooks/usePlaybooks';
+import type { Playbook } from '@/src/features/platform/playbooks/hooks/usePlaybooks';
+import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
 
 export default function AccountPage() {
     const { slug } = useRequiredSlug();

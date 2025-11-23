@@ -1,21 +1,21 @@
-import { SizeModeProvider } from "@/src/features/shared/size-mode/provider/SizeModeContext";
+import { SizeModeProvider } from "@/src/features/platform/common/providers/SizeModeContext";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Toaster } from 'sonner';
-import { AuthProvider } from "@/src/shared/providers/AuthContext";
-import { WorkspaceProvider } from "@/src/shared/providers/WorkspaceContext";
-import { AzureAuthProvider } from "@/src/shared/providers/AzureAuthProvider";
-import { LightingThemeProvider, Theme } from "@/src/shared/providers/LightingThemeContext";
-import { ReactQueryContext } from "@/src/shared/providers/ReactQueryContext";
-import ClientLayoutShell from "@/src/shared/ui/ClientLayoutShell/ClientLayoutShell";
-import { ThemeClientWrapper } from "@/src/shared/ui/ThemeClientWrapper";
-import { ErrorBoundary } from "@/src/shared/components/ErrorBoundary";
+import { AuthProvider } from "@/src/features/platform/auth/providers/AuthContext";
+import { WorkspaceProvider } from "@/src/features/platform/workspace/providers/WorkspaceContext";
+import { AzureAuthProvider } from "@/src/features/platform/integrations/AzureAuthProvider";
+import { LightingThemeProvider, Theme } from "@/src/features/platform/common/providers/LightingThemeContext";
+import { ReactQueryContext } from "@/src/features/platform/common/providers/ReactQueryContext";
+import ClientLayoutShell from "@/src/features/platform/common/ui/ClientLayoutShell/ClientLayoutShell";
+import { ThemeClientWrapper } from "@/src/features/platform/common/ui/ThemeClientWrapper";
+import { ErrorBoundary } from "@/src/features/platform/common/ui/ErrorBoundary";
 import SwInstaller from './SwInstaller';
 
 import "./globals.css";
 
 // Import size mode styles, to handle size mode changes
-import "@/src/features/shared/size-mode/ui/style.css";
+import "@/src/features/platform/common/ui/SizeMode/style.css";
 
 const inter = Inter({ subsets: ["latin"] });
 

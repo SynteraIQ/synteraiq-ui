@@ -1,6 +1,6 @@
 'use client';
 
-import { useFetchWorkflowSteps } from '@/src/features/shared/workflow/api/useFetchWorkflowStatus';
+import { useFetchWorkflowSteps } from '@/src/features/platform/workflow/api/useFetchWorkflowStatus';
 import { Badge, Button } from '@synteraiq/design-system';
 import {
     Loader2,
@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { fetchClient } from '@/src/shared/utils/api-client';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 
 interface RunDetailViewProps {
     runId: string;

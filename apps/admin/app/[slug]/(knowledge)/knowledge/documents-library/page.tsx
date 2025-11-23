@@ -3,7 +3,7 @@
 import { use } from 'react';
 import { DocumentLibraryView } from '../views/DocumentLibraryView';
 import { DocumentLibraryViewMobile } from '../views/DocumentLibraryViewMobile';
-import { useIsMobile } from '@/src/shared/hooks/useIsMobile';
+import { useIsMobile } from '@/src/features/platform/common/hooks/useIsMobile';
 
 interface DocumentsLibraryPageProps {
   params: Promise<{

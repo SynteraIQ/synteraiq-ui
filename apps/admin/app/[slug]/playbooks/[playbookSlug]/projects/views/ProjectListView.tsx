@@ -3,17 +3,17 @@
 import React, { useState } from 'react';
 import * as XLSX from 'xlsx';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
-import { ProjectList } from '@/src/features/capex/projects/ui/ProjectList';
-import { ProjectsSpreadsheetView } from '@/src/features/capex/projects/ui/ProjectsSpreadsheetView';
-import { useProjectIQ } from '@/src/capex/providers/ProjectIQContext';
+import { ProjectList } from '@/src/features/playbooks/capex/projects/ui/ProjectList';
+import { ProjectsSpreadsheetView } from '@/src/features/playbooks/capex/projects/ui/ProjectsSpreadsheetView';
+import { useProjectIQ } from '@/src/features/playbooks/capex/providers/ProjectIQContext';
 import { ProjectDetailsTabWrapper } from '../sidebars/ProjectDetailsTabWrapper';
 import { ProjectInsightsSidebar } from '../sidebars/ProjectInsightsSidebar';
-import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
+import { useFilteredQuickActions } from '@/src/features/platform/common/hooks/use-filtered-quick-actions';
 import { Button, SearchBar } from '@synteraiq/design-system';
 import { List, Table, Download, Loader2 } from 'lucide-react';
 import { useParams } from 'next/navigation';
-import { fetchClient } from '@/src/shared/utils/api-client';
-import type { AopProject } from '@/src/features/capex/projects/model/types';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
+import type { AopProject } from '@/src/features/playbooks/capex/projects/model/types';
 import { toast } from 'sonner';
 // Removed: exportWithPermissions, PERMISSIONS - READ is public to all authenticated users
 

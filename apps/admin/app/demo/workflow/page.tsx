@@ -1,7 +1,7 @@
 'use client';
 import { useState, useCallback } from 'react';
-import { getSchemaForWorkflowType } from '@/src/features/shared/workflow-builder/config/workflow-schemas';
-import { WorkflowBuilder, WorkflowStepStatus } from '@/src/features/shared/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
+import { getSchemaForWorkflowType } from '@/src/features/platform/workflow-builder/config/workflow-schemas';
+import { WorkflowBuilder, WorkflowStepStatus } from '@/src/features/platform/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@synteraiq/design-system';
 import { CheckCircle, XCircle, PlayCircle } from 'lucide-react';
 import { toast } from 'sonner';

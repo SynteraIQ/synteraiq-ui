@@ -23,14 +23,14 @@ import {
   Loader2
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
-import { useFetchKnowledgeDocuments } from '@/src/features/shared/knowledge/api/useFetchKnowledgeDocuments';
-import { KnowledgeDocument } from '@/src/features/shared/knowledge/model/types';
-import { getStatusBadge } from '@/src/shared/utils/document-status-utils';
-import { downloadKnowledgeDocument } from '@/src/shared/utils/document-download-utils';
-import { formatFileSize } from '@/src/shared/utils/file-display-utils';
+import { useFetchKnowledgeDocuments } from '@/src/features/platform/knowledge/api/useFetchKnowledgeDocuments';
+import { KnowledgeDocument } from '@/src/features/platform/knowledge/model/types';
+import { getStatusBadge } from '@/src/features/platform/knowledge/utils/document-status-utils';
+import { downloadKnowledgeDocument } from '@/src/features/platform/knowledge/utils/document-download-utils';
+import { formatFileSize } from '@/src/features/platform/common/utils/file-display-utils';
 import { DocumentViewerSlider } from '../ask-segs/components/DocumentViewerSlider';
 import { toast } from 'sonner';
-import { DEFAULT_SOP_TAG, DEFAULT_MANUAL_TAG } from '@/src/features/shared/knowledge/model/constants';
+import { DEFAULT_SOP_TAG, DEFAULT_MANUAL_TAG } from '@/src/features/platform/knowledge/model/constants';
 
 interface DocumentLibraryViewProps {
   slug: string;

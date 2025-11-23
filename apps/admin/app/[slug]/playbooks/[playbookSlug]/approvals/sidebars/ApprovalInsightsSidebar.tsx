@@ -16,8 +16,8 @@ import {
   Building2,
   Activity
 } from 'lucide-react';
-import { useApprovalIQ } from '@/src/capex/providers/ApprovalIQContext';
-import { useApprovalsMetrics } from '@/src/features/capex/approvals/hooks/use-approvals-metrics';
+import { useApprovalIQ } from '@/src/features/playbooks/capex/providers/ApprovalIQContext';
+import { useApprovalsMetrics } from '@/src/features/playbooks/capex/approvals/hooks/use-approvals-metrics';
 
 export function ApprovalInsightsSidebar() {
   const { approvals, setActiveFilter, activeFilter } = useApprovalIQ();

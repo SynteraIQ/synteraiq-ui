@@ -7,7 +7,7 @@ import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext'
 import { getCurrentFiscalYear } from '@/src/features/platform/budget/utils/budget-utils';
 import { useSearchParams, usePathname, useParams } from 'next/navigation';
 import { usePlaybooks } from '@/src/features/platform/playbooks/hooks/usePlaybooks';
-import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
+import { usePlaybookRoute } from '@/src/features/platform/playbooks/providers/PlaybookRouteContext';
 import { useDebounce } from '@/src/lib/hooks/useDebounce';
 import { useIqPanel } from '@synteraiq/design-system';
 import { useFetchProposalMetadata } from '@/src/features/playbooks/capex/proposals/api/useFetchProposalMetadata';

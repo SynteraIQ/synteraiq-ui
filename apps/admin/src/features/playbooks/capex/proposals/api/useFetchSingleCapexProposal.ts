@@ -2,7 +2,7 @@ import { Proposal } from '@/src/features/playbooks/capex/proposals/model/types';
 import { fetchClient } from '@/src/lib/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { buildProposalEndpoint } from '@/src/lib/utils/api-url-builder';
-import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
+import { usePlaybookRoute } from '@/src/features/platform/playbooks/providers/PlaybookRouteContext';
 
 interface GetSingleCapexProposalResponse {
   proposal: Proposal;

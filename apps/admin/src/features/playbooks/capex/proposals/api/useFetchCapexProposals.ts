@@ -4,7 +4,7 @@ import { Proposal } from '@/src/features/playbooks/capex/proposals/model/types';
 import { parseListResponse, PaginatedListResponse } from '@/src/lib/utils/api-response-parser';
 import { buildQueryParams } from '@/src/lib/utils/pagination-utils';
 import { buildProposalEndpoint } from '@/src/lib/utils/api-url-builder';
-import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
+import { usePlaybookRoute } from '@/src/features/platform/playbooks/providers/PlaybookRouteContext';
 
 export interface FetchCapexProposalsParams {
   id?: string;

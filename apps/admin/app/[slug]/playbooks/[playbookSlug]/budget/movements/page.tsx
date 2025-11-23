@@ -2,7 +2,7 @@
 
 import { IQPanelWrapper } from '@/src/features/platform/chat/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
-import { PlaybookRouteProvider } from '@/src/contexts/PlaybookRouteContext';
+import { PlaybookRouteProvider } from '@/src/features/platform/playbooks/providers/PlaybookRouteContext';
 import { BudgetMovementsView } from './views/BudgetMovementsViewWrapper';
 
 /**

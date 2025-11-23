@@ -6,7 +6,7 @@
  */
 import React, { useState } from 'react';
 import { Bell } from 'lucide-react';
-import { useNotifications } from '@/src/contexts/NotificationContext';
+import { useNotifications } from '@/src/features/platform/notifications/providers/NotificationContext';
 import { NotificationPopover } from './NotificationPopover';
 
 interface NotificationBellProps {

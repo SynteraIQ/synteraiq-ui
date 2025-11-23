@@ -13,7 +13,7 @@ import { parseErrorResponse } from '@/src/lib/utils/error-handler';
 import { parseListResponse, PaginatedListResponse } from '@/src/lib/utils/api-response-parser';
 import { buildQueryParams } from '@/src/lib/utils/pagination-utils';
 import { buildPlaybookEndpoint } from '@/src/lib/utils/api-url-builder';
-import { usePlaybookRoute } from '@/src/contexts/PlaybookRouteContext';
+import { usePlaybookRoute } from '@/src/features/platform/playbooks/providers/PlaybookRouteContext';
 
 import type { paths, components } from '../model/generated-types';
 import { Approval, ApprovalListItem } from '../model/types';

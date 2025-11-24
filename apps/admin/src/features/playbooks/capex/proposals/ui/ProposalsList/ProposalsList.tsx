@@ -2,7 +2,7 @@
 
 import { Proposal, ProposalStatus } from "@/src/features/playbooks/capex/proposals/model/types";
 import { Button, useChat, linearTokens, LinearTable, LinearTableColumn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@synteraiq/design-system";
-import { Edit2, FileSignature, FileText, MoreVertical, Trash2 } from 'lucide-react';
+import { Edit2, Eye, FileSignature, FileText, MoreVertical, Trash2 } from 'lucide-react';
 import { useRouter, useParams } from "next/navigation";
 import React, { useState, useMemo, useCallback } from "react";
 import { ProposalBadge } from "../ProposalBadge";
@@ -21,6 +21,7 @@ interface ProposalsListProps {
   actions?: (proposal: Proposal) => React.ReactNode;
   onAskAboutProposal?: (proposal: Proposal) => void;
   onEditProposal?: (proposalId: string) => void;
+  onViewProposal?: (proposalId: string) => void;
   additionalActions?: React.ReactNode;
 }
 
@@ -31,6 +32,7 @@ export function ProposalsList({
   actions,
   onAskAboutProposal,
   onEditProposal,
+  onViewProposal,
   additionalActions
 }: ProposalsListProps) {
 
@@ -314,6 +316,15 @@ export function ProposalsList({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
+            <DropdownMenuItem
+              onClick={(e) => {
+                e.stopPropagation();
+                onViewProposal?.(proposal.id);
+              }}
+            >
+              <Eye className="h-4 w-4 mr-2" />
+              View
+            </DropdownMenuItem>
             <DropdownMenuItem
               onClick={(e) => {
                 e.stopPropagation();

@@ -10,7 +10,6 @@ import { useMemo } from 'react';
 import { LinearTable, type LinearTableColumn as Column, useIqPanel } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { DollarSign } from 'lucide-react';
-import { formatCurrency } from '@/src/shared/utils/format';
 import { formatDistanceToNow } from 'date-fns';
 import { useFetchCrossUtilRequests } from '@/src/features/capex/finance/cross-utilization/api/useFetchCrossUtilRequests';
 import { CrossUtilStatusBadge } from '@/src/features/capex/finance/cross-utilization/ui/CrossUtilStatusBadge/CrossUtilStatusBadge';
@@ -18,11 +17,17 @@ import type { CrossUtilizationRequest } from '@/src/features/capex/finance/cross
 import { useCrossUtilIQ } from '@/src/capex/providers/CrossUtilIQContext';
 import { CrossUtilDetailsSidebar } from '../sidebars/CrossUtilDetailsSidebar';
 import { usePlaybookFromRoute } from '@/src/shared/hooks/usePlaybookFromRoute';
+import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
+import {
+  computePercentAllocated,
+  formatCrossUtilAmount,
+} from '@/src/features/capex/finance/cross-utilization/utils/amount-utils';
 
 export const CrossUtilRequestsIQView = () => {
   const { playbook } = usePlaybookFromRoute();
   const { setIsSidebarOpen } = useIqPanel();
   const { selectedRequest, setSelectedRequest } = useCrossUtilIQ();
+  const currencySymbol = useCurrencySymbol();
 
   // Fetch requests with playbook filter
   const { data, isLoading, error } = useFetchCrossUtilRequests({
@@ -105,20 +110,32 @@ export const CrossUtilRequestsIQView = () => {
       key: 'requested_amount',
       label: 'Requested',
       render: (request: CrossUtilizationRequest) => (
-        <span className="font-semibold">{formatCurrency(request.requested_amount)}</span>
+        <span className="font-semibold">
+          {formatCrossUtilAmount({
+            displayValue: request.requested_amount_display_value,
+            absValue: request.requested_amount,
+            unit: request.requested_amount_currency_unit,
+            currencySymbol,
+          })}
+        </span>
       ),
     },
     {
       key: 'allocated',
       label: 'Allocated',
       render: (request: CrossUtilizationRequest) => {
-        const percentage = request.requested_amount > 0
-          ? (request.total_allocated / request.requested_amount) * 100
-          : 0;
+        const percentage = computePercentAllocated(request.total_allocated, request.requested_amount);
         
         return (
           <div className="space-y-1">
-            <div className="text-sm">{formatCurrency(request.total_allocated)}</div>
+            <div className="text-sm">
+              {formatCrossUtilAmount({
+                displayValue: request.total_allocated_display_value,
+                absValue: request.total_allocated,
+                unit: request.total_allocated_currency_unit ?? request.requested_amount_currency_unit,
+                currencySymbol,
+              })}
+            </div>
             {percentage > 0 && percentage < 100 && (
               <div className="w-full bg-gray-200 rounded-full h-1.5">
                 <div

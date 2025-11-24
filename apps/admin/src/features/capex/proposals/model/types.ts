@@ -126,10 +126,33 @@ export interface Proposal {
     amountDisplay?: string;
     budgetDisplay?: string;
     amount_display?: string;
+    amount_abs?: number;
+    amount_display_value?: number;
+    amount_currency_unit?: string;
     fiscal_year_display?: string;
     submitter_display?: string;
     submitted_at_display?: string;
     department_display?: string;
+
+    total_capex_abs?: number;
+    total_capex_display_value?: number;
+    total_capex_currency_unit?: string;
+    total_opex_abs?: number;
+    total_opex_display_value?: number;
+    total_opex_currency_unit?: string;
+    total_cost_abs?: number;
+    total_cost_display_value?: number;
+    total_cost_currency_unit?: string;
+
+    budget_available_abs?: number;
+    budget_available_display_value?: number;
+    budget_available_currency_unit?: string;
+    budget_allocated_abs?: number;
+    budget_allocated_display_value?: number;
+    budget_allocated_currency_unit?: string;
+    budget_reserved_abs?: number;
+    budget_reserved_display_value?: number;
+    budget_reserved_currency_unit?: string;
 }
 
 // TAT (Total Approval Time) Metrics

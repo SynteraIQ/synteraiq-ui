@@ -3,6 +3,11 @@
 import { CrossUtilStatusBadge } from '@/src/features/capex/finance/cross-utilization/ui/CrossUtilStatusBadge/CrossUtilStatusBadge';
 import { useCrossUtilIQ } from '@/src/capex/providers/CrossUtilIQContext';
 import { useRouter, useParams } from 'next/navigation';
+import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
+import {
+  computePercentAllocated,
+  formatCrossUtilAmount,
+} from '@/src/features/capex/finance/cross-utilization/utils/amount-utils';
 
 export function CrossUtilDetailsSidebar() {
   const { selectedRequest } = useCrossUtilIQ();
@@ -10,6 +15,7 @@ export function CrossUtilDetailsSidebar() {
   const params = useParams();
   const slug = params?.slug as string;
   const playbookSlug = params?.playbookSlug as string;
+  const currencySymbol = useCurrencySymbol();
 
   if (!selectedRequest) {
     return (
@@ -19,9 +25,19 @@ export function CrossUtilDetailsSidebar() {
     );
   }
 
-  const requestedAmt = parseFloat(selectedRequest.requested_amount?.toString() || '0');
-  const allocatedAmt = parseFloat(selectedRequest.total_allocated?.toString() || '0');
-  const progress = requestedAmt > 0 ? (allocatedAmt / requestedAmt) * 100 : 0;
+  const requestedLabel = formatCrossUtilAmount({
+    displayValue: selectedRequest.requested_amount_display_value,
+    absValue: selectedRequest.requested_amount,
+    unit: selectedRequest.requested_amount_currency_unit,
+    currencySymbol,
+  });
+  const allocatedLabel = formatCrossUtilAmount({
+    displayValue: selectedRequest.total_allocated_display_value,
+    absValue: selectedRequest.total_allocated,
+    unit: selectedRequest.total_allocated_currency_unit ?? selectedRequest.requested_amount_currency_unit,
+    currencySymbol,
+  });
+  const progress = computePercentAllocated(selectedRequest.total_allocated, selectedRequest.requested_amount);
 
   const handleGoToApprovals = () => {
     // Use path-based routing instead of query params
@@ -47,12 +63,12 @@ export function CrossUtilDetailsSidebar() {
           </div>
           <div>
             <span className="text-muted-foreground">Requested:</span>{' '}
-            <span className="font-semibold">{requestedAmt.toFixed(1)} L</span>
+            <span className="font-semibold">{requestedLabel}</span>
           </div>
           <div>
             <span className="text-muted-foreground">Allocated:</span>{' '}
-            <span className={`font-semibold ${allocatedAmt > 0 ? 'text-green-600' : 'text-muted-foreground'}`}>
-              {allocatedAmt.toFixed(1)} L
+            <span className={`font-semibold ${progress > 0 ? 'text-green-600' : 'text-muted-foreground'}`}>
+              {allocatedLabel}
             </span>
           </div>
           <div className="pt-2">

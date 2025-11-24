@@ -6,19 +6,12 @@ import { Button, Input, Badge } from '@synteraiq/design-system';
 import { Plus, Trash2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useFetchProjectsWithBudget } from '@/src/features/capex/proposals/api/useFetchProjectsWithBudget';
 import { useCurrencySymbol, useCurrencyUnit } from '@/src/shared/hooks/useAccountSettings';
-
-/**
- * Preview formatter for user input only (NOT for stored/calculated values)
- * Uses Intl.NumberFormat for currency-agnostic preview
- */
-const previewAmount = (value: number): string => {
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    notation: 'compact',
-    maximumFractionDigits: 1
-  }).format(value);
-};
+import {
+  formatCrossUtilAmount,
+  getDisplayUnitSuffix,
+  getUnitMultiplier,
+  normalizeDisplayUnit,
+} from '@/src/features/capex/finance/cross-utilization/utils/amount-utils';
 
 interface ProjectAllocation {
   aop_project_id: string;
@@ -52,21 +45,9 @@ export const ProjectAllocationForm = ({
   const playbookSlug = (params?.playbookSlug as string) || 'capex';
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
   const currencySymbol = useCurrencySymbol();
-  const currencyUnit = useCurrencyUnit();
-
-  // Convert absolute amount to display unit (lakhs, millions, or absolute)
-  const getUnitMultiplier = () => {
-    if (currencyUnit === 'lakhs') return 100000;
-    if (currencyUnit === 'millions') return 1000000;
-    return 1; // absolute
-  };
-
-  const multiplier = getUnitMultiplier();
-  const getDisplayUnit = () => {
-    if (currencyUnit === 'lakhs') return 'Lacs';
-    if (currencyUnit === 'millions') return 'M';
-    return '';
-  };
+  const normalizedUnit = normalizeDisplayUnit(useCurrencyUnit());
+  const multiplier = getUnitMultiplier(normalizedUnit);
+  const displayUnit = getDisplayUnitSuffix(normalizedUnit);
 
   // Convert between absolute and display values
   const toDisplayValue = (absolute: number) => {
@@ -173,18 +154,34 @@ export const ProjectAllocationForm = ({
       <div className="flex gap-4 text-sm">
         <div>
           <span className="text-muted-foreground">Requested:</span>{' '}
-          <span className="font-medium">{previewAmount(requestedAmount)}</span>
+          <span className="font-medium">
+            {formatCrossUtilAmount({
+              absValue: requestedAmount,
+              unit: normalizedUnit,
+              currencySymbol,
+            })}
+          </span>
         </div>
         <div>
           <span className="text-muted-foreground">Allocated:</span>{' '}
           <span className={`font-medium ${isFullyAllocated ? 'text-green-600' : 'text-orange-600'}`}>
-            {previewAmount(totalAllocated)}
+            {formatCrossUtilAmount({
+              absValue: totalAllocated,
+              unit: normalizedUnit,
+              currencySymbol,
+            })}
           </span>
         </div>
         {shortfall > 0 && (
           <div>
             <span className="text-muted-foreground">Shortfall:</span>{' '}
-            <span className="font-medium text-red-600">{previewAmount(shortfall)}</span>
+            <span className="font-medium text-red-600">
+              {formatCrossUtilAmount({
+                absValue: shortfall,
+                unit: normalizedUnit,
+                currencySymbol,
+              })}
+            </span>
           </div>
         )}
       </div>
@@ -192,7 +189,7 @@ export const ProjectAllocationForm = ({
       {/* Table header */}
       <div className="grid grid-cols-[1fr,100px,32px] gap-2 text-xs text-muted-foreground font-medium pb-1 border-b">
         <div>AOP Project</div>
-        <div>Amount {getDisplayUnit() && `(${getDisplayUnit()})`}</div>
+        <div>Amount {displayUnit && `(${displayUnit})`}</div>
         <div></div>
       </div>
 
@@ -254,7 +251,14 @@ export const ProjectAllocationForm = ({
         <p className="text-xs text-green-600">✓ SPG step will auto-complete</p>
       )}
       {shortfall > 0 && (
-        <p className="text-xs text-orange-600">→ SPG must allocate remaining {previewAmount(shortfall)}</p>
+        <p className="text-xs text-orange-600">
+          → SPG must allocate remaining{' '}
+          {formatCrossUtilAmount({
+            absValue: shortfall,
+            unit: normalizedUnit,
+            currencySymbol,
+          })}
+        </p>
       )}
     </div>
   );

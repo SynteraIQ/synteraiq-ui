@@ -13,8 +13,14 @@ export interface ProposalDetails {
     // Budget information
     budget_available: number; // From AOP project if budgeted, 0 if unbudgeted
     budget_available_display: string;
+    budget_available_abs?: number;
+    budget_available_display_value?: number;
+    budget_available_currency_unit?: string;
     budget_requested: number; // Amount requested
     budget_requested_display: string;
+    budget_requested_abs?: number;
+    budget_requested_display_value?: number;
+    budget_requested_currency_unit?: string;
     
     // AOP Project info (if budgeted)
     aop_project_id?: string | null;
@@ -32,6 +38,15 @@ export interface ProposalDetails {
     total_capex: number;
     total_opex: number;
     total_cost: number;
+    total_capex_abs?: number;
+    total_capex_display_value?: number;
+    total_capex_currency_unit?: string;
+    total_opex_abs?: number;
+    total_opex_display_value?: number;
+    total_opex_currency_unit?: string;
+    total_cost_abs?: number;
+    total_cost_display_value?: number;
+    total_cost_currency_unit?: string;
     
     // Additional proposal fields
     justification?: string | null;
@@ -85,6 +100,9 @@ export interface Approval {
     // Enhanced amount display fields
     amount_display?: string;
     amount_in_inr?: number;
+    amount_abs?: number;
+    amount_display_value?: number;
+    amount_currency_unit?: string;
     approval_level?: string;
     approval_level_code?: string;
     approval_level_color?: string;
@@ -202,8 +220,14 @@ export interface ApprovalListItem {
         submitted_at?: string;
         budget_requested?: number;
         budget_requested_display?: string;
+        budget_requested_abs?: number;
+        budget_requested_display_value?: number;
+        budget_requested_currency_unit?: string;
         budget_available?: number;
         budget_available_display?: string;
+        budget_available_abs?: number;
+        budget_available_display_value?: number;
+        budget_available_currency_unit?: string;
         aop_project_id?: string | null;
         aop_project_name?: string | null;
         aop_project_no?: string | null;
@@ -211,6 +235,15 @@ export interface ApprovalListItem {
         total_capex?: number;
         total_opex?: number;
         total_cost?: number;
+        total_capex_abs?: number;
+        total_capex_display_value?: number;
+        total_capex_currency_unit?: string;
+        total_opex_abs?: number;
+        total_opex_display_value?: number;
+        total_opex_currency_unit?: string;
+        total_cost_abs?: number;
+        total_cost_display_value?: number;
+        total_cost_currency_unit?: string;
         cost_breakdown?: Record<string, Record<string, number>> | null;
         attachment_count?: number;
         priority?: string;

@@ -13,7 +13,8 @@ import type { RowChatContext } from "@synteraiq/design-system";
 import { Check, X, Pause, FileText, Info } from 'lucide-react';
 import { downloadProposalAttachments } from '@/src/shared/utils/proposal-download-utils';
 import { useRouter, useSearchParams, useParams } from 'next/navigation';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
+import { useCurrencySymbol } from "@/src/shared/hooks/useAccountSettings";
 
 interface ApprovalsListProps {
   approvals?: Approval[];
@@ -59,6 +60,26 @@ export function ApprovalsList({
   const params = useParams();
   const searchParams = useSearchParams();
   const { WithPermissions, hasPermissions } = usePermissions();
+  const currencySymbol = useCurrencySymbol();
+
+  const formatAmountWithUnit = useCallback(
+    (
+      value?: number | null,
+      unit?: string | null,
+      fallback?: string
+    ) => {
+      if (value === undefined || value === null) {
+        return fallback ?? "—";
+      }
+      const normalized = (unit || "LACS").toUpperCase();
+      const suffix = normalized.startsWith("CR") ? "Cr" : "L";
+      return `${currencySymbol}${value.toLocaleString("en-IN", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+      })} ${suffix}`;
+    },
+    [currencySymbol]
+  );
 
   // Extract route params
   const slug = params?.slug as string;
@@ -92,7 +113,11 @@ export function ApprovalsList({
         approval_id: approval.id,
         proposal_id: approval.proposal_id,
         status: statusLabel,
-        amount: approval.amount_display,
+        amount: formatAmountWithUnit(
+          approval.amount_display_value,
+          approval.amount_currency_unit,
+          approval.amount_display
+        ),
         department: approval.department,
         requester: approval.requester_name,
         step_name: approval.step_name || approval.current_step_name,
@@ -120,7 +145,13 @@ export function ApprovalsList({
       key: 'requested',
       label: 'Amount',
       render: (approval: Approval) => (
-        <span className="text-sm font-medium text-foreground">{approval.amount_display}</span>
+        <span className="text-sm font-medium text-foreground">
+          {formatAmountWithUnit(
+            approval.amount_display_value,
+            approval.amount_currency_unit,
+            approval.amount_display
+          )}
+        </span>
       )
     },
     {

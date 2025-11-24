@@ -128,6 +128,25 @@ export function ProposalsList({
     }
   };
 
+  const formatAmountWithUnit = useCallback(
+    (
+      value?: number | null,
+      unit?: string | null,
+      fallback?: string
+    ) => {
+      if (value === undefined || value === null) {
+        return fallback ?? "—";
+      }
+      const normalized = (unit || "LACS").toUpperCase();
+      const suffix = normalized.startsWith("CR") ? "Cr" : "L";
+      return `${currencySymbol}${value.toLocaleString("en-IN", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+      })} ${suffix}`;
+    },
+    [currencySymbol]
+  );
+
   const columns: LinearTableColumn<Proposal>[] = [
     {
       key: 'name',
@@ -149,7 +168,11 @@ export function ProposalsList({
       label: 'Amount',
       render: (proposal: Proposal) => (
         <span className="text-sm font-medium text-foreground">
-          {proposal.amount_display || proposal.amountDisplay || proposal.budgetDisplay || `${currencySymbol}0`}
+          {formatAmountWithUnit(
+            proposal.amount_display_value,
+            proposal.amount_currency_unit,
+            proposal.amount_display || proposal.amountDisplay || proposal.budgetDisplay || `${currencySymbol}0`
+          )}
         </span>
       )
     },
@@ -158,7 +181,11 @@ export function ProposalsList({
       label: 'Available',
       render: (proposal: Proposal) => (
         <span className="text-sm text-foreground">
-          {proposal.budget_available_display || '—'}
+          {formatAmountWithUnit(
+            proposal.budget_available_display_value,
+            proposal.budget_available_currency_unit,
+            proposal.budget_available_display || '—'
+          )}
         </span>
       )
     },
@@ -167,7 +194,11 @@ export function ProposalsList({
       label: 'Allocated',
       render: (proposal: Proposal) => (
         <span className="text-sm text-foreground">
-          {proposal.budget_allocated_display || '—'}
+          {formatAmountWithUnit(
+            proposal.budget_allocated_display_value,
+            proposal.budget_allocated_currency_unit,
+            proposal.budget_allocated_display || '—'
+          )}
         </span>
       )
     },
@@ -176,7 +207,11 @@ export function ProposalsList({
       label: 'Reserved',
       render: (proposal: Proposal) => (
         <span className="text-sm text-foreground">
-          {proposal.budget_reserved_display || '—'}
+          {formatAmountWithUnit(
+            proposal.budget_reserved_display_value,
+            proposal.budget_reserved_currency_unit,
+            proposal.budget_reserved_display || '—'
+          )}
         </span>
       )
     },

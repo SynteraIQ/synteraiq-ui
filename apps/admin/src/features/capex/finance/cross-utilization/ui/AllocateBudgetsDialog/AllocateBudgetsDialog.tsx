@@ -17,12 +17,12 @@ import {
   Input,
 } from '@synteraiq/design-system';
 import { Search, CheckCircle, AlertCircle } from 'lucide-react';
-import { formatCurrency } from '@/src/shared/utils/format';
 import { useFetchAvailableBudgets } from '../../api/useFetchAvailableBudgets';
 import { useAllocateBudgets } from '../../api/useAllocateBudgets';
 import { BudgetSourceSelector } from '../BudgetSourceSelector/BudgetSourceSelector';
 import type { CrossUtilizationRequest, BudgetAllocation } from '../../model/types';
 import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
+import { formatCrossUtilAmount } from '../../utils/amount-utils';
 
 interface AllocateBudgetsDialogProps {
   isOpen: boolean;
@@ -121,6 +121,34 @@ export const AllocateBudgetsDialog = ({
     ? ((request.total_allocated + totalAllocated) / request.requested_amount) * 100
     : 0;
 
+  const requestedLabel = formatCrossUtilAmount({
+    displayValue: request.requested_amount_display_value,
+    absValue: request.requested_amount,
+    unit: request.requested_amount_currency_unit,
+    currencySymbol,
+  });
+  const alreadyAllocatedLabel = formatCrossUtilAmount({
+    displayValue: request.total_allocated_display_value,
+    absValue: request.total_allocated,
+    unit: request.total_allocated_currency_unit ?? request.requested_amount_currency_unit,
+    currencySymbol,
+  });
+  const thisAllocationLabel = formatCrossUtilAmount({
+    absValue: totalAllocated,
+    unit: request.requested_amount_currency_unit,
+    currencySymbol,
+  });
+  const remainingLabel = formatCrossUtilAmount({
+    absValue: remaining,
+    unit: request.requested_amount_currency_unit,
+    currencySymbol,
+  });
+  const remainingAbsLabel = formatCrossUtilAmount({
+    absValue: Math.abs(remaining),
+    unit: request.requested_amount_currency_unit,
+    currencySymbol,
+  });
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-hidden flex flex-col">
@@ -133,20 +161,16 @@ export const AllocateBudgetsDialog = ({
           <div className="bg-purple-50/50 border border-purple-200 p-4 rounded-md space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-sm text-muted-foreground">Request Amount:</span>
-              <span className="text-base font-semibold">
-                {formatCurrency(request.requested_amount)}
-              </span>
+              <span className="text-base font-semibold">{requestedLabel}</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-sm text-muted-foreground">Already Allocated:</span>
-              <span className="text-sm font-medium">
-                {formatCurrency(request.total_allocated)}
-              </span>
+              <span className="text-sm font-medium">{alreadyAllocatedLabel}</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-sm text-muted-foreground">This Allocation:</span>
               <span className="text-sm font-semibold text-purple-700">
-                {formatCurrency(totalAllocated)}
+                {thisAllocationLabel}
               </span>
             </div>
             <div className="border-t border-purple-200 pt-2 mt-2">
@@ -155,7 +179,7 @@ export const AllocateBudgetsDialog = ({
                 <span className={`text-base font-bold ${
                   remaining === 0 ? 'text-green-600' : remaining < 0 ? 'text-destructive' : 'text-foreground'
                 }`}>
-                  {formatCurrency(remaining)}
+                  {remainingLabel}
                 </span>
               </div>
             </div>
@@ -187,14 +211,14 @@ export const AllocateBudgetsDialog = ({
                 <>
                   <AlertCircle className="h-4 w-4 text-destructive" />
                   <span className="text-destructive font-medium">
-                    Over-allocated by {formatCurrency(Math.abs(remaining))}
+                    Over-allocated by {remainingAbsLabel}
                   </span>
                 </>
               ) : totalAllocated > 0 ? (
                 <>
                   <AlertCircle className="h-4 w-4 text-orange-600" />
                   <span className="text-orange-700 font-medium">
-                    Still need {formatCurrency(remaining)}
+                    Still need {remainingAbsLabel}
                   </span>
                 </>
               ) : null}
@@ -260,14 +284,20 @@ export const AllocateBudgetsDialog = ({
                 return (
                   <div key={budgetId} className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground truncate">{budget.entity_name}</span>
-                    <span className="font-semibold">{formatCurrency(amount)}</span>
+                    <span className="font-semibold">
+                      {formatCrossUtilAmount({
+                        absValue: amount,
+                        unit: request.requested_amount_currency_unit,
+                        currencySymbol,
+                      })}
+                    </span>
                   </div>
                 );
               })}
               <div className="border-t border-border pt-2 mt-2 flex items-center justify-between">
                 <span className="font-semibold">Total:</span>
                 <span className="text-base font-bold">
-                  {formatCurrency(totalAllocated)}
+                  {thisAllocationLabel}
                 </span>
               </div>
             </div>
@@ -288,7 +318,7 @@ export const AllocateBudgetsDialog = ({
             onClick={handleSubmit}
             disabled={!isValid || allocateMutation.isPending}
           >
-            {allocateMutation.isPending ? 'Allocating...' : `Allocate ${formatCurrency(totalAllocated)}`}
+            {allocateMutation.isPending ? 'Allocating...' : `Allocate ${thisAllocationLabel}`}
           </Button>
         </DialogFooter>
       </DialogContent>

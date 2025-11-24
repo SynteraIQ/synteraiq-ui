@@ -15,6 +15,11 @@ import {
 } from '@synteraiq/design-system';
 import { AlertCircle, CheckCircle2, Pencil, X } from 'lucide-react';
 import { useCurrencySymbol, useCurrencyUnit } from '@/src/shared/hooks/useAccountSettings';
+import {
+  formatCrossUtilAmount,
+  getDisplayUnitSuffix,
+  normalizeDisplayUnit,
+} from '../../utils/amount-utils';
 
 export type CrossUtilSelection = {
   project_id: string;
@@ -47,6 +52,7 @@ export interface CrossUtilAllocationDialogProps {
   mode?: 'initiator' | 'hod';
   isSubmitting?: boolean;
   requireExactMatch?: boolean;
+  currencyUnitOverride?: string;
 }
 
 type SelectionMap = Map<string, CrossUtilSelection>;
@@ -70,9 +76,12 @@ export const CrossUtilAllocationDialog = ({
   mode = 'hod',
   isSubmitting = false,
   requireExactMatch,
+  currencyUnitOverride,
 }: CrossUtilAllocationDialogProps) => {
   const currencySymbol = useCurrencySymbol();
-  const currencyUnit = useCurrencyUnit();
+  const accountCurrencyUnit = useCurrencyUnit();
+  const normalizedCurrencyUnit = normalizeDisplayUnit(currencyUnitOverride ?? accountCurrencyUnit);
+  const displayUnitSuffix = getDisplayUnitSuffix(normalizedCurrencyUnit);
 
   const [comment, setComment] = useState('');
   const [selections, setSelections] = useState<SelectionMap>(new Map());
@@ -181,10 +190,12 @@ export const CrossUtilAllocationDialog = ({
       : 'Approve & Allocate');
 
   const formatDisplay = (value: number) =>
-    new Intl.NumberFormat('en-IN', {
+    formatCrossUtilAmount({
+      displayValue: value,
+      unit: normalizedCurrencyUnit,
+      currencySymbol,
       maximumFractionDigits: 2,
-      minimumFractionDigits: 0,
-    }).format(value);
+    });
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -203,10 +214,7 @@ export const CrossUtilAllocationDialog = ({
           <div className="bg-blue-50/50 border border-blue-200 p-4 rounded-md space-y-2 text-sm">
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Required Amount:</span>
-              <span className="text-lg font-semibold text-blue-700">
-                {currencySymbol}
-                {formatDisplay(requiredAmount)} {currencyUnit === 'lakhs' ? 'L' : ''}
-              </span>
+              <span className="text-lg font-semibold text-blue-700">{formatDisplay(requiredAmount)}</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Selected:</span>
@@ -215,16 +223,14 @@ export const CrossUtilAllocationDialog = ({
                   isExactMatch ? 'text-green-600' : remaining < 0 ? 'text-red-600' : 'text-orange-600'
                 }`}
               >
-                {currencySymbol}
-                {formatDisplay(totalSelected)} {currencyUnit === 'lakhs' ? 'L' : ''}
+                {formatDisplay(totalSelected)}
               </span>
             </div>
             {!isExactMatch && (
               <div className="flex items-center justify-between pt-2 border-t border-blue-200">
                 <span className="text-muted-foreground">{remaining > 0 ? 'Still Need:' : 'Over by:'}</span>
                 <span className={`font-semibold ${remaining > 0 ? 'text-orange-600' : 'text-red-600'}`}>
-                  {currencySymbol}
-                  {formatDisplay(Math.abs(remaining))} {currencyUnit === 'lakhs' ? 'L' : ''}
+                  {formatDisplay(Math.abs(remaining))}
                 </span>
               </div>
             )}
@@ -281,7 +287,7 @@ export const CrossUtilAllocationDialog = ({
                                 className="h-8 w-28 text-sm"
                               />
                               <span className="text-xs text-muted-foreground">
-                                {currencyUnit === 'lakhs' ? 'L' : ''}
+                                {displayUnitSuffix}
                               </span>
                             </div>
                           )}
@@ -332,9 +338,7 @@ export const CrossUtilAllocationDialog = ({
                           onChange={(e) => handleAmountChange(selection.project_id, parseFloat(e.target.value) || 0)}
                           className="w-28 h-8 text-right text-sm font-semibold"
                         />
-                        <span className="text-xs text-muted-foreground">
-                          {currencyUnit === 'lakhs' ? 'L' : ''}
-                        </span>
+                        <span className="text-xs text-muted-foreground">{displayUnitSuffix}</span>
                         <Button
                           type="button"
                           variant="ghost"
@@ -353,8 +357,7 @@ export const CrossUtilAllocationDialog = ({
                 <div className="flex items-center justify-between p-3 border-t border-gray-200 pt-3 bg-gray-50 rounded-md">
                   <p className="text-sm font-semibold">Total Allocation</p>
                   <p className={`text-sm font-bold ${isExactMatch ? 'text-green-700' : 'text-orange-700'}`}>
-                    {currencySymbol}
-                    {formatDisplay(totalSelected)} {currencyUnit === 'lakhs' ? 'L' : ''}
+                    {formatDisplay(totalSelected)}
                   </p>
                 </div>
 

@@ -22,6 +22,7 @@ interface ApprovalWithProjectsDialogProps {
 
   isSubmitting?: boolean;
   onSubmit: (values: { comment?: string; project_selections: CrossUtilSelection[] }) => void;
+  currencyUnitOverride?: string;
 }
 
 export const ApprovalWithProjectsDialog = ({
@@ -35,6 +36,7 @@ export const ApprovalWithProjectsDialog = ({
   initiatorSelections = [],
   isSubmitting = false,
   onSubmit,
+  currencyUnitOverride,
 }: ApprovalWithProjectsDialogProps) => {
   return (
     <CrossUtilAllocationDialog
@@ -42,6 +44,7 @@ export const ApprovalWithProjectsDialog = ({
       onClose={onClose}
       requiredAmount={shortfallAmount}
       initialSelections={initiatorSelections}
+      currencyUnitOverride={currencyUnitOverride}
       onSubmit={({ selections, comment: submittedComment }) =>
         onSubmit({
           comment: submittedComment,

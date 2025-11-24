@@ -14,6 +14,23 @@ import { buildFormattedWorkflowSteps } from "../utils/step-utils";
 import { getWorkflowStyle } from "../utils/style";
 import { WorkflowBadge } from "./WorkflowBadge";
 
+const DISPLAY_UNIT_LAKHS = ['L', 'LAC', 'LACS', 'LAKHS', 'LAKH'];
+const DISPLAY_UNIT_CRORES = ['CR', 'CRORE', 'CRORES'];
+
+const convertAbsToDisplay = (amountAbs?: number, unit?: string) => {
+    if (amountAbs === undefined || amountAbs === null) {
+        return 0;
+    }
+    const normalized = (unit || 'LACS').toUpperCase();
+    if (DISPLAY_UNIT_LAKHS.includes(normalized)) {
+        return amountAbs / 100000;
+    }
+    if (DISPLAY_UNIT_CRORES.includes(normalized)) {
+        return amountAbs / 10000000;
+    }
+    return amountAbs;
+};
+
 function StepIcon({ status, styleOverride }: { status: string; styleOverride?: WorkflowStatusStyle }) {
     const style = getWorkflowStyle(status, styleOverride);
 
@@ -56,6 +73,16 @@ export const WorkflowVerticalStepsPanel = ({
         ) || [];
     }, [workflowResponse?.steps, workflowResponse?.users_map]);
 
+    const deriveDisplayAmount = (displayValue?: number, absValue?: number, unit?: string) => {
+        if (displayValue !== undefined && displayValue !== null) {
+            return Number(displayValue);
+        }
+        if (absValue !== undefined && absValue !== null) {
+            return convertAbsToDisplay(Number(absValue), unit);
+        }
+        return 0;
+    };
+
     // Find the current active pending approval step (first pending approval step)
     const currentPendingApprovalStepId = useMemo(() => {
         if (!steps || steps.length === 0) return null;
@@ -81,6 +108,28 @@ export const WorkflowVerticalStepsPanel = ({
         proposalId: proposalId || '',
         enabled: !!proposalId && hasCrossUtilSteps  // ✅ Only fetch if has cross-util steps
     });
+
+    const projectsDialogMetadata = projectsDialogData?.step.context?.metadata;
+    const projectsDialogCurrencyUnit = projectsDialogMetadata
+        ? (projectsDialogMetadata.amount_display_unit || projectsDialogMetadata.proposal_currency || 'LACS')
+        : 'LACS';
+    const projectsDialogShortfall = projectsDialogMetadata
+        ? deriveDisplayAmount(
+            projectsDialogMetadata.shortfall_amount_display ?? projectsDialogMetadata.shortfall_amount,
+            projectsDialogMetadata.shortfall_amount_abs,
+            projectsDialogCurrencyUnit
+        )
+        : 0;
+    const projectsDialogInitiatorSelections = projectsDialogMetadata
+        ? (projectsDialogMetadata.initiator_selections || []).map((selection: any) => ({
+            ...selection,
+            amount: deriveDisplayAmount(
+                selection.amount_display ?? selection.amount,
+                selection.amount_abs,
+                projectsDialogCurrencyUnit
+            ),
+        }))
+        : [];
 
     console.log('🔍 WorkflowPanel:', {
         proposalId,
@@ -754,8 +803,9 @@ export const WorkflowVerticalStepsPanel = ({
                     proposalName={workflowResponse?.entity_name || 'Proposal'}
                     departmentId={projectsDialogData.step.context?.metadata?.department_id || ''}
                     fiscalYear={projectsDialogData.step.context?.metadata?.fiscal_year || new Date().getFullYear()}
-                    shortfallAmount={projectsDialogData.step.context?.metadata?.shortfall_amount || 0}
-                    initiatorSelections={projectsDialogData.step.context?.metadata?.initiator_selections || []}
+                    shortfallAmount={projectsDialogShortfall}
+                    initiatorSelections={projectsDialogInitiatorSelections}
+                    currencyUnitOverride={projectsDialogCurrencyUnit}
                     isSubmitting={isApprovalsLoading}
                     onSubmit={(values) => {
                         // Call the parent's approval action with project selections

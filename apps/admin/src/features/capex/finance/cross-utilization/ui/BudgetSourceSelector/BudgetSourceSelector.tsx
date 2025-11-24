@@ -9,9 +9,14 @@
 import { useState } from 'react';
 import { Checkbox, Input, Label } from '@synteraiq/design-system';
 import { DollarSign, Folder, Building2 } from 'lucide-react';
-import { formatCurrency } from '@/src/shared/utils/format';
 import type { BudgetAllocation } from '../../model/types';
 import { useCurrencySymbol, useCurrencyUnit } from '@/src/shared/hooks/useAccountSettings';
+import {
+  formatCrossUtilAmount,
+  getDisplayUnitSuffix,
+  getUnitMultiplier,
+  normalizeDisplayUnit,
+} from '../../utils/amount-utils';
 
 interface BudgetSourceSelectorProps {
   budget: BudgetAllocation;
@@ -33,21 +38,9 @@ export const BudgetSourceSelector = ({
   onAllocate,
 }: BudgetSourceSelectorProps) => {
   const currencySymbol = useCurrencySymbol();
-  const currencyUnit = useCurrencyUnit();
-
-  // Convert absolute amount to display unit (lakhs, millions, or absolute)
-  const getUnitMultiplier = () => {
-    if (currencyUnit === 'lakhs') return 100000;
-    if (currencyUnit === 'millions') return 1000000;
-    return 1; // absolute
-  };
-
-  const multiplier = getUnitMultiplier();
-  const getDisplayUnit = () => {
-    if (currencyUnit === 'lakhs') return 'L';
-    if (currencyUnit === 'millions') return 'M';
-    return '';
-  };
+  const normalizedUnit = normalizeDisplayUnit(useCurrencyUnit());
+  const multiplier = getUnitMultiplier(normalizedUnit);
+  const displayUnitSuffix = getDisplayUnitSuffix(normalizedUnit);
 
   // Convert between absolute and display values
   const toDisplayValue = (absolute: number) => {
@@ -113,8 +106,13 @@ export const BudgetSourceSelector = ({
               </div>
             </div>
             <div className="text-sm text-muted-foreground whitespace-nowrap">
-              Available: <span className="font-semibold text-foreground">
-                {formatCurrency(budget.available_amount)}
+              Available:{' '}
+              <span className="font-semibold text-foreground">
+                {formatCrossUtilAmount({
+                  absValue: budget.available_amount,
+                  unit: normalizedUnit,
+                  currencySymbol,
+                })}
               </span>
             </div>
           </div>
@@ -123,7 +121,7 @@ export const BudgetSourceSelector = ({
           {isSelected && (
             <div className="space-y-1">
               <Label htmlFor={`amount-${budget.id}`} className="text-xs text-muted-foreground">
-                Allocate Amount {getDisplayUnit() && `(${getDisplayUnit()})`}
+                Allocate Amount {displayUnitSuffix && `(${displayUnitSuffix})`}
               </Label>
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
@@ -142,7 +140,11 @@ export const BudgetSourceSelector = ({
               </div>
               {parseFloat(localAmount) > 0 && (
                 <p className="text-xs text-muted-foreground">
-                  {formatCurrency(toAbsoluteValue(parseFloat(localAmount)))}
+                  {formatCrossUtilAmount({
+                    absValue: toAbsoluteValue(parseFloat(localAmount)),
+                    unit: normalizedUnit,
+                    currencySymbol,
+                  })}
                 </p>
               )}
             </div>

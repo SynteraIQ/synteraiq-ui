@@ -16,7 +16,6 @@ import {
   ArrowRightLeft,
   AlertCircle,
 } from 'lucide-react';
-import { formatCurrency } from '@/src/shared/utils/format';
 import { formatDistanceToNow } from 'date-fns';
 import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
 import { useFetchCrossUtilRequest } from '@/src/features/capex/finance/cross-utilization/api/useFetchCrossUtilRequest';
@@ -27,6 +26,11 @@ import { CrossUtilTimeline } from '@/src/features/capex/finance/cross-utilizatio
 import { AllocateBudgetsDialog } from '@/src/features/capex/finance/cross-utilization/ui/AllocateBudgetsDialog/AllocateBudgetsDialog';
 import { ProjectAllocationForm } from '@/src/features/capex/finance/cross-utilization/ui/ProjectAllocationForm';
 import type { CrossUtilizationAllocation } from '@/src/features/capex/finance/cross-utilization/model/types';
+import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
+import {
+  computePercentAllocated,
+  formatCrossUtilAmount,
+} from '@/src/features/capex/finance/cross-utilization/utils/amount-utils';
 
 interface CrossUtilRequestDetailProps {
   requestId: string;
@@ -43,6 +47,7 @@ export const CrossUtilRequestDetail = ({
 }: CrossUtilRequestDetailProps) => {
   const router = useRouter();
   const { slug } = useRequiredSlug();
+  const currencySymbol = useCurrencySymbol();
   const [comments, setComments] = useState('');
   const [showAllocateDialog, setShowAllocateDialog] = useState(false);
   const [projectAllocations, setProjectAllocations] = useState<any[]>([]);
@@ -70,6 +75,25 @@ export const CrossUtilRequestDetail = ({
   }
 
   const { request, allocations } = data;
+  const requestedLabel = formatCrossUtilAmount({
+    displayValue: request.requested_amount_display_value,
+    absValue: request.requested_amount,
+    unit: request.requested_amount_currency_unit,
+    currencySymbol,
+  });
+  const allocatedLabel = formatCrossUtilAmount({
+    displayValue: request.total_allocated_display_value,
+    absValue: request.total_allocated,
+    unit: request.total_allocated_currency_unit ?? request.requested_amount_currency_unit,
+    currencySymbol,
+  });
+  const remainingAbs = Math.max(request.requested_amount - request.total_allocated, 0);
+  const remainingLabel = formatCrossUtilAmount({
+    absValue: remainingAbs,
+    unit: request.requested_amount_currency_unit,
+    currencySymbol,
+  });
+  const progressPercentage = computePercentAllocated(request.total_allocated, request.requested_amount);
 
   // Debug logging
   console.log('🔍 Cross-util request:', {
@@ -147,19 +171,17 @@ export const CrossUtilRequestDetail = ({
               </div>
               <div>
                 <span className="text-muted-foreground">Requested:</span>{' '}
-                <span className="font-semibold">{parseFloat(request.requested_amount.toString()).toFixed(1)} L</span>
+                <span className="font-semibold">{requestedLabel}</span>
               </div>
               <div>
                 <span className="text-muted-foreground">Allocated:</span>{' '}
                 <span className={`font-semibold ${isFullyAllocated ? 'text-green-600' : 'text-orange-600'}`}>
-                  {parseFloat(request.total_allocated.toString()).toFixed(1)} L
+                  {allocatedLabel}
                 </span>
               </div>
               <div className="col-span-2">
                 <span className="text-muted-foreground">Shortfall:</span>{' '}
-                <span className="font-semibold text-red-600">
-                  {parseFloat(request.requested_amount.toString()).toFixed(1)} L
-                </span>
+                <span className="font-semibold text-red-600">{remainingLabel}</span>
                 <span className="text-xs text-muted-foreground ml-2">
                   (Amount needed beyond available budget)
                 </span>
@@ -171,15 +193,13 @@ export const CrossUtilRequestDetail = ({
               <div className="w-full bg-gray-200 rounded-full h-1.5">
                 <div
                   className={`h-1.5 rounded-full ${isFullyAllocated ? 'bg-green-600' : 'bg-orange-600'}`}
-                  style={{
-                    width: `${Math.min((parseFloat(request.total_allocated.toString()) / parseFloat(request.requested_amount.toString())) * 100, 100)}%`,
-                  }}
+                  style={{ width: `${progressPercentage}%` }}
                 />
               </div>
               <div className="flex justify-between text-xs text-muted-foreground">
-                <span>{((parseFloat(request.total_allocated.toString()) / parseFloat(request.requested_amount.toString())) * 100).toFixed(0)}% allocated</span>
+                <span>{progressPercentage.toFixed(0)}% allocated</span>
                 {!isFullyAllocated && (
-                  <span>{(parseFloat(request.requested_amount.toString()) - parseFloat(request.total_allocated.toString())).toFixed(1)} L remaining</span>
+                  <span>{remainingLabel} remaining</span>
                 )}
               </div>
             </div>
@@ -233,7 +253,7 @@ export const CrossUtilRequestDetail = ({
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold">Allocations ({allocations.length})</h3>
                 <span className="text-xs text-muted-foreground">
-                  Total: {parseFloat(request.total_allocated.toString()).toFixed(1)} L
+                  Total: {allocatedLabel}
                 </span>
               </div>
 
@@ -265,7 +285,12 @@ export const CrossUtilRequestDetail = ({
 
                       {/* Amount */}
                       <div className="text-right font-semibold text-green-700">
-                        {parseFloat(allocation.allocated_amount.toString()).toFixed(1)} L
+                        {formatCrossUtilAmount({
+                          displayValue: allocation.allocated_amount_display_value,
+                          absValue: allocation.allocated_amount,
+                          unit: allocation.allocated_amount_currency_unit ?? request.requested_amount_currency_unit,
+                          currencySymbol,
+                        })}
                       </div>
 
                       {/* Status Badge */}

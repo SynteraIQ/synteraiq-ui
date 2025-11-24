@@ -33,7 +33,13 @@ export interface CrossUtilizationRequest {
   requesting_entity_id: string;
   type: CrossUtilizationType;
   requested_amount: number;
+  requested_amount_abs?: number;
+  requested_amount_display_value?: number;
+  requested_amount_currency_unit?: string;
   total_allocated: number;
+  total_allocated_abs?: number;
+  total_allocated_display_value?: number;
+  total_allocated_currency_unit?: string;
   justification: string;
   status: CrossUtilizationStatus;
   initiated_by: string;
@@ -54,11 +60,17 @@ export interface CrossUtilizationAllocation {
   request_id: string;
   donor_budget_id: string;
   allocated_amount: number;
+  allocated_amount_abs?: number;
+  allocated_amount_display_value?: number;
+  allocated_amount_currency_unit?: string;
   status: 'draft' | 'allocated' | 'transferred';
   allocated_by: string;
   donor_name: string;
   donor_code: string;
   donor_available_budget: number;
+  donor_available_budget_abs?: number;
+  donor_available_budget_display_value?: number;
+  donor_available_budget_currency_unit?: string;
   created_at: string;
   updated_at: string;
   // Relationships (optional, from joins)

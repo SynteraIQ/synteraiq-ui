@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import * as XLSX from 'xlsx';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { ProjectList } from '@/src/features/playbooks/capex/projects/ui/ProjectList';
 import { ProjectsSpreadsheetView } from '@/src/features/playbooks/capex/projects/ui/ProjectsSpreadsheetView';
@@ -13,7 +12,6 @@ import { Button, SearchBar } from '@synteraiq/design-system';
 import { List, Table, Download, Loader2 } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { fetchClient } from '@/src/features/platform/common/utils/api-client';
-import type { AopProject } from '@/src/features/playbooks/capex/projects/model/types';
 import { toast } from 'sonner';
 // Removed: exportWithPermissions, PERMISSIONS - READ is public to all authenticated users
 
@@ -47,192 +45,58 @@ export const ProjectListViewComponent = () => {
     // Get rich quick actions for Project IQ filtered by permissions
     const quickActions = useFilteredQuickActions('project');
 
-    // Export handler - exports all projects to Excel
+    // Export handler - calls backend export endpoint
     const handleExport = async () => {
         if (isExporting) return;
 
         setIsExporting(true);
         const toastId = toast.loading('Preparing export...', {
-            description: `Total records: ${totalCount || 0}`,
+            description: `Exporting ${totalCount || 0} projects`,
         });
 
         try {
-            // Calculate batches needed (1000 records per batch)
-            const batchSize = 1000;
-            const recordCount = totalCount || 0;
-            const totalBatches = Math.ceil(recordCount / batchSize);
-
-            if (recordCount === 0) {
+            if (totalCount === 0) {
                 toast.error('No records to export', { id: toastId });
                 return;
             }
 
-            // Fetch all batches
-            const allProjects: AopProject[] = [];
+            // Build query params for export endpoint
+            const searchParams = new URLSearchParams();
+            if (workspaceSlug) {
+                searchParams.set('workspace_slug', workspaceSlug);
+            }
+            if (searchQuery) {
+                searchParams.set('search_term', searchQuery);
+            }
+            searchParams.set('sort_by', sortBy || 'created_at');
+            searchParams.set('sort_order', sortOrder || 'asc');
+            searchParams.set('format', 'xlsx');
 
-            for (let batch = 1; batch <= totalBatches; batch++) {
-                // Calculate remaining records for this batch
-                const remainingRecords = recordCount - allProjects.length;
-                const currentBatchSize = Math.min(batchSize, remainingRecords);
+            // Call backend export endpoint
+            const url = `/playbooks/${playbookSlug}/aop/projects/export?${searchParams.toString()}`;
+            const response = await fetchClient(url);
 
-                toast.loading(`Fetching records...`, {
-                    id: toastId,
-                    description: `Batch ${batch} of ${totalBatches} (${allProjects.length}/${recordCount})`,
-                });
-
-                // Build search params with smart batch size
-                const searchParams = new URLSearchParams();
-
-                if (workspaceSlug) {
-                    searchParams.set('workspace_slug', workspaceSlug);
-                }
-
-                if (searchQuery) {
-                    searchParams.set('search_term', searchQuery);
-                }
-
-                searchParams.set('page', batch.toString());
-                searchParams.set('page_size', currentBatchSize.toString());
-                searchParams.set('sort_by', sortBy || 'created_at');
-                searchParams.set('sort_order', sortOrder || 'asc');
-
-                const url = `/playbooks/${playbookSlug}/aop/projects/search?${searchParams.toString()}`;
-                const response = await fetchClient(url);
-
-                if (!response.ok) {
-                    throw new Error(`Failed to fetch batch ${batch}`);
-                }
-
-                const result = await response.json();
-                const batchProjects = result.items || [];
-                allProjects.push(...batchProjects);
-
-                // Stop if we got all records
-                if (allProjects.length >= recordCount) {
-                    break;
-                }
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.message || 'Failed to export projects');
             }
 
-            toast.loading('Generating Excel file...', {
-                id: toastId,
-                description: `Processing ${allProjects.length} projects`,
-            });
+            // Get the blob from response
+            const blob = await response.blob();
 
-            // Collect all unique fiscal years from ALL projects
-            const allFiscalYears = new Set<number>();
-            const projectYearsMap = new Map<string, any[]>();
-
-            allProjects.forEach((project: AopProject) => {
-                if (project.years && Array.isArray(project.years)) {
-                    const years = project.years as any[];
-                    projectYearsMap.set(project.id, years);
-                    years.forEach(y => allFiscalYears.add(y.fiscal_year));
-                }
-            });
-
-            const fiscalYears = Array.from(allFiscalYears).sort();
-
-            // Build dynamic columns for ALL years found
-            const baseColumnKeys = [
-                'project_no', 'name', 'department', 'type', 'nature', 'priority', 'status',
-                'project_cost', 'total_budget', 'total_approved', 'total_available',
-                'description', 'wbs_number', 'io_wbs_issued', 'covered_in_mytp'
-            ];
-
-            const baseHeaders = [
-                'Project No', 'Project Name', 'Department', 'Type', 'Nature', 'Priority', 'Status',
-                'Project Cost', 'Total Budget', 'Total Approved', 'Available',
-                'Description', 'WBS Number', 'IO/WBS Issued', 'Covered in MYTP'
-            ];
-
-            // Add year columns dynamically
-            const yearHeaders: string[] = [];
-            const yearKeys: string[] = [];
-            fiscalYears.forEach(fy => {
-                yearHeaders.push(`FY${fy} Planned`, `FY${fy} Approved`, `FY${fy} Actuals`);
-                yearKeys.push(`fy${fy}_planned`, `fy${fy}_approved`, `fy${fy}_actuals`);
-            });
-
-            const allHeaders = [...baseHeaders, ...yearHeaders];
-            const allColumnKeys = [...baseColumnKeys, ...yearKeys];
-
-            // Build data rows
-            const dataRows = allProjects.map((row: AopProject) => {
-                return allColumnKeys.map(colKey => {
-                    // Handle year columns
-                    if (colKey.startsWith('fy')) {
-                        const match = colKey.match(/^fy(\d+)_(planned|approved|actuals)$/);
-                        if (match) {
-                            const [, yearStr, field] = match;
-                            const fy = parseInt(yearStr);
-                            const years = projectYearsMap.get(row.id) || [];
-                            const yearInfo = years.find(y => y.fiscal_year === fy);
-
-                            if (!yearInfo) return 0;
-
-                            if (field === 'planned') return yearInfo.planned || 0;
-                            if (field === 'approved') return yearInfo.approved || 0;
-                            if (field === 'actuals') return yearInfo.actuals_till_date || 0;
-                        }
-                        return 0;
-                    }
-
-                    // Handle boolean columns
-                    if (colKey === 'io_wbs_issued' || colKey === 'covered_in_mytp') {
-                        return (row as any)[colKey] ? 'Yes' : 'No';
-                    }
-
-                    // Handle status
-                    if (colKey === 'status') {
-                        return row.statusLabel || row.status || '—';
-                    }
-
-                    // Handle department
-                    if (colKey === 'department') {
-                        return row.department_name || row.department || '—';
-                    }
-
-                    // Handle numeric fields
-                    if (colKey === 'project_cost' || colKey === 'total_budget' ||
-                        colKey === 'total_approved' || colKey === 'total_available') {
-                        const value = (row as any)[colKey];
-                        return value != null ? Number(value) : 0;
-                    }
-
-                    // Get raw value
-                    let value = (row as any)[colKey];
-                    if (value === null || value === undefined) return '—';
-                    return value;
-                });
-            });
-
-            // Create worksheet
-            const wsData = [allHeaders, ...dataRows];
-            const ws = XLSX.utils.aoa_to_sheet(wsData);
-
-            // Set column widths
-            const colWidths = allColumnKeys.map(key => {
-                if (key.startsWith('fy') || key.includes('budget') || key.includes('cost')) {
-                    return { wch: 15 };
-                }
-                if (key === 'name' || key === 'description') {
-                    return { wch: 40 };
-                }
-                return { wch: 12 };
-            });
-            ws['!cols'] = colWidths;
-
-            // Create workbook
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Projects');
-
-            // Download
-            const fileName = `projects-${new Date().toISOString().split('T')[0]}.xlsx`;
-            XLSX.writeFile(wb, fileName);
+            // Create download link
+            const downloadUrl = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = downloadUrl;
+            link.download = `projects-${new Date().toISOString().split('T')[0]}.xlsx`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(downloadUrl);
 
             toast.success('Export successful!', {
                 id: toastId,
-                description: `Exported ${allProjects.length} projects to Excel`,
+                description: `Exported ${totalCount} projects to Excel`,
             });
         } catch (error) {
             console.error('Export error:', error);

@@ -19,6 +19,7 @@ export interface FetchCapexProposalsParams {
   category?: string;
   cross_util_type?: string;
   type?: string;
+  aop_project_id?: string; // Filter by linked AOP project
   playbookSlug?: string; // Optional override for playbook slug
   workspaceSlug?: string; // Optional workspace slug for filtering
   pauseRefresh?: boolean;
@@ -42,6 +43,7 @@ export const useFetchCapexProposals = (params: FetchCapexProposalsParams = {}) =
     category,
     cross_util_type,
     type,
+    aop_project_id,
     playbookSlug: overridePlaybookSlug,
     workspaceSlug,
     pauseRefresh = false,
@@ -54,7 +56,7 @@ export const useFetchCapexProposals = (params: FetchCapexProposalsParams = {}) =
   const playbookSlug = overridePlaybookSlug || contextPlaybookSlug;
 
   return useQuery<FetchCapexProposalsResponse>({
-    queryKey: ['capex-proposals', playbookSlug, workspaceSlug, page, page_size, status, search, search_term, department, department_id, priority, category, cross_util_type, type],
+    queryKey: ['capex-proposals', playbookSlug, workspaceSlug, page, page_size, status, search, search_term, department, department_id, priority, category, cross_util_type, type, aop_project_id],
     enabled: !!playbookSlug, // Only run query if we have a playbook slug
     queryFn: async () => {
       // Build slug-based endpoint
@@ -71,6 +73,7 @@ export const useFetchCapexProposals = (params: FetchCapexProposalsParams = {}) =
         category,
         cross_util_type,
         type,
+        aop_project_id,
         sort_by: 'created_at',
         sort_order: 'desc'
       });

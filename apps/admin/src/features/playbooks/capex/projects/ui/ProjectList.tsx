@@ -190,10 +190,8 @@ export function ProjectList({
   const renderRowActions = (project: AopProject) => {
     const handleViewProposals = (e: React.MouseEvent) => {
       e.stopPropagation();
-      // Navigate to proposals with project filter
-      // Using project_no or project name as search filter
-      const searchParam = project.project_no || project.name || '';
-      router.push(`/${slug}/playbooks/${playbookSlug}/proposals?search=${encodeURIComponent(searchParam)}`);
+      // Navigate to proposals filtered by this project
+      router.push(`/${slug}/playbooks/${playbookSlug}/proposals?project_id=${project.id}`);
     };
 
     const handleViewProject = (e: React.MouseEvent) => {

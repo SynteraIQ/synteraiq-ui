@@ -3,6 +3,7 @@ import { useDebounce } from './useDebounce';
 
 export interface UseSearchWithDebounceOptions {
   debounceMs?: number;
+  initialValue?: string;
   onSearchChange?: (query: string) => void;
 }
 
@@ -35,9 +36,9 @@ export interface UseSearchWithDebounceReturn {
 export function useSearchWithDebounce(
   options: UseSearchWithDebounceOptions = {}
 ): UseSearchWithDebounceReturn {
-  const { debounceMs = 300, onSearchChange } = options;
+  const { debounceMs = 300, initialValue = '', onSearchChange } = options;
 
-  const [searchQuery, setSearchQueryState] = useState('');
+  const [searchQuery, setSearchQueryState] = useState(initialValue);
   const debouncedSearchQuery = useDebounce(searchQuery, debounceMs);
 
   const setSearchQuery = useCallback((query: string) => {

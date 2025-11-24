@@ -7,7 +7,7 @@ import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext'
 import { usePagination } from '@/src/features/platform/common/hooks/usePagination';
 import { useSearchWithDebounce } from '@/src/features/platform/common/hooks/useSearchWithDebounce';
 import { getCurrentFiscalYear } from '@/src/features/platform/budget/utils/budget-utils';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import { useIqPanel } from '@synteraiq/design-system';
 import { useFetchProposalMetadata } from '@/src/features/playbooks/capex/proposals/api/useFetchProposalMetadata';
 import { useFetchDepartments } from '@/src/features/platform/departments/api/useFetchDepartments';
@@ -48,15 +48,24 @@ interface ProposalIQProviderProps {
 export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   const { isShowingChat } = useIqPanel();
   const params = useParams();
+  const searchParams = useSearchParams();
   const playbookSlug = (params?.playbookSlug as string) || 'capex';
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+
+  // Get initial search from URL query params (e.g., ?search=ASO-2026-001)
+  const initialSearch = searchParams?.get('search') || '';
+  // Get proposalId from URL for auto-selection (e.g., ?proposalId=uuid)
+  const urlProposalId = searchParams?.get('proposalId') || '';
+  // Get project_id from URL to filter by linked project (e.g., ?project_id=uuid)
+  const urlProjectId = searchParams?.get('project_id') || '';
 
   // Use common pagination hook
   const pagination = usePagination({ initialPageSize: 10 });
 
-  // Use common search hook with debounce
+  // Use common search hook with debounce - initialize from URL param
   const search = useSearchWithDebounce({
     debounceMs: 300,
+    initialValue: initialSearch,
     onSearchChange: () => pagination.resetToFirstPage(),
   });
 
@@ -128,6 +137,7 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     category: apiFilters.category,
     cross_util_type: apiFilters.cross_util_type,
     department_id: apiFilters.department_id,
+    aop_project_id: urlProjectId || undefined, // Filter by linked project from URL
     pauseRefresh: isShowingChat,
   });
 
@@ -173,6 +183,16 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
       return 'details';
     }
   });
+
+  // Auto-select proposal from URL param when data loads
+  React.useEffect(() => {
+    if (urlProposalId && proposals.length > 0 && !iqState.selectedItem) {
+      const proposal = proposals.find(p => p.id === urlProposalId);
+      if (proposal) {
+        iqState.handleItemClick(proposal);
+      }
+    }
+  }, [urlProposalId, proposals, iqState.selectedItem, iqState.handleItemClick]);
 
   // Memoize callback functions to prevent infinite re-renders
   const handleFilterChange = useCallback((key: string, value: string) => {

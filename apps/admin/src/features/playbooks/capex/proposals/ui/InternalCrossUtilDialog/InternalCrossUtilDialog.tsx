@@ -6,7 +6,7 @@
 
 "use client";
 
-import { CrossUtilAllocationDialog } from '@/src/features/capex/finance/cross-utilization/ui/CrossUtilAllocationDialog';
+import { CrossUtilAllocationDialog } from '@/src/features/playbooks/capex/cross-utilization/ui/CrossUtilAllocationDialog';
 
 export interface InternalProjectSelection {
   project_id: string;

@@ -1,18 +1,18 @@
 'use client';
 
-import { useWorkspaceIQ } from '@/src/shared/providers/WorkspaceIQContext';
+import { useWorkspaceIQ } from '@/src/features/platform/workspace/providers/WorkspaceIQContext';
 import { Button, IQPanelView, Badge, Card, Dialog, DialogContent, DialogHeader, DialogTitle, linearTokens, LinearTable, LinearTableColumn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, getAccountModuleIcon, AddButton } from '@synteraiq/design-system';
 import { PlusIcon, Edit2, Trash2, Users, MoreVertical } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { PERMISSIONS, type Workspace, WorkspaceForm, type WorkspaceFormData } from '@synteraiq/compliance-iq';
-import { useMutateCreateWorkspace } from '@/src/features/shared/compliance/api/use-mutate-create-workspace';
-import { useMutateUpdateWorkspace } from '@/src/features/shared/compliance/api/use-mutate-update-workspace';
+import { useMutateCreateWorkspace } from '@/src/features/platform/compliance/api/use-mutate-create-workspace';
+import { useMutateUpdateWorkspace } from '@/src/features/platform/compliance/api/use-mutate-update-workspace';
 import { toast } from 'sonner';
-import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
-import { EmptyWorkspaceState } from '@/src/features/shared/workspace/ui/EmptyWorkspaceState';
-import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
-import { useWorkspaceTerminology } from '@/src/shared/hooks/useWorkspaceTerminology';
+import { exportWithPermissions } from '@/src/features/platform/compliance/hoc/export-with-permissions';
+import { EmptyWorkspaceState } from '@/src/features/platform/workspace/ui/EmptyWorkspaceState';
+import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
+import { useWorkspaceTerminology } from '@/src/features/platform/workspace/hooks/useWorkspaceTerminology';
 import { WorkspaceMembersDialog } from './WorkspaceMembersDialog';
 
 export const WorkspacesListViewComponent = () => {

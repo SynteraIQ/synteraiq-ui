@@ -1,9 +1,9 @@
 'use client';
 
-import { useMutateSubmitProposal } from "@/src/features/capex/proposals/api/useMutateSubmitProposal";
-import { WorkflowVerticalStepsPanel } from '@/src/features/shared/workflow/ui/WorkflowVerticalStepsPanel';
-import { useFetchWorkflowSteps } from '@/src/features/shared/workflow/api/useFetchWorkflowStatus';
-import { showErrorToast } from '@/src/shared/utils/error-handler';
+import { useMutateSubmitProposal } from "@/src/features/playbooks/capex/proposals/api/useMutateSubmitProposal";
+import { WorkflowVerticalStepsPanel } from '@/src/features/platform/workflow/ui/WorkflowVerticalStepsPanel';
+import { useFetchWorkflowSteps } from '@/src/features/platform/workflow/api/useFetchWorkflowStatus';
+import { showErrorToast } from '@/src/features/platform/common/utils/error-handler';
 import { Badge, Button, StatusBadge } from "@synteraiq/design-system";
 import {
     ArrowRight,
@@ -15,9 +15,9 @@ import {
     User
 } from 'lucide-react';
 import { toast } from "sonner";
-import { ProposalBadge } from "@/src/features/capex/proposals/ui/ProposalBadge";
-import { extractWorkflowProgress, extractStringField } from "@/src/shared/utils/workflow-progress-utils";
-import { isApprovalMatrixError, ApprovalMatrixError } from "@/src/features/capex/proposals/api/useMutateSubmitProposal";
+import { ProposalBadge } from "@/src/features/playbooks/capex/proposals/ui/ProposalBadge";
+import { extractWorkflowProgress, extractStringField } from "@/src/features/platform/workflow/utils/workflow-progress-utils";
+import { isApprovalMatrixError, ApprovalMatrixError } from "@/src/features/playbooks/capex/proposals/api/useMutateSubmitProposal";
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@synteraiq/design-system";
 import { useRouter, useParams } from 'next/navigation';

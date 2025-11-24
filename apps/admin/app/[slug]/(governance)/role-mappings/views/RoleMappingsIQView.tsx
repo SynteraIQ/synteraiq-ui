@@ -12,13 +12,13 @@ import { useMemo, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { LinearTable, type LinearTableColumn, Badge, IQPanelView, cn, Button, AddButton } from '@synteraiq/design-system';
 import { UserCheck, Users, Shield } from 'lucide-react';
-import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
-import { useFetchUsers } from '@/src/features/shared/auth/api/useFetchUsers';
-import { useFetchRoles } from '@/src/features/shared/auth/api/useFetchRoles';
-import { useFetchBusinessRoles } from '@/src/features/shared/business-roles/api/useFetchBusinessRoles';
+import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';
+import { useFetchUsers } from '@/src/features/platform/users/api/use-fetch-users';
+import { useFetchRoles } from '@/src/features/platform/auth/api/useFetchRoles';
+import { useFetchBusinessRoles } from '@/src/features/platform/business-roles/api/useFetchBusinessRoles';
 import { AssignRoleDialog } from './AssignRoleDialog';
 import type { User, Role } from '@synteraiq/compliance-iq';
-import type { BusinessRole } from '@/src/features/shared/business-roles/model/types';
+import type { BusinessRole } from '@/src/features/platform/business-roles/model/types';
 
 // Business Role Mapping (for future API integration)
 interface BusinessRoleMapping {

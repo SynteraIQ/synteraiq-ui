@@ -1,7 +1,7 @@
 'use client';
 
 import { cn, Button, linearTokens } from '@synteraiq/design-system';
-import { env } from '@/config/env';
+import { env } from '@/src/features/platform/common/config/env';
 import {
   AlertCircle,
   CheckCircle,
@@ -11,10 +11,10 @@ import {
   File
 } from 'lucide-react';
 import { useParams } from 'next/navigation';
-import { useProposalIQ } from '@/src/capex/providers/ProposalIQContext';
-import { ProposalBadge } from '@/src/features/capex/proposals/ui/ProposalBadge';
-import { AttachmentsList } from '@/src/features/capex/proposals/ui/AttachmentsList';
-import { authStorage } from '@/src/features/shared/auth/utils/auth-storage';
+import { useProposalIQ } from '@/src/features/playbooks/capex/providers/ProposalIQContext';
+import { ProposalBadge } from '@/src/features/playbooks/capex/proposals/ui/ProposalBadge';
+import { AttachmentsList } from '@/src/features/playbooks/capex/proposals/ui/AttachmentsList';
+import { authStorage } from '@/src/features/platform/auth/utils/auth-storage';
 
 export function ProposalDetailsSidebar() {
   const params = useParams();

@@ -1,8 +1,8 @@
 'use client';
 
-import { useFetchKnowledgeDocuments } from '@/src/features/shared/knowledge/api/useFetchKnowledgeDocuments';
-import { useFetchAllFAQs } from '@/src/features/shared/knowledge/api/useFetchAllFAQs';
-import { SizeToggle } from '@/src/features/shared/size-mode/ui/SizeModeToggler';
+import { useFetchKnowledgeDocuments } from '@/src/features/platform/knowledge/api/useFetchKnowledgeDocuments';
+import { useFetchAllFAQs } from '@/src/features/platform/knowledge/api/useFetchAllFAQs';
+import { SizeToggle } from '@/src/features/platform/common/ui/SizeMode/SizeModeToggler';
 import {
   Button,
   DropdownMenu,
@@ -24,10 +24,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AGLTopicsSidebar } from '../components/AGLTopicsSidebar';
 import { SegsChat, SegsChatHandle } from '../components/SegsChat';
 import { SegsFAQSidebar } from '../components/SegsFAQSidebar';
-import { useAuth } from '@/src/shared/providers/AuthContext';
-import { useWorkspaceContext } from '@/src/features/shared/workspace/hooks/useWorkspaceContext';
-import { TopicItemWithDocuments } from '@/src/features/shared/knowledge/model/types';
-import { DEFAULT_MANUAL_TAG } from '@/src/features/shared/knowledge/model/constants';
+import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
+import { useWorkspaceContext } from '@/src/features/platform/workspace/hooks/useWorkspaceContext';
+import { TopicItemWithDocuments } from '@/src/features/platform/knowledge/model/types';
+import { DEFAULT_MANUAL_TAG } from '@/src/features/platform/knowledge/model/constants';
 import React from 'react';
 
 interface AskSegsViewProps {

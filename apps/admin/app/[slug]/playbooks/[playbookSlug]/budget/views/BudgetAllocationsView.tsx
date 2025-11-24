@@ -11,8 +11,8 @@ import {
   type LinearTableColumn,
   SearchBar,
 } from '@synteraiq/design-system';
-import { useBudgetIQ } from '@/src/capex/providers/BudgetIQContext';
-import { BudgetSpreadsheetView } from '@/src/features/shared/budget/ui/BudgetSpreadsheetView';
+import { useBudgetIQ } from '@/src/features/playbooks/capex/providers/BudgetIQContext';
+import { BudgetSpreadsheetView } from '@/src/features/platform/budget/ui/BudgetSpreadsheetView';
 import { List, Table, Download, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 

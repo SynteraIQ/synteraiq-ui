@@ -2,7 +2,7 @@
 
 import { useMemo, useCallback } from 'react';
 import { IQPanelView, Button, Badge } from '@synteraiq/design-system';
-import { IQPanelWrapper } from '@/src/shared/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanelWrapper } from '@/src/features/platform/chat/ui/IQPanelWrapper/IQPanelWrapper';
 import { useRouter } from 'next/navigation';
 import {
   Brain,
@@ -31,7 +31,7 @@ import {
   Search,
   Settings
 } from 'lucide-react';
-import { useFetchIQModules } from '@/src/features/shared/workspace/api/use-fetch-iq-modules';
+import { useFetchIQModules } from '@/src/features/platform/workspace/api/use-fetch-iq-modules';
 
 type WorkspaceLandingViewProps = {
   accountSlug: string;

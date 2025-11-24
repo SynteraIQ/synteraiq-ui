@@ -1,16 +1,16 @@
 'use client';
 
-import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
+import { exportWithPermissions } from '@/src/features/platform/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { IQPanelView, LinearTable, Badge, Button } from '@synteraiq/design-system';
 import { PlayCircle, FileCode, Trash2, Eye, RotateCw, AlertCircle, Edit2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { CreateWorkflowDialog } from '@/src/features/shared/workflow/ui/CreateWorkflowDialog';
-import { useFetchWorkflows } from '@/src/features/shared/workflow/api/useFetchWorkflows';
-import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
-import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
-import type { QuickAction } from '@/src/config/iq-quick-actions';
+import { CreateWorkflowDialog } from '@/src/features/platform/workflow/ui/CreateWorkflowDialog';
+import { useFetchWorkflows } from '@/src/features/platform/workflow/api/useFetchWorkflows';
+import { useFilteredQuickActions } from '@/src/features/platform/common/hooks/use-filtered-quick-actions';
+import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
+import type { QuickAction } from '@/src/features/platform/chat/config/iq-quick-actions';
 
 interface WorkflowsIQViewProps {
     accountSlug: string;

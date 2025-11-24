@@ -14,9 +14,9 @@ import {
   DollarSign
 } from 'lucide-react';
 import { useParams } from 'next/navigation';
-import { useProjectIQ } from '@/src/capex/providers/ProjectIQContext';
-import { useFetchAOPProjectDetail } from '@/src/features/capex/finance/aop/api/useFetchAOPProjectDetail';
-import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
+import { useProjectIQ } from '@/src/features/playbooks/capex/providers/ProjectIQContext';
+import { useFetchAOPProjectDetail } from '@/src/features/playbooks/capex/aop/api/useFetchAOPProjectDetail';
+import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 
 interface RouteParams {
   slug?: string;

@@ -3,13 +3,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { Button, Input, Badge, ScrollArea, FollowUpQuestions, useSpeechToText, cn } from '@synteraiq/design-system';
 import { MessageSquare, Send, Sparkles, FileText, RefreshCw, Download, PanelLeftClose, PanelLeftOpen, Mic, MicOff } from 'lucide-react';
-import { useMutateAskDocuments } from '@/src/features/shared/knowledge/api/useMutateAskQuestion';
-import { useMutateKnowledgeDocumentIngest } from '@/src/features/shared/knowledge/api/useMutateKnowledgeDocumentIngest';
-import { authStorage } from '@/src/features/shared/auth/utils/auth-storage';
-import { downloadKnowledgeDocument } from '@/src/shared/utils/document-download-utils';
+import { useMutateAskDocuments } from '@/src/features/platform/knowledge/api/useMutateAskQuestion';
+import { useMutateKnowledgeDocumentIngest } from '@/src/features/platform/knowledge/api/useMutateKnowledgeDocumentIngest';
+import { authStorage } from '@/src/features/platform/auth/utils/auth-storage';
+import { downloadKnowledgeDocument } from '@/src/features/platform/knowledge/utils/document-download-utils';
 import { toast } from 'sonner';
 import { ChatHistorySidebar, type ChatHistory } from './ChatHistorySidebar';
-import { VoiceInputBar } from '@/src/features/shared/chat/ui/VoiceInputBar/VoiceInputBar';
+import { VoiceInputBar } from '@/src/features/platform/chat/ui/VoiceInputBar/VoiceInputBar';
 
 interface Message {
   id: string;

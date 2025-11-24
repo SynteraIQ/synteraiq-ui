@@ -4,7 +4,7 @@ import { use } from 'react';
 import { Card, HeaderV2, Button, Badge } from '@synteraiq/design-system';
 import { Shield, CheckCircle, XCircle, AlertTriangle, Activity, TrendingUp } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useSmartNavigation } from '@/src/shared/hooks/useSmartNavigation';
+import { useSmartNavigation } from '@/src/features/platform/common/hooks/useSmartNavigation';
 
 interface AssureIQPageProps {
   params: Promise<{

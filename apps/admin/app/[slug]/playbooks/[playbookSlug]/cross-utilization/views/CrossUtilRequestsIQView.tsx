@@ -6,15 +6,15 @@
 
 'use client';
 
-import { useMemo } from 'react';
+import { useState, useCallback } from 'react';
 import { LinearTable, type LinearTableColumn as Column, useIqPanel } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { DollarSign } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
-import { useFetchCrossUtilRequests } from '@/src/features/capex/finance/cross-utilization/api/useFetchCrossUtilRequests';
-import { CrossUtilStatusBadge } from '@/src/features/capex/finance/cross-utilization/ui/CrossUtilStatusBadge/CrossUtilStatusBadge';
-import type { CrossUtilizationRequest } from '@/src/features/capex/finance/cross-utilization/model/types';
-import { useCrossUtilIQ } from '@/src/capex/providers/CrossUtilIQContext';
+import { useFetchCrossUtilRequests } from '@/src/features/playbooks/capex/cross-utilization/api/useFetchCrossUtilRequests';
+import { CrossUtilStatusBadge } from '@/src/features/playbooks/capex/cross-utilization/ui/CrossUtilStatusBadge/CrossUtilStatusBadge';
+import type { CrossUtilizationRequest } from '@/src/features/playbooks/capex/cross-utilization/model/types';
+import { useCrossUtilIQ } from '@/src/features/playbooks/capex/providers/CrossUtilIQContext';
 import { CrossUtilDetailsSidebar } from '../sidebars/CrossUtilDetailsSidebar';
 import { usePlaybookFromRoute } from '@/src/shared/hooks/usePlaybookFromRoute';
 import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
@@ -29,16 +29,39 @@ export const CrossUtilRequestsIQView = () => {
   const { selectedRequest, setSelectedRequest } = useCrossUtilIQ();
   const currencySymbol = useCurrencySymbol();
 
-  // Fetch requests with playbook filter
+  // Pagination and search state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(15);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Handle page change
+  const handlePageChange = useCallback((page: number) => {
+    setCurrentPage(page);
+  }, []);
+
+  // Handle page size change
+  const handlePageSizeChange = useCallback((size: number) => {
+    setPageSize(size);
+    setCurrentPage(1);
+  }, []);
+
+  // Fetch requests with playbook filter, pagination, and search
   const { data, isLoading, error } = useFetchCrossUtilRequests({
     filters: {
-      page: 1,
-      page_size: 100,
+      page: currentPage,
+      page_size: pageSize,
+      search: searchQuery || undefined,
       playbook_id: playbook?.id,
     },
   });
 
   const requests = data?.requests || [];
+  const pagination = data ? {
+    total: data.total,
+    page: data.page,
+    page_size: data.page_size,
+    total_pages: data.total_pages
+  } : undefined;
 
   // Quick actions for Cross-Utilization
   const quickActions = [
@@ -201,14 +224,28 @@ export const CrossUtilRequestsIQView = () => {
         <div className="px-6 py-4">
           <LinearTable
             data={requests}
-          columns={columns}
-          searchFields={['id', 'requesting_entity_name', 'type', 'status']}
-          searchPlaceholder="Search cross-utilization requests..."
-          itemName="cross-utilization requests"
-          onRowClick={handleRowClick}
-          selectedItem={selectedRequest}
-          getItemId={(req) => req.id}
-        />
+            columns={columns}
+            itemName="cross-utilization requests"
+            // Built-in search (server-side)
+            searchValue={searchQuery}
+            onSearchChange={(value) => {
+              setSearchQuery(value);
+              setCurrentPage(1);
+            }}
+            searchPlaceholder="Search cross-utilization requests..."
+            // Built-in pagination
+            pagination={pagination ? {
+              currentPage,
+              totalPages: pagination.total_pages,
+              pageSize,
+              totalCount: pagination.total,
+              onPageChange: handlePageChange,
+              onPageSizeChange: handlePageSizeChange,
+            } : undefined}
+            onRowClick={handleRowClick}
+            selectedItem={selectedRequest}
+            getItemId={(req) => req.id}
+          />
         </div>
       )}
     </PlaybookIQPanelView>

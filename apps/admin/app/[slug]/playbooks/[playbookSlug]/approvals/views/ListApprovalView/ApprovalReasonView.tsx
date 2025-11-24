@@ -1,6 +1,6 @@
-import { ApprovalActions } from '@/src/features/capex/approvals/model/types';
-import { FormApprovalReason } from '@/src/features/capex/approvals/ui/FormApprovalReason/FormApprovalReason';
-import { showErrorToast } from '@/src/shared/utils/error-handler';
+import { ApprovalActions } from '@/src/features/playbooks/capex/approvals/model/types';
+import { FormApprovalReason } from '@/src/features/playbooks/capex/approvals/ui/FormApprovalReason/FormApprovalReason';
+import { showErrorToast } from '@/src/features/platform/common/utils/error-handler';
 import { Card, CardContent, Header, IQPanelView, useIqPanel, When } from '@synteraiq/design-system';
 import { ShieldQuestionMark } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import { ApprovalInsightsSidebar } from '../../sidebars/ApprovalInsightsSidebar';
 import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar';
 import { ApprovalDetailsSidebar } from '../../sidebars/ApprovalDetailsSidebar';
-import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
+import { exportWithPermissions } from '@/src/features/platform/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 
 export const ApprovalReasonViewComponent = () => {

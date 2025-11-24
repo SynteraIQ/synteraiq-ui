@@ -42,19 +42,19 @@ import {
     UserCheck
 } from 'lucide-react';
 import { useRouter, usePathname } from 'next/navigation';
-import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
-import { useAuth } from '@/src/shared/providers/AuthContext';
-import { useFetchUsers } from '@/src/features/shared/users/api/use-fetch-users';
+import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';
+import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
+import { useFetchUsers } from '@/src/features/platform/users/api/use-fetch-users';
 import { PERMISSIONS, User, UserQueryParams, Role, AddUserDialog, InviteUserDialog, EditUserDialog, type AddUserFormData, type InviteUserDialogData, type EditUserFormData } from '@synteraiq/compliance-iq';
-import { exportWithPermissions } from '@/src/features/shared/compliance/hoc/export-with-permissions';
-import { tokens } from '@/src/shared/ui/styles/tokens';
-import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
+import { exportWithPermissions } from '@/src/features/platform/compliance/hoc/export-with-permissions';
+import { tokens } from '@/src/features/platform/common/styles/tokens';
+import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
 import { toast } from 'sonner';
-import { useFetchRoles } from '@/src/features/shared/auth/api/useFetchRoles';
-import { useMutateCreateUser } from '@/src/features/shared/users/api/use-mutate-create-user';
-import { useMutateInviteUser } from '@/src/features/shared/users/api/useMutateInviteUser';
-import { useMutateUpdateUser } from '@/src/features/shared/users/api/use-mutate-update-user';
-import { fetchClient } from '@/src/shared/utils/api-client';
+import { useFetchRoles } from '@/src/features/platform/auth/api/useFetchRoles';
+import { useMutateCreateUser } from '@/src/features/platform/users/api/use-mutate-create-user';
+import { useMutateInviteUser } from '@/src/features/platform/users/api/useMutateInviteUser';
+import { useMutateUpdateUser } from '@/src/features/platform/users/api/use-mutate-update-user';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import { cn } from '@synteraiq/design-system/utils';
 
 

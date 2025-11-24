@@ -8,10 +8,10 @@
 
 import { IQPanelView, Card } from '@synteraiq/design-system';
 import { BarChart3, TrendingUp, Zap, AlertCircle } from 'lucide-react';
-import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
-import { useAccountPlaybooks } from '@/src/shared/hooks/usePlaybooks';
-import type { Playbook } from '@/src/shared/hooks/usePlaybooks';
-import { useAuth } from '@/src/shared/providers/AuthContext';
+import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';
+import { useAccountPlaybooks } from '@/src/features/platform/playbooks/hooks/usePlaybooks';
+import type { Playbook } from '@/src/features/platform/playbooks/hooks/usePlaybooks';
+import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
 
 export const InsightsView = () => {
   const { slug } = useRequiredSlug();

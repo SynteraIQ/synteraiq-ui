@@ -14,7 +14,7 @@ import {
   Upload,
   FileText
 } from 'lucide-react';
-import { useAopIQ } from '@/src/capex/providers/AopIQContext';
+import { useAopIQ } from '@/src/features/playbooks/capex/providers/AopIQContext';
 
 export function AopInsightsSidebar() {
   const { uploadHistory, paginatedUploads, selectedUpload, totalCount } = useAopIQ();

@@ -3,7 +3,7 @@
 import { useEffect, useState, lazy, Suspense } from 'react';
 import { FileText, Loader2 } from 'lucide-react';
 import { Button } from '@synteraiq/design-system';
-import { authStorage } from '@/src/features/shared/auth/utils/auth-storage';
+import { authStorage } from '@/src/features/platform/auth/utils/auth-storage';
 
 // Lazy load the PDF viewer to avoid SSR issues
 const PDFViewerWithHighlight = lazy(() => 

@@ -1,9 +1,9 @@
-import { useFilteredQuickActions } from '@/src/shared/hooks/use-filtered-quick-actions';
-import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
-import { Proposal } from '@/src/features/capex/proposals/model/types';
-import { ProposalsList } from '@/src/features/capex/proposals/ui/ProposalsList/ProposalsList';
-import { useAuth } from '@/src/shared/providers/AuthContext';
-import { useProposalIQ } from '@/src/capex/providers/ProposalIQContext';
+import { useFilteredQuickActions } from '@/src/features/platform/common/hooks/use-filtered-quick-actions';
+import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
+import { Proposal } from '@/src/features/playbooks/capex/proposals/model/types';
+import { ProposalsList } from '@/src/features/playbooks/capex/proposals/ui/ProposalsList/ProposalsList';
+import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
+import { useProposalIQ } from '@/src/features/playbooks/capex/providers/ProposalIQContext';
 // Removed: PERMISSIONS - not needed for view-only access
 import { Button, useIqPanel } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';

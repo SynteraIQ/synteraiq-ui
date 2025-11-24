@@ -1,7 +1,7 @@
 import { Checkbox, Badge, Input } from '@synteraiq/design-system';
 import { useState, useEffect, useMemo } from 'react';
-import { useFetchKnowledgeTopics } from '@/src/features/shared/knowledge/api/useFetchKnowledgeTopics';
-import { TopicItemWithDocuments } from '@/src/features/shared/knowledge/model/types';
+import { useFetchKnowledgeTopics } from '@/src/features/platform/knowledge/api/useFetchKnowledgeTopics';
+import { TopicItemWithDocuments } from '@/src/features/platform/knowledge/model/types';
 import { Search } from 'lucide-react';
 
 interface AGLTopicsSidebarProps {

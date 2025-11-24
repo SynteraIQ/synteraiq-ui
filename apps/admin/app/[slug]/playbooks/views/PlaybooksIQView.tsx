@@ -1,10 +1,10 @@
 'use client';
 
-import { useFetchPlaybooks } from '@/src/features/shared/playbooks/api/useFetchPlaybooks';
-import { useMutateCreatePlaybook } from '@/src/features/shared/playbooks/api/useMutateCreatePlaybook';
-import { useMutateDeletePlaybook } from '@/src/features/shared/playbooks/api/useMutateDeletePlaybook';
-import { useMutateSeedPlaybooks } from '@/src/features/shared/playbooks/api/useMutateSeedPlaybooks';
-import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
+import { useFetchPlaybooks } from '@/src/features/platform/playbooks/api/useFetchPlaybooks';
+import { useMutateCreatePlaybook } from '@/src/features/platform/playbooks/api/useMutateCreatePlaybook';
+import { useMutateDeletePlaybook } from '@/src/features/platform/playbooks/api/useMutateDeletePlaybook';
+import { useMutateSeedPlaybooks } from '@/src/features/platform/playbooks/api/useMutateSeedPlaybooks';
+import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';
 import { Playbook, PlaybookManifest } from '@synteraiq/compliance-iq';
 import { toast } from 'sonner';
 import {
@@ -34,7 +34,7 @@ import {
     DropdownMenuSeparator,
     SearchBar,
 } from '@synteraiq/design-system';
-import { usePermissions } from '@/src/features/shared/compliance/hooks/use-permissions';
+import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import {
     BookOpen,

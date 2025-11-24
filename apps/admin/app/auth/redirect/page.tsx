@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAzureAuth } from "@/src/shared/hooks/useAzureAuth";
+import { useAzureAuth } from "@/src/features/platform/integrations/hooks/useAzureAuth";
 
 export default function AzureRedirectPage() {
   const router = useRouter();

@@ -4,6 +4,7 @@ import { ProposalIQProvider } from '@/src/features/playbooks/capex/providers/Pro
 import { CreateProposalView } from './views/CreateProposalView';
 import { ProposalsListView } from './views/ProposalsListView';
 import { EditProposalView } from './views/EditProposalView';
+import { ViewProposalView } from './views/ViewProposalView';
 import { IQPanelWrapper } from '@/src/features/platform/chat/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { PlaybookRouteProvider } from '@/src/features/platform/playbooks/providers/PlaybookRouteContext';
@@ -31,6 +32,10 @@ export default function ProposalsPage() {
     {
       id: 'edit-proposal',
       mainComponent: <EditProposalView />,
+    },
+    {
+      id: 'view-proposal',
+      mainComponent: <ViewProposalView />,
     },
   ];
 

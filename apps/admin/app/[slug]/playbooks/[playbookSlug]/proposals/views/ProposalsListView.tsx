@@ -73,11 +73,15 @@ export const ProposalsListViewComponent = () => {
     const sidebarTabs = [
         { id: 'insights', label: 'Insights', component: <ProposalInsightsSidebar /> },
         { id: 'workflow', label: 'Workflow', component: <ProposalWorkflowSidebar /> },
-        { id: 'details', label: 'Details', component: <ProposalDetailsSidebar /> },
+        { id: 'details', label: 'Proposal', component: <ProposalDetailsSidebar /> },
     ];
 
     const handleEditProposal = (proposalId: string) => {
         updateActiveView('edit-proposal', { proposalId });
+    };
+
+    const handleViewProposal = (proposalId: string) => {
+        updateActiveView('view-proposal', { proposalId });
     };
 
     const handleCreateProposal = () => {
@@ -99,6 +103,7 @@ export const ProposalsListViewComponent = () => {
                 onSelectProposal={handleProposalClick}
                 onAskAboutProposal={handleAskAboutProposal}
                 onEditProposal={handleEditProposal}
+                onViewProposal={handleViewProposal}
                 additionalActions={
                     canCreate && (
                         <Button

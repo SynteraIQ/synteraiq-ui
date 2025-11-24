@@ -23,9 +23,9 @@ import {
 import { Plus } from 'lucide-react';
 import { useUpdateApprovalMatrix } from '../../api/useUpdateApprovalMatrix';
 import { useFetchBusinessRoles } from '@/src/features/platform/business-roles/api/useFetchBusinessRoles';
+import { useAmountFieldLabels } from '@/src/hooks/useAmountFieldLabels';
 import type { ApprovalMatrix, ApprovalLevelData } from '../../model/types';
 import { ApprovalLevelItem } from '../shared/ApprovalLevelItem';
-import { useApprovalAmountLabels } from '../../hooks/useApprovalAmountLabels';
 
 interface EditApprovalMatrixDialogProps {
   matrix: ApprovalMatrix | null;
@@ -44,7 +44,7 @@ export const EditApprovalMatrixDialog = ({
 
   const { data: businessRolesResponse } = useFetchBusinessRoles({ page_size: 100 });
   const businessRoles = businessRolesResponse?.items || [];
-  const { currencySymbol, formatAmountLabel } = useApprovalAmountLabels();
+  const { currencySymbol, formatAmountLabel } = useAmountFieldLabels();
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');

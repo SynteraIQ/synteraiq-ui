@@ -5,6 +5,8 @@ import { proposalFormSchema, ProposalFormValues } from "@/src/features/playbooks
 import { useSearchDepartments } from '@/src/features/platform/departments/api/useSearchDepartments';
 import { usePlaybooks } from '@/src/features/platform/playbooks/hooks/usePlaybooks';
 import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
+import { useAmountFieldLabels } from '@/src/hooks/useAmountFieldLabels';
+import { useDateFieldLabel } from '@/src/hooks/useDateFieldLabel';
 import { AutofillCapexResponse } from '../model/autofill-types';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Attachment, AsyncSelect, AutofillFieldGroup, AutoResizeTextarea, Button, Description, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, FileUpload, filterEmptyStrings, Input, Select, SelectOption, Textarea } from "@synteraiq/design-system";
@@ -88,6 +90,8 @@ export const FormProposal = ({
     const [selectedDepartmentOption, setSelectedDepartmentOption] = useState<SelectOption | null>(null);
     const [selectedProjectOption, setSelectedProjectOption] = useState<SelectOption | null>(null);
     const currencySymbol = useCurrencySymbol();
+    const { formatAmountLabel, formatAmountPlaceholder } = useAmountFieldLabels();
+    const { formatDateLabel } = useDateFieldLabel();
     const [isLoading, setIsLoading] = useState(false)
     const [isAutofilling, setIsAutofilling] = useState(false)
     const [autofillFieldData, setAutofillFieldData] = useState<Record<string, AutofillFieldGroupData>>({})
@@ -1195,13 +1199,13 @@ export const FormProposal = ({
                     {/* Budget Requested */}
                     <div>
                         <label className="block text-xs font-medium text-foreground mb-1">
-                            Budget Requested (in Lacs)*
+                            {`${formatAmountLabel('Budget Requested')}*`}
                         </label>
                         <Input
                             type="number"
                             step="1"
                             min="1"
-                            placeholder="Enter amount in Lacs"
+                            placeholder={formatAmountPlaceholder()}
                             value={formData.amount || ''}
                             onChange={(e) => {
                                 const value = e.target.value;
@@ -1226,13 +1230,13 @@ export const FormProposal = ({
                     {/* Total Budget */}
                     <div>
                         <label className="block text-xs font-medium text-foreground mb-1">
-                            Total Budget
+                            {formatAmountLabel('Total Budget')}
                         </label>
                         <Input
                             type="number"
                             step="1"
                             min="0"
-                            placeholder="Enter total budget (optional)"
+                            placeholder={`${formatAmountPlaceholder()} (optional)`}
                             value={formData.total_budget || ''}
                             onChange={(e) => {
                                 const value = e.target.value;
@@ -1456,7 +1460,7 @@ export const FormProposal = ({
                     {/* Proposed Start Date */}
                     <AutofillFieldGroup
                         fieldKey="proposed_start_date"
-                        label="Proposed Start Date"
+                        label={formatDateLabel('Proposed Start Date')}
                         autofillData={autofillFieldData.proposed_start_date}
                         actionCallback={handleAutofillAction}
                         disabled={isAutofilling}
@@ -1472,7 +1476,7 @@ export const FormProposal = ({
                     {/* Proposed End Date */}
                     <AutofillFieldGroup
                         fieldKey="proposed_end_date"
-                        label="Proposed End Date"
+                        label={formatDateLabel('Proposed End Date')}
                         autofillData={autofillFieldData.proposed_end_date}
                         actionCallback={handleAutofillAction}
                         disabled={isAutofilling}

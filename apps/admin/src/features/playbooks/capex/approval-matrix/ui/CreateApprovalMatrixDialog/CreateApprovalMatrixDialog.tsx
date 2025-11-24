@@ -24,9 +24,9 @@ import { Plus } from 'lucide-react';
 import { useCreateApprovalMatrix } from '../../api/useCreateApprovalMatrix';
 import { useFetchBusinessRoles } from '@/src/features/platform/business-roles/api/useFetchBusinessRoles';
 import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
+import { useAmountFieldLabels } from '@/src/hooks/useAmountFieldLabels';
 import type { ApprovalLevelData } from '../../model/types';
 import { ApprovalLevelItem } from '../shared/ApprovalLevelItem';
-import { useApprovalAmountLabels } from '../../hooks/useApprovalAmountLabels';
 
 interface CreateApprovalMatrixDialogProps {
   isOpen: boolean;
@@ -44,7 +44,7 @@ export const CreateApprovalMatrixDialog = ({
   const { playbook } = usePlaybookFromRoute();
   const { data: businessRolesResponse } = useFetchBusinessRoles({ page_size: 100 });
   const businessRoles = businessRolesResponse?.items || [];
-  const { currencySymbol, formatAmountLabel } = useApprovalAmountLabels();
+  const { currencySymbol, formatAmountLabel } = useAmountFieldLabels();
 
   // Form state
   const [matrixName, setMatrixName] = useState('');

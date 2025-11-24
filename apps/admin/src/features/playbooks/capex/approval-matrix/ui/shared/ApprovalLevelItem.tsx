@@ -6,6 +6,7 @@
 
 import { Button, Input, Select, FormField, FormSection } from '@synteraiq/design-system';
 import { X } from 'lucide-react';
+import { useTimeFieldLabel } from '@/src/hooks/useTimeFieldLabel';
 import type { ApprovalLevelData } from '../../model/types';
 import { RESOLVERS, WHEN_CONDITIONS } from '../../model/constants';
 
@@ -35,6 +36,8 @@ export const ApprovalLevelItem = ({
   onUpdate,
   onRemove,
 }: ApprovalLevelItemProps) => {
+  const { formatTimeLabel } = useTimeFieldLabel();
+
   return (
     <div className="flex items-start gap-2 p-3 rounded-md border border-border/50 bg-muted/20 hover:bg-muted/30 transition-colors">
       <div className="flex items-center gap-2 flex-1">
@@ -56,7 +59,7 @@ export const ApprovalLevelItem = ({
               />
             </FormField>
 
-            <FormField id={`sla-${index}`} label="SLA (hours)">
+            <FormField id={`sla-${index}`} label={formatTimeLabel('SLA (hours)')}>
               <Input
                 type="number"
                 list={`sla-options-${index}`}

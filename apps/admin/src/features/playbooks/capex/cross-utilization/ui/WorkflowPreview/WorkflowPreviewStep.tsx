@@ -12,6 +12,9 @@ import { WorkflowStep, WorkflowSubstep } from '../../api/useFetchWorkflowPreview
 import { Badge } from '@synteraiq/design-system';
 import { useState } from 'react';
 import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
+import { useAmountFieldLabels } from '@/src/hooks/useAmountFieldLabels';
+import { useDateFieldLabel } from '@/src/hooks/useDateFieldLabel';
+import { useTimeFieldLabel } from '@/src/hooks/useTimeFieldLabel';
 
 interface WorkflowPreviewStepProps {
   step: WorkflowStep;
@@ -20,6 +23,9 @@ interface WorkflowPreviewStepProps {
 
 export const WorkflowPreviewStep = ({ step, isCurrentStep }: WorkflowPreviewStepProps) => {
   const currencySymbol = useCurrencySymbol();
+  const { formatAmountLabel } = useAmountFieldLabels();
+  const { formatDateLabel } = useDateFieldLabel();
+  const { formatTimeLabel } = useTimeFieldLabel();
   const [isExpanded, setIsExpanded] = useState(isCurrentStep || false);
 
   const getStatusIcon = (status: string) => {
@@ -60,6 +66,25 @@ export const WorkflowPreviewStep = ({ step, isCurrentStep }: WorkflowPreviewStep
 
   const hasSubsteps = step.substeps && step.substeps.length > 0;
   const canExpand = hasSubsteps || step.description || step.note;
+
+  const formatDateValue = (iso?: string) => {
+    if (!iso) return '-';
+    const parsed = new Date(iso);
+    if (Number.isNaN(parsed.getTime())) {
+      return iso;
+    }
+    return parsed.toLocaleString();
+  };
+
+  const formatAmountValue = (value?: number | string) => {
+    if (value === undefined || value === null || value === '') {
+      return '-';
+    }
+    if (typeof value === 'number') {
+      return `${currencySymbol}${value.toLocaleString('en-IN')}`;
+    }
+    return value;
+  };
 
   return (
     <div className={`relative ${isCurrentStep ? 'bg-blue-50 dark:bg-blue-950/30' : ''} rounded-lg p-4 transition-colors`}>
@@ -113,14 +138,14 @@ export const WorkflowPreviewStep = ({ step, isCurrentStep }: WorkflowPreviewStep
               {/* Completion Time */}
               {step.completed_at && (
                 <div className="text-xs text-gray-500 dark:text-gray-500">
-                  Completed: {new Date(step.completed_at).toLocaleString()}
+                  {formatDateLabel('Completed')}: {formatDateValue(step.completed_at)}
                 </div>
               )}
 
               {/* SLA */}
               {step.sla_hours && step.status === 'pending' && (
                 <div className="text-xs text-gray-500 dark:text-gray-500">
-                  SLA: {step.sla_hours} hours
+                  {formatTimeLabel('SLA')}: {step.sla_hours}h
                 </div>
               )}
 
@@ -176,7 +201,7 @@ export const WorkflowPreviewStep = ({ step, isCurrentStep }: WorkflowPreviewStep
               {/* Will Activate After */}
               {step.will_activate_after && (
                 <div className="text-xs text-gray-600 dark:text-gray-400 bg-blue-50 dark:bg-blue-950/30 p-2 rounded">
-                  Activates after: {step.will_activate_after}
+                  {formatDateLabel('Activates After')}: {formatDateValue(step.will_activate_after)}
                 </div>
               )}
 
@@ -201,7 +226,7 @@ export const WorkflowPreviewStep = ({ step, isCurrentStep }: WorkflowPreviewStep
                       </div>
                       {substep.amount && (
                         <div className="text-gray-600 dark:text-gray-400">
-                          Amount: {currencySymbol}{typeof substep.amount === 'number' ? substep.amount.toLocaleString() : substep.amount}
+                          {formatAmountLabel('Amount')}: {formatAmountValue(substep.amount)}
                         </div>
                       )}
                       {substep.projects && substep.projects.length > 0 && (

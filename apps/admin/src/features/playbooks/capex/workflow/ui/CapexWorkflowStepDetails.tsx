@@ -5,6 +5,9 @@ import { X, Calendar, User, DollarSign, AlertCircle, Clock, TrendingUp, FileText
 import type { Node } from '@xyflow/react';
 import { cn } from '@synteraiq/design-system';
 import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
+import { useAmountFieldLabels } from '@/src/hooks/useAmountFieldLabels';
+import { useDateFieldLabel } from '@/src/hooks/useDateFieldLabel';
+import { useTimeFieldLabel } from '@/src/hooks/useTimeFieldLabel';
 
 interface CapexWorkflowStepDetailsProps {
     node: Node | null;
@@ -24,6 +27,9 @@ interface CapexWorkflowStepDetailsProps {
  */
 export function CapexWorkflowStepDetails({ node, executionData, onClose }: CapexWorkflowStepDetailsProps) {
     const currencySymbol = useCurrencySymbol();
+    const { formatAmountLabel } = useAmountFieldLabels();
+    const { formatDateLabel } = useDateFieldLabel();
+    const { formatTimeLabel } = useTimeFieldLabel();
     console.log('executionData', executionData, node);
     if (!node || !executionData) {
         return null;
@@ -79,7 +85,11 @@ export function CapexWorkflowStepDetails({ node, executionData, onClose }: Capex
         started_at_display,
         started_at_relative,
         submitted_at,
+        submitted_at_display,
+        submitted_at_relative,
         approved_at,
+        approved_at_display,
+        approved_at_relative,
         completed_at,
         completed_at_display,
         completed_at_relative,
@@ -95,8 +105,16 @@ export function CapexWorkflowStepDetails({ node, executionData, onClose }: Capex
     } = data;
 
     // Use backend-formatted display fields (backend formats, frontend displays)
-    const getDisplayDate = (displayString?: string, relativeString?: string) => {
-        return displayString || relativeString || 'N/A';
+    const getDisplayDate = (displayString?: string, relativeString?: string, isoString?: string) => {
+        if (displayString) return displayString;
+        if (relativeString) return relativeString;
+        if (isoString) {
+            const parsed = new Date(isoString);
+            if (!Number.isNaN(parsed.getTime())) {
+                return parsed.toLocaleString();
+            }
+        }
+        return 'N/A';
     };
 
     // Get category badge variant
@@ -257,7 +275,7 @@ export function CapexWorkflowStepDetails({ node, executionData, onClose }: Capex
                             </div>
                             {(amount_display || amount) && (
                                 <div>
-                                    <p className="text-xs text-muted-foreground">Amount</p>
+                                    <p className="text-xs text-muted-foreground">{formatAmountLabel('Amount')}</p>
                                     <p className="text-lg font-bold text-primary">
                                         {amount_display || `${currencySymbol}${amount?.toLocaleString('en-IN')}`}
                                     </p>
@@ -334,34 +352,34 @@ export function CapexWorkflowStepDetails({ node, executionData, onClose }: Capex
                                 <Calendar className="h-4 w-4 text-primary" />
                                 <h4 className="text-xs font-semibold">Timeline</h4>
                             </div>
-                            {started_at && (
+                            {(started_at || started_at_display || started_at_relative) && (
                                 <div>
-                                    <p className="text-xs text-muted-foreground">Started</p>
-                                    <p className="text-sm">{getDisplayDate(started_at_display, started_at_relative)}</p>
+                                    <p className="text-xs text-muted-foreground">{formatDateLabel('Started')}</p>
+                                    <p className="text-sm">{getDisplayDate(started_at_display, started_at_relative, started_at)}</p>
                                 </div>
                             )}
-                            {submitted_at && (
+                            {(submitted_at || submitted_at_display || submitted_at_relative) && (
                                 <div>
-                                    <p className="text-xs text-muted-foreground">Submitted</p>
-                                    <p className="text-sm">{getDisplayDate(undefined, undefined)}</p>
+                                    <p className="text-xs text-muted-foreground">{formatDateLabel('Submitted')}</p>
+                                    <p className="text-sm">{getDisplayDate(submitted_at_display, submitted_at_relative, submitted_at)}</p>
                                 </div>
                             )}
-                            {assigned_on && (
+                            {(assigned_on || assigned_on_display || assigned_on_relative) && (
                                 <div>
-                                    <p className="text-xs text-muted-foreground">Assigned</p>
-                                    <p className="text-sm">{getDisplayDate(assigned_on_display, assigned_on_relative)}</p>
+                                    <p className="text-xs text-muted-foreground">{formatDateLabel('Assigned')}</p>
+                                    <p className="text-sm">{getDisplayDate(assigned_on_display, assigned_on_relative, assigned_on)}</p>
                                 </div>
                             )}
-                            {approved_at && (
+                            {(approved_at || approved_at_display || approved_at_relative) && (
                                 <div>
-                                    <p className="text-xs text-muted-foreground">Approved</p>
-                                    <p className="text-sm">{getDisplayDate(undefined, undefined)}</p>
+                                    <p className="text-xs text-muted-foreground">{formatDateLabel('Approved')}</p>
+                                    <p className="text-sm">{getDisplayDate(approved_at_display, approved_at_relative, approved_at)}</p>
                                 </div>
                             )}
-                            {completed_at && (
+                            {(completed_at || completed_at_display || completed_at_relative) && (
                                 <div>
-                                    <p className="text-xs text-muted-foreground">Completed</p>
-                                    <p className="text-sm">{getDisplayDate(completed_at_display, completed_at_relative)}</p>
+                                    <p className="text-xs text-muted-foreground">{formatDateLabel('Completed')}</p>
+                                    <p className="text-sm">{getDisplayDate(completed_at_display, completed_at_relative, completed_at)}</p>
                                 </div>
                             )}
                         </Card>
@@ -394,7 +412,7 @@ export function CapexWorkflowStepDetails({ node, executionData, onClose }: Capex
                             )}
                             {(tat_metrics?.sla_status || sla_status) && (
                                 <div className="flex justify-between items-center">
-                                    <p className="text-xs text-muted-foreground">SLA Status</p>
+                                    <p className="text-xs text-muted-foreground">{formatTimeLabel('SLA Status')}</p>
                                     <p className={cn('text-sm font-semibold capitalize', getSLAColor(tat_metrics?.sla_status || sla_status))}>
                                         {(tat_metrics?.sla_status || sla_status).replace('_', ' ')}
                                     </p>

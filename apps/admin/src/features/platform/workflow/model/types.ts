@@ -39,6 +39,8 @@ export interface WorkflowStep {
     status_style?: WorkflowStatusStyle;  // Tailwind utility classes for styling
     status_color?: string;  // Convenience color token
     is_trigger_step?: boolean;
+    amount?: number | string;
+    amount_display?: string;
     submitted_by_id?: string;
     submitted_by_name?: string;
     submitted_at?: string;

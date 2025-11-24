@@ -3,6 +3,7 @@ import { useFetchCrossUtilByProposal } from "@/src/features/playbooks/capex/cros
 import { ProposalStatus } from "@/src/features/playbooks/capex/proposals/model/types";
 import { ProposalButton } from "@/src/features/playbooks/capex/proposals/ui/ProposalButton";
 import { ApprovalWithProjectsDialog } from "@/src/features/playbooks/capex/workflow/ui/dialogs/ApprovalWithProjectsDialog";
+import { useCurrencySymbol } from "@/src/features/platform/account/hooks/useAccountSettings";
 import { extractStringField } from "@/src/features/platform/workflow/utils/workflow-progress-utils";
 import { Badge, Button, Loading, beautifyText, cn } from "@synteraiq/design-system";
 import { AlertCircle, AlertTriangle, CalendarClock, Clock, ExternalLink, UserCheck, XCircle } from "lucide-react";
@@ -13,6 +14,9 @@ import { WorkflowStatusStyle, WorkflowStep } from "../model/types";
 import { buildFormattedWorkflowSteps } from "../utils/step-utils";
 import { getWorkflowStyle } from "../utils/style";
 import { WorkflowBadge } from "./WorkflowBadge";
+import { useAmountFieldLabels } from "@/src/hooks/useAmountFieldLabels";
+import { useDateFieldLabel } from "@/src/hooks/useDateFieldLabel";
+import { useTimeFieldLabel } from "@/src/hooks/useTimeFieldLabel";
 
 const DISPLAY_UNIT_LAKHS = ['L', 'LAC', 'LACS', 'LAKHS', 'LAKH'];
 const DISPLAY_UNIT_CRORES = ['CR', 'CRORE', 'CRORES'];
@@ -56,6 +60,10 @@ export const WorkflowVerticalStepsPanel = ({
     isApprovalsLoading = false
 }: WorkflowVerticalStepsPanelProps) => {
     const router = useRouter();
+    const currencySymbol = useCurrencySymbol();
+    const { formatAmountLabel } = useAmountFieldLabels();
+    const { formatDateLabel } = useDateFieldLabel();
+    const { formatTimeLabel } = useTimeFieldLabel();
     const { data: workflowResponse, isLoading, error } = useFetchWorkflowSteps(workflowInstanceId);
 
     // State for cross-util approval dialog
@@ -72,6 +80,29 @@ export const WorkflowVerticalStepsPanel = ({
             workflowResponse?.users_map // Pass users_map for assignment resolution
         ) || [];
     }, [workflowResponse?.steps, workflowResponse?.users_map]);
+
+    const resolveAmountDisplay = (step: WorkflowStep): string | undefined => {
+        const metadata = step.context?.metadata || step.metadata || {};
+        if (metadata.amount_display) {
+            return metadata.amount_display as string;
+        }
+        if (typeof metadata.amount_display_value === 'number') {
+            return `${currencySymbol}${Number(metadata.amount_display_value).toLocaleString('en-IN')}`;
+        }
+        if (step.amount_display) {
+            return step.amount_display;
+        }
+        if (typeof step.amount === 'number') {
+            return `${currencySymbol}${step.amount.toLocaleString('en-IN')}`;
+        }
+        if (typeof step.context?.amount === 'number') {
+            return `${currencySymbol}${step.context.amount.toLocaleString('en-IN')}`;
+        }
+        if (typeof metadata.amount === 'string') {
+            return metadata.amount;
+        }
+        return step.context?.amount as string | undefined ?? step.amount as string | undefined;
+    };
 
     const deriveDisplayAmount = (displayValue?: number, absValue?: number, unit?: string) => {
         if (displayValue !== undefined && displayValue !== null) {
@@ -222,6 +253,7 @@ export const WorkflowVerticalStepsPanel = ({
         <>
             <div className="space-y-0">
                 {steps.map((step, index) => {
+                    const stepAmountDisplay = resolveAmountDisplay(step);
                     const isTriggerStep = step.is_trigger_step || step.step_type === 'trigger';
                     const style = getWorkflowStyle(step.status, step.status_style);
                     const statusLabel = step.status_display || beautifyText(step.status);
@@ -366,11 +398,11 @@ export const WorkflowVerticalStepsPanel = ({
 
                                     {/* SLA Status */}
                                     {step.sla_status && (
-                                        <div className={cn("inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium", getSLAStatusColor(step.sla_status))}>
+                                    <div className={cn("inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium", getSLAStatusColor(step.sla_status))}>
                                             {step.sla_status === 'breached' && <AlertTriangle className="h-3 w-3" />}
                                             {step.sla_status === 'at_risk' && <AlertCircle className="h-3 w-3" />}
                                             {step.sla_status === 'on_track' && <Clock className="h-3 w-3" />}
-                                            SLA: {step.sla_status.replace('_', ' ')}
+                                            {formatTimeLabel('SLA')}: {step.sla_status.replace('_', ' ')}
                                         </div>
                                     )}
 
@@ -405,15 +437,15 @@ export const WorkflowVerticalStepsPanel = ({
                                         )}
 
                                         {/* Amount (if available) */}
-                                        {!isTriggerStep && step.context?.amount && (
-                                            <ListItem label="Amount">
+                                        {!isTriggerStep && stepAmountDisplay && (
+                                            <ListItem label={formatAmountLabel('Amount')}>
                                                 <div className="font-medium text-green-700 dark:text-green-400">
-                                                    ₹{step.context.amount} Cr
+                                                    {stepAmountDisplay}
                                                 </div>
                                             </ListItem>
                                         )}
 
-                                        <ListItem label="Assigned On">
+                                        <ListItem label={formatDateLabel('Assigned On')}>
                                             <div className="space-y-0.5">
                                                 <div>{step.assigned_on_display || '-'}</div>
                                                 {step.assigned_on_relative && (
@@ -453,7 +485,7 @@ export const WorkflowVerticalStepsPanel = ({
                                                 </div>
                                             </ListItem>
                                         ) : !isTriggerStep && step.status === 'completed' && step.completed_at && (
-                                            <ListItem label="Completed On">
+                                            <ListItem label={formatDateLabel('Completed On')}>
                                                 {new Date(step.completed_at).toLocaleString('en-IN', {
                                                     day: '2-digit',
                                                     month: 'short',
@@ -531,14 +563,14 @@ export const WorkflowVerticalStepsPanel = ({
                                                                 return (
                                                                     <>
                                                                         {metadata.required_amount_display && (
-                                                                            <ListItem label="Required Amount">
+                                                                            <ListItem label={formatAmountLabel('Required Amount')}>
                                                                                 <span className="font-medium text-green-700 dark:text-green-400">
                                                                                     {metadata.required_amount_display}
                                                                                 </span>
                                                                             </ListItem>
                                                                         )}
                                                                         {metadata.shortfall_amount_display && (
-                                                                            <ListItem label="Shortfall Amount">
+                                                                            <ListItem label={formatAmountLabel('Shortfall Amount')}>
                                                                                 <span className="font-medium text-red-700 dark:text-red-400">
                                                                                     {metadata.shortfall_amount_display}
                                                                                 </span>

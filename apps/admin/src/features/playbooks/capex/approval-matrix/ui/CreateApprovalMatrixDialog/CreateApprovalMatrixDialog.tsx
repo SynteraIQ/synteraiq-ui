@@ -26,7 +26,7 @@ import { useFetchBusinessRoles } from '@/src/features/platform/business-roles/ap
 import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
 import type { ApprovalLevelData } from '../../model/types';
 import { ApprovalLevelItem } from '../shared/ApprovalLevelItem';
-import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
+import { useApprovalAmountLabels } from '../../hooks/useApprovalAmountLabels';
 
 interface CreateApprovalMatrixDialogProps {
   isOpen: boolean;
@@ -44,7 +44,7 @@ export const CreateApprovalMatrixDialog = ({
   const { playbook } = usePlaybookFromRoute();
   const { data: businessRolesResponse } = useFetchBusinessRoles({ page_size: 100 });
   const businessRoles = businessRolesResponse?.items || [];
-  const currencySymbol = useCurrencySymbol();
+  const { currencySymbol, formatAmountLabel } = useApprovalAmountLabels();
 
   // Form state
   const [matrixName, setMatrixName] = useState('');
@@ -218,7 +218,7 @@ export const CreateApprovalMatrixDialog = ({
             <div className="grid grid-cols-2 gap-3">
               <FormField
                 id="amountMin"
-                label="Min Amount"
+                label={formatAmountLabel('Min Amount')}
                 error={errors.amountMin}
               >
                 <div className="relative">
@@ -236,7 +236,7 @@ export const CreateApprovalMatrixDialog = ({
 
               <FormField
                 id="amountMax"
-                label="Max Amount"
+                label={formatAmountLabel('Max Amount')}
                 optional
                 error={errors.amountMax}
               >

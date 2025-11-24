@@ -25,7 +25,7 @@ import { useUpdateApprovalMatrix } from '../../api/useUpdateApprovalMatrix';
 import { useFetchBusinessRoles } from '@/src/features/platform/business-roles/api/useFetchBusinessRoles';
 import type { ApprovalMatrix, ApprovalLevelData } from '../../model/types';
 import { ApprovalLevelItem } from '../shared/ApprovalLevelItem';
-import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
+import { useApprovalAmountLabels } from '../../hooks/useApprovalAmountLabels';
 
 interface EditApprovalMatrixDialogProps {
   matrix: ApprovalMatrix | null;
@@ -44,7 +44,7 @@ export const EditApprovalMatrixDialog = ({
 
   const { data: businessRolesResponse } = useFetchBusinessRoles({ page_size: 100 });
   const businessRoles = businessRolesResponse?.items || [];
-  const currencySymbol = useCurrencySymbol();
+  const { currencySymbol, formatAmountLabel } = useApprovalAmountLabels();
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -228,7 +228,7 @@ export const EditApprovalMatrixDialog = ({
             <div className="grid grid-cols-2 gap-3">
               <FormField
                 id="amountMin"
-                label="Min Amount"
+                label={formatAmountLabel('Min Amount')}
                 error={errors.amountMin}
               >
                 <div className="relative">
@@ -246,7 +246,7 @@ export const EditApprovalMatrixDialog = ({
 
               <FormField
                 id="amountMax"
-                label="Max Amount"
+                label={formatAmountLabel('Max Amount')}
                 optional
                 error={errors.amountMax}
               >

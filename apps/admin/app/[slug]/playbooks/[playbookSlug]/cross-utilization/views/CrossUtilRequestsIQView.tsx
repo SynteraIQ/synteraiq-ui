@@ -16,12 +16,12 @@ import { CrossUtilStatusBadge } from '@/src/features/playbooks/capex/cross-utili
 import type { CrossUtilizationRequest } from '@/src/features/playbooks/capex/cross-utilization/model/types';
 import { useCrossUtilIQ } from '@/src/features/playbooks/capex/providers/CrossUtilIQContext';
 import { CrossUtilDetailsSidebar } from '../sidebars/CrossUtilDetailsSidebar';
-import { usePlaybookFromRoute } from '@/src/shared/hooks/usePlaybookFromRoute';
-import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
+import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
+import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 import {
   computePercentAllocated,
   formatCrossUtilAmount,
-} from '@/src/features/capex/finance/cross-utilization/utils/amount-utils';
+} from '@/src/features/playbooks/capex/cross-utilization/utils/amount-utils';
 
 export const CrossUtilRequestsIQView = () => {
   const { playbook } = usePlaybookFromRoute();

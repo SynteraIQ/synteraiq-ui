@@ -14,7 +14,7 @@ import { Check, X, Pause, FileText, Info } from 'lucide-react';
 import { downloadProposalAttachments } from '@/src/features/playbooks/capex/proposals/utils/proposal-download-utils';
 import { useRouter, useSearchParams, useParams } from 'next/navigation';
 import React, { useState, useMemo, useCallback } from 'react';
-import { useCurrencySymbol } from "@/src/shared/hooks/useAccountSettings";
+import { useCurrencySymbol } from "@/src/features/platform/account/hooks/useAccountSettings";
 
 interface ApprovalsListProps {
   approvals?: Approval[];

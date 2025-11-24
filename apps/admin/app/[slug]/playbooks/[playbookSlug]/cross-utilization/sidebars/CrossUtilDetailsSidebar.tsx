@@ -3,11 +3,11 @@
 import { CrossUtilStatusBadge } from '@/src/features/playbooks/capex/cross-utilization/ui/CrossUtilStatusBadge/CrossUtilStatusBadge';
 import { useCrossUtilIQ } from '@/src/features/playbooks/capex/providers/CrossUtilIQContext';
 import { useRouter, useParams } from 'next/navigation';
-import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
+import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 import {
   computePercentAllocated,
   formatCrossUtilAmount,
-} from '@/src/features/capex/finance/cross-utilization/utils/amount-utils';
+} from '@/src/features/playbooks/capex/cross-utilization/utils/amount-utils';
 
 export function CrossUtilDetailsSidebar() {
   const { selectedRequest } = useCrossUtilIQ();

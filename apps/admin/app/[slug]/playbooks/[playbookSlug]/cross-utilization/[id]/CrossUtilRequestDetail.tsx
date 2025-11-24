@@ -17,20 +17,20 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
-import { useRequiredSlug } from '@/src/shared/providers/SlugContext';
-import { useFetchCrossUtilRequest } from '@/src/features/capex/finance/cross-utilization/api/useFetchCrossUtilRequest';
-import { useTransferBudget } from '@/src/features/capex/finance/cross-utilization/api/useTransferBudget';
-import { useAllocateFromProjects } from '@/src/features/capex/finance/cross-utilization/api/useAllocateFromProjects';
-import { CrossUtilStatusBadge } from '@/src/features/capex/finance/cross-utilization/ui/CrossUtilStatusBadge/CrossUtilStatusBadge';
-import { CrossUtilTimeline } from '@/src/features/capex/finance/cross-utilization/ui/CrossUtilTimeline/CrossUtilTimeline';
-import { AllocateBudgetsDialog } from '@/src/features/capex/finance/cross-utilization/ui/AllocateBudgetsDialog/AllocateBudgetsDialog';
-import { ProjectAllocationForm } from '@/src/features/capex/finance/cross-utilization/ui/ProjectAllocationForm';
-import type { CrossUtilizationAllocation } from '@/src/features/capex/finance/cross-utilization/model/types';
-import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
+import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';
+import { useFetchCrossUtilRequest } from '@/src/features/playbooks/capex/cross-utilization/api/useFetchCrossUtilRequest';
+import { useTransferBudget } from '@/src/features/playbooks/capex/cross-utilization/api/useTransferBudget';
+import { useAllocateFromProjects } from '@/src/features/playbooks/capex/cross-utilization/api/useAllocateFromProjects';
+import { CrossUtilStatusBadge } from '@/src/features/playbooks/capex/cross-utilization/ui/CrossUtilStatusBadge/CrossUtilStatusBadge';
+import { CrossUtilTimeline } from '@/src/features/playbooks/capex/cross-utilization/ui/CrossUtilTimeline/CrossUtilTimeline';
+import { AllocateBudgetsDialog } from '@/src/features/playbooks/capex/cross-utilization/ui/AllocateBudgetsDialog/AllocateBudgetsDialog';
+import { ProjectAllocationForm } from '@/src/features/playbooks/capex/cross-utilization/ui/ProjectAllocationForm';
+import type { CrossUtilizationAllocation } from '@/src/features/playbooks/capex/cross-utilization/model/types';
+import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 import {
   computePercentAllocated,
   formatCrossUtilAmount,
-} from '@/src/features/capex/finance/cross-utilization/utils/amount-utils';
+} from '@/src/features/playbooks/capex/cross-utilization/utils/amount-utils';
 
 interface CrossUtilRequestDetailProps {
   requestId: string;

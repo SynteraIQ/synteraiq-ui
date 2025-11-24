@@ -4,14 +4,14 @@ import { useState, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import { Button, Input, Badge } from '@synteraiq/design-system';
 import { Plus, Trash2, AlertCircle, CheckCircle2 } from 'lucide-react';
-import { useFetchProjectsWithBudget } from '@/src/features/capex/proposals/api/useFetchProjectsWithBudget';
-import { useCurrencySymbol, useCurrencyUnit } from '@/src/shared/hooks/useAccountSettings';
+import { useFetchProjectsWithBudget } from '@/src/features/playbooks/capex/proposals/api/useFetchProjectsWithBudget';
+import { useCurrencySymbol, useCurrencyUnit } from '@/src/features/platform/account/hooks/useAccountSettings';
 import {
   formatCrossUtilAmount,
   getDisplayUnitSuffix,
   getUnitMultiplier,
   normalizeDisplayUnit,
-} from '@/src/features/capex/finance/cross-utilization/utils/amount-utils';
+} from '@/src/features/playbooks/capex/cross-utilization/utils/amount-utils';
 
 interface ProjectAllocation {
   aop_project_id: string;

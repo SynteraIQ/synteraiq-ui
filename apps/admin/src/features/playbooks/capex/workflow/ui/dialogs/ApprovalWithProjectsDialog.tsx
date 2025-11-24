@@ -6,7 +6,7 @@
  * which projects to use for budget allocation.
  */
 
-import { CrossUtilAllocationDialog, CrossUtilSelection } from '@/src/features/capex/finance/cross-utilization/ui/CrossUtilAllocationDialog';
+import { CrossUtilAllocationDialog, CrossUtilSelection } from '@/src/features/playbooks/capex/cross-utilization/ui/CrossUtilAllocationDialog';
 
 interface ApprovalWithProjectsDialogProps {
   isOpen: boolean;

@@ -21,7 +21,7 @@ import { useFetchAvailableBudgets } from '../../api/useFetchAvailableBudgets';
 import { useAllocateBudgets } from '../../api/useAllocateBudgets';
 import { BudgetSourceSelector } from '../BudgetSourceSelector/BudgetSourceSelector';
 import type { CrossUtilizationRequest, BudgetAllocation } from '../../model/types';
-import { useCurrencySymbol } from '@/src/shared/hooks/useAccountSettings';
+import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 import { formatCrossUtilAmount } from '../../utils/amount-utils';
 
 interface AllocateBudgetsDialogProps {

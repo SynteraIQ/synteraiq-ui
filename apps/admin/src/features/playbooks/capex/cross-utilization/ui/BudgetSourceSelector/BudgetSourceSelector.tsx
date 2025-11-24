@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { Checkbox, Input, Label } from '@synteraiq/design-system';
 import { DollarSign, Folder, Building2 } from 'lucide-react';
 import type { BudgetAllocation } from '../../model/types';
-import { useCurrencySymbol, useCurrencyUnit } from '@/src/shared/hooks/useAccountSettings';
+import { useCurrencySymbol, useCurrencyUnit } from '@/src/features/platform/account/hooks/useAccountSettings';
 import {
   formatCrossUtilAmount,
   getDisplayUnitSuffix,

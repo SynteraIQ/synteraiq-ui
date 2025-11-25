@@ -4,7 +4,6 @@ import React from 'react';
 import { ArrowLeft, MessageSquare, History, Plus } from 'lucide-react';
 import { IQPanelChatMessages } from './IQPanelChatMessages';
 import { IQPanelChatInput } from './IQPanelChatInput';
-import { IQPanelChatQuickActions } from './IQPanelChatQuickActions';
 import { FloatingChatButton } from './FloatingChatButton';
 import { useIqPanel } from './IqPanelProvider';
 import { Button } from '../../../shared/ui/Button/Button';
@@ -151,7 +150,6 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
                                 <IQPanelChatMessages />
                             </div>
                             <div className="flex flex-col space-y-2 flex-shrink-0 mt-3">
-                                <IQPanelChatQuickActions />
                                 <IQPanelChatInput />
                             </div>
                         </div>

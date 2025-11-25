@@ -1,4 +1,3 @@
-import { useFilteredQuickActions } from '@/src/features/platform/common/hooks/use-filtered-quick-actions';
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
 import { Proposal } from '@/src/features/playbooks/capex/proposals/model/types';
 import { ProposalsList } from '@/src/features/playbooks/capex/proposals/ui/ProposalsList/ProposalsList';
@@ -67,9 +66,6 @@ export const ProposalsListViewComponent = () => {
         });
     };
 
-    // Get rich quick actions for Proposal IQ filtered by permissions
-    const quickActions = useFilteredQuickActions('proposal');
-
     const sidebarTabs = [
         { id: 'insights', label: 'Insights', component: <ProposalInsightsSidebar /> },
         { id: 'workflow', label: 'Workflow', component: <ProposalWorkflowSidebar /> },
@@ -93,7 +89,6 @@ export const ProposalsListViewComponent = () => {
 
     return (
         <PlaybookIQPanelView
-            quickActions={quickActions}
             sidebarTabs={sidebarTabs}
             inputPlaceholder="Ask about proposals, templates, workflows, or get best practices..."
         >

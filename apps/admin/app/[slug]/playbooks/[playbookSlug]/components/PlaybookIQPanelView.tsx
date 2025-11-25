@@ -61,18 +61,9 @@ export const PlaybookIQPanelView = ({ children, ...panelProps }: PlaybookIQPanel
     router.push(path);
   };
 
-  // Determine if we should show sub-tabs based on current route
-  const showBudgetSubTabs = pathname?.startsWith(`${baseHref}/budget`);
-
-  // Define sub-tabs for Budget section
-  const budgetSubTabs: SubNavTab[] = [
-    { id: 'allocations', label: 'Allocations', route: `${baseHref}/budget` },
-    { id: 'movements', label: 'Movements', route: `${baseHref}/budget/movements` },
-  ];
-
   return (
       <IQPanelView {...panelProps}>
-      {/* Horizontal submenu bar */}
+      {/* Horizontal submenu bar - Main playbook navigation */}
       {!isShowingChat && tabs.length > 0 && (
         <PlaybookSubNavWithDropdown
           playbook={playbookInfo}
@@ -83,17 +74,7 @@ export const PlaybookIQPanelView = ({ children, ...panelProps }: PlaybookIQPanel
         />
       )}
 
-      {/* Sub-navigation tabs (e.g., Budget → Allocations/Movements) */}
-      {!isShowingChat && showBudgetSubTabs && (
-        <SubNavTabs
-          tabs={budgetSubTabs}
-          baseRoute={`${baseHref}/budget`}
-          currentPath={pathname}
-          onNavigate={handleNavigate}
-        />
-      )}
-
-      {/* Actual content */}
+      {/* Actual content - IQPanel handles view tabs internally */}
       {children}
     </IQPanelView>
   );

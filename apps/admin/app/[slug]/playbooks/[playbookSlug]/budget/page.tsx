@@ -6,16 +6,27 @@ import { PlaybookRouteProvider } from '@/src/features/platform/playbooks/provide
 import { BudgetView } from './views/BudgetView';
 
 /**
- * Budget Page - Playbook-Based Routing with Sub-Tabs
+ * Budget Page - Chat-Driven Budget Management
  *
  * URL: /{slug}/playbooks/{playbookSlug}/budget
  *
- * Sub-tabs rendered by layout for proper positioning
+ * Common chat session across playbook with context-aware features:
+ * - Main view: Budget allocations spreadsheet
+ * - Chat: Auto-detects budget context and shows budget quick actions
+ * - Chat-only features: Department breakdown, movement history, analytics
+ *
+ * Quick actions shown in chat (auto-detected):
+ * - "Show department budget summary"
+ * - "Budget alerts and warnings"
+ * - "Compare departments"
+ * - "Budget trends"
+ * - "Movement history"
+ * - "Compare fiscal years"
  */
 export default function BudgetPage() {
   const views: IQPanelViewType[] = [
     {
-      id: 'budget',
+      id: 'budget-allocations',
       mainComponent: <BudgetView />,
     },
   ];

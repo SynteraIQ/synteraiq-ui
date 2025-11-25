@@ -42,7 +42,7 @@ interface IQPanelWrapperProps {
     quickActions?: QuickAction[];
 }
 
-export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeContext, mode = 'default', quickActions = [] }: IQPanelWrapperProps) => {
+export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeContext, mode = 'default', quickActions: propQuickActions = [] }: IQPanelWrapperProps) => {
     // Chat session tracking state
     const [currentChatSessionId, setCurrentChatSessionId] = useState<string | null>(null);
     const renderDynamicSchema = useCallback((
@@ -573,6 +573,8 @@ Document Reference: PROP-${Date.now()}`
         // Override agent type for specific pages
         if (pathname.includes('/aop')) {
             agentType = 'aop';
+        } else if (pathname.includes('/budget')) {
+            agentType = 'budget';
         } else if (pathname.includes('/proposals')) {
             agentType = 'proposals';
         } else if (pathname.includes('/projects')) {

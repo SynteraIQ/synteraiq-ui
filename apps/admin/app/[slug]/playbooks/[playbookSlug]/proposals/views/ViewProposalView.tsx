@@ -18,13 +18,11 @@ import { useIqPanel } from '@synteraiq/design-system';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
-import { useFilteredQuickActions } from '@/src/features/platform/common/hooks/use-filtered-quick-actions';
 
 export function ViewProposalView() {
   const params = useParams();
   const playbookSlug = params?.playbookSlug as string || 'capex';
   const { viewProps, updateActiveView } = useIqPanel();
-  const quickActions = useFilteredQuickActions('proposal');
 
   // Get proposalId from viewProps
   const proposalId = viewProps?.proposalId;
@@ -63,7 +61,7 @@ export function ViewProposalView() {
 
   if (isLoading) {
     return (
-      <PlaybookIQPanelView quickActions={quickActions}>
+      <PlaybookIQPanelView>
         <div className="flex items-center justify-center h-full">
           <div className="text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
@@ -76,7 +74,7 @@ export function ViewProposalView() {
 
   if (error || !proposal) {
     return (
-      <PlaybookIQPanelView quickActions={quickActions}>
+      <PlaybookIQPanelView>
         <div className="p-6">
           <Button variant="ghost" size="sm" onClick={handleBack} className="mb-4">
             <ArrowLeft className="h-4 w-4 mr-2" />

@@ -31,7 +31,6 @@ interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMe
   shouldShowSidebarHeader: boolean;
   isShowingChat: boolean;
   showChatEnabled: boolean;
-  quickActions: IQPanelAction[];
   bottomComponent?: React.ReactNode;
   renderDynamicSchema?: DynamicRendererFn;
   dynamicRegistryStatus?: DynamicRendererStatus;
@@ -60,9 +59,7 @@ interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMe
   setShouldShowSidebarHeader: React.Dispatch<React.SetStateAction<boolean>>;
   setViews: React.Dispatch<React.SetStateAction<IQPanelViewType[]>>;
   handleActionExecution: (action: IQPanelAction, wasTriggeredByActionClick?: boolean) => void;
-  setQuickActions: React.Dispatch<React.SetStateAction<IQPanelAction[]>>;
   setSidebarTabs: React.Dispatch<React.SetStateAction<IQPanelSidebarTab[]>>;
-  getMatchedQuickActionFromInput: (input?: string) => IQPanelAction | undefined;
   matchSuggestions: (input?: string) => ChatSuggestion[];
   startChatConversation: (title?: string) => void;
   loadChatConversation: (conversationId: string) => void;
@@ -141,7 +138,6 @@ function IQPanelProviderInner({
   const [viewHistory, setViewHistory] = useState<ViewHistoryEntry[]>([]);
   const [historyIndex, setHistoryIndex] = useState<number>(-1);
 
-  const [quickActions, setQuickActions] = useState<IQPanelAction[]>([]);
   const [sidebarTabs, setSidebarTabs] = useState<IQPanelSidebarTab[]>([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
   const [activeSidebarTab, setActiveSidebarTab] = useState<IQPanelSidebarTab | undefined>(undefined);
@@ -289,63 +285,7 @@ function IQPanelProviderInner({
   const canGoBack = historyIndex > 0;
   const canGoForward = historyIndex < viewHistory.length - 1;
 
-  // Checks if the message matches the quick action
-  const getMatchedQuickActionFromInput = (input?: string): IQPanelAction | undefined => {
-    if (!input) {
-      return undefined;
-    }
-
-    const matchedAction = quickActions?.find((action) => {
-      return checkActionMatchInput(action, input);
-    });
-
-    return matchedAction;
-  };
-
-  const checkActionMatchInput = (action: IQPanelAction, userInput?: string): boolean => {
-    // Check localTriggers if defined
-
-    if (!userInput) {
-      return false;
-    }
-
-
-    // First run a simple string comparison to check if the input matches the action's userPrompt or label
-    const userPrompt = action.userPrompt?.toLowerCase();
-    const label = action.label?.toLowerCase();
-    const formattedInput = userInput?.toLowerCase()?.trim();
-
-    if (userPrompt?.includes(formattedInput) || label?.includes(formattedInput)) {
-      return true;
-    }
-
-    // If no localTriggers were defined at this point, we know it's not a match
-    if (!action.localTriggers) {
-      return false;
-    }
-
-    // Validate localTriggers to see if any match
-    const matchedTrigger = action.localTriggers.some(trigger => {
-      if (trigger.equals !== undefined) {
-        return userInput === trigger.equals;
-      }
-      if (trigger.includes !== undefined) {
-        return userInput.includes(trigger.includes);
-      }
-      if (trigger.validateCondition) {
-        return trigger.validateCondition(userInput);
-      }
-
-
-
-      return false;
-    });
-
-    return matchedTrigger;
-  };
-
   const handleActionExecution = async (action: IQPanelAction, wasTriggeredByActionClick = true) => {
-
     // Handle built-in action types
     if (action.onClick) {
       action.onClick();
@@ -366,19 +306,6 @@ function IQPanelProviderInner({
       return;
     }
 
-    // Mock responses disabled - all actions now go through real API
-    // if (action.mockResponse) {
-    //   setIsShowingChat(true);
-    //   if (wasTriggeredByActionClick) {
-    //     appendMessage(action.userPrompt || action.label, 'user');
-    //   }
-    //   await new Promise(resolve => setTimeout(resolve, 500));
-    //   appendMessage(action.mockResponse, 'bot');
-    //   if (!action.componentToAttach) {
-    //     return;
-    //   }
-    // }
-
     // If there is a component to attach, we append it to the chat
     if (action.componentToAttach) {
       setIsShowingChat(true);
@@ -386,9 +313,6 @@ function IQPanelProviderInner({
       appendMessage((<action.componentToAttach />), 'bot');
       return;
     }
-
-    setIsShowingChat(true);
-    sendMessage(action.userPrompt || action.label);
   };
 
   // Set the first view as active when the views are loaded
@@ -497,8 +421,6 @@ function IQPanelProviderInner({
     sendMessage,
     views,
     inputPlaceholder,
-    quickActions,
-    setQuickActions,
     sidebarTabs,
     setSidebarTabs,
     viewProps,
@@ -519,7 +441,6 @@ function IQPanelProviderInner({
     setIsSidebarOpen,
     setShouldShowSidebarHeader,
     handleActionExecution,
-    getMatchedQuickActionFromInput,
     matchSuggestions: (query) => matchChatSuggestions(query ?? ''),
     SidebarButton,
     LeftSidebarButton,

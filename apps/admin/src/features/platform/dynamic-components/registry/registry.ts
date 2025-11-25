@@ -241,7 +241,7 @@ export const dynamicComponentRegistry: DynamicComponentDefinition[] = [
     type: 'department-budget-summary',
     fileName: 'DepartmentBudgetSummary',
     displayName: 'Department Budget Summary',
-    description: 'Table summarizing department budgets, allocations, and availability',
+    description: 'Table summarizing department budgets, allocations, and availability. Supports both list and chat contexts via enableRowChat prop.',
     propsSchema: {
       type: 'object',
       required: ['data'],
@@ -252,6 +252,7 @@ export const dynamicComponentRegistry: DynamicComponentDefinition[] = [
             type: 'object',
             required: ['department_name', 'total_budget', 'allocated_amount', 'reserved', 'available_budget', 'allocation_count'],
             properties: {
+              department_id: { type: 'string' },
               department_name: { type: 'string' },
               total_budget: { type: 'number' },
               total_budget_display: { type: 'string' },
@@ -261,6 +262,7 @@ export const dynamicComponentRegistry: DynamicComponentDefinition[] = [
               reserved_display: { type: 'string' },
               available_budget: { type: 'number' },
               available_display: { type: 'string' },
+              utilization_percentage: { type: 'number' },
               allocation_count: { type: 'number' },
             },
             additionalProperties: false,
@@ -270,12 +272,29 @@ export const dynamicComponentRegistry: DynamicComponentDefinition[] = [
           type: 'object',
           properties: {
             total_budget: { type: 'number' },
+            total_budget_display: { type: 'string' },
             total_allocated: { type: 'number' },
+            total_allocated_display: { type: 'string' },
             total_reserved: { type: 'number' },
+            total_reserved_display: { type: 'string' },
             total_available: { type: 'number' },
+            total_available_display: { type: 'string' },
             currency: { type: 'string' },
           },
           additionalProperties: false,
+        },
+        enableRowChat: {
+          type: 'boolean',
+          description: 'Enable chat column for row-level interactions (true for chat context, false for list pages)'
+        },
+        pagination: {
+          type: 'object',
+          properties: {
+            page: { type: 'number' },
+            pageSize: { type: 'number' },
+            total: { type: 'number' },
+          },
+          description: 'Pagination config for list pages (omit for chat context)'
         },
       },
     },

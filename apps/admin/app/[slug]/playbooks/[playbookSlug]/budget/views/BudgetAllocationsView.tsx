@@ -332,11 +332,15 @@ export function BudgetAllocationsView() {
             label: 'Project Name',
             sortable: true,
             sortKey: 'project_name',
-            render: (budget) => (
-              <div className="text-sm text-foreground">
-                {budget.project_name || '—'}
-              </div>
-            ),
+            render: (budget) => {
+              const name = budget.project_name || '—';
+              const truncated = name.length > 15 ? `${name.substring(0, 15)}...` : name;
+              return (
+                <div className="text-sm text-foreground" title={name}>
+                  {truncated}
+                </div>
+              );
+            },
           },
           {
             key: 'department_name',

@@ -8,18 +8,29 @@
 
 export interface ApprovalLevelData {
   level: number;
-  business_role_code: string;
+  business_role_id: string;
+  business_role_code?: string;
+  name?: string;
+  description?: string;
   sla_hours?: number | null;
   can_delegate?: boolean;
-  is_parallel?: boolean;
-  // Cross-utilization workflow fields
-  name?: string;
-  step_type?: string;
   resolver?: string;
   when?: string;
-  can_edit_allocations?: boolean;  // Allow editing project allocations (cross-util only)
-  description?: string;
-  note?: string;
+  approval_requirement?: 'any' | 'all';
+  // can_edit_allocations removed - auto-determined by backend based on resolver='source' and level=0
+}
+
+export type ApprovalMatrixCategory = 'budgeted' | 'unbudgeted';
+
+export interface ApprovalMatrixConditions {
+  amount_min: number;
+  amount_max?: number | null;
+  category: ApprovalMatrixCategory;
+  requires_cross_util?: boolean;
+  cross_util_type?: 'internal' | 'external';
+  department_id?: string | null;
+  priority?: string | null;
+  [key: string]: any; // Allow backend extensions during transition
 }
 
 // ========== Approval Matrix ==========
@@ -31,7 +42,7 @@ export interface ApprovalMatrix {
   playbook_id?: string | null;
   name: string;
   description?: string | null;
-  conditions: Record<string, any>;
+  conditions: ApprovalMatrixConditions;
   approval_levels: ApprovalLevelData[];  // JSON array - no FK!
   priority: number;
   is_active: boolean;
@@ -46,7 +57,7 @@ export interface ApprovalMatrixCreateRequest {
   description?: string | null;
   workspace_id?: string | null;
   playbook_id?: string | null;
-  conditions: Record<string, any>;
+  conditions: ApprovalMatrixConditions;
   approval_levels: ApprovalLevelData[];
   priority?: number;
   is_active?: boolean;
@@ -55,7 +66,7 @@ export interface ApprovalMatrixCreateRequest {
 export interface ApprovalMatrixUpdateRequest {
   name?: string;
   description?: string | null;
-  conditions?: Record<string, any>;
+  conditions?: ApprovalMatrixConditions;
   approval_levels?: ApprovalLevelData[];
   priority?: number;
   is_active?: boolean;

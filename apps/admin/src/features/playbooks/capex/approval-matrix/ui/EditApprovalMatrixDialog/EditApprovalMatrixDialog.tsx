@@ -18,13 +18,14 @@ import {
   Select,
   FormField,
   FormSection,
-  RadioGroupField
+  RadioGroupField,
+  Checkbox,
 } from '@synteraiq/design-system';
 import { Plus } from 'lucide-react';
 import { useUpdateApprovalMatrix } from '../../api/useUpdateApprovalMatrix';
 import { useFetchBusinessRoles } from '@/src/features/platform/business-roles/api/useFetchBusinessRoles';
 import { useAmountFieldLabels } from '@/src/hooks/useAmountFieldLabels';
-import type { ApprovalMatrix, ApprovalLevelData } from '../../model/types';
+import type { ApprovalMatrix, ApprovalLevelData, ApprovalMatrixConditions } from '../../model/types';
 import { ApprovalLevelItem } from '../shared/ApprovalLevelItem';
 
 interface EditApprovalMatrixDialogProps {
@@ -48,9 +49,10 @@ export const EditApprovalMatrixDialog = ({
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [amountMin, setAmountMin] = useState('');
+  const [amountMin, setAmountMin] = useState('0');
   const [amountMax, setAmountMax] = useState('');
-  const [category, setCategory] = useState<'budgeted' | 'unbudgeted' | 'cross_util'>('budgeted');
+  const [category, setCategory] = useState<'budgeted' | 'unbudgeted'>('budgeted');
+  const [requiresCrossUtil, setRequiresCrossUtil] = useState(false);
   const [approvalLevels, setApprovalLevels] = useState<ApprovalLevelData[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -66,22 +68,36 @@ export const EditApprovalMatrixDialog = ({
       setAmountMin(conditions.amount_min?.toString() || '0');
       setAmountMax(conditions.amount_max?.toString() || '');
 
-      // Determine category from conditions
-      if (conditions.workflow_type === 'cross_utilization') {
-        setCategory('cross_util');
-      } else {
-        setCategory(conditions.is_budgeted ? 'budgeted' : 'unbudgeted');
-      }
+      // Determine category from conditions with backward compatibility
+      const derivedCategory =
+        (conditions.category as 'budgeted' | 'unbudgeted') ??
+        (conditions.is_budgeted ? 'budgeted' : 'unbudgeted');
+      setCategory(derivedCategory || 'budgeted');
+      setRequiresCrossUtil(Boolean(conditions.requires_cross_util));
 
       setApprovalLevels(matrix.approval_levels || []);
     }
   }, [matrix]);
 
+  useEffect(() => {
+    if (!matrix || !businessRoles.length) return;
+    setApprovalLevels((prev) =>
+      prev.map((level) => {
+        if (level.business_role_id || !level.business_role_code) {
+          return level;
+        }
+        const match = businessRoles.find((role) => role.code === level.business_role_code);
+        if (!match) return level;
+        return { ...level, business_role_id: match.id };
+      })
+    );
+  }, [businessRoles, matrix]);
+
   const addLevel = () => {
     const nextLevel = approvalLevels.length + 1;
     setApprovalLevels([
       ...approvalLevels,
-      { level: nextLevel, business_role_code: '', sla_hours: 24, can_delegate: false }
+      { level: nextLevel, business_role_id: '', business_role_code: '', sla_hours: 24, can_delegate: false }
     ]);
   };
 
@@ -95,9 +111,11 @@ export const EditApprovalMatrixDialog = ({
   };
 
   const updateLevel = (index: number, field: keyof ApprovalLevelData, value: any) => {
-    const newLevels = [...approvalLevels];
-    newLevels[index] = { ...newLevels[index], [field]: value };
-    setApprovalLevels(newLevels);
+    setApprovalLevels((prevLevels) => {
+      const newLevels = [...prevLevels];
+      newLevels[index] = { ...newLevels[index], [field]: value };
+      return newLevels;
+    });
   };
 
   const validate = (): boolean => {
@@ -110,8 +128,8 @@ export const EditApprovalMatrixDialog = ({
     }
 
     approvalLevels.forEach((level, index) => {
-      if (!level.business_role_code) {
-        newErrors[`level_${index}`] = 'Required';
+      if (!level.business_role_id) {
+        newErrors[`level_${index}`] = 'Select a business role';
       }
     });
 
@@ -123,19 +141,19 @@ export const EditApprovalMatrixDialog = ({
     if (!matrix || !validate()) return;
 
     try {
-      const conditions: Record<string, any> = {
+      const conditions: ApprovalMatrixConditions = {
         amount_min: parseFloat(amountMin),
+        category,
       };
-
-      // Set category-specific conditions
-      if (category === 'cross_util') {
-        conditions.workflow_type = 'cross_utilization';
-      } else {
-        conditions.is_budgeted = category === 'budgeted';
-      }
 
       if (amountMax) {
         conditions.amount_max = parseFloat(amountMax);
+      }
+
+      if (category === 'budgeted') {
+        conditions.requires_cross_util = requiresCrossUtil;
+      } else {
+        delete conditions.requires_cross_util;
       }
 
       await updateMutation.mutateAsync({
@@ -207,20 +225,35 @@ export const EditApprovalMatrixDialog = ({
             </FormField>
           </FormSection>
 
-          {/* Workflow Type */}
-          <FormSection title="Workflow Type">
+          {/* Type */}
+          <FormSection title="Type">
             <RadioGroupField
               name="category"
               value={category}
-              onValueChange={(value) => setCategory(value as 'budgeted' | 'unbudgeted' | 'cross_util')}
+              onValueChange={(value) => {
+                setCategory(value as 'budgeted' | 'unbudgeted');
+                setRequiresCrossUtil(false);
+              }}
               options={[
                 { value: 'budgeted', label: 'Budgeted' },
                 { value: 'unbudgeted', label: 'Unbudgeted' },
-                { value: 'cross_util', label: 'Cross-Utilization' },
               ]}
               direction="horizontal"
               required
             />
+            {category === 'budgeted' && (
+              <div className="flex items-center gap-2 pt-2">
+                <Checkbox
+                  id="editRequiresCrossUtil"
+                  checked={requiresCrossUtil}
+                  onCheckedChange={(checked) => setRequiresCrossUtil(Boolean(checked))}
+                  className="h-4 w-4"
+                />
+                <label htmlFor="editRequiresCrossUtil" className="text-xs text-muted-foreground">
+                  Applies only when cross-utilization is enabled
+                </label>
+              </div>
+            )}
           </FormSection>
 
           {/* Conditions */}

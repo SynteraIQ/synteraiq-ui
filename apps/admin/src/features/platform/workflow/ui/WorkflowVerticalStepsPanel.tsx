@@ -15,7 +15,6 @@ import { buildFormattedWorkflowSteps } from "../utils/step-utils";
 import { getWorkflowStyle } from "../utils/style";
 import { WorkflowBadge } from "./WorkflowBadge";
 import { useAmountFieldLabels } from "@/src/hooks/useAmountFieldLabels";
-import { useDateFieldLabel } from "@/src/hooks/useDateFieldLabel";
 import { useTimeFieldLabel } from "@/src/hooks/useTimeFieldLabel";
 
 const DISPLAY_UNIT_LAKHS = ['L', 'LAC', 'LACS', 'LAKHS', 'LAKH'];
@@ -62,7 +61,6 @@ export const WorkflowVerticalStepsPanel = ({
     const router = useRouter();
     const currencySymbol = useCurrencySymbol();
     const { formatAmountLabel } = useAmountFieldLabels();
-    const { formatDateLabel } = useDateFieldLabel();
     const { formatTimeLabel } = useTimeFieldLabel();
     const { data: workflowResponse, isLoading, error } = useFetchWorkflowSteps(workflowInstanceId);
 
@@ -218,15 +216,10 @@ export const WorkflowVerticalStepsPanel = ({
         }
 
         return (
-            <div className="flex flex-col">
-
-                <p className="text-xs font-medium text-muted-foreground">
-                    {label}
-                </p>
-                <div className="text-xs">
-                    {safeChildren || '-'}
-                </div>
-            </div>
+            <span className="text-xs inline-flex items-center gap-1 whitespace-nowrap">
+                <span className="text-muted-foreground">{label}:</span>
+                <span className="font-medium">{safeChildren || '-'}</span>
+            </span>
         );
     }
 
@@ -251,17 +244,22 @@ export const WorkflowVerticalStepsPanel = ({
 
     return (
         <>
+            {/* Steps Container */}
             <div className="space-y-0">
                 {steps.map((step, index) => {
                     const stepAmountDisplay = resolveAmountDisplay(step);
                     const isTriggerStep = step.is_trigger_step || step.step_type === 'trigger';
                     const style = getWorkflowStyle(step.status, step.status_style);
-                    const statusLabel = step.status_display || beautifyText(step.status);
                     const connectorColor = style.dot ?? style.bg;
                     const stepTitle = isTriggerStep ? 'Proposal Submitted' : (step.step_name || 'Workflow Step');
                     const submittedByName = step.submitted_by_name || workflowResponse?.submitter_name;
                     const submittedAtDisplay = step.submitted_at_display || step.completed_at_display || step.assigned_on_display;
-                    const submittedAtRelative = step.submitted_at_relative || step.completed_at_relative || step.assigned_on_relative;
+                    const assignedToDisplay = step.assignment?.type === 'business_role'
+                        ? step.assignment?.role_name || step.assignment?.role_code || step.assigned_to
+                        : step.assigned_to;
+                    const isPlaceholderChain = Boolean(step.context?.metadata?.placeholder);
+                    const placeholderPhase = step.context?.metadata?.phase;
+                    const placeholderReason = step.context?.metadata?.reason;
 
                     return (
                         <div key={index} className="relative">
@@ -285,18 +283,11 @@ export const WorkflowVerticalStepsPanel = ({
 
                                 {/* Content */}
                                 <div className="flex-1 min-w-0 space-y-2">
-                                    {/* Step Name and Status */}
+                                    {/* Step Name */}
                                     <div className="flex items-start justify-between">
-                                        <div className="flex-1 flex items-center gap-2">
-                                            <p className="text-md font-medium text-foreground">
-                                                {stepTitle}
-                                            </p>
-                                            {statusLabel && (
-                                                <Badge className={cn("text-xs border-none", style.bg, style.textColor)}>
-                                                    {statusLabel}
-                                                </Badge>
-                                            )}
-                                        </div>
+                                        <p className="text-md font-medium text-foreground">
+                                            {stepTitle}
+                                        </p>
 
                                         {/* Due Date and Overdue Indicator */}
                                         {step.due_date && (
@@ -316,22 +307,28 @@ export const WorkflowVerticalStepsPanel = ({
                                         )}
                                     </div>
 
+                                    {isPlaceholderChain && (
+                                        <div className="text-xs text-muted-foreground">
+                                            {placeholderPhase && (
+                                                <span className="font-medium">
+                                                    {beautifyText(placeholderPhase)}
+                                                </span>
+                                            )}
+                                            {placeholderReason && (
+                                                <span className={placeholderPhase ? "ml-2" : ""}>
+                                                    {placeholderReason}
+                                                </span>
+                                            )}
+                                        </div>
+                                    )}
+
                                     {/* Key Step Information */}
-                                    <div className="grid grid-cols-2 gap-2 text-xs">
+                                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
                                         {isTriggerStep ? (
                                             <>
-                                                <ListItem label="Submitted By">
-                                                    <span className="font-medium">{submittedByName || '-'}</span>
-                                                </ListItem>
+                                               
                                                 <ListItem label="Submitted On">
-                                                    <div className="space-y-0.5">
-                                                        <div>{submittedAtDisplay || '-'}</div>
-                                                        {submittedAtRelative && (
-                                                            <div className="text-[10px] text-muted-foreground/70">
-                                                                {submittedAtRelative}
-                                                            </div>
-                                                        )}
-                                                    </div>
+                                                    {submittedAtDisplay || '-'}
                                                 </ListItem>
                                             </>
                                         ) : (
@@ -350,9 +347,9 @@ export const WorkflowVerticalStepsPanel = ({
                                                 )}
 
                                                 {/* 2. Assigned To */}
-                                                {step.assigned_to && (
+                                                {assignedToDisplay && (
                                                     <ListItem label="Assigned To">
-                                                        <span className="font-medium">{step.assigned_to}</span>
+                                                        <span className="font-medium">{assignedToDisplay}</span>
                                                     </ListItem>
                                                 )}
 
@@ -406,7 +403,7 @@ export const WorkflowVerticalStepsPanel = ({
                                         </div>
                                     )}
 
-                                    <div className="flex grid grid-cols-1 xl:grid-cols-2 gap-2">
+                                    <div className="flex flex-wrap gap-x-4 gap-y-1">
                                         {/* Assigned To - Show who this step is assigned to */}
                                         {!isTriggerStep && step.status === 'pending' && step.context?.assigned_to_names && (
                                             <ListItem label="Assigned To">
@@ -445,56 +442,26 @@ export const WorkflowVerticalStepsPanel = ({
                                             </ListItem>
                                         )}
 
-                                        <ListItem label={formatDateLabel('Assigned On')}>
-                                            <div className="space-y-0.5">
-                                                <div>{step.assigned_on_display || '-'}</div>
-                                                {step.assigned_on_relative && (
-                                                    <div className="text-[10px] text-muted-foreground/70">
-                                                        {step.assigned_on_relative}
-                                                    </div>
-                                                )}
-                                            </div>
+                                        <ListItem label="Assigned On">
+                                            {step.assigned_on_display || '-'}
                                         </ListItem>
 
                                         {/* Enhanced Completed/Approved By Info */}
                                         {!isTriggerStep && step.status === 'completed' && step.completed_by_name ? (
                                             <ListItem label="Approved By">
-                                                <div className="flex items-center gap-1">
-                                                    <UserCheck className="h-3 w-3 text-green-600" />
-                                                    <div className="space-y-0.5">
-                                                        <div>{step.completed_by_name}</div>
-                                                        {step.completed_at && (
-                                                            <div className="text-[10px] text-muted-foreground/70">
-                                                                {new Date(step.completed_at).toLocaleString('en-IN', {
-                                                                    day: '2-digit',
-                                                                    month: 'short',
-                                                                    year: 'numeric',
-                                                                    hour: '2-digit',
-                                                                    minute: '2-digit'
-                                                                })}
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                </div>
+                                                <span className="flex items-center gap-1">
+                                                    <UserCheck className="h-3 w-3 text-green-600 flex-shrink-0" />
+                                                    <span>{step.completed_by_name}</span>
+                                                </span>
                                             </ListItem>
                                         ) : !isTriggerStep && step.status === 'completed' && step.approved_by ? (
                                             <ListItem label="Approved By">
-                                                <div className="flex items-center gap-1">
-                                                    <UserCheck className="h-3 w-3 text-green-600" />
+                                                <span className="flex items-center gap-1">
+                                                    <UserCheck className="h-3 w-3 text-green-600 flex-shrink-0" />
                                                     <span>{extractStringField(step.approved_by)}</span>
-                                                </div>
+                                                </span>
                                             </ListItem>
-                                        ) : !isTriggerStep && step.status === 'completed' && step.completed_at && (
-                                            <ListItem label={formatDateLabel('Completed On')}>
-                                                {new Date(step.completed_at).toLocaleString('en-IN', {
-                                                    day: '2-digit',
-                                                    month: 'short',
-                                                    year: 'numeric',
-                                                    hour: '2-digit',
-                                                    minute: '2-digit'
-                                                })}
-                                            </ListItem>
-                                        )}
+                                        ) : null}
 
                                         {/* Days Pending for active steps */}
                                         {!isTriggerStep && step.status === 'pending' && step.days_pending !== undefined && step.days_pending > 0 && (

@@ -21,6 +21,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator
 } from '@synteraiq/design-system';
+import { toast } from 'sonner';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { Edit, Trash2, MoreVertical } from 'lucide-react';
 import { useFetchApprovalMatrices } from '@/src/features/playbooks/capex/approval-matrix/api/useFetchApprovalMatrices';
@@ -157,19 +158,24 @@ export const ApprovalMatricesIQViewComponent = () => {
         const cond = matrix.conditions;
         const amountMin = cond.amount_min ? formatAmountWithUnit(Number(cond.amount_min)) : `0 ${getCurrencyUnitSuffix()}`.trim();
         const amountMax = cond.amount_max ? formatAmountWithUnit(Number(cond.amount_max)) : '∞';
+        const category =
+          (cond.category as 'budgeted' | 'unbudgeted' | undefined) ??
+          (cond.is_budgeted !== undefined ? (cond.is_budgeted ? 'budgeted' : 'unbudgeted') : undefined);
+        const requiresCrossUtil = Boolean(cond.requires_cross_util);
 
         return (
           <div className="space-y-1">
             <div className="flex items-center gap-1.5">
               <span className="font-mono text-xs text-muted-foreground">{amountMin} - {amountMax}</span>
             </div>
-            {cond.workflow_type === 'cross_utilization' ? (
+            {category && (
+              <Badge variant="outline" className="text-xs">
+                {category === 'budgeted' ? 'Budgeted' : 'Unbudgeted'}
+              </Badge>
+            )}
+            {category === 'budgeted' && requiresCrossUtil && (
               <Badge variant="default" className="text-xs bg-purple-100 text-purple-700 hover:bg-purple-100">
                 Cross-Utilization
-              </Badge>
-            ) : cond.is_budgeted !== undefined && (
-              <Badge variant="outline" className="text-xs">
-                {cond.is_budgeted ? 'Budgeted' : 'Unbudgeted'}
               </Badge>
             )}
           </div>
@@ -183,7 +189,7 @@ export const ApprovalMatricesIQViewComponent = () => {
         const levels = matrix.approval_levels || [];
         if (levels.length === 0) return <span className="text-xs text-muted-foreground">No approvers defined</span>;
 
-        const isCrossUtil = matrix.conditions.workflow_type === 'cross_utilization';
+        const isCrossUtil = Boolean(matrix.conditions.requires_cross_util);
 
         const levelNames = levels
           .sort((a, b) => a.level - b.level)
@@ -192,10 +198,11 @@ export const ApprovalMatricesIQViewComponent = () => {
               return l.business_role_code;
             }
             // For cross-util, show role + resolver
-            const resolverLabel = l.resolver === 'requesting_department' ? 'Source'
-              : l.resolver === 'donor_departments' ? 'Donors'
-              : 'Org';
-            return `${l.business_role_code} (${resolverLabel})`;
+            const resolverLabel = l.resolver === 'role' ? ''
+              : l.resolver === 'source' ? ' (Source)'
+              : l.resolver === 'donors' ? ' (Donors)'
+              : ' (Strategic)';
+            return `${l.business_role_code}${resolverLabel}`;
           })
           .join(' → ');
 
@@ -214,9 +221,18 @@ export const ApprovalMatricesIQViewComponent = () => {
   // Handle delete
   const handleDelete = async (matrix: ApprovalMatrix) => {
     if (confirm(`Delete approval chain "${matrix.name}"? This will affect future proposals.`)) {
+      // Only pass workspace slug when the matrix itself is scoped to a workspace.
+      // Account-level matrices must omit the slug so the API deletes them from the global scope.
+      const scopedWorkspaceSlug = matrix.workspace_id ? workspaceSlug : undefined;
+
+      if (matrix.workspace_id && !scopedWorkspaceSlug) {
+        toast.error('Workspace slug missing for scoped approval matrix.');
+        return;
+      }
+
       await deleteMutation.mutateAsync({
         playbookSlug,
-        workspaceSlug,
+        workspaceSlug: scopedWorkspaceSlug,
         id: matrix.id
       });
     }

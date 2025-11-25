@@ -338,7 +338,9 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
             status_semantic: step.status_semantic,
 
             // Assignment info
-            assigned_to: step.assigned_to_name || step.assigned_to_id,
+            assignment_type: step.assignment_type,
+            assignment: step.assignment,
+            assigned_to: step.assigned_to || step.assigned_to_name || step.assigned_to_id,
             assigned_to_name: step.assigned_to_name,
             assigned_to_email: step.assigned_to_email,
             assigned_on: step.assigned_on,

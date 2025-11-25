@@ -2,24 +2,11 @@
 
 import { useMutateSubmitProposal } from "@/src/features/playbooks/capex/proposals/api/useMutateSubmitProposal";
 import { WorkflowVerticalStepsPanel } from '@/src/features/platform/workflow/ui/WorkflowVerticalStepsPanel';
-import { useFetchWorkflowSteps } from '@/src/features/platform/workflow/api/useFetchWorkflowStatus';
 import { showErrorToast } from '@/src/features/platform/common/utils/error-handler';
-import { Badge, Button, StatusBadge } from "@synteraiq/design-system";
-import {
-    ArrowRight,
-    Building2,
-    Calendar,
-    FileText,
-    Hash,
-    Layers,
-    User
-} from 'lucide-react';
+import { Button } from "@synteraiq/design-system";
+import { ArrowRight, FileText } from 'lucide-react';
 import { toast } from "sonner";
-import { ProposalBadge } from "@/src/features/playbooks/capex/proposals/ui/ProposalBadge";
-import { extractWorkflowProgress, extractStringField } from "@/src/features/platform/workflow/utils/workflow-progress-utils";
 import { isApprovalMatrixError, ApprovalMatrixError } from "@/src/features/playbooks/capex/proposals/api/useMutateSubmitProposal";
-import { AlertCircle } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@synteraiq/design-system";
 import { useRouter, useParams } from 'next/navigation';
 
 export interface ProposalWorkflowProps {
@@ -37,9 +24,6 @@ export const ProposalWorkflow = ({ proposal, onProposalChange }: ProposalWorkflo
     const params = useParams();
     const slug = params?.slug as string;
     const playbookSlug = params?.playbookSlug as string;
-
-    // Fetch workflow status to show overall workflow state
-    const { data: workflowData } = useFetchWorkflowSteps(proposal?.workflow_run_id);
 
     // Handle proposal submission
     const handleSubmit = async (proposalId: string) => {
@@ -90,78 +74,23 @@ export const ProposalWorkflow = ({ proposal, onProposalChange }: ProposalWorkflo
             {/* Header */}
             <div className="border-b">
                 {/* Title section */}
-                <div className="p-4">
-                    <div className="flex items-start justify-between">
-                        <h3 className="text-base font-semibold text-foreground">
-                            {proposal.name}
-                        </h3>
-                    </div>
+                <div className="p-4 space-y-2">
+                    <h3 className="text-base font-semibold text-foreground cursor-default" title={proposal.name}>
+                        {proposal.name?.length > 15
+                            ? `${proposal.name.slice(0, 15)}...`
+                            : proposal.name}
+                    </h3>
+
                     {proposal.justification && (
-                        <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                            {proposal.justification}
-                        </p>
+                        <div className="flex items-center gap-2 text-xs">
+                            <span className="text-muted-foreground/70">Justification:</span>
+                            <span className="text-muted-foreground cursor-default" title={proposal.justification}>
+                                {proposal.justification.length > 15
+                                    ? `${proposal.justification.slice(0, 15)}...`
+                                    : proposal.justification}
+                            </span>
+                        </div>
                     )}
-
-                </div>
-
-                {/* Key Information Grid - Use workflow data directly from API */}
-                <div className="px-4 py-3 bg-muted/5 grid grid-cols-2 gap-3 text-xs ">
-                    {/* Requester */}
-                    <div className="flex items-center gap-2">
-                        <User className="h-3.5 w-3.5 text-muted-foreground" />
-                        <div>
-                            <span className="text-muted-foreground">Requester: </span>
-                            <span className="text-foreground font-medium text-xs">
-                                {workflowData?.submitter_name ||
-                                 proposal.requester_name ||
-                                 proposal.submitter_name ||
-                                 'Unknown'}
-                            </span>
-                        </div>
-                    </div>
-
-                    <ProposalBadge proposal={proposal} className="w-fit" />
-
-                    {/* Budget */}
-                    <div className="flex items-center gap-2">
-                        <Hash className="h-3.5 w-3.5 text-muted-foreground" />
-                        <div>
-                            <span className="text-muted-foreground">Budget: </span>
-                            <span className="text-foreground font-semibold text-sm">
-                                {workflowData?.amount_display ||
-                                 proposal.amount_display ||
-                                 '—'}
-                            </span>
-                        </div>
-                    </div>
-
-                    {/* Progress */}
-                    <div className="flex items-center gap-2">
-                        <Layers className="h-3.5 w-3.5 text-muted-foreground" />
-                        <div>
-                            <span className="text-muted-foreground">Progress: </span>
-                            <span className="text-foreground font-medium text-xs">
-                                {workflowData?.progress_display ||
-                                 (workflowData?.current_step_info ?
-                                    `Step ${workflowData.current_step_info.number || 0} of ${workflowData.total_steps || 0}` :
-                                    'Not started'
-                                )}
-                            </span>
-                        </div>
-                    </div>
-
-                    {/* Submitted Date */}
-                    <div className="flex items-center gap-2">
-                        <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
-                        <div>
-                            <span className="text-muted-foreground">Submitted: </span>
-                            <span className="text-foreground font-medium text-xs">
-                                {workflowData?.started_at_display ||
-                                 proposal.submitted_at_display ||
-                                 'Draft'}
-                            </span>
-                        </div>
-                    </div>
                 </div>
 
                 {/* Submit Button for Draft */}
@@ -182,51 +111,7 @@ export const ProposalWorkflow = ({ proposal, onProposalChange }: ProposalWorkflo
 
             {/* Scrollable Content Area */}
             <div className="flex-1 overflow-y-auto p-4">
-                <div className="space-y-4">
-                    {/* Workflow Status Info */}
-                    {workflowData && (
-                        <div className="p-3 rounded-lg border bg-card">
-                            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">Workflow Status</p>
-                            <div className="flex items-center gap-2">
-                                <Badge className={
-                                    workflowData.status === 'running' ? 'bg-blue-100 text-blue-700 border-blue-200' :
-                                    workflowData.status === 'completed' ? 'bg-emerald-100 text-emerald-700 border-emerald-200' :
-                                    workflowData.status === 'failed' ? 'bg-red-100 text-red-700 border-red-200' :
-                                    'bg-muted text-foreground'
-                                }>
-                                    {workflowData.status === 'running' ? 'In Progress' :
-                                     workflowData.status === 'completed' ? 'Completed' :
-                                     workflowData.status === 'failed' ? 'Failed' :
-                                     workflowData.status}
-                                </Badge>
-                                {workflowData.current_step && (
-                                    <span className="text-xs text-muted-foreground">
-                                        • {workflowData.current_step}
-                                    </span>
-                                )}
-                            </div>
-                        </div>
-                    )}
-
-
-                    {/* Current Stage Info - fallback if no workflow data */}
-                    {!workflowData && proposal.workflow_stage && (
-                        <div className="p-3 rounded-lg border bg-card">
-                            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">Current Stage</p>
-                            <p className="text-sm font-semibold text-foreground">
-                                {extractStringField(proposal.workflow_stage)}
-                            </p>
-                        </div>
-                    )}
-
-                    {/* Workflow Steps */}
-                    <div>
-                        <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-                            Approval Workflow
-                        </h4>
-                        <WorkflowVerticalStepsPanel workflowInstanceId={proposal.workflow_run_id} />
-                    </div>
-                </div>
+                <WorkflowVerticalStepsPanel workflowInstanceId={proposal.workflow_run_id} />
             </div>
         </div>
     );

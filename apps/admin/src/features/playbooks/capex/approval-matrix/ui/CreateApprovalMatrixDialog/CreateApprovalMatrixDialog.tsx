@@ -18,14 +18,15 @@ import {
   Select,
   FormField,
   FormSection,
-  RadioGroupField
+  RadioGroupField,
+  Checkbox,
 } from '@synteraiq/design-system';
 import { Plus } from 'lucide-react';
 import { useCreateApprovalMatrix } from '../../api/useCreateApprovalMatrix';
 import { useFetchBusinessRoles } from '@/src/features/platform/business-roles/api/useFetchBusinessRoles';
 import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
 import { useAmountFieldLabels } from '@/src/hooks/useAmountFieldLabels';
-import type { ApprovalLevelData } from '../../model/types';
+import type { ApprovalLevelData, ApprovalMatrixConditions } from '../../model/types';
 import { ApprovalLevelItem } from '../shared/ApprovalLevelItem';
 
 interface CreateApprovalMatrixDialogProps {
@@ -49,11 +50,12 @@ export const CreateApprovalMatrixDialog = ({
   // Form state
   const [matrixName, setMatrixName] = useState('');
   const [matrixDescription, setMatrixDescription] = useState('');
-  const [amountMin, setAmountMin] = useState('');
+  const [amountMin, setAmountMin] = useState('0');
   const [amountMax, setAmountMax] = useState('');
-  const [category, setCategory] = useState<'budgeted' | 'unbudgeted' | 'cross_util'>('budgeted');
+  const [category, setCategory] = useState<'budgeted' | 'unbudgeted'>('budgeted');
+  const [requiresCrossUtil, setRequiresCrossUtil] = useState(false);
   const [approvalLevels, setApprovalLevels] = useState<ApprovalLevelData[]>([
-    { level: 1, business_role_code: '', sla_hours: 24, can_delegate: false }
+    { level: 1, business_role_id: '', business_role_code: '', sla_hours: 24, can_delegate: false }
   ]);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -63,7 +65,7 @@ export const CreateApprovalMatrixDialog = ({
     const nextLevel = approvalLevels.length + 1;
     setApprovalLevels([
       ...approvalLevels,
-      { level: nextLevel, business_role_code: '', sla_hours: 24, can_delegate: false }
+      { level: nextLevel, business_role_id: '', business_role_code: '', sla_hours: 24, can_delegate: false }
     ]);
   };
 
@@ -77,9 +79,11 @@ export const CreateApprovalMatrixDialog = ({
   };
 
   const updateLevel = (index: number, field: keyof ApprovalLevelData, value: any) => {
-    const newLevels = [...approvalLevels];
-    newLevels[index] = { ...newLevels[index], [field]: value };
-    setApprovalLevels(newLevels);
+    setApprovalLevels((prevLevels) => {
+      const newLevels = [...prevLevels];
+      newLevels[index] = { ...newLevels[index], [field]: value };
+      return newLevels;
+    });
   };
 
   const validate = (): boolean => {
@@ -92,8 +96,8 @@ export const CreateApprovalMatrixDialog = ({
     }
 
     approvalLevels.forEach((level, index) => {
-      if (!level.business_role_code) {
-        newErrors[`level_${index}`] = 'Required';
+      if (!level.business_role_id) {
+        newErrors[`level_${index}`] = 'Select a business role';
       }
     });
 
@@ -105,19 +109,19 @@ export const CreateApprovalMatrixDialog = ({
     if (!validate()) return;
 
     try {
-      const conditions: Record<string, any> = {
+      const conditions: ApprovalMatrixConditions = {
         amount_min: parseFloat(amountMin),
+        category,
       };
-
-      // Set category-specific conditions
-      if (category === 'cross_util') {
-        conditions.workflow_type = 'cross_utilization';
-      } else {
-        conditions.is_budgeted = category === 'budgeted';
-      }
 
       if (amountMax) {
         conditions.amount_max = parseFloat(amountMax);
+      }
+
+      if (category === 'budgeted') {
+        conditions.requires_cross_util = requiresCrossUtil;
+      } else {
+        delete conditions.requires_cross_util;
       }
 
       await createMatrixMutation.mutateAsync({
@@ -146,11 +150,12 @@ export const CreateApprovalMatrixDialog = ({
 
     setMatrixName('');
     setMatrixDescription('');
-    setAmountMin('');
+    setAmountMin('0');
     setAmountMax('');
     setCategory('budgeted');
+    setRequiresCrossUtil(false);
     setApprovalLevels([
-      { level: 1, business_role_code: '', sla_hours: 24, can_delegate: false }
+      { level: 1, business_role_id: '', business_role_code: '', sla_hours: 24, can_delegate: false }
     ]);
     setErrors({});
     onClose();
@@ -197,20 +202,35 @@ export const CreateApprovalMatrixDialog = ({
             </FormField>
           </FormSection>
 
-          {/* Workflow Type */}
-          <FormSection title="Workflow Type">
+          {/* Type */}
+          <FormSection title="Type">
             <RadioGroupField
               name="category"
               value={category}
-              onValueChange={(value) => setCategory(value as 'budgeted' | 'unbudgeted' | 'cross_util')}
+              onValueChange={(value) => {
+                setCategory(value as 'budgeted' | 'unbudgeted');
+                setRequiresCrossUtil(false);
+              }}
               options={[
                 { value: 'budgeted', label: 'Budgeted' },
                 { value: 'unbudgeted', label: 'Unbudgeted' },
-                { value: 'cross_util', label: 'Cross-Utilization' },
               ]}
               direction="horizontal"
               required
             />
+            {category === 'budgeted' && (
+              <div className="flex items-center gap-2 pt-2">
+                <Checkbox
+                  id="requiresCrossUtil"
+                  checked={requiresCrossUtil}
+                  onCheckedChange={(checked) => setRequiresCrossUtil(Boolean(checked))}
+                  className="h-4 w-4"
+                />
+                <label htmlFor="requiresCrossUtil" className="text-xs text-muted-foreground">
+                  Applies only when cross-utilization is enabled
+                </label>
+              </div>
+            )}
           </FormSection>
 
           {/* Conditions */}

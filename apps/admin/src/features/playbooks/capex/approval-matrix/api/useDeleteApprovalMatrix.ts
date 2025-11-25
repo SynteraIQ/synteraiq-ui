@@ -27,9 +27,21 @@ export const useDeleteApprovalMatrix = () => {
       }
 
       const url = `/playbooks/${playbookSlug}/approval-matrices/${id}${searchParams.toString() ? '?' + searchParams.toString() : ''}`;
-      await fetchClient(url, {
+      const response = await fetchClient(url, {
         method: 'DELETE',
       });
+
+      if (!response.ok) {
+        let message = 'Failed to delete approval matrix';
+        try {
+          const payload = await response.json();
+          message = payload?.detail || payload?.message || message;
+        } catch {
+          // ignore JSON parse errors
+        }
+        throw new Error(message);
+      }
+
       return { playbookSlug, workspaceSlug };
     },
     onSuccess: ({ playbookSlug, workspaceSlug }) => {

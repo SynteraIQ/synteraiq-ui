@@ -7,9 +7,26 @@
 // ========== Resolvers ==========
 
 export const RESOLVERS = [
-  { value: 'requesting_department', label: 'Source Department', description: 'Department initiating the request' },
-  { value: 'donor_departments', label: 'Donor Departments', description: 'Departments providing budget (determined after allocation)' },
-  { value: 'account', label: 'Organization Level', description: 'Account-wide approvers (SPG, VP, CFO, etc.)' },
+  {
+    value: 'role',
+    label: 'Role-based (Simple)',
+    description: 'Any user with this role (no department context)'
+  },
+  {
+    value: 'source',
+    label: 'Requesting Department',
+    description: "Department making the proposal (e.g., Source HOD)"
+  },
+  {
+    value: 'donors',
+    label: 'Contributing Departments',
+    description: 'Departments providing budget (parallel approval at runtime)'
+  },
+  {
+    value: 'strategic',
+    label: 'Strategic (Central)',
+    description: 'Strategic/central approvers (SPG, VP, EVP, CFO, CEO)'
+  },
 ] as const;
 
 // ========== Execution Conditions ==========

@@ -90,7 +90,6 @@ interface IQPanelProviderProps {
   children: React.ReactNode;
   handleFetch?: (params: {
     message: string;
-    agent_type: string;
     session_id?: string;
     context?: any;
   }) => Promise<any>;

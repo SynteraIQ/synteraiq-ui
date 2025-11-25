@@ -63,7 +63,6 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
 
     const handleFetch = async (params: {
         message: string;
-        agent_type: string;
         session_id?: string;
         context?: any;
         chatContext?: any;
@@ -169,8 +168,8 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
             } else if (chatMode === 'general-chat') {
                 // Use regular chat agent for general chat mode
                 const data = await chatMutation.mutateAsync({
-                    ...params,
-                    agent_type: 'general',
+                    message: params.message,
+                    session_id: params.session_id,
                     context: {
                         ...params.context,
                         mode: 'general-chat',
@@ -289,9 +288,6 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
                 throw error;
             }
         }
-
-        // Determine agent type based on current page
-        let agentType = params.agent_type;
 
         // Handle Proposal Download (with format selection)
         if (pathname.includes('/proposals') &&
@@ -570,27 +566,11 @@ Document Reference: PROP-${Date.now()}`
             };
         }
 
-        // Override agent type for specific pages
-        if (pathname.includes('/aop')) {
-            agentType = 'aop';
-        } else if (pathname.includes('/budget')) {
-            agentType = 'budget';
-        } else if (pathname.includes('/proposals')) {
-            agentType = 'proposals';
-        } else if (pathname.includes('/projects')) {
-            agentType = 'projects';
-        } else if (pathname.includes('/approvals')) {
-            // Use proposals agent for approvals page as well
-            agentType = 'approvals';
-        }
-
+        // Send to unified CapEx chat endpoint - backend auto-detects agent from workspace
         const data = await chatMutation.mutateAsync({
-            ...params,
-            agent_type: agentType,
-            context: {
-                ...params.context,
-                current_module: agentType
-            }
+            message: params.message,
+            session_id: params.session_id,
+            context: params.context
         });
         return data;
     };

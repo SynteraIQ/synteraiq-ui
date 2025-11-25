@@ -28,6 +28,10 @@ import {
   FormProposal,
   ApprovalWorkflowSteps,
   FormApprovalReason,
+  BudgetHealthDashboard,
+  FiscalYearComparison,
+  TopConsumersChart,
+  CategoryDistributionChart,
 } from '@/src/features/playbooks/capex/dynamic-components';
 
 /**
@@ -449,6 +453,70 @@ export const dynamicComponentRegistry: DynamicComponentDefinition[] = [
       },
     },
   },
+  // Budget Analytics components
+  {
+    type: 'budget-health-dashboard',
+    fileName: 'BudgetHealthDashboard',
+    displayName: 'Budget Health Dashboard',
+    description: 'Displays budget health score, alerts, and recommendations',
+    propsSchema: {
+      type: 'object',
+      required: ['status', 'health_score', 'health_grade'],
+      properties: {
+        status: { type: 'object' },
+        health_score: { type: 'number' },
+        health_grade: { type: 'string' },
+        alerts: { type: 'array', items: { type: 'object' } },
+        recommendations: { type: 'array', items: { type: 'string' } },
+      },
+    },
+  },
+  {
+    type: 'fiscal-year-comparison',
+    fileName: 'FiscalYearComparison',
+    displayName: 'Fiscal Year Comparison',
+    description: 'Compare budget allocations across multiple fiscal years',
+    propsSchema: {
+      type: 'object',
+      required: ['data'],
+      properties: {
+        data: { type: 'array', items: { type: 'object' } },
+        totals: { type: 'object' },
+        year_over_year_change: { type: 'object' },
+      },
+    },
+  },
+  {
+    type: 'top-consumers-chart',
+    fileName: 'TopConsumersChart',
+    displayName: 'Top Consumers Chart',
+    description: 'Ranked list of top budget consumers by department or category',
+    propsSchema: {
+      type: 'object',
+      required: ['data', 'metric', 'entity_type'],
+      properties: {
+        data: { type: 'array', items: { type: 'object' } },
+        metric: { type: 'string', enum: ['allocated', 'reserved', 'spent', 'utilization'] },
+        entity_type: { type: 'string', enum: ['department', 'category'] },
+      },
+    },
+  },
+  {
+    type: 'category-distribution-chart',
+    fileName: 'CategoryDistributionChart',
+    displayName: 'Category Distribution Chart',
+    description: 'Pie chart showing budget distribution by spending category',
+    propsSchema: {
+      type: 'object',
+      required: ['data', 'total_budget'],
+      properties: {
+        data: { type: 'array', items: { type: 'object' } },
+        chart_data: { type: 'object' },
+        total_budget: { type: 'number' },
+        total_budget_display: { type: 'string' },
+      },
+    },
+  },
   // Platform components
   {
     type: 'users-table',
@@ -534,6 +602,11 @@ const componentMap: Record<string, React.ComponentType<any>> = {
   'form-proposal': FormProposal,
   'approval-workflow-steps': ApprovalWorkflowSteps,
   'form-approval-reason': FormApprovalReason,
+  // Budget Analytics components
+  'budget-health-dashboard': BudgetHealthDashboard,
+  'fiscal-year-comparison': FiscalYearComparison,
+  'top-consumers-chart': TopConsumersChart,
+  'category-distribution-chart': CategoryDistributionChart,
   // Platform components
   'users-table': UsersTable,
   'roles-table': RolesTable,

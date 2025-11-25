@@ -66,11 +66,13 @@ export const ProposalsListViewComponent = () => {
         });
     };
 
-    const sidebarTabs = [
+    // Memoize sidebarTabs to prevent infinite re-renders
+    // IQPanelView's useEffect depends on sidebarTabs, so creating new array on every render causes loops
+    const sidebarTabs = useMemo(() => [
         { id: 'insights', label: 'Insights', component: <ProposalInsightsSidebar /> },
         { id: 'workflow', label: 'Workflow', component: <ProposalWorkflowSidebar /> },
         { id: 'details', label: 'Proposal', component: <ProposalDetailsSidebar /> },
-    ];
+    ], []);
 
     const handleEditProposal = (proposalId: string) => {
         updateActiveView('edit-proposal', { proposalId });

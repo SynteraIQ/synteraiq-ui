@@ -24,7 +24,7 @@ import {
   X
 } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { toast } from 'sonner';
 
 interface UploadIQViewProps {
@@ -378,14 +378,15 @@ function UploadIQViewComponent({ slug, context: contextProp, basePath }: UploadI
     ];
   }, [context]);
 
-  // Define sidebar tabs
-  const sidebarTabs = [
+  // Memoize sidebarTabs to prevent infinite re-renders
+  // IQPanelView's useEffect depends on sidebarTabs, so creating new array on every render causes loops
+  const sidebarTabs = useMemo(() => [
     {
       id: 'details',
       label: 'Details',
       component: <DocumentDetails />
     }
-  ];
+  ], []);
 
   // Bottom component for custom input area
   const bottomComponent = (

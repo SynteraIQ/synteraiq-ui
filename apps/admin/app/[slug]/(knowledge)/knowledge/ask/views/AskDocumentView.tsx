@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import { HeaderV2, IQPanelView, Card, useIqPanel } from '@synteraiq/design-system';
 import { MessageSquare, FileText, Eye, Download, ZoomIn, ZoomOut } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -108,10 +109,12 @@ export function AskDocumentView({ documentId }: AskDocumentViewProps) {
         </div>
     );
 
-    const sidebarTabs = [
+    // Memoize sidebarTabs to prevent infinite re-renders
+    // IQPanelView's useEffect depends on sidebarTabs, so creating new array on every render causes loops
+    const sidebarTabs = useMemo(() => [
         { id: 'document', label: 'Document', component: <DocumentViewer /> },
         { id: 'history', label: 'History', component: <div>Chat History Sidebar</div> },
-    ];
+    ], []);
 
     return (
         <IQPanelView

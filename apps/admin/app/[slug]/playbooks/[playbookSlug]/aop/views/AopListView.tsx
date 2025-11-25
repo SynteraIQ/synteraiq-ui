@@ -1,6 +1,5 @@
 'use client';
 
-import { QuickAction } from '@/src/features/platform/chat/config/iq-quick-actions';
 import { useMutateUploadAopProject } from '@/src/features/playbooks/capex/aop/api/useMutateUploadAopProject';
 import { AopUploadHistoryList } from '@/src/features/playbooks/capex/aop/ui/AopUploadHistoryList';
 import { useAopIQ } from '@/src/features/playbooks/capex/providers/AopIQContext';
@@ -8,7 +7,7 @@ import { Button, Card, Input, useIqPanel, When } from '@synteraiq/design-system'
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { useParams } from 'next/navigation';
 import { ChartBar, FileText, FileUp, Search, Upload, X } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useRef, useState, useMemo } from 'react';
 import { toast } from 'sonner';
 import { AopDetailsSidebar } from '../sidebars/AopDetailsSidebar';
 import { AopInsightsSidebar } from '../sidebars/AopInsightsSidebar';
@@ -40,34 +39,12 @@ export const AopListViewComponent = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const uploadMutation = useMutateUploadAopProject();
 
-  const handleQuickUploadClick = () => {
-    // Trigger the file input dialog
-    fileInputRef.current?.click();
-
-    // Optionally scroll to the upload section for better visibility
-    const uploadSection = document.getElementById('upload-section');
-    if (uploadSection) {
-      uploadSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  };
-
-  // Get rich quick actions for AOP IQ filtered by permissions with custom upload action
-  const baseQuickActions = useFilteredQuickActions('aop');
-  const quickActions: QuickAction[] = baseQuickActions.map(action => {
-    // Replace the upload action with our custom handler
-    if (action.id === 'upload-aop-data') {
-      return {
-        ...action,
-        onClick: handleQuickUploadClick
-      };
-    }
-    return action;
-  });
-
-  const sidebarTabs = [
+  // Memoize sidebarTabs to prevent infinite re-renders
+  // IQPanelView's useEffect depends on sidebarTabs, so creating new array on every render causes loops
+  const sidebarTabs = useMemo(() => [
     { id: 'insights', label: 'Insights', component: <AopInsightsSidebar /> },
     { id: 'details', label: 'Details', component: <AopDetailsSidebar /> },
-  ];
+  ], []);
 
   const {
     uploadHistory,

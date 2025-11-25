@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useApprovalIQ } from '@/src/features/playbooks/capex/providers/ApprovalIQContext';
 import { ApprovalsList } from '@/src/features/playbooks/capex/approvals/ui/ApprovalsList/ApprovalsList';
 import { useIqPanel } from '@synteraiq/design-system';
@@ -52,16 +53,20 @@ export const ApprovalsListViewComponent = () => {
 
   // Get rich quick actions for Approval IQ filtered by permissions
 
+  // Memoize sidebarTabs to prevent infinite re-renders
+  // IQPanelView's useEffect depends on sidebarTabs, so creating new array on every render causes loops
+  const sidebarTabs = useMemo(() => [
+    { id: 'insights', label: 'Insights', component: <ApprovalInsightsSidebar /> },
+    { id: 'workflow', label: 'Workflow', component: <ApprovalWorkflowSidebar /> },
+    { id: 'details', label: 'Details', component: <ApprovalDetailsSidebar /> },
+  ], []);
+
   return (
     <PlaybookIQPanelView
       inputPlaceholder="Ask about pending approvals, delegation, escalations, or bulk actions..."
-      
+
       isSidebarOpenByDefault={true}
-      sidebarTabs={[
-        { id: 'insights', label: 'Insights', component: <ApprovalInsightsSidebar /> },
-        { id: 'workflow', label: 'Workflow', component: <ApprovalWorkflowSidebar /> },
-        { id: 'details', label: 'Details', component: <ApprovalDetailsSidebar /> },
-      ]}
+      sidebarTabs={sidebarTabs}
     >
       <ApprovalsList
         approvals={approvals}

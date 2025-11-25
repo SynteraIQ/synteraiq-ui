@@ -15,6 +15,12 @@ export { FormProposal } from './FormProposal';
 export { ApprovalWorkflowSteps } from './ApprovalWorkflowSteps';
 export { FormApprovalReason } from './FormApprovalReason';
 
+// Budget Analytics components
+export { BudgetHealthDashboard } from './BudgetHealthDashboard';
+export { FiscalYearComparison } from './FiscalYearComparison';
+export { TopConsumersChart } from './TopConsumersChart';
+export { CategoryDistributionChart } from './CategoryDistributionChart';
+
 // CapEx component types
 export type { DepartmentBudgetSummaryProps } from './DepartmentBudgetSummary';
 export type { AOPProjectStatusSummaryProps } from './AOPProjectStatusSummary';
@@ -25,3 +31,9 @@ export type { ProposalDetailsCardProps } from './ProposalDetailsCard/ProposalDet
 export type { FormProposalProps } from './FormProposal';
 export type { ApprovalWorkflowStepsProps } from './ApprovalWorkflowSteps';
 export type { FormApprovalReasonProps } from './FormApprovalReason';
+
+// Budget Analytics component types
+export type { BudgetHealthDashboardProps, BudgetStatus, BudgetAlert } from './BudgetHealthDashboard';
+export type { FiscalYearComparisonProps, FiscalYearData, FiscalYearTotals, YearOverYearChange } from './FiscalYearComparison';
+export type { TopConsumersChartProps, ConsumerData, MetricType, EntityType } from './TopConsumersChart';
+export type { CategoryDistributionChartProps, CategoryData, ChartData } from './CategoryDistributionChart';

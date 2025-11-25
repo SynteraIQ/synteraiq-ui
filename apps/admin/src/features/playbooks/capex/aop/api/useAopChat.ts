@@ -31,7 +31,6 @@ export const useAopChat = () => {
 
     return chatMutation.mutateAsync({
       message,
-      agent_type: 'aop', // Use AOP-specific agent
       session_id: sessionId,
       context: aopContext
     });

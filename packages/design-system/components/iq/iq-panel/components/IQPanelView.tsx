@@ -30,6 +30,9 @@ export const IQPanelView = ({
     showChat = true,
     bottomComponent,
     className,
+    // Filter out non-DOM props that may be passed from parent components
+    // @ts-expect-error - quickActions may be passed but should not go to DOM
+    quickActions: _quickActions,
     ...props
 }: IQPanelViewProps) => {
     const {

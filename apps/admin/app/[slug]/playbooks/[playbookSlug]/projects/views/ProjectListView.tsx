@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { ProjectList } from '@/src/features/playbooks/capex/projects/ui/ProjectList';
 import { ProjectsSpreadsheetView } from '@/src/features/playbooks/capex/projects/ui/ProjectsSpreadsheetView';
@@ -42,6 +42,13 @@ export const ProjectListViewComponent = () => {
   } = useProjectIQ();
 
   // Get rich quick actions for Project IQ filtered by permissions
+
+  // Memoize sidebarTabs to prevent infinite re-renders
+  // IQPanelView's useEffect depends on sidebarTabs, so creating new array on every render causes loops
+  const sidebarTabs = useMemo(() => [
+    { id: 'insights', label: 'Insights', component: <ProjectInsightsSidebar /> },
+    { id: 'details', label: 'Details', component: <ProjectDetailsTabWrapper /> },
+  ], []);
 
   // Export handler - calls backend export endpoint
   const handleExport = async () => {
@@ -110,11 +117,8 @@ export const ProjectListViewComponent = () => {
   return (
     <PlaybookIQPanelView
       inputPlaceholder="Ask about projects, budgets, timelines, or get insights..."
-       isSidebarOpenByDefault={true}
-      sidebarTabs={[
-        { id: 'insights', label: 'Insights', component: <ProjectInsightsSidebar /> },
-        { id: 'details', label: 'Details', component: <ProjectDetailsTabWrapper /> },
-      ]}
+      isSidebarOpenByDefault={true}
+      sidebarTabs={sidebarTabs}
     >
       {/* Unified Toolbar: Search + View Toggle + Actions */}
       <div className="flex items-center gap-3 mb-4">

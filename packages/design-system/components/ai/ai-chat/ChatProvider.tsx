@@ -12,7 +12,6 @@ interface UseAIChatOptions {
   sessionId?: string;
   handleFetch?: (params: {
     message: string;
-    agent_type: string;
     session_id?: string;
     context?: any;
   }) => Promise<ChatResponse>;
@@ -791,7 +790,6 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
         try {
           data = await handleFetch({
             message: messageText,
-            agent_type: selectedAgent?.mode || 'general',
             session_id: sessionId,
             context: {
               current_page: page_path,
@@ -823,7 +821,6 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
           },
           body: JSON.stringify({
             message: messageText,
-            agent_type: selectedAgent?.mode || 'general',
             session_id: sessionId,
             context: {
               current_page: page_path,
@@ -1073,7 +1070,6 @@ interface ChatProviderProps {
   children: React.ReactNode;
   handleFetch?: (params: {
     message: string;
-    agent_type: string;
     session_id?: string;
     context?: any;
   }) => Promise<ChatResponse>;

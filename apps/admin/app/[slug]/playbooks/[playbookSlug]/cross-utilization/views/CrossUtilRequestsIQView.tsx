@@ -6,7 +6,7 @@
 
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { LinearTable, type LinearTableColumn as Column, useIqPanel } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { DollarSign } from 'lucide-react';
@@ -194,9 +194,11 @@ export const CrossUtilRequestsIQView = () => {
     setIsSidebarOpen(true);
   };
 
-  const sidebarTabs = [
+  // Memoize sidebarTabs to prevent infinite re-renders
+  // IQPanelView's useEffect depends on sidebarTabs, so creating new array on every render causes loops
+  const sidebarTabs = useMemo(() => [
     { id: 'details', label: 'Details', component: <CrossUtilDetailsSidebar /> },
-  ];
+  ], []);
 
   return (
     <PlaybookIQPanelView

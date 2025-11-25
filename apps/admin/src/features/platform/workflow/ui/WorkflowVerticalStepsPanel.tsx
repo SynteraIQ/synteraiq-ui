@@ -6,7 +6,7 @@ import { ApprovalWithProjectsDialog } from "@/src/features/playbooks/capex/workf
 import { useCurrencySymbol } from "@/src/features/platform/account/hooks/useAccountSettings";
 import { extractStringField } from "@/src/features/platform/workflow/utils/workflow-progress-utils";
 import { Badge, Button, Loading, beautifyText, cn } from "@synteraiq/design-system";
-import { AlertCircle, AlertTriangle, CalendarClock, Clock, ExternalLink, Maximize2, Minimize2, UserCheck, XCircle } from "lucide-react";
+import { AlertCircle, AlertTriangle, CalendarClock, Clock, ExternalLink, UserCheck, XCircle } from "lucide-react";
 import { useRouter } from 'next/navigation';
 import React, { useMemo, useState } from "react";
 import { useFetchWorkflowSteps } from "../api/useFetchWorkflowStatus";
@@ -70,9 +70,6 @@ export const WorkflowVerticalStepsPanel = ({
         step: WorkflowStep;
         approval: any;
     } | null>(null);
-    
-    // Fullscreen toggle state
-    const [isFullscreen, setIsFullscreen] = useState(false);
 
     const steps: WorkflowStep[] = useMemo(() => {
         return buildFormattedWorkflowSteps(
@@ -247,42 +244,22 @@ export const WorkflowVerticalStepsPanel = ({
 
     return (
         <>
-            {/* Fullscreen Overlay */}
-            <div className={cn(
-                "transition-all duration-300",
-                isFullscreen && "fixed inset-0 z-50 bg-background p-6 overflow-auto"
-            )}>
-                {/* Header with toggle */}
-                <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-sm font-semibold text-muted-foreground">Workflow Progress</h3>
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setIsFullscreen(!isFullscreen)}
-                        className="h-7 w-7 p-0"
-                    >
-                        {isFullscreen ? (
-                            <Minimize2 className="h-4 w-4" />
-                        ) : (
-                            <Maximize2 className="h-4 w-4" />
-                        )}
-                    </Button>
-                </div>
-
-                {/* Steps Container */}
-                <div className={cn(
-                    "space-y-0",
-                    isFullscreen && "max-w-4xl mx-auto"
-                )}>
+            {/* Steps Container */}
+            <div className="space-y-0">
                 {steps.map((step, index) => {
                     const stepAmountDisplay = resolveAmountDisplay(step);
                     const isTriggerStep = step.is_trigger_step || step.step_type === 'trigger';
                     const style = getWorkflowStyle(step.status, step.status_style);
-                    const statusLabel = step.status_display || beautifyText(step.status);
                     const connectorColor = style.dot ?? style.bg;
                     const stepTitle = isTriggerStep ? 'Proposal Submitted' : (step.step_name || 'Workflow Step');
                     const submittedByName = step.submitted_by_name || workflowResponse?.submitter_name;
                     const submittedAtDisplay = step.submitted_at_display || step.completed_at_display || step.assigned_on_display;
+                    const assignedToDisplay = step.assignment?.type === 'business_role'
+                        ? step.assignment?.role_name || step.assignment?.role_code || step.assigned_to
+                        : step.assigned_to;
+                    const isPlaceholderChain = Boolean(step.context?.metadata?.placeholder);
+                    const placeholderPhase = step.context?.metadata?.phase;
+                    const placeholderReason = step.context?.metadata?.reason;
 
                     return (
                         <div key={index} className="relative">
@@ -306,18 +283,11 @@ export const WorkflowVerticalStepsPanel = ({
 
                                 {/* Content */}
                                 <div className="flex-1 min-w-0 space-y-2">
-                                    {/* Step Name and Status */}
+                                    {/* Step Name */}
                                     <div className="flex items-start justify-between">
-                                        <div className="flex-1 flex items-center gap-2">
-                                            <p className="text-md font-medium text-foreground">
-                                                {stepTitle}
-                                            </p>
-                                            {statusLabel && (
-                                                <Badge className={cn("text-xs border-none", style.bg, style.textColor)}>
-                                                    {statusLabel}
-                                                </Badge>
-                                            )}
-                                        </div>
+                                        <p className="text-md font-medium text-foreground">
+                                            {stepTitle}
+                                        </p>
 
                                         {/* Due Date and Overdue Indicator */}
                                         {step.due_date && (
@@ -336,6 +306,21 @@ export const WorkflowVerticalStepsPanel = ({
                                             </div>
                                         )}
                                     </div>
+
+                                    {isPlaceholderChain && (
+                                        <div className="text-xs text-muted-foreground">
+                                            {placeholderPhase && (
+                                                <span className="font-medium">
+                                                    {beautifyText(placeholderPhase)}
+                                                </span>
+                                            )}
+                                            {placeholderReason && (
+                                                <span className={placeholderPhase ? "ml-2" : ""}>
+                                                    {placeholderReason}
+                                                </span>
+                                            )}
+                                        </div>
+                                    )}
 
                                     {/* Key Step Information */}
                                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
@@ -362,9 +347,9 @@ export const WorkflowVerticalStepsPanel = ({
                                                 )}
 
                                                 {/* 2. Assigned To */}
-                                                {step.assigned_to && (
+                                                {assignedToDisplay && (
                                                     <ListItem label="Assigned To">
-                                                        <span className="font-medium">{step.assigned_to}</span>
+                                                        <span className="font-medium">{assignedToDisplay}</span>
                                                     </ListItem>
                                                 )}
 
@@ -803,7 +788,6 @@ export const WorkflowVerticalStepsPanel = ({
                         </div>
                     )
                 })}
-                </div>
             </div>
 
             {/* Cross-Util Approval Dialog with Project Selection */}

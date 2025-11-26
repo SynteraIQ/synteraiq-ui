@@ -8,6 +8,8 @@ import type { BaseComponentSchema } from '@/src/features/platform/dynamic-compon
 import { DynamicRenderer } from '@/src/features/platform/dynamic-components';
 import { useMutateChatMessage } from '@/src/features/platform/chat/api/useMutateChatMessage';
 import { useMutateAskDocuments, useMutateAskQuestion } from '@/src/features/platform/knowledge/api/useMutateAskQuestion';
+import { fetchChatSessions, deleteChatSession } from '@/src/features/platform/knowledge/api/chat-session-api';
+import { useWorkspaceContext } from '@/src/features/platform/workspace/hooks/useWorkspaceContext';
 import { useHandlePanelNavigation } from './use-handle-panel-navigation';
 import { LeftNav } from '@/src/features/platform/common/ui/LeftNav/LeftNav';
 import { IQPanelProvider } from '@synteraiq/design-system';
@@ -45,6 +47,61 @@ interface IQPanelWrapperProps {
 export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeContext, mode = 'default', quickActions: propQuickActions = [] }: IQPanelWrapperProps) => {
     // Chat session tracking state
     const [currentChatSessionId, setCurrentChatSessionId] = useState<string | null>(null);
+    const { currentWorkspace } = useWorkspaceContext();
+
+    // Backend session callbacks for ChatProvider
+    const handleFetchSessions = useCallback(async () => {
+        if (!currentWorkspace?.id) {
+            return { sessions: [], total: 0 };
+        }
+        try {
+            const response = await fetchChatSessions({
+                workspace_id: currentWorkspace.id,
+                limit: 50,
+                offset: 0,
+            });
+            return {
+                sessions: response.sessions || [],
+                total: response.total || 0,
+            };
+        } catch (error) {
+            console.error('Failed to fetch chat sessions:', error);
+            return { sessions: [], total: 0 };
+        }
+    }, [currentWorkspace?.id]);
+
+    const handleDeleteSession = useCallback(async (sessionId: string) => {
+        try {
+            await deleteChatSession(sessionId);
+        } catch (error) {
+            console.error('Failed to delete chat session:', error);
+            throw error;
+        }
+    }, []);
+
+    const handleClearAllSessions = useCallback(async () => {
+        if (!currentWorkspace?.id) {
+            return;
+        }
+        try {
+            // Fetch all sessions and delete them one by one
+            const response = await fetchChatSessions({
+                workspace_id: currentWorkspace.id,
+                limit: 100,
+                offset: 0,
+            });
+            const sessions = response.sessions || [];
+
+            // Delete all sessions in parallel
+            await Promise.all(
+                sessions.map((session: { id: string }) => deleteChatSession(session.id))
+            );
+        } catch (error) {
+            console.error('Failed to clear all chat sessions:', error);
+            throw error;
+        }
+    }, [currentWorkspace?.id]);
+
     const renderDynamicSchema = useCallback((
         schema: unknown | unknown[],
         options?: { onCallback?: (type: string, message: string) => void },
@@ -627,8 +684,11 @@ Document Reference: PROP-${Date.now()}`
             handleFetch={handleFetch}
             handleOpenContextSession={handleOpenContextSession}
             onNavigate={onNavigate}
-            onNewChat={handleNewChat} // Pass new chat handler to IQ Panel
+            onNewChat={handleNewChat}
             renderDynamicSchema={renderDynamicSchema}
+            onFetchSessions={handleFetchSessions}
+            onDeleteSession={handleDeleteSession}
+            onClearAllSessions={handleClearAllSessions}
         >
             <InnerIQPanel>
                 <div className="flex flex-col h-full">

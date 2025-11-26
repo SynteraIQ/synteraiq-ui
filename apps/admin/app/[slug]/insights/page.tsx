@@ -15,23 +15,8 @@ export default function InsightsPage() {
     },
   ];
 
-  const quickActions = [
-    {
-      id: 'view-all-playbooks',
-      label: '📊 View All Playbooks',
-      description: 'See insights across all AI assistants',
-      onClick: () => console.log('View all playbooks'),
-    },
-    {
-      id: 'custom-reports',
-      label: '📈 Custom Reports',
-      description: 'Create custom insight reports',
-      onClick: () => console.log('Custom reports'),
-    },
-  ];
-
   return (
-    <IQPanelWrapper quickActions={quickActions}>
+    <IQPanelWrapper>
       <IQPanel views={views} />
     </IQPanelWrapper>
   );

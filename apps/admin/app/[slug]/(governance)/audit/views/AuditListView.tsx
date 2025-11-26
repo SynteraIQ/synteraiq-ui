@@ -313,19 +313,8 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
     },
   ], []);
 
-  // Quick actions
-  const quickActions = useMemo(() => [
-    {
-      id: 'export-audit',
-      label: 'Export Audit Log',
-      description: 'Download audit events as CSV',
-      onClick: () => {}
-    }
-  ], []);
-
   return (
     <IQPanelView
-      quickActions={quickActions}
       inputPlaceholder="Ask about audit events, activity, or compliance..."
     >
       {/* Top Filter Bar (Linear-style) */}

@@ -1,6 +1,5 @@
 'use client';
 
-import type { QuickAction } from '@/src/features/platform/chat/config/iq-quick-actions';
 import { ProposalAttachmentsDownloader } from '@/src/features/playbooks/capex/proposals/ui/ProposalAttachmentsDownloader/ProposalAttachmentsDownloader';
 import { ProposalDownloader } from '@/src/features/playbooks/capex/proposals/ui/ProposalDownloader/ProposalDownloader';
 import { ProposalWorkflowViewer } from '@/src/features/playbooks/capex/proposals/ui/ProposalWorkflowViewer/ProposalWorkflowViewer';
@@ -41,10 +40,9 @@ interface IQPanelWrapperProps {
         documentCount: number;
     };
     mode?: 'knowledge-ask' | 'knowledge-train' | 'default';
-    quickActions?: QuickAction[];
 }
 
-export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeContext, mode = 'default', quickActions: propQuickActions = [] }: IQPanelWrapperProps) => {
+export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeContext, mode = 'default' }: IQPanelWrapperProps) => {
     // Chat session tracking state
     const [currentChatSessionId, setCurrentChatSessionId] = useState<string | null>(null);
     const { currentWorkspace } = useWorkspaceContext();

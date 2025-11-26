@@ -42,30 +42,12 @@ export const WorkspaceIQView = ({ userName, accountSlug }: WorkspaceIQViewProps)
     return path;
   };
 
-  const quickActions = [
-    {
-      id: 'create-workspace',
-      label: 'Create Workspace',
-      onClick: () => router.push(buildPath('/account/workspace?action=create'))
-    },
-    {
-      id: 'workspace-settings',
-      label: 'Settings',
-      onClick: () => router.push(buildPath('/account/workspace/settings'))
-    },
-    { 
-      id: 'back-account',
-      label: 'Back to Account',
-      onClick: () => router.push(buildPath('/account'))
-    }
-  ];
 
   // Show loading state
   if (isLoading) {
     return (
       <IQPanelView
         inputPlaceholder="Ask about workspace management..."
-        quickActions={quickActions}
       >
         <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
           <div className="text-center">
@@ -88,7 +70,6 @@ export const WorkspaceIQView = ({ userName, accountSlug }: WorkspaceIQViewProps)
     return (
       <IQPanelView
         inputPlaceholder="Ask about workspace creation and management..."
-        quickActions={quickActions}
       >
         <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
           <div className="text-center mb-2">
@@ -163,7 +144,6 @@ export const WorkspaceIQView = ({ userName, accountSlug }: WorkspaceIQViewProps)
   return (
     <IQPanelView
       inputPlaceholder="Ask about workspace management, domains, or permissions..."
-      quickActions={quickActions}
     >
       <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
         {/* Header */}

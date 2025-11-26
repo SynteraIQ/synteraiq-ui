@@ -14,38 +14,8 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
   const { user } = useAuth();
   const { hasPermissions } = usePermissions();
 
-  // Build quick actions with permission checks
-  const quickActions = [
-    ...(hasPermissions(PERMISSIONS.WORKSPACE.CREATE) ? [{
-      id: 'create-organization',
-      label: 'Create Organization',
-      description: 'Department, Business Unit, or other org unit',
-      href: `/${accountSlug}/workspaces?action=create`
-    }] : []),
-    ...(hasPermissions(PERMISSIONS.USER.CREATE) ? [{
-      id: 'invite-user',
-      label: 'Invite User',
-      description: 'Add a new team member',
-      href: `/${accountSlug}/users?action=invite`
-    }] : []),
-    ...(hasPermissions(PERMISSIONS.ROLE.CREATE) ? [{
-      id: 'create-role',
-      label: 'Create Role',
-      description: 'Define a new role',
-      href: `/${accountSlug}/roles?action=create`
-    }] : []),
-    {
-      id: 'view-playbooks',
-      label: 'View Playbooks',
-      description: 'Explore AI assistants',
-      userPrompt: 'Show me all available playbooks and their features'
-    }
-  ];
-
   return (
-    <IQPanelView 
-      quickActions={quickActions}
-    >
+    <IQPanelView>
       {/* Dashboard Content */}
       <div className={`${playbookTokens.spacing.page.padding} ${playbookTokens.spacing.page.gap} ${playbookTokens.spacing.page.maxWidth}`}>
 

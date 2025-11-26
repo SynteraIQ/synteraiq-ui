@@ -9,7 +9,6 @@ import { useState } from 'react';
 import { CreateWorkflowDialog } from '@/src/features/platform/workflow/ui/CreateWorkflowDialog';
 import { useFetchWorkflows } from '@/src/features/platform/workflow/api/useFetchWorkflows';
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
-import type { QuickAction } from '@/src/features/platform/chat/config/iq-quick-actions';
 
 interface WorkflowsIQViewProps {
   accountSlug: string;
@@ -41,20 +40,6 @@ export const WorkflowsIQViewComponent = ({ accountSlug }: WorkflowsIQViewProps) 
   });
 
   const workflows: Workflow[] = data?.workflows || [];
-
-  // Get workflow-specific quick actions filtered by permissions
-  const baseQuickActions = useFilteredQuickActions('workflow');
-
-  // Override the create-workflow action with custom onClick handler
-  const quickActions: QuickAction[] = baseQuickActions.map(action => {
-    if (action.id === 'create-workflow') {
-      return {
-        ...action,
-        onClick: () => setIsCreateDialogOpen(true)
-      };
-    }
-    return action;
-  });
 
   const columns = [
     {

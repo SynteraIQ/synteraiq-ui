@@ -36,26 +36,6 @@ const KnowledgeSearchView = ({ slug }: { slug: string }) => {
   return (
     <IQPanelView
       inputPlaceholder="Ask about anything in your knowledge base..."
-      quickActions={[
-        {
-          id: 'view-library',
-          label: 'View Library',
-          description: 'Browse all documents',
-          href: `${prefix}/knowledge/library`
-        },
-        {
-          id: 'upload-document',
-          label: 'Upload Document',
-          description: 'Add new documents',
-          href: `${prefix}/knowledge/upload`
-        },
-        {
-          id: 'ask-questions',
-          label: 'Ask Questions',
-          description: 'Query the knowledge base',
-          href: `${prefix}/knowledge/ask`
-        }
-      ]}
     >
       {/* Playbook Sub-Navigation */}
       <PlaybookSubNav

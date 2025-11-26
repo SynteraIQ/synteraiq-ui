@@ -7,13 +7,8 @@ import { Users, Edit, Plus } from 'lucide-react';
 export default function WorkspaceMembersView({ accountSlug, workspaceSlug }: { accountSlug: string; workspaceSlug: string }) {
   const router = useRouter();
 
-  const quickActions = [
-    { id: 'invite-user', label: 'Invite User', onClick: () => router.push(`/${accountSlug}/users?workspace=${workspaceSlug}&action=invite`) },
-    { id: 'back-workspace', label: 'Back to workspace', onClick: () => router.push(`/${accountSlug}/workspaces/${workspaceSlug}`) },
-  ];
-
   return (
-    <IQPanelView inputPlaceholder="Ask about members, roles, or invitations..." quickActions={quickActions}>
+    <IQPanelView inputPlaceholder="Ask about members, roles, or invitations...">
       <div className="px-4 py-2 space-y-3 max-w-6xl mx-auto">
         <HeaderV2 title="Workspace Members" subtitle={`Manage members for ${workspaceSlug}`} compact={true} />
 

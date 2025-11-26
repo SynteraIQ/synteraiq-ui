@@ -4,11 +4,10 @@ import { IQPanelView, PlaybookSubNavWithDropdown, getPlaybookColors, SubNavTabs,
 import { useRouter, useParams, usePathname } from 'next/navigation';
 import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
 import { getPlaybookSubMenuTabsV2 } from '@/src/features/platform/playbooks/config/playbook-navigation-v2';
-import type { IQPanelAction, IQPanelSidebarTab } from '@synteraiq/design-system';
+import type { IQPanelSidebarTab } from '@synteraiq/design-system';
 
 interface PlaybookIQPanelViewProps {
   children: React.ReactNode;
-  quickActions?: IQPanelAction[];
   sidebarTabs?: IQPanelSidebarTab[];
   isSidebarOpenByDefault?: boolean;
   leftSidebarTabs?: IQPanelSidebarTab[];

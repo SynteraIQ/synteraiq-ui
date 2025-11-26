@@ -24,29 +24,6 @@ export function AskDocumentView({ documentId }: AskDocumentViewProps) {
         lastUpdated: '2 hours ago'
     };
 
-    const quickActions = [
-        {
-            id: 'summarize',
-            label: 'Summarize Document',
-            userPrompt: `Summarize the key points from ${documentData.title}`
-        },
-        {
-            id: 'explain',
-            label: 'Explain Concepts',
-            userPrompt: `Explain the main concepts in ${documentData.title}`
-        },
-        {
-            id: 'questions',
-            label: 'Ask Questions',
-            userPrompt: `I have questions about ${documentData.title}`
-        },
-        {
-            id: 'examples',
-            label: 'Show Examples',
-            userPrompt: `Show me examples from ${documentData.title}`
-        }
-    ];
-
     const DocumentViewer = () => (
         <div className="h-full flex flex-col">
             {/* Document Viewer Header */}
@@ -118,7 +95,6 @@ export function AskDocumentView({ documentId }: AskDocumentViewProps) {
 
     return (
         <IQPanelView
-            quickActions={quickActions}
             sidebarTabs={sidebarTabs}
             inputPlaceholder={`Ask questions about ${documentData.title}...`}
         >

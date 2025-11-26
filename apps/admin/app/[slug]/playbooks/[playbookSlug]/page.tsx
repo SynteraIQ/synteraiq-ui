@@ -7,7 +7,6 @@ import { IQPanelWrapper } from '@/src/features/platform/chat/ui/IQPanelWrapper/I
 import { Sparkles, Upload, TrendingUp, FolderOpen, FileText, CheckCircle } from 'lucide-react';
 import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
 import { PlaybookIQPanelView } from './components/PlaybookIQPanelView';
-import { QuickAction } from '@/src/features/platform/chat/config/iq-quick-actions';
 
 /**
  * AI Insights Page
@@ -32,64 +31,11 @@ export default function PlaybookAIInsights() {
   // Get playbook-specific colors for dashboard content
   const colors = getPlaybookColors(playbook.code.toLowerCase());
 
-  // Define quick actions for playbook sections with icons
-  const quickActions: QuickAction[] = [
-    {
-      id: 'aop',
-      label: 'Upload AOP',
-      icon: 'Upload',
-      description: 'Upload and manage Annual Operating Plan data',
-      category: 'create',
-      onClick: () => router.push(`/${slug}/playbooks/${playbookSlug}/aop`),
-    },
-    {
-      id: 'budget',
-      label: 'View Budget',
-      icon: 'TrendingUp',
-      description: 'View and analyze budget allocations',
-      category: 'view',
-      onClick: () => router.push(`/${slug}/playbooks/${playbookSlug}/budget`),
-    },
-    {
-      id: 'projects',
-      label: 'Manage Projects',
-      icon: 'FolderOpen',
-      description: 'Manage capital projects and proposals',
-      category: 'view',
-      onClick: () => router.push(`/${slug}/playbooks/${playbookSlug}/projects`),
-    },
-    {
-      id: 'proposals',
-      label: 'View Proposals',
-      icon: 'FileText',
-      description: 'Browse and manage proposals',
-      category: 'view',
-      onClick: () => router.push(`/${slug}/playbooks/${playbookSlug}/proposals`),
-    },
-    {
-      id: 'proposals-table',
-      label: 'Proposals Table',
-      icon: 'FileText',
-      description: 'View proposals in table format',
-      category: 'view',
-      userPrompt: 'show me proposals table',
-    },
-    {
-      id: 'approvals',
-      label: 'View Approvals',
-      icon: 'CheckCircle',
-      description: 'Review and process approvals',
-      category: 'workflow',
-      onClick: () => router.push(`/${slug}/playbooks/${playbookSlug}/approvals`),
-    },
-  ];
-
   const views: IQPanelViewType[] = [
     {
       id: 'ai-insights',
       mainComponent: (
         <PlaybookIQPanelView
-          quickActions={quickActions}
           inputPlaceholder="Ask for insights on budget, trends, anomalies, or recommendations..."
         >
           <AIInsightsContent playbookSlug={playbookSlug} colors={colors} />

@@ -171,18 +171,9 @@ export const WorkspacesListViewComponent = () => {
         // Edit button still works for editing OU details
     };
 
-    const quickActions = [
-        {
-            id: 'create-workspace',
-            label: `Create ${workspaceSingular}`,
-            description: `Set up a new ${workspaceSingularLower}`,
-            onClick: handleCreateWorkspace
-        }
-    ];
-
     return (
         <>
-            <IQPanelView quickActions={quickActions} inputPlaceholder={
+            <IQPanelView inputPlaceholder={
                 isLoading 
                     ? `Ask about ${workspacePluralLower} or configuration...`
                     : !hasWorkspaces

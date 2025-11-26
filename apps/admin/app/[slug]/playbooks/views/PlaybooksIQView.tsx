@@ -325,23 +325,9 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
         }
     ];
 
-    const quickActions = [
-        {
-            id: 'seed-playbooks',
-            label: 'Seed Native Assistants',
-            onClick: handleSeedPlaybooks
-        },
-        {
-            id: 'add-playbook',
-            label: 'Create Custom Assistant',
-            onClick: handleAddPlaybook
-        }
-    ];
-
     return (
         <IQPanelView
             inputPlaceholder="Ask about assistants, templates, or configurations..."
-            quickActions={quickActions}
         >
             <div className="px-6 py-4 space-y-3">
                 {/* Content */}

@@ -144,28 +144,8 @@ export function DocsListView({ slug }: DocsListViewProps) {
         // The document list will auto-refresh via query invalidation in the mutation hook
     };
 
-
-    const quickActions = [
-        {
-            id: 'upload',
-            label: 'Upload Document',
-            userPrompt: 'Upload a new document'
-        },
-        {
-            id: 'select-all',
-            label: 'Select All',
-            userPrompt: 'Select all documents'
-        },
-        {
-            id: 'help',
-            label: 'Get Help',
-            userPrompt: 'How do I manage documents?'
-        }
-    ];
-
     return (
         <IQPanelView
-            quickActions={quickActions}
             inputPlaceholder="Ask questions about documents..."
         >
             <HeaderV2

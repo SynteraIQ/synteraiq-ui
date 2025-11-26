@@ -69,33 +69,6 @@ export const RoleMappingsIQView = () => {
   // Dialog states
   const [assignDialogType, setAssignDialogType] = useState<'platform' | 'business' | null>(null);
 
-  // Quick actions for chat
-  const quickActions = useMemo(() => [
-    {
-      id: 'assign-platform-role',
-      label: '🛡️ Assign Platform Role',
-      description: 'Assign a system role to a user',
-      onClick: () => setAssignDialogType('platform'),
-    },
-    {
-      id: 'assign-business-role',
-      label: '👥 Assign Business Role',
-      description: 'Assign an organizational role to a user',
-      onClick: () => setAssignDialogType('business'),
-    },
-    {
-      id: 'explain-role-types',
-      label: '💡 Explain Role Types',
-      description: 'Understand platform vs business roles',
-      onClick: () => console.log('Explain role types'),
-    },
-    {
-      id: 'role-assignment-best-practices',
-      label: '📋 Assignment Best Practices',
-      description: 'Learn how to effectively assign roles',
-      onClick: () => console.log('Best practices'),
-    },
-  ], []);
 
   // Fetch all data
   const { data: usersResponse, isLoading: isLoadingUsers, error } = useFetchUsers({ page_size: 100 });
@@ -261,7 +234,6 @@ export const RoleMappingsIQView = () => {
   return (
     <>
       <IQPanelView
-        quickActions={quickActions}
         inputPlaceholder="Ask about role assignments, permissions, or user access..."
       >
         <div className="space-y-4">

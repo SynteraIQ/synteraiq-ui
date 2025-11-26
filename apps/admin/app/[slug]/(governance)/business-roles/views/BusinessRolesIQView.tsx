@@ -88,44 +88,6 @@ export const BusinessRolesIQViewComponent = () => {
     }
   }, [deleteDialog, deleteMutation, refetch]);
 
-  // Quick actions for chat
-  const quickActions = useMemo(() => {
-    const actions = [];
-
-    // Create role action (only if user has permission)
-    if (canCreate) {
-      actions.push({
-        id: 'create-role',
-        label: 'Create Role',
-        description: 'Define a new business role (HOD, CFO, SPG, etc.)',
-        onClick: handleCreateRole
-      });
-    }
-    
-    // Add helpful AI-powered quick actions
-    actions.push(
-      {
-        id: 'explain-business-roles',
-        label: 'Explain Business Roles',
-        description: 'Learn about different business role types and their purposes',
-        onClick: () => {} // Will be handled by chat
-      },
-      {
-        id: 'role-mapping-best-practices',
-        label: 'Role Mapping Best Practices',
-        description: 'Get recommendations for mapping users to business roles',
-        onClick: () => {} // Will be handled by chat
-      },
-      {
-        id: 'approval-workflow-setup',
-        label: 'Approval Workflow Setup',
-        description: 'Learn how to set up approval workflows with business roles',
-        onClick: () => {} // Will be handled by chat
-      }
-    );
-
-    return actions;
-  }, [handleCreateRole, canCreate]);
 
   // Sidebar tabs with stats and quick actions
   const sidebarTabs: IQPanelSidebarTab[] = useMemo(() => [
@@ -177,39 +139,7 @@ export const BusinessRolesIQViewComponent = () => {
         </div>
       ),
     },
-    {
-      id: 'quick-actions',
-      label: 'Quick Actions',
-      component: (
-        <div className="p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-foreground mb-3">Quick Actions</h3>
-          <div className="space-y-2">
-            {quickActions.map((action) => (
-              <Button
-                key={action.id}
-                variant="ghost"
-                className="w-full justify-start h-auto p-3 text-left"
-                onClick={action.onClick}
-              >
-                <div className="flex items-start gap-3">
-                  <div className="flex-shrink-0 mt-0.5">
-                    {action.id === 'create-role' && <Plus className="h-4 w-4 text-primary" />}
-                    {action.id === 'explain-business-roles' && <Info className="h-4 w-4 text-blue-500" />}
-                    {action.id === 'role-mapping-best-practices' && <Key className="h-4 w-4 text-green-500" />}
-                    {action.id === 'approval-workflow-setup' && <Shield className="h-4 w-4 text-purple-500" />}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium text-foreground">{action.label}</div>
-                    <div className="text-xs text-muted-foreground mt-0.5">{action.description}</div>
-                  </div>
-                </div>
-              </Button>
-            ))}
-          </div>
-        </div>
-      ),
-    },
-  ], [businessRoles, quickActions]);
+  ], [businessRoles]);
 
   // Define columns (matching Roles list style)
   const columns: LinearTableColumn<BusinessRole>[] = [
@@ -260,7 +190,6 @@ export const BusinessRolesIQViewComponent = () => {
   return (
     <>
       <IQPanelView
-        quickActions={quickActions}
         sidebarTabs={sidebarTabs}
         isSidebarOpenByDefault={false}
       >

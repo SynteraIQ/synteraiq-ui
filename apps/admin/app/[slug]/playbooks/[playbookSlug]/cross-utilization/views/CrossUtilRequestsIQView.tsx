@@ -63,34 +63,6 @@ export const CrossUtilRequestsIQView = () => {
     total_pages: data.total_pages
   } : undefined;
 
-  // Quick actions for Cross-Utilization
-  const quickActions = [
-    {
-      id: 'explain-cross-util',
-      label: '💡 Explain Cross-Utilization',
-      description: 'Understand how budget reallocation works',
-      onClick: () => console.log('Explain Cross-Utilization'),
-    },
-    {
-      id: 'budget-reallocation-guide',
-      label: '📊 Budget Reallocation Guide',
-      description: 'Learn the process and requirements',
-      onClick: () => console.log('Budget Reallocation Guide'),
-    },
-    {
-      id: 'approval-workflow',
-      label: '✓ Approval Workflow',
-      description: 'View approval steps and timelines',
-      onClick: () => console.log('Approval Workflow'),
-    },
-    {
-      id: 'internal-vs-external',
-      label: '🔄 Internal vs External Requests',
-      description: 'Understand the difference and when to use each',
-      onClick: () => console.log('Internal vs External'),
-    },
-  ];
-
   // Define columns
   const columns: Column<CrossUtilizationRequest>[] = [
     {
@@ -202,7 +174,6 @@ export const CrossUtilRequestsIQView = () => {
 
   return (
     <PlaybookIQPanelView
-      quickActions={quickActions}
       inputPlaceholder="Ask about budget reallocation, cross-utilization process, or approval workflows..."
       isSidebarOpenByDefault={true}
       sidebarTabs={sidebarTabs}

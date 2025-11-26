@@ -7,15 +7,8 @@ import { Settings, Users, Grid3x3, Shield } from 'lucide-react';
 export default function WorkspaceSettingsView({ accountSlug, workspaceSlug }: { accountSlug: string; workspaceSlug: string }) {
   const router = useRouter();
 
-  const quickActions = [
-    { id: 'ws-users', label: 'Users', onClick: () => router.push(`/${accountSlug}/users?workspace=${workspaceSlug}`) },
-    { id: 'ws-roles', label: 'Roles & Permissions', onClick: () => router.push(`/${accountSlug}/roles?workspace=${workspaceSlug}`) },
-    { id: 'ws-departments', label: 'Departments', onClick: () => router.push(`/${accountSlug}/workspaces/${workspaceSlug}/departments`) },
-    { id: 'ws-landing', label: 'Back to workspace', onClick: () => router.push(`/${accountSlug}/workspaces/${workspaceSlug}`) },
-  ];
-
   return (
-    <IQPanelView inputPlaceholder="Update workspace settings..." quickActions={quickActions}>
+    <IQPanelView inputPlaceholder="Update workspace settings...">
       <div className="px-4 py-2 space-y-3 max-w-4xl mx-auto">
         <HeaderV2 title="Workspace Settings" subtitle={`Configure settings for ${workspaceSlug}`} compact={true} />
 

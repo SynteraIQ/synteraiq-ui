@@ -461,19 +461,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         }
     ];
 
-    const quickActions: IQPanelAction[] = [
-        ...(hasPermissions(PERMISSIONS.USER.CREATE) ? [{
-            id: 'add-user',
-            label: 'Add User',
-            onClick: () => handleAddUser()
-        }] : []),
-        ...(hasPermissions(PERMISSIONS.USER.CREATE) ? [{
-            id: 'invite-user',
-            label: 'Invite User',
-            onClick: () => handleInviteUser()
-        }] : [])
-    ];
-
     // Summary stats
     const stats = useMemo(() => {
         const activeCount = users.filter(u => u.is_active && u.is_verified).length;
@@ -586,7 +573,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         <>
             <IQPanelView
                 inputPlaceholder="Search users by name, email or role..."
-                quickActions={quickActions}
             >
                 {/* Users Table */}
                 {isLoading ? (

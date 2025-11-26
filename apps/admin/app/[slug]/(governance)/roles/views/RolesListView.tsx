@@ -336,37 +336,6 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
     }
   ], []);
 
-  const quickActions = useMemo(() => {
-    const actions = [];
-    
-    if (hasPermissions(PERMISSIONS.ROLE.CREATE)) {
-      actions.push({
-        id: 'create-role',
-        label: 'Create Role',
-        description: 'Define a new role with permissions',
-        onClick: handleCreateRole
-      });
-    }
-    
-    // Add helpful AI-powered quick actions
-    actions.push(
-      {
-        id: 'explain-permissions',
-        label: 'Explain Permissions',
-        description: 'Learn about different permission types',
-        onClick: () => {} // Will be handled by chat
-      },
-      {
-        id: 'role-best-practices',
-        label: 'Role Best Practices',
-        description: 'Get recommendations for role setup',
-        onClick: () => {} // Will be handled by chat
-      }
-    );
-    
-    return actions;
-  }, [hasPermissions, handleCreateRole]);
-
   // Sidebar tabs with stats and quick actions
   const sidebarTabs: IQPanelSidebarTab[] = useMemo(() => [
     {
@@ -437,7 +406,6 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
   return (
     <>
       <IQPanelView
-        quickActions={quickActions}
         inputPlaceholder="Ask about roles, permissions, or best practices..."
       >
           {/* Header */}

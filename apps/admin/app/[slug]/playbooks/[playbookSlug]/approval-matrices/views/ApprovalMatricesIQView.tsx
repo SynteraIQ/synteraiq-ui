@@ -113,33 +113,6 @@ export const ApprovalMatricesIQViewComponent = () => {
   } : undefined;
   const deleteMutation = useDeleteApprovalMatrix();
 
-  // Quick actions
-  const quickActions = useMemo(() => {
-    const actions = [];
-
-    // Only show create action if user has permission
-    if (canCreate) {
-      actions.push({
-        id: 'create-chain',
-        label: 'Add Approval Chain',
-        description: 'Define a new approval workflow',
-        onClick: () => setIsCreateDialogOpen(true),
-      });
-    }
-
-    // Only show business roles action if user has permission
-    if (canManageBusinessRoles) {
-      actions.push({
-        id: 'role-mapping',
-        label: 'Manage Business Roles',
-        description: 'Assign users to approval roles',
-        onClick: () => router.push(`/${slug}/business-roles`),
-      });
-    }
-
-    return actions;
-  }, [slug, router, canCreate, canManageBusinessRoles]);
-
   // Define columns
   const columns: LinearTableColumn<ApprovalMatrix>[] = [
     {
@@ -240,7 +213,6 @@ export const ApprovalMatricesIQViewComponent = () => {
 
   return (
     <PlaybookIQPanelView
-      quickActions={quickActions}
       inputPlaceholder="Ask about approval chains, delegation of power, or role mapping..."
     >
       {/* Loading state */}

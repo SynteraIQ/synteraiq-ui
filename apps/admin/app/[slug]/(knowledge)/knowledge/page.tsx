@@ -36,34 +36,7 @@ const KnowledgeInsightsView = () => {
   };
 
   return (
-    <IQPanelView
-      quickActions={[
-        {
-          id: 'upload-docs',
-          label: 'Upload Documents',
-          description: 'Add to knowledge base',
-          href: `${prefix}/knowledge/upload`
-        },
-        {
-          id: 'ask-knowledge',
-          label: 'Ask Knowledge',
-          description: 'Query your knowledge base',
-          href: `${prefix}/knowledge/ask`
-        },
-        {
-          id: 'search-docs',
-          label: 'Search Documents',
-          description: 'Find specific information',
-          href: `${prefix}/knowledge/search`
-        },
-        {
-          id: 'view-library',
-          label: 'View Library',
-          description: 'Browse all documents',
-          href: `${prefix}/knowledge/library`
-        }
-      ]}
-    >
+    <IQPanelView>
       {/* Playbook Sub-Navigation */}
       <PlaybookSubNav
         playbook={{

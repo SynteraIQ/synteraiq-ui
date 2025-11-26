@@ -18,24 +18,8 @@ export const InsightsView = () => {
   const { user } = useAuth();
   const { playbooks, loading } = useAccountPlaybooks(user?.account_id);
 
-  const quickActions = [
-    {
-      id: 'view-trends',
-      label: '📈 View Trends',
-      description: 'Analyze trends across all data',
-      onClick: () => console.log('View trends'),
-    },
-    {
-      id: 'generate-report',
-      label: '📊 Generate Report',
-      description: 'Create a comprehensive insights report',
-      onClick: () => console.log('Generate report'),
-    },
-  ];
-
   return (
     <IQPanelView
-      quickActions={quickActions}
       inputPlaceholder="Ask about insights, trends, or analytics across your organization..."
     >
       <div className="space-y-6">

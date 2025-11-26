@@ -170,28 +170,6 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
   return (
     <IQPanelWrapper>
       <IQPanelView
-        quickActions={[
-          {
-            id: 'workspace-settings',
-            label: 'Settings',
-            onClick: () => router.push(`/${accountSlug}/workspaces/${workspaceSlug}/settings`)
-          },
-          {
-            id: 'workspace-users',
-            label: 'Users',
-            onClick: () => router.push(`/${accountSlug}/users?workspace=${workspaceSlug}`)
-          },
-          {
-            id: 'workspace-roles',
-            label: 'Roles & Permissions',
-            onClick: () => router.push(`/${accountSlug}/roles?workspace=${workspaceSlug}`)
-          },
-          {
-            id: 'workspace-departments',
-            label: 'Departments',
-            onClick: () => router.push(`/${accountSlug}/workspaces/${workspaceSlug}/departments`)
-          }
-        ]}
         inputPlaceholder={accountSlug?.toLowerCase() === 'gmrgroup'
           ? 'Ask GMR anything or type a command.'
           : `Ask ${accountSlug?.toUpperCase() || 'the platform'} anything or type a command.`}

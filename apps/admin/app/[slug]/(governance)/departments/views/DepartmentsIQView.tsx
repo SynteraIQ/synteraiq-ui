@@ -320,18 +320,9 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
         }
     ];
 
-    const quickActions = hasPermissions(PERMISSIONS.DEPARTMENT.CREATE) ? [
-        {
-            id: 'add-department',
-            label: 'Add Department',
-            onClick: handleAddDepartment
-        }
-    ] : [];
-
     return (
         <IQPanelView
             inputPlaceholder="Ask about departments, hierarchy, or organizational structure..."
-            quickActions={quickActions}
         >
             <div className="px-6 py-4 space-y-3">
                 {/* Content */}

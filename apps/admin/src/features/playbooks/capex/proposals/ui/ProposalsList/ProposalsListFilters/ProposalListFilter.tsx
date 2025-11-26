@@ -1,18 +1,19 @@
 import { Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, getStatusStyle, Badge } from "@synteraiq/design-system";
 import { Search, X } from "lucide-react";
 import { useState } from "react";
-import { useProposalIQ } from "@/src/features/playbooks/capex/providers/ProposalIQContext";
 
 interface ProposalListFilterProps {
   onSearchChange?: (query: string) => void;
+  onFilterChange?: (filter: string | null) => void;
 }
 
 export const ProposalListFilter = ({ 
-  onSearchChange
+  onSearchChange,
+  onFilterChange
 }: ProposalListFilterProps) => {
 
     const [searchQuery, setSearchQuery] = useState('');
-    const { activeFilter, setActiveFilter } = useProposalIQ();
+    const [activeFilter, setActiveFilter] = useState<string | null>(null);
 
     const handleSearchChange = (value: string) => {
         setSearchQuery(value);
@@ -70,7 +71,11 @@ export const ProposalListFilter = ({
             <div className="flex gap-2">
                 <Select 
                     value={getFilterDisplayName(activeFilter)} 
-                    onValueChange={(value) => setActiveFilter(value === 'all' ? null : value)}
+                    onValueChange={(value) => {
+                        const filter = value === 'all' ? null : value;
+                        setActiveFilter(filter);
+                        onFilterChange?.(filter);
+                    }}
                 >
                     <SelectTrigger className="text-xs h-7 w-[110px]">
                         <SelectValue placeholder="All Status" />

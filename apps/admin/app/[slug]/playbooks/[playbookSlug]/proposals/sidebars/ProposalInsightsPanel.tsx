@@ -17,13 +17,11 @@ import {
 } from 'lucide-react';
 import { useMemo } from 'react';
 import { Proposal } from '@/src/features/playbooks/capex/proposals/model/types';
-import { useProposalIQ } from '@/src/features/playbooks/capex/providers/ProposalIQContext';
 
 export function ProposalInsightsPanel({ proposals, fiscalYear }: {
   proposals: Proposal[];
   fiscalYear?: string;
 }) {
-  const { activeFilter, setActiveFilter } = useProposalIQ();
 
   // Status colors (consistent with main insights page)
   const statusColors = {
@@ -91,16 +89,10 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
 
   return (
     <div className={linearTokens.sidebar.container}>
-      {/* Status Filters */}
+      {/* Status Metrics */}
       <div className="space-y-2">
           {/* Total - Full width */}
-          <div
-            onClick={() => setActiveFilter(null)}
-            className={cn(
-              linearTokens.sidebar.metricCard.base,
-              activeFilter === null && linearTokens.sidebar.metricCard.selected
-            )}
-          >
+          <div className={linearTokens.sidebar.metricCard.base}>
             <div className="flex items-center justify-between mb-1">
               <span className={linearTokens.sidebar.metricCard.label}>Total</span>
               <FileText className={linearTokens.sidebar.metricCard.icon} />
@@ -111,13 +103,7 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
           {/* 2-Column Grid */}
           <div className="grid grid-cols-2 gap-2">
             {/* Draft */}
-            <div
-              onClick={() => setActiveFilter(activeFilter === 'draft' ? null : 'draft')}
-              className={cn(
-                linearTokens.sidebar.metricCard.base,
-                activeFilter === 'draft' && linearTokens.sidebar.metricCard.selected
-              )}
-            >
+            <div className={linearTokens.sidebar.metricCard.base}>
               <div className="flex items-center justify-between mb-1">
                 <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Draft</span>
               </div>
@@ -125,13 +111,7 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
             </div>
 
             {/* Pending */}
-            <div
-              onClick={() => setActiveFilter(activeFilter === 'pending_approval' ? null : 'pending_approval')}
-              className={cn(
-                linearTokens.sidebar.metricCard.base,
-                activeFilter === 'pending_approval' && linearTokens.sidebar.metricCard.selected
-              )}
-            >
+            <div className={linearTokens.sidebar.metricCard.base}>
               <div className="flex items-center justify-between mb-1">
                 <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Pending</span>
               </div>
@@ -139,13 +119,7 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
             </div>
 
             {/* Approved */}
-            <div
-              onClick={() => setActiveFilter(activeFilter === 'approved' ? null : 'approved')}
-              className={cn(
-                linearTokens.sidebar.metricCard.base,
-                activeFilter === 'approved' && linearTokens.sidebar.metricCard.selected
-              )}
-            >
+            <div className={linearTokens.sidebar.metricCard.base}>
               <div className="flex items-center justify-between mb-1">
                 <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Approved</span>
               </div>
@@ -153,13 +127,7 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
             </div>
 
             {/* Rejected */}
-            <div
-              onClick={() => setActiveFilter(activeFilter === 'rejected' ? null : 'rejected')}
-              className={cn(
-                linearTokens.sidebar.metricCard.base,
-                activeFilter === 'rejected' && linearTokens.sidebar.metricCard.selected
-              )}
-            >
+            <div className={linearTokens.sidebar.metricCard.base}>
               <div className="flex items-center justify-between mb-1">
                 <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Rejected</span>
               </div>
@@ -167,13 +135,7 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
             </div>
 
             {/* Hold */}
-            <div
-              onClick={() => setActiveFilter(activeFilter === 'on_hold' ? null : 'on_hold')}
-              className={cn(
-                linearTokens.sidebar.metricCard.base,
-                activeFilter === 'on_hold' && linearTokens.sidebar.metricCard.selected
-              )}
-            >
+            <div className={linearTokens.sidebar.metricCard.base}>
               <div className="flex items-center justify-between mb-1">
                 <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Hold</span>
               </div>

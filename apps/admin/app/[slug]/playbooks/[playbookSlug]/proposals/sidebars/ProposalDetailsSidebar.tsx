@@ -3,7 +3,7 @@
 import { FileText } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useProposalIQ } from '@/src/features/playbooks/capex/providers/ProposalIQContext';
-import { ProposalFullDetails } from '@/src/features/playbooks/capex/dynamic-components';
+import { ProposalFullDetails, type ProposalFullDetailsRecord } from '@/src/features/playbooks/capex/dynamic-components';
 
 export function ProposalDetailsSidebar() {
   const params = useParams();
@@ -19,9 +19,20 @@ export function ProposalDetailsSidebar() {
     );
   }
 
+  // Map Proposal to ProposalFullDetailsRecord (convert attachments format)
+  const proposalData: ProposalFullDetailsRecord = {
+    ...selectedProposal,
+    attachments: selectedProposal.attachments?.map(att => ({
+      id: att.id || '',
+      name: att.file_name || '',
+      file_type: att.attachment_type || att.file_extension,
+      file_size: att.file_size,
+    })) || undefined,
+  };
+
   return (
     <ProposalFullDetails
-      data={selectedProposal}
+      data={proposalData}
       playbookSlug={playbookSlug}
       className="h-full border-0 rounded-none"
     />

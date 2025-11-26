@@ -25,8 +25,6 @@ interface ApprovalIQContextType {
   setSearchQuery: (query: string) => void;
   showOnlyMyApprovals: boolean;
   setShowOnlyMyApprovals: (show: boolean) => void;
-  activeFilter: string | null;
-  setActiveFilter: (filter: string | null) => void;
   handleApprovalClick: (approval: Approval) => void;
   handleApprovalAction: (approval: Approval, action: ApprovalAction) => void;
   handleDetailsTabClick: () => void;
@@ -55,7 +53,6 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   });
 
   const [showOnlyMyApprovals, setShowOnlyMyApprovalsState] = useState(true); // Default to showing only my approvals
-  const [activeFilter, setActiveFilterState] = useState<string | null>(null);
 
   // Reset to page 1 when showOnlyMyApprovals changes
   React.useEffect(() => {
@@ -98,10 +95,6 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   const setShowOnlyMyApprovals = useCallback((show: boolean) => {
     setShowOnlyMyApprovalsState(show);
     // pagination reset handled by useEffect
-  }, []);
-
-  const setActiveFilter = useCallback((filter: string | null) => {
-    setActiveFilterState(filter);
   }, []);
 
   const handleApprovalAction = useCallback(async (approval: Approval, action: ApprovalAction) => {
@@ -157,8 +150,6 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     setSearchQuery: search.setSearchQuery,
     showOnlyMyApprovals,
     setShowOnlyMyApprovals,
-    activeFilter,
-    setActiveFilter,
     handleApprovalClick: iqState.handleItemClick,
     handleApprovalAction,
     handleDetailsTabClick: iqState.handleDetailsTabClick,
@@ -182,8 +173,6 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     search.setSearchQuery,
     showOnlyMyApprovals,
     setShowOnlyMyApprovals,
-    activeFilter,
-    setActiveFilter,
     handleApprovalAction,
   ]);
 

@@ -319,7 +319,13 @@ export const ProposalFullDetails = memo(function ProposalFullDetails({
             <Section title="Attachments">
               {data.attachments && data.attachments.length > 0 ? (
                 <AttachmentsList
-                  attachments={data.attachments}
+                  attachments={data.attachments.map(att => ({
+                    id: att.id,
+                    file_name: att.name || '',
+                    file_extension: att.file_type || '',
+                    file_size: att.file_size,
+                    attachment_type: att.file_type || '',
+                  }))}
                   proposalId={proposalId}
                   proposalName={data.name || ''}
                 />

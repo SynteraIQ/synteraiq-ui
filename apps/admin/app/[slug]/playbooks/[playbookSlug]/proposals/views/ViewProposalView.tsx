@@ -4,7 +4,7 @@ import { Button } from '@synteraiq/design-system';
 import { ArrowLeft, FileText } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useFetchSingleCapexProposal } from '@/src/features/playbooks/capex/proposals/api/useFetchSingleCapexProposal';
-import { ProposalFullDetails } from '@/src/features/playbooks/capex/dynamic-components';
+import { ProposalFullDetails, type ProposalFullDetailsRecord } from '@/src/features/playbooks/capex/dynamic-components';
 import { useIqPanel } from '@synteraiq/design-system';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
@@ -82,7 +82,15 @@ export function ViewProposalView() {
         {/* Unified Proposal Details Component */}
         <div className="flex-1 overflow-hidden">
           <ProposalFullDetails
-            data={proposal}
+            data={{
+              ...proposal,
+              attachments: proposal?.attachments?.map(att => ({
+                id: att.id || '',
+                name: att.file_name || '',
+                file_type: att.attachment_type || att.file_extension,
+                file_size: att.file_size,
+              })) || undefined,
+            } as ProposalFullDetailsRecord}
             playbookSlug={playbookSlug}
             className="h-full border-0 rounded-none"
           />

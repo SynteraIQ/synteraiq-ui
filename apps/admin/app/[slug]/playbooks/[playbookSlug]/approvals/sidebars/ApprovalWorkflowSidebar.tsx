@@ -9,6 +9,7 @@ import { AttachmentIconDropdown } from '@/src/features/playbooks/capex/proposals
 import { downloadProposalAttachments } from '@/src/features/playbooks/capex/proposals/utils/proposal-download-utils';
 import { extractWorkflowProgress, extractStringField } from '@/src/features/platform/workflow/utils/workflow-progress-utils';
 import { useRouter, useParams } from 'next/navigation';
+import type { Approval, ApprovalAction } from '@/src/features/playbooks/capex/approvals/model/types';
 
 
 export function ApprovalWorkflowSidebar() {
@@ -41,7 +42,7 @@ export function ApprovalWorkflowSidebar() {
   const description = extractStringField(selectedApproval.description);
   const attachmentCount =
     selectedApproval.attachment_count || (selectedApproval.attachments?.length || 0);
-  const proposalId = selectedApproval.proposal_id || selectedApproval.proposalId || selectedApproval.id;
+  const proposalId = selectedApproval.proposal_id || selectedApproval.id;
 
   const handleDownloadAll = () => {
     if (!proposalId) return;
@@ -93,8 +94,10 @@ export function ApprovalWorkflowSidebar() {
       <div className="flex-1 overflow-y-auto p-4">
         <WorkflowVerticalStepsPanel
           workflowInstanceId={selectedApproval.workflow_run_id}
-          selectedApproval={selectedApproval}
-          onApprovalAction={handleApprovalAction}
+          selectedApproval={selectedApproval as any}
+          onApprovalAction={(approval: any, action: string) => {
+            handleApprovalAction(approval as Approval, action as ApprovalAction);
+          }}
           isApprovalsLoading={isLoading}
         />
       </div>

@@ -22,7 +22,7 @@ import {
 import { useCreateAOPProject } from '../../api/useCreateAOPProject';
 import { useSearchDepartments } from '@/src/features/platform/departments/api/useSearchDepartments';
 import { getCurrentFiscalYear } from '@/src/features/playbooks/capex/utils/fiscal-year';
-import type { SelectOption } from '@/src/features/platform/common/types/select.types';
+import type { SelectOption } from '@synteraiq/design-system';
 
 interface ProjectYear {
   fiscal_year: number;
@@ -65,9 +65,9 @@ export const CreateProjectDialog = ({
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const handleDepartmentChange = (value: string, option: SelectOption | null) => {
+  const handleDepartmentChange = (value: string, option?: SelectOption) => {
     setDepartmentId(value);
-    setSelectedDepartmentOption(option);
+    setSelectedDepartmentOption(option || null);
     if (errors.department_id) {
       setErrors(prev => {
         const next = { ...prev };

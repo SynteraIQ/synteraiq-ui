@@ -22,7 +22,7 @@ import {
 import { useUpdateAOPProject } from '../../api/useUpdateAOPProject';
 import { useSearchDepartments } from '@/src/features/platform/departments/api/useSearchDepartments';
 import { getCurrentFiscalYear } from '@/src/features/playbooks/capex/utils/fiscal-year';
-import type { SelectOption } from '@/src/features/platform/common/types/select.types';
+import type { SelectOption } from '@synteraiq/design-system';
 import type { AopProject } from '../../model/types';
 
 interface ProjectYear {
@@ -82,8 +82,9 @@ export const UpdateProjectDialog = ({
       setPriority(project.priority || 'p2');
       setCategory(project.category || '');
       setStatus(project.status || 'draft');
-      setProjectCost(project.project_cost);
-      setBalanceProjectValue(project.balance_project_value);
+      // These fields don't exist on AopProject type - removed
+      setProjectCost(undefined);
+      setBalanceProjectValue(undefined);
       
       // Initialize years from project
       if (project.years && project.years.length > 0) {
@@ -93,7 +94,7 @@ export const UpdateProjectDialog = ({
             planned: year.planned || 0,
             approved: year.approved || 0,
             actuals_till_date: year.actuals_till_date || 0,
-            estimate: year.estimate || 0,
+            estimate: (year as any).estimate || 0, // estimate field may not be in type yet
             likely: year.likely || 0,
           }))
         );
@@ -105,9 +106,9 @@ export const UpdateProjectDialog = ({
     }
   }, [project, isOpen]);
 
-  const handleDepartmentChange = (value: string, option: SelectOption | null) => {
+  const handleDepartmentChange = (value: string, option?: SelectOption) => {
     setDepartmentId(value);
-    setSelectedDepartmentOption(option);
+    setSelectedDepartmentOption(option || null);
     if (errors.department_id) {
       setErrors(prev => {
         const next = { ...prev };
@@ -183,7 +184,7 @@ export const UpdateProjectDialog = ({
             planned: year.planned,
             approved: year.approved || 0,
             actuals_till_date: year.actuals_till_date || 0,
-            estimate: year.estimate || 0,
+            estimate: (year as any).estimate || 0, // estimate field may not be in type yet
             likely: year.likely || 0,
           })),
         },

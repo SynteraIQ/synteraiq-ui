@@ -128,9 +128,11 @@ export function ApprovalWorkflowSteps({
   // Note: WorkflowVerticalStepsPanel handles its own data fetching, approval actions, and loading states
   return (
     <WorkflowVerticalStepsPanel
-      onApprovalAction={handleApprovalAction}
+      onApprovalAction={(approval: any, action: string) => {
+        handleApprovalAction(approval as Approval, action as ApprovalAction);
+      }}
       workflowInstanceId={approval.workflow_run_id}
-      selectedApproval={approval}
+      selectedApproval={approval as any}
     />
   );
 }

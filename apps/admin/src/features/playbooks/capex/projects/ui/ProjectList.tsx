@@ -58,18 +58,16 @@ export function ProjectList({
   const [updateDialogOpen, setUpdateDialogOpen] = useState(false);
   const [projectToUpdate, setProjectToUpdate] = useState<AopProject | null>(null);
 
-  // Get filter state from context for clearFilters callback
-  const { handleFilterChange, setSearchQuery, refreshProjects } = useProjectIQ();
+  // Get search state from context for clearFilters callback
+  const { setSearchQuery, refreshProjects } = useProjectIQ();
 
   // All filtering is backend-driven now, so use projects directly from props (already filtered)
   const filteredProjects = safeProjects;
 
-  // Clear all filters (used in empty state)
+  // Clear search (used in empty state)
   const clearFilters = useCallback(() => {
     setSearchQuery('');
-    handleFilterChange('departments', 'all');
-    handleFilterChange('priorities', 'all');
-  }, [setSearchQuery, handleFilterChange]);
+  }, [setSearchQuery]);
 
   // Handle update success
   const handleUpdateSuccess = useCallback(() => {

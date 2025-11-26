@@ -20,21 +20,15 @@ import { useApprovalIQ } from '@/src/features/playbooks/capex/providers/Approval
 import { useApprovalsMetrics } from '@/src/features/playbooks/capex/approvals/hooks/use-approvals-metrics';
 
 export function ApprovalInsightsSidebar() {
-  const { approvals, setActiveFilter, activeFilter } = useApprovalIQ();
+  const { approvals } = useApprovalIQ();
   const metrics = useApprovalsMetrics(approvals);
 
   return (
     <div className={linearTokens.sidebar.container}>
-      {/* Status Filters */}
+      {/* Status Metrics */}
       <div className="space-y-2">
           {/* Total - Full width */}
-          <div
-            onClick={() => setActiveFilter(null)}
-            className={cn(
-              linearTokens.sidebar.metricCard.base,
-              activeFilter === null && linearTokens.sidebar.metricCard.selected
-            )}
-          >
+          <div className={linearTokens.sidebar.metricCard.base}>
             <div className="flex items-center justify-between mb-1">
               <span className={linearTokens.sidebar.metricCard.label}>Total</span>
               <Activity className={linearTokens.sidebar.metricCard.icon} />
@@ -45,13 +39,7 @@ export function ApprovalInsightsSidebar() {
           {/* 2-Column Grid */}
           <div className="grid grid-cols-2 gap-2">
             {/* Pending */}
-            <div
-              onClick={() => setActiveFilter(activeFilter === 'pending' ? null : 'pending')}
-              className={cn(
-                linearTokens.sidebar.metricCard.base,
-                activeFilter === 'pending' && linearTokens.sidebar.metricCard.selected
-              )}
-            >
+            <div className={linearTokens.sidebar.metricCard.base}>
               <div className="flex items-center justify-between mb-1">
                 <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Pending</span>
               </div>
@@ -62,13 +50,7 @@ export function ApprovalInsightsSidebar() {
             </div>
 
             {/* Approved */}
-            <div
-              onClick={() => setActiveFilter(activeFilter === 'approved' ? null : 'approved')}
-              className={cn(
-                linearTokens.sidebar.metricCard.base,
-                activeFilter === 'approved' && linearTokens.sidebar.metricCard.selected
-              )}
-            >
+            <div className={linearTokens.sidebar.metricCard.base}>
               <div className="flex items-center justify-between mb-1">
                 <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Approved</span>
               </div>
@@ -76,13 +58,7 @@ export function ApprovalInsightsSidebar() {
             </div>
 
             {/* Rejected */}
-            <div
-              onClick={() => setActiveFilter(activeFilter === 'rejected' ? null : 'rejected')}
-              className={cn(
-                linearTokens.sidebar.metricCard.base,
-                activeFilter === 'rejected' && linearTokens.sidebar.metricCard.selected
-              )}
-            >
+            <div className={linearTokens.sidebar.metricCard.base}>
               <div className="flex items-center justify-between mb-1">
                 <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Rejected</span>
               </div>
@@ -90,13 +66,7 @@ export function ApprovalInsightsSidebar() {
             </div>
 
             {/* Hold */}
-            <div
-              onClick={() => setActiveFilter(activeFilter === 'on_hold' ? null : 'on_hold')}
-              className={cn(
-                linearTokens.sidebar.metricCard.base,
-                activeFilter === 'on_hold' && linearTokens.sidebar.metricCard.selected
-              )}
-            >
+            <div className={linearTokens.sidebar.metricCard.base}>
               <div className="flex items-center justify-between mb-1">
                 <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Hold</span>
               </div>

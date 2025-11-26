@@ -12,7 +12,6 @@ interface UseAIChatOptions {
   sessionId?: string;
   handleFetch?: (params: {
     message: string;
-    agent_type: string;
     session_id?: string;
     context?: any;
   }) => Promise<ChatResponse>;
@@ -133,45 +132,71 @@ const generateConversationId = () => {
 };
 
 const SUGGESTION_CATALOG: ChatSuggestion[] = [
+  // Budget suggestions
   {
-    id: 'budget-summary',
-    title: 'Budget summary',
-    description: 'Department-wise allocation vs spend',
-    prompt: 'Show me the latest CapEx budget summary with department totals and available amounts.',
-    contexts: ['capex', 'proposal', 'budget'],
-    keywords: ['budget', 'summary', 'allocation'],
+    id: 'department-budget-summary',
+    title: 'Department Budget Summary',
+    description: 'View budget breakdown by department',
+    prompt: 'Show me the department budget summary',
+    contexts: ['budget'],
+    keywords: ['department', 'budget', 'summary', 'breakdown'],
   },
   {
-    id: 'department-variance',
-    title: 'Department variance',
-    description: 'Identify over/under spending teams',
-    prompt: 'Which departments are over or under their allocated CapEx budgets this quarter?',
-    contexts: ['budget', 'capex'],
-    keywords: ['department', 'variance', 'over', 'under'],
+    id: 'budget-alerts',
+    title: 'Budget Alerts',
+    description: 'See over-budget departments and warnings',
+    prompt: 'Show budget alerts and warnings',
+    contexts: ['budget'],
+    keywords: ['budget', 'alerts', 'warnings', 'over-budget'],
   },
   {
-    id: 'pending-approvals',
-    title: 'Pending approvals',
-    description: 'See approvals queue',
-    prompt: 'List the pending CapEx approvals assigned to me along with proposal names and amounts.',
-    contexts: ['approval', 'proposal', 'capex'],
-    keywords: ['pending', 'approval', 'queue'],
+    id: 'compare-departments',
+    title: 'Compare Departments',
+    description: 'Side-by-side department comparison',
+    prompt: 'Compare budget utilization across departments',
+    contexts: ['budget'],
+    keywords: ['compare', 'departments', 'utilization'],
   },
   {
-    id: 'project-status',
-    title: 'Project status summary',
-    description: 'AOP / project health overview',
-    prompt: 'Give me a status summary for the current AOP projects with counts by status and total budget impact.',
-    contexts: ['aop', 'project'],
-    keywords: ['status', 'project', 'summary'],
+    id: 'budget-trends',
+    title: 'Budget Trends',
+    description: 'Analyze spending patterns over time',
+    prompt: 'Show budget spending trends',
+    contexts: ['budget'],
+    keywords: ['budget', 'trends', 'spending', 'patterns'],
   },
   {
-    id: 'workspace-spend',
-    title: 'Workspace spend vs plan',
-    description: 'Overall CapEx utilization',
-    prompt: 'What is the total CapEx spend vs plan for this workspace, and how much budget remains?',
-    contexts: ['capex', 'budget'],
-    keywords: ['spend', 'plan', 'workspace'],
+    id: 'movement-history',
+    title: 'Movement History',
+    description: 'View budget changes and transfers',
+    prompt: 'Show budget movement history',
+    contexts: ['budget'],
+    keywords: ['movement', 'history', 'changes', 'transfers'],
+  },
+  {
+    id: 'budget-fiscal-years',
+    title: 'Compare Fiscal Years',
+    description: 'Year-over-year budget comparison',
+    prompt: 'Compare budgets across fiscal years',
+    contexts: ['budget', 'aop'],
+    keywords: ['fiscal', 'years', 'compare', 'year-over-year'],
+  },
+  // Proposal suggestions
+  {
+    id: 'pending-proposals',
+    title: 'Show Pending Proposals',
+    description: 'View proposals awaiting approval',
+    prompt: 'Show pending proposals',
+    contexts: ['proposal'],
+    keywords: ['pending', 'proposals', 'awaiting'],
+  },
+  {
+    id: 'approval-status',
+    title: 'Approval Status',
+    description: 'View current approval progress',
+    prompt: 'Show proposal approval status',
+    contexts: ['proposal'],
+    keywords: ['approval', 'status', 'progress'],
   },
   {
     id: 'proposal-insights',
@@ -180,6 +205,98 @@ const SUGGESTION_CATALOG: ChatSuggestion[] = [
     prompt: 'Highlight any CapEx proposals that are delayed, at risk, or awaiting additional info.',
     contexts: ['proposal'],
     keywords: ['proposal', 'insight', 'delay', 'risk'],
+  },
+  // Approval suggestions
+  {
+    id: 'sla-overdue',
+    title: 'SLA Overdue',
+    description: 'Approvals exceeding SLA timelines',
+    prompt: 'Show SLA overdue approvals',
+    contexts: ['approval'],
+    keywords: ['sla', 'overdue', 'timeline'],
+  },
+  {
+    id: 'on-hold',
+    title: 'On Hold Items',
+    description: 'Items on hold that can be released',
+    prompt: 'Show on hold approvals',
+    contexts: ['approval'],
+    keywords: ['on hold', 'hold', 'release'],
+  },
+  {
+    id: 'approval-summary',
+    title: 'Approval Summary',
+    description: 'Overview of pending workload',
+    prompt: 'Show my approval summary',
+    contexts: ['approval'],
+    keywords: ['approval', 'summary', 'pending', 'workload'],
+  },
+  {
+    id: 'pending-approvals',
+    title: 'Pending approvals',
+    description: 'See approvals queue',
+    prompt: 'List the pending CapEx approvals assigned to me along with proposal names and amounts.',
+    contexts: ['approval'],
+    keywords: ['pending', 'approval', 'queue'],
+  },
+  // AOP suggestions
+  {
+    id: 'upload-insights',
+    title: 'Upload Insights',
+    description: 'View upload summary and metrics',
+    prompt: 'Show upload insights and summary',
+    contexts: ['aop'],
+    keywords: ['upload', 'insights', 'summary'],
+  },
+  {
+    id: 'budget-analysis',
+    title: 'Budget Analysis',
+    description: 'Analyze budgets and variances',
+    prompt: 'Show budget analysis and variance',
+    contexts: ['aop'],
+    keywords: ['budget', 'analysis', 'variance'],
+  },
+  {
+    id: 'view-upload-history',
+    title: 'Upload History',
+    description: 'View all AOP upload records',
+    prompt: 'Show AOP upload history',
+    contexts: ['aop'],
+    keywords: ['upload', 'history', 'records'],
+  },
+  // Project suggestions
+  {
+    id: 'project-status',
+    title: 'Project status summary',
+    description: 'AOP / project health overview',
+    prompt: 'Give me a status summary for the current AOP projects with counts by status and total budget impact.',
+    contexts: ['aop', 'project'],
+    keywords: ['status', 'project', 'summary'],
+  },
+  // Workflow suggestions
+  {
+    id: 'view-workflow-runs',
+    title: 'View Runs',
+    description: 'View workflow run history and status',
+    prompt: 'Show workflow execution history',
+    contexts: ['workflow'],
+    keywords: ['workflow', 'runs', 'execution', 'history'],
+  },
+  {
+    id: 'workflow-templates',
+    title: 'Workflow Templates',
+    description: 'Browse workflow templates',
+    prompt: 'Show workflow templates and best practices',
+    contexts: ['workflow'],
+    keywords: ['workflow', 'templates', 'best practices'],
+  },
+  {
+    id: 'workflow-optimization',
+    title: 'Optimize Workflows',
+    description: 'Get workflow optimization suggestions',
+    prompt: 'Analyze workflows for optimization opportunities',
+    contexts: ['workflow'],
+    keywords: ['workflow', 'optimization', 'suggestions'],
   },
 ];
 
@@ -673,7 +790,6 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
         try {
           data = await handleFetch({
             message: messageText,
-            agent_type: selectedAgent?.mode || 'general',
             session_id: sessionId,
             context: {
               current_page: page_path,
@@ -705,7 +821,6 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
           },
           body: JSON.stringify({
             message: messageText,
-            agent_type: selectedAgent?.mode || 'general',
             session_id: sessionId,
             context: {
               current_page: page_path,
@@ -955,7 +1070,6 @@ interface ChatProviderProps {
   children: React.ReactNode;
   handleFetch?: (params: {
     message: string;
-    agent_type: string;
     session_id?: string;
     context?: any;
   }) => Promise<ChatResponse>;

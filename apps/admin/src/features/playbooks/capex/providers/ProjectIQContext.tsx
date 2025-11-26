@@ -3,8 +3,6 @@
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import { useFetchProjects } from '@/src/features/playbooks/capex/projects/api/useFetchProjects';
-import { useFetchAOPProjectMetadata } from '@/src/features/playbooks/capex/projects/api/useFetchAOPProjectMetadata';
-import { useFetchDepartments } from '@/src/features/platform/departments/api/useFetchDepartments';
 import { AopProject } from '@/src/features/playbooks/capex/projects/model/types';
 import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext';
 import { usePagination } from '@/src/features/platform/common/hooks/usePagination';
@@ -13,7 +11,6 @@ import { useIqPanel } from '@synteraiq/design-system';
 
 interface ProjectIQContextType {
     projects: AopProject[];
-    filteredProjects: AopProject[];
     paginatedProjects: AopProject[];
     selectedProject: AopProject | null;
     currentPage: number;
@@ -24,17 +21,13 @@ interface ProjectIQContextType {
     searchQuery: string;
     sortBy: string;
     sortOrder: 'asc' | 'desc';
-    // Filter state
-    filterValues: Record<string, string>;
     setSearchQuery: (query: string) => void;
-    handleFilterChange: (key: string, value: string) => void;
     handleProjectClick: (project: AopProject) => void;
     handleDetailsTabClick: () => void;
     handlePageChange: (page: number) => void;
     handlePageSizeChange: (pageSize: number) => void;
     handleSort: (sortBy: string, sortOrder: 'asc' | 'desc') => void;
     setSelectedProject: (project: AopProject | null) => void;
-    setFilteredProjects: (projects: AopProject[]) => void;
     refreshProjects: () => void;
 }
 
@@ -62,49 +55,8 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
 
     const [sortBy, setSortBy] = useState('created_at');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
-    // Filter state (only departments and priorities - removed statuses and types per UI requirements)
-    const [filterValues, setFilterValues] = useState<Record<string, string>>({
-        departments: 'all',
-        priorities: 'all',
-    });
-    // Removed accumulatedProjects and isLoadingMore - using pagination instead of infinite scroll
 
-    // Fetch metadata for filter options
-    const { data: metadata } = useFetchAOPProjectMetadata({
-        playbookSlug,
-        workspaceSlug,
-    });
-
-    // Fetch departments to map names to IDs
-    const { data: departmentsResponse } = useFetchDepartments({ page_size: 100 });
-    const departments = departmentsResponse?.items || [];
-
-    // Map filter values to API parameters
-    // Department: convert name to ID using departments API
-    const departmentId = useMemo(() => {
-        if (filterValues.departments === 'all' || !departments.length) {
-            return undefined;
-        }
-        // Find department by name
-        const dept = departments.find((d: any) => {
-            const name = d.name || (d as any).department_name;
-            return name === filterValues.departments;
-        });
-        return dept?.id || undefined;
-    }, [filterValues.departments, departments]);
-
-    // Extract API filter values (exclude 'all' values) - use useMemo to ensure stable references
-    const apiFilters = useMemo(() => {
-        const priority = filterValues.priorities !== 'all' ? filterValues.priorities : undefined;
-        const department_id = departmentId || undefined;
-
-        return {
-            priority,
-            department_id,
-        };
-    }, [filterValues.priorities, departmentId, filterValues]);
-
-    // Fetch projects with search, pagination, sorting, and filters (backend-driven)
+    // Fetch projects with search, pagination, and sorting (backend-driven)
     const { data: projectsResponse, isLoading, refetch, isFetching } = useFetchProjects({
         playbookSlug,
         workspaceSlug,
@@ -113,8 +65,6 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         search: search.debouncedSearchQuery,
         sort_by: sortBy,
         sort_order: sortOrder,
-        priority: apiFilters.priority,
-        department_id: apiFilters.department_id,
     });
 
     // Ensure projects is always an array - memoize to prevent infinite loops
@@ -125,10 +75,10 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
     const totalPages = projectsResponse?.total_pages ?? 1;
     const totalCount = projectsResponse?.total ?? 0;
 
-    // Reset to page 1 when sort or filters change
+    // Reset to page 1 when sort changes
     React.useEffect(() => {
         pagination.resetToFirstPage();
-    }, [sortBy, sortOrder, filterValues]);
+    }, [sortBy, sortOrder]);
 
     // Use current page projects directly (pagination, not infinite scroll)
     const projects = currentPageProjects;
@@ -151,21 +101,6 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         // pagination reset handled by useEffect
     }, []);
 
-    // Handle filter changes
-    const handleFilterChange = useCallback((key: string, value: string) => {
-        setFilterValues(prev => ({
-            ...prev,
-            [key]: value,
-        }));
-        // pagination reset handled by useEffect
-    }, []);
-    
-    // Handler to update filtered projects (legacy for old filter components)
-    // Since we do backend search now, this is mostly a no-op
-    const handleSetFilteredProjects = useCallback((newFilteredProjects: AopProject[]) => {
-        // Legacy compatibility - do nothing since backend handles filtering
-    }, []);
-
     // Refresh projects
     const refreshProjects = useCallback(() => {
         pagination.resetToFirstPage();
@@ -174,9 +109,8 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
 
     // Memoize the context value to prevent unnecessary re-renders
     const value: ProjectIQContextType = useMemo(() => ({
-        projects: projects, // Current page projects (pagination)
-        filteredProjects: projects, // Same as projects since backend filters
-        paginatedProjects: projects, // Current page projects (pagination)
+        projects: projects,
+        paginatedProjects: projects,
         selectedProject: iqState.selectedItem,
         currentPage: pagination.currentPage,
         totalPages,
@@ -186,16 +120,13 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         searchQuery: search.searchQuery,
         sortBy,
         sortOrder,
-        filterValues,
         setSearchQuery: search.setSearchQuery,
-        handleFilterChange,
         handleProjectClick: iqState.handleItemClick,
         handleDetailsTabClick: iqState.handleDetailsTabClick,
         handlePageChange: pagination.handlePageChange,
         handlePageSizeChange: pagination.handlePageSizeChange,
         handleSort,
         setSelectedProject: iqState.setSelectedItem,
-        setFilteredProjects: handleSetFilteredProjects,
         refreshProjects,
     }), [
         projects,
@@ -214,10 +145,7 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         search.setSearchQuery,
         sortBy,
         sortOrder,
-        filterValues,
-        handleFilterChange,
         handleSort,
-        handleSetFilteredProjects,
         refreshProjects,
     ]);
 

@@ -7,7 +7,6 @@ import { useIqPanel } from "./IqPanelProvider";
 
 interface IQPanelViewProps extends React.HTMLAttributes<HTMLDivElement> {
     children: React.ReactNode;
-    quickActions?: IQPanelAction[];
     sidebarTabs?: IQPanelSidebarTab[];
     isSidebarOpenByDefault?: boolean;
     leftSidebarTabs?: IQPanelSidebarTab[];
@@ -21,7 +20,6 @@ interface IQPanelViewProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export const IQPanelView = ({
     children,
-    quickActions,
     sidebarTabs,
     isSidebarOpenByDefault,
     leftSidebarTabs,
@@ -32,10 +30,12 @@ export const IQPanelView = ({
     showChat = true,
     bottomComponent,
     className,
+    // Filter out non-DOM props that may be passed from parent components
+    // @ts-expect-error - quickActions may be passed but should not go to DOM
+    quickActions: _quickActions,
     ...props
 }: IQPanelViewProps) => {
     const {
-        setQuickActions,
         setSidebarTabs,
         setIsSidebarOpen,
         setLeftSidebarTabs,
@@ -49,7 +49,6 @@ export const IQPanelView = ({
     const [mounted, setMounted] = useState(false);
 
     useEffect(() => {
-        setQuickActions(quickActions ?? []);
         setSidebarTabs(sidebarTabs ?? []);
         setLeftSidebarTabs(leftSidebarTabs ?? []);
         setInputPlaceholder(inputPlaceholder ?? undefined);
@@ -76,10 +75,29 @@ export const IQPanelView = ({
             setIsLeftSidebarOpen(isLeftSidebarOpenByDefault ?? false);
         }
 
-        // Set mounted to true after all the state has been set to make sure the children components are only rendered 
+        // Set mounted to true after all the state has been set to make sure the children components are only rendered
         // this is to avoid we defining another tab as default and this being a race condition
         setMounted(true);
-    }, [isSidebarOpenByDefault, isLeftSidebarOpenByDefault, shouldShowSidebarHeader, shouldShowLeftSidebarHeader, showChat]);
+    }, [
+        sidebarTabs,
+        leftSidebarTabs,
+        inputPlaceholder,
+        bottomComponent,
+        isSidebarOpenByDefault,
+        isLeftSidebarOpenByDefault,
+        shouldShowSidebarHeader,
+        shouldShowLeftSidebarHeader,
+        showChat,
+        setSidebarTabs,
+        setLeftSidebarTabs,
+        setInputPlaceholder,
+        setBottomComponent,
+        setIsSidebarOpen,
+        setIsLeftSidebarOpen,
+        setShouldShowSidebarHeader,
+        setShouldShowLeftSidebarHeader,
+        setShowChatEnabled
+    ]);
 
     if (!mounted) return null;
 

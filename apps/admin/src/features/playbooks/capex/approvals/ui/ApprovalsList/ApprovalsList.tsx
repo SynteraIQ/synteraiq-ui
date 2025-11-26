@@ -235,16 +235,31 @@ export function ApprovalsList({
     <div className="space-y-3">
       {/* Empty State */}
       {safeApprovals.length === 0 ? (
-        <div className="p-16 text-center">
-          <FileText className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
-          <h3 className={`${linearTokens.text.body.primary} mb-2`}>
-            {showOnlyMyApprovals ? 'No approvals assigned to you' : 'No approvals yet'}
-          </h3>
-          <p className={linearTokens.text.body.secondary}>
-            {showOnlyMyApprovals
-              ? 'You have no pending approvals at this time'
-              : 'Approvals will appear here when proposals are submitted'}
-          </p>
+        <div className="flex flex-col">
+          {/* Header with toggle - shown even when empty */}
+          {onToggleMyApprovals && (
+            <div className="flex items-center justify-end px-4 py-3 border-b">
+              <Button
+                variant={showOnlyMyApprovals ? "default" : "outline"}
+                size="sm"
+                onClick={() => onToggleMyApprovals(!showOnlyMyApprovals)}
+                className="h-9 px-3 text-xs"
+              >
+                {showOnlyMyApprovals ? 'My Approvals' : 'All Approvals'}
+              </Button>
+            </div>
+          )}
+          <div className="p-16 text-center">
+            <FileText className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+            <h3 className={`${linearTokens.text.body.primary} mb-2`}>
+              {showOnlyMyApprovals ? 'No approvals assigned to you' : 'No approvals yet'}
+            </h3>
+            <p className={linearTokens.text.body.secondary}>
+              {showOnlyMyApprovals
+                ? 'You have no pending approvals at this time'
+                : 'Approvals will appear here when proposals are submitted'}
+            </p>
+          </div>
         </div>
       ) : (
         <LinearTable

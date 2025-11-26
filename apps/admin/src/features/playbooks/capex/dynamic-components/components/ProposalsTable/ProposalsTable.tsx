@@ -211,8 +211,8 @@ export function ProposalsTable({
                         proposalId={proposalId}
                         playbookSlug="capex"
                         onViewAll={() => {
-                            const proposalName = resolvePrimaryTitle(item);
-                            onCallback?.('chat_message', `Show me the details for the proposal: "${proposalName}"`);
+                            const proposalNo = item.proposal_no || item.id;
+                            onCallback?.('chat_message', `Show me the details for proposal ${proposalNo}`);
                         }}
                         onDownloadAll={() => {
                             downloadProposalAttachments(proposalId, "capex");
@@ -233,8 +233,8 @@ export function ProposalsTable({
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => {
-                                        const proposalName = resolvePrimaryTitle(item);
-                                        onCallback?.('chat_message', `Show approval actions for the proposal: "${proposalName}"`);
+                                        const proposalNo = item.proposal_no || item.id;
+                                        onCallback?.('chat_message', `Show approval actions for proposal ${proposalNo}`);
                                     }}
                                     className="h-8 w-8 p-0"
                                 >
@@ -253,8 +253,8 @@ export function ProposalsTable({
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => {
-                                        const proposalName = resolvePrimaryTitle(item);
-                                        onCallback?.('chat_message', `Show me the details for the proposal: "${proposalName}"`);
+                                        const proposalNo = item.proposal_no || item.id;
+                                        onCallback?.('chat_message', `Show me the details for proposal ${proposalNo}`);
                                     }}
                                     className="h-8 w-8 p-0"
                                 >

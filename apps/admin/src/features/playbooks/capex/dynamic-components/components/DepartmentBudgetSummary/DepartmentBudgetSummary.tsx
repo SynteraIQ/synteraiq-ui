@@ -1,7 +1,16 @@
 import { memo, useMemo } from 'react';
 
 import { formatCurrency } from '@/src/features/platform/common/utils/format';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, RowChatTrigger } from '@synteraiq/design-system';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  RowChatTrigger,
+  Pagination
+} from '@synteraiq/design-system';
 import type { RowChatContext } from '@synteraiq/design-system';
 
 import { DynamicTableCard } from '@/src/features/platform/dynamic-components/components/common/DynamicTableCard';
@@ -12,6 +21,8 @@ export const DepartmentBudgetSummary = memo(function DepartmentBudgetSummary({
   totals,
   className,
   status,
+  enableRowChat = false,
+  pagination,
 }: DepartmentBudgetSummaryProps) {
   const rows = data ?? [];
 
@@ -25,10 +36,10 @@ export const DepartmentBudgetSummary = memo(function DepartmentBudgetSummary({
       return null;
     }
     return {
-      totalBudget: totals.total_budget ? formatCurrency(totals.total_budget) : undefined,
-      totalAllocated: totals.total_allocated ? formatCurrency(totals.total_allocated) : undefined,
-      totalReserved: totals.total_reserved ? formatCurrency(totals.total_reserved) : undefined,
-      totalAvailable: totals.total_available ? formatCurrency(totals.total_available) : undefined,
+      totalBudget: totals.total_budget_display || (totals.total_budget ? formatCurrency(totals.total_budget) : undefined),
+      totalAllocated: totals.total_allocated_display || (totals.total_allocated ? formatCurrency(totals.total_allocated) : undefined),
+      totalReserved: totals.total_reserved_display || (totals.total_reserved ? formatCurrency(totals.total_reserved) : undefined),
+      totalAvailable: totals.total_available_display || (totals.total_available ? formatCurrency(totals.total_available) : undefined),
     };
   }, [totals]);
 
@@ -90,7 +101,7 @@ export const DepartmentBudgetSummary = memo(function DepartmentBudgetSummary({
             <TableHead>Reserved</TableHead>
             <TableHead>Available</TableHead>
             <TableHead className="text-right">Allocations</TableHead>
-            <TableHead className="w-12 text-right">Chat</TableHead>
+            {enableRowChat && <TableHead className="w-12 text-right">Chat</TableHead>}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -102,19 +113,39 @@ export const DepartmentBudgetSummary = memo(function DepartmentBudgetSummary({
               <TableCell>{row.reserved_display ?? formatCurrency(row.reserved)}</TableCell>
               <TableCell>{row.available_display ?? formatCurrency(row.available_budget)}</TableCell>
               <TableCell className="text-right text-muted-foreground">{row.allocation_count}</TableCell>
-              <TableCell className="text-right">
-                {(() => {
-                  const context = buildRowChatContext(row);
-                  if (!context) {
-                    return null;
-                  }
-                  return <RowChatTrigger context={context} title={`Chat about ${row.department_name}`} />;
-                })()}
-              </TableCell>
+              {enableRowChat && (
+                <TableCell className="text-right">
+                  {(() => {
+                    const context = buildRowChatContext(row);
+                    if (!context) {
+                      return null;
+                    }
+                    return <RowChatTrigger context={context} title={`Chat about ${row.department_name}`} />;
+                  })()}
+                </TableCell>
+              )}
             </TableRow>
           ))}
         </TableBody>
       </Table>
+      {pagination && (
+        <Pagination
+          currentPage={pagination.page}
+          totalPages={Math.ceil(pagination.total / pagination.pageSize)}
+          pageSize={pagination.pageSize}
+          totalCount={pagination.total}
+          onPageChange={pagination.onPageChange}
+          onPageSizeChange={
+            pagination.onPageSizeChange ||
+            (() => {
+              // Default behavior: reset to page 1
+              pagination.onPageChange(1);
+            })
+          }
+          showPageSizeSelector={!!pagination.onPageSizeChange}
+          showResultsCount={true}
+        />
+      )}
     </DynamicTableCard>
   );
 });

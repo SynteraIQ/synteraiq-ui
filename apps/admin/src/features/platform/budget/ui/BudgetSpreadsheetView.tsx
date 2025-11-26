@@ -34,9 +34,9 @@ export function BudgetSpreadsheetView({
                 label: 'Project No',
                 sortable: true,
                 sortKey: 'project_no',
-                className: 'w-28 sticky left-0 bg-background z-10',
+                className: 'w-24 sticky left-0 bg-background z-10',
                 render: (row: MergedBudgetData) => (
-                    <div className="text-sm font-medium text-foreground py-2">
+                    <div className="text-xs font-medium text-foreground py-1.5">
                         {row.project_no || '—'}
                     </div>
                 ),
@@ -46,21 +46,25 @@ export function BudgetSpreadsheetView({
                 label: 'Project Name',
                 sortable: true,
                 sortKey: 'project_name',
-                className: 'w-48 sticky left-28 bg-background z-10',
-                render: (row: MergedBudgetData) => (
-                    <div className="text-sm text-foreground py-2">
-                        {row.project_name || '—'}
-                    </div>
-                ),
+                className: 'w-40 sticky left-24 bg-background z-10',
+                render: (row: MergedBudgetData) => {
+                    const name = row.project_name || '—';
+                    const truncated = name.length > 15 ? `${name.substring(0, 15)}...` : name;
+                    return (
+                        <div className="text-xs text-foreground py-1.5" title={name}>
+                            {truncated}
+                        </div>
+                    );
+                },
             },
             {
                 key: 'department',
                 label: 'Department',
                 sortable: true,
                 sortKey: 'department_name',
-                className: 'w-32 sticky left-76 bg-background z-10',
+                className: 'w-28 sticky left-64 bg-background z-10',
                 render: (row: MergedBudgetData) => (
-                    <div className="text-sm text-foreground py-2">
+                    <div className="text-xs text-foreground py-1.5">
                         {row.department_name}
                     </div>
                 ),
@@ -74,13 +78,13 @@ export function BudgetSpreadsheetView({
                 label: `FY${selectedFiscalYear} Budget`,
                 sortable: true,
                 sortKey: 'total',
-                className: 'w-32 text-right border-l border-border/50',
+                className: 'w-28 text-right border-l border-border/50',
                 render: (row: MergedBudgetData) => {
                     const yearData = row.years[selectedFiscalYear];
                     if (!yearData)
-                        return <div className="text-xs text-muted-foreground py-2 text-right">—</div>;
+                        return <div className="text-xs text-muted-foreground py-1.5 text-right">—</div>;
                     return (
-                        <div className="text-sm text-blue-600 py-2 text-right font-medium">
+                        <div className="text-xs text-blue-600 py-1.5 text-right font-medium">
                             {yearData.budget_display}
                         </div>
                     );
@@ -91,13 +95,13 @@ export function BudgetSpreadsheetView({
                 label: `FY${selectedFiscalYear} Allocated`,
                 sortable: true,
                 sortKey: 'allocated',
-                className: 'w-32 text-right',
+                className: 'w-28 text-right',
                 render: (row: MergedBudgetData) => {
                     const yearData = row.years[selectedFiscalYear];
                     if (!yearData)
-                        return <div className="text-xs text-muted-foreground py-2 text-right">—</div>;
+                        return <div className="text-xs text-muted-foreground py-1.5 text-right">—</div>;
                     return (
-                        <div className="text-sm text-green-600 py-2 text-right font-medium">
+                        <div className="text-xs text-green-600 py-1.5 text-right font-medium">
                             {yearData.allocated_display}
                         </div>
                     );
@@ -108,13 +112,13 @@ export function BudgetSpreadsheetView({
                 label: `FY${selectedFiscalYear} Available`,
                 sortable: true,
                 sortKey: 'available',
-                className: 'w-32 text-right',
+                className: 'w-28 text-right',
                 render: (row: MergedBudgetData) => {
                     const yearData = row.years[selectedFiscalYear];
                     if (!yearData)
-                        return <div className="text-xs text-muted-foreground py-2 text-right">—</div>;
+                        return <div className="text-xs text-muted-foreground py-1.5 text-right">—</div>;
                     return (
-                        <div className="text-sm text-foreground py-2 text-right font-semibold">
+                        <div className="text-xs text-foreground py-1.5 text-right font-semibold">
                             {yearData.available_display}
                         </div>
                     );
@@ -153,7 +157,7 @@ export function BudgetSpreadsheetView({
                                 return (
                                     <th
                                         key={col.key}
-                                        className={`px-3 py-2.5 text-xs font-medium text-muted-foreground border-b border-border ${col.className || ''} ${isSortable ? 'cursor-pointer hover:bg-muted/70 transition-colors' : ''}`}
+                                        className={`px-2 py-1.5 text-xs font-medium text-muted-foreground border-b border-border ${col.className || ''} ${isSortable ? 'cursor-pointer hover:bg-muted/70 transition-colors' : ''}`}
                                         onClick={() => {
                                             if (isSortable && onSort && colSortKey) {
                                                 const newOrder = isSorted && sortOrder === 'asc' ? 'desc' : 'asc';
@@ -197,7 +201,7 @@ export function BudgetSpreadsheetView({
                                     {columns.map((col) => (
                                         <td
                                             key={`${row.id}-${col.key}`}
-                                            className={`px-3 ${col.className || ''}`}
+                                            className={`px-2 ${col.className || ''}`}
                                         >
                                             {col.render(row)}
                                         </td>

@@ -17,10 +17,7 @@ export const IQPanelChatInput: React.FC<IQPanelChatInputProps> = ({
 
   const {
     sendMessage,
-    getMatchedQuickActionFromInput,
     setIsShowingChat,
-    handleActionExecution,
-    appendMessage,
     inputPlaceholder,
     chatSuggestions,
     matchSuggestions,
@@ -110,21 +107,6 @@ export const IQPanelChatInput: React.FC<IQPanelChatInputProps> = ({
     const payload = buildMessagePayload(trimmedValue);
 
     if (!payload) {
-      return;
-    }
-
-    const matchedQuickAction = trimmedValue
-      ? getMatchedQuickActionFromInput(trimmedValue)
-      : null;
-
-    // pretends it's sending a message and executes the quick action logic
-    if (matchedQuickAction) {
-      setIsShowingChat(true);
-      appendMessage(payload, 'user');
-      setValue('');
-      setHighlightIndex(-1);
-      clearQuotedMessage();
-      handleActionExecution(matchedQuickAction, false);
       return;
     }
 

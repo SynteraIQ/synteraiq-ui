@@ -4,7 +4,6 @@ import type { BaseComponentSchema, ChatResponseData } from '@synteraiq/design-sy
 
 export interface ChatMessageParams {
   message: string;
-  agent_type?: string;
   session_id?: string;
   context?: Record<string, any>;
 }
@@ -15,7 +14,6 @@ export interface ChatMessageResponse {
     id: string;
     text: string;
     timestamp: string;
-    agent: string;
     metadata?: Record<string, any>;
     data?: ChatResponseData;
     dynamic_components?: BaseComponentSchema[];
@@ -66,7 +64,7 @@ function derivePageType(pathname: string): string {
 
 export const useMutateChatMessage = () => {
   return useMutation<ChatMessageResponse, Error, ChatMessageParams>({
-    mutationFn: async ({ message, agent_type = 'general', session_id, context }) => {
+    mutationFn: async ({ message, session_id, context }) => {
       // Derive page_path and page_type from current location
       const page_path = typeof window !== 'undefined' ? window.location.pathname : '';
       const page_type = derivePageType(page_path);
@@ -75,7 +73,6 @@ export const useMutateChatMessage = () => {
         method: 'POST',
         body: JSON.stringify({
           message,
-          agent_type,
           session_id,
           context: {
             ...context,

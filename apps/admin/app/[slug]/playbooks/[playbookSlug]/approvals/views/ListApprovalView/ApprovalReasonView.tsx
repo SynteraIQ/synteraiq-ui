@@ -4,7 +4,7 @@ import { showErrorToast } from '@/src/features/platform/common/utils/error-handl
 import { Card, CardContent, Header, IQPanelView, useIqPanel, When } from '@synteraiq/design-system';
 import { ShieldQuestionMark } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { toast } from 'sonner';
 import { ApprovalInsightsSidebar } from '../../sidebars/ApprovalInsightsSidebar';
 import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar';
@@ -50,13 +50,17 @@ export const ApprovalReasonViewComponent = () => {
         }
     }, [action, approvalId]);
 
+    // Memoize sidebarTabs to prevent infinite re-renders
+    // IQPanelView's useEffect depends on sidebarTabs, so creating new array on every render causes loops
+    const sidebarTabs = useMemo(() => [
+        { id: 'insights', label: 'Insights', component: <ApprovalInsightsSidebar /> },
+        { id: 'workflow', label: 'Workflow', component: <ApprovalWorkflowSidebar /> },
+        { id: 'details', label: 'Details', component: <ApprovalDetailsSidebar /> },
+    ], []);
+
     return (
         <IQPanelView
-            sidebarTabs={[
-                { id: 'insights', label: 'Insights', component: <ApprovalInsightsSidebar /> },
-                { id: 'workflow', label: 'Workflow', component: <ApprovalWorkflowSidebar /> },
-                { id: 'details', label: 'Details', component: <ApprovalDetailsSidebar /> },
-            ]}
+            sidebarTabs={sidebarTabs}
         >
             <Header
                 backButton

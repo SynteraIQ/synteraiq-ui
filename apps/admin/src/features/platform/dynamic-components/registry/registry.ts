@@ -25,9 +25,14 @@ import {
   ProposalsTable,
   ProposalDetails,
   ProposalDetailsCard,
+  ProposalFullDetails,
   FormProposal,
   ApprovalWorkflowSteps,
   FormApprovalReason,
+  BudgetHealthDashboard,
+  FiscalYearComparison,
+  TopConsumersChart,
+  CategoryDistributionChart,
 } from '@/src/features/playbooks/capex/dynamic-components';
 
 /**
@@ -241,7 +246,7 @@ export const dynamicComponentRegistry: DynamicComponentDefinition[] = [
     type: 'department-budget-summary',
     fileName: 'DepartmentBudgetSummary',
     displayName: 'Department Budget Summary',
-    description: 'Table summarizing department budgets, allocations, and availability',
+    description: 'Table summarizing department budgets, allocations, and availability. Supports both list and chat contexts via enableRowChat prop.',
     propsSchema: {
       type: 'object',
       required: ['data'],
@@ -252,6 +257,7 @@ export const dynamicComponentRegistry: DynamicComponentDefinition[] = [
             type: 'object',
             required: ['department_name', 'total_budget', 'allocated_amount', 'reserved', 'available_budget', 'allocation_count'],
             properties: {
+              department_id: { type: 'string' },
               department_name: { type: 'string' },
               total_budget: { type: 'number' },
               total_budget_display: { type: 'string' },
@@ -261,6 +267,7 @@ export const dynamicComponentRegistry: DynamicComponentDefinition[] = [
               reserved_display: { type: 'string' },
               available_budget: { type: 'number' },
               available_display: { type: 'string' },
+              utilization_percentage: { type: 'number' },
               allocation_count: { type: 'number' },
             },
             additionalProperties: false,
@@ -270,12 +277,29 @@ export const dynamicComponentRegistry: DynamicComponentDefinition[] = [
           type: 'object',
           properties: {
             total_budget: { type: 'number' },
+            total_budget_display: { type: 'string' },
             total_allocated: { type: 'number' },
+            total_allocated_display: { type: 'string' },
             total_reserved: { type: 'number' },
+            total_reserved_display: { type: 'string' },
             total_available: { type: 'number' },
+            total_available_display: { type: 'string' },
             currency: { type: 'string' },
           },
           additionalProperties: false,
+        },
+        enableRowChat: {
+          type: 'boolean',
+          description: 'Enable chat column for row-level interactions (true for chat context, false for list pages)'
+        },
+        pagination: {
+          type: 'object',
+          properties: {
+            page: { type: 'number' },
+            pageSize: { type: 'number' },
+            total: { type: 'number' },
+          },
+          description: 'Pagination config for list pages (omit for chat context)'
         },
       },
     },
@@ -370,6 +394,25 @@ export const dynamicComponentRegistry: DynamicComponentDefinition[] = [
     },
   },
   {
+    type: 'proposal-full-details',
+    fileName: 'ProposalFullDetails',
+    displayName: 'Proposal Full Details',
+    description: 'Comprehensive proposal details view for list pages and chat. Shows overview, budget, timeline, attachments, and workflow status.',
+    propsSchema: {
+      type: 'object',
+      required: ['data'],
+      properties: {
+        data: {
+          type: 'object',
+          additionalProperties: true,
+        },
+        playbookSlug: {
+          type: 'string',
+        },
+      },
+    },
+  },
+  {
     type: 'form-proposal',
     fileName: 'FormProposal',
     displayName: 'Proposal Form',
@@ -427,6 +470,70 @@ export const dynamicComponentRegistry: DynamicComponentDefinition[] = [
         step_id: {
           type: 'string',
         },
+      },
+    },
+  },
+  // Budget Analytics components
+  {
+    type: 'budget-health-dashboard',
+    fileName: 'BudgetHealthDashboard',
+    displayName: 'Budget Health Dashboard',
+    description: 'Displays budget health score, alerts, and recommendations',
+    propsSchema: {
+      type: 'object',
+      required: ['status', 'health_score', 'health_grade'],
+      properties: {
+        status: { type: 'object' },
+        health_score: { type: 'number' },
+        health_grade: { type: 'string' },
+        alerts: { type: 'array', items: { type: 'object' } },
+        recommendations: { type: 'array', items: { type: 'string' } },
+      },
+    },
+  },
+  {
+    type: 'fiscal-year-comparison',
+    fileName: 'FiscalYearComparison',
+    displayName: 'Fiscal Year Comparison',
+    description: 'Compare budget allocations across multiple fiscal years',
+    propsSchema: {
+      type: 'object',
+      required: ['data'],
+      properties: {
+        data: { type: 'array', items: { type: 'object' } },
+        totals: { type: 'object' },
+        year_over_year_change: { type: 'object' },
+      },
+    },
+  },
+  {
+    type: 'top-consumers-chart',
+    fileName: 'TopConsumersChart',
+    displayName: 'Top Consumers Chart',
+    description: 'Ranked list of top budget consumers by department or category',
+    propsSchema: {
+      type: 'object',
+      required: ['data', 'metric', 'entity_type'],
+      properties: {
+        data: { type: 'array', items: { type: 'object' } },
+        metric: { type: 'string', enum: ['allocated', 'reserved', 'spent', 'utilization'] },
+        entity_type: { type: 'string', enum: ['department', 'category'] },
+      },
+    },
+  },
+  {
+    type: 'category-distribution-chart',
+    fileName: 'CategoryDistributionChart',
+    displayName: 'Category Distribution Chart',
+    description: 'Pie chart showing budget distribution by spending category',
+    propsSchema: {
+      type: 'object',
+      required: ['data', 'total_budget'],
+      properties: {
+        data: { type: 'array', items: { type: 'object' } },
+        chart_data: { type: 'object' },
+        total_budget: { type: 'number' },
+        total_budget_display: { type: 'string' },
       },
     },
   },
@@ -512,9 +619,15 @@ const componentMap: Record<string, React.ComponentType<any>> = {
   'table-card': DynamicTableCard,
   'proposal-details': ProposalDetails,
   'proposal-details-card': ProposalDetailsCard,
+  'proposal-full-details': ProposalFullDetails,
   'form-proposal': FormProposal,
   'approval-workflow-steps': ApprovalWorkflowSteps,
   'form-approval-reason': FormApprovalReason,
+  // Budget Analytics components
+  'budget-health-dashboard': BudgetHealthDashboard,
+  'fiscal-year-comparison': FiscalYearComparison,
+  'top-consumers-chart': TopConsumersChart,
+  'category-distribution-chart': CategoryDistributionChart,
   // Platform components
   'users-table': UsersTable,
   'roles-table': RolesTable,

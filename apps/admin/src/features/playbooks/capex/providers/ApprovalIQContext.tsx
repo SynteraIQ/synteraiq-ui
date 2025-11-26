@@ -10,8 +10,6 @@ import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext'
 import { usePagination } from '@/src/features/platform/common/hooks/usePagination';
 import { useSearchWithDebounce } from '@/src/features/platform/common/hooks/useSearchWithDebounce';
 import { toast } from 'sonner';
-import { useFetchProposalMetadata } from '@/src/features/playbooks/capex/proposals/api/useFetchProposalMetadata';
-import { useFetchDepartments } from '@/src/features/platform/departments/api/useFetchDepartments';
 import { useParams } from 'next/navigation';
 
 interface ApprovalIQContextType {
@@ -25,9 +23,6 @@ interface ApprovalIQContextType {
   isLoading: boolean;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
-  activeFilter: string | null;
-  setActiveFilter: (filter: string | null) => void;
-  filteredApprovals: Approval[];
   showOnlyMyApprovals: boolean;
   setShowOnlyMyApprovals: (show: boolean) => void;
   handleApprovalClick: (approval: Approval) => void;
@@ -36,9 +31,6 @@ interface ApprovalIQContextType {
   setSelectedApproval: (approval: Approval | null) => void;
   handlePageChange: (page: number) => void;
   handlePageSizeChange: (pageSize: number) => void;
-  // Filter state for IQFilterBar
-  filterValues: Record<string, string>;
-  handleFilterChange: (key: string, value: string) => void;
 }
 
 const ApprovalIQContext = createContext<ApprovalIQContextType | undefined>(undefined);
@@ -50,8 +42,6 @@ interface ApprovalIQProviderProps {
 export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   const { updateActiveView, viewProps } = useIqPanel();
   const params = useParams();
-  const playbookSlug = (params?.playbookSlug as string) || 'capex';
-  const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
 
   // Use common pagination hook
   const pagination = usePagination({ initialPageSize: 10 });
@@ -62,86 +52,27 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     onSearchChange: () => pagination.resetToFirstPage(),
   });
 
-  const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const [showOnlyMyApprovals, setShowOnlyMyApprovalsState] = useState(true); // Default to showing only my approvals
 
-  // Filter state (keys must match useMetadataFilters: departments, statuses, priorities, categories, cross_util_types)
-  const [filterValues, setFilterValues] = useState<Record<string, string>>({
-    departments: 'all',
-    statuses: 'all',
-    priorities: 'all',
-    categories: 'all',
-    cross_util_types: 'all',
-  });
-
-  // Fetch metadata for filter options (reuse proposal metadata since approvals are filtered proposals)
-  const { data: metadata } = useFetchProposalMetadata({
-    playbookSlug,
-    workspaceSlug,
-  });
-
-  // Fetch departments to map names to IDs
-  const { data: departmentsResponse } = useFetchDepartments({ page_size: 100 });
-  const departments = departmentsResponse?.items || [];
-
-  // Reset to page 1 when filters or showOnlyMyApprovals changes
+  // Reset to page 1 when showOnlyMyApprovals changes
   React.useEffect(() => {
     pagination.resetToFirstPage();
-  }, [filterValues, showOnlyMyApprovals]);
+  }, [showOnlyMyApprovals]);
 
-  // Map filter values to API parameters
-  // Department: convert name to ID using departments API
-  const departmentId = useMemo(() => {
-    if (filterValues.departments === 'all' || !departments.length) {
-      return undefined;
-    }
-    // Find department by name
-    const dept = departments.find((d: any) => {
-      const name = d.name || (d as any).department_name;
-      return name === filterValues.departments;
-    });
-    return dept?.id || undefined;
-  }, [filterValues.departments, departments]);
-
-  // Extract API filter values (exclude 'all' values)
-  const apiFilters = useMemo(() => {
-    const status = filterValues.statuses !== 'all' ? filterValues.statuses : undefined;
-    const priority = filterValues.priorities !== 'all' ? filterValues.priorities : undefined;
-    const category = filterValues.categories !== 'all' ? filterValues.categories : undefined;
-    const cross_util_type = filterValues.cross_util_types !== 'all' ? filterValues.cross_util_types : undefined;
-    const department_id = departmentId || undefined;
-    
-    return {
-      status,
-      priority,
-      category,
-      cross_util_type,
-      department_id,
-    };
-  }, [filterValues.statuses, filterValues.priorities, filterValues.categories, filterValues.cross_util_types, departmentId]);
-
-  // Fetch approvals with all filters and pagination (backend-driven)
+  // Fetch approvals with search and pagination (backend-driven)
   const { data: approvalsResponse, isLoading: isLoadingFetch, refetch } = useApprovalList({
     page: pagination.currentPage,
     page_size: pagination.pageSize,
     search: search.debouncedSearchQuery,
     my_approvals: showOnlyMyApprovals,
-    status: apiFilters.status,
-    priority: apiFilters.priority,
-    category: apiFilters.category,
-    cross_util_type: apiFilters.cross_util_type,
-    department_id: apiFilters.department_id,
   });
   const { executeApprovalAction, isExecuting } = useExecuteApprovalAction();
 
-  // Ensure approvals is always an array - all filtering is backend-driven
+  // Ensure approvals is always an array
   const items = approvalsResponse?.items;
   const approvals = Array.isArray(items) ? items : [];
   const totalCount = approvalsResponse?.total ?? 0;
   const isLoadingTotal = isLoadingFetch || isExecuting;
-
-  // All filtering is backend-driven now, so filteredApprovals = approvals
-  const filteredApprovals = approvals;
 
   // Use the reusable IQ context hook
   const iqState = useIQContext(approvals, isLoadingTotal, {
@@ -160,16 +91,6 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
       return 'details';
     }
   });
-
-  const handleFilterChange = useCallback((key: string, value: string) => {
-    setFilterValues(prev => ({ ...prev, [key]: value }));
-    // pagination reset handled by useEffect
-  }, []);
-
-  const handleActiveFilterChange = useCallback((filter: string | null) => {
-    setActiveFilter(filter);
-    // Don't reset page when filtering - keep current page if possible
-  }, []);
 
   const setShowOnlyMyApprovals = useCallback((show: boolean) => {
     setShowOnlyMyApprovalsState(show);
@@ -218,7 +139,7 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   // Memoize the context value to prevent unnecessary re-renders
   const value: ApprovalIQContextType = useMemo(() => ({
     approvals: approvals,
-    paginatedApprovals: filteredApprovals, // Use filtered approvals
+    paginatedApprovals: approvals,
     selectedApproval: iqState.selectedItem,
     totalCount,
     currentPage: pagination.currentPage,
@@ -227,9 +148,6 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     isLoading: iqState.isLoading,
     searchQuery: search.searchQuery,
     setSearchQuery: search.setSearchQuery,
-    activeFilter,
-    setActiveFilter: handleActiveFilterChange,
-    filteredApprovals,
     showOnlyMyApprovals,
     setShowOnlyMyApprovals,
     handleApprovalClick: iqState.handleItemClick,
@@ -238,12 +156,8 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     setSelectedApproval: iqState.setSelectedItem,
     handlePageChange: pagination.handlePageChange,
     handlePageSizeChange: pagination.handlePageSizeChange,
-    // Filter state for IQFilterBar
-    filterValues,
-    handleFilterChange,
   }), [
     approvals,
-    filteredApprovals,
     iqState.selectedItem,
     iqState.isLoading,
     iqState.handleItemClick,
@@ -257,13 +171,9 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     approvalsResponse?.total_pages,
     search.searchQuery,
     search.setSearchQuery,
-    activeFilter,
-    handleActiveFilterChange,
     showOnlyMyApprovals,
     setShowOnlyMyApprovals,
     handleApprovalAction,
-    filterValues,
-    handleFilterChange,
   ]);
 
   return (

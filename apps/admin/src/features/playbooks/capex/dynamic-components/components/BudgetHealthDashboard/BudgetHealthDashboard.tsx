@@ -48,6 +48,8 @@ export const BudgetHealthDashboard = memo(function BudgetHealthDashboard({
   health_grade,
   alerts,
   recommendations,
+  fiscal_year,
+  title,
   className,
 }: BudgetHealthDashboardProps) {
   const displayValues = {
@@ -71,7 +73,14 @@ export const BudgetHealthDashboard = memo(function BudgetHealthDashboard({
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center justify-between text-lg">
-            <span>Budget Health</span>
+            <div className="flex items-center gap-2">
+              <span>{title || 'Budget Health'}</span>
+              {fiscal_year && !title && (
+                <Badge variant="secondary" className="text-xs font-normal">
+                  FY{fiscal_year}
+                </Badge>
+              )}
+            </div>
             <Badge variant="outline" className={cn('text-sm font-semibold', gradeTextColors[health_grade] || 'text-gray-600')}>
               {health_grade}
             </Badge>
@@ -118,28 +127,28 @@ export const BudgetHealthDashboard = memo(function BudgetHealthDashboard({
               {/* Allocation Bar */}
               <div className="space-y-1">
                 <div className="flex justify-between text-xs">
-                  <span>Allocated ({(status?.allocated_percentage ?? 0).toFixed(1)}%)</span>
-                  <span className="text-muted-foreground">{displayValues.allocated}</span>
+                  <span className="text-muted-foreground">Allocated</span>
+                  <span className="font-medium">{displayValues.allocated} <span className="text-muted-foreground">({(status?.allocated_percentage ?? 0).toFixed(1)}%)</span></span>
                 </div>
-                <Progress value={status?.allocated_percentage ?? 0} className="h-2" />
+                <Progress value={status?.allocated_percentage ?? 0} className="h-2 [&>div]:bg-blue-500" />
               </div>
 
               {/* Reserved Bar */}
               <div className="space-y-1">
                 <div className="flex justify-between text-xs">
-                  <span>Reserved ({(status?.reserved_percentage ?? 0).toFixed(1)}%)</span>
-                  <span className="text-muted-foreground">{displayValues.reserved}</span>
+                  <span className="text-muted-foreground">Reserved</span>
+                  <span className="font-medium">{displayValues.reserved} <span className="text-muted-foreground">({(status?.reserved_percentage ?? 0).toFixed(1)}%)</span></span>
                 </div>
-                <Progress value={status?.reserved_percentage ?? 0} className="h-2 [&>div]:bg-yellow-500" />
+                <Progress value={status?.reserved_percentage ?? 0} className="h-2 [&>div]:bg-amber-500" />
               </div>
 
               {/* Available Bar */}
               <div className="space-y-1">
                 <div className="flex justify-between text-xs">
-                  <span>Available ({(status?.available_percentage ?? 0).toFixed(1)}%)</span>
-                  <span className="text-muted-foreground">{displayValues.available}</span>
+                  <span className="text-muted-foreground">Available</span>
+                  <span className="font-medium">{displayValues.available} <span className="text-muted-foreground">({(status?.available_percentage ?? 0).toFixed(1)}%)</span></span>
                 </div>
-                <Progress value={status?.available_percentage ?? 0} className="h-2 [&>div]:bg-green-500" />
+                <Progress value={status?.available_percentage ?? 0} className="h-2 [&>div]:bg-emerald-500" />
               </div>
             </div>
           </div>

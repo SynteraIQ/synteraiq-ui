@@ -25,6 +25,7 @@ import {
   ProposalsTable,
   ProposalDetails,
   ProposalDetailsCard,
+  ProposalFullDetails,
   FormProposal,
   ApprovalWorkflowSteps,
   FormApprovalReason,
@@ -393,6 +394,25 @@ export const dynamicComponentRegistry: DynamicComponentDefinition[] = [
     },
   },
   {
+    type: 'proposal-full-details',
+    fileName: 'ProposalFullDetails',
+    displayName: 'Proposal Full Details',
+    description: 'Comprehensive proposal details view for list pages and chat. Shows overview, budget, timeline, attachments, and workflow status.',
+    propsSchema: {
+      type: 'object',
+      required: ['data'],
+      properties: {
+        data: {
+          type: 'object',
+          additionalProperties: true,
+        },
+        playbookSlug: {
+          type: 'string',
+        },
+      },
+    },
+  },
+  {
     type: 'form-proposal',
     fileName: 'FormProposal',
     displayName: 'Proposal Form',
@@ -599,6 +619,7 @@ const componentMap: Record<string, React.ComponentType<any>> = {
   'table-card': DynamicTableCard,
   'proposal-details': ProposalDetails,
   'proposal-details-card': ProposalDetailsCard,
+  'proposal-full-details': ProposalFullDetails,
   'form-proposal': FormProposal,
   'approval-workflow-steps': ApprovalWorkflowSteps,
   'form-approval-reason': FormApprovalReason,

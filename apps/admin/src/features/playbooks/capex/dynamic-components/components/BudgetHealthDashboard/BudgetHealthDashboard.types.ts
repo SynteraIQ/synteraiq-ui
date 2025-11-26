@@ -26,6 +26,8 @@ export interface BudgetHealthDashboardProps {
   health_grade: string;
   alerts: BudgetAlert[];
   recommendations: string[];
+  fiscal_year?: number;
+  title?: string;
   className?: string;
   componentStatus?: DynamicComponentStatus;
 }

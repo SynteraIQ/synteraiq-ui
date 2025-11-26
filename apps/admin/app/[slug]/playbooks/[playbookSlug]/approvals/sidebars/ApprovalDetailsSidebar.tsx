@@ -1,374 +1,133 @@
 'use client';
 
-import { cn, Button } from '@synteraiq/design-system';
-import { env } from '@/src/features/platform/common/config/env';
-import {
-  AlertCircle,
-  CheckCircle,
-  Download,
-  FileText,
-  Paperclip,
-  File
-} from 'lucide-react';
+import { useMemo } from 'react';
+import { FileText } from 'lucide-react';
+import { useParams } from 'next/navigation';
 import { useApprovalIQ } from '@/src/features/playbooks/capex/providers/ApprovalIQContext';
-import { ProposalBadge } from '@/src/features/playbooks/capex/proposals/ui/ProposalBadge';
-import { AttachmentsList } from '@/src/features/playbooks/capex/proposals/ui/AttachmentsList';
-import { extractWorkflowProgress, extractStringField } from '@/src/features/platform/workflow/utils/workflow-progress-utils';
-import { authStorage } from '@/src/features/platform/auth/utils/auth-storage';
-
-interface ApprovalComment {
-  author?: string;
-  date?: string;
-  text?: string;
-}
-
-interface Attachment {
-  id?: string;
-  file_name: string;
-  file_extension: string;
-  file_size?: number;
-  attachment_type: string;
-  description?: string | null;
-  download_url?: string | null;
-  preview_url?: string | null;
-  uploaded_at?: string;
-}
+import { ProposalFullDetails } from '@/src/features/playbooks/capex/dynamic-components/components/ProposalFullDetails';
+import type { ProposalFullDetailsRecord } from '@/src/features/playbooks/capex/dynamic-components/components/ProposalFullDetails';
 
 export function ApprovalDetailsSidebar() {
   const { selectedApproval } = useApprovalIQ();
+  const params = useParams();
+  const playbookSlug = params?.playbookSlug as string || 'capex';
 
-  const handleDownloadAttachments = () => {
-    // Use proposal_id to download proposal's attachments
-    const proposalId = selectedApproval?.proposal_id;
-    if (!proposalId) return;
+  // Map approval data to ProposalFullDetailsRecord format
+  const proposalData: ProposalFullDetailsRecord | null = useMemo(() => {
+    if (!selectedApproval) return null;
 
-    const token = authStorage.getAccessToken();
-    if (!token) {
-      console.error('No auth token found');
-      return;
-    }
+    // Cast to any to access dynamic proposal_details fields
+    const details = (selectedApproval.proposal_details || {}) as Record<string, any>;
 
-    // Append auth token as query parameter and open download URL
-    const downloadUrl = `${env.API_URL}/finance/capex/proposals/${proposalId}/attachments/download?token=${token}`;
-    window.open(downloadUrl);
-  };
+    return {
+      // Core identifiers
+      id: selectedApproval.proposal_id || selectedApproval.id,
+      proposal_no: details.proposal_no,
+      name: selectedApproval.proposal_name || details.name,
+      description: selectedApproval.description || details.description,
+      justification: details.justification,
+      payback_roi: details.payback_roi,
+      notes_for_approval: details.notes_for_approval,
 
-  if (!selectedApproval) {
+      // Status & Priority
+      status: selectedApproval.status,
+      status_display: selectedApproval.status_display,
+      status_semantic: (selectedApproval as any).status_semantic || selectedApproval.statusSemantic,
+      priority: selectedApproval.priority,
+      priority_display: selectedApproval.priority_display,
+      priority_semantic: (selectedApproval as any).priority_semantic,
+
+      // Category
+      category: details.category,
+      category_label: details.category === 'budgeted' ? 'Budgeted' : 'Unbudgeted',
+      is_budgeted: details.category === 'budgeted',
+
+      // Organization
+      department_id: details.department_id,
+      department_name: selectedApproval.department || details.department_name,
+      aop_project_id: details.aop_project_id,
+      aop_project_name: details.aop_project_name,
+      fiscal_year: details.fiscal_year,
+      fiscal_year_display: details.fiscal_year_display,
+
+      // Financial Data
+      amount: details.amount || (selectedApproval as any).amount,
+      amount_display: (selectedApproval as any).amount_display || details.amount_display,
+      amount_display_full: details.amount_display_full,
+      total_cost_display: details.total_cost_display,
+      currency: details.currency,
+
+      // Budget Allocation
+      total_budget: details.total_budget,
+      total_budget_display: details.total_budget_display,
+      budget_available: details.budget_available,
+      budget_available_display: details.budget_available_display,
+      budget_allocated: details.budget_allocated,
+      budget_allocated_display: details.budget_allocated_display,
+      budget_reserved: details.budget_reserved,
+      budget_reserved_display: details.budget_reserved_display,
+
+      // Cross-Utilization
+      cross_util_type: details.cross_util_type,
+      cross_util_initiator_selections: details.cross_util_initiator_selections,
+
+      // Project Management
+      pm_name: details.pm_name,
+      proposed_start_date: details.proposed_start_date,
+      proposed_start_date_display: details.proposed_start_date_display,
+      proposed_end_date: details.proposed_end_date,
+      proposed_end_date_display: details.proposed_end_date_display,
+
+      // People
+      submitted_by: details.submitted_by,
+      submitted_by_name: details.submitted_by_name,
+      requester_name: selectedApproval.requester_name || details.requester_name,
+      approver_name: details.approver_name,
+
+      // Dates
+      created_at: details.created_at,
+      created_at_display: details.created_at_display,
+      updated_at: details.updated_at,
+      updated_at_display: details.updated_at_display,
+      submitted_at: details.submitted_at || selectedApproval.submitted_at,
+      submitted_at_display: details.submitted_at_display || selectedApproval.submitted_at_display,
+      approved_at: details.approved_at,
+      approved_at_display: details.approved_at_display,
+
+      // Workflow
+      workflow_run_id: details.workflow_run_id || selectedApproval.workflow_run_id,
+      current_step_name: selectedApproval.current_step_name || details.current_step_name,
+
+      // Metrics
+      tat_display: details.tat_display,
+
+      // Flags
+      has_attachments: details.has_attachments || (details.attachment_count && details.attachment_count > 0),
+      attachment_count: details.attachment_count || selectedApproval.attachment_count,
+
+      // Attachments
+      attachments: details.attachments,
+
+      // Approval/Rejection
+      approval_notes: details.approval_notes,
+      rejection_reason: details.rejection_reason,
+    };
+  }, [selectedApproval]);
+
+  if (!selectedApproval || !proposalData) {
     return (
       <div className="p-4 text-center text-muted-foreground">
         <FileText className="h-12 w-12 mx-auto mb-3 opacity-30" />
-        <p className="text-sm">Select an approval from the list to view details</p>
+        <p className="text-sm">Select an approval from the list to view proposal details</p>
       </div>
     );
   }
 
-
   return (
-    <div className="flex flex-col h-full">
-      {/* Header */}
-      <div className="px-6 py-4 border-b">
-        <div className="flex items-center justify-between">
-          <h1 className="text-base font-semibold text-foreground">Approval Request</h1>
-          <ProposalBadge proposal={selectedApproval as never} />
-        </div>
-      </div>
-
-      {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto">
-        <div className="px-1 px-lg-6 py-6 space-y-8">
-
-          {/* Attachments - With individual view/download */}
-          {(() => {
-            const attachments = selectedApproval.proposal_details?.attachments || (selectedApproval as { attachments?: Attachment[] }).attachments;
-            const attachmentCount = selectedApproval.attachment_count || selectedApproval.proposal_details?.attachment_count;
-
-            if (attachments && attachments.length > 0) {
-              return (
-                <div className="space-y-4">
-                  <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">ATTACHMENTS</h2>
-                  <AttachmentsList
-                    attachments={attachments}
-                    proposalId={selectedApproval.proposal_id}
-                    proposalName={selectedApproval.proposal_details?.name || selectedApproval.proposal_name}
-                  />
-                  {/* Download All button */}
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={handleDownloadAttachments}
-                    className="w-full"
-                  >
-                    <Download className="h-3.5 w-3.5 mr-1.5" />
-                    Download All as ZIP
-                  </Button>
-                </div>
-              );
-            } else if (attachmentCount && attachmentCount > 0) {
-              // Fallback if attachments array not available but count > 0
-              return (
-                <div className="space-y-4 w-full">
-                  <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">ATTACHMENTS</h2>
-                  <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 bg-muted/30 rounded-lg border border-border p-4">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2.5 bg-background rounded-lg border border-border/50">
-                        <File className="h-5 w-5 text-muted-foreground" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium mb-1">Proposal Documents</p>
-                        <p className="text-xs text-muted-foreground">
-                          {attachmentCount} {attachmentCount === 1 ? 'file' : 'files'} available
-                        </p>
-                      </div>
-                    </div>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={handleDownloadAttachments}
-                      className="text-xs hover:bg-background xl:justify-self-end"
-                    >
-                      <Download className="h-3.5 w-3.5 mr-1.5" />
-                      Download ZIP
-                    </Button>
-                  </div>
-                </div>
-              );
-            }
-            return null;
-          })()}
-
-          {/* Basic Information */}
-          <div className="space-y-4">
-            <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">OVERVIEW</h2>
-
-            <div className="space-y-5">
-              <div>
-                <p className="text-xs text-muted-foreground mb-1.5">Proposal</p>
-                <p className="text-sm font-semibold">
-                  {selectedApproval.proposal_name || selectedApproval.project_name}
-                </p>
-              </div>
-
-              {selectedApproval.description && (
-                <div>
-                  <p className="text-xs text-muted-foreground mb-1.5">Description</p>
-                  <p className="text-sm text-foreground/80 leading-relaxed">
-                    {selectedApproval.description}
-                  </p>
-                </div>
-              )}
-
-              <div className="grid grid-cols-2 gap-x-8 gap-y-5">
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">Requester</p>
-                  <p className="text-sm font-medium">
-                    {selectedApproval.requester_name || '-'}
-                  </p>
-                  {selectedApproval.requester_email && (
-                    <a
-                      href={`mailto:${selectedApproval.requester_email}`}
-                      className="text-xs text-primary hover:underline"
-                    >
-                      {selectedApproval.requester_email}
-                    </a>
-                  )}
-                </div>
-
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">Department</p>
-                  <p className="text-sm font-medium">
-                    {selectedApproval.department || '-'}
-                  </p>
-                </div>
-
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">Priority</p>
-                  <p className="text-sm font-medium capitalize">
-                    {selectedApproval.priority_display || selectedApproval.priority || 'Medium'}
-                  </p>
-                </div>
-
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">Stage</p>
-                  <p className="text-sm font-medium">
-                    {extractStringField(selectedApproval.current_step_name) || extractStringField(selectedApproval.current_stage) || '-'}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Financial Information */}
-          <div className="space-y-4">
-            <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">FINANCIAL</h2>
-
-            <div className="grid grid-cols-2 gap-x-8 gap-y-6">
-              <div className="space-y-1">
-                <p className="text-xs text-muted-foreground">Requested Amount</p>
-                <p className="text-sm font-semibold">
-                  {(selectedApproval as { amount_display?: string }).amount_display || '₹0'}
-                </p>
-              </div>
-
-              {selectedApproval.proposal_details && (
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">Available Budget</p>
-                  <p className="text-sm font-semibold text-green-600 dark:text-green-400">
-                    {selectedApproval.proposal_details.category === 'budgeted' && selectedApproval.proposal_details.budget_available ?
-                      (selectedApproval.proposal_details.budget_available_display || '₹0') :
-                      selectedApproval.proposal_details.category === 'budgeted' ? '—' : 'Unbudgeted'
-                    }
-                  </p>
-                </div>
-              )}
-            </div>
-
-          </div>
-
-          {/* Proposal Details */}
-          {selectedApproval.proposal_details && (
-            <div className="space-y-4">
-              <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">PROPOSAL DETAILS</h2>
-
-              <div className="space-y-5">
-                <div className="grid grid-cols-2 gap-x-8">
-                  <div className="space-y-1">
-                    <p className="text-xs text-muted-foreground">Proposal Number</p>
-                    <p className="text-sm font-medium">
-                      {selectedApproval.proposal_details.proposal_no || 'Auto-generated'}
-                    </p>
-                  </div>
-
-                  <div className="space-y-1">
-                    <p className="text-xs text-muted-foreground">Category</p>
-                    <p className="text-sm font-medium">
-                      {selectedApproval.proposal_details.category === 'budgeted' ? 'Budgeted' : 'Unbudgeted'}
-                    </p>
-                  </div>
-                </div>
-
-                {selectedApproval.proposal_details.aop_project_name && (
-                  <div>
-                    <p className="text-xs text-muted-foreground mb-1">AOP Project</p>
-                    <p className="text-sm font-medium">
-                      {selectedApproval.proposal_details.aop_project_name}
-                    </p>
-                  </div>
-                )}
-
-                {selectedApproval.proposal_details.justification && (
-                  <div>
-                    <p className="text-xs text-muted-foreground mb-1.5">Business Justification</p>
-                    <p className="text-sm text-foreground/80 leading-relaxed">
-                      {selectedApproval.proposal_details.justification}
-                    </p>
-                  </div>
-                )}
-
-                {selectedApproval.proposal_details.payback_roi && (
-                  <div>
-                    <p className="text-xs text-muted-foreground mb-1.5">ROI & Payback</p>
-                    <p className="text-sm font-medium text-green-600 dark:text-green-400">
-                      {selectedApproval.proposal_details.payback_roi}
-                    </p>
-                  </div>
-                )}
-
-                {selectedApproval.proposal_details.notes_for_approval && (
-                  <div className="p-3 bg-amber-50/50 dark:bg-amber-950/10 rounded-lg">
-                    <div className="flex items-start gap-2">
-                      <AlertCircle className="h-4 w-4 text-amber-600 mt-0.5" />
-                      <div>
-                        <p className="text-xs font-medium text-amber-600 dark:text-amber-400 mb-1">Notes for Approval</p>
-                        <p className="text-sm text-foreground">
-                          {selectedApproval.proposal_details.notes_for_approval}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Workflow & Progress */}
-          <div className="space-y-4">
-            <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">WORKFLOW</h2>
-            <div className="space-y-4">
-              {/* Submission Info */}
-              <div className="grid grid-cols-2 gap-x-8">
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">Submitted on</p>
-                  <p className="text-sm font-medium">
-                    {selectedApproval.submitted_at_display || '-'}
-                  </p>
-                </div>
-                {selectedApproval.due_date && (
-                  <div className="space-y-1">
-                    <p className="text-xs text-muted-foreground">Due date</p>
-                    <p className={cn(
-                      "text-sm font-medium",
-                      new Date(selectedApproval.due_date) < new Date() ? "text-destructive" : ""
-                    )}>
-                      {selectedApproval.due_date_display || '-'}
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              {/* Approval Progress */}
-              {(() => {
-                const { currentStepNumber, totalSteps, progressPercentage } = extractWorkflowProgress(selectedApproval);
-                if (currentStepNumber !== undefined && totalSteps !== undefined && totalSteps > 0) {
-                  const calculatedProgress = progressPercentage || Math.round((currentStepNumber / totalSteps) * 100);
-                  return (
-                    <div className="pt-4 border-t">
-                      <div className="flex justify-between text-xs mb-2">
-                        <span className="text-muted-foreground">Progress</span>
-                        <span>{calculatedProgress}%</span>
-                      </div>
-                      <div className="w-full bg-muted/50 rounded-full h-1.5 mb-2">
-                        <div
-                          className="bg-primary h-1.5 rounded-full transition-all"
-                          style={{
-                            width: `${calculatedProgress}%`
-                          }}
-                        />
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        Step {currentStepNumber} of {totalSteps}
-                      </p>
-                    </div>
-                  );
-                }
-                return null;
-              })()}
-            </div>
-          </div>
-
-
-          {/* Comments */}
-          {selectedApproval.comments && selectedApproval.comments.length > 0 && (
-            <div className="space-y-4">
-              <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">COMMENTS</h2>
-              <div className="space-y-3">
-                {(selectedApproval.comments as ApprovalComment[]).map((comment: ApprovalComment, index: number) => (
-                  <div key={index} className="p-3 bg-muted/30 rounded-lg">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-medium">{comment.author || 'Anonymous'}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {(comment as any).date_display || '-'}
-                      </span>
-                    </div>
-                    <p className="text-sm text-foreground/80">
-                      {comment.text}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+    <ProposalFullDetails
+      data={proposalData}
+      playbookSlug={playbookSlug}
+      className="h-full border-0 rounded-none"
+    />
   );
 }

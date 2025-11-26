@@ -58,7 +58,7 @@ export const ApprovalsListViewComponent = () => {
   const sidebarTabs = useMemo(() => [
     { id: 'insights', label: 'Insights', component: <ApprovalInsightsSidebar /> },
     { id: 'workflow', label: 'Workflow', component: <ApprovalWorkflowSidebar /> },
-    { id: 'details', label: 'Details', component: <ApprovalDetailsSidebar /> },
+    { id: 'proposal', label: 'Proposal', component: <ApprovalDetailsSidebar /> },
   ], []);
 
   return (

@@ -25,6 +25,8 @@ interface ApprovalIQContextType {
   setSearchQuery: (query: string) => void;
   showOnlyMyApprovals: boolean;
   setShowOnlyMyApprovals: (show: boolean) => void;
+  activeFilter: string | null;
+  setActiveFilter: (filter: string | null) => void;
   handleApprovalClick: (approval: Approval) => void;
   handleApprovalAction: (approval: Approval, action: ApprovalAction) => void;
   handleDetailsTabClick: () => void;
@@ -53,6 +55,7 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   });
 
   const [showOnlyMyApprovals, setShowOnlyMyApprovalsState] = useState(true); // Default to showing only my approvals
+  const [activeFilter, setActiveFilterState] = useState<string | null>(null);
 
   // Reset to page 1 when showOnlyMyApprovals changes
   React.useEffect(() => {

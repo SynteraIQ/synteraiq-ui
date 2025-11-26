@@ -6,6 +6,7 @@ import React, { useState, useMemo, useCallback } from 'react';
 import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 import { useRouter, useParams } from 'next/navigation';
 import { ProjectSpreadsheetView } from './ProjectSpreadsheetView';
+import { UpdateProjectDialog } from './UpdateProjectDialog/UpdateProjectDialog';
 import { useProjectIQ } from '@/src/features/playbooks/capex/providers/ProjectIQContext';
 
 interface ProjectListProps {
@@ -53,8 +54,12 @@ export function ProjectList({
   const [spreadsheetDialogOpen, setSpreadsheetDialogOpen] = useState(false);
   const [selectedProjectForSpreadsheet, setSelectedProjectForSpreadsheet] = useState<AopProject | null>(null);
 
+  // State for update project dialog
+  const [updateDialogOpen, setUpdateDialogOpen] = useState(false);
+  const [projectToUpdate, setProjectToUpdate] = useState<AopProject | null>(null);
+
   // Get filter state from context for clearFilters callback
-  const { handleFilterChange, setSearchQuery } = useProjectIQ();
+  const { handleFilterChange, setSearchQuery, refreshProjects } = useProjectIQ();
 
   // All filtering is backend-driven now, so use projects directly from props (already filtered)
   const filteredProjects = safeProjects;
@@ -65,6 +70,15 @@ export function ProjectList({
     handleFilterChange('departments', 'all');
     handleFilterChange('priorities', 'all');
   }, [setSearchQuery, handleFilterChange]);
+
+  // Handle update success
+  const handleUpdateSuccess = useCallback(() => {
+    if (refreshProjects) {
+      refreshProjects();
+    }
+    setUpdateDialogOpen(false);
+    setProjectToUpdate(null);
+  }, [refreshProjects]);
 
   const columns: LinearTableColumn<AopProject>[] = [
     {
@@ -203,7 +217,8 @@ export function ProjectList({
 
     const handleEdit = (e: React.MouseEvent) => {
       e.stopPropagation();
-      // Disabled for now
+      setProjectToUpdate(project);
+      setUpdateDialogOpen(true);
     };
 
     return (
@@ -235,8 +250,6 @@ export function ProjectList({
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={handleEdit}
-              disabled={true}
-              className="opacity-50 cursor-not-allowed"
             >
               <Edit2 className="h-4 w-4 mr-2" />
               Edit
@@ -330,6 +343,17 @@ export function ProjectList({
         onOpenChange={setSpreadsheetDialogOpen}
         projectId={selectedProjectForSpreadsheet?.id || null}
         projectName={selectedProjectForSpreadsheet?.name}
+      />
+
+      {/* Update Project Dialog */}
+      <UpdateProjectDialog
+        isOpen={updateDialogOpen}
+        onClose={() => {
+          setUpdateDialogOpen(false);
+          setProjectToUpdate(null);
+        }}
+        project={projectToUpdate}
+        onSuccess={handleUpdateSuccess}
       />
     </>
   );

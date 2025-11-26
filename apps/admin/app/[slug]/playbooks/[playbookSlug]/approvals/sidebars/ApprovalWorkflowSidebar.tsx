@@ -5,11 +5,18 @@ import { Badge } from '@synteraiq/design-system';
 import { FileText } from 'lucide-react';
 import { useApprovalIQ } from '@/src/features/playbooks/capex/providers/ApprovalIQContext';
 import { ProposalBadge } from '@/src/features/playbooks/capex/proposals/ui/ProposalBadge';
+import { AttachmentIconDropdown } from '@/src/features/playbooks/capex/proposals/ui/AttachmentIconDropdown/AttachmentIconDropdown';
+import { downloadProposalAttachments } from '@/src/features/playbooks/capex/proposals/utils/proposal-download-utils';
 import { extractWorkflowProgress, extractStringField } from '@/src/features/platform/workflow/utils/workflow-progress-utils';
+import { useRouter, useParams } from 'next/navigation';
 
 
 export function ApprovalWorkflowSidebar() {
   const { selectedApproval, isLoading, handleApprovalAction } = useApprovalIQ();
+  const router = useRouter();
+  const params = useParams();
+  const slug = params?.slug as string;
+  const playbookSlug = params?.playbookSlug as string || 'capex';
 
 
   if (!selectedApproval) {
@@ -32,6 +39,19 @@ export function ApprovalWorkflowSidebar() {
       : (selectedApproval.proposal_name || selectedApproval.project_name || '');
 
   const description = extractStringField(selectedApproval.description);
+  const attachmentCount =
+    selectedApproval.attachment_count || (selectedApproval.attachments?.length || 0);
+  const proposalId = selectedApproval.proposal_id || selectedApproval.proposalId || selectedApproval.id;
+
+  const handleDownloadAll = () => {
+    if (!proposalId) return;
+    downloadProposalAttachments(proposalId, playbookSlug);
+  };
+
+  const handleViewAll = () => {
+    if (!proposalId || !slug) return;
+    router.push(`/${slug}/playbooks/${playbookSlug}/proposals?view=details&proposalId=${proposalId}`);
+  };
 
   return (
     <div className="flex flex-col h-full">
@@ -44,7 +64,18 @@ export function ApprovalWorkflowSidebar() {
                 {displayName}
               </h3>
             </div>
-            <ProposalBadge proposal={selectedApproval as any} />
+            <div className="flex items-center gap-2">
+              {attachmentCount > 0 && (
+                <AttachmentIconDropdown
+                  attachmentCount={attachmentCount}
+                  proposalId={proposalId || ''}
+                  playbookSlug={playbookSlug}
+                  onViewAll={handleViewAll}
+                  onDownloadAll={handleDownloadAll}
+                />
+              )}
+              <ProposalBadge proposal={selectedApproval as any} />
+            </div>
           </div>
 
           {description && (

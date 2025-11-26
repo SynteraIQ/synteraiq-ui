@@ -8,6 +8,8 @@ import { ArrowRight, FileText } from 'lucide-react';
 import { toast } from "sonner";
 import { isApprovalMatrixError, ApprovalMatrixError } from "@/src/features/playbooks/capex/proposals/api/useMutateSubmitProposal";
 import { useRouter, useParams } from 'next/navigation';
+import { AttachmentIconDropdown } from '@/src/features/playbooks/capex/proposals/ui/AttachmentIconDropdown/AttachmentIconDropdown';
+import { downloadProposalAttachments } from '@/src/features/playbooks/capex/proposals/utils/proposal-download-utils';
 
 export interface ProposalWorkflowProps {
     proposal: any;
@@ -23,7 +25,7 @@ export const ProposalWorkflow = ({ proposal, onProposalChange }: ProposalWorkflo
     const router = useRouter();
     const params = useParams();
     const slug = params?.slug as string;
-    const playbookSlug = params?.playbookSlug as string;
+    const playbookSlug = params?.playbookSlug as string || 'capex';
 
     // Handle proposal submission
     const handleSubmit = async (proposalId: string) => {
@@ -59,6 +61,13 @@ export const ProposalWorkflow = ({ proposal, onProposalChange }: ProposalWorkflo
         }
     };
 
+    const attachmentCount = proposal?.attachment_count || (proposal?.attachments?.length || 0);
+
+    const handleDownloadAll = () => {
+        if (!proposal?.id) return;
+        downloadProposalAttachments(proposal.id, playbookSlug);
+    };
+
     if (!proposal) {
         return (
             <div className="flex flex-col items-center justify-center h-full bg-muted/5">
@@ -75,22 +84,46 @@ export const ProposalWorkflow = ({ proposal, onProposalChange }: ProposalWorkflo
             <div className="border-b">
                 {/* Title section */}
                 <div className="p-4 space-y-2">
-                    <h3 className="text-base font-semibold text-foreground cursor-default" title={proposal.name}>
-                        {proposal.name?.length > 15
-                            ? `${proposal.name.slice(0, 15)}...`
-                            : proposal.name}
-                    </h3>
+                    <div className="flex items-start justify-between gap-2">
+                        <div className="flex-1 min-w-0">
+                            <h3 className="text-base font-semibold text-foreground cursor-default" title={proposal.name}>
+                                {proposal.name?.length > 15
+                                    ? `${proposal.name.slice(0, 15)}...`
+                                    : proposal.name}
+                            </h3>
 
-                    {proposal.justification && (
-                        <div className="flex items-center gap-2 text-xs">
-                            <span className="text-muted-foreground/70">Justification:</span>
-                            <span className="text-muted-foreground cursor-default" title={proposal.justification}>
-                                {proposal.justification.length > 15
-                                    ? `${proposal.justification.slice(0, 15)}...`
-                                    : proposal.justification}
-                            </span>
+                            {proposal.justification && (
+                                <div className="flex items-center gap-2 text-xs">
+                                    <span className="text-muted-foreground/70">Justification:</span>
+                                    <span className="text-muted-foreground cursor-default" title={proposal.justification}>
+                                        {proposal.justification.length > 15
+                                            ? `${proposal.justification.slice(0, 15)}...`
+                                            : proposal.justification}
+                                    </span>
+                                </div>
+                            )}
                         </div>
-                    )}
+
+                        {attachmentCount > 0 && (
+                            <AttachmentIconDropdown
+                                attachmentCount={attachmentCount}
+                                proposalId={proposal.id}
+                                playbookSlug={playbookSlug}
+                                onViewAll={() => {
+                                    try {
+                                        const url = new URL(window.location.href);
+                                        url.searchParams.set('view', 'details');
+                                        url.searchParams.set('proposalId', proposal.id);
+                                        window.history.pushState({}, '', url.toString());
+                                        window.dispatchEvent(new PopStateEvent('popstate'));
+                                    } catch {
+                                        window.location.href = `?view=details&proposalId=${proposal.id}`;
+                                    }
+                                }}
+                                onDownloadAll={handleDownloadAll}
+                            />
+                        )}
+                    </div>
                 </div>
 
                 {/* Submit Button for Draft */}

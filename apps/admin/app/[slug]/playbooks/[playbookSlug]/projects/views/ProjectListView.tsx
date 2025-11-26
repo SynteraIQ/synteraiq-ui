@@ -4,15 +4,17 @@ import React, { useState } from 'react';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { ProjectList } from '@/src/features/playbooks/capex/projects/ui/ProjectList';
 import { ProjectsSpreadsheetView } from '@/src/features/playbooks/capex/projects/ui/ProjectsSpreadsheetView';
+import { CreateProjectDialog } from '@/src/features/playbooks/capex/projects/ui';
 import { useProjectIQ } from '@/src/features/playbooks/capex/providers/ProjectIQContext';
 import { ProjectDetailsTabWrapper } from '../sidebars/ProjectDetailsTabWrapper';
 import { ProjectInsightsSidebar } from '../sidebars/ProjectInsightsSidebar';
 import { useFilteredQuickActions } from '@/src/features/platform/common/hooks/use-filtered-quick-actions';
 import { Button, SearchBar } from '@synteraiq/design-system';
-import { List, Table, Download, Loader2 } from 'lucide-react';
+import { List, Table, Download, Loader2, Plus } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import { toast } from 'sonner';
+import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
 // Removed: exportWithPermissions, PERMISSIONS - READ is public to all authenticated users
 
 type ViewMode = 'list' | 'spreadsheet';
@@ -24,6 +26,8 @@ export const ProjectListViewComponent = () => {
 
     const [viewMode, setViewMode] = useState<ViewMode>('list');
     const [isExporting, setIsExporting] = useState(false);
+    const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+    const { hasPermissions } = usePermissions();
 
     const {
         projects,
@@ -40,10 +44,33 @@ export const ProjectListViewComponent = () => {
         handlePageSizeChange,
         setSearchQuery,
         searchQuery,
+        refreshProjects,
     } = useProjectIQ();
 
+    // Check permissions for creating projects
+    const canCreate = hasPermissions('capex.project.create');
+    
+    // Handle create project success
+    const handleCreateSuccess = () => {
+        // Refresh projects to show the newly created project
+        refreshProjects();
+        setIsCreateDialogOpen(false);
+    };
+
+    // Custom quick actions with create project
+    const customQuickActions = [
+        ...(canCreate ? [{
+            id: 'create-project',
+            label: '➕ Create New Project',
+            description: 'Add a new AOP project with year allocations',
+            category: 'create' as const,
+            onClick: () => setIsCreateDialogOpen(true),
+            requiredPermissions: 'capex.project.create' as any,
+        }] : []),
+    ];
+
     // Get rich quick actions for Project IQ filtered by permissions
-    const quickActions = useFilteredQuickActions('project');
+    const quickActions = useFilteredQuickActions('project', customQuickActions as any);
 
     // Export handler - calls backend export endpoint
     const handleExport = async () => {
@@ -149,6 +176,19 @@ export const ProjectListViewComponent = () => {
                     </Button>
                 </div>
 
+                {/* Create Project Button */}
+                {canCreate && (
+                    <Button
+                        variant="default"
+                        size="sm"
+                        onClick={() => setIsCreateDialogOpen(true)}
+                        className="h-8 px-3 text-xs"
+                    >
+                        <Plus className="h-3.5 w-3.5 mr-1.5" />
+                        Create Project
+                    </Button>
+                )}
+
                 {/* Export Button */}
                 <Button
                     variant="outline"
@@ -170,6 +210,13 @@ export const ProjectListViewComponent = () => {
                     )}
                 </Button>
             </div>
+
+            {/* Create Project Dialog */}
+            <CreateProjectDialog
+                isOpen={isCreateDialogOpen}
+                onClose={() => setIsCreateDialogOpen(false)}
+                onSuccess={handleCreateSuccess}
+            />
 
             {/* Conditional Render */}
             {viewMode === 'list' ? (

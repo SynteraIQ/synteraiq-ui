@@ -20,6 +20,8 @@ interface ProposalIQContextType {
   setSearchQuery: (query: string) => void;
   fiscalYear: string;
   setFiscalYear: (fiscalYear: string) => void;
+  activeFilter: string | null;
+  setActiveFilter: (filter: string | null) => void;
   handleProposalClick: (proposal: Proposal) => void;
   handleDetailsTabClick: () => void;
   setSelectedProposal: (proposal: Proposal | null) => void;
@@ -62,6 +64,7 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   });
 
   const [fiscalYear, setFiscalYear] = useState<string>(getCurrentFiscalYear());
+  const [activeFilter, setActiveFilterState] = useState<string | null>(null);
 
   // Fetch proposals with search and pagination (backend-driven)
   const { data: proposalsResponse, isLoading } = useFetchCapexProposals({
@@ -122,6 +125,10 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     }
   }, [urlProposalId, proposals, iqState.selectedItem, iqState.handleItemClick]);
 
+  const setActiveFilter = useCallback((filter: string | null) => {
+    setActiveFilterState(filter);
+  }, []);
+
   // Memoize the context value to prevent unnecessary re-renders
   const value: ProposalIQContextType = useMemo(() => ({
     proposals: proposals,
@@ -133,6 +140,8 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     setSearchQuery: search.setSearchQuery,
     fiscalYear,
     setFiscalYear,
+    activeFilter,
+    setActiveFilter,
     handleProposalClick: iqState.handleItemClick,
     handleDetailsTabClick: iqState.handleDetailsTabClick,
     setSelectedProposal: iqState.setSelectedItem,
@@ -153,6 +162,8 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     search.searchQuery,
     search.setSearchQuery,
     fiscalYear,
+    activeFilter,
+    setActiveFilter,
     pagination.currentPage,
     pagination.pageSize,
     pagination.handlePageChange,

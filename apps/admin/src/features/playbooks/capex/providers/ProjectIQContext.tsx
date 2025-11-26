@@ -22,6 +22,7 @@ interface ProjectIQContextType {
     sortBy: string;
     sortOrder: 'asc' | 'desc';
     setSearchQuery: (query: string) => void;
+    handleFilterChange: (filter: string | null) => void;
     handleProjectClick: (project: AopProject) => void;
     handleDetailsTabClick: () => void;
     handlePageChange: (page: number) => void;
@@ -107,6 +108,12 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         refetch();
     }, [refetch, pagination]);
 
+    // Handle filter change (currently just a placeholder - filters are backend-driven)
+    const handleFilterChange = useCallback((filter: string | null) => {
+        // Filters are handled by backend API, this is just for compatibility
+        // Could add filter state here if needed for UI-only filters
+    }, []);
+
     // Memoize the context value to prevent unnecessary re-renders
     const value: ProjectIQContextType = useMemo(() => ({
         projects: projects,
@@ -121,6 +128,7 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         sortBy,
         sortOrder,
         setSearchQuery: search.setSearchQuery,
+        handleFilterChange,
         handleProjectClick: iqState.handleItemClick,
         handleDetailsTabClick: iqState.handleDetailsTabClick,
         handlePageChange: pagination.handlePageChange,
@@ -146,6 +154,7 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         sortBy,
         sortOrder,
         handleSort,
+        handleFilterChange,
         refreshProjects,
     ]);
 

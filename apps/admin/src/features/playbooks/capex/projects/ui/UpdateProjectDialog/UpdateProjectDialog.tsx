@@ -235,8 +235,10 @@ export const UpdateProjectDialog = ({
                 }}
                 placeholder="Enter project name"
                 className="h-9 text-sm"
-                error={errors.name}
               />
+              {errors.name && (
+                <p className="text-[11px] text-destructive mt-1">{errors.name}</p>
+              )}
             </div>
 
             <div>

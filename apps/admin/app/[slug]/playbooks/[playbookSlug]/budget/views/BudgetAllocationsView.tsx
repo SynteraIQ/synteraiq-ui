@@ -55,7 +55,8 @@ export function BudgetAllocationsView() {
   }, [budgetData]);
 
   // Use selected fiscal year for displaying budget values
-  const currentYear = selectedFiscalYear;
+  // Default to first available fiscal year if none selected, or current year
+  const currentYear = selectedFiscalYear || fiscalYears[0] || new Date().getFullYear();
 
   // Excel export handler
   const handleExport = async () => {

@@ -201,8 +201,10 @@ export const CreateProjectDialog = ({
                 }}
                 placeholder="Enter project name"
                 className="h-9 text-sm"
-                error={errors.name}
               />
+              {errors.name && (
+                <p className="text-[11px] text-destructive mt-1">{errors.name}</p>
+              )}
             </div>
 
             <div>
@@ -228,8 +230,10 @@ export const CreateProjectDialog = ({
                 searchPlaceholder="Type to search departments"
                 minQueryLength={0}
                 className="h-9 text-sm"
-                error={errors.department_id}
               />
+              {errors.department_id && (
+                <p className="text-[11px] text-destructive mt-1">{errors.department_id}</p>
+              )}
             </div>
           </div>
 
@@ -241,7 +245,6 @@ export const CreateProjectDialog = ({
               <div>
                 <Label htmlFor="type">Type</Label>
                 <Select
-                  id="type"
                   value={type}
                   onValueChange={setType}
                   options={[
@@ -256,7 +259,6 @@ export const CreateProjectDialog = ({
               <div>
                 <Label htmlFor="nature">Nature</Label>
                 <Select
-                  id="nature"
                   value={nature}
                   onValueChange={setNature}
                   options={[
@@ -271,7 +273,6 @@ export const CreateProjectDialog = ({
               <div>
                 <Label htmlFor="priority">Priority</Label>
                 <Select
-                  id="priority"
                   value={priority}
                   onValueChange={setPriority}
                   options={[
@@ -287,7 +288,6 @@ export const CreateProjectDialog = ({
               <div>
                 <Label htmlFor="status">Status</Label>
                 <Select
-                  id="status"
                   value={status}
                   onValueChange={setStatus}
                   options={[
@@ -348,10 +348,12 @@ export const CreateProjectDialog = ({
                         onChange={(e) => updateYear(index, 'fiscal_year', parseInt(e.target.value) || 0)}
                         placeholder="2025"
                         className="h-9 text-sm"
-                        error={errors[`year_${index}_fiscal_year`]}
                         min={2020}
                         max={2050}
                       />
+                      {errors[`year_${index}_fiscal_year`] && (
+                        <p className="text-[11px] text-destructive mt-1">{errors[`year_${index}_fiscal_year`]}</p>
+                      )}
                     </div>
 
                     <div>
@@ -363,10 +365,12 @@ export const CreateProjectDialog = ({
                         onChange={(e) => updateYear(index, 'planned', parseFloat(e.target.value) || 0)}
                         placeholder="0"
                         className="h-9 text-sm"
-                        error={errors[`year_${index}_planned`]}
                         min={0}
                         step="0.01"
                       />
+                      {errors[`year_${index}_planned`] && (
+                        <p className="text-[11px] text-destructive mt-1">{errors[`year_${index}_planned`]}</p>
+                      )}
                     </div>
                   </div>
                 </div>

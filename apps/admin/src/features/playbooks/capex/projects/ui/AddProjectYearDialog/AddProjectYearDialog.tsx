@@ -145,10 +145,12 @@ export const AddProjectYearDialog = ({
               }}
               placeholder="2025"
               className="h-9 text-sm"
-              error={errors.fiscal_year}
               min={2020}
               max={2050}
             />
+            {errors.fiscal_year && (
+              <p className="text-[11px] text-destructive mt-1">{errors.fiscal_year}</p>
+            )}
           </div>
 
           <div>
@@ -170,10 +172,12 @@ export const AddProjectYearDialog = ({
               }}
               placeholder="0"
               className="h-9 text-sm"
-              error={errors.planned}
               min={0}
               step="0.01"
             />
+            {errors.planned && (
+              <p className="text-[11px] text-destructive mt-1">{errors.planned}</p>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -196,10 +200,12 @@ export const AddProjectYearDialog = ({
                 }}
                 placeholder="0"
                 className="h-9 text-sm"
-                error={errors.approved}
                 min={0}
                 step="0.01"
               />
+              {errors.approved && (
+                <p className="text-[11px] text-destructive mt-1">{errors.approved}</p>
+              )}
             </div>
 
             <div>
@@ -221,10 +227,12 @@ export const AddProjectYearDialog = ({
                 }}
                 placeholder="0"
                 className="h-9 text-sm"
-                error={errors.actuals_till_date}
                 min={0}
                 step="0.01"
               />
+              {errors.actuals_till_date && (
+                <p className="text-[11px] text-destructive mt-1">{errors.actuals_till_date}</p>
+              )}
             </div>
 
             <div>
@@ -246,10 +254,12 @@ export const AddProjectYearDialog = ({
                 }}
                 placeholder="0"
                 className="h-9 text-sm"
-                error={errors.estimate}
                 min={0}
                 step="0.01"
               />
+              {errors.estimate && (
+                <p className="text-[11px] text-destructive mt-1">{errors.estimate}</p>
+              )}
             </div>
 
             <div>
@@ -271,10 +281,12 @@ export const AddProjectYearDialog = ({
                 }}
                 placeholder="0"
                 className="h-9 text-sm"
-                error={errors.likely}
                 min={0}
                 step="0.01"
               />
+              {errors.likely && (
+                <p className="text-[11px] text-destructive mt-1">{errors.likely}</p>
+              )}
             </div>
           </div>
         </div>

@@ -156,3 +156,25 @@ export interface AvailableBudgetsFilters {
   min_available?: number;
 }
 
+// Available Projects for Cross-Utilization
+export interface AvailableProject {
+  id: string;
+  project_name: string;
+  project_no: string;
+  department_id: string;
+  department_name?: string;
+  available_budget: number;
+  allocated_budget: number;
+  reserved_budget: number;
+  // Display fields from mapper
+  available_budget_display?: string;
+  allocated_budget_display?: string;
+  reserved_budget_display?: string;
+}
+
+export interface AvailableProjectsFilters {
+  department_id?: string;
+  fiscal_year: number;
+  min_available?: number;
+}
+

@@ -93,3 +93,60 @@ export interface ChatSuggestion {
     keywords?: string[];
     autoSend?: boolean;
 }
+
+// ========== Streaming Types ==========
+
+/**
+ * Types of streaming chunks from SSE endpoint
+ */
+export type StreamingChunkType =
+    | 'content'       // Text content chunk
+    | 'tool_start'    // Tool execution starting
+    | 'tool_result'   // Tool execution result
+    | 'suggestions'   // Follow-up suggestions
+    | 'error'         // Error occurred
+    | 'done';         // Stream complete
+
+/**
+ * Streaming chat chunk from SSE endpoint
+ */
+export interface StreamingChatChunk {
+    type: StreamingChunkType;
+
+    // For content chunks
+    chunk?: string;
+
+    // For tool chunks
+    tool_name?: string;
+    tool_result?: Record<string, unknown>;
+
+    // For dynamic components (can come with tool_result or at end)
+    dynamic_components?: BaseComponentSchema[];
+
+    // For suggestions
+    suggestions?: string[];
+
+    // For error chunks
+    error?: string;
+    code?: string;
+
+    // For done chunks
+    session_id?: string;
+    message_id?: string;
+
+    // Metadata
+    timestamp?: string;
+}
+
+/**
+ * Options for streaming message handler
+ */
+export interface StreamingMessageOptions {
+    onChunk?: (chunk: StreamingChatChunk) => void;
+    onContent?: (text: string, fullText: string) => void;
+    onToolStart?: (toolName: string) => void;
+    onToolResult?: (result: Record<string, unknown>, components?: BaseComponentSchema[]) => void;
+    onSuggestions?: (suggestions: string[]) => void;
+    onError?: (error: string, code?: string) => void;
+    onComplete?: (sessionId?: string, messageId?: string) => void;
+}

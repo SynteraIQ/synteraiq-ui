@@ -40,6 +40,32 @@ const refreshAuthOrLogout = async () => {
   return user;
 }
 
+/**
+ * Get authorization headers for API requests
+ * Useful for streaming requests that bypass fetchClient
+ */
+export const getAuthHeaders = async (): Promise<Record<string, string>> => {
+  let token = authUtils.getAccessToken();
+
+  if (!token) {
+    const user = await authUtils.refreshAuth();
+    if (!user) {
+      throw new Error('Authentication required');
+    }
+    token = authUtils.getAccessToken();
+  }
+
+  return {
+    'Authorization': `Bearer ${token}`,
+    'Content-Type': 'application/json',
+  };
+};
+
+/**
+ * Get the base API URL
+ */
+export const getApiUrl = (): string => env.API_URL;
+
 export const fetchClient = async (
   endpoint: string,
   {

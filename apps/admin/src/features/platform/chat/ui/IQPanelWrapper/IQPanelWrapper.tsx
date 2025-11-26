@@ -6,7 +6,7 @@ import { ProposalDownloader } from '@/src/features/playbooks/capex/proposals/ui/
 import { ProposalWorkflowViewer } from '@/src/features/playbooks/capex/proposals/ui/ProposalWorkflowViewer/ProposalWorkflowViewer';
 import type { BaseComponentSchema } from '@/src/features/platform/dynamic-components';
 import { DynamicRenderer } from '@/src/features/platform/dynamic-components';
-import { useMutateChatMessage } from '@/src/features/platform/chat/api/useMutateChatMessage';
+import { useMutateChatMessage, fetchStreamingChatMessage } from '@/src/features/platform/chat/api/useMutateChatMessage';
 import { useMutateAskDocuments, useMutateAskQuestion } from '@/src/features/platform/knowledge/api/useMutateAskQuestion';
 import { fetchChatSessions, deleteChatSession } from '@/src/features/platform/knowledge/api/chat-session-api';
 import { useWorkspaceContext } from '@/src/features/platform/workspace/hooks/useWorkspaceContext';
@@ -679,9 +679,25 @@ Document Reference: PROP-${Date.now()}`
         console.log('Started new chat session');
     };
 
+    // Handle streaming fetch for SSE-based chat responses
+    const handleStreamFetch = useCallback(async (params: {
+        message: string;
+        session_id?: string;
+        context?: any;
+    }): Promise<Response> => {
+        // For streaming, we only support the main chat endpoint
+        // Special handlers (knowledge, documents, etc.) fall back to non-streaming
+        return fetchStreamingChatMessage({
+            message: params.message,
+            session_id: params.session_id,
+            context: params.context
+        });
+    }, []);
+
     return (
         <IQPanelProvider
             handleFetch={handleFetch}
+            handleStreamFetch={handleStreamFetch}
             handleOpenContextSession={handleOpenContextSession}
             onNavigate={onNavigate}
             onNewChat={handleNewChat}

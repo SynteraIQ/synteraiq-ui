@@ -1,11 +1,26 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useState, useEffect, useMemo } from 'react';
-import { ChatAgent, Message, ChatResponse, ChatResponseData, BaseComponentSchema, ConversationSummary, ChatSuggestion } from './chat.types';
+import { ChatAgent, Message, ChatResponse, ChatResponseData, BaseComponentSchema, ConversationSummary, ChatSuggestion, StreamingChatChunk } from './chat.types';
 import { BookOpen, ChartArea, Sparkle } from 'lucide-react';
 import { BudgetSummary } from '../../data/BudgetSummary';
 import { DocumentDownloadCard } from '../../content/DocumentDownloadCard';
 import type { RowChatContext } from '../../iq/iq-panel/components/chat-context.types';
+
+/**
+ * Parse SSE line to extract JSON data.
+ * Defined outside the hook to avoid recreation on every render.
+ */
+const parseSSELine = (line: string): StreamingChatChunk | null => {
+  if (!line.startsWith('data: ')) return null;
+  try {
+    const jsonStr = line.slice(6); // Remove 'data: ' prefix
+    return JSON.parse(jsonStr) as StreamingChatChunk;
+  } catch {
+    console.warn('Failed to parse SSE line:', line);
+    return null;
+  }
+};
 
 interface BackendSession {
   id: string;
@@ -23,11 +38,17 @@ interface BackendSession {
 interface UseAIChatOptions {
   apiUrl?: string;
   sessionId?: string;
+  enableStreaming?: boolean; // Enable streaming mode for chat
   handleFetch?: (params: {
     message: string;
     session_id?: string;
     context?: any;
   }) => Promise<ChatResponse>;
+  handleStreamFetch?: (params: {
+    message: string;
+    session_id?: string;
+    context?: any;
+  }) => Promise<Response>; // Returns raw Response for SSE streaming
   handleOpenContextSession?: (params: {
     context_type: string;
     context_id: string;
@@ -61,6 +82,8 @@ export interface ChatContextType {
   selectedModel: string;
   messages: Message[];
   isLoading: boolean;
+  isStreaming: boolean; // True when streaming response is in progress
+  streamingText: string; // Current accumulated text during streaming
   error: string | null;
   sessionId: string | undefined;
   showChat: boolean;
@@ -368,14 +391,16 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
   const {
     apiUrl = 'http://localhost:8000/api/v1/chat/message',
     sessionId: initialSessionId,
+    enableStreaming = true, // Default to streaming mode
     handleFetch,
+    handleStreamFetch,
     handleOpenContextSession,
     onNewChat,
     onFetchSessions,
     onDeleteSession,
     onClearAllSessions,
   } = options;
-  console.log('useHandleAIChat initialized with handleFetch:', !!handleFetch);
+  console.log('useHandleAIChat initialized with handleFetch:', !!handleFetch, 'streaming:', enableStreaming);
 
   const [selectedAgent, setSelectedAgent] = useState<ChatAgent | undefined>(undefined);
   const [agents, setAgents] = useState<ChatAgent[]>([DEFAULT_AGENT]);
@@ -385,6 +410,9 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
   const [isFloating, setIsFloating] = useState(true);
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isStreaming, setIsStreaming] = useState(false);
+  const [streamingText, setStreamingText] = useState<string>('');
+  const [streamingMessageId, setStreamingMessageId] = useState<string | null>(null);
   const [isLoadingSessions, setIsLoadingSessions] = useState(false);
   const [sessionId, setSessionId] = useState<string | undefined>(initialSessionId);
   const [error, setError] = useState<string | null>(null);
@@ -916,9 +944,191 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
   }, [conversations]);
 
 
+  /**
+   * Send message with streaming response
+   */
+  const sendMessageWithStreaming = useCallback(async (
+    messageText: string,
+    streamingApiUrl: string,
+    rowContextPayload: any,
+    token: string | null
+  ) => {
+    const page_path = window.location.pathname;
+    const page_type = _derivePageType(page_path);
+
+    let response: Response;
+
+    if (handleStreamFetch) {
+      // Use provided stream fetch handler
+      response = await handleStreamFetch({
+        message: messageText,
+        session_id: sessionId,
+        context: {
+          current_page: page_path,
+          current_module: selectedAgent?.mode || undefined,
+          page_path: page_path,
+          page_type: page_type,
+          row_context: rowContextPayload,
+        }
+      });
+    } else {
+      // Fallback to direct fetch for streaming
+      response = await fetch(streamingApiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': token ? `Bearer ${token}` : '',
+        },
+        body: JSON.stringify({
+          message: messageText,
+          session_id: sessionId,
+          context: {
+            current_page: page_path,
+            current_module: selectedAgent?.mode || undefined,
+            page_path: page_path,
+            page_type: page_type,
+            row_context: rowContextPayload,
+          }
+        }),
+      });
+    }
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        throw new Error('Authentication required. Please log in again.');
+      } else if (response.status === 500) {
+        throw new Error('Server error. Please try again later.');
+      } else {
+        throw new Error(`Request failed with status: ${response.status}`);
+      }
+    }
+
+    const reader = response.body?.getReader();
+    if (!reader) {
+      throw new Error('Response body is not readable');
+    }
+
+    const decoder = new TextDecoder();
+    let fullText = '';
+    let dynamicComponents: BaseComponentSchema[] = [];
+    let suggestions: string[] = [];
+    let receivedSessionId: string | undefined;
+    let messageId: string | undefined;
+
+    // Create placeholder bot message for streaming
+    const botMessageId = `bot-${Date.now()}-${++messageCounter}`;
+    setStreamingMessageId(botMessageId);
+    setIsStreaming(true);
+    setStreamingText('');
+
+    // Add placeholder message that will be updated
+    const placeholderMessage: Message = {
+      id: botMessageId,
+      text: '',
+      sender: 'bot',
+      timestamp: new Date().toISOString(),
+    };
+    setMessages(prev => [...prev, placeholderMessage]);
+
+    try {
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || ''; // Keep incomplete line in buffer
+
+        for (const line of lines) {
+          const trimmedLine = line.trim();
+          if (!trimmedLine) continue;
+
+          const chunk = parseSSELine(trimmedLine);
+          if (!chunk) continue;
+
+          switch (chunk.type) {
+            case 'content':
+              if (chunk.chunk) {
+                fullText += chunk.chunk;
+                setStreamingText(fullText);
+                // Update the message in place
+                setMessages(prev => prev.map(msg =>
+                  msg.id === botMessageId
+                    ? { ...msg, text: fullText }
+                    : msg
+                ));
+              }
+              break;
+
+            case 'tool_start':
+              console.log('Tool starting:', chunk.tool_name);
+              break;
+
+            case 'tool_result':
+              if (chunk.dynamic_components) {
+                dynamicComponents = [...dynamicComponents, ...chunk.dynamic_components];
+                // Update message with dynamic components
+                setMessages(prev => prev.map(msg =>
+                  msg.id === botMessageId
+                    ? { ...msg, dynamicSchemas: dynamicComponents, dynamicStatus: 'rendered' }
+                    : msg
+                ));
+              }
+              break;
+
+            case 'suggestions':
+              if (chunk.suggestions) {
+                suggestions = chunk.suggestions;
+              }
+              break;
+
+            case 'error':
+              throw new Error(chunk.error || 'Unknown streaming error');
+
+            case 'done':
+              receivedSessionId = chunk.session_id;
+              messageId = chunk.message_id;
+              break;
+          }
+        }
+      }
+
+      // Process any remaining buffer
+      if (buffer.trim()) {
+        const chunk = parseSSELine(buffer.trim());
+        if (chunk?.type === 'content' && chunk.chunk) {
+          fullText += chunk.chunk;
+        }
+      }
+
+      // Finalize the message with all accumulated data
+      setMessages(prev => prev.map(msg =>
+        msg.id === botMessageId
+          ? {
+              ...msg,
+              text: fullText,
+              dynamicSchemas: dynamicComponents.length > 0 ? dynamicComponents : undefined,
+              dynamicStatus: dynamicComponents.length > 0 ? 'rendered' : undefined,
+            }
+          : msg
+      ));
+
+      if (receivedSessionId) {
+        setSessionId(receivedSessionId);
+      }
+
+    } finally {
+      setIsStreaming(false);
+      setStreamingText('');
+      setStreamingMessageId(null);
+    }
+  }, [sessionId, selectedAgent, handleStreamFetch]);
+
   const sendMessage = useCallback(async (messageText: string) => {
     console.log('sendMessage called with text:', messageText);
-    console.log('handleFetch available in sendMessage:', !!handleFetch);
+    console.log('handleFetch available in sendMessage:', !!handleFetch, 'streaming enabled:', enableStreaming);
 
     if (!messageText.trim()) return;
 
@@ -935,18 +1145,35 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     setShowChat(true);  // Make sure chat panel is visible
     setIsOpen(true);    // Make sure chat is open
 
+    const rowContextPayload = rowContext
+      ? {
+          context_type: rowContext.contextType,
+          context_id: rowContext.contextId,
+          title: rowContext.title,
+          subtitle: rowContext.subtitle,
+          metadata: rowContext.metadata,
+        }
+      : undefined;
+
+    // Use streaming if enabled and we have a streaming handler or can construct the URL
+    const streamingApiUrl = apiUrl.replace('/message', '/message/stream');
+    const canUseStreaming = enableStreaming && (handleStreamFetch || streamingApiUrl.includes('/stream'));
+
+    if (canUseStreaming) {
+      try {
+        const token = localStorage.getItem('token');
+        await sendMessageWithStreaming(messageText, streamingApiUrl, rowContextPayload, token);
+        return;
+      } catch (err) {
+        console.warn('Streaming failed, falling back to non-streaming:', err);
+        // Fall through to non-streaming mode
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
     try {
       let data: ChatResponse;
-
-      const rowContextPayload = rowContext
-        ? {
-            context_type: rowContext.contextType,
-            context_id: rowContext.contextId,
-            title: rowContext.title,
-            subtitle: rowContext.subtitle,
-            metadata: rowContext.metadata,
-          }
-        : undefined;
 
       if (handleFetch) {
         console.log('ChatProvider: Using custom handleFetch');
@@ -1201,6 +1428,8 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     showChat,
     messages,
     isLoading,
+    isStreaming,
+    streamingText,
     error,
     sessionId,
     isOpen,
@@ -1244,11 +1473,17 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
 
 interface ChatProviderProps {
   children: React.ReactNode;
+  enableStreaming?: boolean; // Enable streaming mode (default: true)
   handleFetch?: (params: {
     message: string;
     session_id?: string;
     context?: any;
   }) => Promise<ChatResponse>;
+  handleStreamFetch?: (params: {
+    message: string;
+    session_id?: string;
+    context?: any;
+  }) => Promise<Response>; // Returns raw Response for SSE streaming
   handleOpenContextSession?: (params: {
     context_type: string;
     context_id: string;
@@ -1274,7 +1509,9 @@ interface ChatProviderProps {
 
 export function ChatProvider({
   children,
+  enableStreaming = true,
   handleFetch,
+  handleStreamFetch,
   handleOpenContextSession,
   onNewChat,
   onFetchSessions,
@@ -1282,7 +1519,9 @@ export function ChatProvider({
   onClearAllSessions,
 }: ChatProviderProps) {
   const chatState = useHandleAIChat({
+    enableStreaming,
     handleFetch,
+    handleStreamFetch,
     handleOpenContextSession,
     onNewChat,
     onFetchSessions,

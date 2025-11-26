@@ -219,7 +219,7 @@ export interface TrendQueryParams {
 }
 
 export interface AllocationQueryParams {
-  fiscal_year: string;
+  fiscal_year?: string; // Optional - if not provided, fetch all allocations
   department_id?: string;
   budget_type?: BudgetType;
   workspace_id?: string;

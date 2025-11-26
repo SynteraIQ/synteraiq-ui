@@ -44,7 +44,7 @@ interface BudgetIQContextType {
     pageSize: number;
     sortBy: string;
     sortOrder: 'asc' | 'desc';
-    selectedFiscalYear: number;
+    selectedFiscalYear: number | null;
     summary: {
         total_budget: number;
         total_allocated: number;
@@ -58,7 +58,7 @@ interface BudgetIQContextType {
     fiscalYears: number[];
     setSearchQuery: (query: string) => void;
     setDepartmentFilter: (department: string) => void;
-    setSelectedFiscalYear: (year: number) => void;
+    setSelectedFiscalYear: (year: number | null) => void;
     handleBudgetClick: (budget: MergedBudgetData) => void;
     handlePageChange: (page: number) => void;
     handlePageSizeChange: (pageSize: number) => void;
@@ -102,7 +102,7 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
     const [selectedBudget, setSelectedBudget] = useState<MergedBudgetData | null>(null);
     const [sortBy, setSortBy] = useState('project_no');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
-    const [selectedFiscalYear, setSelectedFiscalYearState] = useState(currentYear); // Default to current year
+    const [selectedFiscalYear, setSelectedFiscalYearState] = useState<number | null>(null); // Start with no filter - get all allocations
 
     // Reset to page 1 when filters, sorting, or fiscal year change
     React.useEffect(() => {
@@ -110,8 +110,10 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
     }, [departmentFilter, sortBy, sortOrder, selectedFiscalYear]);
 
     // Fetch budget allocations with backend-driven pagination, search, and sort
+    // Make fiscal_year optional - fetch all if not explicitly selected
     const { data: budgetResponse, isLoading, refetch } = useFetchBudgetAllocations({
-        fiscal_year: selectedFiscalYear.toString(),
+        // Only filter by fiscal_year if explicitly set, otherwise get all
+        fiscal_year: selectedFiscalYear ? selectedFiscalYear.toString() : undefined,
         department_id: departmentFilter !== 'all' ? departmentFilter : undefined,
         search: search.debouncedSearchQuery || undefined,
         sort_by: sortBy,
@@ -141,7 +143,7 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
                 department_id: allocation.department_id,
                 department_name: allocation.department_name,
                 years: {
-                    [selectedFiscalYear]: {
+                    [allocation.fiscal_year || selectedFiscalYear || currentYear]: {
                         budget: allocation.total,
                         allocated: allocation.allocated_amount,
                         reserved: allocation.reserved,
@@ -151,7 +153,7 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
                         reserved_display: allocation.reserved_display,
                         available_display: allocation.available_display,
                     },
-                },
+                } as { [key: number]: any },
             } as MergedBudgetData;
         });
     }, [budgetResponse, selectedFiscalYear]);
@@ -191,7 +193,7 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
         // pagination reset handled by useEffect
     }, []);
 
-    const setSelectedFiscalYear = useCallback((year: number) => {
+    const setSelectedFiscalYear = useCallback((year: number | null) => {
         setSelectedFiscalYearState(year);
         // pagination reset handled by useEffect
     }, []);

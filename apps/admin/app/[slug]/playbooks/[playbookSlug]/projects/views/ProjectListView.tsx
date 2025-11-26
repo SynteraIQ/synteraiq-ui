@@ -56,20 +56,6 @@ export const ProjectListViewComponent = () => {
         setIsCreateDialogOpen(false);
     };
 
-    // Custom quick actions with create project
-    const customQuickActions = [
-        ...(canCreate ? [{
-            id: 'create-project',
-            label: '➕ Create New Project',
-            description: 'Add a new AOP project with year allocations',
-            category: 'create' as const,
-            onClick: () => setIsCreateDialogOpen(true),
-            requiredPermissions: 'capex.project.create' as any,
-        }] : []),
-    ];
-
-    // Get rich quick actions for Project IQ filtered by permissions
-    const quickActions = useFilteredQuickActions('project', customQuickActions as any);
 
   // Memoize sidebarTabs to prevent infinite re-renders
   // IQPanelView's useEffect depends on sidebarTabs, so creating new array on every render causes loops
@@ -179,6 +165,19 @@ export const ProjectListViewComponent = () => {
           </Button>
         </div>
 
+        {/* Create Project Button */}
+        {canCreate && (
+          <Button
+            variant="default"
+            size="sm"
+            onClick={() => setIsCreateDialogOpen(true)}
+            className="h-8 px-3 text-xs"
+          >
+            <Plus className="h-3.5 w-3.5 mr-1.5" />
+            Create Project
+          </Button>
+        )}
+
         {/* Export Button */}
         <Button
           variant="outline"
@@ -201,103 +200,46 @@ export const ProjectListViewComponent = () => {
         </Button>
       </div>
 
-                {/* View Toggle */}
-                <div className="flex items-center gap-1 p-0.5 bg-muted/50 rounded-md border border-border/40">
-                    <Button
-                        variant={viewMode === 'list' ? 'default' : 'ghost'}
-                        size="sm"
-                        onClick={() => setViewMode('list')}
-                        className="text-xs h-8 px-3"
-                    >
-                        <List className="h-4 w-4 mr-1.5" />
-                        List
-                    </Button>
-                    <Button
-                        variant={viewMode === 'spreadsheet' ? 'default' : 'ghost'}
-                        size="sm"
-                        onClick={() => setViewMode('spreadsheet')}
-                        className="text-xs h-8 px-3"
-                    >
-                        <Table className="h-4 w-4 mr-1.5" />
-                        Table
-                    </Button>
-                </div>
+      {/* Create Project Dialog */}
+      <CreateProjectDialog
+        isOpen={isCreateDialogOpen}
+        onClose={() => setIsCreateDialogOpen(false)}
+        onSuccess={handleCreateSuccess}
+      />
 
-                {/* Create Project Button */}
-                {canCreate && (
-                    <Button
-                        variant="default"
-                        size="sm"
-                        onClick={() => setIsCreateDialogOpen(true)}
-                        className="h-8 px-3 text-xs"
-                    >
-                        <Plus className="h-3.5 w-3.5 mr-1.5" />
-                        Create Project
-                    </Button>
-                )}
-
-                {/* Export Button */}
-                <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleExport}
-                    disabled={isExporting || totalCount === 0}
-                    className="h-8 px-3 text-xs border-border/60 hover:bg-muted/50"
-                >
-                    {isExporting ? (
-                        <>
-                            <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
-                            Exporting...
-                        </>
-                    ) : (
-                        <>
-                            <Download className="h-3.5 w-3.5 mr-1.5" />
-                            Export
-                        </>
-                    )}
-                </Button>
-            </div>
-
-            {/* Create Project Dialog */}
-            <CreateProjectDialog
-                isOpen={isCreateDialogOpen}
-                onClose={() => setIsCreateDialogOpen(false)}
-                onSuccess={handleCreateSuccess}
-            />
-
-            {/* Conditional Render */}
-            {viewMode === 'list' ? (
-                <ProjectList
-                    project={projects}
-                    selectedProject={selectedProject}
-                    onSelectProject={handleProjectClick}
-                    sortBy={sortBy}
-                    sortOrder={sortOrder}
-                    onSort={handleSort}
-                    totalCount={totalCount}
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    pageSize={pageSize}
-                    onPageChange={handlePageChange}
-                    onPageSizeChange={handlePageSizeChange}
-                />
-            ) : (
-                <ProjectsSpreadsheetView
-                    projects={projects}
-                    selectedProject={selectedProject}
-                    onSelectProject={handleProjectClick}
-                    sortBy={sortBy}
-                    sortOrder={sortOrder}
-                    onSort={handleSort}
-                    totalCount={totalCount}
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    pageSize={pageSize}
-                    onPageChange={handlePageChange}
-                    onPageSizeChange={handlePageSizeChange}
-                />
-            )}
-        </PlaybookIQPanelView>
+      {/* Conditional Render */}
+      {viewMode === 'list' ? (
+        <ProjectList
+          project={projects}
+          selectedProject={selectedProject}
+          onSelectProject={handleProjectClick}
+          sortBy={sortBy}
+          sortOrder={sortOrder}
+          onSort={handleSort}
+          totalCount={totalCount}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          pageSize={pageSize}
+          onPageChange={handlePageChange}
+          onPageSizeChange={handlePageSizeChange}
+        />
+      ) : (
+        <ProjectsSpreadsheetView
+          projects={projects}
+          selectedProject={selectedProject}
+          onSelectProject={handleProjectClick}
+          sortBy={sortBy}
+          sortOrder={sortOrder}
+          onSort={handleSort}
+          totalCount={totalCount}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          pageSize={pageSize}
+          onPageChange={handlePageChange}
+          onPageSizeChange={handlePageSizeChange}
+        />
+      )}
+    </PlaybookIQPanelView>
     );
 }
 

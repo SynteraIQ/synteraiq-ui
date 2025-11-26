@@ -9,7 +9,7 @@ interface BudgetSpreadsheetViewProps {
     selectedBudget: MergedBudgetData | null;
     onSelectBudget: (budget: MergedBudgetData) => void;
     fiscalYears: number[];
-    selectedFiscalYear: number;
+    selectedFiscalYear: number | null;
     sortBy?: string;
     sortOrder?: 'asc' | 'desc';
     onSort?: (sortBy: string, sortOrder: 'asc' | 'desc') => void;
@@ -71,8 +71,8 @@ export function BudgetSpreadsheetView({
             },
         ];
 
-        // Show only selected fiscal year (3 columns: Budget, Allocated, Available)
-        const yearColumns = [
+        // Show columns for selected fiscal year, or all fiscal years if no year selected
+        const yearColumns = selectedFiscalYear ? [
             {
                 key: `fy${selectedFiscalYear}_budget`,
                 label: `FY${selectedFiscalYear} Budget`,
@@ -124,7 +124,7 @@ export function BudgetSpreadsheetView({
                     );
                 },
             },
-        ];
+        ] : [];
 
         const allColumns = [...baseColumns, ...yearColumns];
 

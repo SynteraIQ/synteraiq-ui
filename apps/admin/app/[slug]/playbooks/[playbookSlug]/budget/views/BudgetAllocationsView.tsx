@@ -250,9 +250,12 @@ export function BudgetAllocationsView() {
 
         {/* Fiscal Year Selector */}
         <Select
-          value={selectedFiscalYear.toString()}
-          onValueChange={(value) => setSelectedFiscalYear(parseInt(value))}
-          options={fiscalYears.map((year) => ({ value: year.toString(), label: `FY ${year}` }))}
+          value={selectedFiscalYear?.toString() || 'all'}
+          onValueChange={(value) => setSelectedFiscalYear(value === 'all' ? null : parseInt(value))}
+          options={[
+            { value: 'all', label: 'All Years' },
+            ...fiscalYears.map((year) => ({ value: year.toString(), label: `All Years - ${year}` }))
+          ]}
           className="h-9 w-32 text-xs"
         />
 

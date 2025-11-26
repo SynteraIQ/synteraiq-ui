@@ -404,24 +404,38 @@ export const WorkflowVerticalStepsPanel = ({
                                     )}
 
                                     <div className="flex flex-wrap gap-x-4 gap-y-1">
-                                        {/* Assigned To - Show who this step is assigned to */}
-                                        {!isTriggerStep && step.status === 'pending' && step.context?.assigned_to_names && (
-                                            <ListItem label="Assigned To">
-                                                <div className="font-medium text-primary">
-                                                    {Array.isArray(step.context.assigned_to_names)
-                                                        ? step.context.assigned_to_names.join(', ')
-                                                        : step.context.assigned_to_names}
-                                                </div>
-                                            </ListItem>
-                                        )}
+                                        {/* Assigned To - Display based on assignment type */}
+                                        {!isTriggerStep && step.status === 'pending' && (
+                                            <>
+                                                {/* For business_role assignments, show only role name */}
+                                                {step.assignment_type === 'business_role' && step.assignment?.role_name && (
+                                                    <ListItem label="Assigned To">
+                                                        <div className="font-medium text-primary">
+                                                            {step.assignment.role_name}
+                                                        </div>
+                                                    </ListItem>
+                                                )}
 
-                                        {/* Business Role / Approval Level */}
-                                        {!isTriggerStep && step.context?.step_config?.business_role_name && (
-                                            <ListItem label="Role">
-                                                <div className="font-medium">
-                                                    {step.context.step_config.business_role_name}
-                                                </div>
-                                            </ListItem>
+                                                {/* For other assignments (user, role, dynamic), show resolved names */}
+                                                {step.assignment_type !== 'business_role' && step.context?.assigned_to_names && (
+                                                    <ListItem label="Assigned To">
+                                                        <div className="font-medium text-primary">
+                                                            {Array.isArray(step.context.assigned_to_names)
+                                                                ? step.context.assigned_to_names.join(', ')
+                                                                : step.context.assigned_to_names}
+                                                        </div>
+                                                    </ListItem>
+                                                )}
+
+                                                {/* For placeholder approval_chain steps, show phase and reason */}
+                                                {step.step_type === 'approval_chain' && step.context?.phase && step.context?.reason && (
+                                                    <ListItem label="Status">
+                                                        <div className="font-medium text-muted-foreground">
+                                                            {step.context.reason} ({step.context.phase})
+                                                        </div>
+                                                    </ListItem>
+                                                )}
+                                            </>
                                         )}
 
                                         {/* Approval Level Order */}

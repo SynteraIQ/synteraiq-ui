@@ -66,6 +66,12 @@ interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMe
   quoteMessage: (text: string) => void;
   clearQuotedMessage: () => void;
   openChatContext?: (context: RowChatContext) => Promise<void>;
+  // Clear functions
+  clearCurrentConversation: () => Promise<void>;
+  clearAllConversations: () => Promise<void>;
+  deleteConversation: (conversationId: string) => Promise<void>;
+  isLoadingSessions: boolean;
+  refreshSessions: () => Promise<void>;
 
   // Left Sidebar
   leftSidebarTabs: IQPanelSidebarTab[];
@@ -85,6 +91,19 @@ interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMe
 }
 
 const IQPanelContext = createContext<IQPanelContext | undefined>(undefined);
+
+interface BackendSession {
+  id: string;
+  title?: string;
+  created_at?: string;
+  updated_at?: string;
+  context_metadata?: Record<string, unknown>;
+  messages?: Array<{
+    role: 'user' | 'assistant' | 'system';
+    content: string;
+    created_at?: string;
+  }>;
+}
 
 interface IQPanelProviderProps {
   children: React.ReactNode;
@@ -113,6 +132,10 @@ interface IQPanelProviderProps {
   onNewChat?: () => void; // Callback when user starts a new chat session
   renderDynamicSchema?: DynamicRendererFn;
   dynamicRegistryStatus?: DynamicRendererStatus;
+  // Backend session operations
+  onFetchSessions?: () => Promise<{ sessions: BackendSession[]; total: number }>;
+  onDeleteSession?: (sessionId: string) => Promise<void>;
+  onClearAllSessions?: () => Promise<void>;
 }
 
 interface ViewHistoryEntry {
@@ -170,6 +193,11 @@ function IQPanelProviderInner({
     rowContext: activeRowContext,
     openContextSession,
     clearContextSession,
+    clearCurrentConversation,
+    clearAllConversations,
+    deleteConversation,
+    isLoadingSessions,
+    refreshSessions,
   } = useChat();
 
   const activeView = views.find(view => view.id === activeViewId);
@@ -470,7 +498,12 @@ function IQPanelProviderInner({
     shouldShowLeftSidebarHeader,
     leftSidebarStateBeforeChat,
 
-
+    // Clear functions
+    clearCurrentConversation,
+    clearAllConversations,
+    deleteConversation,
+    isLoadingSessions,
+    refreshSessions,
   };
 
 
@@ -489,11 +522,21 @@ export function IQPanelProvider({
   onNewChat,
   renderDynamicSchema,
   dynamicRegistryStatus,
+  onFetchSessions,
+  onDeleteSession,
+  onClearAllSessions,
 }: IQPanelProviderProps) {
   console.log('IQPanelProvider initialized with handleFetch:', !!handleFetch);
 
   return (
-    <ChatProvider handleFetch={handleFetch} handleOpenContextSession={handleOpenContextSession} onNewChat={onNewChat}>
+    <ChatProvider
+      handleFetch={handleFetch}
+      handleOpenContextSession={handleOpenContextSession}
+      onNewChat={onNewChat}
+      onFetchSessions={onFetchSessions}
+      onDeleteSession={onDeleteSession}
+      onClearAllSessions={onClearAllSessions}
+    >
       <IQPanelProviderInner
         onNavigate={onNavigate}
         renderDynamicSchema={renderDynamicSchema}

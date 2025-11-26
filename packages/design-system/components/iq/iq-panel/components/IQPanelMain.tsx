@@ -1,12 +1,28 @@
 'use client';
 
 import React from 'react';
-import { ArrowLeft, MessageSquare, History, Plus } from 'lucide-react';
+import { ArrowLeft, MessageSquare, History, Plus, Trash2, MoreVertical, RefreshCw } from 'lucide-react';
 import { IQPanelChatMessages } from './IQPanelChatMessages';
 import { IQPanelChatInput } from './IQPanelChatInput';
 import { FloatingChatButton } from './FloatingChatButton';
 import { useIqPanel } from './IqPanelProvider';
 import { Button } from '../../../shared/ui/Button/Button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '../../../shared/ui/DropdownMenu/DropdownMenu';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '../../../../shadcn/dialog';
+import { Skeleton } from '../../../../shadcn/skeleton';
 
 interface IQPanelMainProps {
     // Minimal props since components will use context
@@ -23,14 +39,65 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
         activeConversationId,
         loadChatConversation,
         startChatConversation,
+        clearCurrentConversation,
+        clearAllConversations,
+        deleteConversation,
+        isLoadingSessions,
+        refreshSessions,
     } = useIqPanel();
     const [isHistoryOpen, setIsHistoryOpen] = React.useState(true);
+    const [showClearAllDialog, setShowClearAllDialog] = React.useState(false);
+    const [isClearing, setIsClearing] = React.useState(false);
+    const [deletingConversationId, setDeletingConversationId] = React.useState<string | null>(null);
 
     const handleStartNewChat = React.useCallback(() => {
         startChatConversation();
         setIsHistoryOpen(true);
         setIsShowingChat(true);
     }, [startChatConversation, setIsShowingChat]);
+
+    const handleClearCurrent = React.useCallback(async () => {
+        setIsClearing(true);
+        try {
+            await clearCurrentConversation();
+        } catch (error) {
+            console.error('Failed to clear current conversation:', error);
+        } finally {
+            setIsClearing(false);
+        }
+    }, [clearCurrentConversation]);
+
+    const handleClearAll = React.useCallback(async () => {
+        setIsClearing(true);
+        try {
+            await clearAllConversations();
+            setShowClearAllDialog(false);
+        } catch (error) {
+            console.error('Failed to clear all conversations:', error);
+        } finally {
+            setIsClearing(false);
+        }
+    }, [clearAllConversations]);
+
+    const handleRefresh = React.useCallback(async () => {
+        try {
+            await refreshSessions();
+        } catch (error) {
+            console.error('Failed to refresh sessions:', error);
+        }
+    }, [refreshSessions]);
+
+    const handleDeleteConversation = React.useCallback(async (conversationId: string, e: React.MouseEvent) => {
+        e.stopPropagation(); // Prevent loading the conversation
+        setDeletingConversationId(conversationId);
+        try {
+            await deleteConversation(conversationId);
+        } catch (error) {
+            console.error('Failed to delete conversation:', error);
+        } finally {
+            setDeletingConversationId(null);
+        }
+    }, [deleteConversation]);
 
     const formatTimestamp = React.useCallback((value?: string) => {
         if (!value) return '';
@@ -86,15 +153,41 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
                             {isHistoryOpen ? 'Hide history' : 'Show history'}
                         </Button>
                     </div>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        className="gap-2"
-                        onClick={handleStartNewChat}
-                    >
-                        <Plus className="w-3 h-3" />
-                        New chat
-                    </Button>
+                    <div className="flex items-center gap-1">
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-8 w-8">
+                                    <MoreVertical className="w-4 h-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem
+                                    onClick={handleRefresh}
+                                    disabled={isLoadingSessions}
+                                >
+                                    <RefreshCw className={`w-4 h-4 mr-2 ${isLoadingSessions ? 'animate-spin' : ''}`} />
+                                    Refresh history
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                    onClick={handleClearCurrent}
+                                    disabled={!activeConversationId || isClearing}
+                                    className="text-destructive focus:text-destructive"
+                                >
+                                    <Trash2 className="w-4 h-4 mr-2" />
+                                    Clear current chat
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                    onClick={() => setShowClearAllDialog(true)}
+                                    disabled={chatConversations.length === 0 || isClearing}
+                                    className="text-destructive focus:text-destructive"
+                                >
+                                    <Trash2 className="w-4 h-4 mr-2" />
+                                    Clear all history
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </div>
                 </div>
             )}
 
@@ -103,12 +196,33 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
                     <div className="flex h-full gap-4">
                         {isHistoryOpen && (
                             <div className="w-48 flex-shrink-0 border rounded-lg bg-card flex flex-col overflow-hidden">
-                                <div className="px-4 py-3 border-b">
-                                    <p className="text-sm font-semibold">Recent chats</p>
-                                    <p className="text-xs text-muted-foreground">Select a thread to resume</p>
+                                <div className="p-2 border-b">
+                                    <Button
+                                        variant="default"
+                                        size="sm"
+                                        className="w-full gap-2"
+                                        onClick={handleStartNewChat}
+                                    >
+                                        <Plus className="w-4 h-4" />
+                                        New chat
+                                    </Button>
+                                </div>
+                                <div className="px-4 py-2 border-b">
+                                    <p className="text-xs font-medium text-muted-foreground">Recent chats</p>
                                 </div>
                                 <div className="flex-1 overflow-y-auto p-2 space-y-2">
-                                    {chatConversations.length === 0 && (
+                                    {isLoadingSessions && chatConversations.length === 0 && (
+                                        <>
+                                            {[1, 2, 3].map((i) => (
+                                                <div key={i} className="rounded-md border border-transparent px-3 py-2 space-y-2">
+                                                    <Skeleton className="h-3 w-16" />
+                                                    <Skeleton className="h-4 w-full" />
+                                                    <Skeleton className="h-3 w-3/4" />
+                                                </div>
+                                            ))}
+                                        </>
+                                    )}
+                                    {!isLoadingSessions && chatConversations.length === 0 && (
                                         <div className="text-xs text-muted-foreground text-center py-6">
                                             No chats yet. Start a conversation to see it here.
                                         </div>
@@ -119,27 +233,36 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
                                         const preview = lastMessage
                                             ? (lastMessage.length > 70 ? `${lastMessage.slice(0, 70)}…` : lastMessage)
                                             : 'Draft chat';
+                                        const isDeleting = deletingConversationId === conversation.id;
                                         return (
-                                            <button
+                                            <div
                                                 key={conversation.id}
-                                                type="button"
-                                                onClick={() => loadChatConversation(conversation.id)}
-                                                className={`w-full text-left rounded-md border px-3 py-2 transition-colors ${
+                                                className={`group relative w-full text-left rounded-md border px-3 py-2 transition-all cursor-pointer ${
                                                     conversation.id === activeConversationId
                                                         ? 'border-primary bg-primary/5'
                                                         : 'border-transparent hover:bg-muted/50'
-                                                }`}
+                                                } ${isDeleting ? 'opacity-50 pointer-events-none' : ''}`}
+                                                onClick={() => loadChatConversation(conversation.id)}
                                             >
+                                                <button
+                                                    type="button"
+                                                    onClick={(e) => handleDeleteConversation(conversation.id, e)}
+                                                    disabled={isDeleting}
+                                                    className="absolute right-2 top-2 p-1 rounded opacity-0 group-hover:opacity-100 hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-all"
+                                                    title="Delete conversation"
+                                                >
+                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                </button>
                                                 <p className="text-xs text-muted-foreground">
                                                     {formatTimestamp(conversation.updatedAt)}
                                                 </p>
-                                                <p className="text-sm font-medium truncate">
+                                                <p className="text-sm font-medium truncate pr-6">
                                                     {title.length > 40 ? `${title.slice(0, 40)}…` : title}
                                                 </p>
                                                 <p className="text-xs text-muted-foreground truncate">
                                                     {preview}
                                                 </p>
-                                            </button>
+                                            </div>
                                         );
                                     })}
                                 </div>
@@ -165,6 +288,35 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
                 bottomComponent && <div className="flex-shrink-0 mt-auto">{bottomComponent}</div>
             )}
         </div>
+
+        {/* Clear All Confirmation Dialog */}
+        <Dialog open={showClearAllDialog} onOpenChange={setShowClearAllDialog}>
+            <DialogContent showCloseButton={false}>
+                <DialogHeader>
+                    <DialogTitle>Clear all chat history?</DialogTitle>
+                    <DialogDescription>
+                        This will permanently delete all {chatConversations.length} conversation{chatConversations.length !== 1 ? 's' : ''} from your history.
+                        This action cannot be undone.
+                    </DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                    <Button
+                        variant="outline"
+                        onClick={() => setShowClearAllDialog(false)}
+                        disabled={isClearing}
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        variant="destructive"
+                        onClick={handleClearAll}
+                        disabled={isClearing}
+                    >
+                        {isClearing ? 'Clearing...' : 'Clear all'}
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
         </>
     );
 };

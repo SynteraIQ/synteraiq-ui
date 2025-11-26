@@ -7,6 +7,19 @@ import { BudgetSummary } from '../../data/BudgetSummary';
 import { DocumentDownloadCard } from '../../content/DocumentDownloadCard';
 import type { RowChatContext } from '../../iq/iq-panel/components/chat-context.types';
 
+interface BackendSession {
+  id: string;
+  title?: string;
+  created_at?: string;
+  updated_at?: string;
+  context_metadata?: Record<string, unknown>;
+  messages?: Array<{
+    role: 'user' | 'assistant' | 'system';
+    content: string;
+    created_at?: string;
+  }>;
+}
+
 interface UseAIChatOptions {
   apiUrl?: string;
   sessionId?: string;
@@ -32,6 +45,10 @@ interface UseAIChatOptions {
     context?: Record<string, unknown>;
   }>;
   onNewChat?: () => void; // Callback when user starts a new chat session
+  // Backend session operations
+  onFetchSessions?: () => Promise<{ sessions: BackendSession[]; total: number }>;
+  onDeleteSession?: (sessionId: string) => Promise<void>;
+  onClearAllSessions?: () => Promise<void>;
 }
 
 
@@ -76,6 +93,12 @@ export interface ChatContextType {
   setConversationMeta: (meta: ConversationContextMeta | null) => void;
   openContextSession?: (context: RowChatContext) => Promise<void>;
   clearContextSession?: () => void;
+  // Clear functions
+  clearCurrentConversation: () => Promise<void>;
+  clearAllConversations: () => Promise<void>;
+  deleteConversation: (conversationId: string) => Promise<void>;
+  isLoadingSessions: boolean;
+  refreshSessions: () => Promise<void>;
 }
 
 const ChatContext = createContext<ChatContextType | undefined>(undefined);
@@ -342,7 +365,16 @@ function _derivePageType(pathname: string): string {
 }
 
 function useHandleAIChat(options: UseAIChatOptions = {}) {
-  const { apiUrl = 'http://localhost:8000/api/v1/chat/message', sessionId: initialSessionId, handleFetch, handleOpenContextSession, onNewChat } = options;
+  const {
+    apiUrl = 'http://localhost:8000/api/v1/chat/message',
+    sessionId: initialSessionId,
+    handleFetch,
+    handleOpenContextSession,
+    onNewChat,
+    onFetchSessions,
+    onDeleteSession,
+    onClearAllSessions,
+  } = options;
   console.log('useHandleAIChat initialized with handleFetch:', !!handleFetch);
 
   const [selectedAgent, setSelectedAgent] = useState<ChatAgent | undefined>(undefined);
@@ -353,6 +385,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
   const [isFloating, setIsFloating] = useState(true);
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingSessions, setIsLoadingSessions] = useState(false);
   const [sessionId, setSessionId] = useState<string | undefined>(initialSessionId);
   const [error, setError] = useState<string | null>(null);
   const [showChat, setShowChat] = useState(false);
@@ -615,6 +648,143 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
       setRowContext(null);
     }
   }, [conversations, persistActiveConversation]);
+
+  // Refresh sessions from backend
+  const refreshSessions = useCallback(async () => {
+    if (!onFetchSessions) return;
+
+    setIsLoadingSessions(true);
+    try {
+      const response = await onFetchSessions();
+      if (response?.sessions) {
+        // Convert backend sessions to StoredConversation format
+        const backendConversations: Record<string, StoredConversation> = {};
+        response.sessions.forEach((session) => {
+          const messages: Message[] = (session.messages || []).map((msg, idx) => ({
+            id: `${session.id}-${idx}`,
+            text: msg.content,
+            sender: msg.role === 'user' ? 'user' : 'bot',
+            timestamp: msg.created_at || session.created_at || new Date().toISOString(),
+          }));
+
+          backendConversations[session.id] = {
+            id: session.id,
+            title: session.title || 'Untitled',
+            createdAt: session.created_at || new Date().toISOString(),
+            updatedAt: session.updated_at || new Date().toISOString(),
+            sessionId: session.id,
+            messages,
+            lastMessage: messages[messages.length - 1]?.text,
+            contextMetadata: session.context_metadata,
+          };
+        });
+
+        // Merge with local conversations (prefer backend data)
+        setConversations((prev) => {
+          const merged = { ...prev, ...backendConversations };
+          persistConversations(merged);
+          return merged;
+        });
+      }
+    } catch (err) {
+      console.error('Failed to fetch sessions from backend:', err);
+    } finally {
+      setIsLoadingSessions(false);
+    }
+  }, [onFetchSessions, persistConversations]);
+
+  // Clear current conversation
+  const clearCurrentConversation = useCallback(async () => {
+    if (!activeConversationId) return;
+
+    const currentSessionId = conversations[activeConversationId]?.sessionId;
+
+    // Delete from backend if callback provided and we have a session ID
+    if (onDeleteSession && currentSessionId) {
+      try {
+        await onDeleteSession(currentSessionId);
+      } catch (err) {
+        console.error('Failed to delete session from backend:', err);
+      }
+    }
+
+    // Remove from local state
+    setConversations((prev) => {
+      const next = { ...prev };
+      delete next[activeConversationId];
+      persistConversations(next);
+      return next;
+    });
+
+    // Clear current messages and start a new conversation
+    setMessages([]);
+    setSessionId(undefined);
+    setActiveConversationId(null);
+    startConversation();
+  }, [activeConversationId, conversations, onDeleteSession, persistConversations, startConversation]);
+
+  // Clear all conversations
+  const clearAllConversations = useCallback(async () => {
+    // Delete from backend if callback provided
+    if (onClearAllSessions) {
+      try {
+        await onClearAllSessions();
+      } catch (err) {
+        console.error('Failed to clear all sessions from backend:', err);
+      }
+    }
+
+    // Clear local storage and state
+    setConversations({});
+    persistConversations({});
+    setMessages([]);
+    setSessionId(undefined);
+    setActiveConversationId(null);
+    localStorage.removeItem(ACTIVE_CONVERSATION_STORAGE_KEY);
+
+    // Start fresh
+    startConversation();
+  }, [onClearAllSessions, persistConversations, startConversation]);
+
+  // Delete a specific conversation by ID
+  const deleteConversation = useCallback(async (conversationId: string) => {
+    const conversation = conversations[conversationId];
+    if (!conversation) return;
+
+    const sessionIdToDelete = conversation.sessionId;
+
+    // Delete from backend if callback provided and we have a session ID
+    if (onDeleteSession && sessionIdToDelete) {
+      try {
+        await onDeleteSession(sessionIdToDelete);
+      } catch (err) {
+        console.error('Failed to delete session from backend:', err);
+      }
+    }
+
+    // Remove from local state
+    setConversations((prev) => {
+      const next = { ...prev };
+      delete next[conversationId];
+      persistConversations(next);
+      return next;
+    });
+
+    // If this was the active conversation, start a new one
+    if (activeConversationId === conversationId) {
+      setMessages([]);
+      setSessionId(undefined);
+      setActiveConversationId(null);
+      startConversation();
+    }
+  }, [activeConversationId, conversations, onDeleteSession, persistConversations, startConversation]);
+
+  // Fetch sessions from backend on mount
+  useEffect(() => {
+    if (onFetchSessions) {
+      refreshSessions();
+    }
+  }, [onFetchSessions, refreshSessions]);
 
   const openContextSession = useCallback(async (contextPayload: RowChatContext) => {
     try {
@@ -1061,6 +1231,12 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     setConversationMeta: setRowContext,
     openContextSession,
     clearContextSession,
+    // Clear functions
+    clearCurrentConversation,
+    clearAllConversations,
+    deleteConversation,
+    isLoadingSessions,
+    refreshSessions,
   };
 
   return value;
@@ -1090,10 +1266,29 @@ interface ChatProviderProps {
     context?: Record<string, unknown>;
   }>;
   onNewChat?: () => void; // Callback when user starts a new chat session
+  // Backend session operations
+  onFetchSessions?: () => Promise<{ sessions: BackendSession[]; total: number }>;
+  onDeleteSession?: (sessionId: string) => Promise<void>;
+  onClearAllSessions?: () => Promise<void>;
 }
 
-export function ChatProvider({ children, handleFetch, handleOpenContextSession, onNewChat }: ChatProviderProps) {
-  const chatState = useHandleAIChat({ handleFetch, handleOpenContextSession, onNewChat });
+export function ChatProvider({
+  children,
+  handleFetch,
+  handleOpenContextSession,
+  onNewChat,
+  onFetchSessions,
+  onDeleteSession,
+  onClearAllSessions,
+}: ChatProviderProps) {
+  const chatState = useHandleAIChat({
+    handleFetch,
+    handleOpenContextSession,
+    onNewChat,
+    onFetchSessions,
+    onDeleteSession,
+    onClearAllSessions,
+  });
 
   return (
     <ChatContext.Provider value={chatState}>

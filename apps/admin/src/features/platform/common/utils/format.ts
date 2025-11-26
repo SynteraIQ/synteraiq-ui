@@ -48,6 +48,12 @@ const NUMBER_FORMATS = {
       { threshold: 0, divisor: 1, suffix: '' },
     ],
   },
+  // Lakhs format - when values are already in Lakhs unit, just append 'L'
+  lakhs: {
+    units: [
+      { threshold: 0, divisor: 1, suffix: 'L' }, // Always show in Lakhs
+    ],
+  },
   international: {
     units: [
       { threshold: 1000000000, divisor: 1000000000, suffix: 'B' },

@@ -1,11 +1,27 @@
 'use client';
 
 import React, { useMemo, useState, useRef } from 'react';
-import { Send, Sparkles, CornerDownLeft, X } from 'lucide-react';
+import { Send, Sparkles, CornerDownLeft, X, Plus, Trash2, History, HelpCircle } from 'lucide-react';
 import { Button } from '../../../shared/ui';
 import { Input } from '../../../shared/ui';
 import { cn } from '../../../../utils/cn';
 import { useIqPanel } from './IqPanelProvider';
+
+// Slash commands configuration
+interface SlashCommand {
+  id: string;
+  command: string;
+  title: string;
+  description: string;
+  icon: React.ReactNode;
+}
+
+const SLASH_COMMANDS: SlashCommand[] = [
+  { id: 'new', command: '/new', title: 'New Chat', description: 'Start a new conversation', icon: <Plus className="w-4 h-4" /> },
+  { id: 'clear', command: '/clear', title: 'Clear Chat', description: 'Clear current conversation', icon: <Trash2 className="w-4 h-4" /> },
+  { id: 'history', command: '/history', title: 'Toggle History', description: 'Show or hide chat history', icon: <History className="w-4 h-4" /> },
+  { id: 'help', command: '/help', title: 'Help', description: 'Show available commands', icon: <HelpCircle className="w-4 h-4" /> },
+];
 
 interface IQPanelChatInputProps {
   className?: string;
@@ -23,11 +39,28 @@ export const IQPanelChatInput: React.FC<IQPanelChatInputProps> = ({
     matchSuggestions,
     pendingQuote,
     clearQuotedMessage,
+    startChatConversation,
+    clearCurrentConversation,
   } = useIqPanel();
   const [value, setValue] = useState('');
   const [highlightIndex, setHighlightIndex] = useState(-1);
+  const [slashCommandIndex, setSlashCommandIndex] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
   const disabled = false; // TODO: Add loading state to context if needed
+
+  // Check if input is a slash command
+  const isSlashCommand = value.startsWith('/');
+  const slashQuery = isSlashCommand ? value.toLowerCase() : '';
+
+  // Filter slash commands based on input
+  const filteredSlashCommands = useMemo(() => {
+    if (!isSlashCommand) return [];
+    if (slashQuery === '/') return SLASH_COMMANDS;
+    return SLASH_COMMANDS.filter(cmd =>
+      cmd.command.toLowerCase().startsWith(slashQuery) ||
+      cmd.title.toLowerCase().includes(slashQuery.slice(1))
+    );
+  }, [isSlashCommand, slashQuery]);
 
   const hasQuery = value.trim().length > 0;
 
@@ -42,6 +75,30 @@ export const IQPanelChatInput: React.FC<IQPanelChatInputProps> = ({
     }
     return matchSuggestions(value).slice(0, 6);
   }, [hasQuery, matchSuggestions, value]);
+
+  // Execute slash command
+  const executeSlashCommand = React.useCallback(async (command: SlashCommand) => {
+    setValue('');
+    setSlashCommandIndex(-1);
+
+    switch (command.id) {
+      case 'new':
+        startChatConversation();
+        break;
+      case 'clear':
+        await clearCurrentConversation();
+        break;
+      case 'history':
+        // History toggle is in the header - show a tip
+        sendMessage('💡 **Tip:** Use the "Hide history" / "Show history" button in the chat header to toggle the conversation sidebar.');
+        break;
+      case 'help':
+        // Show help as a message
+        const helpText = SLASH_COMMANDS.map(cmd => `**${cmd.command}** - ${cmd.description}`).join('\n');
+        sendMessage(`📝 **Available commands:**\n\n${helpText}\n\nType \`/\` to see all commands.`);
+        break;
+    }
+  }, [startChatConversation, clearCurrentConversation, sendMessage]);
 
   const formatQuote = (quote: string) => {
     return quote
@@ -59,7 +116,53 @@ export const IQPanelChatInput: React.FC<IQPanelChatInputProps> = ({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (hasQuery && filteredSuggestions.length > 0) {
+    // Handle slash commands
+    if (isSlashCommand && filteredSlashCommands.length > 0) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setSlashCommandIndex((prev) => {
+          const next = prev + 1;
+          if (next >= filteredSlashCommands.length) return 0;
+          return next;
+        });
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setSlashCommandIndex((prev) => {
+          if (prev <= 0) return filteredSlashCommands.length - 1;
+          return prev - 1;
+        });
+        return;
+      }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const selectedIndex = slashCommandIndex >= 0 ? slashCommandIndex : 0;
+        const selected = filteredSlashCommands[selectedIndex];
+        if (selected) {
+          executeSlashCommand(selected);
+        }
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setValue('');
+        setSlashCommandIndex(-1);
+        return;
+      }
+      if (e.key === 'Tab' && filteredSlashCommands.length > 0) {
+        e.preventDefault();
+        const selectedIndex = slashCommandIndex >= 0 ? slashCommandIndex : 0;
+        const selected = filteredSlashCommands[selectedIndex];
+        if (selected) {
+          setValue(selected.command + ' ');
+        }
+        return;
+      }
+    }
+
+    // Handle regular suggestions
+    if (hasQuery && !isSlashCommand && filteredSuggestions.length > 0) {
       if (e.key === 'ArrowDown') {
         e.preventDefault();
         setHighlightIndex((prev) => {
@@ -95,7 +198,7 @@ export const IQPanelChatInput: React.FC<IQPanelChatInputProps> = ({
 
     if (e.key === 'Enter') {
       e.preventDefault();
-      if ((value.trim() || pendingQuote) && !disabled) {
+      if ((value.trim() || pendingQuote) && !disabled && !isSlashCommand) {
         handleSend();
       }
     }
@@ -139,6 +242,7 @@ export const IQPanelChatInput: React.FC<IQPanelChatInputProps> = ({
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setValue(event.target.value);
     setHighlightIndex(-1);
+    setSlashCommandIndex(-1);
   };
 
 
@@ -180,7 +284,43 @@ export const IQPanelChatInput: React.FC<IQPanelChatInputProps> = ({
       )}
 
       <div className="relative flex gap-2">
-        {hasQuery && filteredSuggestions.length > 0 && (
+        {/* Slash Command Palette */}
+        {isSlashCommand && filteredSlashCommands.length > 0 && (
+          <div className="absolute bottom-full left-0 right-[3rem] mb-2 rounded-xl border border-border/70 bg-popover shadow-2xl max-h-60 overflow-y-auto z-20">
+            <div className="px-3 py-2 border-b border-border/50">
+              <p className="text-xs font-medium text-muted-foreground">Commands</p>
+            </div>
+            {filteredSlashCommands.map((command, index) => (
+              <button
+                key={command.id}
+                type="button"
+                onMouseEnter={() => setSlashCommandIndex(index)}
+                onClick={() => executeSlashCommand(command)}
+                className={cn(
+                  "w-full text-left px-3 py-2 transition-colors flex items-center gap-3",
+                  index === slashCommandIndex ? "bg-muted" : "hover:bg-muted/70"
+                )}
+              >
+                <span className="text-muted-foreground">{command.icon}</span>
+                <div className="flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-medium text-foreground">{command.title}</p>
+                    <code className="text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded">{command.command}</code>
+                  </div>
+                  <p className="text-xs text-muted-foreground">{command.description}</p>
+                </div>
+              </button>
+            ))}
+            <div className="px-3 py-2 border-t border-border/50 flex items-center gap-4 text-[10px] text-muted-foreground">
+              <span className="flex items-center gap-1"><CornerDownLeft className="h-3 w-3" /> select</span>
+              <span>↑↓ navigate</span>
+              <span>esc dismiss</span>
+            </div>
+          </div>
+        )}
+
+        {/* Regular Suggestions */}
+        {hasQuery && !isSlashCommand && filteredSuggestions.length > 0 && (
           <div className="absolute bottom-full left-0 right-[3rem] mb-2 rounded-xl border border-border/70 bg-popover shadow-2xl max-h-60 overflow-y-auto z-20">
             {filteredSuggestions.map((suggestion, index) => (
               <button
@@ -214,7 +354,7 @@ export const IQPanelChatInput: React.FC<IQPanelChatInputProps> = ({
           ref={inputRef}
           value={value}
           onChange={handleInputChange}
-          placeholder={inputPlaceholder || 'Type your question...'}
+          placeholder={inputPlaceholder || 'Type your question or / for commands...'}
           onKeyDown={handleKeyDown}
           disabled={disabled}
           className="flex-1"

@@ -28,7 +28,7 @@ export const AopListViewComponent = () => {
   const canUpload = hasPermissions('capex.project.create');
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [financialYear, setFinancialYear] = useState<string>(new Date().getFullYear().toString());
+  const [financialYear, setFinancialYear] = useState<string>('2026');
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [uploadProgressValue, setUploadProgressValue] = useState(0);
@@ -358,8 +358,6 @@ export const AopListViewComponent = () => {
                 onChange={(e) => setFinancialYear(e.target.value)}
                 className="flex-1 md:flex-none px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
-                <option value="2024">FY 2024</option>
-                <option value="2025">FY 2025</option>
                 <option value="2026">FY 2026</option>
               </select>
 

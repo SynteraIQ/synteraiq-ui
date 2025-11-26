@@ -60,13 +60,15 @@ export function ApprovalWorkflowSteps({
     // For approve action, call the approve hook
     if (action === ApprovalActions.APPROVE) {
       try {
+        // Get comment from extended approval object (passed from dialog)
+        const approvalComment = (approval as any).comment;
         await executeApprovalAction({
           approvalId: approval.id,
           workflow_run_id: approval.workflow_run_id,
           step_id: approval.step_id,
           action,
           reason: 'Approved',
-          comment: 'Approved via UI'
+          comment: approvalComment || 'Approved via UI'
         });
         toast.success('Approval action executed successfully');
       } catch (error: any) {

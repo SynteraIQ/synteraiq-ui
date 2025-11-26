@@ -1,8 +1,9 @@
 import { ApprovalActions } from "@/src/features/playbooks/capex/approvals/model/types";
-import { useFetchCrossUtilByProposal } from "@/src/features/playbooks/capex/cross-utilization/api/useFetchCrossUtilByProposal";
+import { useFetchAvailableProjects } from "@/src/features/playbooks/capex/cross-utilization/api/useFetchAvailableProjects";
 import { ProposalStatus } from "@/src/features/playbooks/capex/proposals/model/types";
 import { ProposalButton } from "@/src/features/playbooks/capex/proposals/ui/ProposalButton";
 import { ApprovalWithProjectsDialog } from "@/src/features/playbooks/capex/workflow/ui/dialogs/ApprovalWithProjectsDialog";
+import { ApprovalNoteDialog } from "@/src/features/playbooks/capex/workflow/ui/dialogs/ApprovalNoteDialog";
 import { useCurrencySymbol } from "@/src/features/platform/account/hooks/useAccountSettings";
 import { extractStringField } from "@/src/features/platform/workflow/utils/workflow-progress-utils";
 import { Badge, Button, Loading, beautifyText, cn } from "@synteraiq/design-system";
@@ -44,11 +45,19 @@ function StepIcon({ status, styleOverride }: { status: string; styleOverride?: W
     );
 }
 
+// Selected approval context for workflow actions
+interface SelectedApprovalContext {
+    id?: string;
+    workflow_run_id?: string;
+    step_id?: string;
+    [key: string]: unknown;
+}
+
 interface WorkflowVerticalStepsPanelProps {
     workflowInstanceId?: string | null;
     // Optional approval context (only provided on approvals pages)
-    selectedApproval?: any;
-    onApprovalAction?: (approval: any, action: any) => void;  // Accept any action type for flexibility
+    selectedApproval?: SelectedApprovalContext;
+    onApprovalAction?: (approval: SelectedApprovalContext, action: string) => void;
     isApprovalsLoading?: boolean;
 }
 
@@ -68,7 +77,14 @@ export const WorkflowVerticalStepsPanel = ({
     const [showProjectsDialog, setShowProjectsDialog] = useState(false);
     const [projectsDialogData, setProjectsDialogData] = useState<{
         step: WorkflowStep;
-        approval: any;
+        approval: SelectedApprovalContext;
+    } | null>(null);
+
+    // State for approval note dialog
+    const [showApprovalNoteDialog, setShowApprovalNoteDialog] = useState(false);
+    const [approvalNoteDialogData, setApprovalNoteDialogData] = useState<{
+        step: WorkflowStep;
+        approval: SelectedApprovalContext;
     } | null>(null);
 
     const steps: WorkflowStep[] = useMemo(() => {
@@ -112,31 +128,6 @@ export const WorkflowVerticalStepsPanel = ({
         return 0;
     };
 
-    // Find the current active pending approval step (first pending approval step)
-    const currentPendingApprovalStepId = useMemo(() => {
-        if (!steps || steps.length === 0) return null;
-
-        // Find the first approval step that is pending/waiting/running
-        const currentPendingStep = steps.find(step =>
-            step.step_type === 'approval' &&
-            (step.status === 'pending' || step.status === 'waiting' || step.status === 'running')
-        );
-
-        return currentPendingStep ? (currentPendingStep.step_id || currentPendingStep.id) : null;
-    }, [steps]);
-
-    // Check if this workflow has any cross-util steps
-    const hasCrossUtilSteps = useMemo(() => {
-        if (!steps || steps.length === 0) return false;
-        return steps.some(step => step.context?.metadata?.is_cross_util_step);
-    }, [steps]);
-
-    // Fetch cross-util request ONLY if this proposal has cross-util steps
-    const proposalId = workflowResponse?.entity_id;
-    const { data: crossUtilRequest } = useFetchCrossUtilByProposal({
-        proposalId: proposalId || '',
-        enabled: !!proposalId && hasCrossUtilSteps  // ✅ Only fetch if has cross-util steps
-    });
 
     const projectsDialogMetadata = projectsDialogData?.step.context?.metadata;
     const projectsDialogCurrencyUnit = projectsDialogMetadata
@@ -160,11 +151,15 @@ export const WorkflowVerticalStepsPanel = ({
         }))
         : [];
 
-    console.log('🔍 WorkflowPanel:', {
-        proposalId,
-        hasCrossUtilSteps,
-        hasCrossUtilRequest: !!crossUtilRequest,
-        crossUtilRequestId: crossUtilRequest?.id,
+    // Fetch available projects for cross-util allocation
+    // This fetches projects HOD can allocate from for the cross-util approval
+    const { data: availableProjects, isLoading: isLoadingProjects } = useFetchAvailableProjects({
+        filters: {
+            department_id: projectsDialogMetadata?.department_id,
+            fiscal_year: projectsDialogMetadata?.fiscal_year || new Date().getFullYear(),
+            min_available: 0
+        },
+        enabled: showProjectsDialog && !!projectsDialogMetadata?.can_edit_allocations
     });
 
     if (isLoading) {
@@ -221,16 +216,6 @@ export const WorkflowVerticalStepsPanel = ({
                 <span className="font-medium">{safeChildren || '-'}</span>
             </span>
         );
-    }
-
-    const buildStepName = (step: WorkflowStep) => {
-        if (step.assigned_to) {
-            // Ensure assigned_to is a string, not an object
-            const assignedTo = extractStringField(step.assigned_to);
-            return `${assignedTo} - (${step.step_name})`;
-        }
-
-        return step.step_name;
     }
 
     const getSLAStatusColor = (status?: string) => {
@@ -353,8 +338,8 @@ export const WorkflowVerticalStepsPanel = ({
                                                     </ListItem>
                                                 )}
 
-                                                {/* 3. Performed By (for completed steps) */}
-                                                {step.status === 'completed' && step.actor_id && (
+                                                {/* 3. Performed By (for completed automation/system steps only - not approval steps) */}
+                                                {step.status === 'completed' && step.actor_id && step.step_type !== 'approval' && (
                                                     <ListItem label="Performed By">
                                                         <div className="flex items-center gap-1">
                                                             <UserCheck className="h-3 w-3 text-green-600" />
@@ -564,13 +549,6 @@ export const WorkflowVerticalStepsPanel = ({
                                                                                 </span>
                                                                             </ListItem>
                                                                         )}
-                                                                        {metadata.business_role_name && (
-                                                                            <ListItem label="Business Role">
-                                                                                <span className="font-medium">
-                                                                                    {metadata.business_role_name}
-                                                                                </span>
-                                                                            </ListItem>
-                                                                        )}
                                                                         {metadata.description && (
                                                                             <div className="col-span-2">
                                                                                 <ListItem label="Description">
@@ -592,17 +570,35 @@ export const WorkflowVerticalStepsPanel = ({
                                         {Object.entries(step.metadata || {}).map(([key, value]) => {
                                             // Skip fields that are already shown elsewhere or not useful
                                             const fieldsToSkip = [
+                                                // Already displayed fields
                                                 'amount',
+                                                'amount_display',
+                                                'amount_display_value',
                                                 'role',
-                                                'timeout_hours',
-                                                'eligible_approvers',
+                                                'business_role_name',
+                                                'description',
+                                                'assigned_to',
+                                                'assigned_to_names',
+                                                // Cross-util fields (shown in dedicated section)
                                                 'is_cross_util_step',
                                                 'cross_util_request_id',
                                                 'cross_util_action',
                                                 'required_amount_display',
                                                 'shortfall_amount_display',
-                                                'business_role_name',
-                                                'description'
+                                                'shortfall_amount',
+                                                'shortfall_amount_abs',
+                                                'initiator_selections',
+                                                'can_edit_allocations',
+                                                // Internal/config fields
+                                                'timeout_hours',
+                                                'eligible_approvers',
+                                                'department_id',
+                                                'fiscal_year',
+                                                'proposal_currency',
+                                                'amount_display_unit',
+                                                'placeholder',
+                                                'phase',
+                                                'reason'
                                             ];
 
                                             if (fieldsToSkip.includes(key)) return null;
@@ -647,29 +643,17 @@ export const WorkflowVerticalStepsPanel = ({
                                         )}
 
                                         {/* Cross-Utilization Link (for HOD/SPG steps) */}
-                                        {console.log('🔍 Step check:', {
-                                            stepName: step.step_name,
-                                            stepId: step.step_id,
-                                            isCrossUtilStep: step.context?.metadata?.is_cross_util_step,
-                                            crossUtilRequestId: step.context?.metadata?.cross_util_request_id,
-                                            hasCrossUtilRequest: !!crossUtilRequest,
-                                            contextMetadata: step.context?.metadata,
-                                        })}
                                         {step.context?.metadata?.is_cross_util_step && (
                                             <Button
                                                 variant="ghost"
                                                 size="sm"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
-                                                    const currentPath = window.location.pathname;
-                                                    const accountSlug = currentPath.split('/')[1]; // Get account slug from URL
-                                                    // Get cross_util_request_id from step metadata
                                                     const crossUtilRequestId = step.context?.metadata?.cross_util_request_id;
-                                                    if (!crossUtilRequestId) {
-                                                        console.error('No cross_util_request_id in step metadata');
-                                                        return;
-                                                    }
-                                                    // Pass stepAction from metadata to show correct form (HOD vs SPG)
+                                                    if (!crossUtilRequestId) return;
+
+                                                    const currentPath = window.location.pathname;
+                                                    const accountSlug = currentPath.split('/')[1];
                                                     const stepAction = step.context?.metadata?.cross_util_action || '';
                                                     const url = `/${accountSlug}/playbooks/capex/cross-utilization/${crossUtilRequestId}?stepAction=${stepAction}&stepId=${step.id}`;
                                                     router.push(url);
@@ -733,19 +717,14 @@ export const WorkflowVerticalStepsPanel = ({
 
                                                                     // Check if this is cross-util HOD approval requiring project selection
                                                                     const canEditAllocations = step.context?.metadata?.can_edit_allocations;
-                                                                    console.log('🔍 Approve clicked:', {
-                                                                        stepName: step.step_name,
-                                                                        canEditAllocations,
-                                                                        metadata: step.context?.metadata,
-                                                                        initiatorSelections: step.context?.metadata?.initiator_selections
-                                                                    });
                                                                     if (canEditAllocations) {
                                                                         // Show project selection dialog
                                                                         setProjectsDialogData({ step, approval: approvalWithStepId });
                                                                         setShowProjectsDialog(true);
                                                                     } else {
-                                                                        // Direct approval (existing flow)
-                                                                        onApprovalAction?.(approvalWithStepId, ApprovalActions.APPROVE);
+                                                                        // Show approval note dialog
+                                                                        setApprovalNoteDialogData({ step, approval: approvalWithStepId });
+                                                                        setShowApprovalNoteDialog(true);
                                                                     }
                                                                 }}
                                                                 disabled={isApprovalsLoading}
@@ -818,6 +797,8 @@ export const WorkflowVerticalStepsPanel = ({
                     fiscalYear={projectsDialogData.step.context?.metadata?.fiscal_year || new Date().getFullYear()}
                     shortfallAmount={projectsDialogShortfall}
                     initiatorSelections={projectsDialogInitiatorSelections}
+                    availableProjects={availableProjects || []}
+                    isLoadingProjects={isLoadingProjects}
                     currencyUnitOverride={projectsDialogCurrencyUnit}
                     isSubmitting={isApprovalsLoading}
                     onSubmit={(values) => {
@@ -832,6 +813,32 @@ export const WorkflowVerticalStepsPanel = ({
                         );
                         setShowProjectsDialog(false);
                         setProjectsDialogData(null);
+                    }}
+                />
+            )}
+
+            {/* Approval Note Dialog */}
+            {showApprovalNoteDialog && approvalNoteDialogData && (
+                <ApprovalNoteDialog
+                    isOpen={showApprovalNoteDialog}
+                    onClose={() => {
+                        setShowApprovalNoteDialog(false);
+                        setApprovalNoteDialogData(null);
+                    }}
+                    stepId={String(approvalNoteDialogData.step.id ?? '')}
+                    proposalName={workflowResponse?.entity_name || 'Proposal'}
+                    isSubmitting={isApprovalsLoading}
+                    onSubmit={(values) => {
+                        // Call the parent's approval action with optional comment
+                        onApprovalAction?.(
+                            {
+                                ...approvalNoteDialogData.approval,
+                                comment: values.comment
+                            },
+                            ApprovalActions.APPROVE
+                        );
+                        setShowApprovalNoteDialog(false);
+                        setApprovalNoteDialogData(null);
                     }}
                 />
             )}

@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { fetchClient } from '@/src/features/platform/common/utils/api-client';
+import { fetchClient, getAuthHeaders, getApiUrl } from '@/src/features/platform/common/utils/api-client';
 import type { BaseComponentSchema, ChatResponseData } from '@synteraiq/design-system';
 
 export interface ChatMessageParams {
@@ -101,4 +101,44 @@ export const useMutateChatMessage = () => {
       return data as ChatMessageResponse;
     },
   });
+};
+
+/**
+ * Fetch streaming chat message - returns raw Response for SSE processing
+ * This bypasses react-query since streaming responses need direct handling
+ */
+export const fetchStreamingChatMessage = async (params: ChatMessageParams): Promise<Response> => {
+  // Derive page_path and page_type from current location
+  const page_path = typeof window !== 'undefined' ? window.location.pathname : '';
+  const page_type = derivePageType(page_path);
+
+  const headers = await getAuthHeaders();
+  const apiUrl = getApiUrl();
+
+  const response = await fetch(`${apiUrl}/chat/message/stream`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      message: params.message,
+      session_id: params.session_id,
+      context: {
+        ...params.context,
+        current_page: page_path,
+        page_path: page_path,
+        page_type: page_type,
+      }
+    }),
+  });
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      throw new Error('Authentication required. Please log in again.');
+    } else if (response.status === 500) {
+      throw new Error('Server error. Please try again later.');
+    } else {
+      throw new Error(`Request failed with status: ${response.status}`);
+    }
+  }
+
+  return response;
 };

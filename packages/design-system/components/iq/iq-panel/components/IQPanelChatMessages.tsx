@@ -28,6 +28,7 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
   const {
     chatMessages,
     isLoading,
+    isStreaming,
     selectedAgent,
     sendMessage,
     renderDynamicSchema,
@@ -123,9 +124,9 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
     // Use setTimeout to ensure dynamic components have fully rendered
     const timer = setTimeout(() => {
       scrollRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, 500);
+    }, isStreaming ? 100 : 500); // Faster scroll during streaming
     return () => clearTimeout(timer);
-  }, [chatMessages]);
+  }, [chatMessages, isStreaming]);
 
 
   return (
@@ -278,7 +279,7 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
             })}
 
             {/* Loading indicator with SynteraIQ branding */}
-            {isLoading && (
+            {(isLoading && !isStreaming) && (
               <div className="flex gap-3 justify-start animate-slide-in">
                 <div className="flex-shrink-0 mt-1">
                   <IQAvatar size="md" animate />

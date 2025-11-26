@@ -17,7 +17,7 @@ interface DynamicRendererStatus {
 type DynamicRendererFn = (schema: unknown | unknown[], options?: { onCallback?: (type: string, message: string) => void }) => React.ReactNode;
 
 
-interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMessage' | 'isLoading' | 'selectedAgent'> {
+interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMessage' | 'isLoading' | 'isStreaming' | 'streamingText' | 'selectedAgent'> {
   // State
   inputPlaceholder?: string;
   chatMessages: Message[];
@@ -107,11 +107,17 @@ interface BackendSession {
 
 interface IQPanelProviderProps {
   children: React.ReactNode;
+  enableStreaming?: boolean; // Enable streaming mode (default: true)
   handleFetch?: (params: {
     message: string;
     session_id?: string;
     context?: any;
   }) => Promise<any>;
+  handleStreamFetch?: (params: {
+    message: string;
+    session_id?: string;
+    context?: any;
+  }) => Promise<Response>; // Returns raw Response for SSE streaming
   handleOpenContextSession?: (params: {
     context_type: string;
     context_id: string;
@@ -182,6 +188,8 @@ function IQPanelProviderInner({
     appendMessage,
     sendMessage,
     isLoading,
+    isStreaming,
+    streamingText,
     selectedAgent,
     conversations: chatConversations,
     chatSuggestions,
@@ -443,6 +451,8 @@ function IQPanelProviderInner({
     isShowingChat,
     showChatEnabled,
     isLoading,
+    isStreaming,
+    streamingText,
     selectedAgent,
     appendMessage,
     sendMessage,
@@ -516,7 +526,9 @@ function IQPanelProviderInner({
 
 export function IQPanelProvider({
   children,
+  enableStreaming = true,
   handleFetch,
+  handleStreamFetch,
   handleOpenContextSession,
   onNavigate,
   onNewChat,
@@ -526,11 +538,13 @@ export function IQPanelProvider({
   onDeleteSession,
   onClearAllSessions,
 }: IQPanelProviderProps) {
-  console.log('IQPanelProvider initialized with handleFetch:', !!handleFetch);
+  console.log('IQPanelProvider initialized with handleFetch:', !!handleFetch, 'streaming:', enableStreaming);
 
   return (
     <ChatProvider
+      enableStreaming={enableStreaming}
       handleFetch={handleFetch}
+      handleStreamFetch={handleStreamFetch}
       handleOpenContextSession={handleOpenContextSession}
       onNewChat={onNewChat}
       onFetchSessions={onFetchSessions}

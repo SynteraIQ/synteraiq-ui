@@ -7,6 +7,7 @@
  */
 
 import { CrossUtilAllocationDialog, CrossUtilSelection } from '@/src/features/playbooks/capex/cross-utilization/ui/CrossUtilAllocationDialog';
+import type { AvailableProject } from '@/src/features/playbooks/capex/cross-utilization/model/types';
 
 interface ApprovalWithProjectsDialogProps {
   isOpen: boolean;
@@ -19,6 +20,8 @@ interface ApprovalWithProjectsDialogProps {
   fiscalYear: number;
   shortfallAmount: number;
   initiatorSelections?: CrossUtilSelection[];
+  availableProjects?: AvailableProject[];
+  isLoadingProjects?: boolean;
 
   isSubmitting?: boolean;
   onSubmit: (values: { comment?: string; project_selections: CrossUtilSelection[] }) => void;
@@ -34,6 +37,8 @@ export const ApprovalWithProjectsDialog = ({
   fiscalYear,
   shortfallAmount,
   initiatorSelections = [],
+  availableProjects = [],
+  isLoadingProjects = false,
   isSubmitting = false,
   onSubmit,
   currencyUnitOverride,
@@ -44,6 +49,8 @@ export const ApprovalWithProjectsDialog = ({
       onClose={onClose}
       requiredAmount={shortfallAmount}
       initialSelections={initiatorSelections}
+      availableProjects={availableProjects}
+      isLoadingProjects={isLoadingProjects}
       currencyUnitOverride={currencyUnitOverride}
       onSubmit={({ selections, comment: submittedComment }) =>
         onSubmit({
@@ -60,7 +67,9 @@ export const ApprovalWithProjectsDialog = ({
           : 'Review and adjust the allocations before approving.'
       }
       infoMessage="Review and adjust the budget allocation amounts below. You can edit the amounts before approving."
-      commentLabel="Comment (optional)"
+      commentLabel="Approval Note (optional)"
+      commentPlaceholder="Add notes about this approval decision..."
+      commentHelperText="Your note will be recorded in the approval history."
       isSubmitting={isSubmitting}
       primaryActionLabel="Approve & Allocate"
       requireExactMatch={false}

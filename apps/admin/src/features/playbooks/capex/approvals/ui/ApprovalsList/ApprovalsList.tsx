@@ -8,9 +8,8 @@ import { ProposalBadge } from "@/src/features/playbooks/capex/proposals/ui/Propo
 import { ProposalButton } from "@/src/features/playbooks/capex/proposals/ui/ProposalButton";
 import { AttachmentIconDropdown } from "@/src/features/playbooks/capex/proposals/ui/AttachmentIconDropdown/AttachmentIconDropdown";
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
-import { Button, When, linearTokens, LinearTable, LinearTableColumn } from "@synteraiq/design-system";
-import type { RowChatContext } from "@synteraiq/design-system";
-import { Check, X, Pause, FileText, Info } from 'lucide-react';
+import { Button, When, linearTokens, LinearTable, LinearTableColumn, SearchBar } from "@synteraiq/design-system";
+import { Check, X, Pause, FileText, Info, Paperclip } from 'lucide-react';
 import { downloadProposalAttachments } from '@/src/features/playbooks/capex/proposals/utils/proposal-download-utils';
 import { useRouter, useSearchParams, useParams } from 'next/navigation';
 import React, { useState, useMemo, useCallback } from 'react';
@@ -22,7 +21,6 @@ interface ApprovalsListProps {
   onSelectApproval: (approval: Approval) => void;
   onHandleAction?: (approval: Approval, action: ApprovalAction) => void;
   isLoading?: boolean;
-  onAskAboutApproval?: (approval: Approval) => void;
   showOnlyMyApprovals?: boolean;
   onToggleMyApprovals?: (show: boolean) => void;
   additionalActions?: React.ReactNode;
@@ -43,7 +41,6 @@ export function ApprovalsList({
   onSelectApproval,
   onHandleAction,
   isLoading,
-  onAskAboutApproval,
   showOnlyMyApprovals = true,
   onToggleMyApprovals,
   additionalActions,
@@ -95,36 +92,6 @@ export function ApprovalsList({
     onHandleAction?.(approval, action);
   };
 
-  const buildApprovalRowChatContext = (approval: Approval): RowChatContext | null => {
-    const contextId = approval.id || approval.proposal_id;
-    if (!contextId) {
-      return null;
-    }
-
-    const statusLabel = approval.status_display || approval.status;
-    const subtitle = [approval.current_step_name || approval.step_name, statusLabel].filter(Boolean).join(" • ") || undefined;
-
-    return {
-      contextType: "approval",
-      contextId: String(contextId),
-      title: approval.proposal_name || `Approval ${contextId}`,
-      subtitle,
-      metadata: {
-        approval_id: approval.id,
-        proposal_id: approval.proposal_id,
-        status: statusLabel,
-        amount: formatAmountWithUnit(
-          approval.amount_display_value,
-          approval.amount_currency_unit,
-          approval.amount_display
-        ),
-        department: approval.department,
-        requester: approval.requester_name,
-        step_name: approval.step_name || approval.current_step_name,
-      },
-    };
-  };
-
   const columns: LinearTableColumn<Approval>[] = [
     {
       key: 'proposal_name',
@@ -155,6 +122,39 @@ export function ApprovalsList({
       )
     },
     {
+      key: 'budget_available',
+      label: 'Available',
+      render: (approval: Approval) => (
+        <span className="text-sm text-foreground">
+          {formatAmountWithUnit(
+            approval.proposal_details?.budget_available_display_value,
+            approval.proposal_details?.budget_available_currency_unit,
+            approval.proposal_details?.budget_available_display || '—'
+          )}
+        </span>
+      )
+    },
+    {
+      key: 'category',
+      label: 'Category',
+      render: (approval: Approval) => {
+        const category = approval.proposal_details?.category || approval.proposal_details?.category_display;
+        if (!category) {
+          return <span className="text-xs text-muted-foreground">—</span>;
+        }
+        const isUnbudgeted = category.toLowerCase() === 'unbudgeted';
+        return (
+          <span className={`text-xs font-medium px-2 py-0.5 rounded ${
+            isUnbudgeted
+              ? 'bg-amber-100 text-amber-800'
+              : 'bg-emerald-100 text-emerald-800'
+          }`}>
+            {category.charAt(0).toUpperCase() + category.slice(1)}
+          </span>
+        );
+      }
+    },
+    {
       key: 'approval_status',
       label: 'Status',
       render: (approval: Approval) => (
@@ -177,12 +177,17 @@ export function ApprovalsList({
       render: (approval: Approval) => {
         // Approvals use proposal attachments via proposal_id
         const proposalId = approval.proposal_id || approval.id;
-        const attachmentCount = approval.attachment_count || 
-                                approval.proposal_details?.attachment_count || 
+        const attachmentCount = approval.attachment_count ||
+                                approval.proposal_details?.attachment_count ||
                                 (approval.proposal_details?.attachments?.length || 0);
-        
-        if (!proposalId || attachmentCount === 0) return null;
-        
+
+        // Show muted icon when no attachments
+        if (!proposalId || attachmentCount === 0) {
+          return (
+            <Paperclip className="h-4 w-4 text-muted-foreground/30 mx-auto" />
+          );
+        }
+
         return (
           <AttachmentIconDropdown
             attachmentCount={attachmentCount}
@@ -207,9 +212,8 @@ export function ApprovalsList({
       render: (approval: Approval) => {
         return (
           <div className={linearTokens.table.actions.containerVisible}>
-            {/* Go to Proposal button */}
+            {/* Go to Proposal button - prominent */}
             <Button
-              variant="ghost"
               size="sm"
               onClick={(e) => {
                 e.stopPropagation();
@@ -219,9 +223,10 @@ export function ApprovalsList({
                 }
               }}
               title="Go to Proposal"
-              className={linearTokens.table.actions.button}
+              className={`${linearTokens.table.prominentActions.primary.base} ${linearTokens.table.prominentActions.colors.info}`}
             >
-              <FileText className={linearTokens.table.actions.icon} />
+              <FileText className={linearTokens.table.prominentActions.primary.icon} />
+              View Proposal
             </Button>
           </div>
         );
@@ -236,19 +241,44 @@ export function ApprovalsList({
       {/* Empty State */}
       {safeApprovals.length === 0 ? (
         <div className="flex flex-col">
-          {/* Header with toggle - shown even when empty */}
-          {onToggleMyApprovals && (
-            <div className="flex items-center justify-end px-4 py-3 border-b">
-              <Button
-                variant={showOnlyMyApprovals ? "default" : "outline"}
-                size="sm"
-                onClick={() => onToggleMyApprovals(!showOnlyMyApprovals)}
-                className="h-9 px-3 text-xs"
-              >
-                {showOnlyMyApprovals ? 'My Approvals' : 'All Approvals'}
-              </Button>
-            </div>
-          )}
+          {/* Header with search and radio buttons - shown even when empty */}
+          <div className="flex items-center justify-between px-4 py-3 border-b">
+            {/* Search input */}
+            {onSearchChange && (
+              <SearchBar
+                value={searchQuery}
+                onChange={onSearchChange}
+                placeholder="Search approvals..."
+              />
+            )}
+            {/* Radio button toggle */}
+            {onToggleMyApprovals && (
+              <div className="flex items-center gap-1 bg-muted rounded-lg p-1">
+                <button
+                  type="button"
+                  onClick={() => onToggleMyApprovals(true)}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                    showOnlyMyApprovals
+                      ? 'bg-background text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  My Approvals
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onToggleMyApprovals(false)}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                    !showOnlyMyApprovals
+                      ? 'bg-background text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  All Approvals
+                </button>
+              </div>
+            )}
+          </div>
           <div className="p-16 text-center">
             <FileText className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
             <h3 className={`${linearTokens.text.body.primary} mb-2`}>
@@ -273,16 +303,32 @@ export function ApprovalsList({
           searchValue={searchQuery}
           onSearchChange={onSearchChange}
           searchPlaceholder="Search approvals..."
-          // My Approvals toggle in header
+          // My Approvals toggle in header - radio button style
           headerActions={onToggleMyApprovals && (
-            <Button
-              variant={showOnlyMyApprovals ? "default" : "outline"}
-              size="sm"
-              onClick={() => onToggleMyApprovals(!showOnlyMyApprovals)}
-              className="h-9 px-3 text-xs"
-            >
-              {showOnlyMyApprovals ? 'My Approvals' : 'All Approvals'}
-            </Button>
+            <div className="flex items-center gap-1 bg-muted rounded-lg p-1">
+              <button
+                type="button"
+                onClick={() => onToggleMyApprovals(true)}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                  showOnlyMyApprovals
+                    ? 'bg-background text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                My Approvals
+              </button>
+              <button
+                type="button"
+                onClick={() => onToggleMyApprovals(false)}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                  !showOnlyMyApprovals
+                    ? 'bg-background text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                All Approvals
+              </button>
+            </div>
           )}
           // Built-in pagination
           pagination={onPageChange && onPageSizeChange ? {
@@ -293,15 +339,6 @@ export function ApprovalsList({
             onPageChange,
             onPageSizeChange,
           } : undefined}
-          rowChat={{
-            title: 'Chat about this approval',
-            getContext: (approval) => buildApprovalRowChatContext(approval),
-            onOpen: onAskAboutApproval
-              ? (approval) => {
-                  onAskAboutApproval(approval);
-                }
-              : undefined,
-          }}
         />
       )}
     </div>

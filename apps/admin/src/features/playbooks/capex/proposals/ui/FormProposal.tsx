@@ -7,6 +7,7 @@ import { usePlaybooks } from '@/src/features/platform/playbooks/hooks/usePlayboo
 import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 import { useAmountFieldLabels } from '@/src/hooks/useAmountFieldLabels';
 import { useDateFieldLabel } from '@/src/hooks/useDateFieldLabel';
+import { getCurrentFiscalYear } from '@/src/features/playbooks/capex/utils/fiscal-year';
 import { AutofillCapexResponse } from '../model/autofill-types';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Attachment, AsyncSelect, AutofillFieldGroup, AutoResizeTextarea, Button, Description, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, FileUpload, filterEmptyStrings, Input, Select, SelectOption, Textarea } from "@synteraiq/design-system";
@@ -67,7 +68,7 @@ export const FormProposal = ({
     const isDraftStatus = !isEditMode || existingProposal?.status === 'draft';
 
 
-    // Fetch AOP projects using the consolidated hook
+    // Fetch AOP projects (all projects, filtering happens client-side for cross-util dialog)
     const { data: aopResponse, isLoading: isLoadingAOP, refetch: refetchAOP, error: aopError } = useFetchProjects({
         playbookSlug,
         workspaceSlug,
@@ -142,6 +143,30 @@ export const FormProposal = ({
         workspaceSlug,
         departmentId: departmentId || undefined,
     });
+
+    // Fetch department-specific projects for cross-util dialog
+    const { data: deptProjectsResponse, isLoading: isLoadingDeptProjects, error: deptProjectsError } = useFetchProjects({
+        playbookSlug,
+        workspaceSlug,
+        department_id: departmentId || undefined,
+        page: 1,
+        page_size: 100,
+        enabled: !!departmentId  // Only fetch when department is selected
+    });
+    const deptAopProjects = deptProjectsResponse?.items || [];
+
+    console.log('🏢 [FormProposal] Department Projects State:', {
+        departmentId,
+        isEnabled: !!departmentId,
+        isLoading: isLoadingDeptProjects,
+        hasError: !!deptProjectsError,
+        error: deptProjectsError,
+        hasResponse: !!deptProjectsResponse,
+        responseItemsLength: deptProjectsResponse?.items?.length,
+        deptAopProjectsLength: deptAopProjects.length,
+        firstProject: deptAopProjects[0]?.name
+    });
+
     const [attachments, setAttachments] = useState<Attachment[]>([])
     const createMutation = useMutateCreateAndSubmitCapex()
     const updateMutation = useMutateUpdateCapex(proposalIdToEdit || '')
@@ -580,6 +605,8 @@ export const FormProposal = ({
         updateFormData({
             aop_project_id: aopProjectId,
             name: selectedProject?.name || fallbackName || '',
+            // Auto-set total_budget from selected AOP project
+            total_budget: selectedProject?.total_budget || undefined,
         });
     };
 
@@ -589,6 +616,8 @@ export const FormProposal = ({
             category,
             // Clear AOP project if switching to unbudgeted
             aop_project_id: category === 'unbudgeted' ? '' : formData.aop_project_id,
+            // Clear total_budget if switching to unbudgeted
+            total_budget: category === 'unbudgeted' ? undefined : formData.total_budget,
             // Keep the name field - don't clear it when switching categories
         });
 
@@ -1133,10 +1162,6 @@ export const FormProposal = ({
                             <>
                                 <label className="block text-xs font-medium text-foreground mb-1">
                                     AOP Project*
-                                    <span className="text-xs text-muted-foreground ml-1">
-                                        (Proposal name will be set from project)
-                                        {isEditMode && " - Read-only after creation"}
-                                    </span>
                                 </label>
                                 <AsyncSelect
                                     key={formData.department_id || 'no-dept'} // Force re-mount when department changes
@@ -1174,27 +1199,41 @@ export const FormProposal = ({
                         )}
                     </div>
 
+                    {/* Total Budget - Show for Budgeted category (default), read-only from AOP project */}
+                    {formData.category === 'budgeted' && (() => {
+                        const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
+                        return (
+                            <div>
+                                <label className="block text-xs font-medium text-foreground mb-1">
+                                    {formatAmountLabel('Total Budget')}
+                                </label>
+                                <Input
+                                    type="text"
+                                    value={selectedProject?.total_budget_display || `${currencySymbol}0`}
+                                    readOnly
+                                    className="h-7 text-xs px-2 py-1 bg-muted"
+                                />
+                            </div>
+                        );
+                    })()}
+
                     {/* Budget Available - Show when Budgeted is selected */}
-                    {formData.category === 'budgeted' && (
-                        <div>
-                            <label className="block text-xs font-medium text-foreground mb-1">
-                                Budget Available (from AOP)
-                            </label>
-                            <Input
-                                type="text"
-                                value={(() => {
-                                    const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
-                                    if (selectedProject) {
-                                        // Show AVAILABLE budget, not total budget
-                                        return selectedProject.total_available_display || `${currencySymbol}0`;
-                                    }
-                                    return '';
-                                })()}
-                                readOnly
-                                className="h-7 text-xs px-2 py-1 bg-muted"
-                            />
-                        </div>
-                    )}
+                    {formData.category === 'budgeted' && (() => {
+                        const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
+                        return (
+                            <div>
+                                <label className="block text-xs font-medium text-foreground mb-1">
+                                    {`Budget Available (FY ${getCurrentFiscalYear()}-${(getCurrentFiscalYear() + 1).toString().slice(-2)})`}
+                                </label>
+                                <Input
+                                    type="text"
+                                    value={selectedProject?.total_available_display || `${currencySymbol}0`}
+                                    readOnly
+                                    className="h-7 text-xs px-2 py-1 bg-muted"
+                                />
+                            </div>
+                        );
+                    })()}
 
                     {/* Budget Requested */}
                     <div>
@@ -1225,30 +1264,6 @@ export const FormProposal = ({
                         {errors.amount && (
                             <Description error>{errors.amount.message}</Description>
                         )}
-                    </div>
-
-                    {/* Total Budget */}
-                    <div>
-                        <label className="block text-xs font-medium text-foreground mb-1">
-                            {formatAmountLabel('Total Budget')}
-                        </label>
-                        <Input
-                            type="number"
-                            step="1"
-                            min="0"
-                            placeholder={`${formatAmountPlaceholder()} (optional)`}
-                            value={formData.total_budget || ''}
-                            onChange={(e) => {
-                                const value = e.target.value;
-                                if (value === '') {
-                                    setValue('total_budget', undefined);
-                                } else {
-                                    const numValue = parseInt(value);
-                                    setValue('total_budget', numValue);
-                                }
-                            }}
-                            className="h-7 text-xs px-2 py-1"
-                        />
                     </div>
 
                     {/* Client-side Budget Check */}
@@ -1584,45 +1599,32 @@ export const FormProposal = ({
                 isOpen={showInternalDialog}
                 onClose={() => setShowInternalDialog(false)}
                 projects={
-                    // Filter AOP projects to only show those from selected department
-                    // Exclude the currently selected project (can't allocate from itself)
+                    // Use department-filtered projects, exclude the currently selected project
                     (() => {
-                        console.log('🔍 Filtering AOP projects for internal cross-util:', {
-                            totalProjects: aopProjects.length,
+                        console.log('🔍 Department AOP projects for internal cross-util:', {
+                            totalProjects: deptAopProjects.length,
                             selectedDeptId: formData.department_id,
                             selectedProjectId: formData.aop_project_id,
-                            projectSample: aopProjects[0]
+                            projectSample: deptAopProjects[0]
                         });
 
-                        const filtered = aopProjects.filter((p: any) => {
-                            const match = p.department_id === formData.department_id &&
-                                p.id !== formData.aop_project_id;
+                        const filtered = deptAopProjects
+                            .filter((p: any) => p.id !== formData.aop_project_id)
+                            .map((p: any) => ({
+                                id: p.id,
+                                name: p.name,
+                                project_no: p.project_no,
+                                total_available: p.total_available || 0,
+                                total_available_display: p.total_available_display,
+                                department_id: p.department_id
+                            }));
 
-                            if (!match) {
-                                console.log('❌ Project excluded:', {
-                                    project: p.name || p.project_name,
-                                    projectDeptId: p.department_id,
-                                    selectedDeptId: formData.department_id,
-                                    deptMatch: p.department_id === formData.department_id,
-                                    isSameProject: p.id === formData.aop_project_id
-                                });
-                            }
-
-                            return match;
-                        }).map((p: any) => ({
-                            id: p.id,
-                            name: p.name,  // Use standard field name from /projects endpoint
-                            project_no: p.project_no,
-                            total_available: p.total_available || 0,  // Use total_available from /projects
-                            total_available_display: p.total_available_display,  // Use total_available_display
-                            department_id: p.department_id
-                        }));
-
-                        console.log('✅ Filtered projects:', filtered.length);
+                        console.log('✅ Filtered projects (excluding selected):', filtered.length);
                         return filtered;
                     })()
                 }
                 shortfallAmount={budgetCheck?.shortfall || 0}
+                initialSelections={formData.cross_util_initiator_selections || []}
                 onConfirm={(selections) => {
                     setValue('cross_util_initiator_selections', selections);
                     setShowInternalDialog(false);

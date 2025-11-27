@@ -465,14 +465,14 @@ export const CrossUtilAllocationDialog = ({
             </Alert>
           )}
 
-          {/* Add More Projects Section */}
-          {mode === 'hod' && (
+          {/* Add More Projects Section - Show for both initiator and HOD modes */}
+          {(mode === 'hod' || mode === 'initiator') && (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Plus className="h-4 w-4 text-gray-500" />
                   <h3 className="text-sm font-semibold">
-                    Add More Projects
+                    {mode === 'initiator' ? 'Select Projects' : 'Add More Projects'}
                     {filteredAvailableProjects.length > 0 && ` (${filteredAvailableProjects.length} available)`}
                   </h3>
                 </div>

@@ -28,6 +28,7 @@ interface InternalCrossUtilDialogProps {
   onClose: () => void;
   projects: AOPProject[];
   shortfallAmount: number;
+  initialSelections?: InternalProjectSelection[];
   onConfirm: (selections: InternalProjectSelection[]) => void;
 }
 
@@ -36,6 +37,7 @@ export const InternalCrossUtilDialog = ({
   onClose,
   projects,
   shortfallAmount,
+  initialSelections = [],
   onConfirm,
 }: InternalCrossUtilDialogProps) => {
   const mappedProjects = projects.map((project) => ({
@@ -53,7 +55,7 @@ export const InternalCrossUtilDialog = ({
       onClose={onClose}
       requiredAmount={shortfallAmount}
       projects={mappedProjects}
-      initialSelections={[]}
+      initialSelections={initialSelections}
       onSubmit={({ selections }) => {
         onConfirm(selections);
         onClose();

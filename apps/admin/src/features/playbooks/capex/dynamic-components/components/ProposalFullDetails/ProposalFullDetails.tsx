@@ -72,11 +72,10 @@ function resolvePriorityVariant(data: ProposalFullDetailsRecord) {
 }
 
 function formatCrossUtilType(type: string | null | undefined): string {
-  if (!type) return '-';
+  if (!type || type.toLowerCase() === 'none') return 'Regular';
   switch (type.toLowerCase()) {
-    case 'internal': return 'Internal';
-    case 'external': return 'External';
-    case 'none': return 'None';
+    case 'internal': return 'Cross-Util (Internal)';
+    case 'external': return 'Cross-Util (External)';
     default: return type;
   }
 }

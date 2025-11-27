@@ -86,20 +86,18 @@ export const useSearchProjects = ({
       }
 
       return items.map((project) => {
-        const budgetDisplay =
-          project.total_budget_display ||
-          project.total_available_display ||
-          "Budget data unavailable";
-
-        // Format: Project No · First 15 chars of name... (Budget)
+        // Format: Project No · First 15 chars of name... (Budget Available)
         const projectNo = project.project_no ?? "N/A";
-        const projectNamePreview = project.name ? 
-          (project.name.length > 15 ? `${project.name.substring(0, 15)}...` : project.name) : 
+        const projectNamePreview = project.name ?
+          (project.name.length > 15 ? `${project.name.substring(0, 15)}...` : project.name) :
           "N/A";
+        const budgetAvailable = project.total_available_display || "";
 
         return {
           value: project.id,
-          label: `${projectNo} · ${projectNamePreview} (${budgetDisplay})`,
+          label: budgetAvailable
+            ? `${projectNo} · ${projectNamePreview} (${budgetAvailable} available)`
+            : `${projectNo} · ${projectNamePreview}`,
         };
       });
     },

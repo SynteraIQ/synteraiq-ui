@@ -2,7 +2,7 @@
 
 import { Proposal, ProposalStatus } from "@/src/features/playbooks/capex/proposals/model/types";
 import { Button, useChat, linearTokens, LinearTable, LinearTableColumn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@synteraiq/design-system";
-import { Edit2, Eye, FileSignature, FileText, MoreVertical, Trash2 } from 'lucide-react';
+import { Edit2, Eye, FileSignature, FileText, MoreVertical, Paperclip, Trash2 } from 'lucide-react';
 import { useRouter, useParams } from "next/navigation";
 import React, { useState, useMemo, useCallback } from "react";
 import { ProposalBadge } from "../ProposalBadge";
@@ -218,6 +218,26 @@ export function ProposalsList({
       )
     },
     {
+      key: 'category',
+      label: 'Category',
+      render: (proposal: Proposal) => {
+        const category = proposal.category;
+        if (!category) {
+          return <span className="text-xs text-muted-foreground">—</span>;
+        }
+        const isUnbudgeted = category.toLowerCase() === 'unbudgeted';
+        return (
+          <span className={`text-xs font-medium px-2 py-0.5 rounded ${
+            isUnbudgeted
+              ? 'bg-amber-100 text-amber-800'
+              : 'bg-emerald-100 text-emerald-800'
+          }`}>
+            {category.charAt(0).toUpperCase() + category.slice(1)}
+          </span>
+        );
+      }
+    },
+    {
       key: 'cross_util_type',
       label: 'Type',
       render: (proposal: Proposal) => {
@@ -254,8 +274,14 @@ export function ProposalsList({
       className: 'w-12 text-center',
       render: (proposal: Proposal) => {
         const attachmentCount = proposal.attachment_count || (proposal.attachments?.length || 0);
-        if (attachmentCount === 0) return null;
-        
+
+        // Show muted icon when no attachments
+        if (attachmentCount === 0) {
+          return (
+            <Paperclip className="h-4 w-4 text-muted-foreground/30 mx-auto" />
+          );
+        }
+
         return (
           <AttachmentIconDropdown
             attachmentCount={attachmentCount}

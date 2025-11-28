@@ -74,7 +74,6 @@ export const ApprovalsListViewComponent = () => {
         onSelectApproval={handleApprovalClick}
         onHandleAction={handleApprovalAction}
         isLoading={isLoading}
-        onAskAboutApproval={handleAskAboutApproval}
         showOnlyMyApprovals={showOnlyMyApprovals}
         onToggleMyApprovals={setShowOnlyMyApprovals}
         // Search props

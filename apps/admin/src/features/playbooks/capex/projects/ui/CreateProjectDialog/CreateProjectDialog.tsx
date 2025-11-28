@@ -12,12 +12,14 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogFooter,
   Button,
   Input,
   Textarea,
   Select,
   AsyncSelect,
   Label,
+  Checkbox,
 } from '@synteraiq/design-system';
 import { useCreateAOPProject } from '../../api/useCreateAOPProject';
 import { useSearchDepartments } from '@/src/features/platform/departments/api/useSearchDepartments';
@@ -56,9 +58,13 @@ export const CreateProjectDialog = ({
   const [nature, setNature] = useState('INFRASTRUCTURE');
   const [priority, setPriority] = useState('p2');
   const [category, setCategory] = useState('');
-  const [status, setStatus] = useState('draft');
+  const [location, setLocation] = useState('');
+  const [wbsNumber, setWbsNumber] = useState('');
+  const [ioWbsIssued, setIoWbsIssued] = useState(false);
+  const [coveredInMytp, setCoveredInMytp] = useState(false);
   const [projectCost, setProjectCost] = useState<number | undefined>();
-  const [balanceProjectValue, setBalanceProjectValue] = useState<number | undefined>();
+  const [currency, setCurrency] = useState('INR');
+  const [status, setStatus] = useState('draft');
   const [years, setYears] = useState<ProjectYear[]>([
     { fiscal_year: getCurrentFiscalYear(), planned: 0 }
   ]);
@@ -133,9 +139,13 @@ export const CreateProjectDialog = ({
         nature,
         priority,
         category: category || undefined,
-        status,
+        location: location || undefined,
+        wbs_number: wbsNumber || undefined,
+        io_wbs_issued: ioWbsIssued,
+        covered_in_mytp: coveredInMytp,
         project_cost: projectCost,
-        balance_project_value: balanceProjectValue,
+        currency: currency || undefined,
+        status,
         years: years.map(year => ({
           fiscal_year: year.fiscal_year,
           planned: year.planned,
@@ -164,9 +174,13 @@ export const CreateProjectDialog = ({
     setNature('INFRASTRUCTURE');
     setPriority('p2');
     setCategory('');
-    setStatus('draft');
+    setLocation('');
+    setWbsNumber('');
+    setIoWbsIssued(false);
+    setCoveredInMytp(false);
     setProjectCost(undefined);
-    setBalanceProjectValue(undefined);
+    setCurrency('INR');
+    setStatus('draft');
     setYears([{ fiscal_year: getCurrentFiscalYear(), planned: 0 }]);
     setErrors({});
     onClose();
@@ -235,6 +249,17 @@ export const CreateProjectDialog = ({
                 <p className="text-[11px] text-destructive mt-1">{errors.department_id}</p>
               )}
             </div>
+
+            <div>
+              <Label htmlFor="location">Location</Label>
+              <Input
+                id="location"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="Enter project location"
+                className="h-9 text-sm"
+              />
+            </div>
           </div>
 
           {/* Classification */}
@@ -286,18 +311,99 @@ export const CreateProjectDialog = ({
               </div>
 
               <div>
-                <Label htmlFor="status">Status</Label>
+                <Label htmlFor="category">Category</Label>
+                <Input
+                  id="category"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  placeholder="Enter category"
+                  className="h-9 text-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="status">Status</Label>
+              <Select
+                value={status}
+                onValueChange={setStatus}
+                options={[
+                  { value: 'draft', label: 'Draft' },
+                  { value: 'active', label: 'Active' },
+                  { value: 'on-hold', label: 'On Hold' },
+                ]}
+                className="h-9 text-sm"
+              />
+            </div>
+          </div>
+
+          {/* WBS & Planning */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-medium">WBS & Planning</h4>
+            
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label htmlFor="wbs_number">WBS Number</Label>
+                <Input
+                  id="wbs_number"
+                  value={wbsNumber}
+                  onChange={(e) => setWbsNumber(e.target.value)}
+                  placeholder="Enter WBS number"
+                  className="h-9 text-sm"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="currency">Currency</Label>
                 <Select
-                  value={status}
-                  onValueChange={setStatus}
+                  value={currency}
+                  onValueChange={setCurrency}
                   options={[
-                    { value: 'draft', label: 'Draft' },
-                    { value: 'active', label: 'Active' },
-                    { value: 'on-hold', label: 'On Hold' },
+                    { value: 'INR', label: 'INR (₹)' },
+                    { value: 'USD', label: 'USD ($)' },
+                    { value: 'EUR', label: 'EUR (€)' },
                   ]}
                   className="h-9 text-sm"
                 />
               </div>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="io_wbs_issued"
+                  checked={ioWbsIssued}
+                  onCheckedChange={(checked) => setIoWbsIssued(checked === true)}
+                />
+                <Label htmlFor="io_wbs_issued" className="text-sm font-normal cursor-pointer">
+                  IO/WBS Issued
+                </Label>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="covered_in_mytp"
+                  checked={coveredInMytp}
+                  onCheckedChange={(checked) => setCoveredInMytp(checked === true)}
+                />
+                <Label htmlFor="covered_in_mytp" className="text-sm font-normal cursor-pointer">
+                  Covered in MYTP
+                </Label>
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="project_cost">Project Cost</Label>
+              <Input
+                id="project_cost"
+                type="number"
+                value={projectCost || ''}
+                onChange={(e) => setProjectCost(e.target.value ? parseFloat(e.target.value) : undefined)}
+                placeholder="0.00"
+                className="h-9 text-sm"
+                min={0}
+                step="0.01"
+              />
             </div>
           </div>
 
@@ -379,25 +485,23 @@ export const CreateProjectDialog = ({
           </div>
         </div>
 
-        <div className="pt-4 border-t">
-          <div className="flex justify-end gap-2">
-            <Button
-              variant="outline"
-              onClick={handleClose}
-              disabled={createProjectMutation.isPending}
-              className="h-9 text-sm"
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleSubmit}
-              disabled={createProjectMutation.isPending}
-              className="h-9 text-sm"
-            >
-              {createProjectMutation.isPending ? 'Creating...' : 'Create Project'}
-            </Button>
-          </div>
-        </div>
+        <DialogFooter className="pt-4 border-t">
+          <Button
+            variant="outline"
+            onClick={handleClose}
+            disabled={createProjectMutation.isPending}
+            className="h-9 text-sm"
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handleSubmit}
+            disabled={createProjectMutation.isPending}
+            className="h-9 text-sm"
+          >
+            {createProjectMutation.isPending ? 'Creating...' : 'Create Project'}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

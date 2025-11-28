@@ -12,22 +12,23 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogFooter,
   Button,
   Input,
   Textarea,
   Select,
-  AsyncSelect,
   Label,
+  Checkbox,
 } from '@synteraiq/design-system';
 import { useUpdateAOPProject } from '../../api/useUpdateAOPProject';
-import { useSearchDepartments } from '@/src/features/platform/departments/api/useSearchDepartments';
 import { getCurrentFiscalYear } from '@/src/features/playbooks/capex/utils/fiscal-year';
-import type { SelectOption } from '@synteraiq/design-system';
 import type { AopProject } from '../../model/types';
 
 interface ProjectYear {
   fiscal_year: number;
   planned: number;
+  allocated_amount?: number; // Read-only, computed
+  reserved_amount?: number; // Read-only, computed
   approved?: number;
   actuals_till_date?: number;
   estimate?: number;
@@ -48,20 +49,20 @@ export const UpdateProjectDialog = ({
   onSuccess,
 }: UpdateProjectDialogProps) => {
   const updateProjectMutation = useUpdateAOPProject();
-  const { searchDepartments } = useSearchDepartments();
 
   // Form state - initialized from project prop
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [departmentId, setDepartmentId] = useState('');
-  const [selectedDepartmentOption, setSelectedDepartmentOption] = useState<SelectOption | null>(null);
   const [type, setType] = useState('GROWTH');
   const [nature, setNature] = useState('INFRASTRUCTURE');
   const [priority, setPriority] = useState('p2');
   const [category, setCategory] = useState('');
-  const [status, setStatus] = useState('draft');
+  const [location, setLocation] = useState('');
+  const [wbsNumber, setWbsNumber] = useState('');
+  const [ioWbsIssued, setIoWbsIssued] = useState(false);
+  const [coveredInMytp, setCoveredInMytp] = useState(false);
   const [projectCost, setProjectCost] = useState<number | undefined>();
-  const [balanceProjectValue, setBalanceProjectValue] = useState<number | undefined>();
+  const [currency, setCurrency] = useState('INR');
   const [years, setYears] = useState<ProjectYear[]>([]);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -71,20 +72,16 @@ export const UpdateProjectDialog = ({
     if (project && isOpen) {
       setName(project.name || '');
       setDescription(project.description || '');
-      setDepartmentId(project.department_id || '');
-      setSelectedDepartmentOption(
-        project.department_id
-          ? { value: project.department_id, label: project.department_name || 'Department' }
-          : null
-      );
       setType(project.type || 'GROWTH');
       setNature(project.nature || 'INFRASTRUCTURE');
       setPriority(project.priority || 'p2');
       setCategory(project.category || '');
-      setStatus(project.status || 'draft');
-      // These fields don't exist on AopProject type - removed
-      setProjectCost(undefined);
-      setBalanceProjectValue(undefined);
+      setLocation(project.location || '');
+      setWbsNumber(project.wbs_number || '');
+      setIoWbsIssued(project.io_wbs_issued || false);
+      setCoveredInMytp(project.covered_in_mytp || false);
+      setProjectCost(project.total_budget);
+      setCurrency(project.currency || 'INR');
       
       // Initialize years from project
       if (project.years && project.years.length > 0) {
@@ -92,9 +89,11 @@ export const UpdateProjectDialog = ({
           project.years.map(year => ({
             fiscal_year: year.fiscal_year,
             planned: year.planned || 0,
+            allocated_amount: year.allocated_amount || 0,
+            reserved_amount: (year as any).reserved || 0,
             approved: year.approved || 0,
             actuals_till_date: year.actuals_till_date || 0,
-            estimate: (year as any).estimate || 0, // estimate field may not be in type yet
+            estimate: (year as any).estimate || 0,
             likely: year.likely || 0,
           }))
         );
@@ -106,17 +105,6 @@ export const UpdateProjectDialog = ({
     }
   }, [project, isOpen]);
 
-  const handleDepartmentChange = (value: string, option?: SelectOption) => {
-    setDepartmentId(value);
-    setSelectedDepartmentOption(option || null);
-    if (errors.department_id) {
-      setErrors(prev => {
-        const next = { ...prev };
-        delete next.department_id;
-        return next;
-      });
-    }
-  };
 
   const addYear = () => {
     const currentFY = getCurrentFiscalYear();
@@ -140,9 +128,6 @@ export const UpdateProjectDialog = ({
 
     if (!name.trim()) {
       newErrors.name = 'Project name is required';
-    }
-    if (!departmentId) {
-      newErrors.department_id = 'Department is required';
     }
     if (years.length === 0) {
       newErrors.years = 'At least one year allocation is required';
@@ -171,20 +156,22 @@ export const UpdateProjectDialog = ({
         data: {
           name: name.trim(),
           description: description.trim() || undefined,
-          department_id: departmentId,
           type,
           nature,
           priority,
           category: category || undefined,
-          status,
+          location: location || undefined,
+          wbs_number: wbsNumber || undefined,
+          io_wbs_issued: ioWbsIssued,
+          covered_in_mytp: coveredInMytp,
           project_cost: projectCost,
-          balance_project_value: balanceProjectValue,
+          currency: currency || undefined,
           years: years.map(year => ({
             fiscal_year: year.fiscal_year,
             planned: year.planned,
             approved: year.approved || 0,
             actuals_till_date: year.actuals_till_date || 0,
-            estimate: (year as any).estimate || 0, // estimate field may not be in type yet
+            estimate: (year as any).estimate || 0,
             likely: year.likely || 0,
           })),
         },
@@ -211,10 +198,26 @@ export const UpdateProjectDialog = ({
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-[600px]">
         <DialogHeader className="pb-4 border-b">
-          <DialogTitle className="text-base font-semibold">Update Project</DialogTitle>
+          <DialogTitle className="text-base font-semibold">Edit Project Details</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4 pt-4">
+          {/* Read-only Project Info */}
+          <div className="space-y-2 p-3 bg-muted/50 rounded-md">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">Project No:</span>
+              <span className="font-medium">{project.project_no}</span>
+            </div>
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">Department:</span>
+              <span className="font-medium">{project.department_name || 'N/A'}</span>
+            </div>
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">Status:</span>
+              <span className="font-medium">{project.statusLabel || project.status || 'N/A'}</span>
+            </div>
+          </div>
+
           {/* Basic Information */}
           <div className="space-y-3">
             <h4 className="text-sm font-medium">Basic Information</h4>
@@ -255,20 +258,14 @@ export const UpdateProjectDialog = ({
             </div>
 
             <div>
-              <Label htmlFor="department">Department *</Label>
-              <AsyncSelect
-                value={departmentId}
-                selectedOption={selectedDepartmentOption}
-                onValueChange={handleDepartmentChange}
-                searchFn={searchDepartments}
-                placeholder="Search departments..."
-                searchPlaceholder="Type to search departments"
-                minQueryLength={0}
+              <Label htmlFor="location">Location</Label>
+              <Input
+                id="location"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="Enter project location"
                 className="h-9 text-sm"
               />
-              {errors.department_id && (
-                <p className="text-[11px] text-destructive mt-1">{errors.department_id}</p>
-              )}
             </div>
           </div>
 
@@ -321,18 +318,85 @@ export const UpdateProjectDialog = ({
               </div>
 
               <div>
-                <Label htmlFor="status">Status</Label>
+                <Label htmlFor="category">Category</Label>
+                <Input
+                  id="category"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  placeholder="Enter category"
+                  className="h-9 text-sm"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* WBS & Planning */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-medium">WBS & Planning</h4>
+            
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label htmlFor="wbs_number">WBS Number</Label>
+                <Input
+                  id="wbs_number"
+                  value={wbsNumber}
+                  onChange={(e) => setWbsNumber(e.target.value)}
+                  placeholder="Enter WBS number"
+                  className="h-9 text-sm"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="currency">Currency</Label>
                 <Select
-                  value={status}
-                  onValueChange={setStatus}
+                  value={currency}
+                  onValueChange={setCurrency}
                   options={[
-                    { value: 'draft', label: 'Draft' },
-                    { value: 'active', label: 'Active' },
-                    { value: 'on-hold', label: 'On Hold' },
+                    { value: 'INR', label: 'INR (₹)' },
+                    { value: 'USD', label: 'USD ($)' },
+                    { value: 'EUR', label: 'EUR (€)' },
                   ]}
                   className="h-9 text-sm"
                 />
               </div>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="io_wbs_issued"
+                  checked={ioWbsIssued}
+                  onCheckedChange={(checked) => setIoWbsIssued(checked === true)}
+                />
+                <Label htmlFor="io_wbs_issued" className="text-sm font-normal cursor-pointer">
+                  IO/WBS Issued
+                </Label>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="covered_in_mytp"
+                  checked={coveredInMytp}
+                  onCheckedChange={(checked) => setCoveredInMytp(checked === true)}
+                />
+                <Label htmlFor="covered_in_mytp" className="text-sm font-normal cursor-pointer">
+                  Covered in MYTP
+                </Label>
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="project_cost">Project Cost</Label>
+              <Input
+                id="project_cost"
+                type="number"
+                value={projectCost || ''}
+                onChange={(e) => setProjectCost(e.target.value ? parseFloat(e.target.value) : undefined)}
+                placeholder="0.00"
+                className="h-9 text-sm"
+                min={0}
+                step="0.01"
+              />
             </div>
           </div>
 
@@ -373,40 +437,57 @@ export const UpdateProjectDialog = ({
                     )}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <Label htmlFor={`year_${index}_fiscal_year`} className="text-xs">Fiscal Year *</Label>
-                      <Input
-                        id={`year_${index}_fiscal_year`}
-                        type="number"
-                        value={year.fiscal_year || ''}
-                        onChange={(e) => updateYear(index, 'fiscal_year', parseInt(e.target.value) || 0)}
-                        placeholder="2025"
-                        className="h-9 text-sm"
-                        min={2020}
-                        max={2050}
-                      />
-                      {errors[`year_${index}_fiscal_year`] && (
-                        <p className="text-[11px] text-destructive mt-1">{errors[`year_${index}_fiscal_year`]}</p>
-                      )}
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <Label htmlFor={`year_${index}_fiscal_year`} className="text-xs">Fiscal Year *</Label>
+                        <Input
+                          id={`year_${index}_fiscal_year`}
+                          type="number"
+                          value={year.fiscal_year || ''}
+                          onChange={(e) => updateYear(index, 'fiscal_year', parseInt(e.target.value) || 0)}
+                          placeholder="2025"
+                          className="h-9 text-sm"
+                          min={2020}
+                          max={2050}
+                        />
+                        {errors[`year_${index}_fiscal_year`] && (
+                          <p className="text-[11px] text-destructive mt-1">{errors[`year_${index}_fiscal_year`]}</p>
+                        )}
+                      </div>
+
+                      <div>
+                        <Label htmlFor={`year_${index}_planned`} className="text-xs">Planned *</Label>
+                        <Input
+                          id={`year_${index}_planned`}
+                          type="number"
+                          value={year.planned || ''}
+                          onChange={(e) => updateYear(index, 'planned', parseFloat(e.target.value) || 0)}
+                          placeholder="0"
+                          className="h-9 text-sm"
+                          min={0}
+                          step="0.01"
+                        />
+                        {errors[`year_${index}_planned`] && (
+                          <p className="text-[11px] text-destructive mt-1">{errors[`year_${index}_planned`]}</p>
+                        )}
+                      </div>
                     </div>
 
-                    <div>
-                      <Label htmlFor={`year_${index}_planned`} className="text-xs">Planned *</Label>
-                      <Input
-                        id={`year_${index}_planned`}
-                        type="number"
-                        value={year.planned || ''}
-                        onChange={(e) => updateYear(index, 'planned', parseFloat(e.target.value) || 0)}
-                        placeholder="0"
-                        className="h-9 text-sm"
-                        min={0}
-                        step="0.01"
-                      />
-                      {errors[`year_${index}_planned`] && (
-                        <p className="text-[11px] text-destructive mt-1">{errors[`year_${index}_planned`]}</p>
-                      )}
-                    </div>
+                    {/* Read-only computed fields */}
+                    {(year.allocated_amount !== undefined && year.allocated_amount > 0) || 
+                     (year.reserved_amount !== undefined && year.reserved_amount > 0) ? (
+                      <div className="pt-2 border-t space-y-1">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-muted-foreground">Allocated:</span>
+                          <span className="font-medium">{year.allocated_amount?.toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }) || '₹0'}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-muted-foreground">Reserved:</span>
+                          <span className="font-medium">{year.reserved_amount?.toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }) || '₹0'}</span>
+                        </div>
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               ))}
@@ -414,25 +495,23 @@ export const UpdateProjectDialog = ({
           </div>
         </div>
 
-        <div className="pt-4 border-t">
-          <div className="flex justify-end gap-2">
-            <Button
-              variant="outline"
-              onClick={handleClose}
-              disabled={updateProjectMutation.isPending}
-              className="h-9 text-sm"
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleSubmit}
-              disabled={updateProjectMutation.isPending}
-              className="h-9 text-sm"
-            >
-              {updateProjectMutation.isPending ? 'Updating...' : 'Update Project'}
-            </Button>
-          </div>
-        </div>
+        <DialogFooter className="pt-4 border-t">
+          <Button
+            variant="outline"
+            onClick={handleClose}
+            disabled={updateProjectMutation.isPending}
+            className="h-9 text-sm"
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handleSubmit}
+            disabled={updateProjectMutation.isPending}
+            className="h-9 text-sm"
+          >
+            {updateProjectMutation.isPending ? 'Updating...' : 'Update Project'}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

@@ -120,6 +120,7 @@ export interface AOPProjectMetadata {
     max: number;
   };
   fiscal_years: number[];
+  current_fiscal_year: number; // Current fiscal year from database (single source of truth)
   time_ranges: {
     value: string;
     label: string;

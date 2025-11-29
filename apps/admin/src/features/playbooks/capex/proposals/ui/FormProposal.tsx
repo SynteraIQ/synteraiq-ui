@@ -1,4 +1,5 @@
 import { useFetchProjects } from '@/src/features/playbooks/capex/projects/api/useFetchProjects';
+import { useFetchAOPProjectMetadata } from '@/src/features/playbooks/capex/projects/api/useFetchAOPProjectMetadata';
 import { useSearchProjects } from '@/src/features/playbooks/capex/projects/api/useSearchProjects';
 import { AutofillResult, useHandleSmartAutoFill } from '@/src/features/playbooks/capex/proposals/hooks/useHandleSmartAutoFill.hook';
 import { proposalFormSchema, ProposalFormValues } from "@/src/features/playbooks/capex/proposals/model/zod-schemas";
@@ -7,7 +8,6 @@ import { usePlaybooks } from '@/src/features/platform/playbooks/hooks/usePlayboo
 import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 import { useAmountFieldLabels } from '@/src/hooks/useAmountFieldLabels';
 import { useDateFieldLabel } from '@/src/hooks/useDateFieldLabel';
-import { getCurrentFiscalYear } from '@/src/features/playbooks/capex/utils/fiscal-year';
 import { AutofillCapexResponse } from '../model/autofill-types';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Attachment, AsyncSelect, AutofillFieldGroup, AutoResizeTextarea, Button, Description, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, FileUpload, filterEmptyStrings, Input, Select, SelectOption, Textarea } from "@synteraiq/design-system";
@@ -87,6 +87,14 @@ export const FormProposal = ({
         aopProjectsLength: aopProjects.length,
         firstProject: aopProjects[0]?.name
     });
+
+    // Fetch AOP metadata for current fiscal year (single source of truth from backend)
+    const { data: aopMetadata } = useFetchAOPProjectMetadata({
+        playbookSlug,
+        workspaceSlug
+    });
+    // Use current fiscal year from backend metadata (database source of truth)
+    const currentFiscalYear = aopMetadata?.current_fiscal_year;
 
     const { searchDepartments } = useSearchDepartments();
     const [selectedDepartmentOption, setSelectedDepartmentOption] = useState<SelectOption | null>(null);
@@ -1205,11 +1213,12 @@ export const FormProposal = ({
                     {/* Planned Budget - Show fiscal year specific for Budgeted category */}
                     {formData.category === 'budgeted' && (() => {
                         const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
-                        const fy = selectedProject?.fiscal_year_filter || getCurrentFiscalYear();
+                        // Use fiscal year from selected project, fallback to backend metadata (single source of truth)
+                        const fy = selectedProject?.fiscal_year_filter || currentFiscalYear;
                         return (
                             <div>
                                 <label className="block text-xs font-medium text-foreground mb-1">
-                                    {`Planned Budget (FY ${fy}-${(fy + 1).toString().slice(-2)})`}
+                                    {fy ? `Planned Budget (FY ${fy}-${(fy + 1).toString().slice(-2)})` : 'Planned Budget'}
                                 </label>
                                 <Input
                                     type="text"
@@ -1224,11 +1233,12 @@ export const FormProposal = ({
                     {/* Budget Available - Show fiscal year specific when Budgeted is selected */}
                     {formData.category === 'budgeted' && (() => {
                         const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
-                        const fy = selectedProject?.fiscal_year_filter || getCurrentFiscalYear();
+                        // Use fiscal year from selected project, fallback to backend metadata (single source of truth)
+                        const fy = selectedProject?.fiscal_year_filter || currentFiscalYear;
                         return (
                             <div>
                                 <label className="block text-xs font-medium text-foreground mb-1">
-                                    {`Budget Available (FY ${fy}-${(fy + 1).toString().slice(-2)})`}
+                                    {fy ? `Budget Available (FY ${fy}-${(fy + 1).toString().slice(-2)})` : 'Budget Available'}
                                 </label>
                                 <Input
                                     type="text"

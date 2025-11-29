@@ -531,6 +531,7 @@ export const FormProposal = ({
             category: formData.category,
             aop_project_id: formData.aop_project_id,
             amount: formData.amount,
+            deptAopProjectsCount: deptAopProjects.length,
             aopProjectsCount: aopProjects.length
         });
 
@@ -539,7 +540,9 @@ export const FormProposal = ({
             return null;
         }
 
-        const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
+        // Look in department-filtered projects first, then fall back to all projects
+        const selectedProject = deptAopProjects.find(p => p.id === formData.aop_project_id)
+            || aopProjects.find(p => p.id === formData.aop_project_id);
         if (!selectedProject) {
             console.log('❌ Budget Check - Skipped: Project not found');
             return null;
@@ -572,7 +575,7 @@ export const FormProposal = ({
         }
 
         return { availableBudget, requestedAmount, shortfall: 0, needsCrossUtil: false };
-    }, [formData.category, formData.department_id, formData.aop_project_id, formData.amount, aopProjects]);
+    }, [formData.category, formData.department_id, formData.aop_project_id, formData.amount, deptAopProjects, aopProjects]);
 
     const handleDepartmentChange = useCallback(
         (departmentId: string, option?: SelectOption) => {
@@ -1294,18 +1297,18 @@ export const FormProposal = ({
                         </label>
                         <Input
                             type="number"
-                            step="1"
-                            min="1"
+                            step="0.01"
+                            min="0.01"
                             placeholder={formatAmountPlaceholder()}
                             value={formData.amount || ''}
                             onChange={(e) => {
                                 const value = e.target.value;
-                                const numValue = value === '' ? 0 : parseInt(value);
+                                const numValue = value === '' ? 0 : parseFloat(value);
                                 setValue('amount', numValue);
                             }}
                             onBlur={(e) => {
                                 const value = e.target.value;
-                                const numValue = value === '' ? 0 : parseInt(value);
+                                const numValue = value === '' ? 0 : parseFloat(value);
                                 if (!isNaN(numValue) && numValue > 0) {
                                     setValue('amount', numValue);
                                 }

@@ -527,16 +527,7 @@ export const FormProposal = ({
 
     // Client-side budget check for budgeted proposals
     const budgetCheck = useMemo(() => {
-        console.log('🔍 Budget Check - Inputs:', {
-            category: formData.category,
-            aop_project_id: formData.aop_project_id,
-            amount: formData.amount,
-            deptAopProjectsCount: deptAopProjects.length,
-            aopProjectsCount: aopProjects.length
-        });
-
         if (formData.category !== 'budgeted' || !formData.aop_project_id || !formData.amount) {
-            console.log('❌ Budget Check - Skipped: Missing required fields');
             return null;
         }
 
@@ -544,26 +535,20 @@ export const FormProposal = ({
         const selectedProject = deptAopProjects.find(p => p.id === formData.aop_project_id)
             || aopProjects.find(p => p.id === formData.aop_project_id);
         if (!selectedProject) {
-            console.log('❌ Budget Check - Skipped: Project not found');
             return null;
         }
 
-        // Use fiscal year specific available budget (falls back to total_available for backward compatibility)
-        // Backend returns absolute values, frontend input is in lakhs
-        const availableBudget = selectedProject.fiscal_year_available ?? selectedProject.total_available ?? 0;
+        // Use fiscal year specific available budget (falls back to available_budget/total_available for backward compatibility)
+        // Backend may return values as strings, so parse them
+        const availableBudgetRaw = selectedProject.fiscal_year_available
+            ?? selectedProject.available_budget
+            ?? selectedProject.total_available
+            ?? 0;
+        const availableBudget = typeof availableBudgetRaw === 'string' ? parseFloat(availableBudgetRaw) : availableBudgetRaw;
+
         const requestedAmountInLakhs = formData.amount; // User input in lakhs
         const requestedAmount = requestedAmountInLakhs * 100000; // Convert lakhs to absolute
         const shortfall = requestedAmount - availableBudget;
-
-        console.log('💰 Budget Check - Calculation:', {
-            fiscalYearAvailable: selectedProject.fiscal_year_available,
-            totalAvailable: selectedProject.total_available,
-            availableBudget,
-            requestedAmountInLakhs,
-            requestedAmount,
-            shortfall,
-            needsCrossUtil: shortfall > 0
-        });
 
         if (shortfall > 0) {
             return {
@@ -1223,24 +1208,6 @@ export const FormProposal = ({
                         // Get year-specific data from years array
                         const yearData = selectedProject?.years?.find(y => y.fiscal_year === fy);
 
-                        console.log('📊 Budget Display Debug:', {
-                            formAopProjectId: formData.aop_project_id,
-                            aopProjectsCount: aopProjects.length,
-                            aopProjectIds: aopProjects.map(p => p.id),
-                            projectId: selectedProject?.id,
-                            selectedProject: selectedProject,
-                            fy,
-                            hasYears: !!selectedProject?.years,
-                            yearsCount: selectedProject?.years?.length,
-                            yearData,
-                            fiscal_year_planned_display: selectedProject?.fiscal_year_planned_display,
-                            planned_display: selectedProject?.planned_display,
-                            total_budget_display: selectedProject?.total_budget_display,
-                            fiscal_year_available_display: selectedProject?.fiscal_year_available_display,
-                            available_budget_display: selectedProject?.available_budget_display,
-                            total_available_display: selectedProject?.total_available_display,
-                        });
-
                         const plannedDisplay = selectedProject?.fiscal_year_planned_display
                             || yearData?.planned_display
                             || selectedProject?.planned_display
@@ -1322,9 +1289,9 @@ export const FormProposal = ({
                     </div>
 
                     {/* Client-side Budget Check */}
-                    {/* Show if budget check exists OR if cross_util_type is already set (edit mode) */}
+                    {/* Show if there's a shortfall OR if cross_util_type is already set (edit mode) */}
                     {/* Only editable in draft status */}
-                    {(budgetCheck || (formData.cross_util_type && formData.cross_util_type !== 'none')) && (
+                    {(budgetCheck?.needsCrossUtil || (formData.cross_util_type && formData.cross_util_type !== 'none')) && (
                         <div className="col-span-2">
                             {!isDraftStatus && formData.cross_util_type && formData.cross_util_type !== 'none' ? (
                                 <div className="p-4 bg-blue-50 border border-blue-200 rounded-md">

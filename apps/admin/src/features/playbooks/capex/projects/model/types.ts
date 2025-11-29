@@ -72,6 +72,15 @@ export interface AopProject {
   total_available?: number; // Available budget for new proposals
   total_available_display?: string;
 
+  // Year-specific budget fields (populated when fiscal_year filter is applied)
+  fiscal_year_filter?: number; // The fiscal year filter that was applied
+  fiscal_year_planned?: number; // Planned budget for the filtered fiscal year
+  fiscal_year_available?: number; // Available budget for the filtered fiscal year
+  fiscal_year_allocated?: number; // Budget allocated for the filtered fiscal year
+  fiscal_year_reserved?: number; // Budget reserved for the filtered fiscal year
+  fiscal_year_planned_display?: string; // Formatted planned budget
+  fiscal_year_available_display?: string; // Formatted available budget
+
   // Legacy fields for backward compatibility
   budgetDisplay?: string; // Backend should provide formatted budget display
   planned?: number;  // Computed field from backend - sum of all year planned values

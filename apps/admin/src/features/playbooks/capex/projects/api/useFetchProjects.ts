@@ -15,6 +15,8 @@ interface FetchProjectsParams {
   search?: string;
   sort_by?: string;  // Sort field (default: created_at)
   sort_order?: 'asc' | 'desc';  // Sort order (default: asc)
+  fiscal_year?: number;  // Filter by specific fiscal year
+  default_to_current_fy?: boolean;  // Auto-filter to current FY if fiscal_year not provided
   enabled?: boolean;  // Allow conditional fetching
 }
 
@@ -34,11 +36,13 @@ export const useFetchProjects = (params: FetchProjectsParams) => {
     search,
     sort_by,
     sort_order,
+    fiscal_year,
+    default_to_current_fy = true,  // Default to true for proposal form
     enabled = true
   } = params;
 
   return useQuery<FetchProjectsResponse>({
-    queryKey: ['aop-projects', playbookSlug, workspaceSlug, page, page_size, status, priority, type, department_id, search, sort_by, sort_order],
+    queryKey: ['aop-projects', playbookSlug, workspaceSlug, page, page_size, status, priority, type, department_id, search, sort_by, sort_order, fiscal_year, default_to_current_fy],
     enabled,
     queryFn: async () => {
       // Always use search endpoint - it works with empty query for listing all
@@ -59,6 +63,14 @@ export const useFetchProjects = (params: FetchProjectsParams) => {
       if (priority) searchParams.set('priority', priority);
       if (type) searchParams.set('type', type);
       if (department_id) searchParams.set('department_id', department_id);
+
+      // Add fiscal year filter
+      if (fiscal_year) {
+        searchParams.set('fiscal_year', fiscal_year.toString());
+      }
+      if (default_to_current_fy) {
+        searchParams.set('default_to_current_fy', 'true');
+      }
 
       // Add pagination
       searchParams.set('page', page.toString());

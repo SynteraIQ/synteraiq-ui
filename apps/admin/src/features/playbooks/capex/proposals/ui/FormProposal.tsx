@@ -68,12 +68,13 @@ export const FormProposal = ({
     const isDraftStatus = !isEditMode || existingProposal?.status === 'draft';
 
 
-    // Fetch AOP projects (all projects, filtering happens client-side for cross-util dialog)
+    // Fetch AOP projects for current fiscal year (for proposal form)
     const { data: aopResponse, isLoading: isLoadingAOP, refetch: refetchAOP, error: aopError } = useFetchProjects({
         playbookSlug,
         workspaceSlug,
         page: 1,
-        page_size: 100  // Get all projects for dropdown
+        page_size: 100,  // Get all projects for dropdown
+        default_to_current_fy: true  // Filter to current fiscal year
     })
     const aopProjects = aopResponse?.items || []
 
@@ -536,14 +537,16 @@ export const FormProposal = ({
             return null;
         }
 
-        // TEMPORARY: Backend returns absolute values, frontend input is in lakhs
-        // Convert requested amount to absolute values for comparison
-        const availableBudget = selectedProject.total_available || 0; // Use AVAILABLE budget, not total planned
+        // Use fiscal year specific available budget (falls back to total_available for backward compatibility)
+        // Backend returns absolute values, frontend input is in lakhs
+        const availableBudget = selectedProject.fiscal_year_available ?? selectedProject.total_available ?? 0;
         const requestedAmountInLakhs = formData.amount; // User input in lakhs
         const requestedAmount = requestedAmountInLakhs * 100000; // Convert lakhs to absolute
         const shortfall = requestedAmount - availableBudget;
 
         console.log('💰 Budget Check - Calculation:', {
+            fiscalYearAvailable: selectedProject.fiscal_year_available,
+            totalAvailable: selectedProject.total_available,
             availableBudget,
             requestedAmountInLakhs,
             requestedAmount,
@@ -560,7 +563,7 @@ export const FormProposal = ({
             };
         }
 
-        return null;
+        return { availableBudget, requestedAmount, shortfall: 0, needsCrossUtil: false };
     }, [formData.category, formData.department_id, formData.aop_project_id, formData.amount, aopProjects]);
 
     const handleDepartmentChange = useCallback(
@@ -1199,17 +1202,18 @@ export const FormProposal = ({
                         )}
                     </div>
 
-                    {/* Total Budget - Show for Budgeted category (default), read-only from AOP project */}
+                    {/* Planned Budget - Show fiscal year specific for Budgeted category */}
                     {formData.category === 'budgeted' && (() => {
                         const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
+                        const fy = selectedProject?.fiscal_year_filter || getCurrentFiscalYear();
                         return (
                             <div>
                                 <label className="block text-xs font-medium text-foreground mb-1">
-                                    {formatAmountLabel('Total Budget')}
+                                    {`Planned Budget (FY ${fy}-${(fy + 1).toString().slice(-2)})`}
                                 </label>
                                 <Input
                                     type="text"
-                                    value={selectedProject?.total_budget_display || `${currencySymbol}0`}
+                                    value={selectedProject?.fiscal_year_planned_display || selectedProject?.total_budget_display || `${currencySymbol}0`}
                                     readOnly
                                     className="h-7 text-xs px-2 py-1 bg-muted"
                                 />
@@ -1217,17 +1221,18 @@ export const FormProposal = ({
                         );
                     })()}
 
-                    {/* Budget Available - Show when Budgeted is selected */}
+                    {/* Budget Available - Show fiscal year specific when Budgeted is selected */}
                     {formData.category === 'budgeted' && (() => {
                         const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
+                        const fy = selectedProject?.fiscal_year_filter || getCurrentFiscalYear();
                         return (
                             <div>
                                 <label className="block text-xs font-medium text-foreground mb-1">
-                                    {`Budget Available (FY ${getCurrentFiscalYear()}-${(getCurrentFiscalYear() + 1).toString().slice(-2)})`}
+                                    {`Budget Available (FY ${fy}-${(fy + 1).toString().slice(-2)})`}
                                 </label>
                                 <Input
                                     type="text"
-                                    value={selectedProject?.total_available_display || `${currencySymbol}0`}
+                                    value={selectedProject?.fiscal_year_available_display || selectedProject?.total_available_display || `${currencySymbol}0`}
                                     readOnly
                                     className="h-7 text-xs px-2 py-1 bg-muted"
                                 />

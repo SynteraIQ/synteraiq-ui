@@ -21,6 +21,10 @@ export interface ProjectWithBudget {
   total_available_display: string;  // Regular endpoint uses total_available_display
   total_allocated_display: string;  // Regular endpoint uses total_allocated_display
   total_reserved_display: string;   // Regular endpoint uses total_reserved_display
+  // Year-specific budget fields (populated when fiscal_year filter is applied)
+  fiscal_year_filter?: number;
+  fiscal_year_available?: number;
+  fiscal_year_available_display?: string;
 }
 
 interface FetchProjectsParams {
@@ -53,6 +57,7 @@ export const useFetchProjectsWithBudget = ({
       // Build query params using regular /projects endpoint
       const params = new URLSearchParams({
         fiscal_year: fiscal_year.toString(),
+        default_to_current_fy: 'true',  // Ensure fiscal year specific budget fields are populated
         page: '1',
         page_size: '100',  // Max allowed by backend
       });
@@ -78,8 +83,9 @@ export const useFetchProjectsWithBudget = ({
       const data = await response.json();
 
       // Filter to only projects with available budget > 0 on the client side
+      // Use fiscal year specific budget (falls back to total_available for backward compatibility)
       const allProjects = data.data.items as ProjectWithBudget[];
-      return allProjects.filter(p => p.total_available > 0);
+      return allProjects.filter(p => (p.fiscal_year_available ?? p.total_available) > 0);
     },
     enabled: enabled && !!fiscal_year, // Only require fiscal_year, department_id is optional
     staleTime: 60 * 1000, // Cache for 1 minute

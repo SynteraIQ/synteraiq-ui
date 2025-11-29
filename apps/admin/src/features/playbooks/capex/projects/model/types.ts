@@ -85,6 +85,7 @@ export interface AopProject {
   // Legacy fields for backward compatibility
   budgetDisplay?: string; // Backend should provide formatted budget display
   planned?: number;  // Computed field from backend - sum of all year planned values
+  planned_display?: string; // Formatted planned budget from backend
   plannedDisplay?: string; // Backend should provide formatted planned display
   actualsDisplay?: string; // Backend should provide formatted actuals display
   total_balance?: number;  // Computed field from backend - sum of all year balance

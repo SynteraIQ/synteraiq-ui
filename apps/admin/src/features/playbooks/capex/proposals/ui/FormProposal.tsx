@@ -1212,17 +1212,45 @@ export const FormProposal = ({
 
                     {/* Planned Budget - Show fiscal year specific for Budgeted category */}
                     {formData.category === 'budgeted' && (() => {
-                        const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
+                        // Look in department-filtered projects first, then fall back to all projects
+                        const selectedProject = deptAopProjects.find(p => p.id === formData.aop_project_id)
+                            || aopProjects.find(p => p.id === formData.aop_project_id);
                         // Use fiscal year from selected project, fallback to backend metadata (single source of truth)
                         const fy = selectedProject?.fiscal_year_filter || currentFiscalYear;
+                        // Get year-specific data from years array
+                        const yearData = selectedProject?.years?.find(y => y.fiscal_year === fy);
+
+                        console.log('📊 Budget Display Debug:', {
+                            formAopProjectId: formData.aop_project_id,
+                            aopProjectsCount: aopProjects.length,
+                            aopProjectIds: aopProjects.map(p => p.id),
+                            projectId: selectedProject?.id,
+                            selectedProject: selectedProject,
+                            fy,
+                            hasYears: !!selectedProject?.years,
+                            yearsCount: selectedProject?.years?.length,
+                            yearData,
+                            fiscal_year_planned_display: selectedProject?.fiscal_year_planned_display,
+                            planned_display: selectedProject?.planned_display,
+                            total_budget_display: selectedProject?.total_budget_display,
+                            fiscal_year_available_display: selectedProject?.fiscal_year_available_display,
+                            available_budget_display: selectedProject?.available_budget_display,
+                            total_available_display: selectedProject?.total_available_display,
+                        });
+
+                        const plannedDisplay = selectedProject?.fiscal_year_planned_display
+                            || yearData?.planned_display
+                            || selectedProject?.planned_display
+                            || selectedProject?.total_budget_display
+                            || `${currencySymbol}0`;
                         return (
                             <div>
                                 <label className="block text-xs font-medium text-foreground mb-1">
-                                    {fy ? `Planned Budget (FY ${fy}-${(fy + 1).toString().slice(-2)})` : 'Planned Budget'}
+                                    {fy ? `Planned Budget (FY${fy})` : 'Planned Budget'}
                                 </label>
                                 <Input
                                     type="text"
-                                    value={selectedProject?.fiscal_year_planned_display || selectedProject?.total_budget_display || `${currencySymbol}0`}
+                                    value={plannedDisplay}
                                     readOnly
                                     className="h-7 text-xs px-2 py-1 bg-muted"
                                 />
@@ -1232,17 +1260,26 @@ export const FormProposal = ({
 
                     {/* Budget Available - Show fiscal year specific when Budgeted is selected */}
                     {formData.category === 'budgeted' && (() => {
-                        const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
+                        // Look in department-filtered projects first, then fall back to all projects
+                        const selectedProject = deptAopProjects.find(p => p.id === formData.aop_project_id)
+                            || aopProjects.find(p => p.id === formData.aop_project_id);
                         // Use fiscal year from selected project, fallback to backend metadata (single source of truth)
                         const fy = selectedProject?.fiscal_year_filter || currentFiscalYear;
+                        // Get year-specific data from years array
+                        const yearData = selectedProject?.years?.find(y => y.fiscal_year === fy);
+                        const availableDisplay = selectedProject?.fiscal_year_available_display
+                            || yearData?.available_budget_display
+                            || selectedProject?.available_budget_display
+                            || selectedProject?.total_available_display
+                            || `${currencySymbol}0`;
                         return (
                             <div>
                                 <label className="block text-xs font-medium text-foreground mb-1">
-                                    {fy ? `Budget Available (FY ${fy}-${(fy + 1).toString().slice(-2)})` : 'Budget Available'}
+                                    {fy ? `Budget Available (FY${fy})` : 'Budget Available'}
                                 </label>
                                 <Input
                                     type="text"
-                                    value={selectedProject?.fiscal_year_available_display || selectedProject?.total_available_display || `${currencySymbol}0`}
+                                    value={availableDisplay}
                                     readOnly
                                     className="h-7 text-xs px-2 py-1 bg-muted"
                                 />

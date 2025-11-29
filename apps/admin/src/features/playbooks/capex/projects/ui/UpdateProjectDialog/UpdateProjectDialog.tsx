@@ -21,7 +21,6 @@ import {
   Checkbox,
 } from '@synteraiq/design-system';
 import { useUpdateAOPProject } from '../../api/useUpdateAOPProject';
-import { getCurrentFiscalYear } from '@/src/features/playbooks/capex/utils/fiscal-year';
 import type { AopProject } from '../../model/types';
 
 interface ProjectYear {
@@ -40,6 +39,8 @@ interface UpdateProjectDialogProps {
   onClose: () => void;
   project: AopProject | null;
   onSuccess?: () => void;
+  /** Current fiscal year from backend metadata (single source of truth) */
+  currentFiscalYear: number;
 }
 
 export const UpdateProjectDialog = ({
@@ -47,6 +48,7 @@ export const UpdateProjectDialog = ({
   onClose,
   project,
   onSuccess,
+  currentFiscalYear,
 }: UpdateProjectDialogProps) => {
   const updateProjectMutation = useUpdateAOPProject();
 
@@ -98,7 +100,7 @@ export const UpdateProjectDialog = ({
           }))
         );
       } else {
-        setYears([{ fiscal_year: getCurrentFiscalYear(), planned: 0 }]);
+        setYears([{ fiscal_year: currentFiscalYear, planned: 0 }]);
       }
       
       setErrors({});
@@ -107,8 +109,7 @@ export const UpdateProjectDialog = ({
 
 
   const addYear = () => {
-    const currentFY = getCurrentFiscalYear();
-    const maxFiscalYear = Math.max(...years.map(y => y.fiscal_year), currentFY);
+    const maxFiscalYear = Math.max(...years.map(y => y.fiscal_year), currentFiscalYear);
     setYears([...years, { fiscal_year: maxFiscalYear + 1, planned: 0 }]);
   };
 
@@ -446,7 +447,7 @@ export const UpdateProjectDialog = ({
                           type="number"
                           value={year.fiscal_year || ''}
                           onChange={(e) => updateYear(index, 'fiscal_year', parseInt(e.target.value) || 0)}
-                          placeholder="2025"
+                          placeholder={currentFiscalYear?.toString() || ''}
                           className="h-9 text-sm"
                           min={2020}
                           max={2050}

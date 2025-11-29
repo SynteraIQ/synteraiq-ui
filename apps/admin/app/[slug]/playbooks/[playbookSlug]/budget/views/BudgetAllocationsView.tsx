@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import * as XLSX from 'xlsx';
 import {
   MetricCard,
@@ -29,7 +29,6 @@ export function BudgetAllocationsView() {
     selectedBudget,
     isLoading,
     searchQuery,
-    departmentFilter,
     totalCount,
     currentPage,
     totalPages,
@@ -38,9 +37,9 @@ export function BudgetAllocationsView() {
     sortOrder,
     selectedFiscalYear,
     summary,
+    summaryByFiscalYear,
     fiscalYears,
     setSearchQuery,
-    setDepartmentFilter,
     setSelectedFiscalYear,
     handleBudgetClick,
     handlePageChange,
@@ -48,15 +47,24 @@ export function BudgetAllocationsView() {
     handleSort,
   } = useBudgetIQ();
 
-  // Get unique departments for filter
-  const departments = useMemo(() => {
-    const deptSet = new Set(budgetData.map((b) => b.department_name));
-    return Array.from(deptSet).sort();
-  }, [budgetData]);
-
   // Use selected fiscal year for displaying budget values
-  // Default to first available fiscal year if none selected, or current year
-  const currentYear = selectedFiscalYear || fiscalYears[0] || new Date().getFullYear();
+  // Default to first available fiscal year if none selected
+  // Dynamic fallback: Indian fiscal year ends in March (Apr-Dec = next year, Jan-Mar = current year)
+  const now = new Date();
+  const fallbackFY = now.getMonth() >= 3 ? now.getFullYear() + 1 : now.getFullYear();
+  const currentYear = selectedFiscalYear || fiscalYears[0] || fallbackFY;
+
+  // FY-specific summary from backend (with fallback)
+  const fySummary = summaryByFiscalYear[currentYear] || {
+    total_budget: 0,
+    total_allocated: 0,
+    total_reserved: 0,
+    total_available: 0,
+    total_budget_display: '₹0',
+    total_allocated_display: '₹0',
+    total_reserved_display: '₹0',
+    total_available_display: '₹0',
+  };
 
   // Excel export handler
   const handleExport = async () => {
@@ -172,70 +180,129 @@ export function BudgetAllocationsView() {
     return '#ef4444'; // red
   };
 
-  // Helper to remove currency symbols from display strings
-  const removeCurrencySymbol = (displayValue: string) => {
-    return displayValue.replace(/[₹$£€¥]/g, '').trim();
-  };
-
   return (
     <div className="space-y-3">
-      {/* Summary Cards - Compact */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-        <div className="rounded-lg border border-border bg-card p-3">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-muted-foreground">Total Budget</span>
+      {/* Summary Cards - Two Rows: All Years + Highlighted FY */}
+      <div className="space-y-2">
+        {/* Row 1: All Years Aggregated */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+          <div className="rounded-lg border border-blue-200 bg-blue-50/50 p-3">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-xs text-muted-foreground">Total Budget</span>
+              <span className="text-xs px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700">
+                All Years
+              </span>
+            </div>
+            <div className="text-lg font-semibold text-blue-600">
+              {summary.total_budget_display || '₹0'}
+            </div>
           </div>
-          <div className="flex items-baseline justify-between">
-            <span className="text-lg font-semibold">{removeCurrencySymbol(summary.total_budget_display || '0')}</span>
-            <span className="text-xs px-1.5 py-0.5 rounded-full bg-accent text-accent-foreground">
-              FY {currentYear}
-            </span>
+
+          <div className="rounded-lg border border-blue-200 bg-blue-50/50 p-3">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-xs text-muted-foreground">Allocated</span>
+            </div>
+            <div className="text-lg font-semibold text-green-600 mb-1">
+              {summary.total_allocated_display || '₹0'}
+            </div>
+            <div className="h-1.5 bg-blue-100 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-green-600 rounded-full"
+                style={{
+                  width: `${summary.total_budget > 0 ? (summary.total_allocated / summary.total_budget) * 100 : 0}%`
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-blue-200 bg-blue-50/50 p-3">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-xs text-muted-foreground">Reserved</span>
+            </div>
+            <div className="text-lg font-semibold text-amber-600 mb-1">
+              {summary.total_reserved_display || '₹0'}
+            </div>
+            <div className="h-1.5 bg-blue-100 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-amber-600 rounded-full"
+                style={{
+                  width: `${summary.total_budget > 0 ? (summary.total_reserved / summary.total_budget) * 100 : 0}%`
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-blue-200 bg-blue-50/50 p-3">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-xs text-muted-foreground">Available</span>
+            </div>
+            <div className="flex items-baseline justify-between">
+              <span className="text-lg font-semibold">{summary.total_available_display || '₹0'}</span>
+              <span className={`text-xs px-1.5 py-0.5 rounded-full ${summary.total_available > 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                {summary.total_budget > 0 ? `${((summary.total_available / summary.total_budget) * 100).toFixed(0)}%` : '0%'}
+              </span>
+            </div>
           </div>
         </div>
 
-        <div className="rounded-lg border border-border bg-card p-3">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-muted-foreground">Allocated</span>
+        {/* Row 2: Highlighted Fiscal Year */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+          <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-3">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-xs text-muted-foreground">FY Budget</span>
+              <span className="text-xs px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">
+                FY {currentYear}
+              </span>
+            </div>
+            <div className="text-lg font-semibold text-amber-600">
+              {fySummary.total_budget_display}
+            </div>
           </div>
-          <div className="text-lg font-semibold text-green-600 mb-1">
-            {removeCurrencySymbol(summary.total_allocated_display || '0')}
-          </div>
-          <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-            <div
-              className="h-full bg-green-600 rounded-full"
-              style={{
-                width: `${summary.total_budget > 0 ? (summary.total_allocated / summary.total_budget) * 100 : 0}%`
-              }}
-            />
-          </div>
-        </div>
 
-        <div className="rounded-lg border border-border bg-card p-3">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-muted-foreground">Reserved</span>
+          <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-3">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-xs text-muted-foreground">Allocated</span>
+            </div>
+            <div className="text-lg font-semibold text-green-600 mb-1">
+              {fySummary.total_allocated_display}
+            </div>
+            <div className="h-1.5 bg-amber-100 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-green-600 rounded-full"
+                style={{
+                  width: `${fySummary.total_budget > 0 ? (fySummary.total_allocated / fySummary.total_budget) * 100 : 0}%`
+                }}
+              />
+            </div>
           </div>
-          <div className="text-lg font-semibold text-amber-600 mb-1">
-            {removeCurrencySymbol(summary.total_reserved_display || '0')}
-          </div>
-          <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-            <div
-              className="h-full bg-amber-600 rounded-full"
-              style={{
-                width: `${summary.total_budget > 0 ? (summary.total_reserved / summary.total_budget) * 100 : 0}%`
-              }}
-            />
-          </div>
-        </div>
 
-        <div className="rounded-lg border border-border bg-card p-3">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-muted-foreground">Available</span>
+          <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-3">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-xs text-muted-foreground">Reserved</span>
+            </div>
+            <div className="text-lg font-semibold text-amber-600 mb-1">
+              {fySummary.total_reserved_display}
+            </div>
+            <div className="h-1.5 bg-amber-100 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-amber-600 rounded-full"
+                style={{
+                  width: `${fySummary.total_budget > 0 ? (fySummary.total_reserved / fySummary.total_budget) * 100 : 0}%`
+                }}
+              />
+            </div>
           </div>
-          <div className="flex items-baseline justify-between">
-            <span className="text-lg font-semibold">{removeCurrencySymbol(summary.total_available_display || '0')}</span>
-            <span className={`text-xs px-1.5 py-0.5 rounded-full ${summary.total_available > 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-              {summary.total_budget > 0 ? `${((summary.total_available / summary.total_budget) * 100).toFixed(0)}%` : '0%'}
-            </span>
+
+          <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-3">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-xs text-muted-foreground">Available</span>
+            </div>
+            <div className="flex items-baseline justify-between">
+              <span className="text-lg font-semibold">{fySummary.total_available_display}</span>
+              <span className={`text-xs px-1.5 py-0.5 rounded-full ${fySummary.total_available > 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                {fySummary.total_budget > 0 ? `${((fySummary.total_available / fySummary.total_budget) * 100).toFixed(0)}%` : '0%'}
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -249,26 +316,12 @@ export function BudgetAllocationsView() {
           placeholder="Search by Project No, Name, or Department..."
         />
 
-        {/* Fiscal Year Selector */}
+        {/* Fiscal Year Highlight Selector - Changes which FY columns are shown */}
         <Select
-          value={selectedFiscalYear?.toString() || 'all'}
-          onValueChange={(value) => setSelectedFiscalYear(value === 'all' ? null : parseInt(value))}
-          options={[
-            { value: 'all', label: 'All Years' },
-            ...fiscalYears.map((year) => ({ value: year.toString(), label: `All Years - ${year}` }))
-          ]}
-          className="h-9 w-32 text-xs"
-        />
-
-        {/* Department Filter */}
-        <Select
-          value={departmentFilter}
-          onValueChange={setDepartmentFilter}
-          options={[
-            { value: 'all', label: 'All Departments' },
-            ...departments.map((dept) => ({ value: dept, label: dept })),
-          ]}
-          className="h-9 w-48 text-xs"
+          value={selectedFiscalYear?.toString() || fiscalYears[0]?.toString() || ''}
+          onValueChange={(value) => setSelectedFiscalYear(parseInt(value))}
+          options={fiscalYears.map((year) => ({ value: year.toString(), label: `Highlight: FY ${year}` }))}
+          className="h-9 w-40 text-xs"
         />
 
         {/* View Toggle */}
@@ -355,24 +408,62 @@ export function BudgetAllocationsView() {
               <div className="text-sm text-foreground">{budget.department_name}</div>
             ),
           },
+          // === Total columns (aggregated across ALL fiscal years) ===
           {
-            key: 'total',
+            key: 'total_budget',
             label: 'Total Budget',
             sortable: true,
-            sortKey: 'total',
+            sortKey: 'total_budget',
+            align: 'right',
+            render: (budget) => (
+              <div className="font-semibold text-right text-blue-600">
+                {budget.total_budget_display || '₹0'}
+              </div>
+            ),
+          },
+          {
+            key: 'total_allocated',
+            label: 'Total Allocated',
+            sortable: true,
+            sortKey: 'total_allocated',
+            align: 'right',
+            render: (budget) => (
+              <div className="text-green-600 font-medium text-right">
+                {budget.total_allocated_display || '₹0'}
+              </div>
+            ),
+          },
+          {
+            key: 'total_available',
+            label: 'Total Available',
+            sortable: true,
+            sortKey: 'total_available',
+            align: 'right',
+            render: (budget) => (
+              <div className="font-medium text-right">
+                {budget.total_available_display || '₹0'}
+              </div>
+            ),
+          },
+          // === FY-specific columns (highlighted fiscal year) ===
+          {
+            key: 'fy_budget',
+            label: `FY${currentYear} Budget`,
+            sortable: true,
+            sortKey: 'budget',
             align: 'right',
             render: (budget) => {
               const yearData = budget.years[currentYear];
               return (
-                <div className="font-semibold text-right">
+                <div className="font-medium text-right text-amber-600">
                   {yearData?.budget_display || '₹0'}
                 </div>
               );
             },
           },
           {
-            key: 'allocated',
-            label: 'Allocated',
+            key: 'fy_allocated',
+            label: `FY${currentYear} Allocated`,
             sortable: true,
             sortKey: 'allocated',
             align: 'right',
@@ -386,23 +477,8 @@ export function BudgetAllocationsView() {
             },
           },
           {
-            key: 'reserved',
-            label: 'Reserved',
-            sortable: true,
-            sortKey: 'reserved',
-            align: 'right',
-            render: (budget) => {
-              const yearData = budget.years[currentYear];
-              return (
-                <div className="text-amber-600 font-medium text-right">
-                  {yearData?.reserved_display || '₹0'}
-                </div>
-              );
-            },
-          },
-          {
-            key: 'available',
-            label: 'Available',
+            key: 'fy_available',
+            label: `FY${currentYear} Available`,
             sortable: true,
             sortKey: 'available',
             align: 'right',
@@ -419,10 +495,10 @@ export function BudgetAllocationsView() {
             key: 'utilization',
             label: 'Utilization',
             render: (budget) => {
-              const yearData = budget.years[currentYear];
-              const total = yearData?.budget || 0;
-              const allocated = yearData?.allocated || 0;
-              const reserved = yearData?.reserved || 0;
+              // Utilization based on total (all years)
+              const total = budget.total_budget || 0;
+              const allocated = budget.total_allocated || 0;
+              const reserved = budget.total_reserved || 0;
               const utilizationRate = total > 0
                 ? ((allocated + reserved) / total) * 100
                 : 0;

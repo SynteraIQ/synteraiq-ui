@@ -6,6 +6,7 @@ import { ProjectList } from '@/src/features/playbooks/capex/projects/ui/ProjectL
 import { ProjectsSpreadsheetView } from '@/src/features/playbooks/capex/projects/ui/ProjectsSpreadsheetView';
 import { CreateProjectDialog } from '@/src/features/playbooks/capex/projects/ui';
 import { useProjectIQ } from '@/src/features/playbooks/capex/providers/ProjectIQContext';
+import { useFetchAOPProjectMetadata } from '@/src/features/playbooks/capex/projects/api/useFetchAOPProjectMetadata';
 import { ProjectDetailsTabWrapper } from '../sidebars/ProjectDetailsTabWrapper';
 import { ProjectInsightsSidebar } from '../sidebars/ProjectInsightsSidebar';
 import { Button, SearchBar } from '@synteraiq/design-system';
@@ -27,6 +28,13 @@ export const ProjectListViewComponent = () => {
     const [isExporting, setIsExporting] = useState(false);
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
     const { hasPermissions } = usePermissions();
+
+    // Fetch AOP metadata (single source of truth for fiscal years)
+    const { data: aopMetadata } = useFetchAOPProjectMetadata({ playbookSlug });
+    // Dynamic fallback: Indian fiscal year ends in March, so Apr-Dec = next year, Jan-Mar = current year
+    const now = new Date();
+    const fallbackFY = now.getMonth() >= 3 ? now.getFullYear() + 1 : now.getFullYear();
+    const currentFiscalYear = aopMetadata?.current_fiscal_year || fallbackFY;
 
     const {
         projects,
@@ -205,6 +213,7 @@ export const ProjectListViewComponent = () => {
         isOpen={isCreateDialogOpen}
         onClose={() => setIsCreateDialogOpen(false)}
         onSuccess={handleCreateSuccess}
+        currentFiscalYear={currentFiscalYear}
       />
 
       {/* Conditional Render */}
@@ -222,6 +231,7 @@ export const ProjectListViewComponent = () => {
           pageSize={pageSize}
           onPageChange={handlePageChange}
           onPageSizeChange={handlePageSizeChange}
+          currentFiscalYear={currentFiscalYear}
         />
       ) : (
         <ProjectsSpreadsheetView

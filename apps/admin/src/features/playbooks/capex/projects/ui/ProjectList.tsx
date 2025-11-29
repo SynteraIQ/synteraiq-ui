@@ -23,6 +23,8 @@ interface ProjectListProps {
     pageSize?: number;
     onPageChange?: (page: number) => void;
     onPageSizeChange?: (pageSize: number) => void;
+    /** Current fiscal year from backend metadata (single source of truth) */
+    currentFiscalYear: number;
 }
 
 export function ProjectList({
@@ -39,6 +41,7 @@ export function ProjectList({
     pageSize = 25,
     onPageChange,
     onPageSizeChange,
+    currentFiscalYear,
 }: ProjectListProps) {
   // Ensure project is always an array
   const safeProjects = Array.isArray(project) ? project : [];
@@ -109,6 +112,18 @@ export function ProjectList({
           </span>
         );
       }
+    },
+    {
+      key: 'department_code',
+      label: 'Dept Code',
+      sortable: true,
+      sortKey: 'department_code',
+      width: '100px',
+      render: (project: AopProject) => (
+        <span className={linearTokens.table.column.text.primary}>
+          {project.department_code || '—'}
+        </span>
+      )
     },
     {
       key: 'department',
@@ -352,6 +367,7 @@ export function ProjectList({
         }}
         project={projectToUpdate}
         onSuccess={handleUpdateSuccess}
+        currentFiscalYear={currentFiscalYear}
       />
     </>
   );

@@ -7,8 +7,9 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useParams } from 'next/navigation';
 import { Button, Textarea, Label } from '@synteraiq/design-system';
+import { useFetchAOPProjectMetadata } from '@/src/features/playbooks/capex/projects/api/useFetchAOPProjectMetadata';
 import {
   CheckCircle,
   XCircle,
@@ -46,8 +47,17 @@ export const CrossUtilRequestDetail = ({
   stepAction,
 }: CrossUtilRequestDetailProps) => {
   const router = useRouter();
+  const params = useParams();
+  const playbookSlug = (params?.playbookSlug as string) || 'capex';
   const { slug } = useRequiredSlug();
   const currencySymbol = useCurrencySymbol();
+
+  // Fetch fiscal year from backend metadata (single source of truth)
+  const { data: aopMetadata } = useFetchAOPProjectMetadata({ playbookSlug });
+  // Dynamic fallback: Indian fiscal year ends in March
+  const now = new Date();
+  const fallbackFY = now.getMonth() >= 3 ? now.getFullYear() + 1 : now.getFullYear();
+  const currentFiscalYear = aopMetadata?.current_fiscal_year || fallbackFY;
   const [comments, setComments] = useState('');
   const [showAllocateDialog, setShowAllocateDialog] = useState(false);
   const [projectAllocations, setProjectAllocations] = useState<any[]>([]);
@@ -228,7 +238,7 @@ export const CrossUtilRequestDetail = ({
                 <>
                   <ProjectAllocationForm
                     departmentId={undefined} // SPG allocates from ALL departments, not just requesting dept
-                    fiscalYear={new Date().getFullYear()}
+                    fiscalYear={currentFiscalYear}
                     requestedAmount={parseFloat(request.requested_amount.toString())}
                     onAllocationsChange={setProjectAllocations}
                     isSpgAllocation={true} // Indicate this is SPG cross-department allocation

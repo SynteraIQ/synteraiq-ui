@@ -37,6 +37,7 @@ export interface AopProject {
   department_id: string;  // UUID of the department
   dept_id?: string; // Alternative department ID field
   department_name?: string;  // Human-readable department name from backend
+  department_code?: string;  // Department code (e.g., "FIN", "IT")
   department?: string;  // Legacy field for backward compatibility
   type: string;
   nature: string;

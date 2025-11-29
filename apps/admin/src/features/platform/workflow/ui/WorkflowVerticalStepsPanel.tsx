@@ -156,7 +156,8 @@ export const WorkflowVerticalStepsPanel = ({
     const { data: availableProjects, isLoading: isLoadingProjects } = useFetchAvailableProjects({
         filters: {
             department_id: projectsDialogMetadata?.department_id,
-            fiscal_year: projectsDialogMetadata?.fiscal_year || new Date().getFullYear(),
+            // Dynamic fallback: Indian fiscal year ends in March (Apr-Dec = next year, Jan-Mar = current year)
+            fiscal_year: projectsDialogMetadata?.fiscal_year || (() => { const now = new Date(); return now.getMonth() >= 3 ? now.getFullYear() + 1 : now.getFullYear(); })(),
             min_available: 0
         },
         enabled: showProjectsDialog && !!projectsDialogMetadata?.can_edit_allocations
@@ -794,7 +795,7 @@ export const WorkflowVerticalStepsPanel = ({
                     stepId={String(projectsDialogData.step.id ?? '')}
                     proposalName={workflowResponse?.entity_name || 'Proposal'}
                     departmentId={projectsDialogData.step.context?.metadata?.department_id || ''}
-                    fiscalYear={projectsDialogData.step.context?.metadata?.fiscal_year || new Date().getFullYear()}
+                    fiscalYear={projectsDialogData.step.context?.metadata?.fiscal_year || (() => { const now = new Date(); return now.getMonth() >= 3 ? now.getFullYear() + 1 : now.getFullYear(); })()}
                     shortfallAmount={projectsDialogShortfall}
                     initiatorSelections={projectsDialogInitiatorSelections}
                     availableProjects={availableProjects || []}

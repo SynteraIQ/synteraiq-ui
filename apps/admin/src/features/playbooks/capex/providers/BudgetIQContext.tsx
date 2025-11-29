@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { useFetchBudgetAllocations } from '@/src/features/platform/budget/api/use-fetch-budget-allocations';
 import { usePagination } from '@/src/features/platform/common/hooks/usePagination';
 import { useSearchWithDebounce } from '@/src/features/platform/common/hooks/useSearchWithDebounce';
+import { useFetchAOPProjectMetadata } from '@/src/features/playbooks/capex/projects/api/useFetchAOPProjectMetadata';
 import type { BudgetAllocation } from '@/src/features/platform/budget/model/budget-types';
 
 /**
@@ -18,6 +19,16 @@ export interface MergedBudgetData {
     project_name?: string;
     department_id: string;
     department_name: string;
+    // Aggregated totals across ALL fiscal years
+    total_budget: number;
+    total_allocated: number;
+    total_reserved: number;
+    total_available: number;
+    total_budget_display: string;
+    total_allocated_display: string;
+    total_reserved_display: string;
+    total_available_display: string;
+    // Per fiscal year breakdown
     years: {
         [fiscalYear: number]: {
             budget: number;
@@ -55,6 +66,16 @@ interface BudgetIQContextType {
         total_reserved_display: string;
         total_available_display: string;
     };
+    summaryByFiscalYear: Record<number, {
+        total_budget: number;
+        total_allocated: number;
+        total_reserved: number;
+        total_available: number;
+        total_budget_display: string;
+        total_allocated_display: string;
+        total_reserved_display: string;
+        total_available_display: string;
+    }>;
     fiscalYears: number[];
     setSearchQuery: (query: string) => void;
     setDepartmentFilter: (department: string) => void;
@@ -77,17 +98,19 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
     const playbookSlug = (params?.playbookSlug as string) || 'capex';
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
 
-    // Calculate fiscal years: Current ± 2 years
-    const currentYear = new Date().getFullYear();
+    // Fetch fiscal years from backend metadata (single source of truth)
+    const { data: aopMetadata } = useFetchAOPProjectMetadata({ playbookSlug });
+
+    // Use fiscal years from backend, or calculate dynamic fallback
     const fiscalYears = useMemo(() => {
-        return [
-            currentYear - 2,
-            currentYear - 1,
-            currentYear,
-            currentYear + 1,
-            currentYear + 2,
-        ];
-    }, [currentYear]);
+        if (aopMetadata?.fiscal_years && aopMetadata.fiscal_years.length > 0) {
+            return aopMetadata.fiscal_years;
+        }
+        // Dynamic fallback: Indian fiscal year ends in March
+        const now = new Date();
+        const currentFY = now.getMonth() >= 3 ? now.getFullYear() + 1 : now.getFullYear();
+        return [currentFY - 2, currentFY - 1, currentFY, currentFY + 1, currentFY + 2];
+    }, [aopMetadata?.fiscal_years]);
 
     // Use common pagination hook
     const pagination = usePagination({ initialPageSize: 10 });
@@ -102,18 +125,25 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
     const [selectedBudget, setSelectedBudget] = useState<MergedBudgetData | null>(null);
     const [sortBy, setSortBy] = useState('project_no');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
-    const [selectedFiscalYear, setSelectedFiscalYearState] = useState<number | null>(null); // Start with no filter - get all allocations
+    // Highlighted fiscal year for UI display (not a filter - we always fetch all years)
+    const [highlightedFiscalYear, setHighlightedFiscalYearState] = useState<number | null>(null);
 
-    // Reset to page 1 when filters, sorting, or fiscal year change
+    // Set highlighted fiscal year from metadata when it loads
+    React.useEffect(() => {
+        if (aopMetadata?.current_fiscal_year && highlightedFiscalYear === null) {
+            setHighlightedFiscalYearState(aopMetadata.current_fiscal_year);
+        }
+    }, [aopMetadata?.current_fiscal_year, highlightedFiscalYear]);
+
+    // Reset to page 1 when filters or sorting change
     React.useEffect(() => {
         pagination.resetToFirstPage();
-    }, [departmentFilter, sortBy, sortOrder, selectedFiscalYear]);
+    }, [departmentFilter, sortBy, sortOrder]);
 
     // Fetch budget allocations with backend-driven pagination, search, and sort
-    // Make fiscal_year optional - fetch all if not explicitly selected
+    // NO fiscal_year filter - always get ALL years aggregated by project
     const { data: budgetResponse, isLoading, refetch } = useFetchBudgetAllocations({
-        // Only filter by fiscal_year if explicitly set, otherwise get all
-        fiscal_year: selectedFiscalYear ? selectedFiscalYear.toString() : undefined,
+        // Don't pass fiscal_year - backend returns all years aggregated by project
         department_id: departmentFilter !== 'all' ? departmentFilter : undefined,
         search: search.debouncedSearchQuery || undefined,
         sort_by: sortBy,
@@ -122,47 +152,46 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
         page_size: pagination.pageSize,
     });
 
-    // Convert budget allocations to merged format (single year)
-    // Backend handles search, filter, sort, and pagination - just transform the data
+    // Get available fiscal years from backend response
+    const availableFiscalYears = useMemo(() => {
+        return budgetResponse?.fiscal_years || fiscalYears;
+    }, [budgetResponse?.fiscal_years, fiscalYears]);
+
+    // Transform backend response to MergedBudgetData format
+    // Backend now returns aggregated totals + per-year breakdown
     const budgetData = useMemo(() => {
         const allocations = budgetResponse?.allocations || [];
 
-        return allocations.map((allocation: BudgetAllocation) => {
-            const isProject = !!allocation.aop_project_id;
-            const uniqueId = isProject
-                ? allocation.aop_project_id!
-                : `dept-${allocation.department_id}`;
+        return allocations.map((allocation: any) => {
+            const isProject = !!allocation.project_no;
 
             return {
-                id: uniqueId,
+                id: allocation.id,
                 type: isProject ? 'project' : 'department',
-                project_no: allocation.aop_project_no,
-                project_name: isProject
-                    ? allocation.aop_project_name
-                    : `${allocation.department_name} (Dept Budget)`,
+                project_no: allocation.project_no,
+                project_name: allocation.project_name,
                 department_id: allocation.department_id,
                 department_name: allocation.department_name,
-                years: {
-                    [allocation.fiscal_year || selectedFiscalYear || currentYear]: {
-                        budget: allocation.total,
-                        allocated: allocation.allocated_amount,
-                        reserved: allocation.reserved,
-                        available: allocation.available_budget,
-                        budget_display: allocation.total_display,
-                        allocated_display: allocation.allocated_display,
-                        reserved_display: allocation.reserved_display,
-                        available_display: allocation.available_display,
-                    },
-                } as { [key: number]: any },
+                // Aggregated totals across ALL years (from backend)
+                total_budget: allocation.total_budget || 0,
+                total_allocated: allocation.total_allocated || 0,
+                total_reserved: allocation.total_reserved || 0,
+                total_available: allocation.total_available || 0,
+                total_budget_display: allocation.total_budget_display || '₹0',
+                total_allocated_display: allocation.total_allocated_display || '₹0',
+                total_reserved_display: allocation.total_reserved_display || '₹0',
+                total_available_display: allocation.total_available_display || '₹0',
+                // Per-year breakdown (from backend)
+                years: allocation.years || {},
             } as MergedBudgetData;
         });
-    }, [budgetResponse, selectedFiscalYear]);
+    }, [budgetResponse]);
 
     // Pagination info from backend response
     const totalCount = budgetResponse?.total_count || 0;
     const totalPages = budgetResponse?.total_pages || Math.ceil(totalCount / pagination.pageSize);
 
-    // Calculate summary from selected fiscal year
+    // All-years summary from backend
     const summary = useMemo(() => {
         return (
             budgetResponse?.summary || {
@@ -176,6 +205,11 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
                 total_available_display: '₹0',
             }
         );
+    }, [budgetResponse]);
+
+    // Per-FY summary from backend (for FY-specific summary cards)
+    const summaryByFiscalYear = useMemo(() => {
+        return budgetResponse?.summary?.by_fiscal_year || {};
     }, [budgetResponse]);
 
     const handleBudgetClick = useCallback((budget: MergedBudgetData) => {
@@ -194,7 +228,7 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
     }, []);
 
     const setSelectedFiscalYear = useCallback((year: number | null) => {
-        setSelectedFiscalYearState(year);
+        setHighlightedFiscalYearState(year);
         // pagination reset handled by useEffect
     }, []);
 
@@ -214,8 +248,9 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
         pageSize: pagination.pageSize,
         sortBy,
         sortOrder,
-        selectedFiscalYear,
+        selectedFiscalYear: highlightedFiscalYear,
         summary,
+        summaryByFiscalYear,
         fiscalYears,
         setSearchQuery: search.setSearchQuery,
         setDepartmentFilter,

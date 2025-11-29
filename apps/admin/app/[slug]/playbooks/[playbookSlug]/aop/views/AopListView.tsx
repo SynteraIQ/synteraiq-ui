@@ -3,11 +3,12 @@
 import { useMutateUploadAopProject } from '@/src/features/playbooks/capex/aop/api/useMutateUploadAopProject';
 import { AopUploadHistoryList } from '@/src/features/playbooks/capex/aop/ui/AopUploadHistoryList';
 import { useAopIQ } from '@/src/features/playbooks/capex/providers/AopIQContext';
+import { useFetchAOPProjectMetadata } from '@/src/features/playbooks/capex/projects/api/useFetchAOPProjectMetadata';
 import { Button, Card, Input, useIqPanel, When } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { useParams } from 'next/navigation';
 import { ChartBar, FileText, FileUp, Search, Upload, X } from 'lucide-react';
-import { useRef, useState, useMemo } from 'react';
+import { useRef, useState, useMemo, useEffect } from 'react';
 import { toast } from 'sonner';
 import { AopDetailsSidebar } from '../sidebars/AopDetailsSidebar';
 import { AopInsightsSidebar } from '../sidebars/AopInsightsSidebar';
@@ -27,9 +28,21 @@ export const AopListViewComponent = () => {
   // Check if user has permission to upload/create projects
   const canUpload = hasPermissions('capex.project.create');
 
+  // Fetch AOP metadata (single source of truth for fiscal years)
+  const { data: aopMetadata } = useFetchAOPProjectMetadata({ playbookSlug });
+  const fiscalYears = aopMetadata?.fiscal_years || [];
+  const currentFiscalYear = aopMetadata?.current_fiscal_year;
+
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [financialYear, setFinancialYear] = useState<string>('2026');
+  const [financialYear, setFinancialYear] = useState<string>('');
   const [isDragging, setIsDragging] = useState(false);
+
+  // Set default fiscal year when metadata loads
+  useEffect(() => {
+    if (currentFiscalYear && !financialYear) {
+      setFinancialYear(currentFiscalYear.toString());
+    }
+  }, [currentFiscalYear, financialYear]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [uploadProgressValue, setUploadProgressValue] = useState(0);
   const [uploadController, setUploadController] = useState<AbortController | null>(null);
@@ -358,7 +371,19 @@ export const AopListViewComponent = () => {
                 onChange={(e) => setFinancialYear(e.target.value)}
                 className="flex-1 md:flex-none px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
-                <option value="2026">FY 2026</option>
+                {fiscalYears.length > 0 ? (
+                  fiscalYears.map((fy) => (
+                    <option key={fy} value={fy.toString()}>
+                      FY {fy - 1}-{String(fy).slice(-2)}
+                    </option>
+                  ))
+                ) : (
+                  currentFiscalYear && (
+                    <option value={currentFiscalYear.toString()}>
+                      FY {currentFiscalYear - 1}-{String(currentFiscalYear).slice(-2)}
+                    </option>
+                  )
+                )}
               </select>
 
               {isProcessing ? (

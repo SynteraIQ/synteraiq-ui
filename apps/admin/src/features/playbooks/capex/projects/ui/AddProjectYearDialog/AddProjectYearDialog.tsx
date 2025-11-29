@@ -17,7 +17,6 @@ import {
   Label,
 } from '@synteraiq/design-system';
 import { useAddProjectYear } from '../../api/useAddProjectYear';
-import { getCurrentFiscalYear } from '@/src/features/playbooks/capex/utils/fiscal-year';
 
 interface AddProjectYearDialogProps {
   isOpen: boolean;
@@ -25,6 +24,8 @@ interface AddProjectYearDialogProps {
   projectId: string;
   existingYears?: number[]; // List of existing fiscal years to prevent duplicates
   onSuccess?: () => void;
+  /** Current fiscal year from backend metadata (single source of truth) */
+  currentFiscalYear: number;
 }
 
 export const AddProjectYearDialog = ({
@@ -33,10 +34,11 @@ export const AddProjectYearDialog = ({
   projectId,
   existingYears = [],
   onSuccess,
+  currentFiscalYear,
 }: AddProjectYearDialogProps) => {
   const addYearMutation = useAddProjectYear();
 
-  const [fiscalYear, setFiscalYear] = useState<number>(getCurrentFiscalYear());
+  const [fiscalYear, setFiscalYear] = useState<number>(currentFiscalYear);
   const [planned, setPlanned] = useState<number>(0);
   const [approved, setApproved] = useState<number>(0);
   const [actualsTillDate, setActualsTillDate] = useState<number>(0);
@@ -108,7 +110,7 @@ export const AddProjectYearDialog = ({
   const handleClose = () => {
     if (addYearMutation.isPending) return;
 
-    setFiscalYear(getCurrentFiscalYear());
+    setFiscalYear(currentFiscalYear);
     setPlanned(0);
     setApproved(0);
     setActualsTillDate(0);
@@ -143,7 +145,7 @@ export const AddProjectYearDialog = ({
                   });
                 }
               }}
-              placeholder="2025"
+              placeholder={currentFiscalYear?.toString() || ''}
               className="h-9 text-sm"
               min={2020}
               max={2050}

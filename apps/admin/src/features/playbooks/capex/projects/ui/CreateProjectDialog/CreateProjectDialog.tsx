@@ -23,7 +23,6 @@ import {
 } from '@synteraiq/design-system';
 import { useCreateAOPProject } from '../../api/useCreateAOPProject';
 import { useSearchDepartments } from '@/src/features/platform/departments/api/useSearchDepartments';
-import { getCurrentFiscalYear } from '@/src/features/playbooks/capex/utils/fiscal-year';
 import type { SelectOption } from '@synteraiq/design-system';
 
 interface ProjectYear {
@@ -39,12 +38,15 @@ interface CreateProjectDialogProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess?: () => void;
+  /** Current fiscal year from backend metadata (single source of truth) */
+  currentFiscalYear: number;
 }
 
 export const CreateProjectDialog = ({
   isOpen,
   onClose,
   onSuccess,
+  currentFiscalYear,
 }: CreateProjectDialogProps) => {
   const createProjectMutation = useCreateAOPProject();
   const { searchDepartments } = useSearchDepartments();
@@ -66,7 +68,7 @@ export const CreateProjectDialog = ({
   const [currency, setCurrency] = useState('INR');
   const [status, setStatus] = useState('draft');
   const [years, setYears] = useState<ProjectYear[]>([
-    { fiscal_year: getCurrentFiscalYear(), planned: 0 }
+    { fiscal_year: currentFiscalYear, planned: 0 }
   ]);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -84,8 +86,7 @@ export const CreateProjectDialog = ({
   };
 
   const addYear = () => {
-    const currentFY = getCurrentFiscalYear();
-    const maxFiscalYear = Math.max(...years.map(y => y.fiscal_year), currentFY);
+    const maxFiscalYear = Math.max(...years.map(y => y.fiscal_year), currentFiscalYear);
     setYears([...years, { fiscal_year: maxFiscalYear + 1, planned: 0 }]);
   };
 
@@ -181,7 +182,7 @@ export const CreateProjectDialog = ({
     setProjectCost(undefined);
     setCurrency('INR');
     setStatus('draft');
-    setYears([{ fiscal_year: getCurrentFiscalYear(), planned: 0 }]);
+    setYears([{ fiscal_year: currentFiscalYear, planned: 0 }]);
     setErrors({});
     onClose();
   };
@@ -452,7 +453,7 @@ export const CreateProjectDialog = ({
                         type="number"
                         value={year.fiscal_year || ''}
                         onChange={(e) => updateYear(index, 'fiscal_year', parseInt(e.target.value) || 0)}
-                        placeholder="2025"
+                        placeholder={currentFiscalYear?.toString() || ''}
                         className="h-9 text-sm"
                         min={2020}
                         max={2050}

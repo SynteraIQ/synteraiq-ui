@@ -1,6 +1,11 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { toast } from 'sonner';
 import { useMutateUploadAopProject } from '../api/useMutateUploadAopProject';
+
+export interface UseAopFileUploadParams {
+  /** Default fiscal year from backend metadata (single source of truth) */
+  defaultFiscalYear?: number;
+}
 
 export interface UseAopFileUploadReturn {
   // State
@@ -29,11 +34,23 @@ export interface UseAopFileUploadReturn {
 
 /**
  * Custom hook for handling AOP file upload functionality
- * @param playbookId - Optional default playbook ID (can be overridden in handleUpload)
+ *
+ * @param params.defaultFiscalYear - Default fiscal year from backend metadata (single source of truth)
  */
-export const useAopFileUpload = (defaultPlaybookId?: string): UseAopFileUploadReturn => {
+export const useAopFileUpload = (params: UseAopFileUploadParams = {}): UseAopFileUploadReturn => {
+  const { defaultFiscalYear } = params;
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [financialYear, setFinancialYear] = useState<string>(new Date().getFullYear().toString());
+  // Fiscal year from backend metadata (single source of truth)
+  const [financialYear, setFinancialYear] = useState<string>(
+    defaultFiscalYear ? defaultFiscalYear.toString() : ''
+  );
+
+  // Update financialYear when defaultFiscalYear changes (e.g., when metadata loads)
+  useEffect(() => {
+    if (defaultFiscalYear && !financialYear) {
+      setFinancialYear(defaultFiscalYear.toString());
+    }
+  }, [defaultFiscalYear, financialYear]);
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [uploadResult, setUploadResult] = useState<any>(null);

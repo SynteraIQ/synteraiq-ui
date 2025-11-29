@@ -110,6 +110,15 @@ export function ProjectsSpreadsheetView({
         ),
       },
       {
+        key: 'department_code',
+        label: 'Dept Code',
+        className: 'w-24',
+        sortable: true,
+        render: (row: ProjectSpreadsheetRow) => (
+          <div className="text-sm text-foreground py-1">{row.department_code || '—'}</div>
+        ),
+      },
+      {
         key: 'department',
         label: 'Department',
         className: 'w-32',

@@ -183,11 +183,7 @@ export function ProposalsList({
       label: 'Available',
       render: (proposal: Proposal) => (
         <span className="text-sm text-foreground">
-          {formatAmountWithUnit(
-            proposal.budget_available_display_value,
-            proposal.budget_available_currency_unit,
-            proposal.budget_available_display || '—'
-          )}
+          {proposal.budget_available_display || '—'}
         </span>
       )
     },
@@ -196,11 +192,7 @@ export function ProposalsList({
       label: 'Allocated',
       render: (proposal: Proposal) => (
         <span className="text-sm text-foreground">
-          {formatAmountWithUnit(
-            proposal.budget_allocated_display_value,
-            proposal.budget_allocated_currency_unit,
-            proposal.budget_allocated_display || '—'
-          )}
+          {proposal.budget_allocated_display || '—'}
         </span>
       )
     },
@@ -209,11 +201,7 @@ export function ProposalsList({
       label: 'Reserved',
       render: (proposal: Proposal) => (
         <span className="text-sm text-foreground">
-          {formatAmountWithUnit(
-            proposal.budget_reserved_display_value,
-            proposal.budget_reserved_currency_unit,
-            proposal.budget_reserved_display || '—'
-          )}
+          {proposal.budget_reserved_display || '—'}
         </span>
       )
     },

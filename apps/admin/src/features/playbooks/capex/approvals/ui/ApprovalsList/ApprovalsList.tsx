@@ -126,11 +126,7 @@ export function ApprovalsList({
       label: 'Available',
       render: (approval: Approval) => (
         <span className="text-sm text-foreground">
-          {formatAmountWithUnit(
-            approval.proposal_details?.budget_available_display_value,
-            approval.proposal_details?.budget_available_currency_unit,
-            approval.proposal_details?.budget_available_display || '—'
-          )}
+          {approval.proposal_details?.budget_available_display || '—'}
         </span>
       )
     },

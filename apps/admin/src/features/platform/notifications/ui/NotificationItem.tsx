@@ -16,10 +16,10 @@ import {
   FileText
 } from 'lucide-react';
 import { Button } from '@synteraiq/design-system';
-import { useNotifications, type Notification } from '@/src/features/platform/notifications/providers/NotificationContext';
+import { useNotifications, type AppNotification } from '@/src/features/platform/notifications/providers/NotificationContext';
 
 interface NotificationItemProps {
-  notification: Notification;
+  notification: AppNotification;
 }
 
 export const NotificationItem: React.FC<NotificationItemProps> = ({ notification }) => {

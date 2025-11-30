@@ -12,7 +12,7 @@ import {
   Label,
   Separator,
 } from '@synteraiq/design-system';
-import { Bell, Mail, MessageSquare, Loader2 } from 'lucide-react';
+import { Bell, Mail, MessageSquare, Loader2, RefreshCw } from 'lucide-react';
 import { useFetchNotificationPreferences } from '../api/useFetchNotificationPreferences';
 import { useMutateNotificationPreferences } from '../api/useMutateNotificationPreferences';
 
@@ -57,7 +57,7 @@ function PreferenceToggle({
 }
 
 export function NotificationPreferencesForm() {
-  const { data: preferences, isLoading, error } = useFetchNotificationPreferences();
+  const { data: preferences, isLoading, error, refetch } = useFetchNotificationPreferences();
   const mutation = useMutateNotificationPreferences();
 
   // Local state for form
@@ -109,9 +109,13 @@ export function NotificationPreferencesForm() {
   if (error) {
     return (
       <Card>
-        <CardContent className="py-12 text-center">
+        <CardContent className="py-12 text-center space-y-4">
           <p className="text-destructive">Failed to load notification preferences</p>
-          <p className="text-sm text-muted-foreground mt-1">{error.message}</p>
+          <p className="text-sm text-muted-foreground">{error.message}</p>
+          <Button variant="outline" onClick={() => refetch()}>
+            <RefreshCw className="mr-2 h-4 w-4" />
+            Retry
+          </Button>
         </CardContent>
       </Card>
     );

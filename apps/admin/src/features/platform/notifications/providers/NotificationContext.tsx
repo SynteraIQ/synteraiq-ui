@@ -1,13 +1,13 @@
 /**
  * Notification Context Provider
- * 
- * Manages WebSocket connection for real-time notifications and provides
+ *
+ * Manages polling-based notification fetching and provides
  * notification state management across the application.
  */
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { env } from '@/src/features/platform/common/config/env';
 
-export interface Notification {
+export interface AppNotification {
   id: string;
   type: 'info' | 'success' | 'warning' | 'error' | 'approval_request' | 'task_assigned';
   title: string;
@@ -24,7 +24,7 @@ export interface Notification {
 // Polling-based notification system - no WebSocket needed
 
 interface NotificationContextType {
-  notifications: Notification[];
+  notifications: AppNotification[];
   unreadCount: number;
   isPolling: boolean;
   isLoading: boolean;
@@ -54,7 +54,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
   token,
   pollingInterval = 60000 // 60 seconds (1 minute) - reduced from 10s for better performance
 }) => {
-  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isPolling, setIsPolling] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -65,7 +65,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
   const previousNotificationIdsRef = useRef<Set<string>>(new Set());
 
   // Check for new notifications and show browser notification
-  const checkForNewNotifications = useCallback((newNotifications: Notification[]) => {
+  const checkForNewNotifications = useCallback((newNotifications: AppNotification[]) => {
     const newIds = new Set(newNotifications.map(n => n.id));
     const previousIds = previousNotificationIdsRef.current;
     
@@ -74,13 +74,13 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
       n => !previousIds.has(n.id) && !n.read
     );
     
-    // Show browser notification for new notifications
-    if (brandNewNotifications.length > 0 && Notification.permission === 'granted') {
-      brandNewNotifications.forEach(notification => {
-        new Notification(notification.title, {
-          body: notification.message,
+    // Show browser notification for new notifications (use window.Notification to avoid shadowing)
+    if (brandNewNotifications.length > 0 && typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'granted') {
+      brandNewNotifications.forEach(appNotification => {
+        new window.Notification(appNotification.title, {
+          body: appNotification.message,
           icon: '/favicon.ico',
-          tag: notification.id,
+          tag: appNotification.id,
         });
       });
     }
@@ -133,7 +133,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
         checkForNewNotifications(newNotifications);
       } else {
         // First load - just store the IDs
-        previousNotificationIdsRef.current = new Set(newNotifications.map((n: Notification) => n.id));
+        previousNotificationIdsRef.current = new Set(newNotifications.map((n: AppNotification) => n.id));
       }
 
       setNotifications(newNotifications);
@@ -281,8 +281,8 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
   useEffect(() => {
     if (token) {
       // Request notification permission
-      if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default') {
-        Notification.requestPermission();
+      if (typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'default') {
+        window.Notification.requestPermission();
       }
 
       // Start polling

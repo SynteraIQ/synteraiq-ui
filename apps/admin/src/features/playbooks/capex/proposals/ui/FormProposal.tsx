@@ -539,16 +539,33 @@ export const FormProposal = ({
         }
 
         // Use fiscal year specific available budget (falls back to available_budget/total_available for backward compatibility)
-        // Backend may return values as strings, so parse them
+        // Backend returns fiscal_year_available in ABSOLUTE RUPEES - use as-is, no conversion
         const availableBudgetRaw = selectedProject.fiscal_year_available
             ?? selectedProject.available_budget
             ?? selectedProject.total_available
             ?? 0;
         const availableBudget = typeof availableBudgetRaw === 'string' ? parseFloat(availableBudgetRaw) : availableBudgetRaw;
 
+        // Get reserved amount from project data (in absolute rupees)
+        const reservedAmountRaw = selectedProject.fiscal_year_reserved
+            ?? selectedProject.reserved_amount
+            ?? 0;
+        const reservedAmountAbsolute = typeof reservedAmountRaw === 'string' 
+            ? parseFloat(reservedAmountRaw) 
+            : reservedAmountRaw;
+
+        // formData.amount is in currency units (Lacs)
+        // Convert requested amount to absolute rupees for calculation
         const requestedAmountInLakhs = formData.amount; // User input in lakhs
-        const requestedAmount = requestedAmountInLakhs * 100000; // Convert lakhs to absolute
-        const shortfall = requestedAmount - availableBudget;
+        const requestedAmountAbsolute = requestedAmountInLakhs * 100000; // Convert lakhs to absolute
+        
+        // Calculate shortfall: Requested Amount - Reserved Amount (both in absolute rupees)
+        // Available budget is displayed as-is for informational purposes only
+        const shortfallAbsolute = Math.max(0, requestedAmountAbsolute - reservedAmountAbsolute);
+        
+        // Return all values in absolute rupees for consistent display
+        const requestedAmount = requestedAmountAbsolute;
+        const shortfall = shortfallAbsolute;
 
         if (shortfall > 0) {
             return {
@@ -1302,17 +1319,17 @@ export const FormProposal = ({
                                         Cross-utilization type cannot be changed after submission
                                     </p>
                                 </div>
-                            ) : (
+                            ) : budgetCheck ? (
                                 <BudgetShortfallAlert
-                                    availableBudget={budgetCheck?.availableBudget || 0}
-                                    requestedAmount={budgetCheck?.requestedAmount || formData.amount}
-                                    shortfall={budgetCheck?.shortfall || 0}
+                                    availableBudget={budgetCheck.availableBudget}
+                                    requestedAmount={budgetCheck.requestedAmount}
+                                    shortfall={budgetCheck.shortfall}
                                     crossUtilType={formData.cross_util_type || 'none'}
                                     onCrossUtilTypeChange={(type) => setValue('cross_util_type', type)}
                                     onInternalSelected={() => setShowInternalDialog(true)}
                                     departmentId={formData.department_id}
                                 />
-                            )}
+                            ) : null}
                         </div>
                     )}
 
@@ -1341,30 +1358,27 @@ export const FormProposal = ({
                                             ✓ {formData.cross_util_initiator_selections.length} project(s) selected
                                         </p>
                                         <div className="space-y-1">
-                                            {formData.cross_util_initiator_selections.map((sel: any, idx: number) => (
-                                                <div key={idx} className="flex items-center justify-between text-xs bg-white rounded px-2 py-1.5">
-                                                    <span className="text-blue-900 font-medium">{sel.project_name}</span>
-                                                    <span className="text-blue-700 font-semibold">
-                                                        {new Intl.NumberFormat('en-IN', {
-                                                            style: 'currency',
-                                                            currency: 'INR',
-                                                            notation: 'compact',
-                                                            maximumFractionDigits: 1
-                                                        }).format(sel.amount)}
-                                                    </span>
-                                                </div>
-                                            ))}
+                                            {formData.cross_util_initiator_selections.map((sel: any, idx: number) => {
+                                                // Amount is in currency units (e.g., 1.2 Lacs), format for display
+                                                const displayAmount = typeof sel.amount === 'number' ? sel.amount : parseFloat(sel.amount || '0');
+                                                return (
+                                                    <div key={idx} className="flex items-center justify-between text-xs bg-white rounded px-2 py-1.5">
+                                                        <span className="text-blue-900 font-medium">{sel.project_name}</span>
+                                                        <span className="text-blue-700 font-semibold">
+                                                            ₹{displayAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 })} L
+                                                        </span>
+                                                    </div>
+                                                );
+                                            })}
                                         </div>
                                         <div className="pt-2 border-t border-blue-200">
                                             <div className="flex items-center justify-between text-sm">
                                                 <span className="text-blue-800 font-medium">Total:</span>
                                                 <span className="text-blue-900 font-bold">
-                                                    {new Intl.NumberFormat('en-IN', {
-                                                        style: 'currency',
-                                                        currency: 'INR',
-                                                        notation: 'compact',
-                                                        maximumFractionDigits: 1
-                                                    }).format(formData.cross_util_initiator_selections.reduce((sum: number, s: any) => sum + s.amount, 0))}
+                                                    ₹{formData.cross_util_initiator_selections.reduce((sum: number, s: any) => {
+                                                        const amount = typeof s.amount === 'number' ? s.amount : parseFloat(s.amount || '0');
+                                                        return sum + amount;
+                                                    }, 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })} L
                                                 </span>
                                             </div>
                                         </div>

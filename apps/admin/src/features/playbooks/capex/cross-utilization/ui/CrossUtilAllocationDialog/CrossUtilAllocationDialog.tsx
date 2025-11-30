@@ -101,20 +101,27 @@ export const CrossUtilAllocationDialog = ({
 
   const requireExact = requireExactMatch ?? mode === 'initiator';
 
+  // Convert requiredAmount from absolute to currency units for internal calculations
+  const requiredAmountInCurrency = useMemo(() => requiredAmount / unitMultiplier, [requiredAmount, unitMultiplier]);
+
   useEffect(() => {
     if (isOpen) {
       setComment('');
       const map = new Map<string, CrossUtilSelection>();
       initialSelections.forEach((selection) => {
-        map.set(selection.project_id, { ...selection, is_initiator_selection: true });
+        // Convert initial selections from absolute to currency units if needed
+        // If amount is very large (> 1000), assume it's absolute and convert
+        const amountInCurrency = selection.amount > 1000 ? selection.amount / unitMultiplier : selection.amount;
+        map.set(selection.project_id, { ...selection, amount: amountInCurrency, is_initiator_selection: true });
       });
       setSelections(map);
     }
-  }, [isOpen, initialSelections]);
+  }, [isOpen, initialSelections, unitMultiplier]);
 
   const selectionList = useMemo(() => Array.from(selections.values()), [selections]);
+  // All amounts are now in currency units
   const totalSelected = selectionList.reduce((sum, sel) => sum + (sel.amount || 0), 0);
-  const remaining = requiredAmount - totalSelected;
+  const remaining = requiredAmountInCurrency - totalSelected;
   const isExactMatch = Math.abs(remaining) < 0.01;
 
   // Validation logic:
@@ -124,7 +131,7 @@ export const CrossUtilAllocationDialog = ({
   const isValid = mode === 'hod'
     ? true // HOD can always approve, allocation is optional
     : selectionList.length > 0 &&
-      (requireExact ? isExactMatch : totalSelected <= requiredAmount + 0.001);
+      (requireExact ? isExactMatch : totalSelected <= requiredAmountInCurrency + 0.001);
 
   // Separate initiator selections from HOD additions
   const initiatorSelections = useMemo(
@@ -170,21 +177,24 @@ export const CrossUtilAllocationDialog = ({
       return;
     }
 
-    const remainingNeed = Math.max(requiredAmount - totalSelected, 0);
+    // Convert project.total_available from absolute to currency units
+    const projectAvailableInCurrency = (project.total_available ?? 0) / unitMultiplier;
+    const remainingNeed = Math.max(requiredAmountInCurrency - totalSelected, 0);
     const suggested =
       remainingNeed > 0
-        ? Math.min(project.total_available ?? remainingNeed, remainingNeed)
-        : project.total_available ?? 0;
+        ? Math.min(projectAvailableInCurrency, remainingNeed)
+        : projectAvailableInCurrency;
 
     newMap.set(project.id, {
       project_id: project.id,
       project_name: project.name,
-      amount: suggested,
+      amount: suggested, // Store in currency units
     });
     setSelections(newMap);
   };
 
   const handleAmountChange = (projectId: string, amount: number) => {
+    // Amount is already in currency units from input field
     const safeAmount = Number.isNaN(amount) ? 0 : amount;
     setSelections((prev) => {
       if (!prev.has(projectId)) {
@@ -192,7 +202,7 @@ export const CrossUtilAllocationDialog = ({
       }
       const updated = new Map(prev);
       const current = updated.get(projectId)!;
-      updated.set(projectId, { ...current, amount: safeAmount });
+      updated.set(projectId, { ...current, amount: safeAmount }); // Store in currency units
       return updated;
     });
   };
@@ -237,7 +247,17 @@ export const CrossUtilAllocationDialog = ({
       ? 'Approve & Allocate (Full)'
       : 'Approve & Allocate');
 
-  const formatDisplay = (absValue: number) =>
+  // Format currency unit value for display
+  const formatDisplay = (currencyValue: number) =>
+    formatCrossUtilAmount({
+      displayValue: currencyValue,
+      unit: normalizedCurrencyUnit,
+      currencySymbol,
+      maximumFractionDigits: 2,
+    });
+  
+  // Format absolute value for display (used for requiredAmount which comes in absolute)
+  const formatDisplayAbsolute = (absValue: number) =>
     formatCrossUtilAmount({
       absValue,
       unit: normalizedCurrencyUnit,
@@ -245,19 +265,12 @@ export const CrossUtilAllocationDialog = ({
       maximumFractionDigits: 2,
     });
 
-  const toDisplayAmount = (absValue?: number) => {
-    if (absValue === undefined || absValue === null) {
+  // Amounts are now stored in currency units, so no conversion needed for display
+  const toDisplayAmount = (currencyValue?: number) => {
+    if (currencyValue === undefined || currencyValue === null) {
       return '';
     }
-    const displayValue = absValue / unitMultiplier;
-    return Number.isFinite(displayValue) ? displayValue.toString() : '';
-  };
-
-  const toAbsoluteAmount = (displayValue?: number) => {
-    if (displayValue === undefined || displayValue === null) {
-      return 0;
-    }
-    return displayValue * unitMultiplier;
+    return Number.isFinite(currencyValue) ? currencyValue.toString() : '';
   };
 
   return (
@@ -273,7 +286,7 @@ export const CrossUtilAllocationDialog = ({
           <div className="bg-blue-50/50 border border-blue-200 p-4 rounded-md space-y-2 text-sm">
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Required Amount:</span>
-              <span className="text-lg font-semibold text-blue-700">{formatDisplay(requiredAmount)}</span>
+              <span className="text-lg font-semibold text-blue-700">{formatDisplayAbsolute(requiredAmount)}</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Selected:</span>
@@ -351,7 +364,7 @@ export const CrossUtilAllocationDialog = ({
                           step="0.01"
                           value={toDisplayAmount(selection.amount)}
                           onChange={(e) =>
-                            handleAmountChange(selection.project_id, toAbsoluteAmount(parseFloat(e.target.value) || 0))
+                            handleAmountChange(selection.project_id, parseFloat(e.target.value) || 0)
                           }
                           className="w-24 h-8 text-right text-sm font-semibold"
                         />
@@ -395,7 +408,7 @@ export const CrossUtilAllocationDialog = ({
                           step="0.01"
                           value={toDisplayAmount(selection.amount)}
                           onChange={(e) =>
-                            handleAmountChange(selection.project_id, toAbsoluteAmount(parseFloat(e.target.value) || 0))
+                            handleAmountChange(selection.project_id, parseFloat(e.target.value) || 0)
                           }
                           className="w-24 h-8 text-right text-sm font-semibold"
                         />
@@ -438,7 +451,7 @@ export const CrossUtilAllocationDialog = ({
             </Alert>
           )}
 
-          {totalSelected > requiredAmount && (
+          {totalSelected > requiredAmountInCurrency && (
             <Alert className="border-amber-200 bg-amber-50">
               <AlertCircle className="h-4 w-4 text-amber-600" />
               <AlertDescription className="text-xs text-amber-800">
@@ -504,7 +517,7 @@ export const CrossUtilAllocationDialog = ({
                             {project.project_no && <span>{project.project_no}</span>}
                             {(project.total_available_display || project.total_available) && (
                               <span className="font-medium text-green-700">
-                                Available: {project.total_available_display || formatDisplay(project.total_available || 0)}
+                                Available: {project.total_available_display || formatDisplayAbsolute(project.total_available || 0)}
                               </span>
                             )}
                           </div>

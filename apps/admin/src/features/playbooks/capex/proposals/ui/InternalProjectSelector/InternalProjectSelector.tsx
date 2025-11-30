@@ -5,12 +5,13 @@
  * Shows projects with available budget > 0.
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, Checkbox, Input, Label, Alert, AlertDescription } from '@synteraiq/design-system';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { useFetchProjectsWithBudget } from '../../api/useFetchProjectsWithBudget';
-import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
+import { useCurrencySymbol, useCurrencyUnit } from '@/src/features/platform/account/hooks/useAccountSettings';
+import { getUnitMultiplier, normalizeDisplayUnit, getDisplayUnitSuffix } from '@/src/features/playbooks/capex/cross-utilization/utils/amount-utils';
 
 export interface ProjectSelection {
   project_id: string;
@@ -49,6 +50,13 @@ export const InternalProjectSelector = ({
   const playbookSlug = (params?.playbookSlug as string) || 'capex';
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
   const currencySymbol = useCurrencySymbol();
+  const accountCurrencyUnit = useCurrencyUnit();
+  const normalizedCurrencyUnit = normalizeDisplayUnit(accountCurrencyUnit);
+  const unitMultiplier = getUnitMultiplier(normalizedCurrencyUnit);
+  const displayUnitSuffix = getDisplayUnitSuffix(normalizedCurrencyUnit);
+
+  // Convert requiredAmount from absolute to currency units
+  const requiredAmountInCurrency = useMemo(() => requiredAmount / unitMultiplier, [requiredAmount, unitMultiplier]);
 
   const { data: projects, isLoading } = useFetchProjectsWithBudget({
     playbookSlug,
@@ -58,22 +66,29 @@ export const InternalProjectSelector = ({
     enabled: !!departmentId && !!fiscalYear
   });
 
-  const [localSelections, setLocalSelections] = useState<Map<string, ProjectSelection>>(
-    new Map(selections.map(s => [s.project_id, s]))
-  );
+  const [localSelections, setLocalSelections] = useState<Map<string, ProjectSelection>>(() => {
+    // Convert initial selections from absolute to currency units if needed
+    const map = new Map<string, ProjectSelection>();
+    selections.forEach((selection) => {
+      // If amount is very large (> 1000), assume it's absolute and convert
+      const amountInCurrency = selection.amount > 1000 ? selection.amount / unitMultiplier : selection.amount;
+      map.set(selection.project_id, { ...selection, amount: amountInCurrency });
+    });
+    return map;
+  });
 
-  // Calculate total selected
+  // Calculate total selected (all amounts in currency units)
   const totalSelected = Array.from(localSelections.values())
-    .reduce((sum, sel) => sum + sel.amount, 0);
+    .reduce((sum, sel) => sum + (sel.amount || 0), 0);
 
-  const isValid = Math.abs(totalSelected - requiredAmount) < 0.01; // Allow small floating point difference
-  const isPartial = allowPartialSelection && totalSelected > 0 && totalSelected < requiredAmount;
+  const isValid = Math.abs(totalSelected - requiredAmountInCurrency) < 0.01; // Allow small floating point difference
+  const isPartial = allowPartialSelection && totalSelected > 0 && totalSelected < requiredAmountInCurrency;
   const isReadOnly = mode === 'readonly';
 
   // Update parent when selections change
   useEffect(() => {
     onChange(Array.from(localSelections.values()));
-  }, [localSelections]);
+  }, [localSelections, onChange]);
 
   const handleToggleProject = (projectId: string, projectName: string, totalAvailable: number) => {
     const newSelections = new Map(localSelections);
@@ -82,14 +97,15 @@ export const InternalProjectSelector = ({
       // Deselect
       newSelections.delete(projectId);
     } else {
-      // Select with suggested amount (min of available or remaining needed)
-      const remainingNeeded = requiredAmount - totalSelected;
-      const suggestedAmount = Math.min(totalAvailable, remainingNeeded);
+      // Convert totalAvailable from absolute to currency units
+      const totalAvailableInCurrency = totalAvailable / unitMultiplier;
+      const remainingNeeded = requiredAmountInCurrency - totalSelected;
+      const suggestedAmount = Math.min(totalAvailableInCurrency, remainingNeeded);
 
       newSelections.set(projectId, {
         project_id: projectId,
         project_name: projectName,
-        amount: suggestedAmount
+        amount: suggestedAmount // Store in currency units
       });
     }
 
@@ -109,15 +125,9 @@ export const InternalProjectSelector = ({
     }
   };
 
-  // Preview formatter for user input only (amounts are absolute values)
-  // NOT for stored/calculated values - those come from backend
-  const previewAmount = (amount: number): string => {
-    return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR',
-      notation: 'compact',
-      maximumFractionDigits: 2
-    }).format(amount);
+  // Format currency unit amount for display
+  const formatAmount = (currencyValue: number): string => {
+    return `${currencySymbol}${currencyValue.toLocaleString('en-IN', { maximumFractionDigits: 2 })}${displayUnitSuffix}`;
   };
 
   if (isLoading) {
@@ -162,7 +172,7 @@ export const InternalProjectSelector = ({
           </div>
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">
-              Total: {previewAmount(totalSelected)} / {previewAmount(requiredAmount)}
+              Total: {formatAmount(totalSelected)} / {formatAmount(requiredAmountInCurrency)}
             </span>
             {isValid ? (
               <CheckCircle2 className="h-4 w-4 text-green-600" />
@@ -221,13 +231,13 @@ export const InternalProjectSelector = ({
                         type="number"
                         value={selection?.amount || 0}
                         onChange={(e) => handleAmountChange(project.id, parseFloat(e.target.value) || 0)}
-                        max={project.total_available}
+                        max={project.total_available ? project.total_available / unitMultiplier : undefined}
                         disabled={isReadOnly}
                         className="h-8 w-32 text-sm"
                         placeholder="Amount"
                       />
                       <span className="text-xs text-muted-foreground">
-                        (max: {project.total_available_display || `${currencySymbol}0`})
+                        (max: {project.total_available_display || formatAmount((project.total_available || 0) / unitMultiplier)})
                       </span>
                     </div>
                   )}
@@ -242,12 +252,12 @@ export const InternalProjectSelector = ({
             <AlertDescription className="text-xs">
               {isPartial && showPartialWarning ? (
                 <>
-                  ⚠️ Partial allocation - Remaining {previewAmount(requiredAmount - totalSelected)} will be routed to SPG
+                  ⚠️ Partial allocation - Remaining {formatAmount(requiredAmountInCurrency - totalSelected)} will be routed to SPG
                 </>
-              ) : totalSelected < requiredAmount ? (
-                <>Still need {previewAmount(requiredAmount - totalSelected)} more</>
+              ) : totalSelected < requiredAmountInCurrency ? (
+                <>Still need {formatAmount(requiredAmountInCurrency - totalSelected)} more</>
               ) : (
-                <>Selected {previewAmount(totalSelected - requiredAmount)} too much</>
+                <>Selected {formatAmount(totalSelected - requiredAmountInCurrency)} too much</>
               )}
             </AlertDescription>
           </Alert>

@@ -1,13 +1,13 @@
 /**
  * Notification Context Provider
- * 
- * Manages WebSocket connection for real-time notifications and provides
+ *
+ * Manages polling-based notification fetching and provides
  * notification state management across the application.
  */
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { env } from '@/src/features/platform/common/config/env';
 
-export interface Notification {
+export interface AppNotification {
   id: string;
   type: 'info' | 'success' | 'warning' | 'error' | 'approval_request' | 'task_assigned';
   title: string;
@@ -24,7 +24,7 @@ export interface Notification {
 // Polling-based notification system - no WebSocket needed
 
 interface NotificationContextType {
-  notifications: Notification[];
+  notifications: AppNotification[];
   unreadCount: number;
   isPolling: boolean;
   isLoading: boolean;
@@ -54,7 +54,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
   token,
   pollingInterval = 60000 // 60 seconds (1 minute) - reduced from 10s for better performance
 }) => {
-  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isPolling, setIsPolling] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -65,7 +65,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
   const previousNotificationIdsRef = useRef<Set<string>>(new Set());
 
   // Check for new notifications and show browser notification
-  const checkForNewNotifications = useCallback((newNotifications: Notification[]) => {
+  const checkForNewNotifications = useCallback((newNotifications: AppNotification[]) => {
     const newIds = new Set(newNotifications.map(n => n.id));
     const previousIds = previousNotificationIdsRef.current;
     
@@ -74,13 +74,13 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
       n => !previousIds.has(n.id) && !n.read
     );
     
-    // Show browser notification for new notifications
-    if (brandNewNotifications.length > 0 && Notification.permission === 'granted') {
-      brandNewNotifications.forEach(notification => {
-        new Notification(notification.title, {
-          body: notification.message,
+    // Show browser notification for new notifications (use window.Notification to avoid shadowing)
+    if (brandNewNotifications.length > 0 && typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'granted') {
+      brandNewNotifications.forEach(appNotification => {
+        new window.Notification(appNotification.title, {
+          body: appNotification.message,
           icon: '/favicon.ico',
-          tag: notification.id,
+          tag: appNotification.id,
         });
       });
     }
@@ -90,19 +90,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
   }, []);
 
   // Fetch notifications from API
-  // DISABLED: Notifications feature not currently supported
   const fetchNotifications = useCallback(async (silent = false) => {
-    // Early return - notifications feature disabled
-    if (!silent) {
-      setIsLoading(false);
-    }
-    // Clear any existing notifications
-    setNotifications([]);
-    setUnreadCount(0);
-    return;
-
-    // Below code is disabled - kept for reference when re-enabling notifications
-    /*
     if (!token) return;
 
     if (!silent) {
@@ -120,7 +108,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
 
       // Handle authentication errors - session expired
       if (response.status === 401 || response.status === 403) {
-        console.log('[Polling] ⛔ Session expired - stopping notification polling');
+        console.log('[Polling] Session expired - stopping notification polling');
         // Stop polling immediately
         if (pollingIntervalRef.current) {
           clearInterval(pollingIntervalRef.current);
@@ -145,52 +133,121 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
         checkForNewNotifications(newNotifications);
       } else {
         // First load - just store the IDs
-        previousNotificationIdsRef.current = new Set(newNotifications.map((n: Notification) => n.id));
+        previousNotificationIdsRef.current = new Set(newNotifications.map((n: AppNotification) => n.id));
       }
 
       setNotifications(newNotifications);
       setUnreadCount(data.unread_count || 0);
       setLastChecked(new Date());
-
-      console.log(`[Polling] ✅ Fetched ${newNotifications.length} notifications, ${data.unread_count} unread`);
     } catch (err) {
-      console.error('[Polling] ❌ Error fetching notifications:', err);
+      console.error('[Polling] Error fetching notifications:', err);
       setError(err instanceof Error ? err.message : 'Failed to fetch notifications');
     } finally {
       if (!silent) {
         setIsLoading(false);
       }
     }
-    */
   }, [apiUrl, token, checkForNewNotifications]);
 
   // Mark notification as read
-  // DISABLED: Notifications feature not currently supported
   const markAsRead = useCallback(async (notificationId: string) => {
-    // Notifications disabled - no-op
-    return;
-  }, []);
+    if (!token) return;
+
+    try {
+      const response = await fetch(`${apiUrl}/mark-read`, {
+        method: 'PATCH',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ notification_ids: [notificationId] }),
+      });
+
+      if (response.ok) {
+        setNotifications((prev) =>
+          prev.map((n) =>
+            n.id === notificationId ? { ...n, read: true, read_at: new Date().toISOString() } : n
+          )
+        );
+        setUnreadCount((prev) => Math.max(0, prev - 1));
+      }
+    } catch (err) {
+      console.error('Failed to mark notification as read:', err);
+    }
+  }, [apiUrl, token]);
 
   // Mark all as read
-  // DISABLED: Notifications feature not currently supported
   const markAllAsRead = useCallback(async () => {
-    // Notifications disabled - no-op
-    return;
-  }, []);
+    if (!token) return;
+
+    try {
+      const response = await fetch(`${apiUrl}/mark-read`, {
+        method: 'PATCH',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ mark_all: true }),
+      });
+
+      if (response.ok) {
+        setNotifications((prev) =>
+          prev.map((n) => ({ ...n, read: true, read_at: new Date().toISOString() }))
+        );
+        setUnreadCount(0);
+      }
+    } catch (err) {
+      console.error('Failed to mark all notifications as read:', err);
+    }
+  }, [apiUrl, token]);
 
   // Delete notification
-  // DISABLED: Notifications feature not currently supported
   const deleteNotification = useCallback(async (notificationId: string) => {
-    // Notifications disabled - no-op
-    return;
-  }, []);
+    if (!token) return;
+
+    try {
+      const response = await fetch(`${apiUrl}/`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ notification_ids: [notificationId] }),
+      });
+
+      if (response.ok) {
+        const notification = notifications.find((n) => n.id === notificationId);
+        setNotifications((prev) => prev.filter((n) => n.id !== notificationId));
+        if (notification && !notification.read) {
+          setUnreadCount((prev) => Math.max(0, prev - 1));
+        }
+      }
+    } catch (err) {
+      console.error('Failed to delete notification:', err);
+    }
+  }, [apiUrl, token, notifications]);
 
   // Delete all read notifications
-  // DISABLED: Notifications feature not currently supported
   const deleteAllRead = useCallback(async () => {
-    // Notifications disabled - no-op
-    return;
-  }, []);
+    if (!token) return;
+
+    try {
+      const response = await fetch(`${apiUrl}/`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ delete_all_read: true }),
+      });
+
+      if (response.ok) {
+        setNotifications((prev) => prev.filter((n) => !n.read));
+      }
+    } catch (err) {
+      console.error('Failed to delete all read notifications:', err);
+    }
+  }, [apiUrl, token]);
 
   // Start polling
   const startPolling = useCallback(() => {
@@ -221,28 +278,21 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
   }, []);
 
   // Initialize polling
-  // DISABLED: Notifications feature not currently supported
   useEffect(() => {
-    // Disabled - notifications not supported
-    // Polling disabled to prevent API calls
-    /*
     if (token) {
       // Request notification permission
-      if (Notification.permission === 'default') {
-        Notification.requestPermission().then(permission => {
-          console.log('[Polling] Browser notification permission:', permission);
-        });
+      if (typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'default') {
+        window.Notification.requestPermission();
       }
-      
+
       // Start polling
       startPolling();
     }
-    
+
     return () => {
       // Cleanup on unmount
       stopPolling();
     };
-    */
   }, [token, startPolling, stopPolling]);
 
   const value: NotificationContextType = {

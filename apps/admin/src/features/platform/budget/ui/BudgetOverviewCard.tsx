@@ -69,11 +69,11 @@ export function BudgetOverviewCard({ data, className, compact = false }: BudgetO
           <div className="grid grid-cols-2 gap-3">
             <div>
               <p className="text-xs text-muted-foreground">Total</p>
-              <p className="font-semibold">{data.total_budget_display || formatCurrency(data.total_budget || 0)}</p>
+              <p className="font-semibold">{data.total_budget_display || '—'}</p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Available</p>
-              <p className="font-semibold text-green-600">{data.available_display || formatCurrency(data.available || 0)}</p>
+              <p className="font-semibold text-green-600">{data.available_display || '—'}</p>
             </div>
           </div>
 
@@ -117,11 +117,11 @@ export function BudgetOverviewCard({ data, className, compact = false }: BudgetO
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="space-y-1">
             <p className="text-xs text-muted-foreground">Total Budget</p>
-            <p className="text-xl font-bold">{data.total_budget_display || formatCurrency(data.total_budget || 0)}</p>
+            <p className="text-xl font-bold">{data.total_budget_display || '—'}</p>
           </div>
           <div className="space-y-1">
             <p className="text-xs text-muted-foreground">Allocated</p>
-            <p className="text-xl font-bold">{data.allocated_display || formatCurrency(data.allocated || 0)}</p>
+            <p className="text-xl font-bold">{data.allocated_display || '—'}</p>
             {data.allocated && data.total_budget ? (
               <p className="text-xs text-muted-foreground">
                 {((data.allocated / data.total_budget) * 100).toFixed(1)}% of total
@@ -130,7 +130,7 @@ export function BudgetOverviewCard({ data, className, compact = false }: BudgetO
           </div>
           <div className="space-y-1">
             <p className="text-xs text-muted-foreground">Spent</p>
-            <p className="text-xl font-bold text-orange-600">{data.spent_display || formatCurrency(data.spent || 0)}</p>
+            <p className="text-xl font-bold text-orange-600">{data.spent_display || '—'}</p>
             {data.spending_rate !== undefined && (
               <p className="text-xs text-muted-foreground">
                 {data.spending_rate}% spent
@@ -139,7 +139,7 @@ export function BudgetOverviewCard({ data, className, compact = false }: BudgetO
           </div>
           <div className="space-y-1">
             <p className="text-xs text-muted-foreground">Available</p>
-            <p className="text-xl font-bold text-green-600">{data.available_display || formatCurrency(data.available || 0)}</p>
+            <p className="text-xl font-bold text-green-600">{data.available_display || '—'}</p>
             {data.available && data.total_budget ? (
               <p className="text-xs text-muted-foreground">
                 {((data.available / data.total_budget) * 100).toFixed(1)}% remaining

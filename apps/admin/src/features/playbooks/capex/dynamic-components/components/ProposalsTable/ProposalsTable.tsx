@@ -42,39 +42,8 @@ const statusVariantFallbackMap: Record<string, BadgeVariant> = {
     cancelled: 'destructive',
 };
 
-const currencyFormatter = new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 2,
-});
-
-function formatAmount(amount: ProposalRecord['amount']): string {
-    if (amount == null) {
-        return '';
-    }
-
-    if (typeof amount === 'number') {
-        return currencyFormatter.format(amount);
-    }
-
-    const numericValue = Number(amount);
-    if (!Number.isNaN(numericValue)) {
-        return currencyFormatter.format(numericValue);
-    }
-
-    return String(amount);
-}
-
 function resolveAmountDisplay(row: ProposalRecord): string {
-    return (
-        row.amount_display ??
-        row.amountDisplay ??
-        row.amount_display_full ??
-        row.total_cost_display ??
-        row.budgetDisplay ??
-        formatAmount(row.amount) ??
-        '—'
-    );
+    return row.amount_display || '—';
 }
 
 function resolveStatusText(row: ProposalRecord): string {

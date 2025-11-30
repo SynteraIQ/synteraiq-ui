@@ -1,6 +1,5 @@
 import { memo } from 'react';
 import { cn } from '@synteraiq/design-system';
-import { formatCurrency } from '@/src/features/platform/common/utils/format';
 import {
   Card,
   CardContent,
@@ -52,7 +51,7 @@ export const CategoryDistributionChart = memo(function CategoryDistributionChart
   className,
 }: CategoryDistributionChartProps) {
   const categories = data ?? [];
-  const totalDisplay = total_budget_display || formatCurrency(total_budget ?? 0);
+  const totalDisplay = total_budget_display || '—';
   const segments = calculateSegments(categories);
 
   if (!categories.length) {
@@ -142,13 +141,13 @@ function CategoryRow({ category, color }: CategoryRowProps) {
         <div className="flex flex-col">
           <span className="text-sm font-medium">{category.category}</span>
           <span className="text-xs text-muted-foreground">
-            {category.total_budget_display || formatCurrency(category.total_budget ?? 0)}
+            {category.total_budget_display || '—'}
           </span>
         </div>
         <div className="flex flex-col items-end">
           <span className="text-sm font-semibold">{percentage.toFixed(1)}%</span>
           <span className="text-xs text-muted-foreground">
-            Allocated: {category.allocated_display || formatCurrency(category.allocated ?? 0)}
+            Allocated: {category.allocated_display || '—'}
           </span>
         </div>
       </div>

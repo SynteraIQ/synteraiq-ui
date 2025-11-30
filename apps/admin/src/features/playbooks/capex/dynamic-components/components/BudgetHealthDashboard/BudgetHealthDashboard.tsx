@@ -1,6 +1,5 @@
 import { memo } from 'react';
 import { cn } from '@synteraiq/design-system';
-import { formatCurrency } from '@/src/features/platform/common/utils/format';
 import {
   Card,
   CardContent,
@@ -53,10 +52,10 @@ export const BudgetHealthDashboard = memo(function BudgetHealthDashboard({
   className,
 }: BudgetHealthDashboardProps) {
   const displayValues = {
-    totalBudget: status?.total_budget_display || formatCurrency(status?.total_budget ?? 0),
-    allocated: status?.allocated_display || formatCurrency(status?.allocated ?? 0),
-    reserved: status?.reserved_display || formatCurrency(status?.reserved ?? 0),
-    available: status?.available_display || formatCurrency(status?.available ?? 0),
+    totalBudget: status?.total_budget_display || '—',
+    allocated: status?.allocated_display || '—',
+    reserved: status?.reserved_display || '—',
+    available: status?.available_display || '—',
   };
 
   const scoreColor = health_score >= 80

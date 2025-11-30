@@ -1,6 +1,5 @@
 import { memo } from 'react';
 import { cn } from '@synteraiq/design-system';
-import { formatCurrency } from '@/src/features/platform/common/utils/format';
 import {
   Card,
   CardContent,
@@ -109,20 +108,20 @@ export const FiscalYearComparison = memo(function FiscalYearComparison({
               <div>
                 <span className="text-muted-foreground">Total Budget: </span>
                 <span className="font-semibold">
-                  {totals.total_budget_display || formatCurrency(totals.total_budget)}
+                  {totals.total_budget_display || '—'}
                 </span>
               </div>
               <div>
                 <span className="text-muted-foreground">Total Allocated: </span>
                 <span className="font-semibold">
-                  {totals.allocated_display || formatCurrency(totals.allocated)}
+                  {totals.allocated_display || '—'}
                 </span>
               </div>
               {totals.reserved !== undefined && (
                 <div>
                   <span className="text-muted-foreground">Total Reserved: </span>
                   <span className="font-semibold">
-                    {totals.reserved_display || formatCurrency(totals.reserved)}
+                    {totals.reserved_display || '—'}
                   </span>
                 </div>
               )}
@@ -130,7 +129,7 @@ export const FiscalYearComparison = memo(function FiscalYearComparison({
                 <div>
                   <span className="text-muted-foreground">Total Available: </span>
                   <span className="font-semibold">
-                    {totals.available_display || formatCurrency(totals.available)}
+                    {totals.available_display || '—'}
                   </span>
                 </div>
               )}
@@ -165,7 +164,7 @@ function FiscalYearBar({ year, maxBudget }: FiscalYearBarProps) {
             FY{year.fiscal_year}
           </Badge>
           <span className="text-sm font-medium">
-            {year.total_budget_display || formatCurrency(year.total_budget ?? 0)}
+            {year.total_budget_display || '—'}
           </span>
         </div>
         <div className="flex items-center gap-4 text-sm text-muted-foreground">
@@ -193,7 +192,7 @@ function FiscalYearBar({ year, maxBudget }: FiscalYearBarProps) {
         />
         <div className="absolute inset-0 flex items-center px-3">
           <span className="text-xs font-medium">
-            Allocated: {year.allocated_display || formatCurrency(year.allocated ?? 0)}
+            Allocated: {year.allocated_display || '—'}
           </span>
         </div>
       </div>

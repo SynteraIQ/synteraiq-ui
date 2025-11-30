@@ -8,7 +8,6 @@ import React, { useState, useMemo, useCallback } from "react";
 import { ProposalBadge } from "../ProposalBadge";
 import { toast } from "sonner";
 import { useMutateDeleteProposal } from "../../api/useMutateDeleteProposal";
-import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 import { AttachmentIconDropdown } from "../AttachmentIconDropdown/AttachmentIconDropdown";
 import { downloadProposalAttachments } from '@/src/features/playbooks/capex/proposals/utils/proposal-download-utils';
 import { useProposalIQ } from '@/src/features/playbooks/capex/providers/ProposalIQContext';
@@ -36,7 +35,6 @@ export function ProposalsList({
   additionalActions
 }: ProposalsListProps) {
 
-  const currencySymbol = useCurrencySymbol();
   const router = useRouter();
   const params = useParams();
   const { sendMessage, setIsOpen, setIsFloating } = useChat();
@@ -130,25 +128,6 @@ export function ProposalsList({
     }
   };
 
-  const formatAmountWithUnit = useCallback(
-    (
-      value?: number | null,
-      unit?: string | null,
-      fallback?: string
-    ) => {
-      if (value === undefined || value === null) {
-        return fallback ?? "—";
-      }
-      const normalized = (unit || "LACS").toUpperCase();
-      const suffix = normalized.startsWith("CR") ? "Cr" : "L";
-      return `${currencySymbol}${value.toLocaleString("en-IN", {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 2,
-      })} ${suffix}`;
-    },
-    [currencySymbol]
-  );
-
   const columns: LinearTableColumn<Proposal>[] = [
     {
       key: 'name',
@@ -170,11 +149,7 @@ export function ProposalsList({
       label: 'Amount',
       render: (proposal: Proposal) => (
         <span className="text-sm font-medium text-foreground">
-          {formatAmountWithUnit(
-            proposal.amount_display_value,
-            proposal.amount_currency_unit,
-            proposal.amount_display || proposal.amountDisplay || proposal.budgetDisplay || `${currencySymbol}0`
-          )}
+          {proposal.amount_display || '—'}
         </span>
       )
     },

@@ -1,6 +1,5 @@
 import { memo, useMemo } from 'react';
 
-import { formatCurrency } from '@/src/features/platform/common/utils/format';
 import {
   Table,
   TableBody,
@@ -36,10 +35,10 @@ export const DepartmentBudgetSummary = memo(function DepartmentBudgetSummary({
       return null;
     }
     return {
-      totalBudget: totals.total_budget_display || (totals.total_budget ? formatCurrency(totals.total_budget) : undefined),
-      totalAllocated: totals.total_allocated_display || (totals.total_allocated ? formatCurrency(totals.total_allocated) : undefined),
-      totalReserved: totals.total_reserved_display || (totals.total_reserved ? formatCurrency(totals.total_reserved) : undefined),
-      totalAvailable: totals.total_available_display || (totals.total_available ? formatCurrency(totals.total_available) : undefined),
+      totalBudget: totals.total_budget_display,
+      totalAllocated: totals.total_allocated_display,
+      totalReserved: totals.total_reserved_display,
+      totalAvailable: totals.total_available_display,
     };
   }, [totals]);
 
@@ -108,10 +107,10 @@ export const DepartmentBudgetSummary = memo(function DepartmentBudgetSummary({
           {sortedRows.map((row) => (
             <TableRow key={row.department_name}>
               <TableCell className="font-medium">{row.department_name}</TableCell>
-              <TableCell>{row.total_budget_display ?? formatCurrency(row.total_budget)}</TableCell>
-              <TableCell>{row.allocated_display ?? formatCurrency(row.allocated_amount)}</TableCell>
-              <TableCell>{row.reserved_display ?? formatCurrency(row.reserved)}</TableCell>
-              <TableCell>{row.available_display ?? formatCurrency(row.available_budget)}</TableCell>
+              <TableCell>{row.total_budget_display || '—'}</TableCell>
+              <TableCell>{row.allocated_display || '—'}</TableCell>
+              <TableCell>{row.reserved_display || '—'}</TableCell>
+              <TableCell>{row.available_display || '—'}</TableCell>
               <TableCell className="text-right text-muted-foreground">{row.allocation_count}</TableCell>
               {enableRowChat && (
                 <TableCell className="text-right">

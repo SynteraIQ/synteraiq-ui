@@ -13,8 +13,6 @@ import { Check, X, Pause, FileText, Info, Paperclip } from 'lucide-react';
 import { downloadProposalAttachments } from '@/src/features/playbooks/capex/proposals/utils/proposal-download-utils';
 import { useRouter, useSearchParams, useParams } from 'next/navigation';
 import React, { useState, useMemo, useCallback } from 'react';
-import { useCurrencySymbol } from "@/src/features/platform/account/hooks/useAccountSettings";
-
 interface ApprovalsListProps {
   approvals?: Approval[];
   selectedApproval: Approval | null;
@@ -57,26 +55,6 @@ export function ApprovalsList({
   const params = useParams();
   const searchParams = useSearchParams();
   const { WithPermissions, hasPermissions } = usePermissions();
-  const currencySymbol = useCurrencySymbol();
-
-  const formatAmountWithUnit = useCallback(
-    (
-      value?: number | null,
-      unit?: string | null,
-      fallback?: string
-    ) => {
-      if (value === undefined || value === null) {
-        return fallback ?? "—";
-      }
-      const normalized = (unit || "LACS").toUpperCase();
-      const suffix = normalized.startsWith("CR") ? "Cr" : "L";
-      return `${currencySymbol}${value.toLocaleString("en-IN", {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 2,
-      })} ${suffix}`;
-    },
-    [currencySymbol]
-  );
 
   // Extract route params
   const slug = params?.slug as string;
@@ -113,11 +91,7 @@ export function ApprovalsList({
       label: 'Amount',
       render: (approval: Approval) => (
         <span className="text-sm font-medium text-foreground">
-          {formatAmountWithUnit(
-            approval.amount_display_value,
-            approval.amount_currency_unit,
-            approval.amount_display
-          )}
+          {approval.amount_display || '—'}
         </span>
       )
     },

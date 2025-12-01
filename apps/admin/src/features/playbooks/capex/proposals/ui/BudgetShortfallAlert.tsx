@@ -10,8 +10,11 @@ import { AlertCircle, ArrowRightLeft } from 'lucide-react';
 
 interface BudgetShortfallAlertProps {
   availableBudget: number;
+  availableBudgetDisplay?: string; // Backend-formatted display value
   requestedAmount: number;
+  requestedAmountDisplay?: string; // Backend-formatted display value
   shortfall: number;
+  shortfallDisplay?: string; // Backend-formatted display value
   crossUtilType: 'none' | 'internal' | 'external';
   onCrossUtilTypeChange: (type: 'none' | 'internal' | 'external') => void;
   onInternalSelected?: () => void; // Callback to open dialog
@@ -20,21 +23,19 @@ interface BudgetShortfallAlertProps {
 
 export const BudgetShortfallAlert = ({
   availableBudget,
+  availableBudgetDisplay,
   requestedAmount,
+  requestedAmountDisplay,
   shortfall,
+  shortfallDisplay,
   crossUtilType,
   onCrossUtilTypeChange,
   onInternalSelected,
   departmentId,
 }: BudgetShortfallAlertProps) => {
-  // Preview formatter for absolute values (backend provides absolute amounts)
-  const previewAmount = (amount: number): string => {
-    return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR',
-      notation: 'compact',
-      maximumFractionDigits: 2
-    }).format(amount);
+  // Use backend display values directly - no UI formatting
+  const getDisplayValue = (value: number, display?: string): string => {
+    return display || `${value}`;
   };
 
   return (
@@ -45,15 +46,15 @@ export const BudgetShortfallAlert = ({
         <div className="grid grid-cols-3 gap-2 text-xs">
           <div>
             <div className="text-amber-600 font-medium">Available Budget</div>
-            <div className="font-semibold">{previewAmount(availableBudget)}</div>
+            <div className="font-semibold">{getDisplayValue(availableBudget, availableBudgetDisplay)}</div>
           </div>
           <div>
             <div className="text-amber-600 font-medium">Requested Amount</div>
-            <div className="font-semibold">{previewAmount(requestedAmount)}</div>
+            <div className="font-semibold">{getDisplayValue(requestedAmount, requestedAmountDisplay)}</div>
           </div>
           <div>
             <div className="text-red-600 font-medium">Shortfall</div>
-            <div className="font-semibold text-red-700">{previewAmount(shortfall)}</div>
+            <div className="font-semibold text-red-700">{getDisplayValue(shortfall, shortfallDisplay)}</div>
           </div>
         </div>
 

@@ -559,9 +559,9 @@ export const FormProposal = ({
         const requestedAmountInLakhs = formData.amount; // User input in lakhs
         const requestedAmountAbsolute = requestedAmountInLakhs * 100000; // Convert lakhs to absolute
         
-        // Calculate shortfall: Requested Amount - Reserved Amount (both in absolute rupees)
-        // Available budget is displayed as-is for informational purposes only
-        const shortfallAbsolute = Math.max(0, requestedAmountAbsolute - reservedAmountAbsolute);
+        // Calculate shortfall: Requested Amount - Available Budget (both in absolute rupees)
+        // If requested exceeds available, the difference is the shortfall that needs cross-utilization
+        const shortfallAbsolute = Math.max(0, requestedAmountAbsolute - availableBudget);
         
         // Return all values in absolute rupees for consistent display
         const requestedAmount = requestedAmountAbsolute;
@@ -1322,8 +1322,11 @@ export const FormProposal = ({
                             ) : budgetCheck ? (
                                 <BudgetShortfallAlert
                                     availableBudget={budgetCheck.availableBudget}
+                                    availableBudgetDisplay={undefined} // Client-side calculation, no backend display value
                                     requestedAmount={budgetCheck.requestedAmount}
+                                    requestedAmountDisplay={undefined} // Client-side calculation, no backend display value
                                     shortfall={budgetCheck.shortfall}
+                                    shortfallDisplay={undefined} // Client-side calculation, no backend display value
                                     crossUtilType={formData.cross_util_type || 'none'}
                                     onCrossUtilTypeChange={(type) => setValue('cross_util_type', type)}
                                     onInternalSelected={() => setShowInternalDialog(true)}

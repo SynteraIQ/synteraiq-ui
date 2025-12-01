@@ -140,8 +140,9 @@ export const WorkflowVerticalStepsPanel = ({
             projectsDialogCurrencyUnit
         )
         : 0;
+    // Use current_selections as single source of truth, fallback to initiator_selections for backward compatibility
     const projectsDialogInitiatorSelections = projectsDialogMetadata
-        ? (projectsDialogMetadata.initiator_selections || []).map((selection: any) => ({
+        ? (projectsDialogMetadata.current_selections || projectsDialogMetadata.initiator_selections || []).map((selection: any) => ({
             ...selection,
             amount: deriveDisplayAmount(
                 selection.amount_display ?? selection.amount,

@@ -22,15 +22,7 @@ interface BudgetCheckSectionProps {
   onSelectionsChange: (selections: ProjectSelection[]) => void;
 }
 
-// Preview formatter for amounts (absolute values)
-const previewAmount = (amount: number): string => {
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    notation: 'compact',
-    maximumFractionDigits: 2
-  }).format(amount);
-};
+// Use backend display values directly - no UI formatting
 
 export const BudgetCheckSection = ({
   departmentId,
@@ -73,7 +65,7 @@ export const BudgetCheckSection = ({
           ✅ Sufficient budget available - No cross-utilization needed
         </p>
         <p className="text-xs text-green-700 mt-1">
-          Available: {previewAmount(budgetCheck.available)}
+          Available: {budgetCheck.available_display || `${budgetCheck.available}`}
         </p>
       </div>
     );
@@ -84,8 +76,11 @@ export const BudgetCheckSection = ({
     <div className="col-span-2 space-y-4">
       <BudgetShortfallAlert
         shortfall={budgetCheck.shortfall}
+        shortfallDisplay={budgetCheck.shortfall_display}
         availableBudget={budgetCheck.available}
+        availableBudgetDisplay={budgetCheck.available_display}
         requestedAmount={budgetCheck.required}
+        requestedAmountDisplay={budgetCheck.required_display}
         crossUtilType={crossUtilType || 'none'}
         onCrossUtilTypeChange={onCrossUtilTypeChange}
         departmentId={departmentId}

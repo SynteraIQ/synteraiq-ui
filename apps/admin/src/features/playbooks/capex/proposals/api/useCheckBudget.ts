@@ -11,8 +11,11 @@ import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 export interface BudgetCheckResult {
   has_sufficient: boolean;
   required: number;
+  required_display?: string;
   available: number;
+  available_display?: string;
   shortfall: number;
+  shortfall_display?: string;
   fiscal_year: number;
   department_id: string | null;
 }

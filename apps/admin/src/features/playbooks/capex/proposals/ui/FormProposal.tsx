@@ -25,6 +25,7 @@ import { useMutateCapexAutofill } from '../api/useMutateCapexAutofill';
 import { BudgetShortfallAlert } from './BudgetShortfallAlert';
 import { InternalCrossUtilDialog } from './InternalCrossUtilDialog/InternalCrossUtilDialog';
 import { AutofillSection } from './AutofillSection';
+import { useCheckBudget } from '../api/useCheckBudget';
 
 export const FormProposal = ({
     onSuccessSubmit,
@@ -525,59 +526,16 @@ export const FormProposal = ({
     );
 
 
-    // Client-side budget check for budgeted proposals
-    const budgetCheck = useMemo(() => {
-        if (formData.category !== 'budgeted' || !formData.aop_project_id || !formData.amount) {
-            return null;
-        }
-
-        // Look in department-filtered projects first, then fall back to all projects
-        const selectedProject = deptAopProjects.find(p => p.id === formData.aop_project_id)
-            || aopProjects.find(p => p.id === formData.aop_project_id);
-        if (!selectedProject) {
-            return null;
-        }
-
-        // Use fiscal year specific available budget (falls back to available_budget/total_available for backward compatibility)
-        // Backend returns fiscal_year_available in ABSOLUTE RUPEES - use as-is, no conversion
-        const availableBudgetRaw = selectedProject.fiscal_year_available
-            ?? selectedProject.available_budget
-            ?? selectedProject.total_available
-            ?? 0;
-        const availableBudget = typeof availableBudgetRaw === 'string' ? parseFloat(availableBudgetRaw) : availableBudgetRaw;
-
-        // Get reserved amount from project data (in absolute rupees)
-        const reservedAmountRaw = selectedProject.fiscal_year_reserved
-            ?? selectedProject.total_reserved
-            ?? 0;
-        const reservedAmountAbsolute = typeof reservedAmountRaw === 'string' 
-            ? parseFloat(reservedAmountRaw) 
-            : reservedAmountRaw;
-
-        // formData.amount is in currency units (Lacs)
-        // Convert requested amount to absolute rupees for calculation
-        const requestedAmountInLakhs = formData.amount; // User input in lakhs
-        const requestedAmountAbsolute = requestedAmountInLakhs * 100000; // Convert lakhs to absolute
-        
-        // Calculate shortfall: Requested Amount - Available Budget (both in absolute rupees)
-        // If requested exceeds available, the difference is the shortfall that needs cross-utilization
-        const shortfallAbsolute = Math.max(0, requestedAmountAbsolute - availableBudget);
-        
-        // Return all values in absolute rupees for consistent display
-        const requestedAmount = requestedAmountAbsolute;
-        const shortfall = shortfallAbsolute;
-
-        if (shortfall > 0) {
-            return {
-                availableBudget,
-                requestedAmount,
-                shortfall,
-                needsCrossUtil: true
-            };
-        }
-
-        return { availableBudget, requestedAmount, shortfall: 0, needsCrossUtil: false };
-    }, [formData.category, formData.department_id, formData.aop_project_id, formData.amount, deptAopProjects, aopProjects]);
+    // Use backend API for budget check (provides formatted display values)
+    // Convert amount from currency units (Lacs) to absolute rupees for API
+    const requestedAmountAbsolute = formData.amount ? formData.amount * 100000 : 0;
+    
+    const backendBudgetCheck = useCheckBudget({
+        department_id: formData.department_id || '',
+        fiscal_year: formData.fiscal_year || new Date().getFullYear(),
+        amount: requestedAmountAbsolute,
+        enabled: formData.category === 'budgeted' && !!formData.department_id && !!formData.amount && requestedAmountAbsolute > 0
+    });
 
     const handleDepartmentChange = useCallback(
         (departmentId: string, option?: SelectOption) => {
@@ -1305,10 +1263,10 @@ export const FormProposal = ({
                         )}
                     </div>
 
-                    {/* Client-side Budget Check */}
+                    {/* Budget Check - Uses Backend API */}
                     {/* Show if there's a shortfall OR if cross_util_type is already set (edit mode) */}
                     {/* Only editable in draft status */}
-                    {(budgetCheck?.needsCrossUtil || (formData.cross_util_type && formData.cross_util_type !== 'none')) && (
+                    {((backendBudgetCheck.data && !backendBudgetCheck.data.has_sufficient) || (formData.cross_util_type && formData.cross_util_type !== 'none')) && (
                         <div className="col-span-2">
                             {!isDraftStatus && formData.cross_util_type && formData.cross_util_type !== 'none' ? (
                                 <div className="p-4 bg-blue-50 border border-blue-200 rounded-md">
@@ -1319,14 +1277,14 @@ export const FormProposal = ({
                                         Cross-utilization type cannot be changed after submission
                                     </p>
                                 </div>
-                            ) : budgetCheck ? (
+                            ) : backendBudgetCheck.data && !backendBudgetCheck.data.has_sufficient ? (
                                 <BudgetShortfallAlert
-                                    availableBudget={budgetCheck.availableBudget}
-                                    availableBudgetDisplay={undefined} // Client-side calculation, no backend display value
-                                    requestedAmount={budgetCheck.requestedAmount}
-                                    requestedAmountDisplay={undefined} // Client-side calculation, no backend display value
-                                    shortfall={budgetCheck.shortfall}
-                                    shortfallDisplay={undefined} // Client-side calculation, no backend display value
+                                    availableBudget={backendBudgetCheck.data.available}
+                                    availableBudgetDisplay={backendBudgetCheck.data.available_display}
+                                    requestedAmount={backendBudgetCheck.data.required}
+                                    requestedAmountDisplay={backendBudgetCheck.data.required_display}
+                                    shortfall={backendBudgetCheck.data.shortfall}
+                                    shortfallDisplay={backendBudgetCheck.data.shortfall_display}
                                     crossUtilType={formData.cross_util_type || 'none'}
                                     onCrossUtilTypeChange={(type) => setValue('cross_util_type', type)}
                                     onInternalSelected={() => setShowInternalDialog(true)}
@@ -1662,7 +1620,7 @@ export const FormProposal = ({
                         return filtered;
                     })()
                 }
-                shortfallAmount={budgetCheck?.shortfall || 0}
+                shortfallAmount={backendBudgetCheck.data?.shortfall || 0}
                 initialSelections={formData.cross_util_initiator_selections || []}
                 onConfirm={(selections) => {
                     setValue('cross_util_initiator_selections', selections);

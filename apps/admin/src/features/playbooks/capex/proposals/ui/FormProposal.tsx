@@ -548,7 +548,7 @@ export const FormProposal = ({
 
         // Get reserved amount from project data (in absolute rupees)
         const reservedAmountRaw = selectedProject.fiscal_year_reserved
-            ?? selectedProject.reserved_amount
+            ?? selectedProject.total_reserved
             ?? 0;
         const reservedAmountAbsolute = typeof reservedAmountRaw === 'string' 
             ? parseFloat(reservedAmountRaw) 

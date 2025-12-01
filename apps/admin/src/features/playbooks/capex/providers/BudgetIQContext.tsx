@@ -152,10 +152,10 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
         page_size: pagination.pageSize,
     });
 
-    // Get available fiscal years from backend response
+    // Get available fiscal years from AOP metadata (not from budget response)
     const availableFiscalYears = useMemo(() => {
-        return budgetResponse?.fiscal_years || fiscalYears;
-    }, [budgetResponse?.fiscal_years, fiscalYears]);
+        return fiscalYears;
+    }, [fiscalYears]);
 
     // Transform backend response to MergedBudgetData format
     // Backend now returns aggregated totals + per-year breakdown
@@ -208,8 +208,9 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
     }, [budgetResponse]);
 
     // Per-FY summary from backend (for FY-specific summary cards)
+    // Note: by_fiscal_year may not be available in all API responses
     const summaryByFiscalYear = useMemo(() => {
-        return budgetResponse?.summary?.by_fiscal_year || {};
+        return (budgetResponse?.summary as any)?.by_fiscal_year || {};
     }, [budgetResponse]);
 
     const handleBudgetClick = useCallback((budget: MergedBudgetData) => {

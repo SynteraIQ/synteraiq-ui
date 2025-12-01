@@ -314,10 +314,10 @@ export const WorkflowVerticalStepsPanel = ({
     // Calculate parent status from children
     const getParentStatus = (children: WorkflowStep[]): string => {
         const statuses = children.map(c => c.status);
-        if (statuses.every(s => s === 'completed' || s === 'approved')) {
+        if (statuses.every(s => s === 'completed')) {
             return 'completed';
         }
-        if (statuses.some(s => s === 'failed' || s === 'rejected')) {
+        if (statuses.some(s => s === 'failed')) {
             return 'failed';
         }
         if (statuses.some(s => s === 'running' || s === 'waiting' || s === 'pending')) {
@@ -329,7 +329,7 @@ export const WorkflowVerticalStepsPanel = ({
     // Get parent status display text
     const getParentStatusText = (parent: WorkflowStep, children: WorkflowStep[]): string => {
         const completed = children.filter(c => 
-            c.status === 'completed' || c.status === 'approved'
+            c.status === 'completed'
         ).length;
         const total = children.length;
         const status = getParentStatus(children);

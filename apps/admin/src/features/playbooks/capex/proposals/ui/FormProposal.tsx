@@ -26,6 +26,7 @@ import { BudgetShortfallAlert } from './BudgetShortfallAlert';
 import { InternalCrossUtilDialog } from './InternalCrossUtilDialog/InternalCrossUtilDialog';
 import { AutofillSection } from './AutofillSection';
 import { useCheckBudget } from '../api/useCheckBudget';
+import { useProjectBudget } from '@/src/features/playbooks/capex/projects/api/useProjectBudget';
 
 export const FormProposal = ({
     onSuccessSubmit,
@@ -532,10 +533,24 @@ export const FormProposal = ({
     
     const backendBudgetCheck = useCheckBudget({
         department_id: formData.department_id || '',
-        fiscal_year: formData.fiscal_year || new Date().getFullYear(),
+        fiscal_year: currentFiscalYear || new Date().getFullYear(),
         amount: requestedAmountAbsolute,
         enabled: formData.category === 'budgeted' && !!formData.department_id && !!formData.amount && requestedAmountAbsolute > 0
     });
+
+    // Fetch project budget info when project is selected
+    const { data: projectBudget } = useProjectBudget({
+        playbookSlug,
+        project_id: formData.aop_project_id || undefined,
+        enabled: !!formData.aop_project_id && formData.category === 'budgeted'
+    });
+    
+    // Extract single project budget (hook returns single or array)
+    const projectBudgetInfo = projectBudget && !Array.isArray(projectBudget) 
+        ? projectBudget 
+        : Array.isArray(projectBudget) && projectBudget.length > 0 
+            ? projectBudget[0] 
+            : null;
 
     const handleDepartmentChange = useCallback(
         (departmentId: string, option?: SelectOption) => {
@@ -1174,63 +1189,38 @@ export const FormProposal = ({
                     </div>
 
                     {/* Planned Budget - Show fiscal year specific for Budgeted category */}
-                    {formData.category === 'budgeted' && (() => {
-                        // Look in department-filtered projects first, then fall back to all projects
-                        const selectedProject = deptAopProjects.find(p => p.id === formData.aop_project_id)
-                            || aopProjects.find(p => p.id === formData.aop_project_id);
-                        // Use fiscal year from selected project, fallback to backend metadata (single source of truth)
-                        const fy = selectedProject?.fiscal_year_filter || currentFiscalYear;
-                        // Get year-specific data from years array
-                        const yearData = selectedProject?.years?.find(y => y.fiscal_year === fy);
-
-                        const plannedDisplay = selectedProject?.fiscal_year_planned_display
-                            || yearData?.planned_display
-                            || selectedProject?.planned_display
-                            || selectedProject?.total_budget_display
-                            || `${currencySymbol}0`;
-                        return (
-                            <div>
-                                <label className="block text-xs font-medium text-foreground mb-1">
-                                    {fy ? `Planned Budget (FY${fy})` : 'Planned Budget'}
-                                </label>
-                                <Input
-                                    type="text"
-                                    value={plannedDisplay}
-                                    readOnly
-                                    className="h-7 text-xs px-2 py-1 bg-muted"
-                                />
-                            </div>
-                        );
-                    })()}
+                    {formData.category === 'budgeted' && projectBudgetInfo && (
+                        <div>
+                            <label className="block text-xs font-medium text-foreground mb-1">
+                                {projectBudgetInfo.current_fiscal_year 
+                                    ? `Planned Budget (FY${projectBudgetInfo.current_fiscal_year})` 
+                                    : 'Planned Budget'}
+                            </label>
+                            <Input
+                                type="text"
+                                value={projectBudgetInfo.current_year.planned_display}
+                                readOnly
+                                className="h-7 text-xs px-2 py-1 bg-muted"
+                            />
+                        </div>
+                    )}
 
                     {/* Budget Available - Show fiscal year specific when Budgeted is selected */}
-                    {formData.category === 'budgeted' && (() => {
-                        // Look in department-filtered projects first, then fall back to all projects
-                        const selectedProject = deptAopProjects.find(p => p.id === formData.aop_project_id)
-                            || aopProjects.find(p => p.id === formData.aop_project_id);
-                        // Use fiscal year from selected project, fallback to backend metadata (single source of truth)
-                        const fy = selectedProject?.fiscal_year_filter || currentFiscalYear;
-                        // Get year-specific data from years array
-                        const yearData = selectedProject?.years?.find(y => y.fiscal_year === fy);
-                        const availableDisplay = selectedProject?.fiscal_year_available_display
-                            || yearData?.available_budget_display
-                            || selectedProject?.available_budget_display
-                            || selectedProject?.total_available_display
-                            || `${currencySymbol}0`;
-                        return (
-                            <div>
-                                <label className="block text-xs font-medium text-foreground mb-1">
-                                    {fy ? `Budget Available (FY${fy})` : 'Budget Available'}
-                                </label>
-                                <Input
-                                    type="text"
-                                    value={availableDisplay}
-                                    readOnly
-                                    className="h-7 text-xs px-2 py-1 bg-muted"
-                                />
-                            </div>
-                        );
-                    })()}
+                    {formData.category === 'budgeted' && projectBudgetInfo && (
+                        <div>
+                            <label className="block text-xs font-medium text-foreground mb-1">
+                                {projectBudgetInfo.current_fiscal_year 
+                                    ? `Budget Available (FY${projectBudgetInfo.current_fiscal_year})` 
+                                    : 'Budget Available'}
+                            </label>
+                            <Input
+                                type="text"
+                                value={projectBudgetInfo.current_year.available_display}
+                                readOnly
+                                className="h-7 text-xs px-2 py-1 bg-muted"
+                            />
+                        </div>
+                    )}
 
                     {/* Budget Requested */}
                     <div>
@@ -1280,11 +1270,11 @@ export const FormProposal = ({
                             ) : backendBudgetCheck.data && !backendBudgetCheck.data.has_sufficient ? (
                                 <BudgetShortfallAlert
                                     availableBudget={backendBudgetCheck.data.available}
-                                    availableBudgetDisplay={backendBudgetCheck.data.available_display}
+                                    availableBudgetDisplay={backendBudgetCheck.data.available_display || `₹${backendBudgetCheck.data.available.toLocaleString('en-IN')}`}
                                     requestedAmount={backendBudgetCheck.data.required}
-                                    requestedAmountDisplay={backendBudgetCheck.data.required_display}
+                                    requestedAmountDisplay={backendBudgetCheck.data.required_display || `₹${backendBudgetCheck.data.required.toLocaleString('en-IN')}`}
                                     shortfall={backendBudgetCheck.data.shortfall}
-                                    shortfallDisplay={backendBudgetCheck.data.shortfall_display}
+                                    shortfallDisplay={backendBudgetCheck.data.shortfall_display || `₹${backendBudgetCheck.data.shortfall.toLocaleString('en-IN')}`}
                                     crossUtilType={formData.cross_util_type || 'none'}
                                     onCrossUtilTypeChange={(type) => setValue('cross_util_type', type)}
                                     onInternalSelected={() => setShowInternalDialog(true)}

@@ -101,9 +101,8 @@ export const WorkflowVerticalStepsPanel = ({
         const childrenByParent = new Map<string, WorkflowStep[]>();
         
         steps.forEach(step => {
-            // Get parent_group_id from step data (could be in context.metadata or directly on step)
-            const parentId = (step as any).parent_group_id || 
-                            step.context?.metadata?.parent_group_id;
+            // Get parent_group_id from step data (directly on step object from API)
+            const parentId = step.parent_group_id;
             
             if (parentId) {
                 if (!childrenByParent.has(parentId)) {
@@ -115,20 +114,64 @@ export const WorkflowVerticalStepsPanel = ({
             }
         });
         
+        // Debug logging
+        if (childrenByParent.size > 0) {
+            console.log('🔍 [WorkflowSteps] Found children by parent:', 
+                Array.from(childrenByParent.entries()).map(([pid, children]) => ({
+                    parentId: pid,
+                    childCount: children.length,
+                    childNames: children.map(c => c.step_name)
+                }))
+            );
+            console.log('🔍 [WorkflowSteps] Top-level steps:', 
+                topLevel.map(s => ({
+                    name: s.step_name,
+                    step_type: s.step_type,
+                    step_definition_id: s.step_definition_id,
+                    step_id: s.step_id,
+                    id: s.id
+                }))
+            );
+        }
+        
         // Build ordered list with children nested under their parents
         const result: Array<WorkflowStep | { parent: WorkflowStep; children: WorkflowStep[] }> = [];
         
         topLevel.forEach(step => {
-            result.push(step);
+            // Match using step_definition_id (which matches parent_group_id) or fallback to step_id/id
+            const parentId = step.step_definition_id || step.step_id || step.id || '';
             
-            // If this is an approval_chain, add its children
-            if (step.step_type === 'approval_chain' && childrenByParent.has(step.step_id || step.id || '')) {
-                const parentId = step.step_id || step.id || '';
+            // Debug logging for matching
+            if (step.step_type === 'approval_chain') {
+                console.log('🔍 [WorkflowSteps] Checking approval_chain:', {
+                    name: step.step_name,
+                    step_type: step.step_type,
+                    step_definition_id: step.step_definition_id,
+                    step_id: step.step_id,
+                    id: step.id,
+                    parentId: parentId,
+                    hasChildren: childrenByParent.has(parentId),
+                    childrenCount: childrenByParent.get(parentId)?.length || 0,
+                    allParentIds: Array.from(childrenByParent.keys())
+                });
+            }
+            
+            // If this is an approval_chain with children, add as grouped parent (not as regular step)
+            if (step.step_type === 'approval_chain' && childrenByParent.has(parentId)) {
                 result.push({
                     parent: step,
                     children: childrenByParent.get(parentId)!
                 });
+            } else {
+                // Regular step (no children) - add as-is
+                result.push(step);
             }
+        });
+        
+        console.log('🔍 [WorkflowSteps] Final grouped result:', {
+            total: result.length,
+            grouped: result.filter(r => 'parent' in r).length,
+            regular: result.filter(r => !('parent' in r)).length
         });
         
         return result;
@@ -313,7 +356,7 @@ export const WorkflowVerticalStepsPanel = ({
         const placeholderReason = step.context?.metadata?.reason;
 
         return (
-            <div key={`${step.step_id || step.id || index}-${isChild ? 'child' : 'parent'}`} className={cn("relative", isChild && "ml-8")}>
+            <div key={`${step.step_id || step.id || index}-${isChild ? 'child' : 'parent'}`} className={cn("relative", isChild && "ml-4")}>
                 {/* Connector Line */}
                 {showConnector && index < totalSteps - 1 && (
                     <div
@@ -325,7 +368,7 @@ export const WorkflowVerticalStepsPanel = ({
                 )}
 
                 {/* Step Item */}
-                <div className={cn("flex gap-3 pb-6", isChild && "border-l-2 border-muted pl-4")}>
+                <div className={cn("flex gap-3 pb-6", isChild && "border-l-2 border-muted pl-2")}>
                                 {/* Icon */}
                                 <div className="flex-shrink-0 mt-0.5">
                                     <StepIcon status={step.status} styleOverride={step.status_style} />
@@ -870,7 +913,7 @@ export const WorkflowVerticalStepsPanel = ({
                                 )}
                                 
                                 {/* Render children indented */}
-                                <div className="ml-8 border-l-2 border-muted pl-4 space-y-0">
+                                <div className="ml-4 border-l-2 border-muted pl-2 space-y-0">
                                     {children.map((child, childIndex) => {
                                         return (
                                             <div key={`child-${child.step_id || child.id || childIndex}`}>

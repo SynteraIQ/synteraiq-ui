@@ -115,7 +115,7 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
 
     if (!showChatEnabled) {
         return (
-            <div className="w-full h-full flex flex-col px-2 pb-3">
+            <div className="w-full h-full flex flex-col px-2 pb-3 max-w-5xl mx-auto">
                 <div className="flex-1 overflow-hidden min-h-0">
                     <div className="h-full overflow-y-auto px-2">{activeView?.mainComponent}</div>
                 </div>
@@ -130,7 +130,7 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
             {/* Pages with pagination show the button below pagination instead */}
             <FloatingChatButton position="fixed" />
             
-            <div className="w-full h-full flex flex-col px-2 pb-3">
+            <div className="w-full h-full flex flex-col px-2 pb-3 max-w-5xl mx-auto">
                 {isShowingChat && (
                 <div className="flex items-center justify-between mb-3 flex-shrink-0 gap-2">
                     <div className="flex items-center gap-2">

@@ -313,15 +313,23 @@ export const useApprovalAction = () => {
         // Build unified workflow endpoint (fetchClient adds /api/v1/ prefix automatically)
         const endpoint = `/workflows/runs/${workflow_run_id}/steps/${step_id}/action`;
 
+        // Build request body with all fields
+        const requestBody: Record<string, any> = {
+          action: action,  // 🆕 Action type in body
+          comment: comment || reason || '',
+          reason: reason || comment || ''
+        };
+        
+        // Include project_selections if provided (for cross-utilization approvals)
+        if (additionalFields.project_selections) {
+          requestBody.project_selections = additionalFields.project_selections;
+        }
+        
         const response = await fetchClient(
           endpoint,
           {
             method: 'POST',
-            body: JSON.stringify({
-              action: action,  // 🆕 Action type in body
-              comment: comment || reason || '',
-              reason: reason || comment || ''
-            }),
+            body: JSON.stringify(requestBody),
           }
         );
 

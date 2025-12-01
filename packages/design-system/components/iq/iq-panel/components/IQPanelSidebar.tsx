@@ -84,7 +84,7 @@ export const IQPanelSidebar = ({ position = 'right' }: IQPanelSidebarProps) => {
                         "xl:bg-muted/10 xl:relative xl:shadow-none",
                         "xl:transition-all xl:duration-300 xl:ease-in-out",
                         isOpen
-                            ? "xl:w-[540px] 2xl:w-[600px] 3xl:w-[680px] xl:translate-x-0 xl:opacity-100"
+                            ? "xl:w-[800px] 2xl:w-[900px] 3xl:w-[1000px] xl:translate-x-0 xl:opacity-100"
                             : `xl:w-0 ${position === 'left' ? 'xl:border-r-0' : 'xl:border-l-0'} xl:overflow-hidden xl:opacity-0`,
                         // Mobile: overlay behavior with enhanced animation
                         "bg-background fixed top-0 bottom-0 w-full max-w-md z-50",

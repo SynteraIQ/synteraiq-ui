@@ -21,6 +21,9 @@ export interface ProposalDetails {
     budget_requested_abs?: number;
     budget_requested_display_value?: number;
     budget_requested_currency_unit?: string;
+    budget_allocated_display?: string; // Already allocated budget display
+    budget_reserved_display?: string; // Reserved budget display
+    cross_util_type?: string; // Cross-utilization type: 'internal', 'external', or 'none'
     
     // AOP Project info (if budgeted)
     aop_project_id?: string | null;

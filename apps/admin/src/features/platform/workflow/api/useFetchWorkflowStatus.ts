@@ -330,6 +330,8 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
           steps: steps.map((step: any) => ({
             id: step.id,
             step_id: step.step_id,
+            step_definition_id: step.step_definition_id,  // ✅ Required for parent-child matching
+            parent_group_id: step.parent_group_id,  // ✅ Required for grouping child steps
             step_name: step.step_name,
             step_type: step.step_type,
             status: step.status,

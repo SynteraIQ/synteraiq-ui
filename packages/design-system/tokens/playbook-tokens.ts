@@ -140,13 +140,13 @@ export const playbookTokens = {
       gradient: 'bg-gradient-to-br from-red-50 to-rose-50 dark:from-red-950/30 dark:to-rose-950/30',
     },
     
-    // Pending - Blue
+    // Pending/Awaiting Approval - Violet (distinct from blue "View Proposal" button)
     pending: {
-      bg: 'bg-blue-50 dark:bg-blue-950/30',
-      text: 'text-blue-700 dark:text-blue-400',
-      border: 'border-blue-200 dark:border-blue-800',
-      icon: 'text-blue-600 dark:text-blue-400',
-      gradient: 'bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30',
+      bg: 'bg-violet-50 dark:bg-violet-950/30',
+      text: 'text-violet-700 dark:text-violet-400',
+      border: 'border-violet-200 dark:border-violet-800',
+      icon: 'text-violet-600 dark:text-violet-400',
+      gradient: 'bg-gradient-to-br from-violet-50 to-purple-50 dark:from-violet-950/30 dark:to-purple-950/30',
     },
     
     // Hold - Amber/Orange

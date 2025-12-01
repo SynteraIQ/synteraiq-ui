@@ -130,17 +130,19 @@ export const FormProposal = ({
         cross_util_initiator_selections: [],
     }
 
-    // Initialize React Hook Form
+    // Initialize React Hook Form with validation on blur for immediate feedback
     const {
         handleSubmit: handleFormSubmit,
         watch,
         setValue,
         reset,
-        formState: { errors, dirtyFields },
+        formState: { errors, dirtyFields, touchedFields },
         trigger
     } = useForm<ProposalFormValues>({
         resolver: zodResolver(proposalFormSchema),
-        defaultValues: { ...initialValues, ...propInitialValues }
+        defaultValues: { ...initialValues, ...propInitialValues },
+        mode: 'onBlur', // Validate on blur for immediate feedback
+        reValidateMode: 'onChange', // Re-validate on change after first blur
     });
 
     const formData = watch();
@@ -208,6 +210,11 @@ export const FormProposal = ({
             });
         });
     };
+
+    // Helper to trigger field validation on blur for immediate feedback
+    const handleFieldBlur = useCallback((fieldName: keyof ProposalFormValues) => {
+        trigger(fieldName);
+    }, [trigger]);
 
     // Helper function to handle file uploads
     const handleFileUpload = (files?: File[]) => {
@@ -1203,6 +1210,7 @@ export const FormProposal = ({
                                     <Input
                                         value={formData.name}
                                         onChange={(e) => updateFormData({ name: e.target.value })}
+                                        onBlur={() => handleFieldBlur('name')}
                                         placeholder="Enter proposal name"
                                         required
                                         className="h-8 text-xs px-2"
@@ -1296,6 +1304,8 @@ export const FormProposal = ({
                                 if (!isNaN(numValue) && numValue > 0) {
                                     setValue('amount', numValue);
                                 }
+                                // Trigger validation for immediate feedback
+                                handleFieldBlur('amount');
                             }}
                             required
                             className="h-7 text-xs px-2 py-1"
@@ -1464,6 +1474,7 @@ export const FormProposal = ({
                         <AutoResizeTextarea
                             value={formData.justification}
                             onChange={(e) => updateFormData({ justification: e.target.value })}
+                            onBlur={() => handleFieldBlur('justification')}
                             placeholder="Explain business need, strategic alignment, and risk mitigation"
                             rows={2}
                             required
@@ -1484,6 +1495,7 @@ export const FormProposal = ({
                         <AutoResizeTextarea
                             value={formData.description}
                             onChange={(e) => updateFormData({ description: e.target.value })}
+                            onBlur={() => handleFieldBlur('description')}
                             placeholder="Describe the proposal in detail"
                             rows={2}
                             required

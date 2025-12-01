@@ -15,6 +15,14 @@ export { JsonInput } from './data/json/JsonInput';
 
 export { StatusBadge, statusBadgeVariants } from './shared/StatusBadge/StatusBadge';
 export { PriorityBadge, priorityBadgeVariants } from './shared/PriorityBadge/PriorityBadge';
+export { CategoryBadge, categoryBadgeVariants } from './shared/CategoryBadge';
+export type { CategoryBadgeProps, CategoryType } from './shared/CategoryBadge';
+export { EmptyState, emptyStateVariants } from './shared/EmptyState';
+export type { EmptyStateProps, EmptyStateType } from './shared/EmptyState';
+
+// Skeleton loaders for loading states
+export { TableSkeleton, CardSkeleton } from './shared/Skeleton';
+export type { TableSkeletonProps, CardSkeletonProps } from './shared/Skeleton';
 
 export { DataTable } from './data/DataTable/DataTable';
 export type { Column, DataTableProps } from './data/DataTable/DataTable';

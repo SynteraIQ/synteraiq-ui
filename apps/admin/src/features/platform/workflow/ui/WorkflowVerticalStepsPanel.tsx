@@ -95,6 +95,45 @@ export const WorkflowVerticalStepsPanel = ({
         ) || [];
     }, [workflowResponse?.steps, workflowResponse?.users_map]);
 
+    // Group steps by parent_group_id for nested display
+    const groupedSteps = useMemo(() => {
+        const topLevel: WorkflowStep[] = [];
+        const childrenByParent = new Map<string, WorkflowStep[]>();
+        
+        steps.forEach(step => {
+            // Get parent_group_id from step data (could be in context.metadata or directly on step)
+            const parentId = (step as any).parent_group_id || 
+                            step.context?.metadata?.parent_group_id;
+            
+            if (parentId) {
+                if (!childrenByParent.has(parentId)) {
+                    childrenByParent.set(parentId, []);
+                }
+                childrenByParent.get(parentId)!.push(step);
+            } else {
+                topLevel.push(step);
+            }
+        });
+        
+        // Build ordered list with children nested under their parents
+        const result: Array<WorkflowStep | { parent: WorkflowStep; children: WorkflowStep[] }> = [];
+        
+        topLevel.forEach(step => {
+            result.push(step);
+            
+            // If this is an approval_chain, add its children
+            if (step.step_type === 'approval_chain' && childrenByParent.has(step.step_id || step.id || '')) {
+                const parentId = step.step_id || step.id || '';
+                result.push({
+                    parent: step,
+                    children: childrenByParent.get(parentId)!
+                });
+            }
+        });
+        
+        return result;
+    }, [steps]);
+
     const resolveAmountDisplay = (step: WorkflowStep): string | undefined => {
         const metadata = step.context?.metadata || step.metadata || {};
         if (metadata.amount_display) {
@@ -229,40 +268,64 @@ export const WorkflowVerticalStepsPanel = ({
         }
     }
 
-    return (
-        <>
-            {/* Steps Container */}
-            <div className="space-y-0">
-                {steps.map((step, index) => {
-                    const stepAmountDisplay = resolveAmountDisplay(step);
-                    const isTriggerStep = step.is_trigger_step || step.step_type === 'trigger';
-                    const style = getWorkflowStyle(step.status, step.status_style);
-                    const connectorColor = style.dot ?? style.bg;
-                    const stepTitle = isTriggerStep ? 'Proposal Submitted' : (step.step_name || 'Workflow Step');
-                    const submittedByName = step.submitted_by_name || workflowResponse?.submitter_name;
-                    const submittedAtDisplay = step.submitted_at_display || step.completed_at_display || step.assigned_on_display;
-                    const assignedToDisplay = step.assignment?.type === 'business_role'
-                        ? step.assignment?.role_name || step.assignment?.role_code || step.assigned_to
-                        : step.assigned_to;
-                    const isPlaceholderChain = Boolean(step.context?.metadata?.placeholder);
-                    const placeholderPhase = step.context?.metadata?.phase;
-                    const placeholderReason = step.context?.metadata?.reason;
+    // Calculate parent status from children
+    const getParentStatus = (children: WorkflowStep[]): string => {
+        const statuses = children.map(c => c.status);
+        if (statuses.every(s => s === 'completed' || s === 'approved')) {
+            return 'completed';
+        }
+        if (statuses.some(s => s === 'failed' || s === 'rejected')) {
+            return 'failed';
+        }
+        if (statuses.some(s => s === 'running' || s === 'waiting' || s === 'pending')) {
+            return 'running';
+        }
+        return 'pending';
+    };
 
-                    return (
-                        <div key={index} className="relative">
-                            {/* Connector Line */}
-                            {index < steps.length - 1 && (
-                                <div
-                                    className={cn(
-                                        "absolute left-[10.5px] top-6 w-0.5 h-[calc(100%-0.5rem)]",
-                                        connectorColor,
+    // Get parent status display text
+    const getParentStatusText = (parent: WorkflowStep, children: WorkflowStep[]): string => {
+        const completed = children.filter(c => 
+            c.status === 'completed' || c.status === 'approved'
+        ).length;
+        const total = children.length;
+        const status = getParentStatus(children);
+        const statusDisplay = status === 'completed' ? 'Completed' : 
+                            status === 'running' ? 'Running' : 
+                            status === 'failed' ? 'Failed' : 'Pending';
+        return `${statusDisplay} (${completed}/${total} children completed)`;
+    };
 
-                                    )}
-                                />
-                            )}
+    // Render a single step item
+    const renderStepItem = (step: WorkflowStep, index: number, isChild: boolean = false, totalSteps: number = 0, showConnector: boolean = true) => {
+        const stepAmountDisplay = resolveAmountDisplay(step);
+        const isTriggerStep = step.is_trigger_step || step.step_type === 'trigger';
+        const style = getWorkflowStyle(step.status, step.status_style);
+        const connectorColor = style.dot ?? style.bg;
+        const stepTitle = isTriggerStep ? 'Proposal Submitted' : (step.step_name || 'Workflow Step');
+        const submittedByName = step.submitted_by_name || workflowResponse?.submitter_name;
+        const submittedAtDisplay = step.submitted_at_display || step.completed_at_display || step.assigned_on_display;
+        const assignedToDisplay = step.assignment?.type === 'business_role'
+            ? step.assignment?.role_name || step.assignment?.role_code || step.assigned_to
+            : step.assigned_to;
+        const isPlaceholderChain = Boolean(step.context?.metadata?.placeholder);
+        const placeholderPhase = step.context?.metadata?.phase;
+        const placeholderReason = step.context?.metadata?.reason;
 
-                            {/* Step Item */}
-                            <div className="flex gap-3 pb-6">
+        return (
+            <div key={`${step.step_id || step.id || index}-${isChild ? 'child' : 'parent'}`} className={cn("relative", isChild && "ml-8")}>
+                {/* Connector Line */}
+                {showConnector && index < totalSteps - 1 && (
+                    <div
+                        className={cn(
+                            "absolute left-[10.5px] top-6 w-0.5 h-[calc(100%-0.5rem)]",
+                            connectorColor,
+                        )}
+                    />
+                )}
+
+                {/* Step Item */}
+                <div className={cn("flex gap-3 pb-6", isChild && "border-l-2 border-muted pl-4")}>
                                 {/* Icon */}
                                 <div className="flex-shrink-0 mt-0.5">
                                     <StepIcon status={step.status} styleOverride={step.status_style} />
@@ -781,7 +844,59 @@ export const WorkflowVerticalStepsPanel = ({
                                 </div>
                             </div>
                         </div>
-                    )
+        );
+    };
+
+    return (
+        <>
+            {/* Steps Container */}
+            <div className="space-y-0">
+                {groupedSteps.map((item, groupIndex) => {
+                    // Handle grouped item (parent with children)
+                    if ('parent' in item) {
+                        const { parent, children } = item;
+                        const parentStatus = getParentStatus(children);
+                        const parentStatusText = getParentStatusText(parent, children);
+                        
+                        return (
+                            <div key={`group-${parent.step_id || parent.id || groupIndex}`} className="relative">
+                                {/* Render parent approval_chain with aggregated status */}
+                                {renderStepItem(
+                                    { ...parent, status: parentStatus as any, status_display: parentStatusText },
+                                    groupIndex,
+                                    false,
+                                    groupedSteps.length,
+                                    true
+                                )}
+                                
+                                {/* Render children indented */}
+                                <div className="ml-8 border-l-2 border-muted pl-4 space-y-0">
+                                    {children.map((child, childIndex) => {
+                                        return (
+                                            <div key={`child-${child.step_id || child.id || childIndex}`}>
+                                                {renderStepItem(
+                                                    child,
+                                                    childIndex,
+                                                    true,
+                                                    children.length,
+                                                    childIndex < children.length - 1
+                                                )}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        );
+                    } else {
+                        // Render regular step
+                        return renderStepItem(
+                            item,
+                            groupIndex,
+                            false,
+                            groupedSteps.length,
+                            groupIndex < groupedSteps.length - 1
+                        );
+                    }
                 })}
             </div>
 

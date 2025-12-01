@@ -6,13 +6,14 @@ import { Sparkles, User, LogOut, Bell } from 'lucide-react';
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';
+import { useSlug } from '@/src/features/platform/common/providers/SlugContext';
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@synteraiq/design-system';
 
 export function TopBar() {
   const { user, logout } = useAuth();
   const router = useRouter();
-  const { slug } = useRequiredSlug();
+  const slugContext = useSlug();
+  const slug = slugContext?.slug;
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const handleLogout = async () => {
@@ -83,10 +84,12 @@ export function TopBar() {
                 <User className="mr-2 h-4 w-4" />
                 <span className="text-sm">Profile Settings</span>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push(`/${slug}/settings/notifications`)} className="cursor-pointer">
-                <Bell className="mr-2 h-4 w-4" />
-                <span className="text-sm">Notification Settings</span>
-              </DropdownMenuItem>
+              {slug && (
+                <DropdownMenuItem onClick={() => router.push(`/${slug}/settings/notifications`)} className="cursor-pointer">
+                  <Bell className="mr-2 h-4 w-4" />
+                  <span className="text-sm">Notification Settings</span>
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout} disabled={isLoggingOut} className="cursor-pointer text-destructive focus:text-destructive">
                 <LogOut className="mr-2 h-4 w-4" />

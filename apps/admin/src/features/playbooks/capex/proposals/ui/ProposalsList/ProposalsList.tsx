@@ -139,44 +139,26 @@ export function ProposalsList({
         <div className={linearTokens.table.column.iconText.textContainer}>
           <p className={linearTokens.table.column.iconText.primary}>{proposal.name}</p>
           <p className={linearTokens.table.column.iconText.secondary}>
-            {proposal.proposal_no || 'No ID'} • {proposal.department_name || 'No Dept'}
+            {proposal.proposal_no || 'No ID'}
           </p>
         </div>
       )
     },
     {
+      key: 'department',
+      label: 'Department',
+      render: (proposal: Proposal) => (
+        <span className="text-sm text-foreground">
+          {proposal.department_name || '—'}
+        </span>
+      )
+    },
+    {
       key: 'amount',
-      label: 'Amount',
+      label: 'Requested Budget',
       render: (proposal: Proposal) => (
         <span className="text-sm font-medium text-foreground">
           {proposal.amount_display || '—'}
-        </span>
-      )
-    },
-    {
-      key: 'budget_available',
-      label: 'Available',
-      render: (proposal: Proposal) => (
-        <span className="text-sm text-foreground">
-          {proposal.budget_available_display || '—'}
-        </span>
-      )
-    },
-    {
-      key: 'budget_allocated',
-      label: 'Allocated',
-      render: (proposal: Proposal) => (
-        <span className="text-sm text-foreground">
-          {proposal.budget_allocated_display || '—'}
-        </span>
-      )
-    },
-    {
-      key: 'budget_reserved',
-      label: 'Reserved',
-      render: (proposal: Proposal) => (
-        <span className="text-sm text-foreground">
-          {proposal.budget_reserved_display || '—'}
         </span>
       )
     },

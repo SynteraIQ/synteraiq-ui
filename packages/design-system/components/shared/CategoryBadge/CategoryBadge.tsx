@@ -30,9 +30,9 @@ export type CategoryType = "budgeted" | "unbudgeted";
 
 export interface CategoryBadgeProps
   extends React.HTMLAttributes<HTMLSpanElement>,
-    VariantProps<typeof categoryBadgeVariants> {
+    Omit<VariantProps<typeof categoryBadgeVariants>, 'category'> {
   /**
-   * The category value - "budgeted" or "unbudgeted"
+   * The category value - "budgeted" or "unbudgeted" (or any string, will be normalized)
    */
   category?: string | null;
   /**

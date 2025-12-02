@@ -91,9 +91,8 @@ export const UpdateProjectDialog = ({
           project.years.map(year => ({
             fiscal_year: year.fiscal_year,
             planned: year.planned || 0,
-            allocated_amount: year.allocated_amount || 0,
-            reserved_amount: (year as any).reserved || 0,
-            approved: year.approved || 0,
+            allocated_amount: year.allocated || 0,
+            reserved_amount: year.reserved || 0,
             actuals_till_date: year.actuals_till_date || 0,
             estimate: (year as any).estimate || 0,
             likely: year.likely || 0,
@@ -170,7 +169,6 @@ export const UpdateProjectDialog = ({
           years: years.map(year => ({
             fiscal_year: year.fiscal_year,
             planned: year.planned,
-            approved: year.approved || 0,
             actuals_till_date: year.actuals_till_date || 0,
             estimate: (year as any).estimate || 0,
             likely: year.likely || 0,
@@ -215,7 +213,7 @@ export const UpdateProjectDialog = ({
             </div>
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">Status:</span>
-              <span className="font-medium">{project.statusLabel || project.status || 'N/A'}</span>
+              <span className="font-medium">{project.status_label || project.status || 'N/A'}</span>
             </div>
           </div>
 

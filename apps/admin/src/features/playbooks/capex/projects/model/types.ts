@@ -9,22 +9,25 @@
 export interface AopProjectYear {
   fiscal_year: number;
   planned: number;
-  approved: number;
   actuals_till_date: number;
+  estimate: number;
   likely: number;
   balance?: number;
   upload_unit?: string;
+  
+  // Budget breakdown
   available_budget?: number;
-  allocated_amount?: number;
-  reserved?: number;
+  allocated?: number; // Budget allocated to approved proposals
+  reserved?: number; // Budget reserved by draft proposals
+  
   // Display fields from backend
   planned_display?: string;
-  approved_display?: string;
   actuals_till_date_display?: string;
+  estimate_display?: string;
   likely_display?: string;
   available_budget_display?: string;
-  reserved_display?: string;
   allocated_display?: string;
+  reserved_display?: string;
 }
 
 // AOP Project
@@ -35,43 +38,50 @@ export interface AopProject {
   name: string;
   description: string;
   department_id: string;  // UUID of the department
-  dept_id?: string; // Alternative department ID field
   department_name?: string;  // Human-readable department name from backend
   department_code?: string;  // Department code (e.g., "FIN", "IT")
-  department?: string;  // Legacy field for backward compatibility
   type: string;
   nature: string;
   priority: string;
   status: string;
-  statusSemantic?: 'success' | 'error' | 'warning' | 'info' | 'processing' | 'neutral'; // Backend semantic status
-  statusLabel?: string; // Backend display label
-  fiscal_year?: number; // 🆕 Fiscal year
-  category?: string; // Project category
-  location?: string; // 🆕 Project location
+  status_semantic?: 'success' | 'error' | 'warning' | 'info' | 'processing' | 'neutral'; // Backend semantic status
+  status_label?: string; // Backend display label
+  fiscal_year?: number;
+  category?: string | null; // Project category
+  location?: string | null; // Project location
   currency?: string; // Currency code (e.g., "INR")
   amount_unit?: string; // Amount unit (e.g., "actual")
-  wbs_number?: string | null; // WBS number
-  covered_in_mytp?: boolean; // Whether covered in MYTP
-  io_wbs_issued?: boolean; // Whether IO/WBS is issued
-  version?: number;
+  
+  // Project cost
+  project_cost?: number;
+  project_cost_display?: string;
+  
+  // WBS information
+  wbs_number?: string | null;
+  covered_in_mytp?: boolean;
+  io_wbs_issued?: boolean;
 
-  // Budget fields - using actual API response field names
+  // Budget fields - raw values
   total_budget?: number;
-  total_budget_display?: string; // Formatted budget display
   total_planned?: number;
+  total_likely?: number;
   total_actuals?: number;
-  total_actuals_display?: string; // Formatted actuals display
-  total_approved?: number;
-  total_approved_display?: string;
-  balance?: number; // Remaining balance
+  balance?: number; // Remaining balance (planned - actuals)
 
-  // Budget breakdown fields (NEW)
-  total_allocated?: number; // Budget allocated to proposals
-  total_allocated_display?: string;
-  total_reserved?: number; // Budget reserved by proposals
-  total_reserved_display?: string;
+  // Budget breakdown fields
+  total_allocated?: number; // Budget allocated to approved proposals
+  total_reserved?: number; // Budget reserved by draft proposals
   total_available?: number; // Available budget for new proposals
+
+  // Budget display fields - formatted strings from backend
+  total_budget_display?: string;
+  total_planned_display?: string;
+  total_likely_display?: string;
+  total_actuals_display?: string;
+  total_allocated_display?: string;
+  total_reserved_display?: string;
   total_available_display?: string;
+  balance_display?: string;
 
   // Year-specific budget fields (populated when fiscal_year filter is applied)
   fiscal_year_filter?: number; // The fiscal year filter that was applied
@@ -82,25 +92,21 @@ export interface AopProject {
   fiscal_year_planned_display?: string; // Formatted planned budget
   fiscal_year_available_display?: string; // Formatted available budget
 
-  // Legacy fields for backward compatibility
-  budgetDisplay?: string; // Backend should provide formatted budget display
-  planned?: number;  // Computed field from backend - sum of all year planned values
-  planned_display?: string; // Formatted planned budget from backend
-  plannedDisplay?: string; // Backend should provide formatted planned display
-  actualsDisplay?: string; // Backend should provide formatted actuals display
-  total_balance?: number;  // Computed field from backend - sum of all year balance
-  progressPercentage?: number; // Backend should provide calculated progress percentage
+  // Progress information
+  progress_percentage?: number; // Project progress percentage (0-100)
+  utilization_percentage?: number; // Budget utilization percentage
 
-  years?: AopProjectYear[]; // Made optional as it may not always be present
+  // Year allocations
+  years?: AopProjectYear[]; // Detailed year-wise allocations (optional)
+  fiscal_years?: string[]; // List of fiscal years with allocations (e.g., ["2025", "2026"])
+
+  // Timestamps
   created_at: string;
   created_at_display?: string; // Formatted display date
+  created_at_relative?: string; // Relative time (e.g., "2 days ago")
   updated_at: string;
   updated_at_display?: string; // Formatted display date
   deleted_at?: string | null;
-
-  // Budget availability (calculated from total_budget - allocated - reserved)
-  available_budget?: number;
-  available_budget_display?: string;
 }
 
 // Common option type used across metadata

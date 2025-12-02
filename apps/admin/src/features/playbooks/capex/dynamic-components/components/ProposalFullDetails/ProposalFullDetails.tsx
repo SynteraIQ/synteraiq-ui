@@ -177,17 +177,6 @@ export const ProposalFullDetails = memo(function ProposalFullDetails({
               <Field label="Total Budget" inline>
                 {data.total_budget_display || '-'}
               </Field>
-              <Field label="Budget Available" inline>
-                {data.budget_available_display ? (
-                  <span className="text-green-600 dark:text-green-400">{data.budget_available_display}</span>
-                ) : '-'}
-              </Field>
-              <Field label="Allocated" inline>
-                {data.budget_allocated_display || '-'}
-              </Field>
-              <Field label="Reserved" inline>
-                {data.budget_reserved_display || '-'}
-              </Field>
             </div>
           </Section>
 

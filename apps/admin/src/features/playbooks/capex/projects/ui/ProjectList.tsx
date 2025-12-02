@@ -1,13 +1,14 @@
 import { AopProject } from '@/src/features/playbooks/capex/projects/model/types';
 
 import { Badge, getStatusBadgeVariant, type SemanticStatus, linearTokens, LinearTable, LinearTableColumn, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@synteraiq/design-system";
-import { FolderOpen, MoreVertical, FileText, Edit2 } from 'lucide-react';
+import { FolderOpen, MoreVertical, FileText, Edit2, RefreshCw } from 'lucide-react';
 import React, { useState, useMemo, useCallback } from 'react';
 import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 import { useRouter, useParams } from 'next/navigation';
 import { ProjectSpreadsheetView } from './ProjectSpreadsheetView';
 import { UpdateProjectDialog } from './UpdateProjectDialog/UpdateProjectDialog';
 import { useProjectIQ } from '@/src/features/playbooks/capex/providers/ProjectIQContext';
+import { useSyncBudgetFromAOP } from '../api/useSyncBudgetFromAOP';
 
 interface ProjectListProps {
     project?: AopProject[];
@@ -63,6 +64,19 @@ export function ProjectList({
 
   // Get search state from context for clearFilters callback
   const { setSearchQuery, refreshProjects } = useProjectIQ();
+
+  // Sync budget mutation hook
+  const syncBudgetMutation = useSyncBudgetFromAOP();
+
+  // Handler for syncing budget (memoized to prevent unnecessary re-renders)
+  const handleSyncBudget = useCallback((e: React.MouseEvent, project: AopProject) => {
+    e.stopPropagation();
+    syncBudgetMutation.mutate({
+      projectId: project.id,
+      fiscalYear: currentFiscalYear,
+      reason: `Manual sync from AOP projects list (FY${currentFiscalYear})`
+    });
+  }, [syncBudgetMutation, currentFiscalYear]);
 
   // All filtering is backend-driven now, so use projects directly from props (already filtered)
   const filteredProjects = safeProjects;
@@ -133,7 +147,7 @@ export function ProjectList({
       width: '150px',
       render: (project: AopProject) => (
         <span className={linearTokens.table.column.text.primary}>
-          {project.department_name || project.department || '—'}
+          {project.department_name || '—'}
         </span>
       )
     },
@@ -147,14 +161,14 @@ export function ProjectList({
       render: (project: AopProject) => (
         <div className="text-right">
           <span className={`${linearTokens.table.column.text.primary} font-medium`}>
-            {project.total_budget_display || project.budgetDisplay || '₹0'}
+            {project.total_budget_display || '₹0'}
           </span>
         </div>
       )
     },
     {
       key: 'total_available',
-      label: 'Available',
+      label: 'Total Available',
       sortable: true,
       sortKey: 'total_available',
       width: '140px',
@@ -175,23 +189,23 @@ export function ProjectList({
       }
     },
     {
-      key: 'total_approved',
-      label: 'Approved',
+      key: 'total_allocated',
+      label: 'Total Allocated',
       sortable: true,
-      sortKey: 'total_approved',
+      sortKey: 'total_allocated',
       width: '140px',
       align: 'right',
       render: (project: AopProject) => (
         <div className="text-right">
           <span className={`${linearTokens.table.column.text.primary} font-medium`}>
-            {project.total_approved_display || '₹0'}
+            {project.total_allocated_display || '₹0'}
           </span>
         </div>
       )
     },
     {
       key: 'total_reserved',
-      label: 'Reserved',
+      label: 'Total Reserved',
       sortable: true,
       sortKey: 'total_reserved',
       width: '140px',
@@ -266,6 +280,13 @@ export function ProjectList({
             >
               <Edit2 className="h-4 w-4 mr-2" />
               Edit
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={(e) => handleSyncBudget(e, project)}
+              disabled={syncBudgetMutation.isPending}
+            >
+              <RefreshCw className={`h-4 w-4 mr-2 ${syncBudgetMutation.isPending ? 'animate-spin' : ''}`} />
+              {syncBudgetMutation.isPending ? 'Syncing...' : 'Sync Budget'}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

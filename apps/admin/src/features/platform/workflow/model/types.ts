@@ -29,6 +29,8 @@ export interface WorkflowStatusStyle {
 export interface WorkflowStep {
     id?: string;
     step_id: string;
+    step_definition_id?: string;  // Step definition ID (for matching parent_group_id)
+    parent_group_id?: string;  // Parent approval_chain step_definition_id (for nested grouping)
     step_name: string;
     step_type?: string;  // Type of step (approval, notification, etc.)
     status: WorkflowStatus;

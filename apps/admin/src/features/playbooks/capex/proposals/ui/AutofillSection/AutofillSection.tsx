@@ -1,7 +1,7 @@
 'use client';
 
-import { Button, Collapsible, CollapsibleContent, Textarea, FileUpload } from '@synteraiq/design-system';
-import { ChevronDown, ChevronRight, Sparkles, Check, X, RotateCcw, AlertCircle } from 'lucide-react';
+import { Button, Textarea, FileUpload } from '@synteraiq/design-system';
+import { Sparkles, AlertCircle, Check, X, RotateCcw } from 'lucide-react';
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { AutofillCapexResponse } from '../../model/autofill-types';
 import { buildAutofillSuggestions, FieldSuggestion } from '@/src/features/playbooks/capex/proposals/config/autofill-field-mapping';
@@ -26,7 +26,6 @@ export function AutofillSection({
   onRejectAll,
   disabled = false
 }: AutofillSectionProps) {
-  const [isOpen, setIsOpen] = useState(true); // Open by default - frequently used feature
   const [state, setState] = useState<AutofillState>('initial');
   const [files, setFiles] = useState<File[]>([]);
   const [context, setContext] = useState('');
@@ -79,12 +78,7 @@ export function AutofillSection({
     setFiles(prev => [...prev, ...newFiles]);
     setState('ready');
     setErrorMessage(null);
-
-    // Auto-open if was closed
-    if (!isOpen) {
-      setIsOpen(true);
-    }
-  }, [isOpen]);
+  }, []);
 
   const handleFileRemove = useCallback((fileId: string) => {
     // FileUpload gives us file IDs, but we just store files
@@ -104,6 +98,16 @@ export function AutofillSection({
       return updated;
     });
     setErrorMessage(null);
+  }, []);
+
+  const handleClearAll = useCallback(() => {
+    setFiles([]);
+    setState('initial');
+    setExtractionResult(null);
+    setErrorMessage(null);
+    setFileStatuses([]);
+    setExtractionProgress(0);
+    setContext('');
   }, []);
 
   const handleExtract = useCallback(async () => {
@@ -166,8 +170,6 @@ export function AutofillSection({
     onAcceptAll(suggestions);
     // Change state to 'accepted' to hide the Accept All/Reject All buttons
     setState('accepted');
-    // Collapse the autofill section after accepting all
-    setIsOpen(false);
   }, [suggestions, onAcceptAll]);
 
   const handleRejectAll = useCallback(() => {
@@ -198,55 +200,28 @@ export function AutofillSection({
   };
 
   return (
-    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-      <div className="border-2 border-primary/20 rounded-lg overflow-hidden bg-gradient-to-br from-primary/5 via-primary/3 to-background shadow-sm">
-        {/* Header - More prominent styling */}
-        <button
-          type="button"
-          onClick={() => setIsOpen(!isOpen)}
-          className="w-full flex items-center justify-between px-4 py-3 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent hover:from-primary/15 hover:via-primary/8 transition-all"
-          disabled={disabled}
-        >
+    <div className="border-2 border-primary/20 rounded-lg overflow-hidden bg-gradient-to-br from-primary/5 via-primary/3 to-background shadow-sm">
+      {/* Header - Always visible, not clickable */}
+      <div className="w-full flex items-center justify-between px-4 py-3 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent">
+        <div className="flex items-center gap-2">
           <div className="flex items-center gap-2">
-            {isOpen ? (
-              <ChevronDown className="h-4 w-4 text-primary" />
-            ) : (
-              <ChevronRight className="h-4 w-4 text-primary" />
-            )}
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-md bg-primary/10">
-                <Sparkles className="h-4 w-4 text-primary" />
-              </div>
-              <div className="flex flex-col items-start">
-                <span className="text-sm font-semibold text-foreground">
-                  Smart Autofill
-                </span>
-                <span className="text-[11px] text-muted-foreground font-normal">
-                  {getBadgeText()}
-                </span>
-              </div>
+            <div className="p-1.5 rounded-md bg-primary/10">
+              <Sparkles className="h-4 w-4 text-primary" />
+            </div>
+            <div className="flex flex-col items-start">
+              <span className="text-sm font-semibold text-foreground">
+                Smart Autofill
+              </span>
+              <span className="text-[11px] text-muted-foreground font-normal">
+                {getBadgeText()}
+              </span>
             </div>
           </div>
+        </div>
+      </div>
 
-          {!isOpen && state === 'ready' && files.length > 0 && (
-            <Button
-              variant="default"
-              size="sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleExtract();
-              }}
-              disabled={disabled}
-              className="h-7 text-xs px-3 bg-primary hover:bg-primary/90"
-            >
-              <Sparkles className="h-3.5 w-3.5 mr-1.5" />
-              Extract
-            </Button>
-          )}
-        </button>
-
-        {/* Content */}
-        <CollapsibleContent>
+      {/* Content - Always visible */}
+      <div>
           <div className="p-4 space-y-3 bg-background/50">
             {errorMessage && (
               <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2">
@@ -254,15 +229,26 @@ export function AutofillSection({
                 <div className="flex-1 text-xs text-destructive">
                   {errorMessage}
                 </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleExtract}
-                  disabled={disabled || files.length === 0 || state === 'extracting'}
-                  className="h-6 text-[11px]"
-                >
-                  Retry
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleClearAll}
+                    disabled={disabled}
+                    className="h-6 text-[11px]"
+                  >
+                    Clear All
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleExtract}
+                    disabled={disabled || files.length === 0 || state === 'extracting'}
+                    className="h-6 text-[11px]"
+                  >
+                    Retry
+                  </Button>
+                </div>
               </div>
             )}
 
@@ -297,8 +283,17 @@ export function AutofillSection({
                   />
                 </div>
 
-                {/* Extract Button */}
-                <div className="flex justify-end">
+                {/* Extract and Clear All Buttons */}
+                <div className="flex items-center justify-between">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleClearAll}
+                    disabled={disabled}
+                    className="h-6 text-[11px] px-2 text-muted-foreground hover:text-foreground"
+                  >
+                    Clear All
+                  </Button>
                   <Button
                     variant="default"
                     size="sm"
@@ -511,8 +506,7 @@ export function AutofillSection({
               </div>
             )}
           </div>
-        </CollapsibleContent>
+        </div>
       </div>
-    </Collapsible>
   );
 }

@@ -30,17 +30,16 @@ interface ProjectYearResponse {
   actuals_till_date: number;
   estimate?: number;  // Optional field
   likely: number;
-  approved: number;
   balance: number;
   upload_unit: string;
   available_budget: number;
-  allocated_amount: number;
+  allocated: number; // Budget allocated to approved proposals
   reserved: number;
   // Display fields (optional, backend formatted)
   planned_display?: string;
   actuals_till_date_display?: string;
+  estimate_display?: string;
   likely_display?: string;
-  approved_display?: string;
   available_budget_display?: string;
   reserved_display?: string;
   allocated_display?: string;
@@ -66,8 +65,12 @@ export function ProjectYearsDialog({
     enabled: open && !!projectId,
   });
 
-  // Type assertion to handle API response structure
-  const years: ProjectYearResponse[] = (projectDetail?.years || []) as ProjectYearResponse[];
+  // Map AopProjectYear to ProjectYearResponse format
+  const years: ProjectYearResponse[] = (projectDetail?.years || []).map((year: any) => ({
+    ...year,
+    allocated: year.allocated || year.allocated_amount || 0,
+    reserved: year.reserved || year.reserved_amount || 0,
+  })) as ProjectYearResponse[];
 
   const columns: LinearTableColumn<ProjectYearResponse>[] = [
     {
@@ -121,12 +124,12 @@ export function ProjectYearsDialog({
       ),
     },
     {
-      key: 'approved',
-      label: 'Approved',
+      key: 'allocated',
+      label: 'Allocated',
       className: 'w-32 text-right',
       render: (year: ProjectYearResponse) => (
         <span className="text-sm font-medium text-orange-600">
-          {year.approved_display || `₹${Number(year.approved || 0).toLocaleString('en-IN')}`}
+          {year.allocated_display || `₹${Number(year.allocated || 0).toLocaleString('en-IN')}`}
         </span>
       ),
     },
@@ -137,16 +140,6 @@ export function ProjectYearsDialog({
       render: (year: ProjectYearResponse) => (
         <span className="text-sm text-blue-600">
           {year.reserved_display || `₹${Number(year.reserved || 0).toLocaleString('en-IN')}`}
-        </span>
-      ),
-    },
-    {
-      key: 'allocated',
-      label: 'Allocated',
-      className: 'w-32 text-right',
-      render: (year: ProjectYearResponse) => (
-        <span className="text-sm text-orange-600">
-          {year.allocated_display || `₹${Number(year.allocated_amount || 0).toLocaleString('en-IN')}`}
         </span>
       ),
     },

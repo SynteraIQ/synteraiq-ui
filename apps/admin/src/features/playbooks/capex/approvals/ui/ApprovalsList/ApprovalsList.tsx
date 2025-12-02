@@ -79,26 +79,26 @@ export function ApprovalsList({
         <div className={linearTokens.table.column.iconText.textContainer}>
           <p className={linearTokens.table.column.iconText.primary}>{approval.proposal_name}</p>
           <p className={linearTokens.table.column.iconText.secondary}>
-            {approval.proposal_details?.proposal_no || 'No ID'} • {approval.department || 'No Dept'}
+            {approval.proposal_details?.proposal_no || 'No ID'}
           </p>
         </div>
       )
     },
     {
-      key: 'requested',
-      label: 'Amount',
+      key: 'department',
+      label: 'Department',
       render: (approval: Approval) => (
-        <span className="text-sm font-medium text-foreground">
-          {approval.amount_display || '—'}
+        <span className="text-sm text-foreground">
+          {approval.department || '—'}
         </span>
       )
     },
     {
-      key: 'budget_available',
-      label: 'Available',
+      key: 'requested',
+      label: 'Requested Budget',
       render: (approval: Approval) => (
-        <span className="text-sm text-foreground">
-          {approval.proposal_details?.budget_available_display || '—'}
+        <span className="text-sm font-medium text-foreground">
+          {approval.amount_display || '—'}
         </span>
       )
     },
@@ -108,6 +108,22 @@ export function ApprovalsList({
       render: (approval: Approval) => (
         <CategoryBadge category={approval.proposal_details?.category || approval.proposal_details?.category_display} />
       )
+    },
+    {
+      key: 'cross_util_type',
+      label: 'Type',
+      render: (approval: Approval) => {
+        const type = approval.proposal_details?.cross_util_type || 
+                     (approval as any).cross_util_type;
+        if (!type || type === 'none') {
+          return <span className="text-xs text-muted-foreground">Regular</span>;
+        }
+        return (
+          <span className="text-xs text-foreground">
+            {type === 'internal' ? 'Cross-Util (Internal)' : 'Cross-Util (External)'}
+          </span>
+        );
+      }
     },
     {
       key: 'approval_status',
@@ -128,7 +144,7 @@ export function ApprovalsList({
     {
       key: 'attachments',
       label: '',
-      className: 'w-12 text-center',
+      className: 'w-8 text-center',
       render: (approval: Approval) => {
         // Approvals use proposal attachments via proposal_id
         const proposalId = approval.proposal_id || approval.id;

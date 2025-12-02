@@ -4,12 +4,12 @@ import * as z from "zod";
 export const proposalFormSchema = z.object({
     name: z.string().min(1, "Proposal name is required"),
     proposal_no: z.string().optional(),  // Changed from proposal_number
-    amount: z.number().min(1, "Budget must be at least 1").max(10000000, "Budget must be less than 10000000"),
-    description: z.string().min(10, "Description must be at least 10 characters long"),
+    amount: z.number().min(0.01, "Budget must be at least 0.01").max(10000000, "Budget must be less than 10000000"),
+    description: z.string().min(1, "Description is required"),
     aop_project_id: z.string().optional(),
     category: z.enum(['budgeted', 'unbudgeted']),
     department_id: z.string().optional(),  // TODO: Will be auto-populated from user profile
-    justification: z.string().min(10, "Justification must be at least 10 characters long"),
+    justification: z.string().min(1, "Justification is required"),
     payback_roi: z.string().optional(),
     cost_breakdown: z.string().optional(),
     attachments: z.array(z.any()).optional(),

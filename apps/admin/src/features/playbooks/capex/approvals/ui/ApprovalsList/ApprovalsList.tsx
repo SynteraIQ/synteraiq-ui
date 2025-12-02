@@ -103,11 +103,49 @@ export function ApprovalsList({
       )
     },
     {
+      key: 'budget_allocated',
+      label: 'Allocated',
+      render: (approval: Approval) => (
+        <span className="text-sm text-foreground">
+          {approval.proposal_details?.budget_allocated_display || 
+           (approval as any).budget_allocated_display || 
+           '—'}
+        </span>
+      )
+    },
+    {
+      key: 'budget_reserved',
+      label: 'Reserved',
+      render: (approval: Approval) => (
+        <span className="text-sm text-foreground">
+          {approval.proposal_details?.budget_reserved_display || 
+           (approval as any).budget_reserved_display || 
+           '—'}
+        </span>
+      )
+    },
+    {
       key: 'category',
       label: 'Category',
       render: (approval: Approval) => (
         <CategoryBadge category={approval.proposal_details?.category || approval.proposal_details?.category_display} />
       )
+    },
+    {
+      key: 'cross_util_type',
+      label: 'Type',
+      render: (approval: Approval) => {
+        const type = approval.proposal_details?.cross_util_type || 
+                     (approval as any).cross_util_type;
+        if (!type || type === 'none') {
+          return <span className="text-xs text-muted-foreground">Regular</span>;
+        }
+        return (
+          <span className="text-xs text-foreground">
+            {type === 'internal' ? 'Cross-Util (Internal)' : 'Cross-Util (External)'}
+          </span>
+        );
+      }
     },
     {
       key: 'approval_status',
@@ -128,7 +166,7 @@ export function ApprovalsList({
     {
       key: 'attachments',
       label: '',
-      className: 'w-12 text-center',
+      className: 'w-8 text-center',
       render: (approval: Approval) => {
         // Approvals use proposal attachments via proposal_id
         const proposalId = approval.proposal_id || approval.id;

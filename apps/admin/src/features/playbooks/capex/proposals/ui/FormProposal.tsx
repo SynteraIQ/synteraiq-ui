@@ -238,6 +238,26 @@ export const FormProposal = ({
         }
     };
 
+    // Handler for autofill files - memoized to prevent unnecessary re-renders
+    const handleAutofillFilesChange = useCallback((autofillFiles: File[]) => {
+        // Convert File[] to Attachment[] and merge with existing attachments
+        const newAttachments: Attachment[] = autofillFiles.map(file => ({
+            name: file.name,
+            size: file.size,
+            type: file.type,
+            lastModified: file.lastModified,
+            file,
+        }));
+        // Replace any previous autofill attachments with the new ones
+        // Keep manual attachments (those without matching autofill files)
+        setAttachments(prev => {
+            const manualAttachments = prev.filter(a =>
+                !newAttachments.some(na => na.name === a.name && na.size === a.size)
+            );
+            return [...manualAttachments, ...newAttachments];
+        });
+    }, []);
+
     const resetFormData = () => {
         reset(initialValues);
     }
@@ -1047,6 +1067,7 @@ export const FormProposal = ({
 
                             return result;
                         }}
+                        onFilesChange={handleAutofillFilesChange}
                         onExtractionComplete={(result) => {
                             // Map extraction results to autofillFieldData format for inline suggestions
                             const fieldData: Record<string, AutofillFieldGroupData> = {};

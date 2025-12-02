@@ -239,10 +239,6 @@ export function ProposalsList({
             attachmentCount={attachmentCount}
             proposalId={proposal.id}
             playbookSlug={playbookSlug || 'capex'}
-            onViewAll={() => {
-              // Navigate to sidebar by selecting proposal
-              onSelectProposal(proposal);
-            }}
             onDownloadAll={() => {
               // Download all attachments as ZIP
               downloadProposalAttachments(proposal.id, playbookSlug || 'capex');

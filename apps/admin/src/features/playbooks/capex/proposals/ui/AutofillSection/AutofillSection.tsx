@@ -2,7 +2,7 @@
 
 import { Button, Textarea, FileUpload } from '@synteraiq/design-system';
 import { Sparkles, AlertCircle, Check, X, RotateCcw } from 'lucide-react';
-import React, { useState, useCallback, useMemo, useEffect } from 'react';
+import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { AutofillCapexResponse } from '../../model/autofill-types';
 import { buildAutofillSuggestions, FieldSuggestion } from '@/src/features/playbooks/capex/proposals/config/autofill-field-mapping';
 
@@ -15,6 +15,7 @@ interface AutofillSectionProps {
   onAcceptField: (fieldName: string, value: any) => void;
   onAcceptAll: (suggestions: FieldSuggestion[]) => void;
   onRejectAll?: () => void;
+  onFilesChange?: (files: File[]) => void;
   disabled?: boolean;
 }
 
@@ -24,6 +25,7 @@ export function AutofillSection({
   onAcceptField,
   onAcceptAll,
   onRejectAll,
+  onFilesChange,
   disabled = false
 }: AutofillSectionProps) {
   const [state, setState] = useState<AutofillState>('initial');
@@ -34,6 +36,7 @@ export function AutofillSection({
   const [fileStatuses, setFileStatuses] = useState<FileStatus[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  // Sync file statuses with files array
   useEffect(() => {
     setFileStatuses((prev) => {
       if (files.length === prev.length) {
@@ -53,6 +56,26 @@ export function AutofillSection({
       return next;
     });
   }, [files.length]);
+
+  // Notify parent when files change (using useEffect to avoid setState during render)
+  // Use a ref to track if this is the initial mount to avoid calling on first render
+  const isInitialMount = useRef(true);
+  const prevFilesRef = useRef<File[]>([]);
+
+  useEffect(() => {
+    // Skip initial mount
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      prevFilesRef.current = files;
+      return;
+    }
+
+    // Only notify if files actually changed (compare by reference since File objects are stable)
+    if (files !== prevFilesRef.current) {
+      prevFilesRef.current = files;
+      onFilesChange?.(files);
+    }
+  }, [files, onFilesChange]);
 
   const EXTRACT_TIMEOUT_MS = 30_000;
 

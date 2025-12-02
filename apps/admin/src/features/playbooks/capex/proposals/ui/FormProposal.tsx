@@ -1200,6 +1200,21 @@ export const FormProposal = ({
                         )}
                     </div>
 
+                    {/* Total Budget - Show total across all years for Budgeted category */}
+                    {formData.category === 'budgeted' && projectBudgetInfo && (
+                        <div>
+                            <label className="block text-xs font-medium text-foreground mb-1">
+                                Total Budget (All Years)
+                            </label>
+                            <Input
+                                type="text"
+                                value={projectBudgetInfo.total_budget_display || '—'}
+                                readOnly
+                                className="h-7 text-xs px-2 py-1 bg-muted"
+                            />
+                        </div>
+                    )}
+
                     {/* Planned Budget - Show fiscal year specific for Budgeted category */}
                     {formData.category === 'budgeted' && projectBudgetInfo && (
                         <div>
@@ -1213,6 +1228,24 @@ export const FormProposal = ({
                                 value={projectBudgetInfo.current_year.planned_display}
                                 readOnly
                                 className="h-7 text-xs px-2 py-1 bg-muted"
+                            />
+                        </div>
+                    )}
+
+                    {/* Total Committed (Allocated + Reserved) - Show how much is tied up */}
+                    {formData.category === 'budgeted' && projectBudgetInfo && (
+                        <div>
+                            <label className="block text-xs font-medium text-foreground mb-1">
+                                {projectBudgetInfo.current_fiscal_year 
+                                    ? `Total Committed (FY${projectBudgetInfo.current_fiscal_year})` 
+                                    : 'Total Committed'}
+                            </label>
+                            <Input
+                                type="text"
+                                value={projectBudgetInfo.current_year.committed_display}
+                                readOnly
+                                className="h-7 text-xs px-2 py-1 bg-muted"
+                                title="Allocated (approved proposals) + Reserved (pending proposals)"
                             />
                         </div>
                     )}

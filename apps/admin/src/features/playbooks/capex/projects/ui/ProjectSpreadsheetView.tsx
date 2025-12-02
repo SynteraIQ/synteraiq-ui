@@ -32,17 +32,16 @@ interface ProjectYearResponse {
   actuals_till_date: number;
   estimate?: number;  // Optional field
   likely: number;
-  approved: number;
   balance: number;
   upload_unit: string;
   available_budget: number;
-  allocated_amount: number;
+  allocated: number; // Budget allocated to approved proposals
   reserved: number;
   // Display fields (optional, backend formatted)
   planned_display?: string;
   actuals_till_date_display?: string;
+  estimate_display?: string;
   likely_display?: string;
-  approved_display?: string;
   available_budget_display?: string;
   reserved_display?: string;
   allocated_display?: string;
@@ -53,7 +52,7 @@ interface ProjectSpreadsheetRow {
   // Project fields
   project_no: string;
   name: string;
-  department: string;
+  department_name: string;
   type: string;
   nature: string;
   priority: string;
@@ -122,7 +121,7 @@ export function ProjectSpreadsheetView({
         label: 'Department',
         className: 'w-32',
         render: (row: ProjectSpreadsheetRow) => (
-          <div className="text-sm text-foreground py-1">{row.department || '—'}</div>
+          <div className="text-sm text-foreground py-1">{row.department_name || '—'}</div>
         ),
       },
       {
@@ -270,12 +269,12 @@ export function ProjectSpreadsheetView({
 
       // Approved
       yearColumns.push({
-        key: `fy${fy}_approved`,
-        label: `FY${fy} Approved`,
+        key: `fy${fy}_allocated`,
+        label: `FY${fy} Allocated`,
         className: 'w-32 text-right',
         render: (row: ProjectSpreadsheetRow) => (
           <div className="text-sm font-medium text-orange-600 py-1 text-right">
-            {yearInfo.approved_display || `₹${Number(yearInfo.approved || 0).toLocaleString('en-IN')}`}
+            {yearInfo.allocated_display || `₹${Number(yearInfo.allocated || 0).toLocaleString('en-IN')}`}
           </div>
         ),
       });
@@ -294,7 +293,7 @@ export function ProjectSpreadsheetView({
 
       // Store year data for row
       yearRowData[`fy${fy}_planned`] = yearInfo.planned_display || `₹${Number(yearInfo.planned || 0).toLocaleString('en-IN')}`;
-      yearRowData[`fy${fy}_approved`] = yearInfo.approved_display || `₹${Number(yearInfo.approved || 0).toLocaleString('en-IN')}`;
+      yearRowData[`fy${fy}_allocated`] = yearInfo.allocated_display || `₹${Number(yearInfo.allocated || 0).toLocaleString('en-IN')}`;
       yearRowData[`fy${fy}_actuals`] = yearInfo.actuals_till_date_display || `₹${Number(yearInfo.actuals_till_date || 0).toLocaleString('en-IN')}`;
     });
 

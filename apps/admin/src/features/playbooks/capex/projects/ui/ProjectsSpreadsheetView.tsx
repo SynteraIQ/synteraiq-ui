@@ -26,18 +26,18 @@ interface ProjectYearResponse {
   fiscal_year: number;
   planned: number;
   actuals_till_date: number;
+  estimate?: number;
   likely: number;
-  approved: number;
   balance: number;
   upload_unit: string;
   available_budget: number;
-  allocated_amount: number;
+  allocated: number; // Budget allocated to approved proposals
   reserved: number;
   // Display fields (backend formatted)
   planned_display?: string;
   actuals_till_date_display?: string;
+  estimate_display?: string;
   likely_display?: string;
-  approved_display?: string;
   available_budget_display?: string;
   reserved_display?: string;
   allocated_display?: string;
@@ -124,7 +124,7 @@ export function ProjectsSpreadsheetView({
         className: 'w-32',
         sortable: true,
         render: (row: ProjectSpreadsheetRow) => (
-          <div className="text-sm text-foreground py-1">{row.department_name || row.department || '—'}</div>
+          <div className="text-sm text-foreground py-1">{row.department_name || '—'}</div>
         ),
       },
       {
@@ -205,12 +205,12 @@ export function ProjectsSpreadsheetView({
         },
       },
       {
-        key: 'total_approved',
-        label: 'Total Approved',
+        key: 'total_allocated',
+        label: 'Total Allocated',
         className: 'w-36 text-right',
         sortable: true,
         render: (row: ProjectSpreadsheetRow) => {
-          const display = (row as any).total_approved_display;
+          const display = (row as any).total_allocated_display;
           if (!display) return <div className="text-sm text-muted-foreground py-1 text-right">—</div>;
           return (
             <div className="text-sm text-orange-600 py-1 text-right font-semibold">
@@ -326,8 +326,8 @@ export function ProjectsSpreadsheetView({
 
       // Approved
       yearColumns.push({
-        key: `fy${fy}_approved`,
-        label: `FY${fy} Approved`,
+        key: `fy${fy}_allocated`,
+        label: `FY${fy} Allocated`,
         className: 'w-32 text-right',
         sortable: true,
         render: (row: ProjectSpreadsheetRow) => {
@@ -336,7 +336,7 @@ export function ProjectsSpreadsheetView({
           if (!yearInfo) return <div className="text-sm text-muted-foreground py-1 text-right">—</div>;
           return (
             <div className="text-sm font-medium text-orange-600 py-1 text-right">
-              {yearInfo.approved_display || `₹${Number(yearInfo.approved || 0).toLocaleString('en-IN')}`}
+              {yearInfo.allocated_display || `₹${Number(yearInfo.allocated || 0).toLocaleString('en-IN')}`}
             </div>
           );
         },

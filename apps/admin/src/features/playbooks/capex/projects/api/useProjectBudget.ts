@@ -22,6 +22,8 @@ export interface ProjectBudgetInfo {
     allocated_display: string;
     reserved: number;
     reserved_display: string;
+    committed: number;  // allocated + reserved
+    committed_display: string;
   };
 }
 

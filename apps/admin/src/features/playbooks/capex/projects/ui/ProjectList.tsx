@@ -147,7 +147,7 @@ export function ProjectList({
       width: '150px',
       render: (project: AopProject) => (
         <span className={linearTokens.table.column.text.primary}>
-          {project.department_name || project.department || '—'}
+          {project.department_name || '—'}
         </span>
       )
     },
@@ -161,14 +161,14 @@ export function ProjectList({
       render: (project: AopProject) => (
         <div className="text-right">
           <span className={`${linearTokens.table.column.text.primary} font-medium`}>
-            {project.total_budget_display || project.budgetDisplay || '₹0'}
+            {project.total_budget_display || '₹0'}
           </span>
         </div>
       )
     },
     {
       key: 'total_available',
-      label: 'Available',
+      label: 'Total Available',
       sortable: true,
       sortKey: 'total_available',
       width: '140px',
@@ -189,23 +189,23 @@ export function ProjectList({
       }
     },
     {
-      key: 'total_approved',
-      label: 'Approved',
+      key: 'total_allocated',
+      label: 'Total Allocated',
       sortable: true,
-      sortKey: 'total_approved',
+      sortKey: 'total_allocated',
       width: '140px',
       align: 'right',
       render: (project: AopProject) => (
         <div className="text-right">
           <span className={`${linearTokens.table.column.text.primary} font-medium`}>
-            {project.total_approved_display || '₹0'}
+            {project.total_allocated_display || '₹0'}
           </span>
         </div>
       )
     },
     {
       key: 'total_reserved',
-      label: 'Reserved',
+      label: 'Total Reserved',
       sortable: true,
       sortKey: 'total_reserved',
       width: '140px',

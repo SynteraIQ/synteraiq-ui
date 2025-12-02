@@ -30,17 +30,16 @@ interface ProjectYearResponse {
   actuals_till_date: number;
   estimate?: number;  // Optional field
   likely: number;
-  approved: number;
   balance: number;
   upload_unit: string;
   available_budget: number;
-  allocated_amount: number;
+  allocated: number; // Budget allocated to approved proposals
   reserved: number;
   // Display fields (optional, backend formatted)
   planned_display?: string;
   actuals_till_date_display?: string;
+  estimate_display?: string;
   likely_display?: string;
-  approved_display?: string;
   available_budget_display?: string;
   reserved_display?: string;
   allocated_display?: string;
@@ -121,12 +120,12 @@ export function ProjectYearsDialog({
       ),
     },
     {
-      key: 'approved',
-      label: 'Approved',
+      key: 'allocated',
+      label: 'Allocated',
       className: 'w-32 text-right',
       render: (year: ProjectYearResponse) => (
         <span className="text-sm font-medium text-orange-600">
-          {year.approved_display || `₹${Number(year.approved || 0).toLocaleString('en-IN')}`}
+          {year.allocated_display || `₹${Number(year.allocated || 0).toLocaleString('en-IN')}`}
         </span>
       ),
     },

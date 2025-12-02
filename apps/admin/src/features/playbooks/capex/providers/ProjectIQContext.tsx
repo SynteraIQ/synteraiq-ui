@@ -44,8 +44,8 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
 
     const { setIsSidebarOpen } = useIqPanel();
 
-    // Use common pagination hook
-    const pagination = usePagination({ initialPageSize: 10 });
+    // Use common pagination hook (aligned with backend default of 20)
+    const pagination = usePagination({ initialPageSize: 20 });
 
     // Use common search hook with debounce
     const search = useSearchWithDebounce({

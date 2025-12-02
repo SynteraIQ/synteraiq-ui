@@ -154,8 +154,6 @@ export function ProjectList({
     {
       key: 'total_budget',
       label: 'Total Budget',
-      sortable: true,
-      sortKey: 'total_budget',
       width: '140px',
       align: 'right',
       render: (project: AopProject) => (
@@ -169,8 +167,6 @@ export function ProjectList({
     {
       key: 'total_available',
       label: 'Total Available',
-      sortable: true,
-      sortKey: 'total_available',
       width: '140px',
       align: 'right',
       render: (project: AopProject) => {
@@ -191,8 +187,6 @@ export function ProjectList({
     {
       key: 'total_allocated',
       label: 'Total Allocated',
-      sortable: true,
-      sortKey: 'total_allocated',
       width: '140px',
       align: 'right',
       render: (project: AopProject) => (
@@ -206,8 +200,6 @@ export function ProjectList({
     {
       key: 'total_reserved',
       label: 'Total Reserved',
-      sortable: true,
-      sortKey: 'total_reserved',
       width: '140px',
       align: 'right',
       render: (project: AopProject) => {

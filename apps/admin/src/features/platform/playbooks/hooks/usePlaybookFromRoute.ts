@@ -33,6 +33,9 @@ export interface Playbook {
   is_custom: boolean;
   status: string;
   manifest: Record<string, any>;
+  current_fiscal_year: number;  // Current fiscal year from backend (e.g., 2026)
+  current_fiscal_year_display: string;  // Formatted fiscal year (e.g., "FY2026")
+  fiscal_years: number[];  // List of fiscal years (e.g., [2024, 2025, 2026, 2027, 2028])
   created_at: string;
   updated_at: string;
 }

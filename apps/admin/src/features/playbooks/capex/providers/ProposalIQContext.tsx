@@ -6,7 +6,7 @@ import { Proposal, ProposalStatus } from '@/src/features/playbooks/capex/proposa
 import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext';
 import { usePagination } from '@/src/features/platform/common/hooks/usePagination';
 import { useSearchWithDebounce } from '@/src/features/platform/common/hooks/useSearchWithDebounce';
-import { useFetchAOPProjectMetadata } from '@/src/features/playbooks/capex/projects/api/useFetchAOPProjectMetadata';
+import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useIqPanel } from '@synteraiq/design-system';
 
@@ -65,19 +65,19 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     onSearchChange: () => pagination.resetToFirstPage(),
   });
 
-  // Fetch AOP metadata (single source of truth for fiscal years)
-  const { data: aopMetadata } = useFetchAOPProjectMetadata({ playbookSlug });
+  // Get fiscal year data from playbook (single source of truth)
+  const { playbook } = usePlaybookFromRoute();
 
   const [fiscalYear, setFiscalYear] = useState<string>('');
 
-  // Set fiscal year from backend metadata when it loads
+  // Set fiscal year from playbook when it loads
   useEffect(() => {
-    if (aopMetadata?.current_fiscal_year && !fiscalYear) {
+    if (playbook?.current_fiscal_year && !fiscalYear) {
       // Convert numeric fiscal year (2026) to string format (2025-2026)
-      const fy = aopMetadata.current_fiscal_year;
+      const fy = playbook.current_fiscal_year;
       setFiscalYear(`${fy - 1}-${fy}`);
     }
-  }, [aopMetadata?.current_fiscal_year, fiscalYear]);
+  }, [playbook?.current_fiscal_year, fiscalYear]);
 
   // Fetch proposals with search and pagination (backend-driven)
   const { data: proposalsResponse, isLoading } = useFetchCapexProposals({
@@ -149,8 +149,8 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     setSearchQuery: search.setSearchQuery,
     fiscalYear,
     setFiscalYear,
-    fiscalYears: aopMetadata?.fiscal_years || [],
-    currentFiscalYear: aopMetadata?.current_fiscal_year,
+    fiscalYears: playbook?.fiscal_years || [],
+    currentFiscalYear: playbook?.current_fiscal_year,
     handleProposalClick: iqState.handleItemClick,
     handleDetailsTabClick: iqState.handleDetailsTabClick,
     setSelectedProposal: iqState.setSelectedItem,
@@ -171,8 +171,8 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     search.searchQuery,
     search.setSearchQuery,
     fiscalYear,
-    aopMetadata?.fiscal_years,
-    aopMetadata?.current_fiscal_year,
+    playbook?.fiscal_years,
+    playbook?.current_fiscal_year,
     pagination.currentPage,
     pagination.pageSize,
     pagination.handlePageChange,

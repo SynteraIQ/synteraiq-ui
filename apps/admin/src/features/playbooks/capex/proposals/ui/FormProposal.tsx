@@ -1,5 +1,5 @@
 import { useFetchProjects } from '@/src/features/playbooks/capex/projects/api/useFetchProjects';
-import { useFetchAOPProjectMetadata } from '@/src/features/playbooks/capex/projects/api/useFetchAOPProjectMetadata';
+import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
 import { useSearchProjects } from '@/src/features/playbooks/capex/projects/api/useSearchProjects';
 import { AutofillResult, useHandleSmartAutoFill } from '@/src/features/playbooks/capex/proposals/hooks/useHandleSmartAutoFill.hook';
 import { proposalFormSchema, ProposalFormValues } from "@/src/features/playbooks/capex/proposals/model/zod-schemas";
@@ -90,13 +90,9 @@ export const FormProposal = ({
         firstProject: aopProjects[0]?.name
     });
 
-    // Fetch AOP metadata for current fiscal year (single source of truth from backend)
-    const { data: aopMetadata } = useFetchAOPProjectMetadata({
-        playbookSlug,
-        workspaceSlug
-    });
-    // Use current fiscal year from backend metadata (database source of truth)
-    const currentFiscalYear = aopMetadata?.current_fiscal_year;
+    // Get fiscal year from playbook (single source of truth)
+    const { playbook } = usePlaybookFromRoute();
+    const currentFiscalYear = playbook?.current_fiscal_year;
 
     const { searchDepartments } = useSearchDepartments();
     const [selectedDepartmentOption, setSelectedDepartmentOption] = useState<SelectOption | null>(null);
@@ -574,7 +570,7 @@ export const FormProposal = ({
     // Use backend API to get all formatted display values (no client-side formatting)
     const backendBudgetCheck = useCheckBudget({
         department_id: formData.department_id || '',
-        fiscal_year: projectBudgetInfo?.current_fiscal_year || currentFiscalYear || new Date().getFullYear(),
+        fiscal_year: projectBudgetInfo?.current_fiscal_year || currentFiscalYear,
         amount: requestedAmountAbsolute,
         aop_project_id: formData.aop_project_id || undefined,
         enabled: formData.category === 'budgeted' && !!formData.department_id && !!formData.amount && requestedAmountAbsolute > 0 && !!formData.aop_project_id

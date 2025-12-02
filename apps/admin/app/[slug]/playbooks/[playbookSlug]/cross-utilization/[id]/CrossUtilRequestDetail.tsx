@@ -9,7 +9,7 @@
 import { useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { Button, Textarea, Label } from '@synteraiq/design-system';
-import { useFetchAOPProjectMetadata } from '@/src/features/playbooks/capex/projects/api/useFetchAOPProjectMetadata';
+import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
 import {
   CheckCircle,
   XCircle,
@@ -52,12 +52,9 @@ export const CrossUtilRequestDetail = ({
   const { slug } = useRequiredSlug();
   const currencySymbol = useCurrencySymbol();
 
-  // Fetch fiscal year from backend metadata (single source of truth)
-  const { data: aopMetadata } = useFetchAOPProjectMetadata({ playbookSlug });
-  // Dynamic fallback: Indian fiscal year ends in March
-  const now = new Date();
-  const fallbackFY = now.getMonth() >= 3 ? now.getFullYear() + 1 : now.getFullYear();
-  const currentFiscalYear = aopMetadata?.current_fiscal_year || fallbackFY;
+  // Get fiscal year from playbook (single source of truth)
+  const { playbook } = usePlaybookFromRoute();
+  const currentFiscalYear = playbook?.current_fiscal_year;
   const [comments, setComments] = useState('');
   const [showAllocateDialog, setShowAllocateDialog] = useState(false);
   const [projectAllocations, setProjectAllocations] = useState<any[]>([]);

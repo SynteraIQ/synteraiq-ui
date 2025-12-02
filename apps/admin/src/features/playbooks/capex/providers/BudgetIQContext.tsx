@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation';
 import { useFetchBudgetAllocations } from '@/src/features/platform/budget/api/use-fetch-budget-allocations';
 import { usePagination } from '@/src/features/platform/common/hooks/usePagination';
 import { useSearchWithDebounce } from '@/src/features/platform/common/hooks/useSearchWithDebounce';
-import { useFetchAOPProjectMetadata } from '@/src/features/playbooks/capex/projects/api/useFetchAOPProjectMetadata';
+import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
 import type { BudgetAllocation } from '@/src/features/platform/budget/model/budget-types';
 
 /**
@@ -98,19 +98,13 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
     const playbookSlug = (params?.playbookSlug as string) || 'capex';
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
 
-    // Fetch fiscal years from backend metadata (single source of truth)
-    const { data: aopMetadata } = useFetchAOPProjectMetadata({ playbookSlug });
+    // Get fiscal year data from playbook (single source of truth)
+    const { playbook } = usePlaybookFromRoute();
 
-    // Use fiscal years from backend, or calculate dynamic fallback
+    // Use fiscal years from playbook
     const fiscalYears = useMemo(() => {
-        if (aopMetadata?.fiscal_years && aopMetadata.fiscal_years.length > 0) {
-            return aopMetadata.fiscal_years;
-        }
-        // Dynamic fallback: Indian fiscal year ends in March
-        const now = new Date();
-        const currentFY = now.getMonth() >= 3 ? now.getFullYear() + 1 : now.getFullYear();
-        return [currentFY - 2, currentFY - 1, currentFY, currentFY + 1, currentFY + 2];
-    }, [aopMetadata?.fiscal_years]);
+        return playbook?.fiscal_years || [];
+    }, [playbook?.fiscal_years]);
 
     // Use common pagination hook
     const pagination = usePagination({ initialPageSize: 10 });
@@ -128,12 +122,12 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
     // Highlighted fiscal year for UI display (not a filter - we always fetch all years)
     const [highlightedFiscalYear, setHighlightedFiscalYearState] = useState<number | null>(null);
 
-    // Set highlighted fiscal year from metadata when it loads
+    // Set highlighted fiscal year from playbook when it loads
     React.useEffect(() => {
-        if (aopMetadata?.current_fiscal_year && highlightedFiscalYear === null) {
-            setHighlightedFiscalYearState(aopMetadata.current_fiscal_year);
+        if (playbook?.current_fiscal_year && highlightedFiscalYear === null) {
+            setHighlightedFiscalYearState(playbook.current_fiscal_year);
         }
-    }, [aopMetadata?.current_fiscal_year, highlightedFiscalYear]);
+    }, [playbook?.current_fiscal_year, highlightedFiscalYear]);
 
     // Reset to page 1 when filters or sorting change
     React.useEffect(() => {

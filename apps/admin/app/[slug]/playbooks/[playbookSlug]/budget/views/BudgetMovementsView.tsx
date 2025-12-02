@@ -7,7 +7,7 @@ import {
 } from '@synteraiq/design-system';
 import { useParams } from 'next/navigation';
 import { useFetchBudgetMovements } from '@/src/features/platform/budget/api/use-fetch-budget-movements';
-import { useFetchAOPProjectMetadata } from '@/src/features/playbooks/capex/projects/api/useFetchAOPProjectMetadata';
+import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
 import { Plus, Lock, Unlock, ArrowRight, ArrowLeftRight, ArrowLeft, ChevronDown, ChevronRight } from 'lucide-react';
 import type { BudgetMovement, BudgetMovementType } from '@/src/features/platform/budget/model/budget-types';
 
@@ -16,16 +16,13 @@ export function BudgetMovementsView() {
   const playbookSlug = (params?.playbookSlug as string) || 'capex';
   const [expandedMovements, setExpandedMovements] = useState<Set<string>>(new Set());
 
-  // Fetch fiscal year from backend metadata (single source of truth)
-  const { data: aopMetadata } = useFetchAOPProjectMetadata({ playbookSlug });
-  // Dynamic fallback: Indian fiscal year ends in March
-  const now = new Date();
-  const fallbackFY = now.getMonth() >= 3 ? now.getFullYear() + 1 : now.getFullYear();
-  const currentYear = aopMetadata?.current_fiscal_year || fallbackFY;
+  // Get fiscal year from playbook (single source of truth)
+  const { playbook } = usePlaybookFromRoute();
+  const currentYear = playbook?.current_fiscal_year;
 
   // Fetch budget movements - filters removed, use AI chat for filtering
   const { data: movementsData, isLoading } = useFetchBudgetMovements({
-    fiscal_year: currentYear.toString(),
+    fiscal_year: currentYear?.toString(),
   });
 
 

@@ -60,9 +60,9 @@ export function SOWProjectSelector({ onProjectSelect }: SOWProjectSelectorProps)
         // Budgeted project selected
         const project = projects.find(p => p.id === selectedProjectId);
         if (project) {
-          projectInfo = `Project: ${project.name}, Department: ${project.department_name || project.department || 'N/A'}`;
-          // Use total_budget or other available budget fields from AopProject
-          budget = project.total_budget?.toString() || project.planned?.toString() || '';
+          projectInfo = `Project: ${project.name}, Department: ${project.department_name || 'N/A'}`;
+          // Use total_budget from AopProject
+          budget = project.total_budget?.toString() || '';
         }
       }
       
@@ -132,7 +132,7 @@ export function SOWProjectSelector({ onProjectSelect }: SOWProjectSelectorProps)
                     <div className="flex items-center gap-1 mt-1">
                       <CreditCard className="w-2.5 h-2.5 text-muted-foreground" />
                       <span className="text-[10px] font-medium">
-                        {project.total_budget_display || project.budgetDisplay || `${currencySymbol}0`}
+                        {project.total_budget_display || `${currencySymbol}0`}
                       </span>
                     </div>
                   </div>
@@ -224,7 +224,6 @@ export function SOWProjectSelector({ onProjectSelect }: SOWProjectSelectorProps)
             </p>
             <p className="text-xs font-medium">
               {projects.find(p => p.id === selectedProjectId)?.total_budget_display ||
-               projects.find(p => p.id === selectedProjectId)?.budgetDisplay ||
                `${currencySymbol}0`}
             </p>
           </div>

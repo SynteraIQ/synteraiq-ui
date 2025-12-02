@@ -65,8 +65,12 @@ export function ProjectYearsDialog({
     enabled: open && !!projectId,
   });
 
-  // Type assertion to handle API response structure
-  const years: ProjectYearResponse[] = (projectDetail?.years || []) as ProjectYearResponse[];
+  // Map AopProjectYear to ProjectYearResponse format
+  const years: ProjectYearResponse[] = (projectDetail?.years || []).map((year: any) => ({
+    ...year,
+    allocated: year.allocated || year.allocated_amount || 0,
+    reserved: year.reserved || year.reserved_amount || 0,
+  })) as ProjectYearResponse[];
 
   const columns: LinearTableColumn<ProjectYearResponse>[] = [
     {
@@ -136,16 +140,6 @@ export function ProjectYearsDialog({
       render: (year: ProjectYearResponse) => (
         <span className="text-sm text-blue-600">
           {year.reserved_display || `₹${Number(year.reserved || 0).toLocaleString('en-IN')}`}
-        </span>
-      ),
-    },
-    {
-      key: 'allocated',
-      label: 'Allocated',
-      className: 'w-32 text-right',
-      render: (year: ProjectYearResponse) => (
-        <span className="text-sm text-orange-600">
-          {year.allocated_display || `₹${Number(year.allocated_amount || 0).toLocaleString('en-IN')}`}
         </span>
       ),
     },

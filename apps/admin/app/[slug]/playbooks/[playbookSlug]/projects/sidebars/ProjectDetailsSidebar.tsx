@@ -52,8 +52,8 @@ export function ProjectDetailsSidebar() {
 
 
   // Use backend semantic status with fallback
-  const semantic: SemanticStatus = selectedProject.statusSemantic || 'neutral';
-  const statusLabel = selectedProject.statusLabel || selectedProject.status || 'Unknown';
+  const semantic: SemanticStatus = selectedProject.status_semantic || 'neutral';
+  const statusLabel = selectedProject.status_label || selectedProject.status || 'Unknown';
 
   return (
     <div className="flex flex-col h-full">
@@ -98,7 +98,7 @@ export function ProjectDetailsSidebar() {
             
             <div className="bg-muted/30 rounded-lg p-2">
               <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Department</p>
-              <p className="text-xs font-medium">{selectedProject.department_name || selectedProject.department || '-'}</p>
+              <p className="text-xs font-medium">{selectedProject.department_name || '-'}</p>
             </div>
             
             <div className="bg-muted/30 rounded-lg p-2">

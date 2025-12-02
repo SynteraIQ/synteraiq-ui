@@ -1317,11 +1317,11 @@ export const FormProposal = ({
                             ) : budgetCheck && !budgetCheck.has_sufficient ? (
                                 <BudgetShortfallAlert
                                     availableBudget={budgetCheck.available}
-                                    availableBudgetDisplay={budgetCheck.available_display}
+                                    availableBudgetDisplay={budgetCheck.available_display || '₹0'}
                                     requestedAmount={budgetCheck.required}
-                                    requestedAmountDisplay={budgetCheck.required_display}
+                                    requestedAmountDisplay={budgetCheck.required_display || '₹0'}
                                     shortfall={budgetCheck.shortfall}
-                                    shortfallDisplay={budgetCheck.shortfall_display}
+                                    shortfallDisplay={budgetCheck.shortfall_display || '₹0'}
                                     crossUtilType={formData.cross_util_type || 'none'}
                                     onCrossUtilTypeChange={(type) => setValue('cross_util_type', type)}
                                     onInternalSelected={() => setShowInternalDialog(true)}

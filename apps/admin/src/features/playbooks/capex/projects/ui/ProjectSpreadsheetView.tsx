@@ -93,7 +93,12 @@ export function ProjectSpreadsheetView({
       return { columns: [], rowData: null };
     }
 
-    const years: ProjectYearResponse[] = (projectDetail.years || []) as ProjectYearResponse[];
+    // Map AopProjectYear to ProjectYearResponse format
+    const years: ProjectYearResponse[] = (projectDetail.years || []).map((year: any) => ({
+      ...year,
+      allocated: year.allocated || year.allocated_amount || 0,
+      reserved: year.reserved || year.reserved_amount || 0,
+    })) as ProjectYearResponse[];
     
     // Get unique fiscal years and sort them
     const fiscalYears = [...new Set(years.map(y => y.fiscal_year))].sort();
@@ -314,7 +319,7 @@ export function ProjectSpreadsheetView({
     const row: ProjectSpreadsheetRow = {
       project_no: projectDetail.project_no || '',
       name: projectDetail.name || '',
-      department: (projectDetail as any).department_name || '',
+      department_name: projectDetail.department_name || '',
       type: projectDetail.type || '',
       nature: projectDetail.nature || '',
       priority: projectDetail.priority || 'Medium',

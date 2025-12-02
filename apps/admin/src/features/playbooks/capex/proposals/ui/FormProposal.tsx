@@ -25,8 +25,8 @@ import { useMutateCapexAutofill } from '../api/useMutateCapexAutofill';
 import { BudgetShortfallAlert } from './BudgetShortfallAlert';
 import { InternalCrossUtilDialog } from './InternalCrossUtilDialog/InternalCrossUtilDialog';
 import { AutofillSection } from './AutofillSection';
-import { useCheckBudget } from '../api/useCheckBudget';
 import { useProjectBudget } from '@/src/features/playbooks/capex/projects/api/useProjectBudget';
+import { useCheckBudget } from '../api/useCheckBudget';
 
 export const FormProposal = ({
     onSuccessSubmit,
@@ -534,16 +534,8 @@ export const FormProposal = ({
     );
 
 
-    // Use backend API for budget check (provides formatted display values)
-    // Convert amount from currency units (Lacs) to absolute rupees for API
+    // Convert amount from currency units (Lacs) to absolute rupees
     const requestedAmountAbsolute = formData.amount ? formData.amount * 100000 : 0;
-    
-    const backendBudgetCheck = useCheckBudget({
-        department_id: formData.department_id || '',
-        fiscal_year: currentFiscalYear || new Date().getFullYear(),
-        amount: requestedAmountAbsolute,
-        enabled: formData.category === 'budgeted' && !!formData.department_id && !!formData.amount && requestedAmountAbsolute > 0
-    });
 
     // Fetch project budget info when project is selected
     const { data: projectBudget } = useProjectBudget({
@@ -558,6 +550,18 @@ export const FormProposal = ({
         : Array.isArray(projectBudget) && projectBudget.length > 0 
             ? projectBudget[0] 
             : null;
+
+    // Use backend API to get all formatted display values (no client-side formatting)
+    const backendBudgetCheck = useCheckBudget({
+        department_id: formData.department_id || '',
+        fiscal_year: projectBudgetInfo?.current_fiscal_year || currentFiscalYear || new Date().getFullYear(),
+        amount: requestedAmountAbsolute,
+        aop_project_id: formData.aop_project_id || undefined,
+        enabled: formData.category === 'budgeted' && !!formData.department_id && !!formData.amount && requestedAmountAbsolute > 0 && !!formData.aop_project_id
+    });
+
+    // Use backend-provided budget check (all values pre-formatted)
+    const budgetCheck = backendBudgetCheck.data;
 
     const handleDepartmentChange = useCallback(
         (departmentId: string, option?: SelectOption) => {
@@ -1263,10 +1267,10 @@ export const FormProposal = ({
                         )}
                     </div>
 
-                    {/* Budget Check - Uses Backend API */}
+                    {/* Budget Check - Calculated in UI from project budget data */}
                     {/* Show if there's a shortfall OR if cross_util_type is already set (edit mode) */}
                     {/* Only editable in draft status */}
-                    {((backendBudgetCheck.data && !backendBudgetCheck.data.has_sufficient) || (formData.cross_util_type && formData.cross_util_type !== 'none')) && (
+                    {((budgetCheck && !budgetCheck.has_sufficient) || (formData.cross_util_type && formData.cross_util_type !== 'none')) && (
                         <div className="col-span-2">
                             {!isDraftStatus && formData.cross_util_type && formData.cross_util_type !== 'none' ? (
                                 <div className="p-4 bg-blue-50 border border-blue-200 rounded-md">
@@ -1277,14 +1281,14 @@ export const FormProposal = ({
                                         Cross-utilization type cannot be changed after submission
                                     </p>
                                 </div>
-                            ) : backendBudgetCheck.data && !backendBudgetCheck.data.has_sufficient ? (
+                            ) : budgetCheck && !budgetCheck.has_sufficient ? (
                                 <BudgetShortfallAlert
-                                    availableBudget={backendBudgetCheck.data.available}
-                                    availableBudgetDisplay={backendBudgetCheck.data.available_display || `₹${backendBudgetCheck.data.available.toLocaleString('en-IN')}`}
-                                    requestedAmount={backendBudgetCheck.data.required}
-                                    requestedAmountDisplay={backendBudgetCheck.data.required_display || `₹${backendBudgetCheck.data.required.toLocaleString('en-IN')}`}
-                                    shortfall={backendBudgetCheck.data.shortfall}
-                                    shortfallDisplay={backendBudgetCheck.data.shortfall_display || `₹${backendBudgetCheck.data.shortfall.toLocaleString('en-IN')}`}
+                                    availableBudget={budgetCheck.available}
+                                    availableBudgetDisplay={budgetCheck.available_display}
+                                    requestedAmount={budgetCheck.required}
+                                    requestedAmountDisplay={budgetCheck.required_display}
+                                    shortfall={budgetCheck.shortfall}
+                                    shortfallDisplay={budgetCheck.shortfall_display}
                                     crossUtilType={formData.cross_util_type || 'none'}
                                     onCrossUtilTypeChange={(type) => setValue('cross_util_type', type)}
                                     onInternalSelected={() => setShowInternalDialog(true)}
@@ -1622,7 +1626,7 @@ export const FormProposal = ({
                         return filtered;
                     })()
                 }
-                shortfallAmount={backendBudgetCheck.data?.shortfall || 0}
+                shortfallAmount={budgetCheck?.shortfall || 0}
                 initialSelections={formData.cross_util_initiator_selections || []}
                 onConfirm={(selections) => {
                     setValue('cross_util_initiator_selections', selections);

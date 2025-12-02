@@ -236,14 +236,14 @@ export const WorkflowVerticalStepsPanel = ({
 
     // Fetch available projects for cross-util allocation
     // This fetches projects HOD can allocate from for the cross-util approval
+    // Backend provides fiscal_year in metadata - use it directly (no fallback needed)
     const { data: availableProjects, isLoading: isLoadingProjects } = useFetchAvailableProjects({
         filters: {
             department_id: projectsDialogMetadata?.department_id,
-            // Dynamic fallback: Indian fiscal year ends in March (Apr-Dec = next year, Jan-Mar = current year)
-            fiscal_year: projectsDialogMetadata?.fiscal_year || (() => { const now = new Date(); return now.getMonth() >= 3 ? now.getFullYear() + 1 : now.getFullYear(); })(),
+            fiscal_year: projectsDialogMetadata?.fiscal_year,
             min_available: 0
         },
-        enabled: showProjectsDialog && !!projectsDialogMetadata?.can_edit_allocations
+        enabled: showProjectsDialog && !!projectsDialogMetadata?.can_edit_allocations && !!projectsDialogMetadata?.fiscal_year
     });
 
     if (isLoading) {
@@ -954,7 +954,7 @@ export const WorkflowVerticalStepsPanel = ({
                     stepId={String(projectsDialogData.step.id ?? '')}
                     proposalName={workflowResponse?.entity_name || 'Proposal'}
                     departmentId={projectsDialogData.step.context?.metadata?.department_id || ''}
-                    fiscalYear={projectsDialogData.step.context?.metadata?.fiscal_year || (() => { const now = new Date(); return now.getMonth() >= 3 ? now.getFullYear() + 1 : now.getFullYear(); })()}
+                    fiscalYear={projectsDialogData.step.context?.metadata?.fiscal_year}
                     shortfallAmount={projectsDialogShortfall}
                     initiatorSelections={projectsDialogInitiatorSelections}
                     availableProjects={availableProjects || []}

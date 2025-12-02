@@ -29,8 +29,8 @@ const categoryBadgeVariants = cva(
 export type CategoryType = "budgeted" | "unbudgeted";
 
 export interface CategoryBadgeProps
-  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "category">,
-    Omit<VariantProps<typeof categoryBadgeVariants>, "category"> {
+  extends React.HTMLAttributes<HTMLSpanElement>,
+    Omit<VariantProps<typeof categoryBadgeVariants>, 'category'> {
   /**
    * The category value - "budgeted" or "unbudgeted" (or any string, will be normalized)
    */

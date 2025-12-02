@@ -141,7 +141,6 @@ function formatFilterLabel(key: string): string {
     role_name: 'Role',
     search_term: 'Search',
     created_by_me: 'My items',
-    my_approvals: 'My approvals',
     priority: 'Priority',
     category: 'Category',
     fiscal_year: 'Fiscal year',

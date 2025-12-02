@@ -18,8 +18,6 @@ export const ApprovalsListViewComponent = () => {
     handleApprovalClick,
     handleApprovalAction,
     isLoading,
-    showOnlyMyApprovals,
-    setShowOnlyMyApprovals,
     setSearchQuery,
     searchQuery,
     totalCount,
@@ -74,8 +72,6 @@ export const ApprovalsListViewComponent = () => {
         onSelectApproval={handleApprovalClick}
         onHandleAction={handleApprovalAction}
         isLoading={isLoading}
-        showOnlyMyApprovals={showOnlyMyApprovals}
-        onToggleMyApprovals={setShowOnlyMyApprovals}
         // Search props
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}

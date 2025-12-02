@@ -71,26 +71,16 @@ test.describe('CapEx Critical Paths - Smoke Tests', () => {
     await expect(proposalsPage.amountInput).toBeVisible();
   });
 
-  test('should verify My Approvals / All Approvals toggle works', async ({ authenticatedPage }) => {
+  test('should verify approvals page loads correctly', async ({ authenticatedPage }) => {
     await approvalsPage.navigate();
     await approvalsPage.waitForApprovalsToLoad();
 
-    // Both toggle buttons should be visible
-    await expect(approvalsPage.myApprovalsButton).toBeVisible();
-    await expect(approvalsPage.allApprovalsButton).toBeVisible();
-
-    // Click All Approvals
-    await approvalsPage.showAllApprovals();
-    await approvalsPage.waitForApprovalsToLoad();
-
-    // Page should still be functional
+    // Page should be functional and show table or empty state
     await expect(authenticatedPage).toHaveURL(/\/approvals/);
 
-    // Click My Approvals
-    await approvalsPage.showMyApprovals();
-    await approvalsPage.waitForApprovalsToLoad();
-
-    await expect(authenticatedPage).toHaveURL(/\/approvals/);
+    const hasApprovals = (await approvalsPage.getApprovalCount()) > 0;
+    const hasEmptyState = await approvalsPage.isEmptyStateVisible();
+    expect(hasApprovals || hasEmptyState).toBeTruthy();
   });
 
   test('should verify search functionality on proposals page', async ({ authenticatedPage }) => {

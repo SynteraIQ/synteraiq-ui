@@ -19,8 +19,6 @@ interface ApprovalsListProps {
   onSelectApproval: (approval: Approval) => void;
   onHandleAction?: (approval: Approval, action: ApprovalAction) => void;
   isLoading?: boolean;
-  showOnlyMyApprovals?: boolean;
-  onToggleMyApprovals?: (show: boolean) => void;
   additionalActions?: React.ReactNode;
   totalCount?: number;
   currentPage?: number;
@@ -39,8 +37,6 @@ export function ApprovalsList({
   onSelectApproval,
   onHandleAction,
   isLoading,
-  showOnlyMyApprovals = true,
-  onToggleMyApprovals,
   additionalActions,
   totalCount = 0,
   currentPage = 1,
@@ -185,7 +181,7 @@ export function ApprovalsList({
       {/* Empty State */}
       {safeApprovals.length === 0 ? (
         <div className="flex flex-col">
-          {/* Header with search and radio buttons - shown even when empty */}
+          {/* Header with search - shown even when empty */}
           <div className="flex items-center justify-between px-4 py-3 border-b">
             {/* Search input */}
             {onSearchChange && (
@@ -195,40 +191,11 @@ export function ApprovalsList({
                 placeholder="Search approvals..."
               />
             )}
-            {/* Radio button toggle */}
-            {onToggleMyApprovals && (
-              <div className="flex items-center gap-1 bg-muted rounded-lg p-1">
-                <button
-                  type="button"
-                  onClick={() => onToggleMyApprovals(true)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-                    showOnlyMyApprovals
-                      ? 'bg-background text-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  My Approvals
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onToggleMyApprovals(false)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-                    !showOnlyMyApprovals
-                      ? 'bg-background text-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  All Approvals
-                </button>
-              </div>
-            )}
           </div>
           <EmptyState
             type="no-approvals"
-            title={showOnlyMyApprovals ? 'No approvals assigned to you' : 'No approvals yet'}
-            description={showOnlyMyApprovals
-              ? 'You have no pending approvals at this time'
-              : 'Approvals will appear here when proposals are submitted'}
+            title="No approvals yet"
+            description="Approvals will appear here when proposals are submitted"
           />
         </div>
       ) : (
@@ -243,33 +210,6 @@ export function ApprovalsList({
           searchValue={searchQuery}
           onSearchChange={onSearchChange}
           searchPlaceholder="Search approvals..."
-          // My Approvals toggle in header - radio button style
-          headerActions={onToggleMyApprovals && (
-            <div className="flex items-center gap-1 bg-muted rounded-lg p-1">
-              <button
-                type="button"
-                onClick={() => onToggleMyApprovals(true)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-                  showOnlyMyApprovals
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                My Approvals
-              </button>
-              <button
-                type="button"
-                onClick={() => onToggleMyApprovals(false)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-                  !showOnlyMyApprovals
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                All Approvals
-              </button>
-            </div>
-          )}
           // Built-in pagination
           pagination={onPageChange && onPageSizeChange ? {
             currentPage,

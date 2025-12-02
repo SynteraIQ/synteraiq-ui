@@ -38,9 +38,6 @@ export { FileUpload } from './FileUpload/FileUpload';
 export type { FileUploadProps, FileUploadFile } from './FileUpload/FileUpload';
 export { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, DropdownMenuSeparator } from './DropdownMenu/DropdownMenu';
 
-export { ViewSwitcher } from '../../../ui/ViewSwitcher';
-export type { ViewMode } from '../../../ui/ViewSwitcher';
-
 export { StatusIcon } from '../../../ui/StatusIcon';
 
 

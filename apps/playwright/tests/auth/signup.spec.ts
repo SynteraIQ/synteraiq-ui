@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { SignUpPage } from '../pages/SignUpPage';
-import { generateTestEmail, generateTestUserData, TestDataGenerators, TEST_CONSTANTS } from '../utils/test-utils';
+import { SignUpPage } from '../../pages/SignUpPage';
+import { generateTestEmail, generateTestUserData, TestDataGenerators, TEST_CONSTANTS } from '../../utils/test-utils';
 
 test.describe('Sign Up Page Tests', () => {
     let signUpPage: SignUpPage;

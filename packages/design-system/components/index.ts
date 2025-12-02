@@ -3,9 +3,6 @@ export * from './shared/ui';
 
 
 export { StepCard, stepCardVariants } from './shared/StepCard/StepCard';
-export { ActivityItem, activityItemVariants } from './data/ActivityItem/ActivityItem';
-export { StepSequence } from './workflow/StepSequence/StepSequence';
-export type { Step } from './workflow/StepSequence/StepSequence';
 
 export { AutofillFieldGroup } from './forms/form/AutofillFormGroup/AutofillFieldGroup';
 export { Description } from './forms/form/Description/Description';
@@ -59,8 +56,7 @@ export type { StatsCardProps } from './data/StatsCard/StatsCard';
 export { DonutChart } from './data/charts/DonutChart';
 export type { DonutChartProps, DonutChartDataItem } from './data/charts/DonutChart';
 
-// Metric and Progress cards for dashboards and analytics (legacy)
-// export { MetricCard } from '../ui/MetricCard'; // Replaced by PlaybookMetrics/MetricCard
+// Progress cards for dashboards and analytics (legacy)
 export { ProgressCard } from '../ui/ProgressCard';
 export { ModuleCard } from '../ui/ModuleCard';
 

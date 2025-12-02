@@ -1659,31 +1659,9 @@ export const FormProposal = ({
             <InternalCrossUtilDialog
                 isOpen={showInternalDialog}
                 onClose={() => setShowInternalDialog(false)}
-                projects={
-                    // Use department-filtered projects, exclude the currently selected project
-                    (() => {
-                        console.log('🔍 Department AOP projects for internal cross-util:', {
-                            totalProjects: deptAopProjects.length,
-                            selectedDeptId: formData.department_id,
-                            selectedProjectId: formData.aop_project_id,
-                            projectSample: deptAopProjects[0]
-                        });
-
-                        const filtered = deptAopProjects
-                            .filter((p: any) => p.id !== formData.aop_project_id)
-                            .map((p: any) => ({
-                                id: p.id,
-                                name: p.name,
-                                project_no: p.project_no,
-                                total_available: p.total_available || 0,
-                                total_available_display: p.total_available_display,
-                                department_id: p.department_id
-                            }));
-
-                        console.log('✅ Filtered projects (excluding selected):', filtered.length);
-                        return filtered;
-                    })()
-                }
+                departmentId={formData.department_id || ''}
+                fiscalYear={projectBudgetInfo?.current_fiscal_year || currentFiscalYear || new Date().getFullYear()}
+                excludeProjectId={formData.aop_project_id}
                 shortfallAmount={budgetCheck?.shortfall || 0}
                 initialSelections={formData.cross_util_initiator_selections || []}
                 onConfirm={(selections) => {

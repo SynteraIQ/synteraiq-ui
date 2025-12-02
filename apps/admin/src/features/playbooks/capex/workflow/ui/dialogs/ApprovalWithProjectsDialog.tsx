@@ -26,6 +26,12 @@ interface ApprovalWithProjectsDialogProps {
   isSubmitting?: boolean;
   onSubmit: (values: { comment?: string; project_selections: CrossUtilSelection[] }) => void;
   currencyUnitOverride?: string;
+  
+  // Approval mode
+  resolver?: string; // 'source' (HOD) or 'strategic' (SPG)
+  
+  // Database reference
+  crossUtilRequestId?: string;
 }
 
 export const ApprovalWithProjectsDialog = ({
@@ -42,6 +48,8 @@ export const ApprovalWithProjectsDialog = ({
   isSubmitting = false,
   onSubmit,
   currencyUnitOverride,
+  resolver,
+  crossUtilRequestId,
 }: ApprovalWithProjectsDialogProps) => {
   return (
     <CrossUtilAllocationDialog
@@ -58,21 +66,28 @@ export const ApprovalWithProjectsDialog = ({
           project_selections: selections,
         })
       }
-      mode="hod"
+      resolver={resolver || 'source'}
       showComment
-      title="Approve & Allocate Budget"
+      crossUtilRequestId={crossUtilRequestId}
+      title={resolver === 'strategic' ? "Allocate Budget from Departments" : "Approve & Allocate Budget"}
       subtitle={
-        proposalName
+        resolver === 'strategic'
+          ? "Select departments and projects to fulfill the budget request. You can allocate from multiple departments."
+          : proposalName
           ? `${proposalName} · Review and adjust the allocations before approving.`
           : 'Review and adjust the allocations before approving.'
       }
-      infoMessage="Review and adjust the budget allocation amounts below. You can edit the amounts before approving."
+      infoMessage={
+        resolver === 'strategic'
+          ? "Select projects from any department with available budget. Total allocation must match the requested amount exactly."
+          : "Review and adjust the budget allocation amounts below. You can edit the amounts before approving."
+      }
       commentLabel="Approval Note (optional)"
       commentPlaceholder="Add notes about this approval decision..."
       commentHelperText="Your note will be recorded in the approval history."
       isSubmitting={isSubmitting}
-      primaryActionLabel="Approve & Allocate"
-      requireExactMatch={false}
+      primaryActionLabel={resolver === 'strategic' ? "Approve & Allocate Budget" : undefined}
+      requireExactMatch={resolver === 'strategic'}
     />
   );
 };

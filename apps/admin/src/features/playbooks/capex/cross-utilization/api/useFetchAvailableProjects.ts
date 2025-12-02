@@ -2,21 +2,45 @@
  * useFetchAvailableProjects Hook
  *
  * Fetches available AOP projects with budget for cross-utilization allocation.
- * Used in the Approve & Allocate dialog to show projects HOD can allocate from.
+ * Returns projects grouped by department for consistent UI across all resolver types.
  */
 
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/features/platform/common/utils/api-client';
-import type { AvailableProject, AvailableProjectsFilters } from '../model/types';
+
+export interface AvailableProject {
+  id: string;
+  project_name: string;
+  project_no: string;
+  available_budget: number;
+  available_budget_display: string;
+}
+
+export interface DepartmentWithProjects {
+  id: string;
+  name: string;
+  code: string;
+  total_available: number;
+  total_available_display: string;
+  projects: AvailableProject[];
+}
+
+export interface AvailableProjectsFilters {
+  fiscal_year: number;
+  department_id?: string;
+  min_available?: number;
+}
 
 interface UseFetchAvailableProjectsOptions {
   filters: AvailableProjectsFilters;
   enabled?: boolean;
 }
 
-interface AvailableProjectsResponse {
+interface GroupedProjectsResponse {
   success: boolean;
-  data: AvailableProject[];
+  data: {
+    departments: DepartmentWithProjects[];
+  };
   message?: string;
 }
 
@@ -26,7 +50,7 @@ export const useFetchAvailableProjects = (
   const { filters, enabled = true } = options;
 
   return useQuery({
-    queryKey: ['available-projects', filters.department_id, filters.fiscal_year, filters.min_available],
+    queryKey: ['available-projects-grouped', filters.department_id, filters.fiscal_year, filters.min_available],
     queryFn: async () => {
       const params = new URLSearchParams();
 
@@ -35,7 +59,7 @@ export const useFetchAvailableProjects = (
       if (filters.min_available !== undefined) params.append('min_available', filters.min_available.toString());
 
       const queryString = params.toString();
-      const url = `/playbooks/capex/budget/projects/available${queryString ? `?${queryString}` : ''}`;
+      const url = `/playbooks/capex/budget/projects/available-grouped${queryString ? `?${queryString}` : ''}`;
 
       const response = await fetchClient(url);
 
@@ -43,13 +67,13 @@ export const useFetchAvailableProjects = (
         throw new Error('Failed to fetch available projects');
       }
 
-      const result: AvailableProjectsResponse = await response.json();
+      const result: GroupedProjectsResponse = await response.json();
 
       if (!result.success) {
         throw new Error(result.message || 'Failed to fetch available projects');
       }
 
-      return result.data;
+      return result.data.departments;
     },
     enabled: enabled && !!filters.fiscal_year,
     staleTime: 60 * 1000, // 1 minute

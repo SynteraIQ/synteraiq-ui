@@ -1,12 +1,15 @@
 /**
  * Internal Cross-Utilization Dialog
  *
- * Thin wrapper that forwards props to the shared CrossUtilAllocationDialog for initiators.
+ * Fetches available projects and allows initiator to select budget sources.
+ * Uses the unified CrossUtilAllocationDialog with resolver='initiator'.
  */
 
 "use client";
 
+import { useMemo } from 'react';
 import { CrossUtilAllocationDialog } from '@/src/features/playbooks/capex/cross-utilization/ui/CrossUtilAllocationDialog';
+import { useFetchAvailableProjects } from '@/src/features/playbooks/capex/cross-utilization/api/useFetchAvailableProjects';
 
 export interface InternalProjectSelection {
   project_id: string;
@@ -14,20 +17,13 @@ export interface InternalProjectSelection {
   amount: number;
 }
 
-interface AOPProject {
-  id: string;
-  name: string;
-  project_no: string;
-  total_available: number;
-  total_available_display?: string;
-  department_id?: string;
-}
-
 interface InternalCrossUtilDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  projects: AOPProject[];
+  departmentId: string;
+  fiscalYear: number;
   shortfallAmount: number;
+  excludeProjectId?: string; // Exclude the current proposal's project
   initialSelections?: InternalProjectSelection[];
   onConfirm: (selections: InternalProjectSelection[]) => void;
 }
@@ -35,38 +31,59 @@ interface InternalCrossUtilDialogProps {
 export const InternalCrossUtilDialog = ({
   isOpen,
   onClose,
-  projects,
+  departmentId,
+  fiscalYear,
   shortfallAmount,
+  excludeProjectId,
   initialSelections = [],
   onConfirm,
 }: InternalCrossUtilDialogProps) => {
-  const mappedProjects = projects.map((project) => ({
-    id: project.id,
-    name: project.name,
-    project_no: project.project_no,
-    total_available: project.total_available,
-    total_available_display: project.total_available_display,
-    department_id: project.department_id,
-  }));
+  // Fetch available projects for the department
+  const { data: departmentsData, isLoading } = useFetchAvailableProjects({
+    filters: {
+      department_id: departmentId,
+      fiscal_year: fiscalYear,
+      min_available: 0
+    },
+    enabled: isOpen && !!departmentId && !!fiscalYear
+  });
+
+  // Flatten departments to projects, exclude current project, and add department info
+  const availableProjects = useMemo(() => {
+    if (!departmentsData || departmentsData.length === 0) return [];
+    
+    return departmentsData.flatMap(dept => 
+      dept.projects
+        .filter(p => p.id !== excludeProjectId)
+        .map(p => ({
+          id: p.id,
+          project_name: p.project_name,
+          project_no: p.project_no,
+          department_id: dept.id,
+          department_name: dept.name,
+          available_budget: p.available_budget,
+          available_budget_display: p.available_budget_display,
+          allocated_budget: 0,
+          reserved_budget: 0
+        }))
+    );
+  }, [departmentsData, excludeProjectId]);
 
   return (
     <CrossUtilAllocationDialog
       isOpen={isOpen}
       onClose={onClose}
       requiredAmount={shortfallAmount}
-      projects={mappedProjects}
+      availableProjects={availableProjects}
+      isLoadingProjects={isLoading}
       initialSelections={initialSelections}
       onSubmit={({ selections }) => {
         onConfirm(selections);
         onClose();
       }}
-      mode="initiator"
+      resolver="initiator"
       showComment={false}
       requireExactMatch
-      infoMessage="Select projects from your department to cover the budget shortfall. You can adjust the amounts before confirming."
-      title="Select Budget Sources (Internal)"
-      subtitle="Choose projects to reallocate funds from. Allocations must cover the entire shortfall."
-      primaryActionLabel="Confirm Selections"
     />
   );
 };

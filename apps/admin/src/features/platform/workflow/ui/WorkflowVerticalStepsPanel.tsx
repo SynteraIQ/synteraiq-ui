@@ -234,17 +234,32 @@ export const WorkflowVerticalStepsPanel = ({
         }))
         : [];
 
-    // Fetch available projects for cross-util allocation
-    // This fetches projects HOD can allocate from for the cross-util approval
+    // Fetch available projects for cross-util allocation (grouped by department)
+    // - 'source' resolver (Source HOD): Fetch only projects from their department
+    // - 'strategic' resolver (SPG): Fetch projects from ALL departments (department_id = undefined)
+    // - 'donors' resolver (Donor HODs): No fetching needed (they don't allocate)
     // Backend provides fiscal_year in metadata - use it directly (no fallback needed)
-    const { data: availableProjects, isLoading: isLoadingProjects } = useFetchAvailableProjects({
+    const resolver = projectsDialogMetadata?.resolver;
+    const { data: departmentsWithProjects, isLoading: isLoadingProjects } = useFetchAvailableProjects({
         filters: {
-            department_id: projectsDialogMetadata?.department_id,
+            department_id: resolver === 'strategic' ? undefined : projectsDialogMetadata?.department_id,
             fiscal_year: projectsDialogMetadata?.fiscal_year,
             min_available: 0
         },
         enabled: showProjectsDialog && !!projectsDialogMetadata?.can_edit_allocations && !!projectsDialogMetadata?.fiscal_year
     });
+
+    // Flatten departments to projects for dialog (dialog handles department grouping itself)
+    const availableProjects = useMemo(() => {
+        if (!departmentsWithProjects) return [];
+        return departmentsWithProjects.flatMap(dept => 
+            dept.projects.map(proj => ({
+                ...proj,
+                department_id: dept.id,
+                department_name: dept.name
+            }))
+        );
+    }, [departmentsWithProjects]);
 
     if (isLoading) {
         return (
@@ -884,6 +899,8 @@ export const WorkflowVerticalStepsPanel = ({
                     isLoadingProjects={isLoadingProjects}
                     currencyUnitOverride={projectsDialogCurrencyUnit}
                     isSubmitting={isApprovalsLoading}
+                    resolver={projectsDialogMetadata?.resolver}
+                    crossUtilRequestId={projectsDialogMetadata?.cross_util_request_id}
                     onSubmit={(values) => {
                         // Call the parent's approval action with project selections
                         onApprovalAction?.(

@@ -3,6 +3,7 @@ export {
   useIqPanel,
   IQPanelProvider,
 } from './components/IqPanelProvider';
+export type { SidebarWidthPreset } from './components/IqPanelProvider';
 
 export { IQPanel } from './IQPanel';
 

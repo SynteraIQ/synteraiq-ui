@@ -141,6 +141,7 @@ export const ProjectListViewComponent = () => {
       inputPlaceholder="Ask about projects, budgets, timelines, or get insights..."
       isSidebarOpenByDefault={true}
       sidebarTabs={sidebarTabs}
+      sidebarWidth="narrow"
     >
       {/* Unified Toolbar: Search + View Toggle + Actions */}
       <div className="flex items-center gap-3 mb-4">

@@ -17,6 +17,9 @@ interface DynamicRendererStatus {
 type DynamicRendererFn = (schema: unknown | unknown[], options?: { onCallback?: (type: string, message: string) => void }) => React.ReactNode;
 
 
+// Sidebar width presets for responsive design
+export type SidebarWidthPreset = 'narrow' | 'default' | 'wide';
+
 interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMessage' | 'isLoading' | 'isStreaming' | 'streamingText' | 'selectedAgent'> {
   // State
   inputPlaceholder?: string;
@@ -29,6 +32,7 @@ interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMe
   sidebarTabs: IQPanelSidebarTab[];
   isSidebarOpen: boolean;
   shouldShowSidebarHeader: boolean;
+  sidebarWidth: SidebarWidthPreset;
   isShowingChat: boolean;
   showChatEnabled: boolean;
   bottomComponent?: React.ReactNode;
@@ -85,6 +89,7 @@ interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMe
   setIsLeftSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setShouldShowLeftSidebarHeader: React.Dispatch<React.SetStateAction<boolean>>;
   setLeftSidebarStateBeforeChat: React.Dispatch<React.SetStateAction<boolean>>;
+  setSidebarWidth: React.Dispatch<React.SetStateAction<SidebarWidthPreset>>;
 
   SidebarButton: ({ position }: { position?: 'left' | 'right' }) => JSX.Element | null;
   LeftSidebarButton: () => JSX.Element | null;
@@ -177,6 +182,7 @@ function IQPanelProviderInner({
   const [activeLeftSidebarTab, setActiveLeftSidebarTab] = useState<IQPanelSidebarTab | undefined>(undefined);
   const [shouldShowLeftSidebarHeader, setShouldShowLeftSidebarHeader] = useState<boolean>(true);
   const [leftSidebarStateBeforeChat, setLeftSidebarStateBeforeChat] = useState<boolean>(true);
+  const [sidebarWidth, setSidebarWidth] = useState<SidebarWidthPreset>('default');
 
   const [isShowingChat, setIsShowingChat] = useState<boolean>(false);
   const [showChatEnabled, setShowChatEnabled] = useState<boolean>(true);
@@ -507,6 +513,8 @@ function IQPanelProviderInner({
     setActiveLeftSidebarTabById,
     shouldShowLeftSidebarHeader,
     leftSidebarStateBeforeChat,
+    sidebarWidth,
+    setSidebarWidth,
 
     // Clear functions
     clearCurrentConversation,

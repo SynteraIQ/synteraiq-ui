@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { cn } from "../../../../utils";
 import { IQPanelAction, IQPanelSidebarTab } from "./iq-panel.types";
-import { useIqPanel } from "./IqPanelProvider";
+import { useIqPanel, SidebarWidthPreset } from "./IqPanelProvider";
 
 interface IQPanelViewProps extends React.HTMLAttributes<HTMLDivElement> {
     children: React.ReactNode;
@@ -16,6 +16,8 @@ interface IQPanelViewProps extends React.HTMLAttributes<HTMLDivElement> {
     shouldShowLeftSidebarHeader?: boolean;
     showChat?: boolean;
     bottomComponent?: React.ReactNode;
+    /** Sidebar width preset: 'narrow' (400-500px), 'default' (500-600px), 'wide' (800-1000px) */
+    sidebarWidth?: SidebarWidthPreset;
 }
 
 export const IQPanelView = ({
@@ -29,6 +31,7 @@ export const IQPanelView = ({
     shouldShowLeftSidebarHeader = true,
     showChat = true,
     bottomComponent,
+    sidebarWidth = 'default',
     className,
     // Filter out non-DOM props that may be passed from parent components
     // @ts-expect-error - quickActions may be passed but should not go to DOM
@@ -44,7 +47,8 @@ export const IQPanelView = ({
         setShouldShowSidebarHeader,
         setShouldShowLeftSidebarHeader,
         setShowChatEnabled,
-        setBottomComponent
+        setBottomComponent,
+        setSidebarWidth
     } = useIqPanel();
     const [mounted, setMounted] = useState(false);
 
@@ -56,6 +60,7 @@ export const IQPanelView = ({
         setShouldShowLeftSidebarHeader(shouldShowLeftSidebarHeader);
         setShowChatEnabled(showChat);
         setBottomComponent(bottomComponent ?? undefined);
+        setSidebarWidth(sidebarWidth);
 
         // Handle sidebar state with responsive behavior
         if (typeof window !== 'undefined') {
@@ -88,6 +93,7 @@ export const IQPanelView = ({
         shouldShowSidebarHeader,
         shouldShowLeftSidebarHeader,
         showChat,
+        sidebarWidth,
         setSidebarTabs,
         setLeftSidebarTabs,
         setInputPlaceholder,
@@ -96,7 +102,8 @@ export const IQPanelView = ({
         setIsLeftSidebarOpen,
         setShouldShowSidebarHeader,
         setShouldShowLeftSidebarHeader,
-        setShowChatEnabled
+        setShowChatEnabled,
+        setSidebarWidth
     ]);
 
     if (!mounted) return null;

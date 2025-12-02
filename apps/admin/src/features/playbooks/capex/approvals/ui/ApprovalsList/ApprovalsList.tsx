@@ -79,48 +79,26 @@ export function ApprovalsList({
         <div className={linearTokens.table.column.iconText.textContainer}>
           <p className={linearTokens.table.column.iconText.primary}>{approval.proposal_name}</p>
           <p className={linearTokens.table.column.iconText.secondary}>
-            {approval.proposal_details?.proposal_no || 'No ID'} • {approval.department || 'No Dept'}
+            {approval.proposal_details?.proposal_no || 'No ID'}
           </p>
         </div>
       )
     },
     {
+      key: 'department',
+      label: 'Department',
+      render: (approval: Approval) => (
+        <span className="text-sm text-foreground">
+          {approval.department || '—'}
+        </span>
+      )
+    },
+    {
       key: 'requested',
-      label: 'Amount',
+      label: 'Requested Budget',
       render: (approval: Approval) => (
         <span className="text-sm font-medium text-foreground">
           {approval.amount_display || '—'}
-        </span>
-      )
-    },
-    {
-      key: 'budget_available',
-      label: 'Available',
-      render: (approval: Approval) => (
-        <span className="text-sm text-foreground">
-          {approval.proposal_details?.budget_available_display || '—'}
-        </span>
-      )
-    },
-    {
-      key: 'budget_allocated',
-      label: 'Allocated',
-      render: (approval: Approval) => (
-        <span className="text-sm text-foreground">
-          {approval.proposal_details?.budget_allocated_display || 
-           (approval as any).budget_allocated_display || 
-           '—'}
-        </span>
-      )
-    },
-    {
-      key: 'budget_reserved',
-      label: 'Reserved',
-      render: (approval: Approval) => (
-        <span className="text-sm text-foreground">
-          {approval.proposal_details?.budget_reserved_display || 
-           (approval as any).budget_reserved_display || 
-           '—'}
         </span>
       )
     },

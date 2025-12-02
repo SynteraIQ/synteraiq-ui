@@ -191,7 +191,7 @@ export const FormProposal = ({
     // Check if all mandatory fields are filled
     const isMandatoryFieldsFilled = useMemo(() => {
         const hasName = formData.name && formData.name.trim().length > 0;
-        const hasAmount = formData.amount && formData.amount >= 1 && formData.amount <= 10000000;
+        const hasAmount = formData.amount && formData.amount > 0 && formData.amount <= 10000000;
         const hasDescription = formData.description && formData.description.trim().length >= 10;
         const hasJustification = formData.justification && formData.justification.trim().length >= 10;
         const hasCategory = formData.category === 'budgeted' || formData.category === 'unbudgeted';
@@ -704,14 +704,18 @@ export const FormProposal = ({
                 }
                 (capexPayload as any)['playbook_id'] = playbookId;
 
-                // Add files if any attachments exist
+                // Add files if any attachments exist (use local state, not form data)
                 if (attachments && attachments.length > 0) {
                     // Convert Attachment objects to File objects
-                    const files = attachments.map(attachment => attachment.file);
-                    capexPayload.files = files;
-                } else if (formData.files && formData.files.length > 0) {
-                    // Use files from form data if available
-                    capexPayload.files = formData.files;
+                    const files = attachments
+                        .filter(att => att?.file instanceof File)
+                        .map(attachment => attachment.file as File);
+                    if (files.length > 0) {
+                        capexPayload.files = files;
+                    }
+                } else if (data.files && data.files.length > 0) {
+                    // Fallback: Use files from form data if available
+                    capexPayload.files = data.files.filter((f): f is File => f instanceof File);
                 }
 
                 console.log('Creating/submitting proposal with payload:', capexPayload);

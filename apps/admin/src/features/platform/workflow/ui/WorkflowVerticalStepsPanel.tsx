@@ -622,59 +622,6 @@ export const WorkflowVerticalStepsPanel = ({
                                             </div>
                                         )}
 
-                                        {/* Cross-Utilization Metadata Display */}
-                                        {step.context?.metadata?.is_cross_util_step && (
-                                            <>
-                                                <div className="col-span-2">
-                                                    <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg p-3 space-y-2">
-                                                        <div className="flex items-center gap-2 mb-2">
-                                                            <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
-                                                            <span className="text-sm font-medium text-amber-800 dark:text-amber-200">Cross-Utilization Details</span>
-                                                        </div>
-                                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                                                            {(() => {
-                                                                const metadata = step.context?.metadata || step.metadata || {};
-                                                                return (
-                                                                    <>
-                                                                        {metadata.required_amount_display && (
-                                                                            <ListItem label={formatAmountLabel('Required Amount')}>
-                                                                                <span className="font-medium text-green-700 dark:text-green-400">
-                                                                                    {metadata.required_amount_display}
-                                                                                </span>
-                                                                            </ListItem>
-                                                                        )}
-                                                                        {metadata.shortfall_amount_display && (
-                                                                            <ListItem label={formatAmountLabel('Shortfall Amount')}>
-                                                                                <span className="font-medium text-red-700 dark:text-red-400">
-                                                                                    {metadata.shortfall_amount_display}
-                                                                                </span>
-                                                                            </ListItem>
-                                                                        )}
-                                                                        {metadata.cross_util_action && (
-                                                                            <ListItem label="Action Required">
-                                                                                <span className="font-medium text-blue-700 dark:text-blue-400">
-                                                                                    {beautifyText(metadata.cross_util_action)}
-                                                                                </span>
-                                                                            </ListItem>
-                                                                        )}
-                                                                        {metadata.description && (
-                                                                            <div className="col-span-2">
-                                                                                <ListItem label="Description">
-                                                                                    <span className="text-muted-foreground">
-                                                                                        {metadata.description}
-                                                                                    </span>
-                                                                                </ListItem>
-                                                                            </div>
-                                                                        )}
-                                                                    </>
-                                                                );
-                                                            })()}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </>
-                                        )}
-
                                         {Object.entries(step.metadata || {}).map(([key, value]) => {
                                             // Skip fields that are already shown elsewhere or not useful
                                             const fieldsToSkip = [
@@ -748,30 +695,6 @@ export const WorkflowVerticalStepsPanel = ({
                                             <Badge className="bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 text-xs">
                                                 Parallel Approval
                                             </Badge>
-                                        )}
-
-                                        {/* Cross-Utilization Link (for HOD/SPG steps) */}
-                                        {step.context?.metadata?.is_cross_util_step && (
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    const crossUtilRequestId = step.context?.metadata?.cross_util_request_id;
-                                                    if (!crossUtilRequestId) return;
-
-                                                    const currentPath = window.location.pathname;
-                                                    const accountSlug = currentPath.split('/')[1];
-                                                    const stepAction = step.context?.metadata?.cross_util_action || '';
-                                                    const url = `/${accountSlug}/playbooks/capex/cross-utilization/${crossUtilRequestId}?stepAction=${stepAction}&stepId=${step.id}`;
-                                                    router.push(url);
-                                                }}
-                                                className="h-6 px-2 text-xs text-amber-600 hover:text-amber-700 gap-1 border border-amber-200 bg-amber-50 hover:bg-amber-100"
-                                                title="View cross-utilization request"
-                                            >
-                                                <ExternalLink className="h-3 w-3" />
-                                                <span>Cross-Util #{(step.context?.metadata?.cross_util_request_id || '').slice(0, 8)}</span>
-                                            </Button>
                                         )}
                                     </div>
 

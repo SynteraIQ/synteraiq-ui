@@ -4,7 +4,7 @@ import * as z from "zod";
 export const proposalFormSchema = z.object({
     name: z.string().min(1, "Proposal name is required"),
     proposal_no: z.string().optional(),  // Changed from proposal_number
-    amount: z.number().min(1, "Budget must be at least 1").max(10000000, "Budget must be less than 10000000"),
+    amount: z.number().min(0.01, "Budget must be at least 0.01").max(10000000, "Budget must be less than 10000000"),
     description: z.string().min(1, "Description is required"),
     aop_project_id: z.string().optional(),
     category: z.enum(['budgeted', 'unbudgeted']),

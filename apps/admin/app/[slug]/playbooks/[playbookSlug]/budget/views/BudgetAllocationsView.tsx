@@ -49,10 +49,7 @@ export function BudgetAllocationsView() {
 
   // Use selected fiscal year for displaying budget values
   // Default to first available fiscal year if none selected
-  // Dynamic fallback: Indian fiscal year ends in March (Apr-Dec = next year, Jan-Mar = current year)
-  const now = new Date();
-  const fallbackFY = now.getMonth() >= 3 ? now.getFullYear() + 1 : now.getFullYear();
-  const currentYear = selectedFiscalYear || fiscalYears[0] || fallbackFY;
+  const currentYear = selectedFiscalYear || fiscalYears[0];
 
   // FY-specific summary from backend (with fallback)
   const fySummary = summaryByFiscalYear[currentYear] || {

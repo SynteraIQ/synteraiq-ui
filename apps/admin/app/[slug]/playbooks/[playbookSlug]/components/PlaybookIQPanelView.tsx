@@ -1,6 +1,7 @@
 'use client';
 
 import { IQPanelView, PlaybookSubNavWithDropdown, getPlaybookColors, SubNavTabs, type SubNavTab, useIqPanel } from '@synteraiq/design-system';
+import type { SidebarWidthPreset } from '@synteraiq/design-system';
 import { useRouter, useParams, usePathname } from 'next/navigation';
 import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
 import { getPlaybookSubMenuTabsV2 } from '@/src/features/platform/playbooks/config/playbook-navigation-v2';
@@ -17,6 +18,8 @@ interface PlaybookIQPanelViewProps {
   shouldShowLeftSidebarHeader?: boolean;
   showChat?: boolean;
   bottomComponent?: React.ReactNode;
+  /** Sidebar width preset: 'narrow' (400-500px), 'default' (500-600px), 'wide' (800-1000px) */
+  sidebarWidth?: SidebarWidthPreset;
 }
 
 /**

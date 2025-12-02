@@ -27,40 +27,6 @@ test.describe('CapEx Approvals Tests', () => {
     });
   });
 
-  test.describe('My Approvals / All Approvals Toggle', () => {
-    test('should show My Approvals toggle button', async () => {
-      await approvalsPage.navigate();
-      await approvalsPage.waitForApprovalsToLoad();
-
-      await expect(approvalsPage.myApprovalsButton).toBeVisible();
-      await expect(approvalsPage.allApprovalsButton).toBeVisible();
-    });
-
-    test('should toggle between My Approvals and All Approvals', async ({ authenticatedPage }) => {
-      await approvalsPage.navigate();
-      await approvalsPage.waitForApprovalsToLoad();
-
-      // Get initial count
-      const initialCount = await approvalsPage.getApprovalCount();
-
-      // Toggle to All Approvals
-      await approvalsPage.showAllApprovals();
-      await approvalsPage.waitForApprovalsToLoad();
-
-      const allApprovalsCount = await approvalsPage.getApprovalCount();
-
-      // Toggle back to My Approvals
-      await approvalsPage.showMyApprovals();
-      await approvalsPage.waitForApprovalsToLoad();
-
-      const myApprovalsCount = await approvalsPage.getApprovalCount();
-
-      // Counts may differ based on data - this verifies the toggle works
-      expect(typeof myApprovalsCount).toBe('number');
-      expect(typeof allApprovalsCount).toBe('number');
-    });
-  });
-
   test.describe('Search', () => {
     test('should filter approvals by search query', async () => {
       await approvalsPage.navigate();
@@ -234,28 +200,6 @@ test.describe('CapEx Approvals Tests', () => {
         const emptyStateVisible = await approvalsPage.isEmptyStateVisible();
         expect(emptyStateVisible).toBeFalsy();
       }
-    });
-
-    test('should show different message for My Approvals vs All Approvals empty state', async () => {
-      await approvalsPage.navigate();
-      await approvalsPage.waitForApprovalsToLoad();
-
-      // Toggle to All Approvals first
-      await approvalsPage.showAllApprovals();
-      await approvalsPage.waitForApprovalsToLoad();
-
-      const allApprovalsCount = await approvalsPage.getApprovalCount();
-
-      // Toggle to My Approvals
-      await approvalsPage.showMyApprovals();
-      await approvalsPage.waitForApprovalsToLoad();
-
-      const myApprovalsCount = await approvalsPage.getApprovalCount();
-
-      // If either view is empty, empty state should be visible for that view
-      // This test just verifies the toggle works correctly
-      expect(typeof allApprovalsCount).toBe('number');
-      expect(typeof myApprovalsCount).toBe('number');
     });
   });
 

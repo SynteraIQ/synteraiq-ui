@@ -6,7 +6,7 @@ import { ProjectList } from '@/src/features/playbooks/capex/projects/ui/ProjectL
 import { ProjectsSpreadsheetView } from '@/src/features/playbooks/capex/projects/ui/ProjectsSpreadsheetView';
 import { CreateProjectDialog } from '@/src/features/playbooks/capex/projects/ui';
 import { useProjectIQ } from '@/src/features/playbooks/capex/providers/ProjectIQContext';
-import { useFetchAOPProjectMetadata } from '@/src/features/playbooks/capex/projects/api/useFetchAOPProjectMetadata';
+import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
 import { ProjectDetailsTabWrapper } from '../sidebars/ProjectDetailsTabWrapper';
 import { ProjectInsightsSidebar } from '../sidebars/ProjectInsightsSidebar';
 import { Button, SearchBar } from '@synteraiq/design-system';
@@ -29,12 +29,9 @@ export const ProjectListViewComponent = () => {
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
     const { hasPermissions } = usePermissions();
 
-    // Fetch AOP metadata (single source of truth for fiscal years)
-    const { data: aopMetadata } = useFetchAOPProjectMetadata({ playbookSlug });
-    // Dynamic fallback: Indian fiscal year ends in March, so Apr-Dec = next year, Jan-Mar = current year
-    const now = new Date();
-    const fallbackFY = now.getMonth() >= 3 ? now.getFullYear() + 1 : now.getFullYear();
-    const currentFiscalYear = aopMetadata?.current_fiscal_year || fallbackFY;
+    // Get fiscal year from playbook (single source of truth)
+    const { playbook } = usePlaybookFromRoute();
+    const currentFiscalYear = playbook?.current_fiscal_year;
 
     const {
         projects,
@@ -141,6 +138,7 @@ export const ProjectListViewComponent = () => {
       inputPlaceholder="Ask about projects, budgets, timelines, or get insights..."
       isSidebarOpenByDefault={true}
       sidebarTabs={sidebarTabs}
+      sidebarWidth="narrow"
     >
       {/* Unified Toolbar: Search + View Toggle + Actions */}
       <div className="flex items-center gap-3 mb-4">

@@ -98,10 +98,10 @@ export function ProjectList({
   const columns: LinearTableColumn<AopProject>[] = [
     {
       key: 'project_no',
-      label: 'Project No',
+      label: 'Number',
       sortable: true,
       sortKey: 'project_no',
-      width: '160px',
+      width: '120px',
       render: (project: AopProject) => (
         <span className={linearTokens.table.column.text.primary}>
           {project.project_no || '—'}
@@ -110,14 +110,14 @@ export function ProjectList({
     },
     {
       key: 'name',
-      label: 'Project Name',
+      label: 'Name',
       sortable: true,
       sortKey: 'name',
-      width: '300px',
+      width: '280px',
       render: (project: AopProject) => {
-        // Truncate project name to 25 chars with ellipsis for more space
-        const truncatedName = project.name && project.name.length > 25
-          ? `${project.name.substring(0, 25)}...`
+        // Truncate project name to 30 chars with ellipsis
+        const truncatedName = project.name && project.name.length > 30
+          ? `${project.name.substring(0, 30)}...`
           : project.name;
 
         return (
@@ -128,34 +128,27 @@ export function ProjectList({
       }
     },
     {
-      key: 'department_code',
-      label: 'Dept Code',
-      sortable: true,
-      sortKey: 'department_code',
-      width: '100px',
-      render: (project: AopProject) => (
-        <span className={linearTokens.table.column.text.primary}>
-          {project.department_code || '—'}
-        </span>
-      )
-    },
-    {
       key: 'department',
       label: 'Department',
       sortable: true,
-      sortKey: 'department_name',
-      width: '150px',
+      sortKey: 'department_code',
+      width: '180px',
       render: (project: AopProject) => (
-        <span className={linearTokens.table.column.text.primary}>
-          {project.department_name || '—'}
-        </span>
+        <div className="flex flex-col">
+          <span className={linearTokens.table.column.text.primary}>
+            {project.department_code || '—'}
+          </span>
+          {project.department_name && (
+            <span className="text-[10px] text-muted-foreground truncate" title={project.department_name}>
+              {project.department_name}
+            </span>
+          )}
+        </div>
       )
     },
     {
       key: 'total_budget',
       label: 'Total Budget',
-      sortable: true,
-      sortKey: 'total_budget',
       width: '140px',
       align: 'right',
       render: (project: AopProject) => (
@@ -169,8 +162,6 @@ export function ProjectList({
     {
       key: 'total_available',
       label: 'Total Available',
-      sortable: true,
-      sortKey: 'total_available',
       width: '140px',
       align: 'right',
       render: (project: AopProject) => {
@@ -191,8 +182,6 @@ export function ProjectList({
     {
       key: 'total_allocated',
       label: 'Total Allocated',
-      sortable: true,
-      sortKey: 'total_allocated',
       width: '140px',
       align: 'right',
       render: (project: AopProject) => (
@@ -206,8 +195,6 @@ export function ProjectList({
     {
       key: 'total_reserved',
       label: 'Total Reserved',
-      sortable: true,
-      sortKey: 'total_reserved',
       width: '140px',
       align: 'right',
       render: (project: AopProject) => {

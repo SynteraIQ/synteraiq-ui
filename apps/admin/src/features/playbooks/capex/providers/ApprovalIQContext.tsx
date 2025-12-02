@@ -23,8 +23,6 @@ interface ApprovalIQContextType {
   isLoading: boolean;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
-  showOnlyMyApprovals: boolean;
-  setShowOnlyMyApprovals: (show: boolean) => void;
   handleApprovalClick: (approval: Approval) => void;
   handleApprovalAction: (approval: Approval, action: ApprovalAction) => void;
   handleDetailsTabClick: () => void;
@@ -52,19 +50,13 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     onSearchChange: () => pagination.resetToFirstPage(),
   });
 
-  const [showOnlyMyApprovals, setShowOnlyMyApprovalsState] = useState(true); // Default to showing only my approvals
-
-  // Reset to page 1 when showOnlyMyApprovals changes
-  React.useEffect(() => {
-    pagination.resetToFirstPage();
-  }, [showOnlyMyApprovals]);
-
-  // Fetch approvals with search and pagination (backend-driven)
+  // Fetch all approvals with search and pagination (backend-driven)
+  // my_approvals=false shows all approvals by default
   const { data: approvalsResponse, isLoading: isLoadingFetch, refetch } = useApprovalList({
     page: pagination.currentPage,
     page_size: pagination.pageSize,
     search: search.debouncedSearchQuery,
-    my_approvals: showOnlyMyApprovals,
+    my_approvals: false,  // Always show all approvals
   });
   const { executeApprovalAction, isExecuting } = useExecuteApprovalAction();
 
@@ -91,11 +83,6 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
       return 'details';
     }
   });
-
-  const setShowOnlyMyApprovals = useCallback((show: boolean) => {
-    setShowOnlyMyApprovalsState(show);
-    // pagination reset handled by useEffect
-  }, []);
 
   const handleApprovalAction = useCallback(async (approval: Approval, action: ApprovalAction) => {
     // For reject and hold actions, show the reason form
@@ -148,8 +135,6 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     isLoading: iqState.isLoading,
     searchQuery: search.searchQuery,
     setSearchQuery: search.setSearchQuery,
-    showOnlyMyApprovals,
-    setShowOnlyMyApprovals,
     handleApprovalClick: iqState.handleItemClick,
     handleApprovalAction,
     handleDetailsTabClick: iqState.handleDetailsTabClick,
@@ -171,8 +156,6 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     approvalsResponse?.total_pages,
     search.searchQuery,
     search.setSearchQuery,
-    showOnlyMyApprovals,
-    setShowOnlyMyApprovals,
     handleApprovalAction,
   ]);
 

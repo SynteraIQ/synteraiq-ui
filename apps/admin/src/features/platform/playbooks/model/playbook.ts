@@ -33,7 +33,12 @@ export interface Playbook {
   route_base: string;  // "finance/capex", "engineering/field", etc.
   navigation: PlaybookNavigation;  // Full navigation structure from backend
   version: string;
-  
+
+  // Fiscal Year (from backend)
+  current_fiscal_year: number;  // Current fiscal year (e.g., 2026)
+  current_fiscal_year_display: string;  // Formatted fiscal year (e.g., "FY2026")
+  fiscal_years: number[];  // List of fiscal years (e.g., [2024, 2025, 2026, 2027, 2028])
+
   // Metadata
   playbook_type?: 'standard_product' | 'custom';
   requires_license?: boolean;

@@ -3,12 +3,12 @@
 import { useMutateUploadAopProject } from '@/src/features/playbooks/capex/aop/api/useMutateUploadAopProject';
 import { AopUploadHistoryList } from '@/src/features/playbooks/capex/aop/ui/AopUploadHistoryList';
 import { useAopIQ } from '@/src/features/playbooks/capex/providers/AopIQContext';
-import { useFetchAOPProjectMetadata } from '@/src/features/playbooks/capex/projects/api/useFetchAOPProjectMetadata';
+import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
 import { Button, Card, Input, useIqPanel, When } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { useParams } from 'next/navigation';
 import { ChartBar, FileText, FileUp, Search, Upload, X } from 'lucide-react';
-import { useRef, useState, useMemo, useEffect } from 'react';
+import { useRef, useState, useMemo } from 'react';
 import { toast } from 'sonner';
 import { AopDetailsSidebar } from '../sidebars/AopDetailsSidebar';
 import { AopInsightsSidebar } from '../sidebars/AopInsightsSidebar';
@@ -28,21 +28,13 @@ export const AopListViewComponent = () => {
   // Check if user has permission to upload/create projects
   const canUpload = hasPermissions('capex.project.create');
 
-  // Fetch AOP metadata (single source of truth for fiscal years)
-  const { data: aopMetadata } = useFetchAOPProjectMetadata({ playbookSlug });
-  const fiscalYears = aopMetadata?.fiscal_years || [];
-  const currentFiscalYear = aopMetadata?.current_fiscal_year;
+  // Get playbook from route - contains fiscal year
+  const { playbook } = usePlaybookFromRoute();
+  const currentFiscalYear = playbook?.current_fiscal_year;
+  const currentFiscalYearDisplay = playbook?.current_fiscal_year_display;
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [financialYear, setFinancialYear] = useState<string>('');
   const [isDragging, setIsDragging] = useState(false);
-
-  // Set default fiscal year when metadata loads
-  useEffect(() => {
-    if (currentFiscalYear && !financialYear) {
-      setFinancialYear(currentFiscalYear.toString());
-    }
-  }, [currentFiscalYear, financialYear]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [uploadProgressValue, setUploadProgressValue] = useState(0);
   const [uploadController, setUploadController] = useState<AbortController | null>(null);
@@ -158,10 +150,15 @@ export const AopListViewComponent = () => {
   const handleUpload = async () => {
     console.log('=== AopListView: handleUpload called ===');
     console.log('Selected file:', selectedFile);
-    console.log('Financial year:', financialYear);
+    console.log('Current fiscal year:', currentFiscalYear);
 
-    if (!selectedFile || !financialYear) {
-      toast.error('Please select a file and financial year');
+    if (!selectedFile) {
+      toast.error('Please select a file');
+      return;
+    }
+
+    if (!currentFiscalYear) {
+      toast.error('Fiscal year not available. Please wait for metadata to load.');
       return;
     }
 
@@ -210,8 +207,8 @@ export const AopListViewComponent = () => {
         file: selectedFile,
         playbookSlug: playbookSlug,
         workspaceSlug: undefined, // TODO: Get from workspace context if needed
-        fiscalYear: parseInt(financialYear),
-        versionNote: `AOP Upload for FY ${financialYear}`,
+        fiscalYear: currentFiscalYear,
+        versionNote: `AOP Upload for FY ${currentFiscalYear}`,
       });
 
       // Clear timeouts and intervals
@@ -366,25 +363,14 @@ export const AopListViewComponent = () => {
 
             {/* Year & Upload Button */}
             <div className="flex md:flex-col gap-2 md:w-40">
-              <select
-                value={financialYear}
-                onChange={(e) => setFinancialYear(e.target.value)}
-                className="flex-1 md:flex-none px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              >
-                {fiscalYears.length > 0 ? (
-                  fiscalYears.map((fy) => (
-                    <option key={fy} value={fy.toString()}>
-                      FY {fy - 1}-{String(fy).slice(-2)}
-                    </option>
-                  ))
-                ) : (
-                  currentFiscalYear && (
-                    <option value={currentFiscalYear.toString()}>
-                      FY {currentFiscalYear - 1}-{String(currentFiscalYear).slice(-2)}
-                    </option>
-                  )
-                )}
-              </select>
+              {/* Current Fiscal Year Display (Read-only) */}
+              <div className="flex-1 md:flex-none px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+                <div className="flex items-center justify-center h-full">
+                  <span className="font-medium">
+                    {currentFiscalYearDisplay || 'Loading...'}
+                  </span>
+                </div>
+              </div>
 
               {isProcessing ? (
                 <div className="flex gap-2 flex-1 md:flex-none">
@@ -411,13 +397,13 @@ export const AopListViewComponent = () => {
               ) : (
                 <Button
                   onClick={handleUpload}
-                  disabled={!selectedFile || !financialYear}
+                  disabled={!selectedFile || !currentFiscalYear}
                   variant="default"
                   size="sm"
                   className="flex-1 md:flex-none h-9"
                   title={
                     !selectedFile ? 'Please select a file' :
-                      !financialYear ? 'Please select a financial year' :
+                      !currentFiscalYear ? 'Waiting for fiscal year from backend' :
                         'Upload AOP file'
                   }
                 >

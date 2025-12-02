@@ -143,8 +143,7 @@ const convertApprovalListItem = (item: any): Approval => {
       wbs_number: item.wbs_number,
       department_id: item.department_id,
       department_name: item.department_name,
-      // Dynamic fallback: Indian fiscal year ends in March (Apr-Dec = next year, Jan-Mar = current year)
-      fiscal_year: item.fiscal_year || (() => { const now = new Date(); return now.getMonth() >= 3 ? now.getFullYear() + 1 : now.getFullYear(); })(),
+      fiscal_year: item.fiscal_year,
       cost_breakdown: item.cost_breakdown,
       total_capex: item.total_capex || 0,
       total_capex_abs: item.total_capex_abs,

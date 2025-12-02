@@ -29,8 +29,16 @@ export const IQPanelSidebar = ({ position = 'right' }: IQPanelSidebarProps) => {
         isLeftSidebarOpen,
         setActiveLeftSidebarTab,
         setIsLeftSidebarOpen,
-        shouldShowLeftSidebarHeader
+        shouldShowLeftSidebarHeader,
+        sidebarWidth
     } = context;
+
+    // Sidebar width classes based on preset
+    const sidebarWidthClasses = {
+        narrow: "xl:w-[400px] 2xl:w-[450px] 3xl:w-[500px]",
+        default: "xl:w-[500px] 2xl:w-[550px] 3xl:w-[600px]",
+        wide: "xl:w-[800px] 2xl:w-[900px] 3xl:w-[1000px]"
+    };
 
     // Use the appropriate values based on position
     const tabs = position === 'left' ? leftSidebarTabs : sidebarTabs;
@@ -84,7 +92,7 @@ export const IQPanelSidebar = ({ position = 'right' }: IQPanelSidebarProps) => {
                         "xl:bg-muted/10 xl:relative xl:shadow-none",
                         "xl:transition-all xl:duration-300 xl:ease-in-out",
                         isOpen
-                            ? "xl:w-[800px] 2xl:w-[900px] 3xl:w-[1000px] xl:translate-x-0 xl:opacity-100"
+                            ? `${sidebarWidthClasses[sidebarWidth]} xl:translate-x-0 xl:opacity-100`
                             : `xl:w-0 ${position === 'left' ? 'xl:border-r-0' : 'xl:border-l-0'} xl:overflow-hidden xl:opacity-0`,
                         // Mobile: overlay behavior with enhanced animation
                         "bg-background fixed top-0 bottom-0 w-full max-w-md z-50",

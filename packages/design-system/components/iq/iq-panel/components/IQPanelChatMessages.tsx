@@ -49,7 +49,6 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
       search: 'search filter',  // Backend uses "search" for consistency
       search_term: 'search filter',  // Legacy support
       created_by_me: 'created by me filter',
-      my_approvals: 'my approvals filter',
       priority: 'priority filter',
       category: 'category filter',
       fiscal_year: 'fiscal year filter',

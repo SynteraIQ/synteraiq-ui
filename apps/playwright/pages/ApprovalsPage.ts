@@ -20,10 +20,6 @@ export class ApprovalsPage {
   readonly searchInput: Locator;
   readonly emptyState: Locator;
 
-  // Toggle buttons
-  readonly myApprovalsButton: Locator;
-  readonly allApprovalsButton: Locator;
-
   // Pagination
   readonly paginationContainer: Locator;
   readonly nextPageButton: Locator;
@@ -74,10 +70,6 @@ export class ApprovalsPage {
     this.tableRows = page.locator('tbody tr');
     this.searchInput = page.locator('input[placeholder*="Search"]');
     this.emptyState = page.locator('[data-testid="empty-state"]');
-
-    // Toggle buttons for My Approvals / All Approvals
-    this.myApprovalsButton = page.locator('button:has-text("My Approvals")');
-    this.allApprovalsButton = page.locator('button:has-text("All Approvals")');
 
     // Pagination
     this.paginationContainer = page.locator('[data-testid="pagination"]');
@@ -135,30 +127,6 @@ export class ApprovalsPage {
   async navigateWithFilter(proposalId: string) {
     await this.page.goto(`/${this.accountSlug}/playbooks/${this.playbookSlug}/approvals?proposalId=${proposalId}`);
     await this.page.waitForLoadState('networkidle');
-  }
-
-  /**
-   * Toggle to show only my approvals
-   */
-  async showMyApprovals() {
-    await this.myApprovalsButton.click();
-    await this.page.waitForLoadState('networkidle');
-  }
-
-  /**
-   * Toggle to show all approvals
-   */
-  async showAllApprovals() {
-    await this.allApprovalsButton.click();
-    await this.page.waitForLoadState('networkidle');
-  }
-
-  /**
-   * Check if My Approvals is currently selected
-   */
-  async isMyApprovalsSelected(): Promise<boolean> {
-    const classes = await this.myApprovalsButton.getAttribute('class');
-    return classes?.includes('bg-background') || classes?.includes('shadow') || false;
   }
 
   /**

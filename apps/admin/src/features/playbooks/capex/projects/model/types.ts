@@ -129,6 +129,7 @@ export interface AOPProjectMetadata {
   };
   fiscal_years: number[];
   current_fiscal_year: number; // Current fiscal year from database (single source of truth)
+  current_fiscal_year_display: string; // Formatted display value (e.g., "FY2026")
   time_ranges: {
     value: string;
     label: string;

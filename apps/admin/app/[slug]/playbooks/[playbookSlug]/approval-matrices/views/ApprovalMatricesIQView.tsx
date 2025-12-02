@@ -14,6 +14,7 @@ import {
   type LinearTableColumn,
   AddButton,
   Badge,
+  CategoryBadge,
   Button,
   DropdownMenu,
   DropdownMenuContent,
@@ -141,16 +142,16 @@ export const ApprovalMatricesIQViewComponent = () => {
             <div className="flex items-center gap-1.5">
               <span className="font-mono text-xs text-muted-foreground">{amountMin} - {amountMax}</span>
             </div>
-            {category && (
-              <Badge variant="outline" className="text-xs">
-                {category === 'budgeted' ? 'Budgeted' : 'Unbudgeted'}
-              </Badge>
-            )}
-            {category === 'budgeted' && requiresCrossUtil && (
-              <Badge variant="default" className="text-xs bg-purple-100 text-purple-700 hover:bg-purple-100">
-                Cross-Utilization
-              </Badge>
-            )}
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {category && (
+                <CategoryBadge category={category} size="sm" />
+              )}
+              {category === 'budgeted' && requiresCrossUtil && (
+                <Badge variant="default" className="text-xs bg-purple-100 text-purple-700 hover:bg-purple-100">
+                  Cross-Util
+                </Badge>
+              )}
+            </div>
           </div>
         );
       },

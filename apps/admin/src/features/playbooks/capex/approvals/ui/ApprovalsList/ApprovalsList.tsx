@@ -8,10 +8,10 @@ import { ProposalBadge } from "@/src/features/playbooks/capex/proposals/ui/Propo
 import { ProposalButton } from "@/src/features/playbooks/capex/proposals/ui/ProposalButton";
 import { AttachmentIconDropdown } from "@/src/features/playbooks/capex/proposals/ui/AttachmentIconDropdown/AttachmentIconDropdown";
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
-import { Button, When, linearTokens, LinearTable, LinearTableColumn, SearchBar } from "@synteraiq/design-system";
-import { Check, X, Pause, FileText, Info, Paperclip } from 'lucide-react';
+import { When, linearTokens, LinearTable, LinearTableColumn, SearchBar, CategoryBadge, EmptyState } from "@synteraiq/design-system";
+import { Check, X, Pause, Info, Paperclip } from 'lucide-react';
 import { downloadProposalAttachments } from '@/src/features/playbooks/capex/proposals/utils/proposal-download-utils';
-import { useRouter, useSearchParams, useParams } from 'next/navigation';
+import { useSearchParams, useParams } from 'next/navigation';
 import React, { useState, useMemo, useCallback } from 'react';
 interface ApprovalsListProps {
   approvals?: Approval[];
@@ -51,13 +51,11 @@ export function ApprovalsList({
   searchQuery = '',
   onSearchChange,
 }: ApprovalsListProps) {
-  const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
   const { WithPermissions, hasPermissions } = usePermissions();
 
   // Extract route params
-  const slug = params?.slug as string;
   const playbookSlug = params?.playbookSlug as string;
 
   // Ensure approvals is always an array
@@ -129,22 +127,9 @@ export function ApprovalsList({
     {
       key: 'category',
       label: 'Category',
-      render: (approval: Approval) => {
-        const category = approval.proposal_details?.category || approval.proposal_details?.category_display;
-        if (!category) {
-          return <span className="text-xs text-muted-foreground">—</span>;
-        }
-        const isUnbudgeted = category.toLowerCase() === 'unbudgeted';
-        return (
-          <span className={`text-xs font-medium px-2 py-0.5 rounded ${
-            isUnbudgeted
-              ? 'bg-amber-100 text-amber-800'
-              : 'bg-emerald-100 text-emerald-800'
-          }`}>
-            {category.charAt(0).toUpperCase() + category.slice(1)}
-          </span>
-        );
-      }
+      render: (approval: Approval) => (
+        <CategoryBadge category={approval.proposal_details?.category || approval.proposal_details?.category_display} />
+      )
     },
     {
       key: 'cross_util_type',
@@ -213,33 +198,6 @@ export function ApprovalsList({
         );
       }
     },
-    {
-      key: 'actions',
-      label: '',
-      className: 'text-right w-auto',
-      render: (approval: Approval) => {
-        return (
-          <div className={linearTokens.table.actions.containerVisible}>
-            {/* Go to Proposal button - prominent */}
-            <Button
-              size="sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                const proposalId = approval.proposal_id || approval.id;
-                if (slug && playbookSlug) {
-                  router.push(`/${slug}/playbooks/${playbookSlug}/proposals?view=list-proposals&proposalId=${proposalId}`);
-                }
-              }}
-              title="Go to Proposal"
-              className={`${linearTokens.table.prominentActions.primary.base} ${linearTokens.table.prominentActions.colors.info}`}
-            >
-              <FileText className={linearTokens.table.prominentActions.primary.icon} />
-              View Proposal
-            </Button>
-          </div>
-        );
-      }
-    }
   ];
 
   // Header actions removed - now in parent toolbar
@@ -287,17 +245,13 @@ export function ApprovalsList({
               </div>
             )}
           </div>
-          <div className="p-16 text-center">
-            <FileText className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
-            <h3 className={`${linearTokens.text.body.primary} mb-2`}>
-              {showOnlyMyApprovals ? 'No approvals assigned to you' : 'No approvals yet'}
-            </h3>
-            <p className={linearTokens.text.body.secondary}>
-              {showOnlyMyApprovals
-                ? 'You have no pending approvals at this time'
-                : 'Approvals will appear here when proposals are submitted'}
-            </p>
-          </div>
+          <EmptyState
+            type="no-approvals"
+            title={showOnlyMyApprovals ? 'No approvals assigned to you' : 'No approvals yet'}
+            description={showOnlyMyApprovals
+              ? 'You have no pending approvals at this time'
+              : 'Approvals will appear here when proposals are submitted'}
+          />
         </div>
       ) : (
         <LinearTable

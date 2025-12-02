@@ -53,6 +53,7 @@ interface AOPProjectDetail {
   name: string;
   description?: string;
   department_id?: string;
+  department_name?: string;
   type?: string;
   nature?: string;
   priority?: string;

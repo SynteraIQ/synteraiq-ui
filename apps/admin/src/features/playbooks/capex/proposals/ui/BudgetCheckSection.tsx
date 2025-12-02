@@ -76,11 +76,11 @@ export const BudgetCheckSection = ({
     <div className="col-span-2 space-y-4">
       <BudgetShortfallAlert
         shortfall={budgetCheck.shortfall}
-        shortfallDisplay={budgetCheck.shortfall_display}
+        shortfallDisplay={budgetCheck.shortfall_display || `₹${budgetCheck.shortfall.toLocaleString('en-IN')}`}
         availableBudget={budgetCheck.available}
-        availableBudgetDisplay={budgetCheck.available_display}
+        availableBudgetDisplay={budgetCheck.available_display || `₹${budgetCheck.available.toLocaleString('en-IN')}`}
         requestedAmount={budgetCheck.required}
-        requestedAmountDisplay={budgetCheck.required_display}
+        requestedAmountDisplay={budgetCheck.required_display || `₹${budgetCheck.required.toLocaleString('en-IN')}`}
         crossUtilType={crossUtilType || 'none'}
         onCrossUtilTypeChange={onCrossUtilTypeChange}
         departmentId={departmentId}

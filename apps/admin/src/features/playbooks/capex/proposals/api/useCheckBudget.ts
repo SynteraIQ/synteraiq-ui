@@ -7,6 +7,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/features/platform/common/utils/api-client';
+import { usePlaybookRoute } from '@/src/features/platform/playbooks/providers/PlaybookRouteContext';
 
 export interface BudgetCheckResult {
   has_sufficient: boolean;
@@ -24,6 +25,7 @@ interface CheckBudgetParams {
   department_id: string;
   fiscal_year: number;
   amount: number;
+  aop_project_id?: string;
   enabled?: boolean;
 }
 
@@ -42,13 +44,30 @@ export const useCheckBudget = ({
   department_id,
   fiscal_year,
   amount,
+  aop_project_id,
   enabled = true
 }: CheckBudgetParams) => {
+  const { playbookSlug } = usePlaybookRoute();
+
   return useQuery<BudgetCheckResult>({
-    queryKey: ['budget-check', department_id, fiscal_year, amount],
+    queryKey: ['budget-check', playbookSlug, department_id, fiscal_year, amount, aop_project_id],
     queryFn: async () => {
+      if (!playbookSlug) {
+        throw new Error('playbookSlug is required to check budget');
+      }
+
+      const params = new URLSearchParams({
+        department_id,
+        fiscal_year: fiscal_year.toString(),
+        amount: amount.toString(),
+      });
+      
+      if (aop_project_id) {
+        params.append('aop_project_id', aop_project_id);
+      }
+
       const response = await fetchClient(
-        `/finance/budget/check?department_id=${department_id}&fiscal_year=${fiscal_year}&amount=${amount}`
+        `/playbooks/${playbookSlug}/budget/check?${params.toString()}`
       );
       
       if (!response.ok) {
@@ -58,7 +77,7 @@ export const useCheckBudget = ({
       const data = await response.json();
       return data.data as BudgetCheckResult;
     },
-    enabled: enabled && !!department_id && !!fiscal_year && amount > 0,
+    enabled: enabled && !!playbookSlug && !!department_id && !!fiscal_year && amount > 0,
     staleTime: 30 * 1000, // Cache for 30 seconds
     retry: false,
   });

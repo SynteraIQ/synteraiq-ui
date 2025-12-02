@@ -32,7 +32,7 @@ export interface CategoryBadgeProps
   extends React.HTMLAttributes<HTMLSpanElement>,
     Omit<VariantProps<typeof categoryBadgeVariants>, 'category'> {
   /**
-   * The category value - "budgeted" or "unbudgeted"
+   * The category value - "budgeted" or "unbudgeted" (or any string, will be normalized)
    */
   category?: string | null;
   /**

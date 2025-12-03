@@ -70,35 +70,27 @@ interface EnhancedApprovalsListResponse {
 
 // Helper function to convert backend response to Approval format
 const convertApprovalListItem = (item: any): Approval => {
-  // Backend now returns flat proposal data (no nesting)
+  // Backend returns flat proposal data - map to clean Approval structure
   return {
+    // Core identifiers
     id: item.id,
-    proposal_id: item.id,
-    project_name: item.aop_project_name,
     workflow_run_id: item.workflow_run_id,
     step_id: item.step_id || item.step_run_id,
-    proposal_name: item.name || 'Unknown',
-    department: item.department_name || '',
-    amount: item.amount || 0,
 
-    // Amount display
-    amount_display: item.amount_display,
-    amount_in_inr: item.amount,
-    amount_abs: item.amount_abs,
-    amount_display_value: item.amount_display_value,
-    amount_currency_unit: item.amount_currency_unit,
-
-    // Status
+    // Status (approval-specific)
     status: item.status,
+    status_display: item.status_display,
     statusLabel: item.status_display,
     statusSemantic: item.status_semantic,
+
+    // Priority (approval-specific)
     priority: item.priority || 'medium',
     priority_display: item.priority_display,
 
     // Urgency
     is_overdue: item.is_urgent || false,
 
-    // No workflow progress in list (get from detail endpoint)
+    // Workflow progress
     current_step: undefined,
     total_steps: undefined,
     progress_percentage: undefined,
@@ -106,22 +98,15 @@ const convertApprovalListItem = (item: any): Approval => {
     // Metadata
     next_approver: undefined,
     requester_name: item.requester_name || item.submitted_by_name,
-    request_date: item.submitted_at || item.created_at,
-    due_date: undefined,
     submitted_at: item.submitted_at,
-    days_pending: 0,
-    budget_available: undefined,
-    current_stage: undefined,
-    current_step_name: undefined,
-    description: item.description,
     created_at: item.created_at,
-    step_run_id: undefined,
-    step_name: undefined,
+    updated_at: item.updated_at,
     
-    // Proposal details
+    // Proposal details (all proposal data)
     proposal_details: {
       proposal_id: item.id,
       proposal_no: item.proposal_no,
+      name: item.name,
       category: item.category || '',
       category_display: item.category_label || '',
       budget_available: item.budget_available ?? 0,
@@ -137,6 +122,8 @@ const convertApprovalListItem = (item: any): Approval => {
       budget_allocated_display: item.budget_allocated_display,
       budget_reserved_display: item.budget_reserved_display,
       cross_util_type: item.cross_util_type,
+      budget_shortfall: item.budget_shortfall,
+      budget_shortfall_display: item.budget_shortfall_display,
       aop_project_id: item.aop_project_id,
       aop_project_name: item.aop_project_name,
       aop_project_no: item.aop_project_no,
@@ -163,7 +150,7 @@ const convertApprovalListItem = (item: any): Approval => {
       attachment_count: item.attachment_count || 0,
     },
     
-    // TAT metrics
+    // TAT metrics (approval-specific)
     tat_metrics: item.tat_display ? {
       total_elapsed_days: 0,
       business_days: 0,

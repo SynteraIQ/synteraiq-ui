@@ -32,6 +32,10 @@ interface ApprovalWithProjectsDialogProps {
   
   // Database reference
   crossUtilRequestId?: string;
+  
+  // Proposal context
+  proposalAmount?: number;  // Full proposal amount for context display
+  proposalShortfall?: number;  // Budget shortfall from proposal
 }
 
 export const ApprovalWithProjectsDialog = ({
@@ -50,6 +54,8 @@ export const ApprovalWithProjectsDialog = ({
   currencyUnitOverride,
   resolver,
   crossUtilRequestId,
+  proposalAmount,
+  proposalShortfall,
 }: ApprovalWithProjectsDialogProps) => {
   return (
     <CrossUtilAllocationDialog
@@ -69,6 +75,8 @@ export const ApprovalWithProjectsDialog = ({
       resolver={resolver || 'source'}
       showComment
       crossUtilRequestId={crossUtilRequestId}
+      proposalAmount={proposalAmount}
+      proposalShortfall={proposalShortfall}
       title={resolver === 'strategic' ? "Allocate Budget from Departments" : "Approve & Allocate Budget"}
       subtitle={
         resolver === 'strategic'

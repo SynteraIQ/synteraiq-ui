@@ -163,6 +163,20 @@ export function ProposalsList({
       )
     },
     {
+      key: 'budget_shortfall',
+      label: 'Shortfall',
+      render: (proposal: Proposal) => {
+        if (!proposal.cross_util_type || proposal.cross_util_type === 'none') {
+          return <span className="text-xs text-muted-foreground">—</span>;
+        }
+        return (
+          <span className="text-sm font-medium text-orange-600">
+            {proposal.budget_shortfall_display || proposal.budget_shortfall || '—'}
+          </span>
+        );
+      }
+    },
+    {
       key: 'category',
       label: 'Category',
       render: (proposal: Proposal) => (

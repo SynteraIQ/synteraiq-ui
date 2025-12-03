@@ -66,6 +66,8 @@ export interface CrossUtilAllocationDialogProps {
   requireExactMatch?: boolean;
   currencyUnitOverride?: string;
   crossUtilRequestId?: string;  // Fetch real-time data from database (required for source/strategic)
+  proposalAmount?: number;  // Full proposal amount (from approval context)
+  proposalShortfall?: number;  // Budget shortfall from proposal (requested - available)
 }
 
 type SelectionMap = Map<string, CrossUtilSelection>;
@@ -95,6 +97,8 @@ export const CrossUtilAllocationDialog = ({
   requireExactMatch,
   currencyUnitOverride,
   crossUtilRequestId,
+  proposalAmount,
+  proposalShortfall,
 }: CrossUtilAllocationDialogProps) => {
   const currencySymbol = useCurrencySymbol();
   const accountCurrencyUnit = useCurrencyUnit();
@@ -116,6 +120,7 @@ export const CrossUtilAllocationDialog = ({
   const totalRequested = crossUtilRequest?.requested_amount || 0;
   const totalAllocated = crossUtilRequest?.total_allocated || 0;
   const remainingShortfall = totalRequested - totalAllocated;
+  const crossUtilType = crossUtilRequest?.type; // 'internal' or 'external'
 
   // Load existing selections from database for source/strategic
   const existingSelectionsFromDB = useMemo(() => {
@@ -208,7 +213,14 @@ export const CrossUtilAllocationDialog = ({
   const selectionList = useMemo(() => Array.from(selections.values()), [selections]);
   // All amounts are now in currency units
   const totalSelected = selectionList.reduce((sum, sel) => sum + (sel.amount || 0), 0);
-  const remaining = requiredAmountInCurrency - totalSelected;
+  
+  // For strategic (SPG), compare against proposal shortfall (what needs to be covered)
+  // For initiator/source, compare against requiredAmount prop
+  const targetAmount = resolver === 'strategic' 
+    ? (proposalShortfall || remainingShortfall / unitMultiplier)  // Use proposal shortfall for SPG
+    : requiredAmountInCurrency;                                    // Use prop for initiator/source
+  
+  const remaining = targetAmount - totalSelected;
   const isExactMatch = Math.abs(remaining) < 0.01;
 
   // Validation logic:
@@ -443,24 +455,49 @@ export const CrossUtilAllocationDialog = ({
 
           {resolver === 'strategic' && (
             <div className="bg-blue-50/50 border border-blue-200 p-4 rounded-md space-y-2 text-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Overall Shortfall:</span>
-                <span className="font-semibold">{formatDisplayAbsolute(totalRequested)}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Source Dept Contribution:</span>
-                <span className="text-blue-700">{formatDisplayAbsolute(totalAllocated)}</span>
-              </div>
-              <div className="flex items-center justify-between pb-2 border-b border-blue-200">
-                <span className="font-medium">Remaining for SPG:</span>
-                <span className="font-semibold text-orange-600">{formatDisplayAbsolute(remainingShortfall)}</span>
-              </div>
-              <div className="flex items-center justify-between pt-2">
-                <span>Your Allocation:</span>
-                <span className={`font-semibold ${isExactMatch ? 'text-green-600' : 'text-orange-600'}`}>
-                  {formatDisplay(totalSelected)}
-                </span>
-              </div>
+              {crossUtilType === 'external' ? (
+                // EXTERNAL: No source department contribution
+                <>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Budget Requested:</span>
+                    <span className="font-semibold">{proposalAmount ? formatDisplayAbsolute(proposalAmount * unitMultiplier) : 'N/A'}</span>
+                  </div>
+                  <div className="flex items-center justify-between pb-2 border-b border-blue-200">
+                    <span className="text-muted-foreground">Shortfall:</span>
+                    <span className="font-semibold text-orange-600">{proposalShortfall ? formatDisplayAbsolute(proposalShortfall * unitMultiplier) : formatDisplayAbsolute(totalRequested)}</span>
+                  </div>
+                  <div className="flex items-center justify-between pt-2">
+                    <span>Your Allocation:</span>
+                    <span className={`font-semibold ${isExactMatch ? 'text-green-600' : 'text-orange-600'}`}>
+                      {formatDisplay(totalSelected)}
+                    </span>
+                  </div>
+                </>
+              ) : (
+                // INTERNAL: Show source department contribution
+                <>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Budget Shortfall:</span>
+                    <span className="font-semibold">{formatDisplayAbsolute(totalRequested)}</span>
+                  </div>
+                  {totalAllocated > 0 && (
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">Source Dept Contribution:</span>
+                      <span className="text-blue-700">{formatDisplayAbsolute(totalAllocated)}</span>
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between pb-2 border-b border-blue-200">
+                    <span className="font-medium">Remaining for SPG:</span>
+                    <span className="font-semibold text-orange-600">{formatDisplayAbsolute(remainingShortfall)}</span>
+                  </div>
+                  <div className="flex items-center justify-between pt-2">
+                    <span>Your Allocation:</span>
+                    <span className={`font-semibold ${isExactMatch ? 'text-green-600' : 'text-orange-600'}`}>
+                      {formatDisplay(totalSelected)}
+                    </span>
+                  </div>
+                </>
+              )}
               <div className="flex items-center justify-between">
                 <span>Status:</span>
                 <span className={isExactMatch ? 'text-green-600 flex items-center gap-1 font-medium' : 'text-orange-600'}>

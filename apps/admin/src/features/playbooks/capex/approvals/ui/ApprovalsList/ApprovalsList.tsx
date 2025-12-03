@@ -70,10 +70,10 @@ export function ApprovalsList({
       label: 'Proposal',
       truncate: true,
       maxWidth: 'max-w-sm',
-      getTooltip: (approval: Approval) => approval.proposal_name,
+      getTooltip: (approval: Approval) => approval.proposal_details?.name,
       render: (approval: Approval) => (
         <div className={linearTokens.table.column.iconText.textContainer}>
-          <p className={linearTokens.table.column.iconText.primary}>{approval.proposal_name}</p>
+          <p className={linearTokens.table.column.iconText.primary}>{approval.proposal_details?.name}</p>
           <p className={linearTokens.table.column.iconText.secondary}>
             {approval.proposal_details?.proposal_no || 'No ID'}
           </p>
@@ -85,7 +85,7 @@ export function ApprovalsList({
       label: 'Department',
       render: (approval: Approval) => (
         <span className="text-sm text-foreground">
-          {approval.department || '—'}
+          {approval.proposal_details?.department_name || '—'}
         </span>
       )
     },
@@ -94,9 +94,25 @@ export function ApprovalsList({
       label: 'Requested Budget',
       render: (approval: Approval) => (
         <span className="text-sm font-medium text-foreground">
-          {approval.amount_display || '—'}
+          {approval.proposal_details?.budget_requested_display || '—'}
         </span>
       )
+    },
+    {
+      key: 'budget_shortfall',
+      label: 'Shortfall',
+      render: (approval: Approval) => {
+        const crossUtilType = approval.proposal_details?.cross_util_type;
+        if (!crossUtilType || crossUtilType === 'none') {
+          return <span className="text-xs text-muted-foreground">—</span>;
+        }
+        const shortfall = approval.proposal_details?.budget_shortfall_display || approval.proposal_details?.budget_shortfall;
+        return (
+          <span className="text-sm font-medium text-orange-600">
+            {shortfall || '—'}
+          </span>
+        );
+      }
     },
     {
       key: 'category',
@@ -109,7 +125,7 @@ export function ApprovalsList({
       key: 'cross_util_type',
       label: 'Type',
       render: (approval: Approval) => {
-        const type = approval.proposal_details?.cross_util_type || 
+        const type =  
                      (approval as any).cross_util_type;
         if (!type || type === 'none') {
           return <span className="text-xs text-muted-foreground">Regular</span>;
@@ -143,10 +159,8 @@ export function ApprovalsList({
       className: 'w-8 text-center',
       render: (approval: Approval) => {
         // Approvals use proposal attachments via proposal_id
-        const proposalId = approval.proposal_id || approval.id;
-        const attachmentCount = approval.attachment_count ||
-                                approval.proposal_details?.attachment_count ||
-                                (approval.proposal_details?.attachments?.length || 0);
+        const proposalId = approval.proposal_details?.proposal_id || approval.id;
+        const attachmentCount = approval.proposal_details?.attachment_count || 0;
 
         // Show muted icon when no attachments
         if (!proposalId || attachmentCount === 0) {
@@ -160,10 +174,6 @@ export function ApprovalsList({
             attachmentCount={attachmentCount}
             proposalId={proposalId}
             playbookSlug={playbookSlug || 'capex'}
-            onViewAll={() => {
-              // Navigate to sidebar by selecting approval
-              onSelectApproval(approval);
-            }}
             onDownloadAll={() => {
               // Download all attachments as ZIP (using proposal_id)
               downloadProposalAttachments(proposalId, playbookSlug || 'capex');

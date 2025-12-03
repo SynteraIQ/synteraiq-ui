@@ -24,6 +24,8 @@ export interface ProposalDetails {
     budget_allocated_display?: string; // Already allocated budget display
     budget_reserved_display?: string; // Reserved budget display
     cross_util_type?: string; // Cross-utilization type: 'internal', 'external', or 'none'
+    budget_shortfall?: number; // Budget shortfall amount (raw value)
+    budget_shortfall_display?: string; // Formatted budget shortfall for display
     
     // AOP Project info (if budgeted)
     aop_project_id?: string | null;
@@ -87,89 +89,47 @@ export interface ApprovalWorkflowInfo {
 }
 
 export interface Approval {
+    // Core identifiers
     id: string;
-    proposal_id?: string;
-    project_name?: string;
-    workflow_id?: string;
     workflow_run_id?: string;
-    step_id?: string;  // 🆕 For Temporal approval signal
-    proposal_name?: string;
-    department: string;
-    amount: number;
-
-    // Simplified workflow structure (no steps - use workflow API for step details with permissions)
+    step_id?: string;
+    
+    // Workflow info
     workflow?: ApprovalWorkflowInfo;
     
-    // Enhanced amount display fields
-    amount_display?: string;
-    amount_in_inr?: number;
-    amount_abs?: number;
-    amount_display_value?: number;
-    amount_currency_unit?: string;
-    approval_level?: string;
-    approval_level_code?: string;
-    approval_level_color?: string;
-    threshold_indicator?: string;
-    
-    // Status fields
+    // Status fields (approval-specific)
     status: ProposalStatus;
     status_display?: string;
-    status_context?: string;
     statusLabel?: string;
     statusSemantic?: 'success' | 'error' | 'warning' | 'info' | 'processing' | 'neutral';
     
-    // Timeout and urgency
-    timeout_status?: any;
+    // Urgency
     is_overdue?: boolean;
-    urgency?: string;
-    urgency_color?: string;
-    time_remaining_display?: string;
     
-    // Progress tracking
+    // Progress tracking (workflow-specific)
     current_step?: number;
     total_steps?: number;
     progress_percentage?: number;
     
     // Approval hierarchy
-    approval_hierarchy?: any[];
-    required_approvers?: number;
-    approvers_completed?: number;
     next_approver?: string;
     
-    // UI helper flags
-    can_bulk_approve?: boolean;
-    requires_meeting?: boolean;
-    has_conditions?: boolean;
-    
-    // Existing fields
+    // Submission info
     requester_name?: string;
-    requester_email?: string;
-    request_date?: string;
-    due_date?: string;
-    due_date_display?: string;
     submitted_at?: string;
-    submitted_at_display?: string;
+    
+    // Priority (approval-specific)
     priority?: string;
     priority_display?: string;
-    days_pending?: number;
-    budget_available?: number;
-    current_stage?: string;
-    current_step_name?: string;
-    description?: string;
-    attachment_count?: number;
-    attachments?: any[];
-    comments?: any[];
-    approvers?: any[];
+    
+    // Audit
     created_at?: string;
     updated_at?: string;
-    step_run_id?: string;
-    step_name?: string;
-    approval_workflow?: any;
     
-    // Proposal details (NEW)
+    // Proposal details (all proposal data lives here)
     proposal_details?: ProposalDetails | null;
     
-    // TAT metrics (NEW)
+    // TAT metrics (approval-specific)
     tat_metrics?: TATMetrics | null;
 }
 

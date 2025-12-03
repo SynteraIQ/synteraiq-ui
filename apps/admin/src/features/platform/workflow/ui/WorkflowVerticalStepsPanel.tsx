@@ -256,7 +256,9 @@ export const WorkflowVerticalStepsPanel = ({
             dept.projects.map(proj => ({
                 ...proj,
                 department_id: dept.id,
-                department_name: dept.name
+                department_name: dept.name,
+                allocated_budget: (proj as any).allocated_budget || 0,
+                reserved_budget: (proj as any).reserved_budget || 0
             }))
         );
     }, [departmentsWithProjects]);
@@ -360,7 +362,17 @@ export const WorkflowVerticalStepsPanel = ({
         const isTriggerStep = step.is_trigger_step || step.step_type === 'trigger';
         const style = getWorkflowStyle(step.status, step.status_style);
         const connectorColor = style.dot ?? style.bg;
-        const stepTitle = isTriggerStep ? 'Proposal Submitted' : (step.step_name || 'Workflow Step');
+        
+        // Enhanced step title for cross-util steps with department context
+        let stepTitle = isTriggerStep ? 'Proposal Submitted' : (step.step_name || 'Workflow Step');
+        const isCrossUtilStep = step.context?.metadata?.is_cross_util_step;
+        const resolver = step.context?.metadata?.resolver;
+        const departmentName = step.context?.metadata?.department_name;
+        
+        if (isCrossUtilStep && resolver === 'source' && departmentName) {
+            stepTitle = `${stepTitle} (${departmentName})`;
+        }
+        
         const submittedByName = step.submitted_by_name || workflowResponse?.submitter_name;
         const submittedAtDisplay = step.submitted_at_display || step.completed_at_display || step.assigned_on_display;
         const assignedToDisplay = step.assignment?.type === 'business_role'
@@ -901,6 +913,8 @@ export const WorkflowVerticalStepsPanel = ({
                     isSubmitting={isApprovalsLoading}
                     resolver={projectsDialogMetadata?.resolver}
                     crossUtilRequestId={projectsDialogMetadata?.cross_util_request_id}
+                    proposalAmount={(selectedApproval as any)?.proposal_details?.budget_requested}
+                    proposalShortfall={(selectedApproval as any)?.proposal_details?.budget_shortfall || (selectedApproval as any)?.budget_shortfall}
                     onSubmit={(values) => {
                         // Call the parent's approval action with project selections
                         onApprovalAction?.(

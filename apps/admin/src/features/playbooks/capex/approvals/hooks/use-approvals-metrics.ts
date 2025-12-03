@@ -58,7 +58,7 @@ export function useApprovalsMetrics(approvals: Approval[]): ApprovalMetrics {
     const amounts = approvals
       .map(a => {
         // Handle various amount field types safely
-        const amt = a.amount;
+        const amt = a.proposal_details?.budget_requested;
         if (amt === null || amt === undefined) return 0;
         if (typeof amt === 'number') return amt;
         if (typeof amt === 'string') {
@@ -74,30 +74,18 @@ export function useApprovalsMetrics(approvals: Approval[]): ApprovalMetrics {
 
     // Calculate priority metrics
     const highPriorityCount = approvals.filter(
-      a => a.priority?.toLowerCase() === 'high' || a.urgency?.toLowerCase() === 'urgent'
+      a => a.priority?.toLowerCase() === 'high'
     ).length;
 
-    // Calculate overdue count
-    const now = new Date();
-    const overdueCount = approvals.filter(a => {
-      if (!a.due_date || a.status?.toLowerCase() === 'approved' || a.status?.toLowerCase() === 'rejected') {
-        return false;
-      }
-      return new Date(a.due_date) < now;
-    }).length;
+    // Calculate overdue count (using is_overdue field)
+    const overdueCount = approvals.filter(a => a.is_overdue).length;
 
-    // Calculate average days pending
-    const pendingDays = approvals
-      .filter(a => a.days_pending !== undefined && a.days_pending !== null)
-      .map(a => a.days_pending as number);
-
-    const averageDaysPending = pendingDays.length > 0
-      ? pendingDays.reduce((sum, days) => sum + days, 0) / pendingDays.length
-      : 0;
+    // Calculate average days pending (not available in simplified Approval interface)
+    const averageDaysPending = 0;
 
     // Group by department
     const byDepartment = approvals.reduce((acc, approval) => {
-      const dept = approval.department || 'Unknown';
+      const dept = approval.proposal_details?.department_name || 'Unknown';
       acc[dept] = (acc[dept] || 0) + 1;
       return acc;
     }, {} as Record<string, number>);

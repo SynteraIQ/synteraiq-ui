@@ -211,7 +211,7 @@ export const ProjectListViewComponent = () => {
         isOpen={isCreateDialogOpen}
         onClose={() => setIsCreateDialogOpen(false)}
         onSuccess={handleCreateSuccess}
-        currentFiscalYear={currentFiscalYear}
+        currentFiscalYear={currentFiscalYear || new Date().getFullYear()}
       />
 
       {/* Conditional Render */}
@@ -229,7 +229,7 @@ export const ProjectListViewComponent = () => {
           pageSize={pageSize}
           onPageChange={handlePageChange}
           onPageSizeChange={handlePageSizeChange}
-          currentFiscalYear={currentFiscalYear}
+          currentFiscalYear={currentFiscalYear || new Date().getFullYear()}
         />
       ) : (
         <ProjectsSpreadsheetView

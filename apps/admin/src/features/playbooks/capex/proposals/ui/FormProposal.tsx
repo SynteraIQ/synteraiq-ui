@@ -570,7 +570,7 @@ export const FormProposal = ({
     // Use backend API to get all formatted display values (no client-side formatting)
     const backendBudgetCheck = useCheckBudget({
         department_id: formData.department_id || '',
-        fiscal_year: projectBudgetInfo?.current_fiscal_year || currentFiscalYear,
+        fiscal_year: projectBudgetInfo?.current_fiscal_year ?? currentFiscalYear ?? new Date().getFullYear(),
         amount: requestedAmountAbsolute,
         aop_project_id: formData.aop_project_id || undefined,
         enabled: formData.category === 'budgeted' && !!formData.department_id && !!formData.amount && requestedAmountAbsolute > 0 && !!formData.aop_project_id
@@ -1656,7 +1656,7 @@ export const FormProposal = ({
                 isOpen={showInternalDialog}
                 onClose={() => setShowInternalDialog(false)}
                 departmentId={formData.department_id || ''}
-                fiscalYear={projectBudgetInfo?.current_fiscal_year || currentFiscalYear || new Date().getFullYear()}
+                fiscalYear={projectBudgetInfo?.current_fiscal_year ?? currentFiscalYear ?? new Date().getFullYear()}
                 excludeProjectId={formData.aop_project_id}
                 shortfallAmount={budgetCheck?.shortfall || 0}
                 initialSelections={formData.cross_util_initiator_selections || []}

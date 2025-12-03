@@ -72,7 +72,7 @@ export const ApprovalWithProjectsDialog = ({
           project_selections: selections,
         })
       }
-      resolver={resolver || 'source'}
+      resolver={(resolver as 'source' | 'initiator' | 'strategic') || 'source'}
       showComment
       crossUtilRequestId={crossUtilRequestId}
       proposalAmount={proposalAmount}

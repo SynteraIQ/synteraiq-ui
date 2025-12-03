@@ -12,7 +12,7 @@ export const shouldShowAction = (approval: Approval, action: ApprovalAction) => 
         status: approval.status,
         normalizedStatus: status,
         action: action,
-        proposalName: approval.proposal_name
+        proposalName: approval.proposal_details?.name
     });
 
     switch (action) {

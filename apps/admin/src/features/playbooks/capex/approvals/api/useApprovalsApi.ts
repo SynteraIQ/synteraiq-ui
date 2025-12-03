@@ -107,6 +107,7 @@ const convertApprovalListItem = (item: any): Approval => {
       proposal_id: item.id,
       proposal_no: item.proposal_no,
       name: item.name,
+      description: item.description,
       category: item.category || '',
       category_display: item.category_label || '',
       budget_available: item.budget_available ?? 0,

@@ -674,8 +674,8 @@ export const CrossUtilAllocationDialog = ({
                   // For strategic: Show searchable Select
                   <Select
                     value={selectedDepartmentId}
-                    onChange={(value) => {
-                      setSelectedDepartmentId(value || '');
+                    onChange={(e) => {
+                      setSelectedDepartmentId(e.target.value || '');
                       setSearchQuery(''); // Reset search when changing department
                     }}
                     options={departmentsData.map((dept): SelectOption => ({
@@ -684,7 +684,6 @@ export const CrossUtilAllocationDialog = ({
                     }))}
                     placeholder="Select department..."
                     className="h-9 text-sm"
-                    searchable
                   />
                 )}
                 {(resolver === 'initiator' || resolver === 'source') && (

@@ -21,10 +21,10 @@ export function ApprovalDetailsSidebar() {
 
     return {
       // Core identifiers
-      id: selectedApproval.proposal_id || selectedApproval.id,
+      id: details.proposal_id || selectedApproval.id,
       proposal_no: details.proposal_no,
-      name: selectedApproval.proposal_name || details.name,
-      description: selectedApproval.description || details.description,
+      name: details.name,
+      description: details.description,
       justification: details.justification,
       payback_roi: details.payback_roi,
       notes_for_approval: details.notes_for_approval,
@@ -44,7 +44,7 @@ export function ApprovalDetailsSidebar() {
 
       // Organization
       department_id: details.department_id,
-      department_name: selectedApproval.department || details.department_name,
+      department_name: details.department_name,
       aop_project_id: details.aop_project_id,
       aop_project_name: details.aop_project_name,
       fiscal_year: details.fiscal_year,
@@ -90,20 +90,20 @@ export function ApprovalDetailsSidebar() {
       updated_at: details.updated_at,
       updated_at_display: details.updated_at_display,
       submitted_at: details.submitted_at || selectedApproval.submitted_at,
-      submitted_at_display: details.submitted_at_display || selectedApproval.submitted_at_display,
+      submitted_at_display: details.submitted_at_display,
       approved_at: details.approved_at,
       approved_at_display: details.approved_at_display,
 
       // Workflow
       workflow_run_id: details.workflow_run_id || selectedApproval.workflow_run_id,
-      current_step_name: selectedApproval.current_step_name || details.current_step_name,
+      current_step_name: details.current_step_name,
 
       // Metrics
       tat_display: details.tat_display,
 
       // Flags
       has_attachments: details.has_attachments || (details.attachment_count && details.attachment_count > 0),
-      attachment_count: details.attachment_count || selectedApproval.attachment_count,
+      attachment_count: details.attachment_count,
 
       // Attachments
       attachments: details.attachments,

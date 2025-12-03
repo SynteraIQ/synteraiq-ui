@@ -41,6 +41,8 @@ export interface Proposal {
         amount: number;
         project_name: string;
     }>;
+    budget_shortfall?: number;
+    budget_shortfall_display?: string;
 
     // Budget Allocation (from AOP Project)
     budget_available?: number;

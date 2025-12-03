@@ -22,7 +22,7 @@ export function BudgetMovementsView() {
 
   // Fetch budget movements - filters removed, use AI chat for filtering
   const { data: movementsData, isLoading } = useFetchBudgetMovements({
-    fiscal_year: currentYear?.toString(),
+    fiscal_year: currentYear?.toString() || new Date().getFullYear().toString(),
   });
 
 

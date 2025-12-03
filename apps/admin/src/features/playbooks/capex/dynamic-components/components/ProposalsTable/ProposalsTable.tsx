@@ -179,10 +179,6 @@ export function ProposalsTable({
                         attachmentCount={attachmentCount}
                         proposalId={proposalId}
                         playbookSlug="capex"
-                        onViewAll={() => {
-                            const proposalNo = item.proposal_no || item.id;
-                            onCallback?.('chat_message', `Show me the details for proposal ${proposalNo}`);
-                        }}
                         onDownloadAll={() => {
                             downloadProposalAttachments(proposalId, "capex");
                         }}

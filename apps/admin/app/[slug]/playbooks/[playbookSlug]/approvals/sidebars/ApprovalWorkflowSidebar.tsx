@@ -31,18 +31,17 @@ export function ApprovalWorkflowSidebar() {
 
 
 
-  const truncatedName = (selectedApproval.proposal_name || selectedApproval.project_name || '')
-    ?.slice(0, 15);
+  const proposalName = selectedApproval.proposal_details?.name || '';
+  const truncatedName = proposalName.slice(0, 15);
 
   const displayName =
-    (selectedApproval.proposal_name || selectedApproval.project_name || '').length > 15
+    proposalName.length > 15
       ? `${truncatedName}...`
-      : (selectedApproval.proposal_name || selectedApproval.project_name || '');
+      : proposalName;
 
-  const description = extractStringField(selectedApproval.description);
-  const attachmentCount =
-    selectedApproval.attachment_count || (selectedApproval.attachments?.length || 0);
-  const proposalId = selectedApproval.proposal_id || selectedApproval.id;
+  const description = extractStringField(selectedApproval.proposal_details?.description);
+  const attachmentCount = selectedApproval.proposal_details?.attachment_count || 0;
+  const proposalId = selectedApproval.proposal_details?.proposal_id || selectedApproval.id;
 
   const handleDownloadAll = () => {
     if (!proposalId) return;
@@ -61,7 +60,7 @@ export function ApprovalWorkflowSidebar() {
         <div className="p-4 space-y-2">
           <div className="flex items-start justify-between gap-2">
             <div className="flex-1 min-w-0">
-              <h3 className="text-base font-semibold text-foreground cursor-default" title={selectedApproval.proposal_name || selectedApproval.project_name || ''}>
+              <h3 className="text-base font-semibold text-foreground cursor-default" title={proposalName}>
                 {displayName}
               </h3>
             </div>
@@ -71,7 +70,6 @@ export function ApprovalWorkflowSidebar() {
                   attachmentCount={attachmentCount}
                   proposalId={proposalId || ''}
                   playbookSlug={playbookSlug}
-                  onViewAll={handleViewAll}
                   onDownloadAll={handleDownloadAll}
                 />
               )}

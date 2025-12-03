@@ -109,17 +109,6 @@ export const ProposalWorkflow = ({ proposal, onProposalChange }: ProposalWorkflo
                                 attachmentCount={attachmentCount}
                                 proposalId={proposal.id}
                                 playbookSlug={playbookSlug}
-                                onViewAll={() => {
-                                    try {
-                                        const url = new URL(window.location.href);
-                                        url.searchParams.set('view', 'details');
-                                        url.searchParams.set('proposalId', proposal.id);
-                                        window.history.pushState({}, '', url.toString());
-                                        window.dispatchEvent(new PopStateEvent('popstate'));
-                                    } catch {
-                                        window.location.href = `?view=details&proposalId=${proposal.id}`;
-                                    }
-                                }}
                                 onDownloadAll={handleDownloadAll}
                             />
                         )}

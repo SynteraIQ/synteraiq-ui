@@ -81,7 +81,7 @@ export const CrossUtilRequestDetail = ({
     );
   }
 
-  const { request, allocations } = data;
+  const { request, allocations } = data as any;
   const requestedLabel = formatCrossUtilAmount({
     displayValue: request.requested_amount_display_value,
     absValue: request.requested_amount,
@@ -235,7 +235,7 @@ export const CrossUtilRequestDetail = ({
                 <>
                   <ProjectAllocationForm
                     departmentId={undefined} // SPG allocates from ALL departments, not just requesting dept
-                    fiscalYear={currentFiscalYear}
+                    fiscalYear={currentFiscalYear || new Date().getFullYear()}
                     requestedAmount={parseFloat(request.requested_amount.toString())}
                     onAllocationsChange={setProjectAllocations}
                     isSpgAllocation={true} // Indicate this is SPG cross-department allocation
@@ -275,7 +275,7 @@ export const CrossUtilRequestDetail = ({
 
                 {/* Allocation Rows */}
                 <div className="space-y-1.5 max-h-[200px] overflow-y-auto pr-1">
-                  {allocations.map((allocation) => (
+                  {allocations.map((allocation: any) => (
                     <div
                       key={allocation.id}
                       className="grid grid-cols-[1fr,80px,80px] gap-2 items-center text-sm p-2 rounded hover:bg-muted/50"

@@ -539,7 +539,7 @@ export const FormProposal = ({
         }
     };
 
-    const { handleSmartAutoFill } = useHandleSmartAutoFill(
+    const { handleSmartAutoFill, isLoadingAutoFill } = useHandleSmartAutoFill(
         attachments,
         formData.autofill_context || '',
         formData.aop_project_id ? 'budgeted' : 'unbudgeted',
@@ -549,6 +549,7 @@ export const FormProposal = ({
         handleAutofillResponse
     );
 
+    const autofillBusy = isAutofilling || isLoadingAutoFill;
 
     // Convert amount from currency units (Lacs) to absolute rupees
     const requestedAmountAbsolute = formData.amount ? formData.amount * 100000 : 0;
@@ -1717,7 +1718,7 @@ export const FormProposal = ({
                             variant="outline"
                             size="sm"
                             onClick={() => handleAutofillDialogClose(false)}
-                            disabled={isAutofilling}
+                            disabled={autofillBusy}
                             className="h-8 text-xs"
                         >
                             Cancel
@@ -1728,11 +1729,11 @@ export const FormProposal = ({
                                 startAutoFill();
                                 handleAutofillDialogClose(false);
                             }}
-                            disabled={isLoading || isAutofilling || !formData.files || formData.files.length === 0}
+                            disabled={isLoading || autofillBusy || !formData.files || formData.files.length === 0}
                             size="sm"
                             className="h-8 text-xs"
                         >
-                            {isAutofilling ? (
+                            {autofillBusy ? (
                                 <>
                                     <Loader2 className="h-3 w-3 mr-1 animate-spin" />
                                     Extracting...
@@ -1744,6 +1745,12 @@ export const FormProposal = ({
                                 </>
                             )}
                         </Button>
+                        {autofillBusy && (
+                            <div className="flex items-center text-xs text-muted-foreground">
+                                <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                                Running autofill...
+                            </div>
+                        )}
                     </DialogFooter>
                 </DialogContent>
             </Dialog>

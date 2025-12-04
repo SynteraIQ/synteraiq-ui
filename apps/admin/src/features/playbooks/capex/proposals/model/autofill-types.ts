@@ -35,3 +35,17 @@ export interface AutofillCapexResponse extends BaseResponse {
   processing_time_ms?: number;
   status: string;
 }
+
+export interface AutofillJobKickoffResponse extends BaseResponse {
+  job_id: string;
+  status: 'pending' | 'running';
+}
+
+export interface AutofillJobStatusResponse extends BaseResponse {
+  job_id: string;
+  status: 'pending' | 'running' | 'succeeded' | 'failed';
+  result?: AutofillCapexResponse;
+  error?: string;
+  started_at?: string;
+  finished_at?: string | null;
+}

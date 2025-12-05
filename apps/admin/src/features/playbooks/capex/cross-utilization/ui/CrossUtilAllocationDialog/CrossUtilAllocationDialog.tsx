@@ -386,7 +386,13 @@ export const CrossUtilAllocationDialog = ({
     if (currencyValue === undefined || currencyValue === null) {
       return '';
     }
-    return Number.isFinite(currencyValue) ? currencyValue.toString() : '';
+    if (!Number.isFinite(currencyValue)) {
+      return '';
+    }
+    // Round to 4 decimal places to avoid floating-point precision display issues
+    // e.g., 0.1 displaying as 0.0999999999999994
+    const rounded = Math.round(currencyValue * 10000) / 10000;
+    return rounded.toString();
   };
 
   return (

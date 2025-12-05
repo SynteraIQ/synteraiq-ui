@@ -52,7 +52,10 @@ export const ProjectAllocationForm = ({
   // Convert between absolute and display values
   const toDisplayValue = (absolute: number) => {
     if (absolute === 0) return '';
-    return (absolute / multiplier).toString();
+    // Round to 4 decimal places to avoid floating-point precision display issues
+    const displayValue = absolute / multiplier;
+    const rounded = Math.round(displayValue * 10000) / 10000;
+    return rounded.toString();
   };
   const toAbsoluteValue = (display: number) => display * multiplier;
 

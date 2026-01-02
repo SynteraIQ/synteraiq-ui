@@ -4,7 +4,8 @@
   "workspaces": [
     "packages/*",
     "apps/admin",
-    "apps/website"
+    "apps/website",
+    "apps/workspace"
   ],
   "private": true,
   "engines": {
@@ -15,6 +16,7 @@
     "setup": "bash ./scripts/setup.sh",
     "dev:admin": "bash ./scripts/runDev.sh admin",
     "dev:website": "bash ./scripts/runDev.sh website",
+    "dev:workspace": "bash ./scripts/runDev.sh workspace",
     "build:admin": "bash ./scripts/build.sh admin",
     "build:website": "bash ./scripts/build.sh website",
     "start:admin": "bash ./scripts/start.sh admin",

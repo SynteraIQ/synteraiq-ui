@@ -1,0 +1,22 @@
+{
+  "name": "@synteraiq/platform-api",
+  "version": "1.0.0",
+  "private": true,
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "scripts": {
+    "build": "echo 'Skipping build for platform-api (TypeScript source)'",
+    "lint": "echo 'No linting configured for platform-api'",
+    "type-check": "tsc --noEmit",
+    "clean": "echo 'No clean needed for platform-api'"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.0"
+  },
+  "peerDependencies": {
+    "typescript": "^5.0.0"
+  }
+}
+

@@ -1,0 +1,27 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./*"],
+      "@synteraiq/design-system": ["../../packages/design-system"],
+      "@synteraiq/design-system/*": ["../../packages/design-system/*"],
+      "@synteraiq/platform-api": ["../../packages/platform-api"],
+      "@synteraiq/platform-api/*": ["../../packages/platform-api/*"]
+    },
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "jsx": "preserve"
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts"
+  ],
+  "exclude": ["node_modules"]
+}
+

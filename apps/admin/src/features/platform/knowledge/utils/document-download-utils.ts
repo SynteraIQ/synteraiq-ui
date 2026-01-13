@@ -1,4 +1,5 @@
 import { authStorage } from '@/src/features/platform/auth/utils/auth-storage';
+import { env } from "@/src/features/platform/common/config/env";
 
 /**
  * Downloads a knowledge document as a PDF file
@@ -10,7 +11,7 @@ export const downloadKnowledgeDocument = async (
   documentId: string,
   documentTitle?: string
 ): Promise<void> => {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+  const baseUrl = env.API_URL || "http://localhost:8000/api/v1";
   const downloadUrl = `${baseUrl}/knowledge/documents/${documentId}/file?format=pdf`;
 
   // Get auth token

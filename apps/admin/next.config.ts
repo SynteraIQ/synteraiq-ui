@@ -30,12 +30,6 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_APP_NAME: "SynteraIQ Admin",
     NEXT_PUBLIC_APP_TYPE: "admin",
-    NEXT_PUBLIC_API_URL:
-      process.env.NEXT_PUBLIC_API_URL,
-    NEXT_PUBLIC_ADMIN_URL:
-      process.env.NEXT_PUBLIC_ADMIN_URL,
-    NEXT_PUBLIC_WEBSITE_URL:
-      process.env.NEXT_PUBLIC_WEBSITE_URL,
   },
   // Add hydration-friendly settings
   experimental: {

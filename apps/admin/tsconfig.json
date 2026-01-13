@@ -17,6 +17,12 @@
       ],
       "@synteraiq/compliance-iq/*": [
         "../../packages/compliance-iq/*"
+      ],
+      "@synteraiq/platform-api": [
+        "../../packages/platform-api"
+      ],
+      "@synteraiq/platform-api/*": [
+        "../../packages/platform-api/*"
       ]
     },
     "plugins": [

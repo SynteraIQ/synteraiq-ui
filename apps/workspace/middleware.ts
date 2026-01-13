@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, searchParams } = request.nextUrl;
 
   // Skip middleware for static files and assets
   if (
@@ -15,14 +15,22 @@ export function middleware(request: NextRequest) {
 
   // Get authentication token from cookie
   const accessToken = request.cookies.get('access_token')?.value;
+  
+  // Check if this is an OAuth callback (has access_token in query params)
+  const hasOAuthCallback = searchParams.has('access_token') || searchParams.has('error');
 
   // Define auth pages that don't require authentication
   const authPages = ['/auth/login'];
   const isAuthPage = authPages.some(page => pathname.startsWith(page));
 
-  // If user has access token and is on auth page, redirect to apps
+  // If user has access token and is on auth page, redirect to home
   if (accessToken && isAuthPage) {
-    return NextResponse.redirect(new URL('/apps', request.url));
+    return NextResponse.redirect(new URL('/', request.url));
+  }
+
+  // Allow OAuth callbacks to proceed (they'll be handled by OAuthCallbackHandler component)
+  if (hasOAuthCallback) {
+    return NextResponse.next();
   }
 
   // If user doesn't have access token and is not on auth page, redirect to login

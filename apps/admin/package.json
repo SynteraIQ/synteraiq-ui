@@ -27,6 +27,7 @@
     "@radix-ui/react-separator": "^1.1.7",
     "@radix-ui/react-slot": "^1.2.3",
     "@synteraiq/design-system": "^1.0.0",
+    "@synteraiq/platform-api": "workspace:*",
     "@tanstack/react-query": "^5.84.1",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",

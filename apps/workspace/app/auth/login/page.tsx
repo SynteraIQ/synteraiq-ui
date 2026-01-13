@@ -1,33 +1,149 @@
 'use client';
 
 import { Button } from '@synteraiq/design-system';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { GoogleOAuthService, MicrosoftOAuthService } from '@synteraiq/platform-api';
+import Cookies from 'js-cookie';
+import { toast } from 'sonner';
+import { env, getPublicEnv } from "@/src/config/env";
+
+// OAuth configuration
+const getOAuthConfig = () => {
+  const apiUrl = (env.API_URL || 'http://localhost:8000').replace(/\/$/, '');
+  // Construct API base URL - handle both cases where API_URL includes /api/v1 or not
+  const apiBaseUrl = apiUrl.includes('/api/v1') ? apiUrl : `${apiUrl}/api/v1`;
+  const baseUrl = typeof window !== 'undefined' 
+    ? window.location.origin 
+    : 'http://localhost:3002';
+  
+  return {
+    backendUrl: `${apiBaseUrl}/auth/callback`,
+    redirectUri: `${baseUrl}/auth/login`,
+    // Microsoft-specific config (for MSAL - not used in redirect mode)
+    clientId: getPublicEnv("NEXT_PUBLIC_MICROSOFT_CLIENT_ID") || '',
+    authority: getPublicEnv("NEXT_PUBLIC_MICROSOFT_TENANT_ID")
+      ? `https://login.microsoftonline.com/${getPublicEnv("NEXT_PUBLIC_MICROSOFT_TENANT_ID")}`
+      : '',
+  };
+};
 
 export default function LoginPage() {
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
+  const config = getOAuthConfig();
+
+  // Initialize OAuth services (using redirect mode, not MSAL)
+  const googleService = new GoogleOAuthService({
+    ...config,
+    clientId: '', // Not needed for redirect mode
+  });
+
+  const microsoftService = new MicrosoftOAuthService({
+    ...config,
+  }, false); // Use redirect mode, not MSAL
+
+  // Handle OAuth callback (tokens in URL)
+  useEffect(() => {
+    const handleCallback = async () => {
+      // Check for Google callback
+      const googleCallback = googleService.handleCallback();
+      if (googleCallback.accessToken || googleCallback.error) {
+        if (googleCallback.error) {
+          toast.error('Google login failed', {
+            description: googleCallback.error,
+          });
+          googleService.clearCallbackParams();
+          return;
+        }
+
+        if (googleCallback.accessToken && googleCallback.refreshToken) {
+          // Store tokens in cookies
+          Cookies.set('access_token', googleCallback.accessToken, { 
+            expires: 7, // 7 days
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+          });
+          Cookies.set('refresh_token', googleCallback.refreshToken, { 
+            expires: 30, // 30 days
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+          });
+
+          toast.success('Login successful!');
+          googleService.clearCallbackParams();
+          
+          // Redirect to home (chat) page
+          const redirectTo = googleCallback.redirectTo || '/';
+          router.replace(redirectTo);
+        }
+        return;
+      }
+
+      // Check for Microsoft callback
+      const microsoftCallback = microsoftService.handleCallback();
+      if (microsoftCallback.accessToken || microsoftCallback.error) {
+        if (microsoftCallback.error) {
+          toast.error('Microsoft login failed', {
+            description: microsoftCallback.error,
+          });
+          microsoftService.clearCallbackParams();
+          return;
+        }
+
+        if (microsoftCallback.accessToken && microsoftCallback.refreshToken) {
+          // Store tokens in cookies
+          Cookies.set('access_token', microsoftCallback.accessToken, { 
+            expires: 7,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+          });
+          Cookies.set('refresh_token', microsoftCallback.refreshToken, { 
+            expires: 30,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+          });
+
+          toast.success('Login successful!');
+          microsoftService.clearCallbackParams();
+          
+          // Redirect to home (chat) page
+          const redirectTo = microsoftCallback.redirectTo || '/';
+          router.replace(redirectTo);
+        }
+        return;
+      }
+    };
+
+    handleCallback();
+  }, [router, googleService, microsoftService]);
+
   const handleGoogleLogin = () => {
-    // TODO: Implement Google OAuth flow
-    // This will redirect to backend Google OAuth endpoint when available
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-    const redirectUri = typeof window !== 'undefined' 
-      ? `${window.location.origin}/apps` 
-      : 'http://localhost:3002/apps';
-    
-    // Placeholder - backend endpoint needs to be implemented
-    // window.location.href = `${apiUrl}/auth/google/login?redirect_to=${encodeURIComponent(redirectUri)}`;
-    alert('Google OAuth will be implemented when backend endpoint is ready');
+    setIsLoading(true);
+    try {
+      googleService.login('/');
+      // Note: login() redirects, so we won't reach here
+    } catch (error: any) {
+      setIsLoading(false);
+      console.error('Google login error:', error);
+      toast.error('Google login failed', {
+        description: error.message || 'Please try again.',
+      });
+    }
   };
 
   const handleMicrosoftLogin = () => {
-    // TODO: Implement Microsoft OAuth flow  
-    // For now, we can use Azure MSAL similar to admin app, or wait for backend endpoint
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-    const redirectUri = typeof window !== 'undefined'
-      ? `${window.location.origin}/apps`
-      : 'http://localhost:3002/apps';
-    
-    // Placeholder - backend endpoint needs to be implemented
-    // Or use Azure MSAL like admin app
-    // window.location.href = `${apiUrl}/auth/microsoft/login?redirect_to=${encodeURIComponent(redirectUri)}`;
-    alert('Microsoft OAuth will be implemented when backend endpoint is ready');
+    setIsLoading(true);
+    try {
+      microsoftService.login('/');
+      // Note: login() redirects, so we won't reach here
+    } catch (error: any) {
+      setIsLoading(false);
+      console.error('Microsoft login error:', error);
+      toast.error('Microsoft login failed', {
+        description: error.message || 'Please try again.',
+      });
+    }
   };
 
   return (
@@ -48,7 +164,8 @@ export default function LoginPage() {
             <Button
               type="button"
               onClick={handleGoogleLogin}
-              className="w-full h-11 bg-white border border-gray-300 hover:bg-gray-50 text-gray-900 font-medium flex items-center justify-center"
+              disabled={isLoading}
+              className="w-full h-11 bg-white border border-gray-300 hover:bg-gray-50 text-gray-900 font-medium flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
                 <path
@@ -75,7 +192,8 @@ export default function LoginPage() {
             <Button
               type="button"
               onClick={handleMicrosoftLogin}
-              className="w-full h-11 bg-white border border-gray-300 hover:bg-gray-50 text-gray-900 font-medium flex items-center justify-center"
+              disabled={isLoading}
+              className="w-full h-11 bg-white border border-gray-300 hover:bg-gray-50 text-gray-900 font-medium flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <svg className="w-5 h-5 mr-2" viewBox="0 0 23 23">
                 <path fill="#f3f3f3" d="M0 0h23v23H0z"/>

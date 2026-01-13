@@ -30,33 +30,8 @@ RUN chmod +x ./scripts/*.sh
 RUN echo "Installing dependencies..."
 RUN npm run setup
 
-# Accept build arguments with default values
-ARG NEXT_PUBLIC_API_URL=https://temporal.beezops.ai/api/v1
-ARG NEXT_PUBLIC_ADMIN_URL=https://admin.beezops.ai
-ARG NEXT_PUBLIC_WEBSITE_URL=https://beezops.ai
-
-# Azure SSO build arguments
-ARG AZURE_CLIENT_ID
-ARG AZURE_TENANT_ID
-ARG NEXT_PUBLIC_AZURE_REDIRECT_PATH=/auth/redirect
-ARG NEXT_PUBLIC_AZURE_LOGOUT_PATH=/auth/signin
-ARG NEXT_PUBLIC_BASE_URL=https://dev.beezops.ai
-
-# Set environment variables from build arguments
-ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
-ENV NEXT_PUBLIC_ADMIN_URL=${NEXT_PUBLIC_ADMIN_URL}
-ENV NEXT_PUBLIC_WEBSITE_URL=${NEXT_PUBLIC_WEBSITE_URL}
-
-# Azure SSO environment variables
-ENV NEXT_PUBLIC_AZURE_CLIENT_ID=${AZURE_CLIENT_ID}
-ENV NEXT_PUBLIC_AZURE_TENANT_ID=${AZURE_TENANT_ID}
-ENV NEXT_PUBLIC_AZURE_REDIRECT_PATH=${NEXT_PUBLIC_AZURE_REDIRECT_PATH}
-ENV NEXT_PUBLIC_AZURE_LOGOUT_PATH=${NEXT_PUBLIC_AZURE_LOGOUT_PATH}
-ENV NEXT_PUBLIC_BASE_URL=${NEXT_PUBLIC_BASE_URL}
-
 # Build the specified app
 RUN echo "Building ${APP_NAME} app..."
-RUN echo "Using API URL: ${NEXT_PUBLIC_API_URL}"
 RUN npm run build:${APP_NAME}
 
 # Accept build argument again for runtime
@@ -64,7 +39,7 @@ ARG APP_NAME
 ENV APP_NAME=${APP_NAME}
 ENV NODE_ENV=production
 
-
-
-
-CMD npm run start:${APP_NAME}
+# Generate runtime env file (public/runtime-config.js) from container env vars,
+# then start the requested app.
+ENTRYPOINT ["./scripts/docker-entrypoint.sh"]
+CMD ["sh", "-c", "npm run start:${APP_NAME}"]

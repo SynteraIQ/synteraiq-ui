@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
+import { env } from "@/src/features/platform/common/config/env";
 
 interface AuditEvent {
   id: string;
@@ -44,7 +45,7 @@ export function useFetchEntityHistory(
     queryFn: async () => {
       const token = await getAccessToken();
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/core/audit/entity/${entityType}/${entityId}/history?limit=${limit}&offset=${offset}`,
+        `${env.API_URL}/core/audit/entity/${entityType}/${entityId}/history?limit=${limit}&offset=${offset}`,
         {
           headers: {
             'Authorization': `Bearer ${token}`,

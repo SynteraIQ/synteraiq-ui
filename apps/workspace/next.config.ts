@@ -15,7 +15,6 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_APP_NAME: "SynteraIQ Workspace",
     NEXT_PUBLIC_APP_TYPE: "workspace",
-    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
   },
   experimental: {
     optimizePackageImports: ["lucide-react"],

@@ -51,7 +51,7 @@ export interface HighLevelDeeplinksResponse {
  * List workspace apps
  */
 export async function listWorkspaceApps(): Promise<ListWorkspaceAppsResponse> {
-  const response = await fetchClient('/api/v1/me/apps');
+  const response = await fetchClient('/me/apps');
   if (!response.ok) {
     throw new Error('Failed to list workspace apps');
   }
@@ -65,7 +65,7 @@ export async function enableApp(
   appSlug: string,
   request?: EnableAppRequest
 ): Promise<EnableAppResponse> {
-  const response = await fetchClient(`/api/v1/me/apps/${appSlug}/enable`, {
+  const response = await fetchClient(`/me/apps/${appSlug}/enable`, {
     method: 'POST',
     body: JSON.stringify(request || {}),
   });
@@ -80,7 +80,7 @@ export async function enableApp(
  * Disable an app
  */
 export async function disableApp(appSlug: string): Promise<DisableAppResponse> {
-  const response = await fetchClient(`/api/v1/me/apps/${appSlug}/disable`, {
+  const response = await fetchClient(`/me/apps/${appSlug}/disable`, {
     method: 'POST',
   });
   if (!response.ok) {
@@ -94,7 +94,7 @@ export async function disableApp(appSlug: string): Promise<DisableAppResponse> {
  * Get HighLevel status
  */
 export async function getHighLevelStatus(): Promise<HighLevelStatus> {
-  const response = await fetchClient('/api/v1/me/apps/highlevel/status');
+  const response = await fetchClient('/me/apps/highlevel/status');
   if (!response.ok) {
     throw new Error('Failed to get HighLevel status');
   }
@@ -105,7 +105,7 @@ export async function getHighLevelStatus(): Promise<HighLevelStatus> {
  * Get HighLevel deeplinks
  */
 export async function getHighLevelDeeplinks(): Promise<HighLevelDeeplinksResponse> {
-  const response = await fetchClient('/api/v1/me/apps/highlevel/deeplinks');
+  const response = await fetchClient('/me/apps/highlevel/deeplinks');
   if (!response.ok) {
     throw new Error('Failed to get HighLevel deeplinks');
   }

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
+import { env } from "@/src/features/platform/common/config/env";
 
 interface AuditEvent {
   id: string;
@@ -37,7 +38,7 @@ export function useFetchAuditStats(days: number = 7) {
     queryFn: async () => {
       const token = await getAccessToken();
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/core/audit/stats?days=${days}`,
+        `${env.API_URL}/core/audit/stats?days=${days}`,
         {
           headers: {
             'Authorization': `Bearer ${token}`,

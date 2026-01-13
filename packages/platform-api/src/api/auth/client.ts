@@ -11,7 +11,7 @@ import type {
   LogoutResponse,
 } from './types';
 
-export type FetchClient = (endpoint: string, options?: RequestInit) => Promise<Response>;
+import type { FetchClient } from '../../utils/types';
 
 /**
  * Create auth API client functions
@@ -56,6 +56,7 @@ export function createAuthClient(fetchClient: FetchClient) {
 
     /**
      * Get current user info
+     * Handles both wrapped responses ({success, data, message}) and flat responses
      */
     async getAuthMe(): Promise<AuthMeResponse> {
       const response = await fetchClient('/auth/me');
@@ -66,7 +67,15 @@ export function createAuthClient(fetchClient: FetchClient) {
         throw new Error(errorMessage);
       }
 
-      return response.json();
+      const data = await response.json();
+      
+      // Handle wrapped response format: {success: true, data: {...}, message: "..."}
+      if (data && typeof data === 'object' && 'data' in data && data.success !== undefined) {
+        return data.data as AuthMeResponse;
+      }
+      
+      // Handle flat response format: {id, email, first_name, ...}
+      return data as AuthMeResponse;
     },
 
     /**

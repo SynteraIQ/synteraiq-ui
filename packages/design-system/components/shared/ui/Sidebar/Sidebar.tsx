@@ -65,7 +65,7 @@ export interface SidebarProps extends VariantProps<typeof sidebarVariants> {
   /**
    * Array of navigation items
    */
-  items: SidebarItem[];
+  items?: SidebarItem[];
   /**
    * Whether the sidebar is collapsed
    */
@@ -82,6 +82,10 @@ export interface SidebarProps extends VariantProps<typeof sidebarVariants> {
    * Custom footer content  
    */
   footer?: React.ReactNode;
+  /**
+   * Custom children content (replaces items when provided)
+   */
+  children?: React.ReactNode;
   /**
    * Additional className
    */
@@ -116,11 +120,12 @@ export interface SidebarProps extends VariantProps<typeof sidebarVariants> {
  */
 const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
   ({ 
-    items,
+    items = [],
     collapsed = false,
     onCollapseChange,
     header,
     footer,
+    children,
     width,
     variant = "default",
     className,
@@ -242,10 +247,16 @@ const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
           </div>
         )}
 
-        {/* Navigation Items */}
-        <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
-          {items.map(item => renderSidebarItem(item))}
-        </nav>
+        {/* Navigation Items or Custom Children */}
+        {children ? (
+          <div className="flex-1 overflow-hidden min-w-0">
+            {children}
+          </div>
+        ) : (
+          <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
+            {items.map(item => renderSidebarItem(item))}
+          </nav>
+        )}
 
         {/* Footer */}
         {footer && (

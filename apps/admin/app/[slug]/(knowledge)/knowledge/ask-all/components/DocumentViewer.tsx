@@ -4,6 +4,7 @@ import { useEffect, useState, lazy, Suspense } from 'react';
 import { FileText, Loader2 } from 'lucide-react';
 import { Button } from '@synteraiq/design-system';
 import { authStorage } from '@/src/features/platform/auth/utils/auth-storage';
+import { env } from "@/src/features/platform/common/config/env";
 
 // Lazy load the PDF viewer to avoid SSR issues
 const PDFViewerWithHighlight = lazy(() =>
@@ -44,7 +45,7 @@ export function DocumentViewer({ documentId, fileName, fileUrl, currentPage, hig
         }
 
         // Otherwise fetch the document file URL from the API
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+        const baseUrl = env.API_URL || 'http://localhost:8000/api/v1';
         const apiUrl = `${baseUrl}/knowledge/documents/${documentId}/file?format=pdf`;
         
         console.log('Fetching document from:', apiUrl);

@@ -169,7 +169,9 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
         size="sm"
         onClick={(e) => {
           e.stopPropagation();
-          router.push(`/${slug}/knowledge/ask/${document.id}`);
+          // Handle both slug-based (admin) and slug-free (workspace) routing
+          const basePath = slug ? `/${slug}/knowledge` : '/knowledge';
+          router.push(`${basePath}/ask/${document.id}`);
         }}
         title="Ask about this document"
         className="text-xs text-primary hover:text-primary/80"
@@ -218,7 +220,11 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => router.push(`/${slug}/knowledge/upload`)}
+              onClick={() => {
+                // Handle both slug-based (admin) and slug-free (workspace) routing
+                const basePath = slug ? `/${slug}/knowledge` : '/knowledge';
+                router.push(`${basePath}/upload`);
+              }}
               className="text-xs h-7 px-3"
             >
               Go to Upload (Ingest)
@@ -251,7 +257,11 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
         <div className={playbookTokens.spacing.page.padding}>
           <div className="flex flex-col items-center justify-center gap-3">
             <Button
-              onClick={() => router.push(`/${slug}/knowledge/ask-all`)}
+              onClick={() => {
+                // Handle both slug-based (admin) and slug-free (workspace) routing
+                const basePath = slug ? `/${slug}/knowledge` : '/knowledge';
+                router.push(`${basePath}/ask`);
+              }}
               size="lg"
               className="px-8"
             >

@@ -8,6 +8,7 @@ import React, { useState, useEffect } from 'react';
 import { DocumentViewer } from '../ask/components/DocumentViewer';
 import { DocumentAIChat } from '../ask/components/DocumentAIChat';
 import { authStorage } from '@/src/features/platform/auth/utils/auth-storage';
+import { env } from "@/src/features/platform/common/config/env";
 
 interface DocumentDetails {
   id: string;
@@ -51,7 +52,7 @@ export function DocumentDetailView({ documentId, slug }: DocumentDetailViewProps
   const downloadFile = async () => {
     if (!documentId) return;
 
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+    const baseUrl = env.API_URL;
     const apiUrl = `${baseUrl}/knowledge/documents/${documentId}/file?format=pdf`;
     const token = authStorage.getAccessToken();
 
@@ -94,7 +95,7 @@ export function DocumentDetailView({ documentId, slug }: DocumentDetailViewProps
   const openInNewTab = async () => {
     if (!documentId) return;
 
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+    const baseUrl = env.API_URL;
     const apiUrl = `${baseUrl}/knowledge/documents/${documentId}/file?format=pdf`;
     const token = authStorage.getAccessToken();
 
@@ -134,7 +135,7 @@ export function DocumentDetailView({ documentId, slug }: DocumentDetailViewProps
 
     console.log('Starting manual fetch for documentId:', documentId);
 
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+    const baseUrl = env.API_URL;
     const apiUrl = `${baseUrl}/knowledge/documents/${documentId}`;
 
     console.log('Fetching from URL:', apiUrl);

@@ -11,6 +11,7 @@ import ClientLayoutShell from "@/src/features/platform/common/ui/ClientLayoutShe
 import { ThemeClientWrapper } from "@/src/features/platform/common/ui/ThemeClientWrapper";
 import { ErrorBoundary } from "@/src/features/platform/common/ui/ErrorBoundary";
 import SwInstaller from './SwInstaller';
+import Script from "next/script";
 
 import "./globals.css";
 
@@ -42,6 +43,7 @@ export default function RootLayout({
       <head>
         <meta name="apple-mobile-web-app-title" content="Synteraiq" />
         <link rel="manifest" href="/manifest.json" />
+        <Script src="/runtime-config.js" strategy="beforeInteractive" />
       </head>
       <body className={inter.className}>
 

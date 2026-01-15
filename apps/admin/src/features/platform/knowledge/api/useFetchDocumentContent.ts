@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 // import { fetchClient } from '@/src/features/platform/common/utils/api-client'; // Will use when backend is ready
+import { env } from "@/src/features/platform/common/config/env";
 
 export interface DocumentContent {
     document_id: string;
@@ -19,7 +20,7 @@ export function useFetchDocumentContent(documentId: string) {
         queryFn: async () => {
             console.log('useFetchDocumentContent queryFn executing for documentId:', documentId);
             // Backend endpoint is now available - return direct file URL
-            const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+            const baseUrl = env.API_URL;
             // baseUrl already includes /api/v1
             const fileUrl = `${baseUrl}/knowledge/documents/${documentId}/file?format=pdf`;
             

@@ -64,6 +64,9 @@ ARG APP_NAME
 ENV APP_NAME=${APP_NAME}
 ENV NODE_ENV=production
 
+# Generate runtime-config.js from container env vars, then start the app.
+ENTRYPOINT ["./scripts/docker-entrypoint.sh"]
+
 
 
 

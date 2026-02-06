@@ -103,7 +103,7 @@ export const FormProposal = ({
     const initialValues: ProposalFormValues = {
         name: '',
         proposal_no: '',  // Changed from proposal_number
-        amount: 0,
+        amount: undefined,  // No default 0 - field starts empty
         description: '',
         aop_project_id: '',
         category: 'budgeted',  // Default to budgeted
@@ -181,16 +181,33 @@ export const FormProposal = ({
         }));
     }, []);
 
-    // Fetch department-specific projects for cross-util dialog
+    // Fetch department-specific projects for cross-util dialog and for AOP project dropdown scroll list
     const { data: deptProjectsResponse, isLoading: isLoadingDeptProjects, error: deptProjectsError } = useFetchProjects({
         playbookSlug,
         workspaceSlug,
         department_id: departmentId || undefined,
         page: 1,
         page_size: 100,
+        default_to_current_fy: true,
         enabled: !!departmentId  // Only fetch when department is selected
     });
     const deptAopProjects = deptProjectsResponse?.items || [];
+
+    // Scrollable list for AOP project dropdown (same label format as search) when department is selected
+    const aopProjectInitialOptions = useMemo(() => {
+        if (!formData.department_id || !deptAopProjects.length) return undefined;
+        return deptAopProjects.map((project) => {
+            const projectNo = project.project_no ?? 'N/A';
+            const namePreview = project.name
+                ? (project.name.length > 15 ? `${project.name.substring(0, 15)}...` : project.name)
+                : 'N/A';
+            const budgetAvailable = project.total_available_display ?? '';
+            const label = budgetAvailable
+                ? `${projectNo} · ${namePreview} (${budgetAvailable} available)`
+                : `${projectNo} · ${namePreview}`;
+            return { value: project.id, label };
+        });
+    }, [formData.department_id, deptAopProjects]);
 
     // Surface fetch errors to the user (edit-mode proposal, AOP projects, department projects)
     useEffect(() => {
@@ -326,7 +343,12 @@ export const FormProposal = ({
             const mappedData: ProposalFormValues = {
                 name: proposalName,
                 proposal_no: existingProposal.proposal_no || '',
-                amount: typeof existingProposal.amount === 'number' ? existingProposal.amount : parseFloat(existingProposal.amount || existingProposal.total_cost || existingProposal.budget_requested || '0'),
+                amount: (() => {
+                    const raw = existingProposal.amount ?? existingProposal.total_cost ?? existingProposal.budget_requested;
+                    if (raw == null || raw === '') return undefined;
+                    const num = typeof raw === 'number' ? raw : parseFloat(String(raw));
+                    return Number.isNaN(num) ? undefined : num;
+                })(),
                 description: existingProposal.description || '',
                 aop_project_id: existingProposal.aop_project_id || '',
                 category: existingProposal.category as 'budgeted' | 'unbudgeted',
@@ -643,7 +665,7 @@ export const FormProposal = ({
             updateFormData({
                 aop_project_id: '',
                 name: '',
-                amount: 0
+                amount: undefined
             });
             return;
         }
@@ -1213,8 +1235,9 @@ export const FormProposal = ({
                                     selectedOption={selectedProjectOption}
                                     onValueChange={(projectId, option) => handleAOPProjectChange(projectId, option)}
                                     searchFn={searchProjects}
-                                    placeholder={formData.department_id ? "Search AOP project..." : "Select department first"}
-                                    searchPlaceholder="Type to search AOP projects"
+                                    initialOptions={aopProjectInitialOptions}
+                                    placeholder={formData.department_id ? "Search or scroll to select project..." : "Select department first"}
+                                    searchPlaceholder="Type to search or scroll list"
                                     minQueryLength={0}
                                     disabled={isEditMode || !formData.department_id}
                                 />
@@ -1319,21 +1342,28 @@ export const FormProposal = ({
                         <Input
                             type="number"
                             step="0.01"
-                            min="0.01"
+                            min="0"
                             placeholder={formatAmountPlaceholder()}
-                            value={formData.amount || ''}
+                            value={formData.amount !== undefined && formData.amount !== null ? formData.amount : ''}
                             onChange={(e) => {
                                 const value = e.target.value;
-                                const numValue = value === '' ? 0 : parseFloat(value);
-                                setValue('amount', numValue);
+                                if (value === '') {
+                                    setValue('amount', undefined);
+                                    return;
+                                }
+                                const numValue = parseFloat(value);
+                                setValue('amount', Number.isNaN(numValue) ? undefined : numValue);
                             }}
                             onBlur={(e) => {
                                 const value = e.target.value;
-                                const numValue = value === '' ? 0 : parseFloat(value);
-                                if (!isNaN(numValue) && numValue > 0) {
-                                    setValue('amount', numValue);
+                                if (value === '') {
+                                    setValue('amount', undefined);
+                                } else {
+                                    const numValue = parseFloat(value);
+                                    if (!Number.isNaN(numValue) && numValue >= 0) {
+                                        setValue('amount', numValue);
+                                    }
                                 }
-                                // Trigger validation for immediate feedback
                                 handleFieldBlur('amount');
                             }}
                             required

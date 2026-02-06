@@ -4,7 +4,7 @@ import * as z from "zod";
 export const proposalFormSchema = z.object({
     name: z.string().min(1, "Proposal name is required"),
     proposal_no: z.string().optional(),  // Changed from proposal_number
-    amount: z.number().min(0.01, "Budget must be at least 0.01").max(10000000, "Budget must be less than 10000000"),
+    amount: z.number().min(0, "Budget must be at least 0").max(10000000, "Budget must be less than 10000000").optional(),
     description: z.string().min(10, "Description must be at least 10 characters"),
     aop_project_id: z.string().optional(),
     category: z.enum(['budgeted', 'unbudgeted']),
@@ -60,6 +60,9 @@ export const proposalFormSchema = z.object({
         message: "End date must be after or equal to start date",
         path: ["proposed_end_date"]
     }
+).refine(
+    (data) => data.amount != null && data.amount !== undefined && !Number.isNaN(data.amount),
+    { message: "Budget Requested is required", path: ["amount"] }
 )
 // Note: Internal cross-util project selection validation is handled at submit time,
 // not during form updates. This allows users to save drafts with incomplete selections.

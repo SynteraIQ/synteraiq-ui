@@ -52,22 +52,18 @@ export const FormApprovalReason = ({ action, approvalId, workflow_run_id, step_i
         console.log(errors);
     }, [errors]);
 
-    const watchReason = watch('reason');
-
-    // Get appropriate reasons based on action
+    // Get appropriate reasons based on action (Other removed from all dropdowns)
     const getReasonOptions = () => {
         if (action === ApprovalActions.RELEASE) {
             return [
                 ApprovalReasons.MEETING_REQUESTED,  // Will display as "Meeting Happened"
                 ApprovalReasons.ASKED_FOR_INFORMATION,  // Will display as "Information Provided"
-                ApprovalReasons.OTHER
             ];
         } else {
             // For HOLD and REJECT
             return [
                 ApprovalReasons.MEETING_REQUESTED,
                 ApprovalReasons.ASKED_FOR_INFORMATION,
-                ApprovalReasons.OTHER
             ];
         }
     };
@@ -151,16 +147,12 @@ export const FormApprovalReason = ({ action, approvalId, workflow_run_id, step_i
 
                 <div className="space-y-2">
                     <Label htmlFor="note">
-                        Note {watchReason === ApprovalReasons.OTHER && <span className="text-destructive">*</span>}
+                        Note {action === ApprovalActions.REJECT && <span className="text-destructive">*</span>}
                     </Label>
                     <Textarea
                         {...register('note')}
                         id="note"
-                        placeholder={
-                            watchReason === ApprovalReasons.OTHER
-                                ? "Please provide details (required)"
-                                : "Add additional notes (optional)"
-                        }
+                        placeholder={action === ApprovalActions.REJECT ? 'Please provide a reason (required)' : 'Add additional notes (optional)'}
                         rows={4}
                     />
                     {errors.note && (

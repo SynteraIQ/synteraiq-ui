@@ -81,6 +81,11 @@ export interface AsyncSelectProps {
    * @default true
    */
   autoFocusSearch?: boolean;
+  /**
+   * Optional list of options shown when the dropdown opens (before user types).
+   * Enables scrollable list without requiring search. When user types, search results replace this list.
+   */
+  initialOptions?: SelectOption[];
 }
 
 export const AsyncSelect: React.FC<AsyncSelectProps> = ({
@@ -101,6 +106,7 @@ export const AsyncSelect: React.FC<AsyncSelectProps> = ({
   className,
   popoverClassName,
   autoFocusSearch = true,
+  initialOptions,
 }) => {
   const [open, setOpen] = React.useState(false);
   const [internalSelection, setInternalSelection] = React.useState<SelectOption | null>(
@@ -149,14 +155,13 @@ export const AsyncSelect: React.FC<AsyncSelectProps> = ({
     return undefined;
   }, [open, autoFocusSearch, setQuery]);
 
-  // Auto-load initial results when dropdown opens with minQueryLength === 0
+  // Auto-load initial results when dropdown opens (only if no initialOptions, so user can scroll or search)
   React.useEffect(() => {
-    if (open && minQueryLength === 0 && !hasLoadedInitial.current && !hasSearched) {
+    if (open && minQueryLength === 0 && !hasLoadedInitial.current && !hasSearched && !(initialOptions?.length)) {
       hasLoadedInitial.current = true;
-      // Trigger initial search with empty query
       void refetch();
     }
-  }, [open, minQueryLength, hasSearched, refetch]);
+  }, [open, minQueryLength, hasSearched, refetch, initialOptions?.length]);
 
   const displayLabel = React.useMemo(() => {
     if (renderValue) {
@@ -190,6 +195,12 @@ export const AsyncSelect: React.FC<AsyncSelectProps> = ({
   );
 
   const showStartTyping = query.length < minQueryLength;
+
+  // When query is empty and we have initialOptions, show them so user can scroll; otherwise show search results
+  const displayOptions =
+    query.trim() === "" && initialOptions?.length
+      ? initialOptions
+      : results;
 
   return (
     <Popover open={open} onOpenChange={(next) => !disabled && setOpen(next)}>
@@ -265,26 +276,26 @@ export const AsyncSelect: React.FC<AsyncSelectProps> = ({
                   ? `Type at least ${minQueryLength} character${minQueryLength > 1 ? "s" : ""} to search`
                   : emptyStateText}
               </div>
-            ) : isLoading && !hasSearched ? (
+            ) : isLoading && !hasSearched && !(initialOptions?.length) ? (
               <div className="flex h-full items-center justify-center text-muted-foreground">
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 <span>Searching...</span>
               </div>
             ) : (
               <ScrollArea className="max-h-64 pr-2">
-                {isLoading && (
+                {isLoading && query.trim() !== "" && (
                   <div className="flex items-center gap-2 px-2 pb-2 text-xs text-muted-foreground">
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     Updating results...
                   </div>
                 )}
-                {results.length === 0 ? (
+                {displayOptions.length === 0 ? (
                   <div className="flex items-center justify-center px-2 py-6 text-sm text-muted-foreground">
                     {noResultsText}
                   </div>
                 ) : (
                   <div className="space-y-1">
-                    {results.map((option) => {
+                    {displayOptions.map((option) => {
                       const isSelected =
                         (value && option.value === value) ||
                         internalSelection?.value === option.value;

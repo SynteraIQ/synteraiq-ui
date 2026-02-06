@@ -12,19 +12,7 @@ export const approvalActionSchema = z.object({
   ).optional(),
   note: z.string().optional()
 }).refine(
-  // Note is required when reason is OTHER
-  (data) => {
-    if (data.reason === ApprovalReasons.OTHER) {
-      return data.note && data.note.trim().length > 0;
-    }
-    return true;
-  },
-  {
-    message: "Note is required when reason is 'Other'",
-    path: ['note']
-  }
-).refine(
-  // Validate reason is appropriate for the action
+  // Validate reason is appropriate for the action (Other removed from all options)
   (data) => {
     if(data.action !==  ApprovalActions.REJECT && !data.reason) return false;
 
@@ -34,12 +22,10 @@ export const approvalActionSchema = z.object({
       ApprovalReasons.ISSUE_RESOLVED,
       ApprovalReasons.INFORMATION_PROVIDED,
       ApprovalReasons.REQUIREMENTS_MET,
-      ApprovalReasons.OTHER
     ];
     const holdRejectReasons: string[] = [
       ApprovalReasons.MEETING_REQUESTED,
       ApprovalReasons.ASKED_FOR_INFORMATION,
-      ApprovalReasons.OTHER
     ];
 
     if (data.action === ApprovalActions.RELEASE) {
@@ -52,6 +38,18 @@ export const approvalActionSchema = z.object({
   {
     message: "Invalid reason for the selected action",
     path: ['reason']
+  }
+).refine(
+  // Note is mandatory when action is REJECT
+  (data) => {
+    if (data.action === ApprovalActions.REJECT) {
+      return data.note != null && String(data.note).trim().length > 0;
+    }
+    return true;
+  },
+  {
+    message: "Note is required when rejecting",
+    path: ['note']
   }
 );
 

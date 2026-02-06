@@ -314,6 +314,7 @@ export function CapexWorkflowStepDetails({ node, executionData, onClose }: Capex
                                     )}
                                 </div>
                             )}
+                            {/* Prefer backend assigned_to (Role (names)); fallback to assigned_to_name for legacy */}
                             {(assigned_to || assigned_to_name) && (
                                 <div>
                                     <p className="text-xs text-muted-foreground">Assigned To</p>

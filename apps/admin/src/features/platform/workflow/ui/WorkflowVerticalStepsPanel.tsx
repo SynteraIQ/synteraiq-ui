@@ -375,6 +375,7 @@ export const WorkflowVerticalStepsPanel = ({
         
         const submittedByName = step.submitted_by_name || workflowResponse?.submitter_name;
         const submittedAtDisplay = step.submitted_at_display || step.completed_at_display || step.assigned_on_display;
+        // Use backend assigned_to (e.g. "Role (User1, User2)" or "Role (Unassigned)") for all assignment types
         const assignedToDisplay = step.assigned_to
             || (Array.isArray(step.context?.assigned_to_names) ? step.context.assigned_to_names.join(', ') : step.context?.assigned_to_names);
         const isPlaceholderChain = Boolean(step.context?.metadata?.placeholder);
@@ -500,12 +501,11 @@ export const WorkflowVerticalStepsPanel = ({
                                     )}
 
                                     <div className="flex flex-wrap gap-x-4 gap-y-1">
-                                        {/* Assigned To - use backend assigned_to (Role (names)) or fallback to context names */}
-                                        {!isTriggerStep && step.status === 'pending' && (step.assigned_to || step.context?.assigned_to_names) && (
+                                        {/* Assigned To - single rule: backend assigned_to when present, else context names for backward compatibility */}
+                                        {!isTriggerStep && step.status === 'pending' && assignedToDisplay && (
                                             <ListItem label="Assigned To">
                                                 <div className="font-medium text-primary">
-                                                    {step.assigned_to
-                                                        || (Array.isArray(step.context?.assigned_to_names) ? step.context.assigned_to_names.join(', ') : step.context?.assigned_to_names)}
+                                                    {assignedToDisplay}
                                                 </div>
                                             </ListItem>
                                         )}

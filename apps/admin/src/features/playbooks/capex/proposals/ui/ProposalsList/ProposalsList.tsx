@@ -154,6 +154,15 @@ export function ProposalsList({
       )
     },
     {
+      key: 'aop_project_name',
+      label: 'AOP Project',
+      render: (proposal: Proposal) => (
+        <span className="text-sm text-foreground">
+          {proposal.aop_project_name || '—'}
+        </span>
+      )
+    },
+    {
       key: 'amount',
       label: 'Requested Budget',
       render: (proposal: Proposal) => (

@@ -75,8 +75,6 @@ export const useMutateUpdateCapex = (proposalId: string, playbookSlug?: string, 
       queryClient.invalidateQueries({ queryKey: ['proposals'] });
       queryClient.invalidateQueries({ queryKey: ['approvals'] });
       queryClient.invalidateQueries({ queryKey: ['capex', 'metrics'] });
-
-      console.log(`✅ Proposal ${data.proposal_no} updated successfully`);
     },
     onError: (error) => {
       console.error('Failed to update CapEx proposal:', error);

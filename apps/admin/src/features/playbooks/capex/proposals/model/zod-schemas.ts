@@ -5,11 +5,11 @@ export const proposalFormSchema = z.object({
     name: z.string().min(1, "Proposal name is required"),
     proposal_no: z.string().optional(),  // Changed from proposal_number
     amount: z.number().min(0.01, "Budget must be at least 0.01").max(10000000, "Budget must be less than 10000000"),
-    description: z.string().min(1, "Description is required"),
+    description: z.string().min(10, "Description must be at least 10 characters"),
     aop_project_id: z.string().optional(),
     category: z.enum(['budgeted', 'unbudgeted']),
-    department_id: z.string().optional(),  // TODO: Will be auto-populated from user profile
-    justification: z.string().min(1, "Justification is required"),
+    department_id: z.string().optional(),  // User-selected; optional for draft
+    justification: z.string().min(10, "Justification must be at least 10 characters"),
     payback_roi: z.string().optional(),
     cost_breakdown: z.string().optional(),
     attachments: z.array(z.any()).optional(),
@@ -18,8 +18,8 @@ export const proposalFormSchema = z.object({
 
     // New fields
     pm_name: z.string().optional(),
-    proposed_start_date: z.string().optional(),
-    proposed_end_date: z.string().optional(),
+    proposed_start_date: z.string().min(1, "Proposed start date is required"),
+    proposed_end_date: z.string().min(1, "Proposed end date is required"),
     total_budget: z.union([
         z.number().min(1, "Total budget must be at least 1"),
         z.literal(0),
@@ -45,6 +45,20 @@ export const proposalFormSchema = z.object({
     {
         message: "AOP Project is required for budgeted proposals",
         path: ["aop_project_id"] // This will make the error appear on the aop_project_id field
+    }
+).refine(
+    (data) => {
+        // Ensure end date is after start date
+        if (data.proposed_start_date && data.proposed_end_date) {
+            const startDate = new Date(data.proposed_start_date);
+            const endDate = new Date(data.proposed_end_date);
+            return endDate >= startDate;
+        }
+        return true;
+    },
+    {
+        message: "End date must be after or equal to start date",
+        path: ["proposed_end_date"]
     }
 )
 // Note: Internal cross-util project selection validation is handled at submit time,

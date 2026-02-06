@@ -4,6 +4,8 @@ import { useSearchProjects } from '@/src/features/playbooks/capex/projects/api/u
 import { AutofillResult, useHandleSmartAutoFill } from '@/src/features/playbooks/capex/proposals/hooks/useHandleSmartAutoFill.hook';
 import { proposalFormSchema, ProposalFormValues } from "@/src/features/playbooks/capex/proposals/model/zod-schemas";
 import { useSearchDepartments } from '@/src/features/platform/departments/api/useSearchDepartments';
+import { useFetchUsers } from '@/src/features/platform/users/api/use-fetch-users';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import { usePlaybooks } from '@/src/features/platform/playbooks/hooks/usePlaybooks';
 import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 import { useAmountFieldLabels } from '@/src/hooks/useAmountFieldLabels';
@@ -27,6 +29,7 @@ import { InternalCrossUtilDialog } from './InternalCrossUtilDialog/InternalCross
 import { AutofillSection } from './AutofillSection';
 import { useProjectBudget } from '@/src/features/playbooks/capex/projects/api/useProjectBudget';
 import { useCheckBudget } from '../api/useCheckBudget';
+import { numberToWords } from '../utils/number-to-words';
 
 export const FormProposal = ({
     onSuccessSubmit,
@@ -80,16 +83,6 @@ export const FormProposal = ({
     })
     const aopProjects = aopResponse?.items || []
 
-    console.log('📋 [FormProposal] AOP Projects State:', {
-        isLoading: isLoadingAOP,
-        hasError: !!aopError,
-        error: aopError,
-        hasResponse: !!aopResponse,
-        responseItemsLength: aopResponse?.items?.length,
-        aopProjectsLength: aopProjects.length,
-        firstProject: aopProjects[0]?.name
-    });
-
     // Get fiscal year from playbook (single source of truth)
     const { playbook } = usePlaybookFromRoute();
     const currentFiscalYear = playbook?.current_fiscal_year;
@@ -97,6 +90,7 @@ export const FormProposal = ({
     const { searchDepartments } = useSearchDepartments();
     const [selectedDepartmentOption, setSelectedDepartmentOption] = useState<SelectOption | null>(null);
     const [selectedProjectOption, setSelectedProjectOption] = useState<SelectOption | null>(null);
+    const [selectedPMOption, setSelectedPMOption] = useState<SelectOption | null>(null);
     const currencySymbol = useCurrencySymbol();
     const { formatAmountLabel, formatAmountPlaceholder } = useAmountFieldLabels();
     const { formatDateLabel } = useDateFieldLabel();
@@ -134,7 +128,7 @@ export const FormProposal = ({
         watch,
         setValue,
         reset,
-        formState: { errors, dirtyFields, touchedFields },
+        formState: { errors, dirtyFields, touchedFields, isValid },
         trigger
     } = useForm<ProposalFormValues>({
         resolver: zodResolver(proposalFormSchema),
@@ -144,6 +138,11 @@ export const FormProposal = ({
     });
 
     const formData = watch();
+
+    // Run validation once on mount so Submit/Save as Draft are disabled by default (isValid false until required fields are filled)
+    useEffect(() => {
+        trigger();
+    }, [trigger]);
     
     // Get department_id from form for useSearchProjects
     const departmentId = watch('department_id');
@@ -152,6 +151,35 @@ export const FormProposal = ({
         workspaceSlug,
         departmentId: departmentId || undefined,
     });
+
+    // Search users for Project Manager dropdown
+    const searchUsers = useCallback(async (searchTerm: string): Promise<SelectOption[]> => {
+        const params = new URLSearchParams({
+            page: '1',
+            page_size: '20',
+        });
+
+        if (searchTerm.trim()) {
+            params.set('search', searchTerm.trim());
+        }
+
+        const response = await fetchClient(`/core/users?${params.toString()}`);
+        if (!response.ok) {
+            throw new Error('Failed to fetch users');
+        }
+
+        const result = await response.json();
+        const items = Array.isArray(result?.data) 
+            ? result.data 
+            : result?.data?.items || [];
+
+        return items.map((user: any) => ({
+            value: user.id,
+            label: user.full_name || user.name || user.email || 'Unknown User',
+            // Store both ID and name for display
+            meta: { name: user.full_name || user.name || user.email || 'Unknown User' }
+        }));
+    }, []);
 
     // Fetch department-specific projects for cross-util dialog
     const { data: deptProjectsResponse, isLoading: isLoadingDeptProjects, error: deptProjectsError } = useFetchProjects({
@@ -164,17 +192,28 @@ export const FormProposal = ({
     });
     const deptAopProjects = deptProjectsResponse?.items || [];
 
-    console.log('🏢 [FormProposal] Department Projects State:', {
-        departmentId,
-        isEnabled: !!departmentId,
-        isLoading: isLoadingDeptProjects,
-        hasError: !!deptProjectsError,
-        error: deptProjectsError,
-        hasResponse: !!deptProjectsResponse,
-        responseItemsLength: deptProjectsResponse?.items?.length,
-        deptAopProjectsLength: deptAopProjects.length,
-        firstProject: deptAopProjects[0]?.name
-    });
+    // Surface fetch errors to the user (edit-mode proposal, AOP projects, department projects)
+    useEffect(() => {
+        if (proposalError) {
+            toast.error('Failed to load proposal', {
+                description: proposalError instanceof Error ? proposalError.message : 'Please try again.',
+            });
+        }
+    }, [proposalError]);
+    useEffect(() => {
+        if (aopError) {
+            toast.error('Failed to load AOP projects', {
+                description: aopError instanceof Error ? aopError.message : 'Project list may be incomplete.',
+            });
+        }
+    }, [aopError]);
+    useEffect(() => {
+        if (deptProjectsError) {
+            toast.error('Failed to load department projects', {
+                description: deptProjectsError instanceof Error ? deptProjectsError.message : 'Cross-util project list may be incomplete.',
+            });
+        }
+    }, [deptProjectsError]);
 
     const [attachments, setAttachments] = useState<Attachment[]>([])
     const createMutation = useMutateCreateAndSubmitCapex()
@@ -191,14 +230,16 @@ export const FormProposal = ({
         const hasDescription = formData.description && formData.description.trim().length >= 10;
         const hasJustification = formData.justification && formData.justification.trim().length >= 10;
         const hasCategory = formData.category === 'budgeted' || formData.category === 'unbudgeted';
+        const hasStartDate = formData.proposed_start_date && formData.proposed_start_date.trim().length > 0;
+        const hasEndDate = formData.proposed_end_date && formData.proposed_end_date.trim().length > 0;
 
         // If budgeted, must have aop_project_id
         const hasAopProject = formData.category === 'budgeted'
             ? (formData.aop_project_id && formData.aop_project_id.length > 0)
             : true;
 
-        return hasName && hasAmount && hasDescription && hasJustification && hasCategory && hasAopProject;
-    }, [formData.name, formData.amount, formData.description, formData.justification, formData.category, formData.aop_project_id])
+        return hasName && hasAmount && hasDescription && hasJustification && hasCategory && hasAopProject && hasStartDate && hasEndDate;
+    }, [formData.name, formData.amount, formData.description, formData.justification, formData.category, formData.aop_project_id, formData.proposed_start_date, formData.proposed_end_date])
 
     // Updated updateFormData to work with React Hook Form
     const updateFormData = (data: Partial<ProposalFormValues>) => {
@@ -269,16 +310,8 @@ export const FormProposal = ({
 
             // For budgeted proposals, wait for AOP projects to load before initializing form
             if (isBudgeted && isLoadingAOP) {
-                console.log('📝 Edit Mode: Waiting for AOP projects to load...');
                 return;
             }
-
-            console.log('📝 Edit Mode: Initializing form with proposal data', {
-                category: existingProposal.category,
-                isBudgeted,
-                aop_project_id: existingProposal.aop_project_id,
-                department_id: existingProposal.department_id
-            });
 
             // For budgeted proposals, get the name from the selected AOP project
             let proposalName = existingProposal.name || '';
@@ -286,7 +319,6 @@ export const FormProposal = ({
                 const selectedProject = aopProjects.find(p => p.id === existingProposal.aop_project_id);
                 if (selectedProject) {
                     proposalName = selectedProject.name;
-                    console.log('📝 Using AOP project name:', proposalName);
                 }
             }
 
@@ -313,15 +345,12 @@ export const FormProposal = ({
                 total_budget: existingProposal.total_budget || undefined
             };
 
-            console.log('📝 Resetting form with mapped data:', { category: mappedData.category });
-
             // Reset form with existing data
             reset({ ...mappedData, ...propInitialValues });
 
             // Explicitly set category to ensure it updates (workaround for React Hook Form race condition)
             if (mappedData.category) {
                 setValue('category', mappedData.category);
-                console.log('📝 Explicitly set category to:', mappedData.category);
             }
 
             if (existingProposal.department_id) {
@@ -342,6 +371,14 @@ export const FormProposal = ({
                     value: existingProposal.aop_project_id,
                     label: `${existingProposal.aop_project_name} · ${existingProposal.aop_project_id}`,
                 });
+            }
+
+            if (existingProposal.pm_name) {
+                setSelectedPMOption({
+                    value: existingProposal.pm_name, // Use name as value since we're storing name
+                    label: existingProposal.pm_name,
+                    meta: { name: existingProposal.pm_name }
+                } as SelectOption);
             }
 
             setIsFormInitialized(true);
@@ -651,11 +688,6 @@ export const FormProposal = ({
             setIsLoading(true);
             setSubmitError(null); // Clear any previous errors
 
-            console.log('═══════════════════════════════════════════════════════════');
-            console.log('📤 SUBMITTING PROPOSAL');
-            console.log('═══════════════════════════════════════════════════════════');
-            console.log('Form Data:', data);
-
             // Maps the formData to the payload
             const { autofill_context, attachments, ...rest } = data  // Remove attachments from payload
 
@@ -735,17 +767,8 @@ export const FormProposal = ({
                     capexPayload.files = data.files.filter((f): f is File => f instanceof File);
                 }
 
-                console.log('Creating/submitting proposal with payload:', capexPayload);
-                console.log('Cross-Util Type:', capexPayload.cross_util_type);
-                console.log('Cross-Util Selections:', capexPayload.cross_util_initiator_selections);
-
                 // this will throw if response is not ok
                 await createMutation.mutateAsync(capexPayload);
-
-                console.log('✓ Proposal created/submitted successfully');
-                console.log('═══════════════════════════════════════════════════════════');
-                console.log('✅ PROPOSAL SUBMISSION COMPLETE');
-                console.log('═══════════════════════════════════════════════════════════');
             }
 
             // Only reset and close on success
@@ -922,7 +945,6 @@ export const FormProposal = ({
     // UNCOMENT THESE ONCE THE DRAFT LOGIC IS DONE IN THE BACKEND
 
     // // Only validate dirty fields for drafts
-    // console.log('dirtyFields', dirtyFields)
     // const dirtyFieldKeys = Object.keys(dirtyFields);
 
     // // If no fields are dirty, just save as is
@@ -1320,6 +1342,12 @@ export const FormProposal = ({
                         {errors.amount && (
                             <Description error>{errors.amount.message}</Description>
                         )}
+                        {/* Amount in Words */}
+                        {formData.amount && formData.amount > 0 && (
+                            <p className="text-xs text-muted-foreground mt-1 italic">
+                                {numberToWords(formData.amount)}
+                            </p>
+                        )}
                     </div>
 
                     {/* Budget Check - Calculated in UI from project budget data */}
@@ -1417,29 +1445,35 @@ export const FormProposal = ({
                 <div ref={proposalDetailsRef} className='grid grid-cols-1 md:grid-cols-2 gap-3'>
 
                     {/* Project Manager */}
-                    <AutofillFieldGroup
-                        fieldKey="pm_name"
-                        label="Project Manager"
-                        autofillData={autofillFieldData.pm_name}
-                        actionCallback={handleAutofillAction}
-                        disabled={isAutofilling}
-                    >
-                        <Input
-                            type="text"
-                            placeholder="Enter PM name"
+                    <div>
+                        <label className="block text-xs font-medium text-foreground mb-1">
+                            Project Manager
+                        </label>
+                        <AsyncSelect
                             value={formData.pm_name || ''}
-                            onChange={(e) => setValue('pm_name', e.target.value)}
-                            className="h-7 text-xs px-2 py-1"
+                            selectedOption={selectedPMOption}
+                            onValueChange={(userId, option) => {
+                                if (option) {
+                                    setSelectedPMOption(option);
+                                    // Store the user's name in pm_name field (backend expects name)
+                                    const userName = (option as any).meta?.name || option.label;
+                                    setValue('pm_name', userName);
+                                } else {
+                                    setSelectedPMOption(null);
+                                    setValue('pm_name', '');
+                                }
+                            }}
+                            searchFn={searchUsers}
+                            placeholder="Search for project manager..."
+                            searchPlaceholder="Type to search users"
+                            minQueryLength={0}
                         />
-                    </AutofillFieldGroup>
+                    </div>
 
-                    <AutofillFieldGroup
-                        fieldKey="proposal_no"
-                        label="Proposal Number"
-                        autofillData={autofillFieldData.proposal_no}
-                        actionCallback={handleAutofillAction}
-                        disabled={isAutofilling}
-                    >
+                    <div>
+                        <label className="block text-xs font-medium text-foreground mb-1">
+                            Proposal Number
+                        </label>
                         <Input
                             type="text"
                             value={formData.proposal_no || ''}
@@ -1448,9 +1482,11 @@ export const FormProposal = ({
                                 updateFormData({ proposal_no: value || undefined });
                             }}
                             placeholder="Leave blank for auto-generation"
-                            className="h-7 text-xs px-2 py-1"
+                            readOnly={!!formData.proposal_no}
+                            disabled={!!formData.proposal_no}
+                            className={`h-7 text-xs px-2 py-1 ${formData.proposal_no ? 'bg-muted cursor-not-allowed' : ''}`}
                         />
-                    </AutofillFieldGroup>
+                    </div>
 
                     <AutofillFieldGroup
                         fieldKey="payback_roi"
@@ -1531,36 +1567,40 @@ export const FormProposal = ({
                     </AutofillFieldGroup>
 
                     {/* Proposed Start Date */}
-                    <AutofillFieldGroup
-                        fieldKey="proposed_start_date"
-                        label={formatDateLabel('Proposed Start Date')}
-                        autofillData={autofillFieldData.proposed_start_date}
-                        actionCallback={handleAutofillAction}
-                        disabled={isAutofilling}
-                    >
+                    <div>
+                        <label className="block text-xs font-medium text-foreground mb-1">
+                            {`${formatDateLabel('Proposed Start Date')}*`}
+                        </label>
                         <Input
                             type="date"
                             value={formData.proposed_start_date || ''}
                             onChange={(e) => setValue('proposed_start_date', e.target.value)}
+                            onBlur={() => handleFieldBlur('proposed_start_date')}
+                            required
                             className="h-7 text-xs px-2 py-1"
                         />
-                    </AutofillFieldGroup>
+                        {errors.proposed_start_date && (
+                            <Description error>{errors.proposed_start_date.message}</Description>
+                        )}
+                    </div>
 
                     {/* Proposed End Date */}
-                    <AutofillFieldGroup
-                        fieldKey="proposed_end_date"
-                        label={formatDateLabel('Proposed End Date')}
-                        autofillData={autofillFieldData.proposed_end_date}
-                        actionCallback={handleAutofillAction}
-                        disabled={isAutofilling}
-                    >
+                    <div>
+                        <label className="block text-xs font-medium text-foreground mb-1">
+                            {`${formatDateLabel('Proposed End Date')}*`}
+                        </label>
                         <Input
                             type="date"
                             value={formData.proposed_end_date || ''}
                             onChange={(e) => setValue('proposed_end_date', e.target.value)}
+                            onBlur={() => handleFieldBlur('proposed_end_date')}
+                            required
                             className="h-7 text-xs px-2 py-1"
                         />
-                    </AutofillFieldGroup>
+                        {errors.proposed_end_date && (
+                            <Description error>{errors.proposed_end_date.message}</Description>
+                        )}
+                    </div>
 
                 </div>
 
@@ -1586,13 +1626,13 @@ export const FormProposal = ({
                             <Button
                                 type="button"
                                 variant="outline"
-                                disabled={isLoading || workflowError || !isMandatoryFieldsFilled}
+                                disabled={isLoading || workflowError || !isMandatoryFieldsFilled || !isValid}
                                 className="h-9 text-sm"
                                 onClick={handleSaveAsDraft}
                                 title={
                                     workflowError
                                         ? "Please configure the workflow before saving"
-                                        : !isMandatoryFieldsFilled
+                                        : !isMandatoryFieldsFilled || !isValid
                                             ? "Please fill all mandatory fields (Name, Amount, Description, Justification)"
                                             : undefined
                                 }
@@ -1601,12 +1641,12 @@ export const FormProposal = ({
                             </Button>
                             <Button
                                 type="submit"
-                                disabled={isLoading || isLoadingProposal || workflowError || !isMandatoryFieldsFilled}
+                                disabled={isLoading || isLoadingProposal || workflowError || !isMandatoryFieldsFilled || !isValid}
                                 className="h-9 text-sm"
                                 title={
                                     workflowError
                                         ? "Please configure the workflow before submitting"
-                                        : !isMandatoryFieldsFilled
+                                        : !isMandatoryFieldsFilled || !isValid
                                             ? "Please fill all mandatory fields (Name, Amount, Description, Justification)"
                                             : undefined
                                 }
@@ -1619,10 +1659,10 @@ export const FormProposal = ({
                             <Button
                                 type="submit"
                                 variant="outline"
-                                disabled={isLoading || isLoadingProposal || !isMandatoryFieldsFilled}
+                                disabled={isLoading || isLoadingProposal || !isMandatoryFieldsFilled || !isValid}
                                 className="h-9 text-sm"
                                 title={
-                                    !isMandatoryFieldsFilled
+                                    !isMandatoryFieldsFilled || !isValid
                                         ? "Please fill all mandatory fields (Name, Amount, Description, Justification)"
                                         : "Save changes to proposal (does not submit for approval)"
                                 }
@@ -1633,13 +1673,13 @@ export const FormProposal = ({
                             {existingProposal?.status === 'draft' && (
                                 <Button
                                     type="button"
-                                    disabled={isLoading || workflowError || !isMandatoryFieldsFilled}
+                                    disabled={isLoading || workflowError || !isMandatoryFieldsFilled || !isValid}
                                     className="h-9 text-sm"
                                     onClick={handleSubmitForApproval}
                                     title={
                                         workflowError
                                             ? "Please configure the workflow before submitting"
-                                            : !isMandatoryFieldsFilled
+                                            : !isMandatoryFieldsFilled || !isValid
                                                 ? "Please fill all mandatory fields (Name, Amount, Description, Justification)"
                                                 : "Update and submit proposal for approval workflow"
                                     }

@@ -44,8 +44,8 @@ async function mockTurn(args: {
   }
 
   // Handle UI actions - keeping the existing logic for now
-  // TODO: Extract these into action handlers as well
-  
+  // Tracked for refactor: extract into dedicated action handlers (see CapEx chat flow).
+
   // Handle category selection via button action
   if (args.ui_action?.type === 'set_category') {
     const category = args.ui_action.payload?.category;

@@ -147,9 +147,7 @@ export const useMutateCreateAndSubmitCapex = () => {
           const errorData = await createResponse.json();
           // Handle different error response formats
           // Check if detail is an object with a message property
-          console.log('errorData', errorData);
           errorMessage = getErrorMessage(errorData, errorMessage);
-          console.log('errorData', errorMessage);
         } catch (e) {
           // Response might not be JSON
           errorMessage = `HTTP ${createResponse.status}: ${createResponse.statusText}`;
@@ -190,7 +188,6 @@ export const useMutateCreateAndSubmitCapex = () => {
         if (!submitResponse.ok) {
           // Proposal was created but submission failed
           // Still return the created proposal but with draft status
-          console.warn(`Proposal created but submission failed: ${submitResponse.status} ${submitResponse.statusText}`);
           return {
             ...createdProposal,
             status: 'draft',
@@ -202,7 +199,6 @@ export const useMutateCreateAndSubmitCapex = () => {
           submittedProposal = await submitResponse.json();
         } catch (error) {
           // If we can't parse the submit response, return the created proposal
-          console.warn(`Failed to parse submit response: ${error instanceof Error ? error.message : String(error)}`);
           return {
             ...createdProposal,
             status: 'submitted', // Assume it was submitted since the response was OK
@@ -221,12 +217,7 @@ export const useMutateCreateAndSubmitCapex = () => {
       queryClient.invalidateQueries({ queryKey: ['approvals'] });
       queryClient.invalidateQueries({ queryKey: ['capex', 'metrics'] });
 
-      // Show success message (you can customize this)
-      if (data.status === 'submitted' || data.submitted_at) {
-        console.log(`✅ Proposal ${data.proposal_no} submitted successfully`);
-      } else {
-        console.log(`📝 Proposal ${data.proposal_no} saved as draft`);
-      }
+      // Success: toast is shown by the caller (FormProposal)
     },
     onError: (error) => {
       console.error('Failed to process CapEx proposal:', error);

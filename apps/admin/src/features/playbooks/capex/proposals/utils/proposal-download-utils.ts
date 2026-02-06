@@ -24,8 +24,6 @@ export function downloadProposalAttachments(
   // Use playbook-based routing endpoint
   const downloadUrl = `${env.API_URL}/playbooks/${playbookSlug}/proposals/${proposalId}/attachments/download?token=${encodedToken}`;
 
-  console.log('Download URL:', downloadUrl.replace(encodedToken, '<token>'));
-
   // Open download in new window
   try {
     window.open(downloadUrl, '_blank');

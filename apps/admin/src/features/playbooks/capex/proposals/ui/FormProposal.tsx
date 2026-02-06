@@ -717,6 +717,7 @@ export const FormProposal = ({
                 // Update existing proposal
                 let updatePayload: UpdateCapexRequest = {
                     ...rest,
+                    amount: rest.amount ?? 0,
                     description: rest.description || '' // Ensure description is always provided
                 };
 
@@ -738,8 +739,11 @@ export const FormProposal = ({
                 // this will throw if response is not ok
                 await updateMutation.mutateAsync(updatePayload);
             } else {
-                // Create new proposal
-                let capexPayload: CreateAndSubmitCapexRequest = rest;
+                // Create new proposal (amount is required by schema refine; ensure type for API)
+                let capexPayload: CreateAndSubmitCapexRequest = {
+                    ...rest,
+                    amount: rest.amount ?? 0,
+                };
 
                 // Set submit_immediately based on status
                 capexPayload['submit_immediately'] = capexPayload['status'] === 'draft' ? false : true;

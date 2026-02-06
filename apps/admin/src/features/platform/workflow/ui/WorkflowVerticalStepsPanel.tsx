@@ -511,14 +511,12 @@ export const WorkflowVerticalStepsPanel = ({
                                         )}
 
                                         {/* For placeholder approval_chain steps, show phase and reason */}
-                                                {step.step_type === 'approval_chain' && step.context?.phase && step.context?.reason && (
-                                                    <ListItem label="Status">
-                                                        <div className="font-medium text-muted-foreground">
-                                                            {step.context.reason} ({step.context.phase})
-                                                        </div>
-                                                    </ListItem>
-                                                )}
-                                            </>
+                                        {step.step_type === 'approval_chain' && step.context?.phase && step.context?.reason && (
+                                            <ListItem label="Status">
+                                                <div className="font-medium text-muted-foreground">
+                                                    {step.context.reason} ({step.context.phase})
+                                                </div>
+                                            </ListItem>
                                         )}
 
                                         {/* Approval Level Order */}

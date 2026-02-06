@@ -55,12 +55,13 @@ export function CapexWorkflowStepDetails({ node, executionData, onClose }: Capex
         amount_display,
         category,
 
-        // People info
+        // People info (assigned_to = "Role (names)" from backend; assigned_to_name = legacy single user)
         requester_name,
         approver_name,
         started_by_name,
         started_by_email,
         submitter_name,
+        assigned_to,
         assigned_to_name,
         assigned_to_email,
         completed_by_name,
@@ -78,6 +79,7 @@ export function CapexWorkflowStepDetails({ node, executionData, onClose }: Capex
 
         // Step info
         step_name,
+        step_type,
         current_step_name,
 
         // Timing info (use display/relative versions when available)
@@ -297,7 +299,7 @@ export function CapexWorkflowStepDetails({ node, executionData, onClose }: Capex
                     )}
 
                     {/* People Information */}
-                    {(requester_name || approver_name || started_by_name || submitter_name || assigned_to_name || completed_by_name) && (
+                    {(requester_name || approver_name || started_by_name || submitter_name || assigned_to || assigned_to_name || completed_by_name) && (
                         <Card className="p-3 space-y-2">
                             <div className="flex items-center gap-2 mb-2">
                                 <User className="h-4 w-4 text-primary" />
@@ -312,11 +314,11 @@ export function CapexWorkflowStepDetails({ node, executionData, onClose }: Capex
                                     )}
                                 </div>
                             )}
-                            {assigned_to_name && (
+                            {(assigned_to || assigned_to_name) && (
                                 <div>
                                     <p className="text-xs text-muted-foreground">Assigned To</p>
-                                    <p className="text-sm font-medium">{assigned_to_name}</p>
-                                    {assigned_to_email && (
+                                    <p className="text-sm font-medium">{assigned_to || assigned_to_name}</p>
+                                    {!assigned_to && assigned_to_email && (
                                         <p className="text-xs text-muted-foreground">{assigned_to_email}</p>
                                     )}
                                 </div>
@@ -364,7 +366,8 @@ export function CapexWorkflowStepDetails({ node, executionData, onClose }: Capex
                                     <p className="text-sm">{getDisplayDate(submitted_at_display, submitted_at_relative, submitted_at)}</p>
                                 </div>
                             )}
-                            {(assigned_on || assigned_on_display || assigned_on_relative) && (
+                            {/* Assigned: only when this approval step is active */}
+                            {step_type === 'approval' && ['pending', 'running', 'waiting'].includes(status ?? '') && (assigned_on || assigned_on_display || assigned_on_relative) && (
                                 <div>
                                     <p className="text-xs text-muted-foreground">{formatDateLabel('Assigned')}</p>
                                     <p className="text-sm">{getDisplayDate(assigned_on_display, assigned_on_relative, assigned_on)}</p>

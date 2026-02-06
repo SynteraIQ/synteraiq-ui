@@ -375,9 +375,8 @@ export const WorkflowVerticalStepsPanel = ({
         
         const submittedByName = step.submitted_by_name || workflowResponse?.submitter_name;
         const submittedAtDisplay = step.submitted_at_display || step.completed_at_display || step.assigned_on_display;
-        const assignedToDisplay = step.assignment?.type === 'business_role'
-            ? step.assignment?.role_name || step.assignment?.role_code || step.assigned_to
-            : step.assigned_to;
+        const assignedToDisplay = step.assigned_to
+            || (Array.isArray(step.context?.assigned_to_names) ? step.context.assigned_to_names.join(', ') : step.context?.assigned_to_names);
         const isPlaceholderChain = Boolean(step.context?.metadata?.placeholder);
         const placeholderPhase = step.context?.metadata?.phase;
         const placeholderReason = step.context?.metadata?.reason;
@@ -453,20 +452,7 @@ export const WorkflowVerticalStepsPanel = ({
                                             </>
                                         ) : (
                                             <>
-                                                {/* 1. Assignment Type */}
-                                                {step.assignment_type && (
-                                                    <ListItem label="Assignment Type">
-                                                        <Badge variant="outline" className="text-xs">
-                                                            {step.assignment_type === 'user' && '👤 User'}
-                                                            {step.assignment_type === 'business_role' && '💼 Business Role'}
-                                                            {step.assignment_type === 'role' && '🔑 Platform Role'}
-                                                            {step.assignment_type === 'dynamic' && '⚡ Dynamic'}
-                                                            {step.assignment_type === 'none' && '🤖 System'}
-                                                        </Badge>
-                                                    </ListItem>
-                                                )}
-
-                                                {/* 2. Assigned To */}
+                                                {/* Assigned To */}
                                                 {assignedToDisplay && (
                                                     <ListItem label="Assigned To">
                                                         <span className="font-medium">{assignedToDisplay}</span>
@@ -483,16 +469,6 @@ export const WorkflowVerticalStepsPanel = ({
                                                     </ListItem>
                                                 )}
 
-                                                {/* 4. Step Type */}
-                                                <ListItem label="Step Type">
-                                                    <Badge variant="secondary" className="text-xs">
-                                                        {step.step_type === 'trigger' && '🚀 Trigger'}
-                                                        {step.step_type === 'approval' && '✅ Approval'}
-                                                        {step.step_type === 'automation' && '⚙️ Automation'}
-                                                        {step.step_type === 'conditional' && '🔀 Conditional'}
-                                                        {!['trigger', 'approval', 'automation', 'conditional'].includes(step.step_type || '') && step.step_type}
-                                                    </Badge>
-                                                </ListItem>
                                             </>
                                         )}
                                     </div>
@@ -524,30 +500,17 @@ export const WorkflowVerticalStepsPanel = ({
                                     )}
 
                                     <div className="flex flex-wrap gap-x-4 gap-y-1">
-                                        {/* Assigned To - Display based on assignment type */}
-                                        {!isTriggerStep && step.status === 'pending' && (
-                                            <>
-                                                {/* For business_role assignments, show only role name */}
-                                                {step.assignment_type === 'business_role' && step.assignment?.role_name && (
-                                                    <ListItem label="Assigned To">
-                                                        <div className="font-medium text-primary">
-                                                            {step.assignment.role_name}
-                                                        </div>
-                                                    </ListItem>
-                                                )}
+                                        {/* Assigned To - use backend assigned_to (Role (names)) or fallback to context names */}
+                                        {!isTriggerStep && step.status === 'pending' && (step.assigned_to || step.context?.assigned_to_names) && (
+                                            <ListItem label="Assigned To">
+                                                <div className="font-medium text-primary">
+                                                    {step.assigned_to
+                                                        || (Array.isArray(step.context?.assigned_to_names) ? step.context.assigned_to_names.join(', ') : step.context?.assigned_to_names)}
+                                                </div>
+                                            </ListItem>
+                                        )}
 
-                                                {/* For other assignments (user, role, dynamic), show resolved names */}
-                                                {step.assignment_type !== 'business_role' && step.context?.assigned_to_names && (
-                                                    <ListItem label="Assigned To">
-                                                        <div className="font-medium text-primary">
-                                                            {Array.isArray(step.context.assigned_to_names)
-                                                                ? step.context.assigned_to_names.join(', ')
-                                                                : step.context.assigned_to_names}
-                                                        </div>
-                                                    </ListItem>
-                                                )}
-
-                                                {/* For placeholder approval_chain steps, show phase and reason */}
+                                        {/* For placeholder approval_chain steps, show phase and reason */}
                                                 {step.step_type === 'approval_chain' && step.context?.phase && step.context?.reason && (
                                                     <ListItem label="Status">
                                                         <div className="font-medium text-muted-foreground">
@@ -576,9 +539,12 @@ export const WorkflowVerticalStepsPanel = ({
                                             </ListItem>
                                         )}
 
-                                        <ListItem label="Assigned On">
-                                            {step.assigned_on_display || '-'}
-                                        </ListItem>
+                                        {/* Assigned on: only when this approval step is active */}
+                                        {step.step_type === 'approval' && ['pending', 'running', 'waiting'].includes(step.status ?? '') && (
+                                            <ListItem label="Assigned On">
+                                                {step.assigned_on_display || '-'}
+                                            </ListItem>
+                                        )}
 
                                         {/* Enhanced Completed/Approved By Info */}
                                         {!isTriggerStep && step.status === 'completed' && step.completed_by_name ? (

@@ -70,7 +70,8 @@ export function mapWorkflowDetailToStepStatus(
                     status_label: step.status_label,
                     status_semantic: step.status_semantic,
 
-                    // Assignment info
+                    // Assignment info (assigned_to = "Role (User1, User2)" from backend)
+                    assigned_to: step.assigned_to,
                     assigned_to_id: step.assigned_to_id,
                     assigned_to_name: step.assigned_to_name,
                     assigned_to_email: step.assigned_to_email,

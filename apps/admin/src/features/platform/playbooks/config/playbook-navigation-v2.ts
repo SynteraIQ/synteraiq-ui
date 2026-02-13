@@ -12,9 +12,7 @@ import type { PlaybookSubNavTab } from '@synteraiq/design-system';
 
 /**
  * CapExIQ Submenu Tabs (V2)
- * Order: Overview → Setup → Workflow → Tracking
- *
- * Landing: Overview (dashboard/summary)
+ * Order: Setup → Workflow → Tracking (Overview hidden)
  *
  * Phase 1: Setup & Planning
  * - AOP: Upload Annual Operating Plan data
@@ -30,13 +28,6 @@ import type { PlaybookSubNavTab } from '@synteraiq/design-system';
  * - Cross-Utilization: Share assets across organization
  */
 export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
-  // Landing Page
-  {
-    id: 'overview',
-    label: 'Overview',
-    route: '',
-    type: 'link'
-  },
   // Setup & Planning
   {
     id: 'aop',

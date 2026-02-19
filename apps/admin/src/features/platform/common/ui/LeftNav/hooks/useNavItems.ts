@@ -159,6 +159,19 @@ export function useNavItems({
           },
         ],
       },
+      // Help section – in-app documentation
+      {
+        section: 'help',
+        heading: 'HELP',
+        items: [
+          {
+            key: 'documentation',
+            moduleId: 'documentation',
+            label: 'Documentation',
+            href: '/docs',
+          },
+        ],
+      },
     ];
 
     // Show all sections - READ permissions are public to all authenticated users

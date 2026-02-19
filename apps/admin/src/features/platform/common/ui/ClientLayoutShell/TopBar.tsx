@@ -2,11 +2,12 @@
 
 import { NotificationBell } from '@/src/features/platform/notifications/ui';
 import { WorkspaceSwitcher } from '@/src/features/platform/workspace/ui/WorkspaceSwitcher/WorkspaceSwitcher';
-import { Sparkles, User, LogOut, Bell } from 'lucide-react';
+import { Sparkles, User, LogOut, Bell, BookOpen } from 'lucide-react';
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useSlug } from '@/src/features/platform/common/providers/SlugContext';
+import { env } from '@/src/features/platform/common/config/env';
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@synteraiq/design-system';
 
 export function TopBar() {
@@ -88,6 +89,14 @@ export function TopBar() {
                 <DropdownMenuItem onClick={() => router.push(`/${slug}/settings/notifications`)} className="cursor-pointer">
                   <Bell className="mr-2 h-4 w-4" />
                   <span className="text-sm">Notification Settings</span>
+                </DropdownMenuItem>
+              )}
+              {env.USER_MANUAL_URL && (
+                <DropdownMenuItem asChild>
+                  <a href={env.USER_MANUAL_URL} target="_blank" rel="noopener noreferrer" className="cursor-pointer">
+                    <BookOpen className="mr-2 h-4 w-4" />
+                    <span className="text-sm">User manual</span>
+                  </a>
                 </DropdownMenuItem>
               )}
               <DropdownMenuSeparator />

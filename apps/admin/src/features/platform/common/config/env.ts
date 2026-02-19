@@ -90,4 +90,9 @@ export const env = {
   get BASE_URL(): string {
     return getPublicEnv("NEXT_PUBLIC_BASE_URL") || "http://localhost:3000";
   },
+
+  // User manual / Help (opens in new tab when set)
+  get USER_MANUAL_URL(): string {
+    return getPublicEnv("NEXT_PUBLIC_USER_MANUAL_URL") || "";
+  },
 };

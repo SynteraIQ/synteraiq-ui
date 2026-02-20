@@ -53,7 +53,7 @@ export const WorkflowPreviewStep = ({ step, isCurrentStep }: WorkflowPreviewStep
     const labels: Record<string, string> = {
       completed: 'Completed',
       in_progress: 'In Progress',
-      pending: 'Pending',
+      pending: 'Not Started',
       skipped: 'Skipped',
     };
 

@@ -43,7 +43,7 @@ export const InternalCrossUtilDialog = ({
     filters: {
       department_id: departmentId,
       fiscal_year: fiscalYear,
-      min_available: 0
+      min_available: 0.01  // Exclude projects with 0 budget
     },
     enabled: isOpen && !!departmentId && !!fiscalYear
   });

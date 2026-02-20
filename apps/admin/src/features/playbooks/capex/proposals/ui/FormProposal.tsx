@@ -150,6 +150,7 @@ export const FormProposal = ({
         playbookSlug,
         workspaceSlug,
         departmentId: departmentId || undefined,
+        pageSize: 100,  // Match dept fetch so scroll list has full set when search fallback runs
     });
 
     // Search users for Project Manager dropdown
@@ -1242,7 +1243,9 @@ export const FormProposal = ({
                                     initialOptions={aopProjectInitialOptions}
                                     placeholder={formData.department_id ? "Search or scroll to select project..." : "Select department first"}
                                     searchPlaceholder="Type to search or scroll list"
+                                    emptyStateText="Scroll to browse or type to search"
                                     minQueryLength={0}
+                                    autoFocusSearch={false}
                                     disabled={isEditMode || !formData.department_id}
                                 />
                             </>
@@ -1508,18 +1511,11 @@ export const FormProposal = ({
                         <label className="block text-xs font-medium text-foreground mb-1">
                             Proposal Number
                         </label>
-                        <Input
-                            type="text"
-                            value={formData.proposal_no || ''}
-                            onChange={(e) => {
-                                const value = e.target.value;
-                                updateFormData({ proposal_no: value || undefined });
-                            }}
-                            placeholder="Leave blank for auto-generation"
-                            readOnly={!!formData.proposal_no}
-                            disabled={!!formData.proposal_no}
-                            className={`h-7 text-xs px-2 py-1 ${formData.proposal_no ? 'bg-muted cursor-not-allowed' : ''}`}
-                        />
+                        <div
+                            className="flex h-7 min-w-0 items-center rounded-md border border-input bg-muted px-2 py-1 text-xs text-foreground cursor-default"
+                        >
+                            {formData.proposal_no || 'Leave blank for auto-generation'}
+                        </div>
                     </div>
 
                     <AutofillFieldGroup

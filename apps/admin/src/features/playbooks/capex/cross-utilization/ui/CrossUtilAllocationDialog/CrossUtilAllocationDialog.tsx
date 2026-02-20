@@ -261,9 +261,10 @@ export const CrossUtilAllocationDialog = ({
     // Get projects from current department
     const deptProjects = currentDepartment?.projects || [];
     
-    // Filter out already selected and apply search
+    // Filter out already selected, exclude 0-budget projects, and apply search
     return deptProjects
       .filter((p) => !selectedIds.has(p.id))
+      .filter((p) => (p.available_budget ?? 0) > 0)
       .filter((p) => {
         if (!searchQuery) return true;
         const query = searchQuery.toLowerCase();

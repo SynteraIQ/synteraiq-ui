@@ -367,8 +367,8 @@ export function CapexWorkflowStepDetails({ node, executionData, onClose }: Capex
                                     <p className="text-sm">{getDisplayDate(submitted_at_display, submitted_at_relative, submitted_at)}</p>
                                 </div>
                             )}
-                            {/* Assigned: only when this approval step is active */}
-                            {step_type === 'approval' && ['pending', 'running', 'waiting'].includes(status ?? '') && (assigned_on || assigned_on_display || assigned_on_relative) && (
+                            {/* Assigned: only when this approval step is active (not Not Started) */}
+                            {step_type === 'approval' && ['running', 'waiting', 'on_hold'].includes(status ?? '') && (assigned_on || assigned_on_display || assigned_on_relative) && (
                                 <div>
                                     <p className="text-xs text-muted-foreground">{formatDateLabel('Assigned')}</p>
                                     <p className="text-sm">{getDisplayDate(assigned_on_display, assigned_on_relative, assigned_on)}</p>

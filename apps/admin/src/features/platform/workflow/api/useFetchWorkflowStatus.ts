@@ -200,7 +200,7 @@ function getMockWorkflowData(workflowRunId: string): WorkflowStatusResponse {
             step_name: 'Approval Confirmation Email',
             step_type: 'notification',
             status: 'pending',
-            status_label: 'Pending',
+            status_label: 'Not Started',
             assigned_to_name: 'System',
           },
         ],
@@ -261,7 +261,7 @@ function getMockWorkflowData(workflowRunId: string): WorkflowStatusResponse {
             step_name: 'Approval Confirmation Email',
             step_type: 'notification',
             status: 'pending',
-            status_label: 'Pending',
+            status_label: 'Not Started',
           },
         ],
       };

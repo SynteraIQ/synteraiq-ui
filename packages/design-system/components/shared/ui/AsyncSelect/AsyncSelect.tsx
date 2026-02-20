@@ -282,7 +282,7 @@ export const AsyncSelect: React.FC<AsyncSelectProps> = ({
                 <span>Searching...</span>
               </div>
             ) : (
-              <ScrollArea className="max-h-64 pr-2">
+              <ScrollArea className="h-64 pr-2">
                 {isLoading && query.trim() !== "" && (
                   <div className="flex items-center gap-2 px-2 pb-2 text-xs text-muted-foreground">
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />

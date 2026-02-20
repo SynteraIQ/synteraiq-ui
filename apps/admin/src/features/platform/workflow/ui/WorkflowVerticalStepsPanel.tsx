@@ -1,5 +1,6 @@
 import { ApprovalActions } from "@/src/features/playbooks/capex/approvals/model/types";
 import { useFetchAvailableProjects } from "@/src/features/playbooks/capex/cross-utilization/api/useFetchAvailableProjects";
+import { useAuth } from "@/src/features/platform/auth/providers/AuthContext";
 import { ProposalStatus } from "@/src/features/playbooks/capex/proposals/model/types";
 import { ProposalButton } from "@/src/features/playbooks/capex/proposals/ui/ProposalButton";
 import { ApprovalWithProjectsDialog } from "@/src/features/playbooks/capex/workflow/ui/dialogs/ApprovalWithProjectsDialog";
@@ -61,6 +62,12 @@ interface WorkflowVerticalStepsPanelProps {
     isApprovalsLoading?: boolean;
 }
 
+const getCurrentUserDisplayName = (user: { first_name?: string; last_name?: string; email?: string } | null): string => {
+    if (!user) return '';
+    const name = [user.first_name, user.last_name].filter(Boolean).join(' ').trim();
+    return name || user.email || '';
+};
+
 export const WorkflowVerticalStepsPanel = ({
     workflowInstanceId,
     selectedApproval,
@@ -68,6 +75,7 @@ export const WorkflowVerticalStepsPanel = ({
     isApprovalsLoading = false
 }: WorkflowVerticalStepsPanelProps) => {
     const router = useRouter();
+    const { user } = useAuth();
     const currencySymbol = useCurrencySymbol();
     const { formatAmountLabel } = useAmountFieldLabels();
     const { formatTimeLabel } = useTimeFieldLabel();
@@ -244,7 +252,7 @@ export const WorkflowVerticalStepsPanel = ({
         filters: {
             department_id: resolver === 'strategic' ? undefined : projectsDialogMetadata?.department_id,
             fiscal_year: projectsDialogMetadata?.fiscal_year,
-            min_available: 0
+            min_available: 0.01  // Exclude projects with 0 budget
         },
         enabled: showProjectsDialog && !!projectsDialogMetadata?.can_edit_allocations && !!projectsDialogMetadata?.fiscal_year
     });
@@ -352,7 +360,7 @@ export const WorkflowVerticalStepsPanel = ({
         const status = getParentStatus(children);
         const statusDisplay = status === 'completed' ? 'Completed' : 
                             status === 'running' ? 'Running' : 
-                            status === 'failed' ? 'Failed' : 'Pending';
+                            status === 'failed' ? 'Failed' : 'Not Started';
         return `${statusDisplay} (${completed}/${total} children completed)`;
     };
 
@@ -376,8 +384,23 @@ export const WorkflowVerticalStepsPanel = ({
         const submittedByName = step.submitted_by_name || workflowResponse?.submitter_name;
         const submittedAtDisplay = step.submitted_at_display || step.completed_at_display || step.assigned_on_display;
         // Use backend assigned_to (e.g. "Role (User1, User2)" or "Role (Unassigned)") for all assignment types
-        const assignedToDisplay = step.assigned_to
+        let assignedToDisplay = step.assigned_to
             || (Array.isArray(step.context?.assigned_to_names) ? step.context.assigned_to_names.join(', ') : step.context?.assigned_to_names);
+        const hasUnassigned = assignedToDisplay && String(assignedToDisplay).includes('Unassigned');
+        if (hasUnassigned) {
+            if (step.status === 'waiting') {
+                // When Waiting: show current user if they can approve
+                if (step.can_approve && user) {
+                    const currentUserName = getCurrentUserDisplayName(user);
+                    if (currentUserName) {
+                        assignedToDisplay = String(assignedToDisplay).replace(/Unassigned/g, currentUserName);
+                    }
+                }
+            } else {
+                // When not Waiting: show only the role, hide Unassigned
+                assignedToDisplay = String(assignedToDisplay).replace(/ \(Unassigned\)/g, '').trim();
+            }
+        }
         const isPlaceholderChain = Boolean(step.context?.metadata?.placeholder);
         const placeholderPhase = step.context?.metadata?.phase;
         const placeholderReason = step.context?.metadata?.reason;
@@ -501,15 +524,6 @@ export const WorkflowVerticalStepsPanel = ({
                                     )}
 
                                     <div className="flex flex-wrap gap-x-4 gap-y-1">
-                                        {/* Assigned To - single rule: backend assigned_to when present, else context names for backward compatibility */}
-                                        {!isTriggerStep && step.status === 'pending' && assignedToDisplay && (
-                                            <ListItem label="Assigned To">
-                                                <div className="font-medium text-primary">
-                                                    {assignedToDisplay}
-                                                </div>
-                                            </ListItem>
-                                        )}
-
                                         {/* For placeholder approval_chain steps, show phase and reason */}
                                         {step.step_type === 'approval_chain' && step.context?.phase && step.context?.reason && (
                                             <ListItem label="Status">
@@ -537,8 +551,8 @@ export const WorkflowVerticalStepsPanel = ({
                                             </ListItem>
                                         )}
 
-                                        {/* Assigned on: only when this approval step is active */}
-                                        {step.step_type === 'approval' && ['pending', 'running', 'waiting'].includes(step.status ?? '') && (
+                                        {/* Assigned on: only when this approval step is active (not Not Started) */}
+                                        {step.step_type === 'approval' && ['running', 'waiting', 'on_hold'].includes(step.status ?? '') && (
                                             <ListItem label="Assigned On">
                                                 {step.assigned_on_display || '-'}
                                             </ListItem>
@@ -718,8 +732,8 @@ export const WorkflowVerticalStepsPanel = ({
                                                 </div>
                                             )}
 
-                                            {/* Approve/Reject/Hold buttons - shown when waiting for approval */}
-                                            {(step.status === 'waiting' || step.status === 'pending') && (step.can_approve || step.can_reject) && (
+                                            {/* Approve/Reject/Hold buttons - shown only when step is actively waiting for approval (not Not Started/other) */}
+                                            {step.status === 'waiting' && (step.can_approve || step.can_reject) && (
                                                 <div className="mt-3 p-3 bg-primary/5 rounded-lg border-2 border-primary/30">
                                                     <p className="text-xs font-semibold text-primary mb-2">⚡ Awaiting Your Approval</p>
                                                     <div className="flex gap-2">

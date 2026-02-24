@@ -252,6 +252,8 @@ export interface WorkflowRunContext {
     proposal_name: string;
     approval_amount: number;
     submission_notes: string;
+    /** Optional display value for amount (e.g. in Lacs) when context is enriched */
+    amount_display_value?: number;
 }
 
 export interface WorkflowRun {

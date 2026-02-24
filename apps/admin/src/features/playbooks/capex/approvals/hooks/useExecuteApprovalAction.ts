@@ -12,6 +12,8 @@ interface ExecuteApprovalActionParams {
   action: ApprovalActionType;
   reason?: string;
   comment?: string;
+  /** Approved amount when differs from requested (triggers linked proposal workflow) */
+  approved_amount?: number;
 }
 
 interface UseExecuteApprovalActionReturn {

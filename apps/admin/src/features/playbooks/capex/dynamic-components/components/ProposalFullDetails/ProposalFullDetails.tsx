@@ -103,6 +103,27 @@ export const ProposalFullDetails = memo(function ProposalFullDetails({
   const hasCrossUtil = data.cross_util_type && data.cross_util_type !== 'none';
   const crossUtilSelections = data.cross_util_initiator_selections || [];
 
+  // Contributing departments: aggregate selections by department (id or name), sum amount
+  const contributingDepartments = (() => {
+    if (!crossUtilSelections.length) return [];
+    const byKey = new Map<string, { name: string; amount: number }>();
+    for (const sel of crossUtilSelections) {
+      const key = (sel.department_id ?? sel.department_name ?? '') || 'Unknown';
+      const name = (sel.department_name ?? sel.department_code ?? 'Unknown department').trim() || 'Unknown department';
+      const amount = typeof sel.amount === 'number' ? sel.amount : Number(sel.amount) || 0;
+      const existing = byKey.get(key);
+      if (existing) {
+        existing.amount += amount;
+      } else {
+        byKey.set(key, { name, amount });
+      }
+    }
+    return Array.from(byKey.entries())
+      .map(([, v]) => v)
+      .sort((a, b) => b.amount - a.amount);
+  })();
+  const hasContributingDepts = contributingDepartments.length > 0;
+
   if (!data) {
     return (
       <div className="p-4 text-center text-muted-foreground">
@@ -259,6 +280,27 @@ export const ProposalFullDetails = memo(function ProposalFullDetails({
                   ))}
                 </div>
               </div>
+
+              {hasContributingDepts && (
+                <div className="mt-4">
+                  <p className="text-xs text-muted-foreground mb-2">Contributing Departments</p>
+                  <div className="space-y-2">
+                    {contributingDepartments.map((dept, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-center justify-between bg-muted/30 rounded-md px-3 py-2 border"
+                      >
+                        <span className="text-sm font-medium">{dept.name}</span>
+                        <span className="text-sm text-primary font-semibold">
+                          {typeof dept.amount === 'number'
+                            ? `₹${dept.amount.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} L`
+                            : '-'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </Section>
           )}
 

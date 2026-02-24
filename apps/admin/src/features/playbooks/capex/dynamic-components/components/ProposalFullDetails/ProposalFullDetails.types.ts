@@ -10,6 +10,11 @@ export interface CrossUtilSelection {
   project_id: string;
   project_name: string;
   amount_display?: string;
+  /** Contributing (donor) department id when present in current_selections */
+  department_id?: string | null;
+  /** Contributing (donor) department name when present in current_selections */
+  department_name?: string | null;
+  department_code?: string | null;
 }
 
 export interface ProposalFullDetailsRecord {

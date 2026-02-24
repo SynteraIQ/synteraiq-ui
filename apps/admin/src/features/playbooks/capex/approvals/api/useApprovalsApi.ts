@@ -314,6 +314,10 @@ export const useApprovalAction = () => {
         if (additionalFields.project_selections) {
           requestBody.project_selections = additionalFields.project_selections;
         }
+        // Include approved_amount if provided (final approver only - if differs from requested, triggers linked workflow)
+        if (additionalFields.approved_amount !== undefined) {
+          requestBody.approved_amount = additionalFields.approved_amount;
+        }
         
         const response = await fetchClient(
           endpoint,

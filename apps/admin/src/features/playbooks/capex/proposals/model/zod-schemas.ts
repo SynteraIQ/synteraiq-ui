@@ -36,15 +36,15 @@ export const proposalFormSchema = z.object({
     })).optional(),
 }).refine(
     (data) => {
-        // If category is 'budgeted', aop_project_id must be provided and not empty
-        if (data.category === 'budgeted') {
+        // Both budgeted and unbudgeted require aop_project_id (unbudgeted = link to unbudgeted project)
+        if (data.category === 'budgeted' || data.category === 'unbudgeted') {
             return data.aop_project_id && data.aop_project_id.length > 0;
         }
         return true;
     },
     {
-        message: "AOP Project is required for budgeted proposals",
-        path: ["aop_project_id"] // This will make the error appear on the aop_project_id field
+        message: "AOP Project is required. For unbudgeted, create an unbudgeted project first and select it here.",
+        path: ["aop_project_id"]
     }
 ).refine(
     (data) => {

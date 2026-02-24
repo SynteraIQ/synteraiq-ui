@@ -100,11 +100,12 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     try {
       await executeApprovalAction({
         approvalId: approval.id,
-        workflow_run_id: approval.workflow_run_id,  // 🆕 For Temporal signal
-        step_id: approval.step_id,                  // 🆕 For Temporal signal
+        workflow_run_id: approval.workflow_run_id,
+        step_id: approval.step_id,
         action,
-        reason: 'Approved',
-        comment: 'Approved via UI'
+        reason: (approval as any).comment || 'Approved',
+        comment: (approval as any).comment || 'Approved via UI',
+        approved_amount: (approval as any).approved_amount,
       });
       toast.success('Approval action executed successfully');
     } catch (error: any) {

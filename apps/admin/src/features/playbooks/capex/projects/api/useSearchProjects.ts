@@ -27,6 +27,8 @@ export interface UseSearchProjectsOptions {
   departmentId?: string;
   fiscalYear?: number;
   pageSize?: number;
+  /** When true, only return projects with planned=0 for the fiscal year (unbudgeted proposal dropdown) */
+  unbudgetedOnly?: boolean;
 }
 
 /**
@@ -39,6 +41,7 @@ export const useSearchProjects = ({
   departmentId,
   fiscalYear,
   pageSize = DEFAULT_PAGE_SIZE,
+  unbudgetedOnly = false,
 }: UseSearchProjectsOptions) => {
   const searchProjects = useCallback(
     async (searchTerm: string): Promise<SelectOption[]> => {
@@ -61,6 +64,10 @@ export const useSearchProjects = ({
       }
       if (fiscalYear) {
         params.set("fiscal_year", String(fiscalYear));
+      }
+      if (unbudgetedOnly) {
+        params.set("unbudgeted_only", "true");
+        params.set("default_to_current_fy", "true");
       }
       if (searchTerm.trim()) {
         params.set("search_term", searchTerm.trim());
@@ -86,12 +93,12 @@ export const useSearchProjects = ({
       }
 
       return items.map((project) => {
-        // Format: Project No · First 15 chars of name... (Budget Available)
+        // Format: Project No · First 15 chars of name... (Budget Available or "0" for unbudgeted)
         const projectNo = project.project_no ?? "N/A";
         const projectNamePreview = project.name ?
           (project.name.length > 15 ? `${project.name.substring(0, 15)}...` : project.name) :
           "N/A";
-        const budgetAvailable = project.total_available_display || "";
+        const budgetAvailable = project.total_available_display ?? (unbudgetedOnly ? "₹0" : "");
 
         return {
           value: project.id,
@@ -101,7 +108,7 @@ export const useSearchProjects = ({
         };
       });
     },
-    [departmentId, fiscalYear, pageSize, playbookSlug, workspaceSlug]
+    [departmentId, fiscalYear, pageSize, playbookSlug, unbudgetedOnly, workspaceSlug]
   );
 
   return { searchProjects };

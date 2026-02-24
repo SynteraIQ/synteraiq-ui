@@ -17,6 +17,7 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
+    Input,
     Label,
     Textarea,
 } from '@synteraiq/design-system';
@@ -28,8 +29,10 @@ interface ApprovalNoteDialogProps {
     onClose: () => void;
     stepId: string;
     proposalName?: string;
+    /** Requested amount (e.g. in Lacs) - when provided, shows Approved Budget field for final approver override */
+    requestedAmount?: number | null;
     isSubmitting?: boolean;
-    onSubmit: (values: { comment?: string }) => void;
+    onSubmit: (values: { comment?: string; approved_amount?: number }) => void;
 }
 
 export const ApprovalNoteDialog = ({
@@ -37,24 +40,32 @@ export const ApprovalNoteDialog = ({
     onClose,
     stepId,
     proposalName,
+    requestedAmount,
     isSubmitting = false,
     onSubmit,
 }: ApprovalNoteDialogProps) => {
     const [note, setNote] = useState('');
+    const [approvedAmount, setApprovedAmount] = useState<string>(
+        requestedAmount != null ? String(requestedAmount) : ''
+    );
 
     // Reset form when dialog closes
     useEffect(() => {
         if (!isOpen) {
             setNote('');
+            setApprovedAmount(requestedAmount != null ? String(requestedAmount) : '');
         }
-    }, [isOpen]);
+    }, [isOpen, requestedAmount]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        const parsed = approvedAmount ? parseFloat(approvedAmount) : undefined;
         onSubmit({
             comment: note.trim() || undefined,
+            approved_amount: parsed != null && !Number.isNaN(parsed) ? parsed : undefined,
         });
         setNote('');
+        setApprovedAmount('');
     };
 
     return (
@@ -79,6 +90,26 @@ export const ApprovalNoteDialog = ({
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit} className="space-y-4 pt-4">
+                    {requestedAmount != null && (
+                        <div className="space-y-2">
+                            <Label htmlFor="approved-amount" className="text-sm">
+                                Approved Budget <span className="text-muted-foreground">(optional, final approver only)</span>
+                            </Label>
+                            <Input
+                                id="approved-amount"
+                                type="number"
+                                step="0.01"
+                                min={0}
+                                value={approvedAmount}
+                                onChange={(e) => setApprovedAmount(e.target.value)}
+                                placeholder={`Default: ${requestedAmount}`}
+                                className="text-sm"
+                            />
+                            <p className="text-xs text-muted-foreground">
+                                If different from requested ({requestedAmount}), proposal amount will be updated.
+                            </p>
+                        </div>
+                    )}
                     <div className="space-y-2">
                         <Label htmlFor="approval-note" className="text-sm">
                             Note <span className="text-muted-foreground">(optional)</span>

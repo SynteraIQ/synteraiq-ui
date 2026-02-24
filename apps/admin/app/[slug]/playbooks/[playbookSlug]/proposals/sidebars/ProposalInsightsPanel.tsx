@@ -66,6 +66,22 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
       .filter(p => p.status === 'approved' || p.is_approved)
       .reduce((sum, p) => sum + (Number(p.total_cost) || 0), 0);
 
+    // Unbudgeted Workflow v2 - dashboard tiles
+    const crossUtilBudgeted = proposals.filter(
+      p => (p.is_budgeted || p.category === 'budgeted') && p.cross_util_type && p.cross_util_type !== 'none'
+    ).reduce((sum, p) => sum + (Number(p.total_cost) || 0), 0);
+    const crossUtilUnbudgeted = proposals.filter(
+      p => (!p.is_budgeted || p.category === 'unbudgeted') && p.cross_util_type && p.cross_util_type !== 'none'
+    ).reduce((sum, p) => sum + (Number(p.total_cost) || 0), 0);
+    const unbudgetedFresh = proposals.filter(
+      p => (!p.is_budgeted || p.category === 'unbudgeted') && (!p.cross_util_type || p.cross_util_type === 'none')
+    ).reduce((sum, p) => sum + (Number(p.total_cost) || 0), 0);
+    const totalAopBudgeted = budgeted > 0
+      ? proposals.filter(p => p.is_budgeted || p.category === 'budgeted')
+          .reduce((sum, p) => sum + (Number(p.total_cost) || 0), 0)
+      : 0;
+    const totalCapEx = totalAopBudgeted + unbudgetedFresh;
+
     return {
       total,
       draft,
@@ -83,7 +99,12 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
       budgetedRate,
       totalCost,
       budgetRequested,
-      budgetApproved
+      budgetApproved,
+      totalAopBudgeted,
+      crossUtilBudgeted,
+      crossUtilUnbudgeted,
+      unbudgetedFresh,
+      totalCapEx
     };
   }, [proposals]);
 
@@ -143,6 +164,45 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
             </div>
           </div>
         </div>
+
+      {/* Unbudgeted Workflow v2 - Dashboard Tiles */}
+      {metrics.total > 0 && (
+        <div className="space-y-2 mt-4">
+          <h4 className="text-xs font-semibold text-foreground uppercase tracking-wide">CapEx Dashboard</h4>
+          <div className="grid grid-cols-2 gap-2">
+            {(
+              <div className={linearTokens.sidebar.metricCard.base}>
+                <span className="text-[10px] text-muted-foreground uppercase">Total AOP-Budgeted</span>
+                <p className="text-sm font-semibold">₹{(metrics.totalAopBudgeted || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
+              </div>
+            )}
+            {metrics.crossUtilBudgeted > 0 && (
+              <div className={linearTokens.sidebar.metricCard.base}>
+                <span className="text-[10px] text-muted-foreground uppercase">Cross-Util Budgeted</span>
+                <p className="text-sm font-semibold">₹{(metrics.crossUtilBudgeted || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
+              </div>
+            )}
+            {metrics.crossUtilUnbudgeted > 0 && (
+              <div className={linearTokens.sidebar.metricCard.base}>
+                <span className="text-[10px] text-muted-foreground uppercase">Cross-Util Unbudgeted</span>
+                <p className="text-sm font-semibold">₹{(metrics.crossUtilUnbudgeted || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
+              </div>
+            )}
+            {(
+              <div className={linearTokens.sidebar.metricCard.base}>
+                <span className="text-[10px] text-muted-foreground uppercase">Unbudgeted-Fresh</span>
+                <p className="text-sm font-semibold">₹{(metrics.unbudgetedFresh || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
+              </div>
+            )}
+            {(
+              <div className={linearTokens.sidebar.metricCard.base + ' col-span-2'}>
+                <span className="text-[10px] text-muted-foreground uppercase">Total CapEx</span>
+                <p className="text-base font-bold">₹{(metrics.totalCapEx || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Priority Distribution */}
       <ProgressCard

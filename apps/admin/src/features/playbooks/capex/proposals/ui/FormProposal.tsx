@@ -144,13 +144,16 @@ export const FormProposal = ({
         trigger();
     }, [trigger]);
     
-    // Get department_id from form for useSearchProjects
+    // Get department_id and category from form for useSearchProjects
     const departmentId = watch('department_id');
+    const category = watch('category');
     const { searchProjects } = useSearchProjects({
         playbookSlug,
         workspaceSlug,
-        departmentId: departmentId || undefined,
-        pageSize: 100,  // Match dept fetch so scroll list has full set when search fallback runs
+        departmentId: category === 'budgeted' ? (departmentId || undefined) : undefined,
+        fiscalYear: currentFiscalYear,
+        pageSize: 100,
+        unbudgetedOnly: category === 'unbudgeted',
     });
 
     // Search users for Project Manager dropdown
@@ -182,7 +185,7 @@ export const FormProposal = ({
         }));
     }, []);
 
-    // Fetch department-specific projects for cross-util dialog and for AOP project dropdown scroll list
+    // Fetch department-specific projects for budgeted AOP dropdown
     const { data: deptProjectsResponse, isLoading: isLoadingDeptProjects, error: deptProjectsError } = useFetchProjects({
         playbookSlug,
         workspaceSlug,
@@ -190,25 +193,50 @@ export const FormProposal = ({
         page: 1,
         page_size: 100,
         default_to_current_fy: true,
-        enabled: !!departmentId  // Only fetch when department is selected
+        enabled: !!departmentId && formData.category === 'budgeted'
     });
     const deptAopProjects = deptProjectsResponse?.items || [];
 
-    // Scrollable list for AOP project dropdown (same label format as search) when department is selected
+    // Fetch unbudgeted projects (planned=0) for unbudgeted proposal dropdown
+    const { data: unbudgetedProjectsResponse } = useFetchProjects({
+        playbookSlug,
+        workspaceSlug,
+        page: 1,
+        page_size: 100,
+        default_to_current_fy: true,
+        unbudgeted_only: true,
+        enabled: formData.category === 'unbudgeted'
+    });
+    const unbudgetedProjects = unbudgetedProjectsResponse?.items || [];
+
+    // Scrollable list for AOP project dropdown: budgeted = dept projects; unbudgeted = unbudgeted-only list
     const aopProjectInitialOptions = useMemo(() => {
-        if (!formData.department_id || !deptAopProjects.length) return undefined;
-        return deptAopProjects.map((project) => {
+        if (formData.category === 'budgeted') {
+            if (!formData.department_id || !deptAopProjects.length) return undefined;
+            return deptAopProjects.map((project) => {
+                const projectNo = project.project_no ?? 'N/A';
+                const namePreview = project.name
+                    ? (project.name.length > 15 ? `${project.name.substring(0, 15)}...` : project.name)
+                    : 'N/A';
+                const budgetAvailable = project.total_available_display ?? project.fiscal_year_available_display ?? '';
+                const label = budgetAvailable
+                    ? `${projectNo} · ${namePreview} (${budgetAvailable} available)`
+                    : `${projectNo} · ${namePreview}`;
+                return { value: project.id, label };
+            });
+        }
+        // Unbudgeted: show unbudgeted projects with "0" for budget
+        if (!unbudgetedProjects.length) return undefined;
+        return unbudgetedProjects.map((project) => {
             const projectNo = project.project_no ?? 'N/A';
             const namePreview = project.name
                 ? (project.name.length > 15 ? `${project.name.substring(0, 15)}...` : project.name)
                 : 'N/A';
-            const budgetAvailable = project.total_available_display ?? '';
-            const label = budgetAvailable
-                ? `${projectNo} · ${namePreview} (${budgetAvailable} available)`
-                : `${projectNo} · ${namePreview}`;
+            const budgetDisplay = project.fiscal_year_planned_display ?? project.fiscal_year_available_display ?? '₹0';
+            const label = `${projectNo} · ${namePreview} (${budgetDisplay} planned)`;
             return { value: project.id, label };
         });
-    }, [formData.department_id, deptAopProjects]);
+    }, [formData.category, formData.department_id, deptAopProjects, unbudgetedProjects]);
 
     // Surface fetch errors to the user (edit-mode proposal, AOP projects, department projects)
     useEffect(() => {
@@ -251,10 +279,8 @@ export const FormProposal = ({
         const hasStartDate = formData.proposed_start_date && formData.proposed_start_date.trim().length > 0;
         const hasEndDate = formData.proposed_end_date && formData.proposed_end_date.trim().length > 0;
 
-        // If budgeted, must have aop_project_id
-        const hasAopProject = formData.category === 'budgeted'
-            ? (formData.aop_project_id && formData.aop_project_id.length > 0)
-            : true;
+        // Both budgeted and unbudgeted require aop_project_id
+        const hasAopProject = formData.aop_project_id && formData.aop_project_id.length > 0;
 
         return hasName && hasAmount && hasDescription && hasJustification && hasCategory && hasAopProject && hasStartDate && hasEndDate;
     }, [formData.name, formData.amount, formData.description, formData.justification, formData.category, formData.aop_project_id, formData.proposed_start_date, formData.proposed_end_date])
@@ -661,7 +687,6 @@ export const FormProposal = ({
     // Handle AOP project selection
     const handleAOPProjectChange = (aopProjectId: string, option?: SelectOption | null) => {
         if (!aopProjectId) {
-            // Reset form if no AOP project selected
             setSelectedProjectOption(null);
             updateFormData({
                 aop_project_id: '',
@@ -675,31 +700,31 @@ export const FormProposal = ({
             setSelectedProjectOption(option);
         }
 
-        // Find the selected AOP project
-        const selectedProject = aopProjects.find(project => project.id === aopProjectId);
-        const fallbackName = option?.label?.split("·")[0]?.trim();
+        const projectList = formData.category === 'budgeted' ? deptAopProjects : unbudgetedProjects;
+        const selectedProject = projectList.find((p: { id: string }) => p.id === aopProjectId);
+        const fallbackName = typeof option?.label === 'string' ? option.label.split('·')[1]?.trim()?.replace(/\s*\([^)]*\)\s*$/, '') : undefined;
 
         updateFormData({
             aop_project_id: aopProjectId,
             name: selectedProject?.name || fallbackName || '',
-            // Auto-set total_budget from selected AOP project
-            total_budget: selectedProject?.total_budget || undefined,
+            total_budget: selectedProject?.total_budget ?? (formData.category === 'unbudgeted' ? undefined : formData.total_budget),
+            department_id: selectedProject?.department_id || formData.department_id,
         });
+        if (selectedProject?.department_id && selectedProject?.department_name) {
+            setSelectedDepartmentOption({ value: selectedProject.department_id, label: selectedProject.department_name });
+        }
     };
 
     // Handle category change
-    const handleCategoryChange = (category: 'budgeted' | 'unbudgeted') => {
+    const handleCategoryChange = (newCategory: 'budgeted' | 'unbudgeted') => {
         updateFormData({
-            category,
-            // Clear AOP project if switching to unbudgeted
-            aop_project_id: category === 'unbudgeted' ? '' : formData.aop_project_id,
-            // Clear total_budget if switching to unbudgeted
-            total_budget: category === 'unbudgeted' ? undefined : formData.total_budget,
-            // Keep the name field - don't clear it when switching categories
+            category: newCategory,
+            aop_project_id: '',  // Require fresh selection when switching category
+            total_budget: newCategory === 'unbudgeted' ? undefined : formData.total_budget,
+            cross_util_type: newCategory === 'unbudgeted' ? 'none' : formData.cross_util_type,  // Unbudgeted default: Fresh
         });
-
-        // Trigger AOP fetch when switching to budgeted
-        if (category === 'budgeted' && aopProjects.length === 0) {
+        setSelectedProjectOption(null);
+        if (newCategory === 'budgeted' && aopProjects.length === 0) {
             refetchAOP();
         }
     };
@@ -1227,52 +1252,103 @@ export const FormProposal = ({
                         />
                     </div>
 
-                    {/* AOP Project / Proposal Name - Dropdown for budgeted, text input for unbudgeted */}
+                    {/* AOP Project - Required for both budgeted and unbudgeted (unbudgeted = select unbudgeted project) */}
                     <div>
+                        <label className="block text-xs font-medium text-foreground mb-1">
+                            {formData.category === 'budgeted' ? 'AOP Project*' : 'Unbudgeted Project*'}
+                        </label>
                         {formData.category === 'budgeted' ? (
-                            <>
-                                <label className="block text-xs font-medium text-foreground mb-1">
-                                    AOP Project*
-                                </label>
-                                <AsyncSelect
-                                    key={formData.department_id || 'no-dept'} // Force re-mount when department changes
-                                    value={formData.aop_project_id || ''}
-                                    selectedOption={selectedProjectOption}
-                                    onValueChange={(projectId, option) => handleAOPProjectChange(projectId, option)}
-                                    searchFn={searchProjects}
-                                    initialOptions={aopProjectInitialOptions}
-                                    placeholder={formData.department_id ? "Search or scroll to select project..." : "Select department first"}
-                                    searchPlaceholder="Type to search or scroll list"
-                                    emptyStateText="Scroll to browse or type to search"
-                                    minQueryLength={0}
-                                    autoFocusSearch={false}
-                                    disabled={isEditMode || !formData.department_id}
-                                />
-                            </>
+                            <AsyncSelect
+                                key={formData.department_id || 'no-dept'}
+                                value={formData.aop_project_id || ''}
+                                selectedOption={selectedProjectOption}
+                                onValueChange={(projectId, option) => handleAOPProjectChange(projectId, option)}
+                                searchFn={searchProjects}
+                                initialOptions={aopProjectInitialOptions}
+                                placeholder={formData.department_id ? "Search or scroll to select project..." : "Select department first"}
+                                searchPlaceholder="Type to search or scroll list"
+                                emptyStateText="Scroll to browse or type to search"
+                                minQueryLength={0}
+                                autoFocusSearch={false}
+                                disabled={isEditMode || !formData.department_id}
+                            />
                         ) : (
-                            <div className="-mt-2">
-                                <AutofillFieldGroup
-                                    fieldKey="name"
-                                    label="Proposal Name *"
-                                    autofillData={autofillFieldData.name}
-                                    actionCallback={handleAutofillAction}
-                                    disabled={isAutofilling}
-                                >
-                                    <Input
-                                        value={formData.name}
-                                        onChange={(e) => updateFormData({ name: e.target.value })}
-                                        onBlur={() => handleFieldBlur('name')}
-                                        placeholder="Enter proposal name"
-                                        required
-                                        className="h-8 text-xs px-2"
-                                    />
-                                    {errors.name && (
-                                        <Description error>{errors.name.message}</Description>
-                                    )}
-                                </AutofillFieldGroup>
-                            </div>
+                            <AsyncSelect
+                                key="unbudgeted-projects"
+                                value={formData.aop_project_id || ''}
+                                selectedOption={selectedProjectOption}
+                                onValueChange={(projectId, option) => handleAOPProjectChange(projectId, option)}
+                                searchFn={searchProjects}
+                                initialOptions={aopProjectInitialOptions}
+                                placeholder="Search or scroll to select unbudgeted project (planned = 0)..."
+                                searchPlaceholder="Type to search"
+                                emptyStateText="No unbudgeted projects. Create an unbudgeted project first."
+                                minQueryLength={0}
+                                autoFocusSearch={false}
+                                disabled={isEditMode}
+                            />
+                        )}
+                        {errors.aop_project_id && (
+                            <Description error>{errors.aop_project_id.message}</Description>
                         )}
                     </div>
+
+                    {/* Proposal Name - required for both */}
+                    <div className="-mt-2">
+                        <AutofillFieldGroup
+                            fieldKey="name"
+                            label="Proposal Name *"
+                            autofillData={autofillFieldData.name}
+                            actionCallback={handleAutofillAction}
+                            disabled={isAutofilling}
+                        >
+                            <Input
+                                value={formData.name}
+                                onChange={(e) => updateFormData({ name: e.target.value })}
+                                onBlur={() => handleFieldBlur('name')}
+                                placeholder="Enter proposal name"
+                                required
+                                className="h-8 text-xs px-2"
+                            />
+                            {errors.name && (
+                                <Description error>{errors.name.message}</Description>
+                            )}
+                        </AutofillFieldGroup>
+                    </div>
+
+                    {/* Unbudgeted type: Fresh vs Cross Utilization - only when category=unbudgeted */}
+                    {formData.category === 'unbudgeted' && (
+                        <div className="col-span-2">
+                            <label className="block text-xs font-medium text-foreground mb-1">Unbudgeted Type</label>
+                            <div className="flex gap-4">
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input
+                                        type="radio"
+                                        name="unbudgeted_type"
+                                        checked={!formData.cross_util_type || formData.cross_util_type === 'none'}
+                                        onChange={() => {
+                                            setValue('cross_util_type', 'none');
+                                            setValue('cross_util_initiator_selections', []);  // Fresh: clear cross-util selections
+                                        }}
+                                        className="h-4 w-4"
+                                    />
+                                    <span className="text-sm">Fresh (new budget)</span>
+                                </label>
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input
+                                        type="radio"
+                                        name="unbudgeted_type"
+                                        checked={formData.cross_util_type === 'internal' || formData.cross_util_type === 'external'}
+                                        onChange={() => {
+                                            setValue('cross_util_type', 'internal');
+                                        }}
+                                        className="h-4 w-4"
+                                    />
+                                    <span className="text-sm">Cross Utilization (reallocate from existing)</span>
+                                </label>
+                            </div>
+                        </div>
+                    )}
 
                     {/* Total Budget - Show total across all years for Budgeted category */}
                     {formData.category === 'budgeted' && projectBudgetInfo && (
@@ -1414,6 +1490,32 @@ export const FormProposal = ({
                                     onInternalSelected={() => setShowInternalDialog(true)}
                                     departmentId={formData.department_id}
                                 />
+                            ) : formData.category === 'unbudgeted' && formData.cross_util_type && formData.cross_util_type !== 'none' ? (
+                                <div className="p-4 bg-muted/50 border rounded-md space-y-2">
+                                    <p className="text-xs font-medium text-foreground">Cross-utilization type</p>
+                                    <div className="flex gap-4">
+                                        <label className="flex items-center gap-2 cursor-pointer">
+                                            <input
+                                                type="radio"
+                                                name="unbudgeted_cross_util_type"
+                                                checked={formData.cross_util_type === 'internal'}
+                                                onChange={() => setValue('cross_util_type', 'internal')}
+                                                className="h-4 w-4"
+                                            />
+                                            <span className="text-sm">Internal (Same Department)</span>
+                                        </label>
+                                        <label className="flex items-center gap-2 cursor-pointer">
+                                            <input
+                                                type="radio"
+                                                name="unbudgeted_cross_util_type"
+                                                checked={formData.cross_util_type === 'external'}
+                                                onChange={() => setValue('cross_util_type', 'external')}
+                                                className="h-4 w-4"
+                                            />
+                                            <span className="text-sm">External (Other Departments)</span>
+                                        </label>
+                                    </div>
+                                </div>
                             ) : null}
                         </div>
                     )}

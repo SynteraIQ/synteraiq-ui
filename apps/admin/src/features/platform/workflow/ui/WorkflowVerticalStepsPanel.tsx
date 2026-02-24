@@ -919,13 +919,19 @@ export const WorkflowVerticalStepsPanel = ({
                     }}
                     stepId={String(approvalNoteDialogData.step.id ?? '')}
                     proposalName={workflowResponse?.entity_name || 'Proposal'}
+                    requestedAmount={
+                        typeof workflowResponse?.amount === 'number'
+                            ? workflowResponse.amount
+                            : workflowResponse?.context?.amount_display_value ?? null
+                    }
                     isSubmitting={isApprovalsLoading}
                     onSubmit={(values) => {
-                        // Call the parent's approval action with optional comment
+                        // Call the parent's approval action with optional comment and approved_amount
                         onApprovalAction?.(
                             {
                                 ...approvalNoteDialogData.approval,
-                                comment: values.comment
+                                comment: values.comment,
+                                approved_amount: values.approved_amount,
                             },
                             ApprovalActions.APPROVE
                         );

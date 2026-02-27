@@ -130,6 +130,21 @@ export function ProjectSpreadsheetView({
         ),
       },
       {
+        key: 'budget_type',
+        label: 'Budget type',
+        className: 'w-28',
+        render: (row: ProjectSpreadsheetRow) => {
+          const bt = (row.budget_type || 'budgeted').toString().toLowerCase();
+          return (
+            <div className="py-1">
+              <Badge variant={bt === 'unbudgeted' ? 'outline' : 'secondary'} className="text-xs font-normal">
+                {bt === 'unbudgeted' ? 'Unbudgeted' : 'Budgeted'}
+              </Badge>
+            </div>
+          );
+        },
+      },
+      {
         key: 'type',
         label: 'Type',
         className: 'w-24',
@@ -320,6 +335,7 @@ export function ProjectSpreadsheetView({
       project_no: projectDetail.project_no || '',
       name: projectDetail.name || '',
       department_name: projectDetail.department_name || '',
+      budget_type: projectDetail.budget_type || 'budgeted',
       type: projectDetail.type || '',
       nature: projectDetail.nature || '',
       priority: projectDetail.priority || 'Medium',

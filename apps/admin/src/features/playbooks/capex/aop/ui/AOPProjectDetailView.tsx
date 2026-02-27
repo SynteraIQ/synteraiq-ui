@@ -48,13 +48,18 @@ export const AOPProjectDetailView = ({ projectId, playbookSlug = 'capex', worksp
       {/* Header */}
       <div className="border-b pb-4">
         <h1 className="text-2xl font-bold">{project.name}</h1>
-        <div className="flex items-center gap-4 mt-2">
+        <div className="flex items-center gap-4 mt-2 flex-wrap">
           <p className="text-sm text-muted-foreground flex items-center gap-2">
             <FileText className="h-4 w-4" />
             {project.project_no}
           </p>
           {project.status && (
             <Badge variant="outline">{project.status}</Badge>
+          )}
+          {project.budget_type && (
+            <Badge variant={(project.budget_type || 'budgeted').toLowerCase() === 'unbudgeted' ? 'outline' : 'secondary'}>
+              {project.budget_type === 'unbudgeted' ? 'Unbudgeted' : 'Budgeted'}
+            </Badge>
           )}
         </div>
       </div>
@@ -77,6 +82,7 @@ export const AOPProjectDetailView = ({ projectId, playbookSlug = 'capex', worksp
               <InfoRow label="Description" value={project.description} multiline />
             )}
             <InfoRow label="Department" value={project.department_id || '-'} />
+            <InfoRow label="Budget type" value={project.budget_type === 'unbudgeted' ? 'Unbudgeted' : 'Budgeted'} badge />
             <InfoRow label="Fiscal Year" value={project.fiscal_year} />
           </CardContent>
         </Card>

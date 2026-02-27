@@ -13,6 +13,7 @@ export interface CreateAOPProjectRequest {
   priority?: string;
   category?: string;
   location?: string;
+  budget_type?: 'budgeted' | 'unbudgeted';
   status?: string;
   project_no?: string;
   project_cost?: number;

@@ -6,7 +6,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -20,6 +20,7 @@ import {
   AsyncSelect,
   Label,
   Checkbox,
+  ScrollArea,
 } from '@synteraiq/design-system';
 import { useCreateAOPProject } from '../../api/useCreateAOPProject';
 import { useSearchDepartments } from '@/src/features/platform/departments/api/useSearchDepartments';
@@ -67,11 +68,23 @@ export const CreateProjectDialog = ({
   const [projectCost, setProjectCost] = useState<number | undefined>();
   const [currency, setCurrency] = useState('INR');
   const [status, setStatus] = useState('draft');
+  const [budgetType, setBudgetType] = useState<'budgeted' | 'unbudgeted'>('budgeted');
   const [years, setYears] = useState<ProjectYear[]>([
     { fiscal_year: currentFiscalYear, planned: 0 }
   ]);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // When Unbudgeted, keep current fiscal year planned = 0
+  useEffect(() => {
+    if (budgetType === 'unbudgeted') {
+      setYears(prev =>
+        prev.map(y =>
+          y.fiscal_year === currentFiscalYear ? { ...y, planned: 0 } : y
+        )
+      );
+    }
+  }, [budgetType, currentFiscalYear]);
 
   const handleDepartmentChange = (value: string, option?: SelectOption) => {
     setDepartmentId(value);
@@ -96,9 +109,14 @@ export const CreateProjectDialog = ({
   };
 
   const updateYear = (index: number, field: keyof ProjectYear, value: any) => {
-    setYears(years.map((year, i) => 
-      i === index ? { ...year, [field]: value } : year
-    ));
+    setYears(years.map((year, i) => {
+      if (i !== index) return year;
+      // Unbudgeted: current fiscal year planned must stay 0
+      if (budgetType === 'unbudgeted' && field === 'planned' && year.fiscal_year === currentFiscalYear) {
+        return { ...year, planned: 0 };
+      }
+      return { ...year, [field]: value };
+    }));
   };
 
   const validate = (): boolean => {
@@ -141,6 +159,7 @@ export const CreateProjectDialog = ({
         priority,
         category: category || undefined,
         location: location || undefined,
+        budget_type: budgetType,
         wbs_number: wbsNumber || undefined,
         io_wbs_issued: ioWbsIssued,
         covered_in_mytp: coveredInMytp,
@@ -182,23 +201,23 @@ export const CreateProjectDialog = ({
     setProjectCost(undefined);
     setCurrency('INR');
     setStatus('draft');
+    setBudgetType('budgeted');
     setYears([{ fiscal_year: currentFiscalYear, planned: 0 }]);
     setErrors({});
     onClose();
   };
 
+  const formatFyLabel = (fy: number) => `FY ${fy - 1}-${String(fy).slice(2)}`;
+
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[600px]">
-        <DialogHeader className="pb-4 border-b">
+      <DialogContent className="sm:max-w-[680px] flex flex-col max-h-[90vh]">
+        <DialogHeader className="pb-4 border-b shrink-0">
           <DialogTitle className="text-base font-semibold">Add New Project</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-4 pt-4">
-          {/* Basic Information */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-medium">Basic Information</h4>
-            
+        <ScrollArea className="flex-1 min-h-0 max-h-[min(70vh,520px)] pr-2">
+          <div className="space-y-4 pt-4">
             <div>
               <Label htmlFor="name">Project Name *</Label>
               <Input
@@ -261,12 +280,26 @@ export const CreateProjectDialog = ({
                 className="h-9 text-sm"
               />
             </div>
-          </div>
 
-          {/* Classification */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-medium">Classification</h4>
-            
+            <div>
+              <Label htmlFor="budget_type">Budget type</Label>
+              <Select
+                id="budget_type"
+                value={budgetType}
+                onValueChange={(v) => setBudgetType(v as 'budgeted' | 'unbudgeted')}
+                options={[
+                  { value: 'budgeted', label: 'Budgeted' },
+                  { value: 'unbudgeted', label: 'Unbudgeted' },
+                ]}
+                className="h-9 text-sm"
+              />
+              {budgetType === 'unbudgeted' && (
+                <p className="text-[11px] text-muted-foreground mt-1">
+                  Unbudgeted projects have zero planned budget for the current year.
+                </p>
+              )}
+            </div>
+
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label htmlFor="type">Type</Label>
@@ -336,12 +369,7 @@ export const CreateProjectDialog = ({
                 className="h-9 text-sm"
               />
             </div>
-          </div>
 
-          {/* WBS & Planning */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-medium">WBS & Planning</h4>
-            
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label htmlFor="wbs_number">WBS Number</Label>
@@ -406,12 +434,9 @@ export const CreateProjectDialog = ({
                 step="0.01"
               />
             </div>
-          </div>
 
-          {/* Year Allocations */}
-          <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="text-sm font-medium">Year Allocations *</h4>
+              <Label className="text-sm font-medium">Year Allocations *</Label>
               <Button
                 type="button"
                 variant="outline"
@@ -422,16 +447,20 @@ export const CreateProjectDialog = ({
                 + Add Year
               </Button>
             </div>
-
             {errors.years && (
               <p className="text-xs text-destructive">{errors.years}</p>
             )}
 
-            <div className="space-y-2 max-h-[300px] overflow-y-auto">
+            <div className="space-y-2">
               {years.map((year, index) => (
-                <div key={index} className="p-3 border rounded-md space-y-2">
+                <div key={index} className="p-3 rounded-lg border bg-muted/30 space-y-2">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-medium">Year {index + 1}</span>
+                    <span className="text-xs font-medium">
+                      Year {index + 1}
+                      {year.fiscal_year && (
+                        <span className="text-muted-foreground ml-1">({formatFyLabel(year.fiscal_year)})</span>
+                      )}
+                    </span>
                     {years.length > 1 && (
                       <Button
                         type="button"
@@ -468,12 +497,13 @@ export const CreateProjectDialog = ({
                       <Input
                         id={`year_${index}_planned`}
                         type="number"
-                        value={year.planned || ''}
+                        value={year.planned ?? ''}
                         onChange={(e) => updateYear(index, 'planned', parseFloat(e.target.value) || 0)}
                         placeholder="0"
                         className="h-9 text-sm"
                         min={0}
                         step="0.01"
+                        disabled={budgetType === 'unbudgeted' && year.fiscal_year === currentFiscalYear}
                       />
                       {errors[`year_${index}_planned`] && (
                         <p className="text-[11px] text-destructive mt-1">{errors[`year_${index}_planned`]}</p>
@@ -484,9 +514,9 @@ export const CreateProjectDialog = ({
               ))}
             </div>
           </div>
-        </div>
+        </ScrollArea>
 
-        <DialogFooter className="pt-4 border-t">
+        <DialogFooter className="pt-4 border-t shrink-0">
           <Button
             variant="outline"
             onClick={handleClose}

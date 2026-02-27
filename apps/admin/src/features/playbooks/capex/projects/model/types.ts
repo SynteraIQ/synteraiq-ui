@@ -49,6 +49,7 @@ export interface AopProject {
   fiscal_year?: number;
   category?: string | null; // Project category
   location?: string | null; // Project location
+  budget_type?: 'budgeted' | 'unbudgeted'; // Budgeted or Unbudgeted project
   currency?: string; // Currency code (e.g., "INR")
   amount_unit?: string; // Amount unit (e.g., "actual")
   

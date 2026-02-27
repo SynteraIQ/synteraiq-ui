@@ -59,6 +59,7 @@ interface AOPProjectDetail {
   priority?: string;
   status?: string;
   fiscal_year?: number;
+  budget_type?: string;  // 'budgeted' | 'unbudgeted'
   // 🆕 Additional fields from Excel
   category?: string;
   location?: string;

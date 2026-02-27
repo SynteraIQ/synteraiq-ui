@@ -147,6 +147,22 @@ export function ProjectList({
       )
     },
     {
+      key: 'budget_type',
+      label: 'Budget type',
+      width: '100px',
+      render: (project: AopProject) => {
+        const bt = (project.budget_type || 'budgeted').toLowerCase();
+        return (
+          <Badge
+            variant={bt === 'unbudgeted' ? 'outline' : 'secondary'}
+            className="text-xs font-normal"
+          >
+            {bt === 'unbudgeted' ? 'Unbudgeted' : 'Budgeted'}
+          </Badge>
+        );
+      }
+    },
+    {
       key: 'total_budget',
       label: 'Total Budget',
       width: '140px',

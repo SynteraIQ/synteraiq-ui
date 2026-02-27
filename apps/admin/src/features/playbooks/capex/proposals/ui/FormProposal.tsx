@@ -288,8 +288,10 @@ export const FormProposal = ({
     // Updated updateFormData to work with React Hook Form
     const updateFormData = (data: Partial<ProposalFormValues>) => {
         Object.keys(data).forEach((key) => {
-            setValue(key as keyof ProposalFormValues, data[key as keyof ProposalFormValues], {
+            const k = key as keyof ProposalFormValues;
+            setValue(k, data[k], {
                 shouldDirty: true,
+                shouldValidate: k === 'aop_project_id',
             });
         });
     };
@@ -713,6 +715,7 @@ export const FormProposal = ({
         if (selectedProject?.department_id && selectedProject?.department_name) {
             setSelectedDepartmentOption({ value: selectedProject.department_id, label: selectedProject.department_name });
         }
+        trigger('aop_project_id');
     };
 
     // Handle category change

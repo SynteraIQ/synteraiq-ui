@@ -281,6 +281,7 @@ export const CreateProjectDialog = ({
               />
             </div>
 
+            {/* Budget: type first, then year allocations (core AOP data) */}
             <div>
               <Label htmlFor="budget_type">Budget type</Label>
               <Select
@@ -300,6 +301,85 @@ export const CreateProjectDialog = ({
               )}
             </div>
 
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label className="text-sm font-medium">Year Allocations *</Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={addYear}
+                  className="h-8 text-xs"
+                >
+                  + Add Year
+                </Button>
+              </div>
+              {errors.years && (
+                <p className="text-xs text-destructive">{errors.years}</p>
+              )}
+              <div className="space-y-2 max-h-[200px] overflow-y-auto pr-1">
+                {years.map((year, index) => (
+                  <div key={index} className="p-3 rounded-lg border bg-muted/30 space-y-2">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-medium">
+                        Year {index + 1}
+                        {year.fiscal_year ? (
+                          <span className="text-muted-foreground ml-1">({formatFyLabel(year.fiscal_year)})</span>
+                        ) : null}
+                      </span>
+                      {years.length > 1 && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => removeYear(index)}
+                          className="h-6 text-xs text-destructive"
+                        >
+                          Remove
+                        </Button>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <Label htmlFor={`year_${index}_fiscal_year`} className="text-xs">Fiscal Year *</Label>
+                        <Input
+                          id={`year_${index}_fiscal_year`}
+                          type="number"
+                          value={year.fiscal_year || ''}
+                          onChange={(e) => updateYear(index, 'fiscal_year', parseInt(e.target.value) || 0)}
+                          placeholder={currentFiscalYear ? String(currentFiscalYear) : ''}
+                          className="h-9 text-sm"
+                          min={2020}
+                          max={2050}
+                        />
+                        {errors[`year_${index}_fiscal_year`] && (
+                          <p className="text-[11px] text-destructive mt-1">{errors[`year_${index}_fiscal_year`]}</p>
+                        )}
+                      </div>
+                      <div>
+                        <Label htmlFor={`year_${index}_planned`} className="text-xs">Planned *</Label>
+                        <Input
+                          id={`year_${index}_planned`}
+                          type="number"
+                          value={year.planned ?? ''}
+                          onChange={(e) => updateYear(index, 'planned', parseFloat(e.target.value) || 0)}
+                          placeholder="0"
+                          className="h-9 text-sm"
+                          min={0}
+                          step="0.01"
+                          disabled={budgetType === 'unbudgeted' && year.fiscal_year === currentFiscalYear}
+                        />
+                        {errors[`year_${index}_planned`] && (
+                          <p className="text-[11px] text-destructive mt-1">{errors[`year_${index}_planned`]}</p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Classification */}
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label htmlFor="type">Type</Label>
@@ -314,7 +394,6 @@ export const CreateProjectDialog = ({
                   className="h-9 text-sm"
                 />
               </div>
-
               <div>
                 <Label htmlFor="nature">Nature</Label>
                 <Select
@@ -328,7 +407,6 @@ export const CreateProjectDialog = ({
                   className="h-9 text-sm"
                 />
               </div>
-
               <div>
                 <Label htmlFor="priority">Priority</Label>
                 <Select
@@ -343,7 +421,6 @@ export const CreateProjectDialog = ({
                   className="h-9 text-sm"
                 />
               </div>
-
               <div>
                 <Label htmlFor="category">Category</Label>
                 <Input
@@ -356,9 +433,11 @@ export const CreateProjectDialog = ({
               </div>
             </div>
 
+            {/* Optional */}
             <div>
               <Label htmlFor="status">Status</Label>
               <Select
+                id="status"
                 value={status}
                 onValueChange={setStatus}
                 options={[
@@ -381,7 +460,6 @@ export const CreateProjectDialog = ({
                   className="h-9 text-sm"
                 />
               </div>
-
               <div>
                 <Label htmlFor="currency">Currency</Label>
                 <Select
@@ -408,7 +486,6 @@ export const CreateProjectDialog = ({
                   IO/WBS Issued
                 </Label>
               </div>
-
               <div className="flex items-center gap-2">
                 <Checkbox
                   id="covered_in_mytp"
@@ -426,92 +503,13 @@ export const CreateProjectDialog = ({
               <Input
                 id="project_cost"
                 type="number"
-                value={projectCost || ''}
+                value={projectCost ?? ''}
                 onChange={(e) => setProjectCost(e.target.value ? parseFloat(e.target.value) : undefined)}
                 placeholder="0.00"
                 className="h-9 text-sm"
                 min={0}
                 step="0.01"
               />
-            </div>
-
-            <div className="flex items-center justify-between">
-              <Label className="text-sm font-medium">Year Allocations *</Label>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={addYear}
-                className="h-8 text-xs"
-              >
-                + Add Year
-              </Button>
-            </div>
-            {errors.years && (
-              <p className="text-xs text-destructive">{errors.years}</p>
-            )}
-
-            <div className="space-y-2">
-              {years.map((year, index) => (
-                <div key={index} className="p-3 rounded-lg border bg-muted/30 space-y-2">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-medium">
-                      Year {index + 1}
-                      {year.fiscal_year && (
-                        <span className="text-muted-foreground ml-1">({formatFyLabel(year.fiscal_year)})</span>
-                      )}
-                    </span>
-                    {years.length > 1 && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => removeYear(index)}
-                        className="h-6 text-xs text-destructive"
-                      >
-                        Remove
-                      </Button>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <Label htmlFor={`year_${index}_fiscal_year`} className="text-xs">Fiscal Year *</Label>
-                      <Input
-                        id={`year_${index}_fiscal_year`}
-                        type="number"
-                        value={year.fiscal_year || ''}
-                        onChange={(e) => updateYear(index, 'fiscal_year', parseInt(e.target.value) || 0)}
-                        placeholder={currentFiscalYear?.toString() || ''}
-                        className="h-9 text-sm"
-                        min={2020}
-                        max={2050}
-                      />
-                      {errors[`year_${index}_fiscal_year`] && (
-                        <p className="text-[11px] text-destructive mt-1">{errors[`year_${index}_fiscal_year`]}</p>
-                      )}
-                    </div>
-
-                    <div>
-                      <Label htmlFor={`year_${index}_planned`} className="text-xs">Planned *</Label>
-                      <Input
-                        id={`year_${index}_planned`}
-                        type="number"
-                        value={year.planned ?? ''}
-                        onChange={(e) => updateYear(index, 'planned', parseFloat(e.target.value) || 0)}
-                        placeholder="0"
-                        className="h-9 text-sm"
-                        min={0}
-                        step="0.01"
-                        disabled={budgetType === 'unbudgeted' && year.fiscal_year === currentFiscalYear}
-                      />
-                      {errors[`year_${index}_planned`] && (
-                        <p className="text-[11px] text-destructive mt-1">{errors[`year_${index}_planned`]}</p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
         </ScrollArea>

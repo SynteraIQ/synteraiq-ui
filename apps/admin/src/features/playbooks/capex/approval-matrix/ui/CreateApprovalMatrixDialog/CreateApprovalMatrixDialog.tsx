@@ -118,11 +118,7 @@ export const CreateApprovalMatrixDialog = ({
         conditions.amount_max = parseFloat(amountMax);
       }
 
-      if (category === 'budgeted') {
-        conditions.requires_cross_util = requiresCrossUtil;
-      } else {
-        delete conditions.requires_cross_util;
-      }
+      conditions.requires_cross_util = requiresCrossUtil;
 
       await createMatrixMutation.mutateAsync({
         playbookSlug,
@@ -218,19 +214,17 @@ export const CreateApprovalMatrixDialog = ({
               direction="horizontal"
               required
             />
-            {category === 'budgeted' && (
-              <div className="flex items-center gap-2 pt-2">
-                <Checkbox
-                  id="requiresCrossUtil"
-                  checked={requiresCrossUtil}
-                  onCheckedChange={(checked) => setRequiresCrossUtil(Boolean(checked))}
-                  className="h-4 w-4"
-                />
-                <label htmlFor="requiresCrossUtil" className="text-xs text-muted-foreground">
-                  Applies only when cross-utilization is enabled
-                </label>
-              </div>
-            )}
+            <div className="flex items-center gap-2 pt-2">
+              <Checkbox
+                id="requiresCrossUtil"
+                checked={requiresCrossUtil}
+                onCheckedChange={(checked) => setRequiresCrossUtil(Boolean(checked))}
+                className="h-4 w-4"
+              />
+              <label htmlFor="requiresCrossUtil" className="text-xs text-muted-foreground">
+                Applies only when cross-utilization is enabled
+              </label>
+            </div>
           </FormSection>
 
           {/* Conditions */}

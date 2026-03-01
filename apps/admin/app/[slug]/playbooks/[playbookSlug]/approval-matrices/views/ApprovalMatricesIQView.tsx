@@ -146,7 +146,7 @@ export const ApprovalMatricesIQViewComponent = () => {
               {category && (
                 <CategoryBadge category={category} size="sm" />
               )}
-              {category === 'budgeted' && requiresCrossUtil && (
+              {requiresCrossUtil && (
                 <Badge variant="default" className="text-xs bg-purple-100 text-purple-700 hover:bg-purple-100">
                   Cross-Util
                 </Badge>

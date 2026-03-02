@@ -29,8 +29,10 @@ interface ApprovalNoteDialogProps {
     onClose: () => void;
     stepId: string;
     proposalName?: string;
-    /** Requested amount (e.g. in Lacs) - when provided, shows Approved Budget field for final approver override */
+    /** Requested amount (e.g. in Lacs) - when provided and isFinalApprovalStep, shows mandatory Approved Budget */
     requestedAmount?: number | null;
+    /** True when this step is the last approval step; only then show and require Approved Budget */
+    isFinalApprovalStep?: boolean;
     isSubmitting?: boolean;
     onSubmit: (values: { comment?: string; approved_amount?: number }) => void;
 }
@@ -41,6 +43,7 @@ export const ApprovalNoteDialog = ({
     stepId,
     proposalName,
     requestedAmount,
+    isFinalApprovalStep = false,
     isSubmitting = false,
     onSubmit,
 }: ApprovalNoteDialogProps) => {
@@ -48,24 +51,45 @@ export const ApprovalNoteDialog = ({
     const [approvedAmount, setApprovedAmount] = useState<string>(
         requestedAmount != null ? String(requestedAmount) : ''
     );
+    const [approvedAmountError, setApprovedAmountError] = useState<string>('');
 
-    // Reset form when dialog closes
+    const showApprovedBudget = isFinalApprovalStep && requestedAmount != null;
+
+    // Reset form when dialog opens/closes
     useEffect(() => {
         if (!isOpen) {
             setNote('');
             setApprovedAmount(requestedAmount != null ? String(requestedAmount) : '');
+            setApprovedAmountError('');
+        } else {
+            setApprovedAmount(requestedAmount != null ? String(requestedAmount) : '');
+            setApprovedAmountError('');
         }
     }, [isOpen, requestedAmount]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        const parsed = approvedAmount ? parseFloat(approvedAmount) : undefined;
-        onSubmit({
-            comment: note.trim() || undefined,
-            approved_amount: parsed != null && !Number.isNaN(parsed) ? parsed : undefined,
-        });
+        setApprovedAmountError('');
+
+        const parsed = approvedAmount.trim() ? parseFloat(approvedAmount) : (requestedAmount ?? undefined);
+        if (showApprovedBudget) {
+            const value = parsed != null && !Number.isNaN(parsed) ? parsed : requestedAmount ?? undefined;
+            if (value == null || value < 0) {
+                setApprovedAmountError('Approved Budget is required and must be ≥ 0.');
+                return;
+            }
+            onSubmit({
+                comment: note.trim() || undefined,
+                approved_amount: value,
+            });
+        } else {
+            onSubmit({
+                comment: note.trim() || undefined,
+                approved_amount: undefined,
+            });
+        }
         setNote('');
-        setApprovedAmount('');
+        setApprovedAmount(requestedAmount != null ? String(requestedAmount) : '');
     };
 
     return (
@@ -90,10 +114,10 @@ export const ApprovalNoteDialog = ({
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit} className="space-y-4 pt-4">
-                    {requestedAmount != null && (
+                    {showApprovedBudget && (
                         <div className="space-y-2">
                             <Label htmlFor="approved-amount" className="text-sm">
-                                Approved Budget <span className="text-muted-foreground">(optional, final approver only)</span>
+                                Approved Budget <span className="text-destructive">*</span>
                             </Label>
                             <Input
                                 id="approved-amount"
@@ -101,12 +125,18 @@ export const ApprovalNoteDialog = ({
                                 step="0.01"
                                 min={0}
                                 value={approvedAmount}
-                                onChange={(e) => setApprovedAmount(e.target.value)}
+                                onChange={(e) => {
+                                    setApprovedAmount(e.target.value);
+                                    if (approvedAmountError) setApprovedAmountError('');
+                                }}
                                 placeholder={`Default: ${requestedAmount}`}
-                                className="text-sm"
+                                className={`text-sm ${approvedAmountError ? 'border-destructive' : ''}`}
                             />
+                            {approvedAmountError && (
+                                <p className="text-xs text-destructive">{approvedAmountError}</p>
+                            )}
                             <p className="text-xs text-muted-foreground">
-                                If different from requested ({requestedAmount}), proposal amount will be updated.
+                                Defaults to requested ({requestedAmount}). If different, proposal amount will be updated.
                             </p>
                         </div>
                     )}

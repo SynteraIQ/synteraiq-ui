@@ -185,6 +185,28 @@ export const WorkflowVerticalStepsPanel = ({
         return result;
     }, [steps]);
 
+    // Flattened list of approval steps (exclude trigger) for "final step" detection
+    const approvalStepsFlattened = useMemo(() => {
+        const list: WorkflowStep[] = [];
+        groupedSteps.forEach((item) => {
+            if ('parent' in item) {
+                item.children.forEach((child) => {
+                    const isTrigger = child.is_trigger_step || child.step_type === 'trigger';
+                    if (!isTrigger) list.push(child);
+                });
+            } else {
+                const step = item as WorkflowStep;
+                const isTrigger = step.is_trigger_step || step.step_type === 'trigger';
+                if (!isTrigger) list.push(step);
+            }
+        });
+        return list;
+    }, [groupedSteps]);
+
+    const lastApprovalStep = approvalStepsFlattened.length > 0
+        ? approvalStepsFlattened[approvalStepsFlattened.length - 1]
+        : null;
+
     const resolveAmountDisplay = (step: WorkflowStep): string | undefined => {
         const metadata = step.context?.metadata || step.metadata || {};
         if (metadata.amount_display) {
@@ -923,6 +945,11 @@ export const WorkflowVerticalStepsPanel = ({
                         typeof workflowResponse?.amount === 'number'
                             ? workflowResponse.amount
                             : workflowResponse?.context?.amount_display_value ?? null
+                    }
+                    isFinalApprovalStep={
+                        lastApprovalStep != null &&
+                        (approvalNoteDialogData.step.id === lastApprovalStep.id ||
+                            approvalNoteDialogData.step.step_id === lastApprovalStep.step_id)
                     }
                     isSubmitting={isApprovalsLoading}
                     onSubmit={(values) => {

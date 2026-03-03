@@ -52,6 +52,10 @@ export interface SelectOption {
 
 export interface SelectProps extends VariantProps<typeof selectVariants> {
   /**
+   * Optional id for the trigger (e.g. for Label htmlFor / a11y)
+   */
+  id?: string;
+  /**
    * Array of options to display in the select (when using simple API)
    */
   options?: readonly SelectOption[];

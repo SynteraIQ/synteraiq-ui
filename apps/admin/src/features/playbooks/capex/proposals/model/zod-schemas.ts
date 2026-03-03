@@ -43,7 +43,7 @@ export const proposalFormSchema = z.object({
         return true;
     },
     {
-        message: "AOP Project is required. For unbudgeted, create an unbudgeted project first and select it here.",
+        message: "Required",
         path: ["aop_project_id"]
     }
 ).refine(

@@ -12,7 +12,7 @@ import { useAmountFieldLabels } from '@/src/hooks/useAmountFieldLabels';
 import { useDateFieldLabel } from '@/src/hooks/useDateFieldLabel';
 import { AutofillCapexResponse } from '../model/autofill-types';
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Attachment, AsyncSelect, AutofillFieldGroup, AutoResizeTextarea, Button, Description, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, FileUpload, filterEmptyStrings, Input, Select, SelectOption, Textarea } from "@synteraiq/design-system";
+import { Attachment, AsyncSelect, AutofillFieldGroup, AutoResizeTextarea, Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, FileUpload, filterEmptyStrings, Input, Select, SelectOption, Textarea } from "@synteraiq/design-system";
 import { AutofillFieldGroupData } from '@synteraiq/design-system/components/forms/form/AutofillFormGroup/AutofillFieldGroup';
 import { AlertCircle, Check, Loader2, RefreshCw, Sparkles, X, XCircle } from "lucide-react";
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
@@ -1283,16 +1283,13 @@ export const FormProposal = ({
                                 onValueChange={(projectId, option) => handleAOPProjectChange(projectId, option)}
                                 searchFn={searchProjects}
                                 initialOptions={aopProjectInitialOptions}
-                                placeholder="Search or scroll to select unbudgeted project (planned = 0)..."
+                                placeholder="Search or select project..."
                                 searchPlaceholder="Type to search"
-                                emptyStateText="No unbudgeted projects. Create an unbudgeted project first."
+                                emptyStateText="No projects found"
                                 minQueryLength={0}
                                 autoFocusSearch={false}
                                 disabled={isEditMode}
                             />
-                        )}
-                        {errors.aop_project_id && (
-                            <Description error>{errors.aop_project_id.message}</Description>
                         )}
                     </div>
 
@@ -1313,9 +1310,6 @@ export const FormProposal = ({
                                 required
                                 className="h-8 text-xs px-2"
                             />
-                            {errors.name && (
-                                <Description error>{errors.name.message}</Description>
-                            )}
                         </AutofillFieldGroup>
                     </div>
 
@@ -1455,9 +1449,6 @@ export const FormProposal = ({
                             required
                             className="h-7 text-xs px-2 py-1"
                         />
-                        {errors.amount && (
-                            <Description error>{errors.amount.message}</Description>
-                        )}
                         {/* Amount in Words */}
                         {formData.amount && formData.amount > 0 && (
                             <p className="text-xs text-muted-foreground mt-1 italic">
@@ -1637,9 +1628,6 @@ export const FormProposal = ({
                             rows={2}
                             className="text-xs px-2 py-1 min-h-[50px]"
                         />
-                        {errors.payback_roi && (
-                            <Description error>{errors.payback_roi.message}</Description>
-                        )}
                     </AutofillFieldGroup>
 
                     <AutofillFieldGroup
@@ -1658,9 +1646,6 @@ export const FormProposal = ({
                             required
                             className="text-xs px-2 py-1 min-h-[50px]"
                         />
-                        {errors.justification && (
-                            <Description error>{errors.justification.message}</Description>
-                        )}
 
                     </AutofillFieldGroup>
                     <AutofillFieldGroup
@@ -1679,9 +1664,6 @@ export const FormProposal = ({
                             required
                             className="text-xs px-2 py-1 min-h-[50px]"
                         />
-                        {errors.description && (
-                            <Description error>{errors.description.message}</Description>
-                        )}
 
                     </AutofillFieldGroup>
 
@@ -1714,9 +1696,6 @@ export const FormProposal = ({
                             required
                             className="h-7 text-xs px-2 py-1"
                         />
-                        {errors.proposed_start_date && (
-                            <Description error>{errors.proposed_start_date.message}</Description>
-                        )}
                     </div>
 
                     {/* Proposed End Date */}
@@ -1732,9 +1711,6 @@ export const FormProposal = ({
                             required
                             className="h-7 text-xs px-2 py-1"
                         />
-                        {errors.proposed_end_date && (
-                            <Description error>{errors.proposed_end_date.message}</Description>
-                        )}
                     </div>
 
                 </div>

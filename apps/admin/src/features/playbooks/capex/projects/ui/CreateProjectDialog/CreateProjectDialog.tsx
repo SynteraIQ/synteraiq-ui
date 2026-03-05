@@ -211,115 +211,101 @@ export const CreateProjectDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[680px] flex flex-col max-h-[90vh]">
-        <DialogHeader className="pb-4 border-b shrink-0">
+      <DialogContent className="sm:max-w-[640px] flex flex-col max-h-[90vh] p-0 gap-0 overflow-hidden">
+        <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
           <DialogTitle className="text-base font-semibold">Add New Project</DialogTitle>
         </DialogHeader>
 
-        <ScrollArea className="flex-1 min-h-0 max-h-[min(70vh,520px)] pr-2">
-          <div className="space-y-4 pt-4">
-            <div>
-              <Label htmlFor="name">Project Name *</Label>
-              <Input
-                id="name"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  if (errors.name) {
-                    setErrors(prev => {
-                      const next = { ...prev };
-                      delete next.name;
-                      return next;
-                    });
-                  }
-                }}
-                placeholder="Enter project name"
-                className="h-9 text-sm"
-              />
-              {errors.name && (
-                <p className="text-[11px] text-destructive mt-1">{errors.name}</p>
-              )}
-            </div>
-
-            <div>
-              <Label htmlFor="description">Description</Label>
-              <Textarea
-                id="description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Enter project description"
-                className="min-h-[80px] text-sm"
-                rows={3}
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="department">Department *</Label>
-              <AsyncSelect
-                value={departmentId}
-                selectedOption={selectedDepartmentOption}
-                onValueChange={handleDepartmentChange}
-                searchFn={searchDepartments}
-                placeholder="Search departments..."
-                searchPlaceholder="Type to search departments"
-                minQueryLength={0}
-                className="h-9 text-sm"
-              />
-              {errors.department_id && (
-                <p className="text-[11px] text-destructive mt-1">{errors.department_id}</p>
-              )}
-            </div>
-
-            <div>
-              <Label htmlFor="location">Location</Label>
-              <Input
-                id="location"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder="Enter project location"
-                className="h-9 text-sm"
-              />
-            </div>
-
-            {/* Budget: type first, then year allocations (core AOP data) */}
-            <div>
-              <Label htmlFor="budget_type">Budget type</Label>
-              <Select
-                id="budget_type"
-                value={budgetType}
-                onValueChange={(v) => setBudgetType(v as 'budgeted' | 'unbudgeted')}
-                options={[
-                  { value: 'budgeted', label: 'Budgeted' },
-                  { value: 'unbudgeted', label: 'Unbudgeted' },
-                ]}
-                className="h-9 text-sm"
-              />
-              {budgetType === 'unbudgeted' && (
-                <p className="text-[11px] text-muted-foreground mt-1">
-                  Unbudgeted projects have zero planned budget for the current year.
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label className="text-sm font-medium">Year Allocations *</Label>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={addYear}
-                  className="h-8 text-xs"
-                >
-                  + Add Year
-                </Button>
+        <ScrollArea className="flex-1 min-h-0">
+          <div className="px-6 py-4 space-y-5">
+            {/* Identity */}
+            <section className="space-y-3">
+              <p className="text-xs font-medium text-muted-foreground">Identity</p>
+              <div className="space-y-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="name" className="text-sm font-medium">Project Name *</Label>
+                  <Input
+                    id="name"
+                    value={name}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      if (errors.name) setErrors((prev) => { const n = { ...prev }; delete n.name; return n; });
+                    }}
+                    placeholder="Enter project name"
+                    className="h-9 text-sm"
+                  />
+                  {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="description" className="text-sm font-medium">Description</Label>
+                  <Textarea
+                    id="description"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Enter project description"
+                    className="min-h-[72px] text-sm resize-none"
+                    rows={3}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="department" className="text-sm font-medium">Department *</Label>
+                  <AsyncSelect
+                    value={departmentId}
+                    selectedOption={selectedDepartmentOption}
+                    onValueChange={handleDepartmentChange}
+                    searchFn={searchDepartments}
+                    placeholder="Search departments..."
+                    searchPlaceholder="Type to search departments"
+                    minQueryLength={0}
+                    className="h-9 text-sm"
+                  />
+                  {errors.department_id && <p className="text-xs text-destructive">{errors.department_id}</p>}
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="location" className="text-sm font-medium">Location</Label>
+                  <Input
+                    id="location"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    placeholder="Enter project location"
+                    className="h-9 text-sm"
+                  />
+                </div>
               </div>
-              {errors.years && (
-                <p className="text-xs text-destructive">{errors.years}</p>
-              )}
-              <div className="space-y-2 max-h-[200px] overflow-y-auto pr-1">
-                {years.map((year, index) => (
-                  <div key={index} className="p-3 rounded-lg border bg-muted/30 space-y-2">
+            </section>
+
+            {/* Budget */}
+            <section className="space-y-3">
+              <p className="text-xs font-medium text-muted-foreground">Budget</p>
+              <div className="space-y-1.5">
+                <Label htmlFor="budget_type" className="text-sm font-medium">Budget type</Label>
+                <Select
+                  id="budget_type"
+                  value={budgetType}
+                  onValueChange={(v) => setBudgetType(v as 'budgeted' | 'unbudgeted')}
+                  options={[
+                    { value: 'budgeted', label: 'Budgeted' },
+                    { value: 'unbudgeted', label: 'Unbudgeted' },
+                  ]}
+                  className="h-9 text-sm w-full max-w-[200px]"
+                />
+                {budgetType === 'unbudgeted' && (
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Unbudgeted projects have zero planned budget for the current year.
+                  </p>
+                )}
+              </div>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-medium">Year Allocations *</Label>
+                  <Button type="button" variant="outline" size="sm" onClick={addYear} className="h-8 text-xs">
+                    + Add Year
+                  </Button>
+                </div>
+                {errors.years && <p className="text-xs text-destructive">{errors.years}</p>}
+                <div className="space-y-2 max-h-[200px] overflow-y-auto rounded border p-2 bg-muted/30">
+                  {years.map((year, index) => (
+                    <div key={index} className="p-3 rounded border bg-background space-y-2">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs font-medium">
                         Year {index + 1}
@@ -340,8 +326,8 @@ export const CreateProjectDialog = ({
                       )}
                     </div>
                     <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <Label htmlFor={`year_${index}_fiscal_year`} className="text-xs">Fiscal Year *</Label>
+                      <div className="space-y-1">
+                        <Label htmlFor={`year_${index}_fiscal_year`} className="text-xs font-medium">Fiscal Year *</Label>
                         <Input
                           id={`year_${index}_fiscal_year`}
                           type="number"
@@ -356,8 +342,8 @@ export const CreateProjectDialog = ({
                           <p className="text-[11px] text-destructive mt-1">{errors[`year_${index}_fiscal_year`]}</p>
                         )}
                       </div>
-                      <div>
-                        <Label htmlFor={`year_${index}_planned`} className="text-xs">Planned *</Label>
+                      <div className="space-y-1">
+                        <Label htmlFor={`year_${index}_planned`} className="text-xs font-medium">Planned *</Label>
                         <Input
                           id={`year_${index}_planned`}
                           type="number"
@@ -376,145 +362,149 @@ export const CreateProjectDialog = ({
                     </div>
                   </div>
                 ))}
+                </div>
               </div>
-            </div>
+            </section>
 
             {/* Classification */}
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label htmlFor="type">Type</Label>
-                <Select
-                  value={type}
-                  onValueChange={setType}
-                  options={[
-                    { value: 'GROWTH', label: 'Growth' },
-                    { value: 'MAINTENANCE', label: 'Maintenance' },
-                    { value: 'REPLACEMENT', label: 'Replacement' },
-                  ]}
-                  className="h-9 text-sm"
-                />
+            <section className="space-y-3">
+              <p className="text-xs font-medium text-muted-foreground">Classification</p>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="type" className="text-sm font-medium">Type</Label>
+                  <Select
+                    value={type}
+                    onValueChange={setType}
+                    options={[
+                      { value: 'GROWTH', label: 'Growth' },
+                      { value: 'MAINTENANCE', label: 'Maintenance' },
+                      { value: 'REPLACEMENT', label: 'Replacement' },
+                    ]}
+                    className="h-9 text-sm"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="nature" className="text-sm font-medium">Nature</Label>
+                  <Select
+                    value={nature}
+                    onValueChange={setNature}
+                    options={[
+                      { value: 'INFRASTRUCTURE', label: 'Infrastructure' },
+                      { value: 'SOFTWARE', label: 'Software' },
+                      { value: 'EQUIPMENT', label: 'Equipment' },
+                    ]}
+                    className="h-9 text-sm"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="priority" className="text-sm font-medium">Priority</Label>
+                  <Select
+                    value={priority}
+                    onValueChange={setPriority}
+                    options={[
+                      { value: 'p1', label: 'P1 - Critical' },
+                      { value: 'p2', label: 'P2 - High' },
+                      { value: 'p3', label: 'P3 - Medium' },
+                      { value: 'p4', label: 'P4 - Low' },
+                    ]}
+                    className="h-9 text-sm"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="category" className="text-sm font-medium">Category</Label>
+                  <Input
+                    id="category"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    placeholder="Enter category"
+                    className="h-9 text-sm"
+                  />
+                </div>
               </div>
-              <div>
-                <Label htmlFor="nature">Nature</Label>
-                <Select
-                  value={nature}
-                  onValueChange={setNature}
-                  options={[
-                    { value: 'INFRASTRUCTURE', label: 'Infrastructure' },
-                    { value: 'SOFTWARE', label: 'Software' },
-                    { value: 'EQUIPMENT', label: 'Equipment' },
-                  ]}
-                  className="h-9 text-sm"
-                />
-              </div>
-              <div>
-                <Label htmlFor="priority">Priority</Label>
-                <Select
-                  value={priority}
-                  onValueChange={setPriority}
-                  options={[
-                    { value: 'p1', label: 'P1 - Critical' },
-                    { value: 'p2', label: 'P2 - High' },
-                    { value: 'p3', label: 'P3 - Medium' },
-                    { value: 'p4', label: 'P4 - Low' },
-                  ]}
-                  className="h-9 text-sm"
-                />
-              </div>
-              <div>
-                <Label htmlFor="category">Category</Label>
-                <Input
-                  id="category"
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  placeholder="Enter category"
-                  className="h-9 text-sm"
-                />
-              </div>
-            </div>
+            </section>
 
             {/* Optional */}
-            <div>
-              <Label htmlFor="status">Status</Label>
-              <Select
-                id="status"
-                value={status}
-                onValueChange={setStatus}
-                options={[
-                  { value: 'draft', label: 'Draft' },
-                  { value: 'active', label: 'Active' },
-                  { value: 'on-hold', label: 'On Hold' },
-                ]}
-                className="h-9 text-sm"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label htmlFor="wbs_number">WBS Number</Label>
-                <Input
-                  id="wbs_number"
-                  value={wbsNumber}
-                  onChange={(e) => setWbsNumber(e.target.value)}
-                  placeholder="Enter WBS number"
-                  className="h-9 text-sm"
-                />
-              </div>
-              <div>
-                <Label htmlFor="currency">Currency</Label>
+            <section className="space-y-3">
+              <p className="text-xs font-medium text-muted-foreground">Optional</p>
+              <div className="space-y-1.5">
+                <Label htmlFor="status" className="text-sm font-medium">Status</Label>
                 <Select
-                  value={currency}
-                  onValueChange={setCurrency}
+                  id="status"
+                  value={status}
+                  onValueChange={setStatus}
                   options={[
-                    { value: 'INR', label: 'INR (₹)' },
-                    { value: 'USD', label: 'USD ($)' },
-                    { value: 'EUR', label: 'EUR (€)' },
+                    { value: 'draft', label: 'Draft' },
+                    { value: 'active', label: 'Active' },
+                    { value: 'on-hold', label: 'On Hold' },
                   ]}
+                  className="h-9 text-sm w-full max-w-[180px]"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="wbs_number" className="text-sm font-medium">WBS Number</Label>
+                  <Input
+                    id="wbs_number"
+                    value={wbsNumber}
+                    onChange={(e) => setWbsNumber(e.target.value)}
+                    placeholder="Enter WBS number"
+                    className="h-9 text-sm"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="currency" className="text-sm font-medium">Currency</Label>
+                  <Select
+                    value={currency}
+                    onValueChange={setCurrency}
+                    options={[
+                      { value: 'INR', label: 'INR (₹)' },
+                      { value: 'USD', label: 'USD ($)' },
+                      { value: 'EUR', label: 'EUR (€)' },
+                    ]}
+                    className="h-9 text-sm"
+                  />
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-6 pt-1">
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id="io_wbs_issued"
+                    checked={ioWbsIssued}
+                    onCheckedChange={(checked) => setIoWbsIssued(checked === true)}
+                  />
+                  <Label htmlFor="io_wbs_issued" className="text-sm font-normal cursor-pointer">
+                    IO/WBS Issued
+                  </Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id="covered_in_mytp"
+                    checked={coveredInMytp}
+                    onCheckedChange={(checked) => setCoveredInMytp(checked === true)}
+                  />
+                  <Label htmlFor="covered_in_mytp" className="text-sm font-normal cursor-pointer">
+                    Covered in MYTP
+                  </Label>
+                </div>
+              </div>
+              <div className="space-y-1.5 max-w-[200px]">
+                <Label htmlFor="project_cost" className="text-sm font-medium">Project Cost</Label>
+                <Input
+                  id="project_cost"
+                  type="number"
+                  value={projectCost ?? ''}
+                  onChange={(e) => setProjectCost(e.target.value ? parseFloat(e.target.value) : undefined)}
+                  placeholder="0.00"
                   className="h-9 text-sm"
+                  min={0}
+                  step="0.01"
                 />
               </div>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="io_wbs_issued"
-                  checked={ioWbsIssued}
-                  onCheckedChange={(checked) => setIoWbsIssued(checked === true)}
-                />
-                <Label htmlFor="io_wbs_issued" className="text-sm font-normal cursor-pointer">
-                  IO/WBS Issued
-                </Label>
-              </div>
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="covered_in_mytp"
-                  checked={coveredInMytp}
-                  onCheckedChange={(checked) => setCoveredInMytp(checked === true)}
-                />
-                <Label htmlFor="covered_in_mytp" className="text-sm font-normal cursor-pointer">
-                  Covered in MYTP
-                </Label>
-              </div>
-            </div>
-
-            <div>
-              <Label htmlFor="project_cost">Project Cost</Label>
-              <Input
-                id="project_cost"
-                type="number"
-                value={projectCost ?? ''}
-                onChange={(e) => setProjectCost(e.target.value ? parseFloat(e.target.value) : undefined)}
-                placeholder="0.00"
-                className="h-9 text-sm"
-                min={0}
-                step="0.01"
-              />
-            </div>
+            </section>
           </div>
         </ScrollArea>
 
-        <DialogFooter className="pt-4 border-t shrink-0">
+        <DialogFooter className="px-6 py-4 border-t shrink-0 gap-3 justify-end">
           <Button
             variant="outline"
             onClick={handleClose}

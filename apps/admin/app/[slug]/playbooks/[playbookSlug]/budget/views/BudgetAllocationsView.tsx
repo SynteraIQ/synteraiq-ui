@@ -11,10 +11,13 @@ import {
   type LinearTableColumn,
   SearchBar,
 } from '@synteraiq/design-system';
+import { useParams } from 'next/navigation';
 import { useBudgetIQ } from '@/src/features/playbooks/capex/providers/BudgetIQContext';
 import { BudgetSpreadsheetView } from '@/src/features/platform/budget/ui/BudgetSpreadsheetView';
+import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import { List, Table, Download, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import type { MergedBudgetData } from '@/src/features/playbooks/capex/providers/BudgetIQContext';
 
 type ViewMode = 'list' | 'spreadsheet';
 
@@ -24,11 +27,15 @@ export function BudgetAllocationsView() {
   const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [isExporting, setIsExporting] = useState(false);
 
+  const params = useParams();
+  const playbookSlug = (params?.playbookSlug as string) || 'capex';
+
   const {
     budgetData,
     selectedBudget,
     isLoading,
     searchQuery,
+    departmentFilter,
     totalCount,
     currentPage,
     totalPages,
@@ -63,15 +70,76 @@ export function BudgetAllocationsView() {
     total_available_display: '₹0',
   };
 
-  // Excel export handler
+  // Excel export handler - fetches complete dataset (all pages) before export
   const handleExport = async () => {
     if (isExporting) return;
+    if (totalCount === 0) {
+      toast.error('No data to export');
+      return;
+    }
 
     setIsExporting(true);
-    const toastId = toast.loading('Preparing export...');
+    const toastId = toast.loading('Preparing export...', {
+      description: `Fetching ${totalCount.toLocaleString()} records...`,
+    });
 
     try {
-      if (budgetData.length === 0) {
+      // Fetch all data for export - paginate through pages (API max page_size is 1000)
+      const PAGE_SIZE = 1000;
+      const allocations: any[] = [];
+      let page = 1;
+      let hasMore = true;
+
+      while (hasMore) {
+        const queryParams = new URLSearchParams();
+        queryParams.set('page', String(page));
+        queryParams.set('page_size', String(PAGE_SIZE));
+        queryParams.set('sort_by', sortBy);
+        queryParams.set('sort_order', sortOrder);
+        if (searchQuery) queryParams.set('search', searchQuery);
+        if (departmentFilter !== 'all') queryParams.set('department_id', departmentFilter);
+
+        const response = await fetchClient(
+          `/playbooks/${playbookSlug}/budget/allocations?${queryParams.toString()}`,
+          { authRequired: true }
+        );
+        if (!response.ok) {
+          throw new Error('Failed to fetch budget data for export');
+        }
+
+        const apiResponse = await response.json();
+        const pageAllocations = Array.isArray(apiResponse.data)
+          ? apiResponse.data
+          : apiResponse.data?.allocations || [];
+        allocations.push(...pageAllocations);
+
+        const totalPages = apiResponse.meta?.pagination?.total_pages ?? 1;
+        hasMore = page < totalPages && pageAllocations.length === PAGE_SIZE;
+        page += 1;
+      }
+
+      const dataToExport: MergedBudgetData[] = allocations.map((allocation: any) => {
+        const isProject = !!allocation.project_no;
+        return {
+          id: allocation.id,
+          type: isProject ? 'project' : 'department',
+          project_no: allocation.project_no,
+          project_name: allocation.project_name,
+          department_id: allocation.department_id,
+          department_name: allocation.department_name,
+          total_budget: allocation.total_budget || 0,
+          total_allocated: allocation.total_allocated || 0,
+          total_reserved: allocation.total_reserved || 0,
+          total_available: allocation.total_available || 0,
+          total_budget_display: allocation.total_budget_display || '₹0',
+          total_allocated_display: allocation.total_allocated_display || '₹0',
+          total_reserved_display: allocation.total_reserved_display || '₹0',
+          total_available_display: allocation.total_available_display || '₹0',
+          years: allocation.years || {},
+        } as MergedBudgetData;
+      });
+
+      if (dataToExport.length === 0) {
         toast.error('No data to export', { id: toastId });
         return;
       }
@@ -102,7 +170,7 @@ export function BudgetAllocationsView() {
       const allColumnKeys = [...baseKeys, ...yearKeys];
 
       // Build data rows
-      const dataRows = budgetData.map((row) => {
+      const dataRows = dataToExport.map((row) => {
         return allColumnKeys.map((colKey) => {
           // Handle year columns
           if (colKey.startsWith('fy')) {
@@ -154,7 +222,7 @@ export function BudgetAllocationsView() {
 
       toast.success('Export successful!', {
         id: toastId,
-        description: `Exported ${budgetData.length} records to Excel`,
+        description: `Exported ${dataToExport.length} records to Excel`,
       });
     } catch (error) {
       console.error('Export error:', error);

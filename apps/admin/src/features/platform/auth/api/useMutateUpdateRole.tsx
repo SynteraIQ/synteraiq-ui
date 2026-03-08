@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { UpdateRoleResponse } from '@synteraiq/compliance-iq';
 import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import { parseItemResponse } from '@/src/features/platform/common/utils/api-response-parser';
@@ -29,8 +30,8 @@ export const useMutateUpdateRole = () => {
             return parseItemResponse<UpdateRoleResponse>(result);
         },
         onSuccess: () => {
-            // Invalidate roles query to refetch the list
             queryClient.invalidateQueries({ queryKey: ['roles'] });
+            toast.success('Role updated successfully');
         },
     });
 };

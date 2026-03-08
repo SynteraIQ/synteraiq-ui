@@ -101,19 +101,20 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
     return Object.keys(statsData.by_entity_type).sort();
   }, [statsData]);
 
-  // Extract unique users from stats data for dropdown
+  // Extract unique users from stats recent_events (unfiltered) - NOT from displayedEvents,
+  // so dropdown options stay visible when filtering by "System" (displayedEvents would only
+  // contain system events with no actor_id, making uniqueUsers empty)
   const uniqueUsers = useMemo(() => {
-    // Stats API returns active_users as array of user IDs
-    // For proper display names, we'd need a separate user lookup
-    // For now, extract from displayed events as a fallback
+    const events = (statsData as { recent_events?: AuditEvent[] } | undefined)?.recent_events ?? [];
     const users = new Map<string, string>();
-    displayedEvents.forEach((e: AuditEvent) => {
-      if (e.actor_id && e.actor_display) {
-        users.set(e.actor_id, e.actor_display);
+    events.forEach((e: AuditEvent) => {
+      if (e.actor_id) {
+        const display = e.actor_display || 'User';
+        users.set(e.actor_id, display);
       }
     });
     return Array.from(users.entries()).map(([id, name]) => ({ id, name }));
-  }, [displayedEvents]);
+  }, [statsData]);
 
   // Get event type badge variant with light, vibrant colors
   const getEventTypeBadge = (eventType: string) => {
@@ -433,16 +434,16 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
         </div>
       ) : (
         <div className="space-y-3">
-          {/* Events List */}
-          <div className="border border-border/40 rounded-lg overflow-hidden">
-            <table className="w-full table-fixed">
+          {/* Events List - overflow-x-auto ensures Actions column stays visible at 100% zoom */}
+          <div className="border border-border/40 rounded-lg overflow-x-auto">
+            <table className="w-full min-w-[600px]">
               <colgroup>
-                <col className="w-[30%]" />{/* Name */}
-                <col className="w-[15%]" />{/* Action */}
-                <col className="w-[14%]" />{/* Type */}
-                <col className="w-[18%]" />{/* User */}
-                <col className="w-[20%]" />{/* Time */}
-                <col className="w-[3%]" />{/* Actions */}
+                <col style={{ width: '28%' }} />{/* Name */}
+                <col style={{ width: '14%' }} />{/* Action */}
+                <col style={{ width: '14%' }} />{/* Type */}
+                <col style={{ width: '17%' }} />{/* User */}
+                <col style={{ width: '17%' }} />{/* Time */}
+                <col style={{ minWidth: '4rem', width: '4rem' }} />{/* Actions - fixed min so icon stays visible */}
               </colgroup>
               <thead className="bg-muted/30 border-b border-border/40">
                 <tr>
@@ -451,7 +452,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Type</th>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">User</th>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Time</th>
-                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Actions</th>
+                  <th className="text-left px-3 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide whitespace-nowrap w-[4rem] min-w-[4rem]">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -486,7 +487,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
                         {columns[4]?.render?.(event)}
                       </div>
                     </td>
-                    <td className="px-0 py-2">
+                    <td className="px-3 py-2 w-[4rem] min-w-[4rem] whitespace-nowrap">
                       <div className="flex items-center gap-1">
                         <Button
                           variant="ghost"

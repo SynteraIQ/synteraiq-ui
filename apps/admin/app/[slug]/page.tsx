@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { IQPanelWrapper } from '@/src/features/platform/chat/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { AccountIQLanding } from './views/AccountIQLanding';
@@ -10,24 +10,28 @@ import { useAccountPlaybooks } from '@/src/features/platform/playbooks/hooks/use
 import type { Playbook } from '@/src/features/platform/playbooks/hooks/usePlaybooks';
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
 
+/** Only redirect to first playbook when user explicitly landed from root or login (landing=1). */
+const LANDING_PARAM = 'landing';
+
 export default function AccountPage() {
     const { slug } = useRequiredSlug();
     const router = useRouter();
+    const searchParams = useSearchParams();
     const { user } = useAuth();
 
     // Get account playbooks to check if we should redirect to first assistant
     const { playbooks, loading } = useAccountPlaybooks(user?.account_id);
 
-    // Redirect to first assistant if available
+    // Redirect to first assistant only when coming from root or login (prevents redirect when navigating from Users etc.)
     useEffect(() => {
+        if (searchParams.get(LANDING_PARAM) !== '1') return;
         if (!loading && playbooks && playbooks.length > 0) {
-            // Get first standard product playbook
             const firstAssistant = playbooks.find((pb: Playbook) => pb.playbook_type === 'standard_product');
             if (firstAssistant) {
                 router.replace(`/${slug}/playbooks/${firstAssistant.slug}`);
             }
         }
-    }, [loading, playbooks, slug, router]);
+    }, [loading, playbooks, slug, router, searchParams]);
 
     const views: IQPanelViewType[] = [
         {

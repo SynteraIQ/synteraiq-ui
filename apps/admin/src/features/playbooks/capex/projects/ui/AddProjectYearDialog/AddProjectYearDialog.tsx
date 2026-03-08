@@ -18,12 +18,22 @@ import {
 } from '@synteraiq/design-system';
 import { useAddProjectYear } from '../../api/useAddProjectYear';
 
+export interface AddProjectYearResult {
+  fiscal_year: number;
+  planned: number;
+  approved?: number;
+  actuals_till_date?: number;
+  estimate?: number;
+  likely?: number;
+}
+
 interface AddProjectYearDialogProps {
   isOpen: boolean;
   onClose: () => void;
   projectId: string;
   existingYears?: number[]; // List of existing fiscal years to prevent duplicates
-  onSuccess?: () => void;
+  /** Called when year is added; optional newYear payload for callers that need to update local state */
+  onSuccess?: (newYear?: AddProjectYearResult) => void;
   /** Current fiscal year from backend metadata (single source of truth) */
   currentFiscalYear: number;
 }
@@ -60,6 +70,9 @@ export const AddProjectYearDialog = ({
 
     if (planned < 0) {
       newErrors.planned = 'Planned amount must be >= 0';
+    }
+    if (!Number.isInteger(planned)) {
+      newErrors.planned = 'Planned must be a whole number';
     }
 
     if (approved < 0) {
@@ -100,8 +113,16 @@ export const AddProjectYearDialog = ({
         },
       });
 
+      const newYear: AddProjectYearResult = {
+        fiscal_year: fiscalYear,
+        planned,
+        approved,
+        actuals_till_date: actualsTillDate,
+        estimate,
+        likely,
+      };
       handleClose();
-      onSuccess?.();
+      onSuccess?.(newYear);
     } catch (error) {
       console.error('Failed to add project year:', error);
     }
@@ -160,9 +181,10 @@ export const AddProjectYearDialog = ({
             <Input
               id="planned"
               type="number"
-              value={planned || ''}
+              step={1}
+              value={planned === 0 ? '' : planned}
               onChange={(e) => {
-                const value = parseFloat(e.target.value) || 0;
+                const value = Math.floor(Number(e.target.value)) || 0;
                 setPlanned(value);
                 if (errors.planned) {
                   setErrors(prev => {
@@ -172,10 +194,8 @@ export const AddProjectYearDialog = ({
                   });
                 }
               }}
-              placeholder="0"
-              className="h-9 text-sm"
+              className="h-9 text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:m-0"
               min={0}
-              step="0.01"
             />
             {errors.planned && (
               <p className="text-[11px] text-destructive mt-1">{errors.planned}</p>

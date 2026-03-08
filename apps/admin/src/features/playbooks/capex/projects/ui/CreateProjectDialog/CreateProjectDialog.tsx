@@ -6,7 +6,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -19,7 +19,7 @@ import {
   Select,
   AsyncSelect,
   Label,
-  Checkbox,
+  RadioGroupField,
   ScrollArea,
 } from '@synteraiq/design-system';
 import { useCreateAOPProject } from '../../api/useCreateAOPProject';
@@ -74,6 +74,8 @@ export const CreateProjectDialog = ({
   ]);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const yearListScrollRef = useRef<HTMLDivElement>(null);
+  const prevYearsLengthRef = useRef(years.length);
 
   // When Unbudgeted, keep current fiscal year planned = 0
   useEffect(() => {
@@ -85,6 +87,17 @@ export const CreateProjectDialog = ({
       );
     }
   }, [budgetType, currentFiscalYear]);
+
+  // Scroll year list to bottom when a new year is added (not on initial load)
+  useEffect(() => {
+    if (years.length === prevYearsLengthRef.current + 1) {
+      requestAnimationFrame(() => {
+        const el = yearListScrollRef.current;
+        if (el) el.scrollTop = el.scrollHeight;
+      });
+    }
+    prevYearsLengthRef.current = years.length;
+  }, [years.length]);
 
   const handleDepartmentChange = (value: string, option?: SelectOption) => {
     setDepartmentId(value);
@@ -137,6 +150,9 @@ export const CreateProjectDialog = ({
       }
       if (year.planned < 0) {
         newErrors[`year_${index}_planned`] = 'Planned amount must be >= 0';
+      }
+      if (!Number.isInteger(year.planned)) {
+        newErrors[`year_${index}_planned`] = 'Planned must be a whole number';
       }
     });
 
@@ -261,16 +277,6 @@ export const CreateProjectDialog = ({
                   />
                   {errors.department_id && <p className="text-xs text-destructive">{errors.department_id}</p>}
                 </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="location" className="text-sm font-medium">Location</Label>
-                  <Input
-                    id="location"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    placeholder="Enter project location"
-                    className="h-9 text-sm"
-                  />
-                </div>
               </div>
             </section>
 
@@ -278,16 +284,16 @@ export const CreateProjectDialog = ({
             <section className="space-y-3">
               <p className="text-xs font-medium text-muted-foreground">Budget</p>
               <div className="space-y-1.5">
-                <Label htmlFor="budget_type" className="text-sm font-medium">Budget type</Label>
-                <Select
-                  id="budget_type"
+                <RadioGroupField
+                  name="budget_type"
                   value={budgetType}
                   onValueChange={(v) => setBudgetType(v as 'budgeted' | 'unbudgeted')}
                   options={[
                     { value: 'budgeted', label: 'Budgeted' },
                     { value: 'unbudgeted', label: 'Unbudgeted' },
                   ]}
-                  className="h-9 text-sm w-full max-w-[200px]"
+                  label="Budget type"
+                  direction="horizontal"
                 />
                 {budgetType === 'unbudgeted' && (
                   <p className="text-xs text-muted-foreground mt-1">
@@ -303,7 +309,7 @@ export const CreateProjectDialog = ({
                   </Button>
                 </div>
                 {errors.years && <p className="text-xs text-destructive">{errors.years}</p>}
-                <div className="space-y-2 max-h-[200px] overflow-y-auto rounded border p-2 bg-muted/30">
+                <div ref={yearListScrollRef} className="space-y-2 max-h-[200px] overflow-y-auto rounded border p-2 bg-muted/30">
                   {years.map((year, index) => (
                     <div key={index} className="p-3 rounded border bg-background space-y-2">
                     <div className="flex items-center justify-between mb-2">
@@ -347,12 +353,11 @@ export const CreateProjectDialog = ({
                         <Input
                           id={`year_${index}_planned`}
                           type="number"
-                          value={year.planned ?? ''}
-                          onChange={(e) => updateYear(index, 'planned', parseFloat(e.target.value) || 0)}
-                          placeholder="0"
-                          className="h-9 text-sm"
+                          step={1}
+                          value={year.planned === 0 ? '' : year.planned}
+                          onChange={(e) => updateYear(index, 'planned', Math.floor(Number(e.target.value)) || 0)}
+                          className="h-9 text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:m-0"
                           min={0}
-                          step="0.01"
                           disabled={budgetType === 'unbudgeted' && year.fiscal_year === currentFiscalYear}
                         />
                         {errors[`year_${index}_planned`] && (
@@ -439,53 +444,6 @@ export const CreateProjectDialog = ({
                   ]}
                   className="h-9 text-sm w-full max-w-[180px]"
                 />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <Label htmlFor="wbs_number" className="text-sm font-medium">WBS Number</Label>
-                  <Input
-                    id="wbs_number"
-                    value={wbsNumber}
-                    onChange={(e) => setWbsNumber(e.target.value)}
-                    placeholder="Enter WBS number"
-                    className="h-9 text-sm"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="currency" className="text-sm font-medium">Currency</Label>
-                  <Select
-                    value={currency}
-                    onValueChange={setCurrency}
-                    options={[
-                      { value: 'INR', label: 'INR (₹)' },
-                      { value: 'USD', label: 'USD ($)' },
-                      { value: 'EUR', label: 'EUR (€)' },
-                    ]}
-                    className="h-9 text-sm"
-                  />
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-6 pt-1">
-                <div className="flex items-center gap-2">
-                  <Checkbox
-                    id="io_wbs_issued"
-                    checked={ioWbsIssued}
-                    onCheckedChange={(checked) => setIoWbsIssued(checked === true)}
-                  />
-                  <Label htmlFor="io_wbs_issued" className="text-sm font-normal cursor-pointer">
-                    IO/WBS Issued
-                  </Label>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Checkbox
-                    id="covered_in_mytp"
-                    checked={coveredInMytp}
-                    onCheckedChange={(checked) => setCoveredInMytp(checked === true)}
-                  />
-                  <Label htmlFor="covered_in_mytp" className="text-sm font-normal cursor-pointer">
-                    Covered in MYTP
-                  </Label>
-                </div>
               </div>
               <div className="space-y-1.5 max-w-[200px]">
                 <Label htmlFor="project_cost" className="text-sm font-medium">Project Cost</Label>

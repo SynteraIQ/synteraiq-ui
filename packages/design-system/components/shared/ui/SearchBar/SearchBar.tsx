@@ -37,10 +37,12 @@ export const SearchBar = React.forwardRef<HTMLInputElement, SearchBarProps>(
           ref={ref}
           type="text"
           placeholder={placeholder}
-          value={value}
+          value={value ?? ''}
           onChange={(e) => onChange(e.target.value)}
           className={cn('pl-10 h-9', inputClassName)}
           autoFocus={autoFocus}
+          readOnly={false}
+          autoComplete="off"
         />
         {showClearButton && value && (
           <button

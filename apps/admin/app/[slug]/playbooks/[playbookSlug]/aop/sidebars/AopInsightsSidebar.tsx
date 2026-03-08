@@ -11,7 +11,6 @@ import {
   Activity,
   AlertCircle,
   CheckCircle,
-  Upload,
   FileText
 } from 'lucide-react';
 import { useAopIQ } from '@/src/features/playbooks/capex/providers/AopIQContext';
@@ -50,7 +49,6 @@ export function AopInsightsSidebar() {
         <div className={linearTokens.sidebar.metricCard.base}>
           <div className={linearTokens.sidebar.metricCard.header}>
             <span className={linearTokens.sidebar.metricCard.label}>Total Uploads</span>
-            <Upload className={linearTokens.sidebar.metricCard.icon} />
           </div>
           <p className={linearTokens.sidebar.metricCard.value}>{totalUploads}</p>
         </div>

@@ -89,10 +89,8 @@ const CreateRoleViewComponent = ({ accountSlug }: CreateRoleViewProps) => {
                     ...formData,
                     description: formData.description || ''
                 };
-                const result = await mutateUpdateRole.mutateAsync({ roleId: editRoleId, data: roleData });
-                console.log('Update result', result);
-
-                toast.success('Role updated successfully');
+                await mutateUpdateRole.mutateAsync({ roleId: editRoleId, data: roleData });
+                // Success toast shown by useMutateUpdateRole onSuccess
                 updateActiveView('roles-list');
             } else {
                 // Ensure description is always a string for the API
@@ -100,10 +98,8 @@ const CreateRoleViewComponent = ({ accountSlug }: CreateRoleViewProps) => {
                     ...formData,
                     description: formData.description || ''
                 };
-                const result = await mutateCreateRole.mutateAsync(roleData);
-                console.log('result', result);
-
-                toast.success(isDuplicateMode ? 'Role duplicated successfully' : 'Role created successfully');
+                await mutateCreateRole.mutateAsync(roleData);
+                // Success toast shown by useMutateCreateRole onSuccess
                 updateActiveView('roles-list');
             }
         } catch (error: any) {

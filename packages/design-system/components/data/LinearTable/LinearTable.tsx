@@ -110,9 +110,9 @@ export function LinearTable<T>({
       {/* Toolbar: Search + Header Actions */}
       {(showSearch || headerActions) && (
         <div className="flex items-center gap-3 mb-3">
-          {showSearch && (
+          {showSearch && onSearchChange && (
             <SearchBar
-              value={searchValue}
+              value={searchValue ?? ''}
               onChange={onSearchChange}
               placeholder={searchPlaceholder}
             />
@@ -125,9 +125,9 @@ export function LinearTable<T>({
         </div>
       )}
 
-      {/* Table */}
-      <div className="border border-border/40 rounded-lg overflow-hidden">
-        <table className="w-full">
+      {/* Table - overflow-x-auto so Actions column stays visible when many columns */}
+      <div className="border border-border/40 rounded-lg overflow-x-auto">
+        <table className="w-full min-w-max">
           <thead className="bg-muted/30 border-b border-border/40 sticky top-0">
             <tr>
               {columns.map((column) => {
@@ -188,8 +188,10 @@ export function LinearTable<T>({
                 <React.Fragment key={itemId}>
                   <tr
                     onClick={() => onRowClick?.(item)}
-                    className={`border-b border-border/20 hover:bg-muted/30 transition-colors ${
-                      isSelected ? 'bg-muted/50' : ''
+                    className={`border-b border-border/20 border-l-4 transition-colors ${
+                      isSelected
+                        ? 'bg-primary/5 border-l-primary'
+                        : 'border-l-transparent hover:bg-muted/30'
                     } ${onRowClick ? 'cursor-pointer' : ''}`}
                   >
                     {columns.map((column) => {

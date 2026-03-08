@@ -45,14 +45,13 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
 import { useFetchUsers } from '@/src/features/platform/users/api/use-fetch-users';
-import { PERMISSIONS, User, UserQueryParams, Role, AddUserDialog, InviteUserDialog, EditUserDialog, type AddUserFormData, type InviteUserDialogData, type EditUserFormData } from '@synteraiq/compliance-iq';
+import { PERMISSIONS, User, UserQueryParams, Role, AddUserDialog, EditUserDialog, type AddUserFormData, type EditUserFormData } from '@synteraiq/compliance-iq';
 import { exportWithPermissions } from '@/src/features/platform/compliance/hoc/export-with-permissions';
 import { tokens } from '@/src/features/platform/common/styles/tokens';
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
 import { toast } from 'sonner';
 import { useFetchRoles } from '@/src/features/platform/auth/api/useFetchRoles';
 import { useMutateCreateUser } from '@/src/features/platform/users/api/use-mutate-create-user';
-import { useMutateInviteUser } from '@/src/features/platform/users/api/useMutateInviteUser';
 import { useMutateUpdateUser } from '@/src/features/platform/users/api/use-mutate-update-user';
 import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import { cn } from '@synteraiq/design-system/utils';
@@ -89,7 +88,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         setCurrentPage(1); // Reset to first page when changing page size
     }, []);
     const [showAddUserDialog, setShowAddUserDialog] = useState(false);
-    const [showInviteUserDialog, setShowInviteUserDialog] = useState(false);
     const [showEditUserDialog, setShowEditUserDialog] = useState(false);
     const [selectedUser, setSelectedUser] = useState<User | null>(null);
     const [userBusinessRoles, setUserBusinessRoles] = useState<Record<string, any[]>>({});
@@ -101,7 +99,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     const { data: rolesResponse } = useFetchRoles();
     const roles = Array.isArray(rolesResponse?.items) ? rolesResponse.items : [];
     const mutateCreateUser = useMutateCreateUser();
-    const mutateInviteUser = useMutateInviteUser();
     const mutateUpdateUser = useMutateUpdateUser();
 
     // Build query parameters
@@ -220,10 +217,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         toast.error('Delete user feature coming soon');
     };
 
-    const handleInviteUser = () => {
-        setShowInviteUserDialog(true);
-    };
-
     const handleAddUser = () => {
         setShowAddUserDialog(true);
     };
@@ -245,33 +238,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         } catch (error: any) {
             console.error('Failed to create user:', error);
             toast.error("Failed to create user", {
-                description: error?.message || "An unexpected error occurred"
-            });
-        }
-    };
-    
-    const handleInviteUserSubmit = async (formData: InviteUserDialogData) => {
-        try {
-            // Convert to API format (expects role name, not IDs)
-            const roleNames = formData.role_ids
-                .map((id: string) => roles.find(r => r.id === id)?.name)
-                .filter(Boolean) as string[];
-            
-            const inviteData: any = {
-                email: formData.email,
-                first_name: formData.first_name,
-                last_name: formData.last_name,
-                role: roleNames[0] // API expects single role name
-                // workspace_ids and department_id removed - users are at account level only
-            };
-            
-            await mutateInviteUser.mutateAsync(inviteData);
-            toast.success("Invitation sent successfully");
-            setShowInviteUserDialog(false);
-            refetch();
-        } catch (error: any) {
-            console.error('Failed to invite user:', error);
-            toast.error("Failed to send invitation", {
                 description: error?.message || "An unexpected error occurred"
             });
         }
@@ -539,15 +505,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                                 variant="outline"
                                 size="sm"
                                 className="w-full justify-start text-xs h-8 border-border/20 rounded-lg hover:bg-muted/40"
-                                onClick={handleInviteUser}
-                            >
-                                <Mail className="h-3 w-3 mr-2" />
-                                Invite User
-                            </Button>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                className="w-full justify-start text-xs h-8 border-border/20 rounded-lg hover:bg-muted/40"
                                 onClick={handleAddUser}
                             >
                                 <UserPlus className="h-3 w-3 mr-2" />
@@ -588,7 +545,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                             Retry
                         </Button>
                     </Card>
-                ) : users.length === 0 ? (
+                ) : users.length === 0 && !searchQuery.trim() ? (
                     <Card className="p-10 text-center border-border/20 rounded-lg">
                         <Users className="h-10 w-10 text-muted-foreground/40 mx-auto mb-3" />
                         <h3 className="text-base font-semibold mb-1.5">No users yet</h3>
@@ -599,9 +556,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                             <div className="flex gap-2 justify-center">
                                 <AddButton onClick={handleAddUser} size="sm">
                                     Add User
-                                </AddButton>
-                                <AddButton onClick={handleInviteUser} variant="outline" size="sm">
-                                    Invite User
                                 </AddButton>
                             </div>
                         )}
@@ -632,26 +586,15 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                         } : undefined}
                         // Action buttons in header
                         headerActions={hasPermissions(PERMISSIONS.USER.CREATE) && (
-                            <>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={handleInviteUser}
-                                    className="h-9 px-3 text-xs"
-                                >
-                                    <Mail className="h-3.5 w-3.5 mr-1.5" />
-                                    Invite User
-                                </Button>
-                                <Button
-                                    variant="default"
-                                    size="sm"
-                                    onClick={handleAddUser}
-                                    className="h-9 px-3 text-xs"
-                                >
-                                    <UserPlus className="h-3.5 w-3.5 mr-1.5" />
-                                    Add User
-                                </Button>
-                            </>
+                            <Button
+                                variant="default"
+                                size="sm"
+                                onClick={handleAddUser}
+                                className="h-9 px-3 text-xs"
+                            >
+                                <UserPlus className="h-3.5 w-3.5 mr-1.5" />
+                                Add User
+                            </Button>
                         )}
                     />
                 )}
@@ -668,18 +611,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                 isLoading={mutateCreateUser.isPending}
             />
 
-            {/* Invite User Dialog */}
-            <InviteUserDialog
-                open={showInviteUserDialog}
-                onOpenChange={(open) => {
-                    setShowInviteUserDialog(open);
-                    // No cleanup needed - no selected item
-                }}
-                onSubmit={handleInviteUserSubmit}
-                roles={roles}
-                isLoading={mutateInviteUser.isPending}
-            />
-            
             {/* Edit User Dialog */}
             {showEditUserDialog && (
                 <>

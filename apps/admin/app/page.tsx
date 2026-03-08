@@ -15,9 +15,9 @@ export default function HomePage() {
       accountSlug = user.account_slug;
     }
 
-    // Redirect to account-specific dashboard or default
+    // Redirect to account-specific dashboard or default (landing=1 so account page redirects to first playbook)
     if (accountSlug) {
-      router.replace(`/${accountSlug}`);
+      router.replace(`/${accountSlug}?landing=1`);
     } else {
       // Fallback to auth if no slug
       router.replace('/auth/signin');

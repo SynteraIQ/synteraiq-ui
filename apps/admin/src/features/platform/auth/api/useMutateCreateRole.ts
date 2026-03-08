@@ -1,12 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchClient } from '@/src/features/platform/common/utils/api-client';
+import { parseItemResponse } from '@/src/features/platform/common/utils/api-response-parser';
 import { toast } from 'sonner';
 import type { RoleFormData } from '@synteraiq/compliance-iq/src/ui/roles/RoleForm';
 
 interface CreateRoleResponse {
     id: string;
     name: string;
-    display_name: string;
+    display_name?: string;
     description?: string;
     created_at: string;
 }
@@ -26,12 +27,13 @@ export function useMutateCreateRole() {
                 throw new Error(errorData?.message || 'Failed to create role');
             }
 
-            return response.json();
+            const result = await response.json();
+            return parseItemResponse<CreateRoleResponse>(result);
         },
         onSuccess: (data) => {
-            // Invalidate roles query to refresh the list
             queryClient.invalidateQueries({ queryKey: ['roles'] });
-            toast.success(`Role "${data.display_name}" created successfully`);
+            const name = data?.display_name ?? data?.name ?? 'Role';
+            toast.success(`Role "${name}" created successfully`);
         },
         onError: (error) => {
             toast.error(error.message || 'Failed to create role');

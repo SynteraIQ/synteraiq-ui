@@ -18,6 +18,7 @@ import { EditBusinessRoleDialog } from '@/src/features/platform/business-roles/u
 import { AssignUsersDialog } from '@/src/features/platform/business-roles/ui/AssignUsersDialog/AssignUsersDialog';
 import type { BusinessRole } from '@/src/features/platform/business-roles/model/types';
 import { useDialogState, useDialogToggle } from '@/src/features/platform/common/hooks/useDialogState';
+import { useSearchWithDebounce } from '@/src/features/platform/common/hooks/useSearchWithDebounce';
 import { toast } from 'sonner';
 import { exportWithPermissions } from '@/src/features/platform/compliance/hoc/export-with-permissions';
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
@@ -32,7 +33,10 @@ export const BusinessRolesIQViewComponent = () => {
   // Pagination and search state
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [searchQuery, setSearchQuery] = useState('');
+  const search = useSearchWithDebounce({
+    debounceMs: 300,
+    onSearchChange: () => setCurrentPage(1),
+  });
 
   // Dialog state management with auto-cleanup
   const createDialog = useDialogToggle();
@@ -40,11 +44,14 @@ export const BusinessRolesIQViewComponent = () => {
   const assignDialog = useDialogState<BusinessRole>();
   const deleteDialog = useDialogState<BusinessRole>();
 
-  // Fetch business roles with pagination and search
+  // Single open action menu (close previous when opening another row's menu)
+  const [openActionsRoleId, setOpenActionsRoleId] = useState<string | null>(null);
+
+  // Fetch business roles with pagination and debounced search
   const { data: rolesResponse, isLoading, error, refetch } = useFetchBusinessRoles({
     page: currentPage,
     page_size: pageSize,
-    search: searchQuery || undefined
+    search: search.debouncedSearchQuery || undefined
   });
   const businessRoles = rolesResponse?.items || [];
   const pagination = rolesResponse ? {
@@ -207,12 +214,9 @@ export const BusinessRolesIQViewComponent = () => {
           data={businessRoles}
           columns={columns}
           itemName="business roles"
-          // Built-in search
-          searchValue={searchQuery}
-          onSearchChange={(value) => {
-            setSearchQuery(value);
-            setCurrentPage(1);
-          }}
+          // Built-in search (debounced for API)
+          searchValue={search.searchQuery}
+          onSearchChange={search.setSearchQuery}
           searchPlaceholder="Search by name, code..."
           // Built-in pagination
           pagination={pagination ? {
@@ -253,8 +257,11 @@ export const BusinessRolesIQViewComponent = () => {
                 Users
               </Button>
 
-              {/* Secondary: Edit/Delete */}
-              <DropdownMenu>
+              {/* Secondary: Edit/Delete - controlled so only one menu is open at a time */}
+              <DropdownMenu
+                open={openActionsRoleId === role.id}
+                onOpenChange={(open) => setOpenActionsRoleId(open ? role.id : null)}
+              >
                 <DropdownMenuTrigger asChild>
                   <Button
                     variant="ghost"
@@ -270,6 +277,7 @@ export const BusinessRolesIQViewComponent = () => {
                     <DropdownMenuItem
                       onClick={(e) => {
                         e.stopPropagation();
+                        setOpenActionsRoleId(null);
                         editDialog.handleOpen(role);
                       }}
                       className="text-xs cursor-pointer"
@@ -283,6 +291,7 @@ export const BusinessRolesIQViewComponent = () => {
                     <DropdownMenuItem
                       onClick={(e) => {
                         e.stopPropagation();
+                        setOpenActionsRoleId(null);
                         deleteDialog.handleOpen(role);
                       }}
                       className="text-xs cursor-pointer text-destructive focus:text-destructive"

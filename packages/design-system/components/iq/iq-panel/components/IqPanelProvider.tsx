@@ -356,19 +356,18 @@ function IQPanelProviderInner({
     }
   };
 
-  // Set the first view as active when the views are loaded
+  // Set the first view as active when the views are loaded, or when views change (e.g. route change) and current view is no longer valid
   useEffect(() => {
-    if (activeViewId === undefined && views.length > 0) {
-      // Initialize with the first view
-      const firstViewId = views[0].id;
+    if (views.length === 0) return;
+    const firstViewId = views[0].id;
+    const currentViewValid = activeViewId !== undefined && views.some((v) => v.id === activeViewId);
+    if (activeViewId === undefined || !currentViewValid) {
       setActiveViewId(firstViewId);
       setViewProps({});
-
-      // Initialize history with the first view
       setViewHistory([{ viewId: firstViewId, props: {} }]);
       setHistoryIndex(0);
     }
-  }, [views]);
+  }, [views, activeViewId]);
 
   // Handle sidebar visibility when entering/leaving chat mode
   useEffect(() => {

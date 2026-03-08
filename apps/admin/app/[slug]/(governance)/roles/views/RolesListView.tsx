@@ -23,6 +23,7 @@ import {
 } from '@synteraiq/compliance-iq';
 
 import { AssignUsersDialog } from '@/src/features/platform/auth/ui/AssignUsersDialog';
+import { ViewRolePermissionsDialog } from './ViewRolePermissionsDialog';
 
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
 import { tokens } from '@/src/features/platform/common/styles/tokens';
@@ -32,6 +33,7 @@ import { useMutateUpdateRole } from '@/src/features/platform/auth/api/useMutateU
 import { useMutateDeleteRole } from '@/src/features/platform/compliance/api/useMutateDeleteRole';
 import { useFetchRoles } from '@/src/features/platform/auth/api/useFetchRoles';
 import { usePermissionCatalog } from '@/src/features/platform/permissions/hooks/use-permission-catalog';
+import { useSearchWithDebounce } from '@/src/features/platform/common/hooks/useSearchWithDebounce';
 import type { DynamicPermissionGroup } from '@synteraiq/compliance-iq';
 import { exportWithPermissions } from '@/src/features/platform/compliance/hoc/export-with-permissions';
 
@@ -53,21 +55,26 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
   // Pagination and search state
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [searchQuery, setSearchQuery] = useState('');
+  const search = useSearchWithDebounce({
+    debounceMs: 300,
+    onSearchChange: () => setCurrentPage(1),
+  });
 
   // Dialog states
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isAssignUsersDialogOpen, setIsAssignUsersDialogOpen] = useState(false);
+  const [isViewPermissionsOpen, setIsViewPermissionsOpen] = useState(false);
+  const [roleToViewPermissions, setRoleToViewPermissions] = useState<Role | null>(null);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
 
 
-  // Fetch roles data with pagination and search
+  // Fetch roles data with pagination and debounced search
   const { data: rolesResponse, isLoading, refetch } = useFetchRoles({
     page: currentPage,
     page_size: pageSize,
-    search: searchQuery || undefined
+    search: search.debouncedSearchQuery || undefined
   });
   const roles = rolesResponse?.items || [];
   const pagination = rolesResponse ? {
@@ -123,6 +130,11 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
     setIsEditDialogOpen(true);
   };
 
+  const handleViewPermissions = (role: Role) => {
+    setRoleToViewPermissions(role);
+    setIsViewPermissionsOpen(true);
+  };
+
   // ✅ Central cleanup handler for Edit Dialog
   const handleEditDialogClose = (open: boolean) => {
     setIsEditDialogOpen(open);
@@ -144,7 +156,7 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
   const handleCreateSubmit = async (formData: RoleFormData) => {
     try {
       await mutateCreateRole.mutateAsync(formData);
-      toast.success('Role created successfully');
+      // Success toast shown by useMutateCreateRole onSuccess
       setIsCreateDialogOpen(false);
       refetch();
     } catch (error: any) {
@@ -169,7 +181,7 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
           is_system_role: formData.is_system_role
         }
       });
-      toast.success('Role updated successfully');
+      // Success toast shown by useMutateUpdateRole onSuccess
       handleEditDialogClose(false);  // Use cleanup handler
       refetch();
     } catch (error: any) {
@@ -204,17 +216,16 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
 
     return (
       <div className="flex items-center gap-1">
-        {/* Primary Action: Manage Permissions - Always Visible */}
+        {/* Primary Action: View Permissions (read-only) */}
         <Button
           variant="ghost"
           size="sm"
           onClick={(e) => {
             e.stopPropagation();
-            handleEditRole(role);
+            handleViewPermissions(role);
           }}
-          disabled={userHasThisRole}
           className="h-7 px-2.5 text-xs font-medium text-purple-600 hover:bg-purple-50 hover:text-purple-700 dark:text-purple-400 dark:hover:bg-purple-950/50 dark:hover:text-purple-300"
-          title={userHasThisRole ? "Cannot edit your own role's permissions" : "Manage Permissions"}
+          title="View role permissions"
         >
           <div className="relative mr-1.5">
             <Key className="h-3.5 w-3.5" />
@@ -277,7 +288,7 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
         </DropdownMenu>
       </div>
     );
-  }, [hasPermissions, handleEditRole, handleDeleteRole, currentUser]);
+  }, [hasPermissions, handleEditRole, handleViewPermissions, handleDeleteRole, currentUser]);
 
   // Table columns for LinearTable
   const columns: LinearTableColumn<Role>[] = useMemo(() => [
@@ -422,7 +433,7 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
               <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary mx-auto mb-4"></div>
               <p className="text-sm text-muted-foreground">Loading roles...</p>
             </Card>
-          ) : roles.length === 0 ? (
+          ) : roles.length === 0 && !search.searchQuery.trim() ? (
             <Card className="p-16 text-center">
               <Shield className="h-16 w-16 text-muted-foreground mx-auto mb-4 opacity-40" />
               <h3 className="text-lg font-semibold mb-2">No roles yet</h3>
@@ -443,12 +454,9 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
               onRowClick={setSelectedRole}
               selectedItem={selectedRole}
               getItemId={(role) => role.id}
-              // Built-in search
-              searchValue={searchQuery}
-              onSearchChange={(value) => {
-                setSearchQuery(value);
-                setCurrentPage(1);
-              }}
+              // Built-in search (debounced for API)
+              searchValue={search.searchQuery}
+              onSearchChange={search.setSearchQuery}
               searchPlaceholder="Search by name, description..."
               // Built-in pagination
               pagination={pagination ? {
@@ -494,6 +502,16 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
         isLoading={mutateCreateRole.isPending}
         dynamicPermissions={dynamicPermissions}
         isLoadingPermissions={isLoadingPermissions}
+      />
+
+      {/* View Permissions Dialog (read-only) */}
+      <ViewRolePermissionsDialog
+        open={isViewPermissionsOpen}
+        onOpenChange={(open) => {
+          setIsViewPermissionsOpen(open);
+          if (!open) setRoleToViewPermissions(null);
+        }}
+        role={roleToViewPermissions}
       />
 
       {/* Edit Role Dialog */}

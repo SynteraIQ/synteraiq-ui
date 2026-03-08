@@ -6,7 +6,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -18,9 +18,10 @@ import {
   Textarea,
   Select,
   Label,
-  Checkbox,
+  ScrollArea,
 } from '@synteraiq/design-system';
 import { useUpdateAOPProject } from '../../api/useUpdateAOPProject';
+import { AddProjectYearDialog } from '../AddProjectYearDialog/AddProjectYearDialog';
 import type { AopProject } from '../../model/types';
 
 interface ProjectYear {
@@ -66,8 +67,11 @@ export const UpdateProjectDialog = ({
   const [projectCost, setProjectCost] = useState<number | undefined>();
   const [currency, setCurrency] = useState('INR');
   const [years, setYears] = useState<ProjectYear[]>([]);
+  const [addYearDialogOpen, setAddYearDialogOpen] = useState(false);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const yearListScrollRef = useRef<HTMLDivElement>(null);
+  const prevYearsLengthRef = useRef(years.length);
 
   // Initialize form from project prop
   useEffect(() => {
@@ -106,6 +110,16 @@ export const UpdateProjectDialog = ({
     }
   }, [project, isOpen]);
 
+  // Scroll year list to bottom when a new year is added (including from Add Project Year dialog), not on initial load
+  useEffect(() => {
+    if (years.length === prevYearsLengthRef.current + 1) {
+      requestAnimationFrame(() => {
+        const el = yearListScrollRef.current;
+        if (el) el.scrollTop = el.scrollHeight;
+      });
+    }
+    prevYearsLengthRef.current = years.length;
+  }, [years.length]);
 
   const addYear = () => {
     const maxFiscalYear = Math.max(...years.map(y => y.fiscal_year), currentFiscalYear);
@@ -138,6 +152,9 @@ export const UpdateProjectDialog = ({
       }
       if (year.planned < 0) {
         newErrors[`year_${index}_planned`] = 'Planned amount must be >= 0';
+      }
+      if (!Number.isInteger(year.planned)) {
+        newErrors[`year_${index}_planned`] = 'Planned must be a whole number';
       }
     });
 
@@ -193,14 +210,30 @@ export const UpdateProjectDialog = ({
     return null;
   }
 
+  const handleAddYearSuccess = (newYear?: { fiscal_year: number; planned: number; approved?: number; actuals_till_date?: number; estimate?: number; likely?: number }) => {
+    setAddYearDialogOpen(false);
+    if (newYear) {
+      setYears(prev => [...prev, {
+        fiscal_year: newYear.fiscal_year,
+        planned: newYear.planned,
+        allocated_amount: 0,
+        reserved_amount: 0,
+        actuals_till_date: newYear.actuals_till_date ?? 0,
+        estimate: newYear.estimate ?? 0,
+        likely: newYear.likely ?? 0,
+      }]);
+    }
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[600px]">
-        <DialogHeader className="pb-4 border-b">
+      <DialogContent className="sm:max-w-[640px] flex flex-col max-h-[90vh] p-0 gap-0 overflow-hidden">
+        <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
           <DialogTitle className="text-base font-semibold">Edit Project Details</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-4 pt-4">
+        <ScrollArea className="flex-1 min-h-0">
+          <div className="px-6 py-4 space-y-4">
           {/* Read-only Project Info */}
           <div className="space-y-2 p-3 bg-muted/50 rounded-md">
             <div className="flex items-center justify-between text-sm">
@@ -256,16 +289,6 @@ export const UpdateProjectDialog = ({
               />
             </div>
 
-            <div>
-              <Label htmlFor="location">Location</Label>
-              <Input
-                id="location"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder="Enter project location"
-                className="h-9 text-sm"
-              />
-            </div>
           </div>
 
           {/* Classification */}
@@ -329,61 +352,9 @@ export const UpdateProjectDialog = ({
             </div>
           </div>
 
-          {/* WBS & Planning */}
+          {/* Project Cost */}
           <div className="space-y-3">
-            <h4 className="text-sm font-medium">WBS & Planning</h4>
-            
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label htmlFor="wbs_number">WBS Number</Label>
-                <Input
-                  id="wbs_number"
-                  value={wbsNumber}
-                  onChange={(e) => setWbsNumber(e.target.value)}
-                  placeholder="Enter WBS number"
-                  className="h-9 text-sm"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="currency">Currency</Label>
-                <Select
-                  value={currency}
-                  onValueChange={setCurrency}
-                  options={[
-                    { value: 'INR', label: 'INR (₹)' },
-                    { value: 'USD', label: 'USD ($)' },
-                    { value: 'EUR', label: 'EUR (€)' },
-                  ]}
-                  className="h-9 text-sm"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="io_wbs_issued"
-                  checked={ioWbsIssued}
-                  onCheckedChange={(checked) => setIoWbsIssued(checked === true)}
-                />
-                <Label htmlFor="io_wbs_issued" className="text-sm font-normal cursor-pointer">
-                  IO/WBS Issued
-                </Label>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="covered_in_mytp"
-                  checked={coveredInMytp}
-                  onCheckedChange={(checked) => setCoveredInMytp(checked === true)}
-                />
-                <Label htmlFor="covered_in_mytp" className="text-sm font-normal cursor-pointer">
-                  Covered in MYTP
-                </Label>
-              </div>
-            </div>
-
+            <h4 className="text-sm font-medium">Project Cost</h4>
             <div>
               <Label htmlFor="project_cost">Project Cost</Label>
               <Input
@@ -401,24 +372,35 @@ export const UpdateProjectDialog = ({
 
           {/* Year Allocations */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
               <h4 className="text-sm font-medium">Year Allocations *</h4>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={addYear}
-                className="h-8 text-xs"
-              >
-                + Add Year
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setAddYearDialogOpen(true)}
+                  className="h-8 text-xs"
+                >
+                  Add Project Year
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={addYear}
+                  className="h-8 text-xs"
+                >
+                  + Add Year
+                </Button>
+              </div>
             </div>
 
             {errors.years && (
               <p className="text-xs text-destructive">{errors.years}</p>
             )}
 
-            <div className="space-y-2 max-h-[300px] overflow-y-auto">
+            <div ref={yearListScrollRef} className="space-y-2 max-h-[300px] overflow-y-auto">
               {years.map((year, index) => (
                 <div key={index} className="p-3 border rounded-md space-y-2">
                   <div className="flex items-center justify-between mb-2">
@@ -460,12 +442,11 @@ export const UpdateProjectDialog = ({
                         <Input
                           id={`year_${index}_planned`}
                           type="number"
-                          value={year.planned || ''}
-                          onChange={(e) => updateYear(index, 'planned', parseFloat(e.target.value) || 0)}
-                          placeholder="0"
-                          className="h-9 text-sm"
+                          step={1}
+                          value={year.planned === 0 ? '' : year.planned}
+                          onChange={(e) => updateYear(index, 'planned', Math.floor(Number(e.target.value)) || 0)}
+                          className="h-9 text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:m-0"
                           min={0}
-                          step="0.01"
                         />
                         {errors[`year_${index}_planned`] && (
                           <p className="text-[11px] text-destructive mt-1">{errors[`year_${index}_planned`]}</p>
@@ -492,9 +473,10 @@ export const UpdateProjectDialog = ({
               ))}
             </div>
           </div>
-        </div>
+          </div>
+        </ScrollArea>
 
-        <DialogFooter className="pt-4 border-t">
+        <DialogFooter className="px-6 py-4 border-t shrink-0 gap-3 justify-end">
           <Button
             variant="outline"
             onClick={handleClose}
@@ -512,6 +494,15 @@ export const UpdateProjectDialog = ({
           </Button>
         </DialogFooter>
       </DialogContent>
+
+      <AddProjectYearDialog
+        isOpen={addYearDialogOpen}
+        onClose={() => setAddYearDialogOpen(false)}
+        projectId={project.id}
+        existingYears={years.map(y => y.fiscal_year)}
+        currentFiscalYear={currentFiscalYear}
+        onSuccess={handleAddYearSuccess}
+      />
     </Dialog>
   );
 };

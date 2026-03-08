@@ -38,6 +38,7 @@ export function useFetchUsers(params?: FetchUsersParams) {
 
     return useQuery<UsersResponse>({
         queryKey: ['users', page, page_size, search, role, status, workspace_id],
+        placeholderData: (previousData) => previousData,
         queryFn: async (): Promise<UsersResponse> => {
             // Use common utility to build query params
             const queryParams = buildQueryParams({

@@ -21,9 +21,9 @@ export function middleware(request: NextRequest) {
   const authPages = ['/auth/signin', '/auth/signup', '/auth/reset', '/auth/verify-otp', '/auth/redirect', '/auth/magic-link'];
   const isAuthPage = authPages.some(page => pathname.startsWith(page));
 
-  // If user has access token and is on auth page, redirect to main app
+  // If user has access token and is on auth page, redirect to main app (landing=1 so account page redirects to first playbook)
   if (accessToken && isAuthPage) {
-    const redirectPath = accountSlug ? `/${accountSlug}` : '/';
+    const redirectPath = accountSlug ? `/${accountSlug}?landing=1` : '/';
     return NextResponse.redirect(new URL(redirectPath, request.url));
   }
 

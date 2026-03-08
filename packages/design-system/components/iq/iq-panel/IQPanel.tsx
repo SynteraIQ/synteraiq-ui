@@ -12,7 +12,7 @@ export const IQPanel = ({ views }: { views: IQPanelViewType[] }) => {
 
   useEffect(() => {
     setViews(views);
-  }, []);
+  }, [views, setViews]);
 
   return (
     <div className="relative flex h-full position-absolute overflow-hidden">

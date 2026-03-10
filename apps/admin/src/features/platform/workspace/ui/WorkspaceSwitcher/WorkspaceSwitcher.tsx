@@ -5,7 +5,7 @@ import { useSlug } from '@/src/features/platform/common/providers/SlugContext';
 import { useMemo } from 'react';
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@synteraiq/design-system';
 import { useWorkspaces } from '@/src/features/platform/workspace/hooks/useWorkspaces';
-import { ChevronDown, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 
 export function WorkspaceSwitcher() {
   const pathname = usePathname();
@@ -38,15 +38,12 @@ export function WorkspaceSwitcher() {
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 px-2 justify-between text-sm font-semibold hover:bg-muted/40 transition-all border border-transparent hover:border-border/20 w-48 rounded-lg"
+          className="h-7 px-2 justify-start gap-1.5 text-sm font-semibold hover:bg-muted/40 transition-all border border-transparent hover:border-border/20 w-48 rounded-lg"
         >
-          <div className="flex items-center gap-1.5">
-            <div className="w-5 h-5 rounded bg-gradient-to-br from-purple-500/20 to-indigo-600/15 flex items-center justify-center text-purple-600 font-bold text-[11px]">
-              {accountDisplayName.charAt(0)}
-            </div>
-            <span className="text-foreground text-sm font-semibold truncate">{accountDisplayName}</span>
+          <div className="w-5 h-5 rounded bg-gradient-to-br from-purple-500/20 to-indigo-600/15 flex items-center justify-center text-purple-600 font-bold text-[11px] flex-shrink-0">
+            {accountDisplayName.charAt(0)}
           </div>
-          <ChevronDown className="w-3 h-3 opacity-50 ml-1 flex-shrink-0" />
+          <span className="text-foreground text-sm font-semibold truncate flex-1 text-left">{accountDisplayName}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-64">

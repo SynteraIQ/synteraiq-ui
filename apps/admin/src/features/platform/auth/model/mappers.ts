@@ -4,19 +4,21 @@ import { AuthMeResponse, LoginResponse, User } from "./types";
 
 export function fromAuthMeToUser(authMe: AuthMeResponse): User {
   const { data } = authMe;
+  const d = data as typeof data & { account_id?: string; account_slug?: string; account_name?: string; account_status?: string; accessible_department_ids?: string[] };
 
   return {
     user_id: data.id,
     email: data.email,
     first_name: data.first_name,
     last_name: data.last_name,
-    account_id: data.account?.id,
-    account_slug: data.account?.slug,
-    account_name: data.account?.name,
-    account_status: data.account?.status as 'trial' | 'active' | 'suspended',
+    account_id: data.account?.id ?? d.account_id,
+    account_slug: data.account?.slug ?? d.account_slug,
+    account_name: data.account?.name ?? d.account_name,
+    account_status: (data.account?.status ?? d.account_status) as 'trial' | 'active' | 'suspended',
     workspace_id: data.current_workspace_id || data.default_workspace_id,
     roles: data.roles || [],
     permissions: data.permissions || [],
+    accessible_department_ids: Array.isArray(d.accessible_department_ids) ? d.accessible_department_ids : [],
   };
 }
 

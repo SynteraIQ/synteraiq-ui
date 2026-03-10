@@ -50,19 +50,34 @@ export function useNavItems({
 
   /**
    * Account-level navigation items (grouped by sections - Linear style)
+   * Overview: when CapEx assistant exists, links to Budget; otherwise to account home.
    */
+  const hasCapexPlaybook = useMemo(
+    () => !playbooksLoading && playbooks?.some((pb: any) => pb.slug === 'capex'),
+    [playbooks, playbooksLoading]
+  );
+  const overviewHref = hasCapexPlaybook ? `/${slug}/playbooks/capex/budget` : `/${slug}`;
+
   const accountSections = useMemo((): NavSection[] => {
     const allItems = [
-      // Core section (no heading) - Insights first (most frequent)
+      // Core section (no heading) - Overview first, then Insights when enabled
       {
         section: 'core',
         items: [
           {
-            key: 'insights',
+            key: 'overview',
             moduleId: 'overview',
-            label: 'Insights',
-            href: `/${slug}/insights`,
+            label: 'Overview',
+            href: overviewHref,
           },
+          ...(featureFlags.showInsights
+            ? [{
+                key: 'insights',
+                moduleId: 'insights',
+                label: 'Insights',
+                href: `/${slug}/insights`,
+              }]
+            : []),
         ],
       },
       // Automation section (only show if any feature flags are enabled)
@@ -146,32 +161,36 @@ export function useNavItems({
           },
         ],
       },
-      // Integrations section
-      {
-        section: 'integrations',
-        heading: 'INTEGRATIONS',
-        items: [
-          {
-            key: 'integrations',
-            moduleId: 'integrations',
-            label: 'Integrations',
-            href: `/${slug}/integrations`,
-          },
-        ],
-      },
-      // Help section – in-app documentation
-      {
-        section: 'help',
-        heading: 'HELP',
-        items: [
-          {
-            key: 'documentation',
-            moduleId: 'documentation',
-            label: 'Documentation',
-            href: '/docs',
-          },
-        ],
-      },
+      // Integrations section - hidden until fully implemented
+      ...(featureFlags.showIntegrations
+        ? [{
+            section: 'integrations',
+            heading: 'INTEGRATIONS',
+            items: [
+              {
+                key: 'integrations',
+                moduleId: 'integrations',
+                label: 'Integrations',
+                href: `/${slug}/integrations`,
+              },
+            ],
+          }]
+        : []),
+      // Help section – hidden until fully implemented
+      ...(featureFlags.showHelp
+        ? [{
+            section: 'help',
+            heading: 'HELP',
+            items: [
+              {
+                key: 'documentation',
+                moduleId: 'documentation',
+                label: 'Documentation',
+                href: '/docs',
+              },
+            ],
+          }]
+        : []),
     ];
 
     // Show all sections - READ permissions are public to all authenticated users
@@ -180,7 +199,7 @@ export function useNavItems({
       heading: section.heading,
       items: section.items
     })).filter(section => section.items.length > 0);
-  }, [slug, hasPermissions, workspacePlural, featureFlags]);
+  }, [slug, hasPermissions, workspacePlural, featureFlags, overviewHref]);
 
   /**
    * Flat account items (for backward compatibility)
@@ -233,17 +252,21 @@ export function useNavItems({
       !playbooksLoading
         ? playbooks
             .filter((pb) => pb.playbook_type === 'standard_product')
-            .map((playbook) => ({
-              key: isAccountLevel ? `account-${playbook.slug}` : `bu-${playbook.slug}`,
-              label: getNavName(playbook.name),
-              fullLabel: playbook.name,
-              description: playbook.description,
-              // NEW: Use path-based routing instead of query params
-              href: `${baseHref}/playbooks/${playbook.slug}`,
-              iconName: playbook.icon,
-              playbookSlug: playbook.slug,
-              playbook, // Include full playbook object for smart routing
-            }))
+            .map((playbook) => {
+              // CapEx assistant: land on Budget instead of playbook root
+              const basePath = `${baseHref}/playbooks/${playbook.slug}`;
+              const href = playbook.slug === 'capex' ? `${basePath}/budget` : basePath;
+              return {
+                key: isAccountLevel ? `account-${playbook.slug}` : `bu-${playbook.slug}`,
+                label: getNavName(playbook.name),
+                fullLabel: playbook.name,
+                description: playbook.description,
+                href,
+                iconName: playbook.icon,
+                playbookSlug: playbook.slug,
+                playbook,
+              };
+            })
         : [],
     [playbooks, playbooksLoading, baseHref, isAccountLevel]
   );
@@ -256,17 +279,20 @@ export function useNavItems({
       !playbooksLoading
         ? playbooks
             .filter((pb) => pb.playbook_type === 'custom')
-            .map((playbook) => ({
-              key: isAccountLevel ? `account-${playbook.slug}` : `bu-${playbook.slug}`,
-              label: getNavName(playbook.name),
-              fullLabel: playbook.name,
-              description: playbook.description,
-              // NEW: Use path-based routing instead of query params
-              href: `${baseHref}/playbooks/${playbook.slug}`,
-              iconName: playbook.icon,
-              playbookSlug: playbook.slug,
-              playbook, // Include full playbook object for smart routing
-            }))
+            .map((playbook) => {
+              const basePath = `${baseHref}/playbooks/${playbook.slug}`;
+              const href = playbook.slug === 'capex' ? `${basePath}/budget` : basePath;
+              return {
+                key: isAccountLevel ? `account-${playbook.slug}` : `bu-${playbook.slug}`,
+                label: getNavName(playbook.name),
+                fullLabel: playbook.name,
+                description: playbook.description,
+                href,
+                iconName: playbook.icon,
+                playbookSlug: playbook.slug,
+                playbook,
+              };
+            })
         : [],
     [playbooks, playbooksLoading, baseHref, isAccountLevel]
   );

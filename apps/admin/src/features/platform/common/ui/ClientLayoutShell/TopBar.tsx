@@ -2,6 +2,7 @@
 
 import { NotificationBell } from '@/src/features/platform/notifications/ui';
 import { WorkspaceSwitcher } from '@/src/features/platform/workspace/ui/WorkspaceSwitcher/WorkspaceSwitcher';
+import { useFeatureFlags } from '@/src/features/platform/common/config/feature-flags';
 import { Sparkles, User, LogOut, Bell, BookOpen } from 'lucide-react';
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
 import { useRouter } from 'next/navigation';
@@ -14,6 +15,7 @@ export function TopBar() {
   const { user, logout } = useAuth();
   const router = useRouter();
   const slugContext = useSlug();
+  const { showWorkspaceSwitcher } = useFeatureFlags();
   const slug = slugContext?.slug;
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -33,8 +35,8 @@ export function TopBar() {
     <header className="bg-background/95 backdrop-blur-md border-b border-border/20 sticky top-0 z-40">
       {/* Minimal single-row header - Account + Branding (center) + User + Actions */}
       <div className="flex items-center pl-2 pr-3 py-1 gap-2">
-        {/* Left: Account/Workspace Switcher */}
-        <WorkspaceSwitcher />
+        {/* Left: Account/Workspace Switcher - hidden by default */}
+        {showWorkspaceSwitcher && <WorkspaceSwitcher />}
 
         {/* Center: SynteraIQ Branding */}
         <div className="flex-1 flex items-center justify-center">

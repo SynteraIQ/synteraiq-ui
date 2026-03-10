@@ -1,12 +1,16 @@
 'use client';
 
-import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import { useFetchBudgetAllocations } from '@/src/features/platform/budget/api/use-fetch-budget-allocations';
 import { usePagination } from '@/src/features/platform/common/hooks/usePagination';
 import { useSearchWithDebounce } from '@/src/features/platform/common/hooks/useSearchWithDebounce';
 import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
+import { useAccessibleDepartments } from '@/src/features/platform/auth/hooks/useAccessibleDepartments';
 import type { BudgetAllocation } from '@/src/features/platform/budget/model/budget-types';
+
+/** Sentinel for "all my departments" (consolidated view); backend applies department_ids when no department_id sent. */
+export const MY_DEPARTMENTS_FILTER = 'my_departments';
 
 /**
  * Merged budget data across years
@@ -49,6 +53,8 @@ interface BudgetIQContextType {
     isLoading: boolean;
     searchQuery: string;
     departmentFilter: string;
+    /** Department IDs the user can access (for filter dropdown). Empty = admin. */
+    accessibleDepartmentIds: string[];
     totalCount: number;
     currentPage: number;
     totalPages: number;
@@ -97,6 +103,7 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
     const params = useParams();
     const playbookSlug = (params?.playbookSlug as string) || 'capex';
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+    const { departmentIds, isAdmin, isLoading: deptLoading } = useAccessibleDepartments();
 
     // Get fiscal year data from playbook (single source of truth)
     const { playbook } = usePlaybookFromRoute();
@@ -116,6 +123,20 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
     });
 
     const [departmentFilter, setDepartmentFilterState] = useState('all');
+    const hasInitializedDeptFilter = useRef(false);
+
+    // Default department filter from accessible departments: admin -> 'all'; single dept -> that id; multi dept -> 'my_departments'
+    useEffect(() => {
+        if (deptLoading || hasInitializedDeptFilter.current) return;
+        hasInitializedDeptFilter.current = true;
+        if (isAdmin) {
+            setDepartmentFilterState('all');
+        } else if (departmentIds.length === 1) {
+            setDepartmentFilterState(departmentIds[0]);
+        } else if (departmentIds.length > 1) {
+            setDepartmentFilterState(MY_DEPARTMENTS_FILTER);
+        }
+    }, [deptLoading, isAdmin, departmentIds]);
     const [selectedBudget, setSelectedBudget] = useState<MergedBudgetData | null>(null);
     const [sortBy, setSortBy] = useState('project_no');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
@@ -135,10 +156,9 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
     }, [departmentFilter, sortBy, sortOrder]);
 
     // Fetch budget allocations with backend-driven pagination, search, and sort
-    // NO fiscal_year filter - always get ALL years aggregated by project
+    // Backend: admin with 'all' = no filter; non-admin with 'my_departments' or no param = department_ids; specific id = department_id (validated)
     const { data: budgetResponse, isLoading, refetch } = useFetchBudgetAllocations({
-        // Don't pass fiscal_year - backend returns all years aggregated by project
-        department_id: departmentFilter !== 'all' ? departmentFilter : undefined,
+        department_id: departmentFilter !== 'all' && departmentFilter !== MY_DEPARTMENTS_FILTER ? departmentFilter : undefined,
         search: search.debouncedSearchQuery || undefined,
         sort_by: sortBy,
         sort_order: sortOrder,
@@ -237,6 +257,7 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
         isLoading,
         searchQuery: search.searchQuery,
         departmentFilter,
+        accessibleDepartmentIds: departmentIds,
         totalCount,
         currentPage: pagination.currentPage,
         totalPages,

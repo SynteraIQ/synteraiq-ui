@@ -22,13 +22,15 @@ export default function AccountPage() {
     // Get account playbooks to check if we should redirect to first assistant
     const { playbooks, loading } = useAccountPlaybooks(user?.account_id);
 
-    // Redirect to first assistant only when coming from root or login (prevents redirect when navigating from Users etc.)
+    // Redirect to first assistant only when coming from root or login. CapEx lands on Budget.
     useEffect(() => {
         if (searchParams.get(LANDING_PARAM) !== '1') return;
         if (!loading && playbooks && playbooks.length > 0) {
             const firstAssistant = playbooks.find((pb: Playbook) => pb.playbook_type === 'standard_product');
             if (firstAssistant) {
-                router.replace(`/${slug}/playbooks/${firstAssistant.slug}`);
+                const base = `/${slug}/playbooks/${firstAssistant.slug}`;
+                const target = firstAssistant.slug === 'capex' ? `${base}/budget` : base;
+                router.replace(target);
             }
         }
     }, [loading, playbooks, slug, router, searchParams]);

@@ -212,7 +212,7 @@ function LeftNavInner() {
 
   return (
     <nav
-      className="flex flex-col gap-1 px-2 h-full sticky top-0"
+      className="flex flex-col gap-4 px-2 pt-4 pb-4 h-full sticky top-0"
       aria-label="Main navigation"
       role="navigation"
     >
@@ -220,7 +220,7 @@ function LeftNavInner() {
         // Show Linear-style navigation
         <>
           {/* Grouped Navigation Sections (Linear Style with Collapsible) */}
-          <div className="pt-0">
+          <div>
             {accountSections.map((section, sectionIndex) => {
               const sectionId = section.heading?.toLowerCase().replace(/\s+/g, '-') || `section-${sectionIndex}`;
               const collapsed = section.heading ? isCollapsed(sectionId) : false;
@@ -230,14 +230,14 @@ function LeftNavInner() {
                 <div key={sectionIndex}>
                   {/* Separator before section (except first) - Linear style: subtle */}
                   {sectionIndex > 0 && (
-                    <div className="my-1.5 border-t border-border/20" />
+                    <div className="my-3 border-t border-border/20" />
                   )}
 
                   {/* Section Heading - Clickable if has heading */}
                   {section.heading ? (
                     <button
                       onClick={() => toggleSection(sectionId)}
-                      className="w-full px-2 py-1.5 mb-1 flex items-center gap-1.5 hover:bg-muted/20 rounded-lg transition-colors group"
+                      className="w-full px-2 py-2 mb-1.5 flex items-center gap-1.5 hover:bg-muted/20 rounded-lg transition-colors group"
                       aria-expanded={!collapsed}
                       aria-controls={`section-${sectionId}`}
                     >
@@ -251,14 +251,14 @@ function LeftNavInner() {
                     </button>
                   ) : (
                     // Sections without heading (like Core) - no collapse functionality
-                    <div className="px-2 py-1 mt-0 mb-1" />
+                    <div className="px-2 py-2 mb-1.5" />
                   )}
 
                   {/* Section Items - Collapsible */}
                   {!collapsed && (
                     <div
                       id={`section-${sectionId}`}
-                      className="space-y-0.5"
+                      className="space-y-1"
                     >
                       {section.items.map((item: any) => {
                         // Use exact match for overview and manage-assistants, prefix match for others
@@ -293,16 +293,16 @@ function LeftNavInner() {
 
           {/* Playbooks at the end of account level - After all account items */}
           {isAccountLevel && (
-            <div className="space-y-0.5">
+            <div className="space-y-1">
               {/* Only show AI ASSISTANTS section if playbooks actually exist (not just loading) */}
               {(standardProducts.length > 0 || customPlaybooks.length > 0) && (
                 <>
-                  <div className="my-1 border-t border-border/20" />
+                  <div className="my-3 border-t border-border/20" />
 
                   {/* AI ASSISTANTS Section Header - Collapsible */}
                   <button
                     onClick={() => toggleSection('ai-playbooks')}
-                    className="w-full px-2 py-1.5 mb-1 flex items-center gap-1.5 hover:bg-muted/20 rounded-lg transition-colors group"
+                    className="w-full px-2 py-2 mb-1.5 flex items-center gap-1.5 hover:bg-muted/20 rounded-lg transition-colors group"
                     aria-expanded={!isCollapsed('ai-playbooks')}
                     aria-controls="section-ai-playbooks"
                   >
@@ -317,7 +317,7 @@ function LeftNavInner() {
 
                   {/* Playbooks Items - Collapsible */}
                   {!isCollapsed('ai-playbooks') && (
-                    <div id="section-ai-playbooks">
+                    <div id="section-ai-playbooks" className="space-y-1">
                       {standardProducts.length === 0 && !playbooksLoading && (
                         <NoPlaybooksMessage />
                       )}
@@ -397,7 +397,7 @@ function LeftNavInner() {
           </Button>
           
           {/* Workspace Management Items - Indented */}
-          <div className="pl-3 space-y-0.5">
+          <div className="pl-3 space-y-1">
             {workspaceManagementItems.map((item) => {
             // Exact match for Overview, prefix match for others
             const active =
@@ -426,7 +426,7 @@ function LeftNavInner() {
             })}
             
             {/* Separator for Playbooks */}
-            <div className="my-2 border-t border-border/60" aria-hidden="true" />
+            <div className="my-3 border-t border-border/60" aria-hidden="true" />
             
             {/* Empty state for no playbooks */}
             {standardProducts.length === 0 && customPlaybooks.length === 0 && !playbooksLoading && (
@@ -471,7 +471,7 @@ function LeftNavInner() {
           {/* Separator between standard and custom playbooks */}
           {customPlaybooks.length > 0 && (
             <>
-              <div className="my-2 border-t border-border/40" aria-hidden="true" />
+              <div className="my-3 border-t border-border/40" aria-hidden="true" />
               {customPlaybooks.length > 0 && (
                 <div 
                   className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground"

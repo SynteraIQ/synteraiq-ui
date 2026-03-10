@@ -1,10 +1,11 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { IQPanelView, PlaybookIcon, getPlaybookColors, playbookTokens } from '@synteraiq/design-system';
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
-import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
-import { PERMISSIONS } from '@synteraiq/compliance-iq';
+import { useAccessibleDepartments } from '@/src/features/platform/auth/hooks/useAccessibleDepartments';
+import { useFetchBudgetAllocations } from '@/src/features/platform/budget/api/use-fetch-budget-allocations';
 
 interface AccountIQLandingProps {
   accountSlug: string;
@@ -12,7 +13,15 @@ interface AccountIQLandingProps {
 
 export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
   const { user } = useAuth();
-  const { hasPermissions } = usePermissions();
+  const { departmentIds, isAdmin } = useAccessibleDepartments();
+  const { data: budgetData, isLoading: budgetLoading } = useFetchBudgetAllocations({
+    page: 1,
+    page_size: 1,
+  });
+  const summary = budgetData?.summary;
+  const utilizationPct = summary && summary.total_budget > 0
+    ? Math.round((summary.total_allocated / summary.total_budget) * 100)
+    : 0;
 
   return (
     <IQPanelView>
@@ -35,35 +44,37 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
             <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">AI Assistants</h2>
           </div>
           <div className="grid gap-3 grid-cols-1 md:grid-cols-3">
-            {/* CapEx */}
+            {/* CapEx - link to budget dashboard (department-scoped for non-admin) */}
             {(() => {
               const colors = getPlaybookColors('capex');
               return (
-                <div
-                  className="p-3 rounded-lg border bg-card"
-                  style={{ borderColor: `${colors.hex}40` }}
-                >
-                  <div className="flex items-center gap-2.5 mb-3">
-                    <div className="p-1.5 rounded-md" style={{ backgroundColor: `${colors.hex}15` }}>
-                      <span style={{ color: colors.hex }}>
-                        <PlaybookIcon name="trending-up" className="h-3.5 w-3.5" />
-                      </span>
+                <Link href={`/${accountSlug}/playbooks/capex/budget`}>
+                  <div
+                    className="p-3 rounded-lg border bg-card hover:bg-muted/30 transition-colors cursor-pointer"
+                    style={{ borderColor: `${colors.hex}40` }}
+                  >
+                    <div className="flex items-center gap-2.5 mb-3">
+                      <div className="p-1.5 rounded-md" style={{ backgroundColor: `${colors.hex}15` }}>
+                        <span style={{ color: colors.hex }}>
+                          <PlaybookIcon name="trending-up" className="h-3.5 w-3.5" />
+                        </span>
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="text-sm font-semibold text-foreground">AI CapEx Assistant</h3>
+                      </div>
                     </div>
-                    <div className="flex-1">
-                      <h3 className="text-sm font-semibold text-foreground">AI CapEx Assistant</h3>
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-muted-foreground">Budget</span>
+                        <span className="font-semibold">{summary?.total_budget_display ?? '—'}</span>
+                      </div>
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-muted-foreground">Available</span>
+                        <span className="font-semibold text-green-600">{summary?.total_available_display ?? '—'}</span>
+                      </div>
                     </div>
                   </div>
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-muted-foreground">Proposals</span>
-                      <span className="font-semibold">12</span>
-                    </div>
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-muted-foreground">Pending</span>
-                      <span className="font-semibold text-amber-600">3</span>
-                    </div>
-                  </div>
-                </div>
+                </Link>
               );
             })()}
 
@@ -140,28 +151,39 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
           </div>
 
           <div className="grid gap-3 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-            {/* Budget Utilization Insight */}
-            <div className="p-3 rounded-lg border bg-card/50 hover:bg-card transition-colors">
-              <div className="flex items-start gap-2.5">
-                <div className="p-1.5 rounded-md bg-blue-500/10">
-                  <svg className="h-3.5 w-3.5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                  </svg>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-xs font-semibold text-foreground mb-1">Budget Utilization</h3>
-                  <p className="text-xs text-muted-foreground mb-2">
-                    Q3 CapEx budget at 73% utilization
-                  </p>
-                  <div className="flex items-center gap-2">
-                    <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-                      <div className="h-full bg-blue-500 rounded-full" style={{ width: '73%' }} />
+            {/* Budget Utilization - real summary scoped to user's department(s) */}
+            <Link href={`/${accountSlug}/playbooks/capex/budget`}>
+              <div className="p-3 rounded-lg border bg-card/50 hover:bg-card transition-colors cursor-pointer">
+                <div className="flex items-start gap-2.5">
+                  <div className="p-1.5 rounded-md bg-blue-500/10">
+                    <svg className="h-3.5 w-3.5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-xs font-semibold text-foreground mb-1">
+                      Budget Utilization {!isAdmin && departmentIds.length > 0 ? '(Your departments)' : ''}
+                    </h3>
+                    <p className="text-xs text-muted-foreground mb-2">
+                      {budgetLoading
+                        ? 'Loading…'
+                        : summary
+                          ? `CapEx budget at ${utilizationPct}% utilized`
+                          : 'No budget data'}
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-blue-500 rounded-full transition-all"
+                          style={{ width: `${Math.min(100, utilizationPct)}%` }}
+                        />
+                      </div>
+                      <span className="text-xs font-semibold text-blue-500">{utilizationPct}%</span>
                     </div>
-                    <span className="text-xs font-semibold text-blue-500">73%</span>
                   </div>
                 </div>
               </div>
-            </div>
+            </Link>
 
             {/* Approval Bottleneck */}
             <div className="p-3 rounded-lg border bg-card/50 hover:bg-card transition-colors cursor-pointer">

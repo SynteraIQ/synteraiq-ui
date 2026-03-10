@@ -120,9 +120,11 @@ export interface AuthMeResponse {
     default_workspace_id?: string;  // User's default workspace
     roles: string[];
     permissions: string[];
+    /** Department IDs the user can access (from department membership). Empty = admin sees all. */
+    accessible_department_ids?: string[];
   };
   message: string;
-  timestamp: string;
+  timestamp?: string;
 }
 
 /**
@@ -176,6 +178,8 @@ export interface User {
   roles?: string[];
   permissions?: string[];
   account_settings?: AccountSettings;  // Account settings for formatting
+  /** Department IDs the user can access (from department membership). Empty = admin sees all. */
+  accessible_department_ids?: string[];
 }
 
 /**

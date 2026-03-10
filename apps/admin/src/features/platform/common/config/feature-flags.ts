@@ -17,6 +17,14 @@ interface FeatureFlags {
   showWorkflows: boolean;
   showRuns: boolean;
   showApprovals: boolean;
+  /** Insights (account-level) - hidden when not fully implemented */
+  showInsights: boolean;
+  /** Integrations nav - hidden until fully implemented */
+  showIntegrations: boolean;
+  /** Help/Documentation nav - hidden until fully implemented */
+  showHelp: boolean;
+  /** Workspace switcher in TopBar - hidden by default */
+  showWorkspaceSwitcher: boolean;
 }
 
 /**
@@ -54,6 +62,13 @@ export function getFeatureFlags(): FeatureFlags {
     showWorkflows: parseBoolEnv(process.env.NEXT_PUBLIC_SHOW_WORKFLOWS),
     showRuns: parseBoolEnv(process.env.NEXT_PUBLIC_SHOW_RUNS),
     showApprovals: parseBoolEnv(process.env.NEXT_PUBLIC_SHOW_APPROVALS),
+    // Insights: hidden by default; set NEXT_PUBLIC_SHOW_INSIGHTS=true to show
+    showInsights: parseBoolEnv(process.env.NEXT_PUBLIC_SHOW_INSIGHTS),
+    // Integrations & Help: hidden by default; set NEXT_PUBLIC_SHOW_* to show
+    showIntegrations: parseBoolEnv(process.env.NEXT_PUBLIC_SHOW_INTEGRATIONS),
+    showHelp: parseBoolEnv(process.env.NEXT_PUBLIC_SHOW_HELP),
+    // Workspace switcher in TopBar: shown by default (Account visible; dropdown on click). Set NEXT_PUBLIC_HIDE_WORKSPACE_SWITCHER=true to hide.
+    showWorkspaceSwitcher: !parseBoolEnv(process.env.NEXT_PUBLIC_HIDE_WORKSPACE_SWITCHER),
   };
 }
 

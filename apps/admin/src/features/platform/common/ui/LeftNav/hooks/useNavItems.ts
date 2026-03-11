@@ -154,6 +154,12 @@ export function useNavItems({
             href: `/${slug}/audit`,
           },
           {
+            key: 'version-history',
+            moduleId: 'version-history',
+            label: 'Version History',
+            href: `/${slug}/version-history`,
+          },
+          {
             key: 'manage-assistants',
             moduleId: 'manage-assistants',
             label: 'Manage Assistants',

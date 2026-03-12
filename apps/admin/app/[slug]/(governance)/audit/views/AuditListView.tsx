@@ -434,16 +434,16 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
         </div>
       ) : (
         <div className="space-y-3">
-          {/* Events List - overflow-x-auto ensures Actions column stays visible at 100% zoom */}
-          <div className="border border-border/40 rounded-lg overflow-x-auto">
-            <table className="w-full min-w-[600px]">
+          {/* Events List - overflow-x-auto + sticky Actions column so Actions stay visible at 100% zoom */}
+          <div className="border border-border/40 rounded-lg overflow-x-auto overflow-y-visible">
+            <table className="w-full min-w-[720px] table-fixed">
               <colgroup>
-                <col style={{ width: '28%' }} />{/* Name */}
+                <col style={{ width: '26%' }} />{/* Name */}
                 <col style={{ width: '14%' }} />{/* Action */}
                 <col style={{ width: '14%' }} />{/* Type */}
-                <col style={{ width: '17%' }} />{/* User */}
-                <col style={{ width: '17%' }} />{/* Time */}
-                <col style={{ minWidth: '4rem', width: '4rem' }} />{/* Actions - fixed min so icon stays visible */}
+                <col style={{ width: '16%' }} />{/* User */}
+                <col style={{ width: '16%' }} />{/* Time */}
+                <col style={{ width: '80px', minWidth: '80px' }} />{/* Actions - fixed width */}
               </colgroup>
               <thead className="bg-muted/30 border-b border-border/40">
                 <tr>
@@ -452,7 +452,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Type</th>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">User</th>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Time</th>
-                  <th className="text-left px-3 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide whitespace-nowrap w-[4rem] min-w-[4rem]">Actions</th>
+                  <th className="text-left px-3 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide whitespace-nowrap w-[80px] min-w-[80px] sticky right-0 bg-muted/30 z-10 border-l border-border/40 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.06)]">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -487,7 +487,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
                         {columns[4]?.render?.(event)}
                       </div>
                     </td>
-                    <td className="px-3 py-2 w-[4rem] min-w-[4rem] whitespace-nowrap">
+                    <td className="px-3 py-2 w-[80px] min-w-[80px] whitespace-nowrap sticky right-0 bg-background z-10 border-l border-border/40 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.06)]">
                       <div className="flex items-center gap-1">
                         <Button
                           variant="ghost"

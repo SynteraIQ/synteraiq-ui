@@ -20,6 +20,10 @@ export interface UpdateCapexRequest {
     project_name: string;
     amount: number;
   }>;
+  pm_name?: string;
+  proposed_start_date?: string;
+  proposed_end_date?: string;
+  total_budget?: number;
 }
 
 export interface UpdateCapexResponse {

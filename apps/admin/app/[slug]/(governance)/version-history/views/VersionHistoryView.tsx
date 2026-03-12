@@ -169,7 +169,7 @@ export function VersionHistoryView() {
       <div className="space-y-4">
         <div className="flex items-center gap-2 mb-4">
           <History className="h-5 w-5 text-blue-500" />
-          <h2 className={`${linearTokens.text.h2} font-semibold`}>Version History</h2>
+          <h2 className={linearTokens.text.pageTitle}>Version History</h2>
         </div>
         <p className={`${linearTokens.text.body.small} text-slate-600`}>
           View version history by entity type. Each row shows the latest version; use the menu to open a specific version or compare two versions.
@@ -207,10 +207,10 @@ export function VersionHistoryView() {
             {items.length === 0 ? (
               <p className={`${linearTokens.text.body.secondary}`}>No entities with versions for this type.</p>
             ) : (
-              <LinearTable
+              <LinearTable<EntityWithVersionsItem>
                 columns={columns}
                 data={items}
-                getRowKey={(row) => row.entity_id}
+                getItemId={(row: EntityWithVersionsItem) => row.entity_id}
               />
             )}
             {total > pageSize && (

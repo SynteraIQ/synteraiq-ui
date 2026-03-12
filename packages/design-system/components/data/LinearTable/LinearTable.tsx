@@ -125,10 +125,10 @@ export function LinearTable<T>({
         </div>
       )}
 
-      {/* Table - overflow-x-auto so Actions column stays visible when many columns */}
-      <div className="border border-border/40 rounded-lg overflow-x-auto">
-        <table className="w-full min-w-max">
-          <thead className="bg-muted/30 border-b border-border/40 sticky top-0">
+      {/* Table - overflow-x-auto + sticky Actions (and row chat) column so they stay visible at 100% zoom */}
+      <div className="border border-border/40 rounded-lg overflow-x-auto overflow-y-visible">
+        <table className="w-full min-w-[640px]">
+          <thead className="bg-muted/30 border-b border-border/40 sticky top-0 z-10">
             <tr>
               {columns.map((column) => {
                 const sortKey = column.sortKey || column.key;
@@ -170,10 +170,10 @@ export function LinearTable<T>({
                 );
               })}
               {rowChat && (
-                <th className="w-12 px-3 py-2 text-right"></th>
+                <th className={`w-12 min-w-[3rem] px-3 py-2 text-right sticky bg-muted/30 z-10 border-l border-border/40 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.06)] ${renderRowActions ? 'right-[5rem]' : 'right-0'}`}></th>
               )}
               {renderRowActions && (
-                <th className="w-16 px-3 py-2"></th>
+                <th className="w-20 min-w-[5rem] px-3 py-2 sticky right-0 bg-muted/30 z-10 border-l border-border/40 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.06)]" aria-label="Actions"></th>
               )}
             </tr>
           </thead>
@@ -181,16 +181,21 @@ export function LinearTable<T>({
             {data.map((item, index) => {
               const itemId = getItemId(item, index);
               const selectedId = selectedItem ? getItemId(selectedItem, -1) : undefined;
-              const isSelected = selectedId !== undefined && selectedId === itemId;
+              const isSelected =
+                selectedId !== undefined &&
+                selectedId !== null &&
+                itemId !== undefined &&
+                itemId !== null &&
+                String(selectedId) === String(itemId);
               const expandedContent = renderRowExpanded?.(item);
 
               return (
                 <React.Fragment key={itemId}>
                   <tr
                     onClick={() => onRowClick?.(item)}
-                    className={`border-b border-border/20 border-l-4 transition-colors ${
+                    className={`group border-b border-border/20 border-l-4 transition-colors ${
                       isSelected
-                        ? 'bg-primary/5 border-l-primary'
+                        ? 'bg-primary/10 border-l-primary'
                         : 'border-l-transparent hover:bg-muted/30'
                     } ${onRowClick ? 'cursor-pointer' : ''}`}
                   >
@@ -223,7 +228,7 @@ export function LinearTable<T>({
                       );
                     })}
                     {rowChat && (
-                      <td className="w-12 px-3 py-2.5 text-right">
+                      <td className={`w-12 min-w-[3rem] px-3 py-2.5 text-right sticky bg-background z-10 border-l border-border/40 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.06)] ${renderRowActions ? 'right-[5rem]' : 'right-0'}`}>
                         {(() => {
                           const context = rowChat.getContext(item);
                           if (!context) {
@@ -240,7 +245,7 @@ export function LinearTable<T>({
                       </td>
                     )}
                     {renderRowActions && (
-                      <td className="w-16 px-3 py-2.5">
+                      <td className="w-20 min-w-[5rem] px-3 py-2.5 sticky right-0 bg-background z-10 border-l border-border/40 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.06)]">
                         {renderRowActions(item)}
                       </td>
                     )}

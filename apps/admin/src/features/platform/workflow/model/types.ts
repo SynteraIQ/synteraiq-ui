@@ -127,6 +127,7 @@ export interface WorkflowStep {
     approved_by?: string;  // Who approved this step
     approved_at?: string;  // When it was approved
     rejection_reason?: string;  // Reason for rejection if rejected
+    hold_reason?: string;  // Reason for hold if on_hold
     conditions?: string[];  // Approval conditions/requirements
     actions_taken?: string[];  // Actions taken at this step
     dependencies?: string[];  // Step dependencies

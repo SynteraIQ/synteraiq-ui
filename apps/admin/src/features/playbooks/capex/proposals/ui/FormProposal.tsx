@@ -285,13 +285,13 @@ export const FormProposal = ({
         return hasName && hasAmount && hasDescription && hasJustification && hasCategory && hasAopProject && hasStartDate && hasEndDate;
     }, [formData.name, formData.amount, formData.description, formData.justification, formData.category, formData.aop_project_id, formData.proposed_start_date, formData.proposed_end_date])
 
-    // Updated updateFormData to work with React Hook Form
+    // Updated updateFormData to work with React Hook Form – validate after update so errors show
     const updateFormData = (data: Partial<ProposalFormValues>) => {
         Object.keys(data).forEach((key) => {
             const k = key as keyof ProposalFormValues;
             setValue(k, data[k], {
                 shouldDirty: true,
-                shouldValidate: k === 'aop_project_id',
+                shouldValidate: true,
             });
         });
     };
@@ -368,7 +368,14 @@ export const FormProposal = ({
                 }
             }
 
-            // Map the existing proposal data to form values
+            // Normalize date to YYYY-MM-DD for input[type=date] (API may return ISO datetime string)
+            const toDateOnly = (v: string | null | undefined): string => {
+                if (!v) return '';
+                const s = String(v);
+                return s.slice(0, 10);
+            };
+
+            // Map the existing proposal data to form values (include all fields for draft/edit)
             const mappedData: ProposalFormValues = {
                 name: proposalName,
                 proposal_no: existingProposal.proposal_no || '',
@@ -379,21 +386,21 @@ export const FormProposal = ({
                     return Number.isNaN(num) ? undefined : num;
                 })(),
                 description: existingProposal.description || '',
-                aop_project_id: existingProposal.aop_project_id || '',
-                category: existingProposal.category as 'budgeted' | 'unbudgeted',
-                department_id: existingProposal.department_id || '',
+                aop_project_id: (existingProposal.aop_project_id != null ? String(existingProposal.aop_project_id) : '') || '',
+                category: (existingProposal.category as 'budgeted' | 'unbudgeted') || 'unbudgeted',
+                department_id: (existingProposal.department_id != null ? String(existingProposal.department_id) : '') || '',
                 justification: existingProposal.justification || '',
                 payback_roi: existingProposal.payback_roi || '',
                 cost_breakdown: existingProposal.cost_breakdown ? JSON.stringify(existingProposal.cost_breakdown) : '',
                 attachments: [],
                 autofill_context: '',
                 files: [],
-                cross_util_type: existingProposal.cross_util_type || 'none',
+                cross_util_type: (existingProposal.cross_util_type as 'internal' | 'external' | 'none') || 'none',
                 cross_util_initiator_selections: existingProposal.cross_util_initiator_selections || [],
                 pm_name: existingProposal.pm_name || '',
-                proposed_start_date: existingProposal.proposed_start_date || '',
-                proposed_end_date: existingProposal.proposed_end_date || '',
-                total_budget: existingProposal.total_budget || undefined
+                proposed_start_date: toDateOnly(existingProposal.proposed_start_date),
+                proposed_end_date: toDateOnly(existingProposal.proposed_end_date),
+                total_budget: existingProposal.total_budget != null ? Number(existingProposal.total_budget) : undefined
             };
 
             // Reset form with existing data
@@ -826,15 +833,21 @@ export const FormProposal = ({
                 await createMutation.mutateAsync(capexPayload);
             }
 
-            // Only reset and close on success
-            if (!isEditMode) {
-                resetFormData()
-            }
+            const isDraftSave = !isEditMode && (data as ProposalFormValues & { status?: string }).status === 'draft';
 
-            if (onSuccessSubmit) {
-                onSuccessSubmit()
+            if (isDraftSave) {
+                toast.success('Proposal saved as draft');
+                // Keep form open with data; do not reset or navigate
             } else {
-                toast.success(isEditMode ? 'Proposal updated successfully!' : 'Proposal submitted successfully!');
+                // Only reset and close on full submit
+                if (!isEditMode) {
+                    resetFormData();
+                }
+                if (onSuccessSubmit) {
+                    onSuccessSubmit();
+                } else {
+                    toast.success(isEditMode ? 'Proposal updated successfully!' : 'Proposal submitted successfully!');
+                }
             }
 
         } catch (error: any) {
@@ -1274,6 +1287,7 @@ export const FormProposal = ({
                                 minQueryLength={0}
                                 autoFocusSearch={false}
                                 disabled={isEditMode || !formData.department_id}
+                                aria-invalid={!!errors.aop_project_id}
                             />
                         ) : (
                             <AsyncSelect
@@ -1289,7 +1303,11 @@ export const FormProposal = ({
                                 minQueryLength={0}
                                 autoFocusSearch={false}
                                 disabled={isEditMode}
+                                aria-invalid={!!errors.aop_project_id}
                             />
+                        )}
+                        {errors.aop_project_id?.message && (
+                            <p className="text-xs text-destructive mt-1" role="alert">{errors.aop_project_id.message}</p>
                         )}
                     </div>
 
@@ -1309,8 +1327,12 @@ export const FormProposal = ({
                                 placeholder="Enter proposal name"
                                 required
                                 className="h-8 text-xs px-2"
+                                aria-invalid={!!errors.name}
                             />
                         </AutofillFieldGroup>
+                        {errors.name?.message && (
+                            <p className="text-xs text-destructive mt-1" role="alert">{errors.name.message}</p>
+                        )}
                     </div>
 
                     {/* Unbudgeted type: Fresh vs Cross Utilization - only when category=unbudgeted */}
@@ -1448,7 +1470,11 @@ export const FormProposal = ({
                             }}
                             required
                             className="h-7 text-xs px-2 py-1"
+                            aria-invalid={!!errors.amount}
                         />
+                        {errors.amount?.message && (
+                            <p className="text-xs text-destructive mt-1" role="alert">{errors.amount.message}</p>
+                        )}
                         {/* Amount in Words */}
                         {formData.amount && formData.amount > 0 && (
                             <p className="text-xs text-muted-foreground mt-1 italic">
@@ -1645,9 +1671,12 @@ export const FormProposal = ({
                             rows={2}
                             required
                             className="text-xs px-2 py-1 min-h-[50px]"
+                            aria-invalid={!!errors.justification}
                         />
-
                     </AutofillFieldGroup>
+                    {errors.justification?.message && (
+                        <p className="text-xs text-destructive mt-1" role="alert">{errors.justification.message}</p>
+                    )}
                     <AutofillFieldGroup
                         fieldKey="description"
                         label="Description *"
@@ -1663,9 +1692,12 @@ export const FormProposal = ({
                             rows={2}
                             required
                             className="text-xs px-2 py-1 min-h-[50px]"
+                            aria-invalid={!!errors.description}
                         />
-
                     </AutofillFieldGroup>
+                    {errors.description?.message && (
+                        <p className="text-xs text-destructive mt-1" role="alert">{errors.description.message}</p>
+                    )}
 
                     <AutofillFieldGroup
                         fieldKey="cost_breakdown"
@@ -1695,7 +1727,11 @@ export const FormProposal = ({
                             onBlur={() => handleFieldBlur('proposed_start_date')}
                             required
                             className="h-7 text-xs px-2 py-1"
+                            aria-invalid={!!errors.proposed_start_date}
                         />
+                        {errors.proposed_start_date?.message && (
+                            <p className="text-xs text-destructive mt-1" role="alert">{errors.proposed_start_date.message}</p>
+                        )}
                     </div>
 
                     {/* Proposed End Date */}
@@ -1710,7 +1746,11 @@ export const FormProposal = ({
                             onBlur={() => handleFieldBlur('proposed_end_date')}
                             required
                             className="h-7 text-xs px-2 py-1"
+                            aria-invalid={!!errors.proposed_end_date}
                         />
+                        {errors.proposed_end_date?.message && (
+                            <p className="text-xs text-destructive mt-1" role="alert">{errors.proposed_end_date.message}</p>
+                        )}
                     </div>
 
                 </div>

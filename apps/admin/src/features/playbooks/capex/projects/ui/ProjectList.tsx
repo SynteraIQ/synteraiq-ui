@@ -26,6 +26,8 @@ interface ProjectListProps {
     onPageSizeChange?: (pageSize: number) => void;
     /** Current fiscal year from backend metadata (single source of truth) */
     currentFiscalYear: number;
+    /** Playbook slug for fetching project detail in Edit dialog (default: capex) */
+    playbookSlug?: string;
 }
 
 export function ProjectList({
@@ -43,16 +45,14 @@ export function ProjectList({
     onPageChange,
     onPageSizeChange,
     currentFiscalYear,
+    playbookSlug: playbookSlugProp,
 }: ProjectListProps) {
   // Ensure project is always an array
   const safeProjects = Array.isArray(project) ? project : [];
   const currencySymbol = useCurrencySymbol();
   const router = useRouter();
   const params = useParams();
-  
-  // Extract route params
-  const slug = params?.slug as string;
-  const playbookSlug = params?.playbookSlug as string || 'capex';
+  const playbookSlug = playbookSlugProp ?? (params?.playbookSlug as string) ?? 'capex';
 
   // State for project spreadsheet view dialog
   const [spreadsheetDialogOpen, setSpreadsheetDialogOpen] = useState(false);
@@ -68,15 +68,26 @@ export function ProjectList({
   // Sync budget mutation hook
   const syncBudgetMutation = useSyncBudgetFromAOP();
 
-  // Handler for syncing budget (memoized to prevent unnecessary re-renders)
+  // Handler for syncing budget (memoized to prevent unnecessary re-renders); navigate to Budget tab on success
   const handleSyncBudget = useCallback((e: React.MouseEvent, project: AopProject) => {
     e.stopPropagation();
-    syncBudgetMutation.mutate({
-      projectId: project.id,
-      fiscalYear: currentFiscalYear,
-      reason: `Manual sync from AOP projects list (FY${currentFiscalYear})`
-    });
-  }, [syncBudgetMutation, currentFiscalYear]);
+    const slug = params?.slug as string;
+    const base = slug && playbookSlug ? `/${slug}/playbooks/${playbookSlug}` : '';
+    syncBudgetMutation.mutate(
+      {
+        projectId: project.id,
+        fiscalYear: currentFiscalYear,
+        reason: `Manual sync from AOP projects list (FY${currentFiscalYear})`
+      },
+      {
+        onSuccess: () => {
+          if (base) {
+            router.push(`${base}/budget`);
+          }
+        }
+      }
+    );
+  }, [syncBudgetMutation, currentFiscalYear, params?.slug, playbookSlug, router]);
 
   // All filtering is backend-driven now, so use projects directly from props (already filtered)
   const filteredProjects = safeProjects;
@@ -114,14 +125,15 @@ export function ProjectList({
       sortable: true,
       sortKey: 'name',
       width: '280px',
+      getTooltip: (project: AopProject) => project.name || undefined,
       render: (project: AopProject) => {
-        // Truncate project name to 30 chars with ellipsis
+        // Truncate project name to 30 chars with ellipsis; full name shown on hover via getTooltip
         const truncatedName = project.name && project.name.length > 30
           ? `${project.name.substring(0, 30)}...`
           : project.name;
 
         return (
-          <span className={linearTokens.table.column.text.primary} title={project.name}>
+          <span className={linearTokens.table.column.text.primary}>
             {truncatedName}
           </span>
         );
@@ -355,7 +367,7 @@ export function ProjectList({
           itemName="projects"
           onRowClick={onSelectProject}
           selectedItem={selectedProject}
-          getItemId={(item) => item.id}
+          getItemId={(item) => String(item.id)}
           headerActions={additionalActions}
           sortBy={sortBy}
           sortOrder={sortOrder}
@@ -392,6 +404,7 @@ export function ProjectList({
         project={projectToUpdate}
         onSuccess={handleUpdateSuccess}
         currentFiscalYear={currentFiscalYear}
+        playbookSlug={playbookSlug}
       />
     </>
   );

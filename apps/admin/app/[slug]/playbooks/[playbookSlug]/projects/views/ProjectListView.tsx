@@ -230,6 +230,7 @@ export const ProjectListViewComponent = () => {
           onPageChange={handlePageChange}
           onPageSizeChange={handlePageSizeChange}
           currentFiscalYear={currentFiscalYear || new Date().getFullYear()}
+          playbookSlug={playbookSlug}
         />
       ) : (
         <ProjectsSpreadsheetView

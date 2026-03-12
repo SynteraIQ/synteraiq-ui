@@ -20,7 +20,6 @@ import {
   AsyncSelect,
   Label,
   RadioGroupField,
-  ScrollArea,
 } from '@synteraiq/design-system';
 import { useCreateAOPProject } from '../../api/useCreateAOPProject';
 import { useSearchDepartments } from '@/src/features/platform/departments/api/useSearchDepartments';
@@ -227,63 +226,57 @@ export const CreateProjectDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[640px] flex flex-col max-h-[90vh] p-0 gap-0 overflow-hidden">
-        <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
+      <DialogContent className="w-full max-w-[calc(100vw-2rem)] sm:max-w-[640px] flex flex-col max-h-[85vh] min-h-0 p-0 gap-0 overflow-hidden">
+        <DialogHeader className="px-4 sm:px-6 pt-4 sm:pt-6 pb-3 sm:pb-4 border-b shrink-0">
           <DialogTitle className="text-base font-semibold">Add New Project</DialogTitle>
         </DialogHeader>
 
-        <ScrollArea className="flex-1 min-h-0">
-          <div className="px-6 py-4 space-y-5">
-            {/* Identity */}
-            <section className="space-y-3">
-              <p className="text-xs font-medium text-muted-foreground">Identity</p>
-              <div className="space-y-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="name" className="text-sm font-medium">Project Name *</Label>
-                  <Input
-                    id="name"
-                    value={name}
-                    onChange={(e) => {
-                      setName(e.target.value);
-                      if (errors.name) setErrors((prev) => { const n = { ...prev }; delete n.name; return n; });
-                    }}
-                    placeholder="Enter project name"
-                    className="h-9 text-sm"
-                  />
-                  {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="description" className="text-sm font-medium">Description</Label>
-                  <Textarea
-                    id="description"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Enter project description"
-                    className="min-h-[72px] text-sm resize-none"
-                    rows={3}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="department" className="text-sm font-medium">Department *</Label>
-                  <AsyncSelect
-                    value={departmentId}
-                    selectedOption={selectedDepartmentOption}
-                    onValueChange={handleDepartmentChange}
-                    searchFn={searchDepartments}
-                    placeholder="Search departments..."
-                    searchPlaceholder="Type to search departments"
-                    minQueryLength={0}
-                    className="h-9 text-sm"
-                  />
-                  {errors.department_id && <p className="text-xs text-destructive">{errors.department_id}</p>}
-                </div>
+        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden" style={{ scrollbarGutter: 'stable' }}>
+          <div className="px-4 sm:px-6 py-4 space-y-5">
+            <div className="space-y-3">
+              <div className="space-y-2">
+                <Label htmlFor="name" className="block text-sm font-medium mb-1.5">Project Name *</Label>
+                <Input
+                  id="name"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (errors.name) setErrors((prev) => { const n = { ...prev }; delete n.name; return n; });
+                  }}
+                  placeholder="Enter project name"
+                  className="h-9 text-sm w-full"
+                />
+                {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
               </div>
-            </section>
+              <div className="space-y-2">
+                <Label htmlFor="description" className="block text-sm font-medium mb-1.5">Description</Label>
+                <Textarea
+                  id="description"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Enter project description"
+                  className="min-h-[72px] text-sm resize-none"
+                  rows={3}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="department" className="block text-sm font-medium mb-1.5">Department *</Label>
+                <AsyncSelect
+                  value={departmentId}
+                  selectedOption={selectedDepartmentOption}
+                  onValueChange={handleDepartmentChange}
+                  searchFn={searchDepartments}
+                  placeholder="Search departments..."
+                  searchPlaceholder="Type to search departments"
+                  minQueryLength={0}
+                  className="h-9 text-sm"
+                />
+                {errors.department_id && <p className="text-xs text-destructive">{errors.department_id}</p>}
+              </div>
+            </div>
 
-            {/* Budget */}
-            <section className="space-y-3">
-              <p className="text-xs font-medium text-muted-foreground">Budget</p>
-              <div className="space-y-1.5">
+            <div className="space-y-3">
+              <div className="space-y-2">
                 <RadioGroupField
                   name="budget_type"
                   value={budgetType}
@@ -302,8 +295,8 @@ export const CreateProjectDialog = ({
                 )}
               </div>
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label className="text-sm font-medium">Year Allocations *</Label>
+                <div className="flex items-center justify-between gap-2">
+                  <Label className="block text-sm font-medium shrink-0">Year Allocations *</Label>
                   <Button type="button" variant="outline" size="sm" onClick={addYear} className="h-8 text-xs">
                     + Add Year
                   </Button>
@@ -331,7 +324,7 @@ export const CreateProjectDialog = ({
                         </Button>
                       )}
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <div className="space-y-1">
                         <Label htmlFor={`year_${index}_fiscal_year`} className="text-xs font-medium">Fiscal Year *</Label>
                         <Input
@@ -369,14 +362,11 @@ export const CreateProjectDialog = ({
                 ))}
                 </div>
               </div>
-            </section>
+            </div>
 
-            {/* Classification */}
-            <section className="space-y-3">
-              <p className="text-xs font-medium text-muted-foreground">Classification</p>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <Label htmlFor="type" className="text-sm font-medium">Type</Label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="type" className="block text-sm font-medium mb-1.5">Type</Label>
                   <Select
                     value={type}
                     onValueChange={setType}
@@ -388,8 +378,8 @@ export const CreateProjectDialog = ({
                     className="h-9 text-sm"
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="nature" className="text-sm font-medium">Nature</Label>
+                <div className="space-y-2">
+                  <Label htmlFor="nature" className="block text-sm font-medium mb-1.5">Nature</Label>
                   <Select
                     value={nature}
                     onValueChange={setNature}
@@ -401,8 +391,8 @@ export const CreateProjectDialog = ({
                     className="h-9 text-sm"
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="priority" className="text-sm font-medium">Priority</Label>
+                <div className="space-y-2">
+                  <Label htmlFor="priority" className="block text-sm font-medium mb-1.5">Priority</Label>
                   <Select
                     value={priority}
                     onValueChange={setPriority}
@@ -415,8 +405,8 @@ export const CreateProjectDialog = ({
                     className="h-9 text-sm"
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="category" className="text-sm font-medium">Category</Label>
+                <div className="space-y-2">
+                  <Label htmlFor="category" className="block text-sm font-medium mb-1.5">Category</Label>
                   <Input
                     id="category"
                     value={category}
@@ -425,44 +415,41 @@ export const CreateProjectDialog = ({
                     className="h-9 text-sm"
                   />
                 </div>
-              </div>
-            </section>
+            </div>
 
-            {/* Optional */}
-            <section className="space-y-3">
-              <p className="text-xs font-medium text-muted-foreground">Optional</p>
-              <div className="space-y-1.5">
-                <Label htmlFor="status" className="text-sm font-medium">Status</Label>
-                <Select
-                  id="status"
-                  value={status}
-                  onValueChange={setStatus}
-                  options={[
-                    { value: 'draft', label: 'Draft' },
-                    { value: 'active', label: 'Active' },
-                    { value: 'on-hold', label: 'On Hold' },
-                  ]}
-                  className="h-9 text-sm w-full max-w-[180px]"
-                />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="status" className="block text-sm font-medium mb-1.5">Status</Label>
+                  <Select
+                    id="status"
+                    value={status}
+                    onValueChange={setStatus}
+                    options={[
+                      { value: 'draft', label: 'Draft' },
+                      { value: 'active', label: 'Active' },
+                      { value: 'on-hold', label: 'On Hold' },
+                    ]}
+                    className="h-9 text-sm w-full"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="project_cost" className="block text-sm font-medium mb-1.5">Project Cost</Label>
+                  <Input
+                    id="project_cost"
+                    type="number"
+                    value={projectCost ?? ''}
+                    onChange={(e) => setProjectCost(e.target.value ? parseFloat(e.target.value) : undefined)}
+                    placeholder="0.00"
+                    className="h-9 text-sm"
+                    min={0}
+                    step="0.01"
+                  />
               </div>
-              <div className="space-y-1.5 max-w-[200px]">
-                <Label htmlFor="project_cost" className="text-sm font-medium">Project Cost</Label>
-                <Input
-                  id="project_cost"
-                  type="number"
-                  value={projectCost ?? ''}
-                  onChange={(e) => setProjectCost(e.target.value ? parseFloat(e.target.value) : undefined)}
-                  placeholder="0.00"
-                  className="h-9 text-sm"
-                  min={0}
-                  step="0.01"
-                />
-              </div>
-            </section>
+            </div>
           </div>
-        </ScrollArea>
+        </div>
 
-        <DialogFooter className="px-6 py-4 border-t shrink-0 gap-3 justify-end">
+        <DialogFooter className="px-4 sm:px-6 py-3 sm:py-4 border-t shrink-0 gap-3 justify-end flex-wrap">
           <Button
             variant="outline"
             onClick={handleClose}

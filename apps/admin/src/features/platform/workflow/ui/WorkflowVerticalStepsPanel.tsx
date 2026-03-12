@@ -608,12 +608,24 @@ export const WorkflowVerticalStepsPanel = ({
                                         )}
 
                                         {/* Rejection Reason */}
-                                        {!isTriggerStep && step.status === 'failed' && step.rejection_reason && (
+                                        {!isTriggerStep && step.status === 'failed' && (step.rejection_reason ?? step.context?.metadata?.rejection_reason) && (
                                             <div className="col-span-2">
                                                 <ListItem label="Rejection Reason">
                                                     <div className="flex items-start gap-1 text-red-600 dark:text-red-400">
                                                         <XCircle className="h-3 w-3 mt-0.5 flex-shrink-0" />
-                                                        <span>{extractStringField(step.rejection_reason)}</span>
+                                                        <span>{extractStringField(step.rejection_reason ?? step.context?.metadata?.rejection_reason)}</span>
+                                                    </div>
+                                                </ListItem>
+                                            </div>
+                                        )}
+
+                                        {/* Hold Reason */}
+                                        {!isTriggerStep && step.status === 'on_hold' && (step.hold_reason ?? step.context?.metadata?.hold_reason) && (
+                                            <div className="col-span-2">
+                                                <ListItem label="Hold Reason">
+                                                    <div className="flex items-start gap-1 text-amber-600 dark:text-amber-400">
+                                                        <Clock className="h-3 w-3 mt-0.5 flex-shrink-0" />
+                                                        <span>{extractStringField(step.hold_reason ?? step.context?.metadata?.hold_reason)}</span>
                                                     </div>
                                                 </ListItem>
                                             </div>

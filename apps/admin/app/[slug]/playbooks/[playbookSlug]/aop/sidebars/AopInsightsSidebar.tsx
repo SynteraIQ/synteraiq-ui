@@ -1,18 +1,7 @@
 'use client';
 
-import {
-  Badge,
-  MetricCard,
-  cn,
-  linearTokens
-} from '@synteraiq/design-system';
-import {
-  TrendingUp,
-  Activity,
-  AlertCircle,
-  CheckCircle,
-  FileText
-} from 'lucide-react';
+import { cn, linearTokens } from '@synteraiq/design-system';
+import { FileText } from 'lucide-react';
 import { useAopIQ } from '@/src/features/playbooks/capex/providers/AopIQContext';
 
 export function AopInsightsSidebar() {
@@ -43,12 +32,13 @@ export function AopInsightsSidebar() {
 
   return (
     <div className={linearTokens.sidebar.container}>
-      {/* Upload Stats */}
+      {/* Upload Stats - read-only counts, no upload action in sidebar */}
       <div className="space-y-2">
-        {/* Total */}
-        <div className={linearTokens.sidebar.metricCard.base}>
+        {/* Total - use FileText to indicate "count/list", not an upload action */}
+        <div className={cn(linearTokens.sidebar.metricCard.base, 'cursor-default')}>
           <div className={linearTokens.sidebar.metricCard.header}>
             <span className={linearTokens.sidebar.metricCard.label}>Total Uploads</span>
+            <FileText className={linearTokens.sidebar.metricCard.icon} aria-hidden />
           </div>
           <p className={linearTokens.sidebar.metricCard.value}>{totalUploads}</p>
         </div>

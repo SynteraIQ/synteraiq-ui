@@ -5,14 +5,16 @@ import { FormProposal } from "@/src/features/playbooks/capex/proposals/ui/FormPr
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
 import { useIqPanel } from "@synteraiq/design-system";
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
+import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
 export const EditProposalViewComponent = () => {
+  const searchParams = useSearchParams();
   const { viewProps, updateActiveView } = useIqPanel();
 
-  // Get proposalId from viewProps
-  const proposalId = viewProps.proposalId;
+  // Get proposalId from viewProps (when navigating from list) or URL (e.g. ?view=edit-proposal&proposalId=xxx)
+  const proposalId = viewProps?.proposalId ?? searchParams?.get('proposalId') ?? '';
 
   const handleBack = () => {
     // Close the panel and navigate back to proposals list
@@ -31,15 +33,22 @@ export const EditProposalViewComponent = () => {
   };
 
   useEffect(() => {
-    if (!proposalId) {
+    if (!proposalId || proposalId === '') {
       console.warn("EditProposalView: No proposalId found, redirecting to list");
       toast.error("Proposal not found");
       handleBack();
       return;
     }
-    console.log("EditProposalView: Loading proposal with ID:", proposalId);
   }, [proposalId]);
 
+  // Don't render form until we have a valid proposalId (avoids create flow being used)
+  if (!proposalId || proposalId === '') {
+    return (
+      <PlaybookIQPanelView>
+        <div className="flex items-center justify-center p-8 text-muted-foreground">Loading...</div>
+      </PlaybookIQPanelView>
+    );
+  }
 
   return <PlaybookIQPanelView >
 

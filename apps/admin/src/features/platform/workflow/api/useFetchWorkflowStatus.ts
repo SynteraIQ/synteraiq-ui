@@ -375,6 +375,10 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
             can_comment: step.can_comment,
             can_delegate: step.can_delegate,
 
+            // Rejection/hold reasons for workflow timeline
+            rejection_reason: step.rejection_reason,
+            hold_reason: step.hold_reason,
+
             // Preserve the original context from backend
             context: step.context,
             metadata: {

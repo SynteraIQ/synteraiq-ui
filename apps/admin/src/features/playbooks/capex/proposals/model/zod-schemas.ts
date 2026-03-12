@@ -43,21 +43,21 @@ export const proposalFormSchema = z.object({
         return true;
     },
     {
-        message: "Required",
+        message: "Please select a project",
         path: ["aop_project_id"]
     }
 ).refine(
     (data) => {
-        // Ensure end date is after start date
+        // Business rule: end date must be strictly after start date (same date not allowed)
         if (data.proposed_start_date && data.proposed_end_date) {
             const startDate = new Date(data.proposed_start_date);
             const endDate = new Date(data.proposed_end_date);
-            return endDate >= startDate;
+            return endDate > startDate;
         }
         return true;
     },
     {
-        message: "End date must be after or equal to start date",
+        message: "End date must be after start date",
         path: ["proposed_end_date"]
     }
 ).refine(

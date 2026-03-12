@@ -52,6 +52,7 @@ export function ProjectList({
   const currencySymbol = useCurrencySymbol();
   const router = useRouter();
   const params = useParams();
+  const slug = (params?.slug as string) ?? '';
   const playbookSlug = playbookSlugProp ?? (params?.playbookSlug as string) ?? 'capex';
 
   // State for project spreadsheet view dialog

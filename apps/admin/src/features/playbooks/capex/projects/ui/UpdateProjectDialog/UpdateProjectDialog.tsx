@@ -104,7 +104,7 @@ export const UpdateProjectDialog = ({
     setWbsNumber(p.wbs_number || '');
     setIoWbsIssued(p.io_wbs_issued || false);
     setCoveredInMytp(p.covered_in_mytp || false);
-    const rawCost = p.total_budget ?? (p as any).project_cost;
+    const rawCost = (p as any).total_budget ?? (p as any).project_cost;
     setProjectCost(rawCost != null ? Math.floor(Number(rawCost)) : undefined);
     setCurrency(p.currency || 'INR');
 

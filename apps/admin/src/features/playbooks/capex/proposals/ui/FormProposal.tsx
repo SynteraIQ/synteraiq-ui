@@ -750,11 +750,12 @@ export const FormProposal = ({
             const { autofill_context, attachments, ...rest } = data  // Remove attachments from payload
 
             if (isEditMode) {
-                // Update existing proposal
+                // Update existing proposal (total_budget: number | undefined, not null)
                 let updatePayload: UpdateCapexRequest = {
                     ...rest,
                     amount: rest.amount ?? 0,
-                    description: rest.description || '' // Ensure description is always provided
+                    description: rest.description || '', // Ensure description is always provided
+                    total_budget: rest.total_budget ?? undefined,
                 };
 
                 // Preserve cross-utilization fields before filtering

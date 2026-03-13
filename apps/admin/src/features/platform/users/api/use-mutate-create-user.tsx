@@ -4,11 +4,14 @@ import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import { toast } from 'sonner';
 
 export interface CreateUserData {
+    /** Email address OR employee/user ID.
+     *  If an employee ID (no '@') is provided, the backend resolves the real email
+     *  via the corporate directory (LDAP). LDAP must be enabled for IDs to work. */
     email: string;
     password: string;
     first_name: string;
     last_name: string;
-    role_ids: string[];  // Changed from 'roles' to 'role_ids' (UUIDs)
+    role_ids: string[];
     workspace_ids?: string[];
     metadata?: {
         department_ids?: string[];

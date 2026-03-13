@@ -294,27 +294,30 @@ function SignInContent() {
             </h1>
           </div>
 
-          {/* Step 1: Email Entry */}
+          {/* Step 1: Email or User ID Entry */}
           {step === 'email' && (
             <form onSubmit={handleEmailSubmit} className="space-y-4">
-              {/* Email Field */}
+              {/* Email or User ID Field */}
               <div>
                 <label
                   htmlFor="email"
                   className="block text-sm font-medium text-gray-700 mb-2"
                 >
-                  Email address
+                  Email or User ID
                 </label>
                 <Input
                   id="email"
-                  type="email"
+                  type="text"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@company.com"
+                  placeholder="you@company.com or your user ID"
                   className="w-full h-11 border-gray-300 focus:border-blue-500 focus:ring-blue-500 text-gray-900 placeholder:text-gray-500"
                   required
                   autoFocus
                 />
+                <p className="mt-1.5 text-xs text-gray-500">
+                  Enter your email address or employee/user ID. Magic link requires email.
+                </p>
               </div>
 
               {/* Info Message */}

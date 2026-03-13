@@ -273,8 +273,8 @@ export const FormProposal = ({
     const isMandatoryFieldsFilled = useMemo(() => {
         const hasName = formData.name && formData.name.trim().length > 0;
         const hasAmount = formData.amount && formData.amount > 0 && formData.amount <= 10000000;
-        const hasDescription = formData.description && formData.description.trim().length >= 10;
-        const hasJustification = formData.justification && formData.justification.trim().length >= 10;
+        const hasDescription = formData.description && formData.description.trim().length > 0;
+        const hasJustification = formData.justification && formData.justification.trim().length > 0;
         const hasCategory = formData.category === 'budgeted' || formData.category === 'unbudgeted';
         const hasStartDate = formData.proposed_start_date && formData.proposed_start_date.trim().length > 0;
         const hasEndDate = formData.proposed_end_date && formData.proposed_end_date.trim().length > 0;

@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Card, Description, Input, Label } from "@synteraiq/design-system";
-import { Building, Mail, Send, User, Shield, Lock } from "lucide-react";
+import { Building, Mail, Send, User, Shield, Lock, Hash, RefreshCw, Info } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { useState } from "react";
@@ -161,8 +161,8 @@ export const inviteUserFormSchema = z.object({
 // Zod schema for add user form validation (with password)
 export const addUserFormSchema = z.object({
     email: z
-        .email()
-        .min(1, "Email is required"),
+        .string()
+        .min(1, "Email or User ID is required"),
     first_name: z
         .string()
         .min(1, "First name is required")
@@ -253,6 +253,10 @@ export const InviteUserForm = ({
 }: InviteUserFormProps) => {
     const [showRoleForm, setShowRoleForm] = useState(false);
     const [showDepartmentForm, setShowDepartmentForm] = useState(false);
+    // Add mode: track whether admin is entering an email or an employee/user ID
+    const [identifierType, setIdentifierType] = useState<'email' | 'userid'>('email');
+    // Add mode: track whether admin wants to set a password or auto-generate
+    const [setPassword, setSetPassword] = useState(true);
 
     const {
         control,
@@ -314,21 +318,89 @@ export const InviteUserForm = ({
                 {isEditMode ? "Edit User" : isAddMode ? "Add User" : "Invite User"}
             </h3>
             <form onSubmit={handleSubmit(onSubmitForm)} className="space-y-4">
-                {/* Email Field */}
+                {/* Identifier Field */}
                 <div>
-                    <Label htmlFor="email" className="text-xs flex items-center mb-1.5">
-                        <Mail className="h-3 w-3 mr-1" />
-                        Email Address{isEditMode ? "" : " *"}
-                    </Label>
-                    <Input
-                        id="email"
-                        type="email"
-                        {...register("email")}
-                        placeholder="user@example.com"
-                        className={`h-9 ${errors.email ? "border-destructive" : ""} ${isEditMode ? "bg-muted cursor-not-allowed" : ""}`}
-                        readOnly={isEditMode}
-                        disabled={isEditMode}
-                    />
+                    {isAddMode ? (
+                        <>
+                            {/* Toggle: Email vs User ID */}
+                            <Label className="text-xs flex items-center mb-2">
+                                Identifier *
+                            </Label>
+                            <div className="flex gap-2 mb-2">
+                                <button
+                                    type="button"
+                                    onClick={() => { setIdentifierType('email'); setValue('email', ''); }}
+                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium border transition-colors ${
+                                        identifierType === 'email'
+                                            ? 'bg-primary text-primary-foreground border-primary'
+                                            : 'bg-background text-muted-foreground border-border hover:border-primary/50'
+                                    }`}
+                                >
+                                    <Mail className="h-3 w-3" />
+                                    Email Address
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => { setIdentifierType('userid'); setValue('email', ''); }}
+                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium border transition-colors ${
+                                        identifierType === 'userid'
+                                            ? 'bg-primary text-primary-foreground border-primary'
+                                            : 'bg-background text-muted-foreground border-border hover:border-primary/50'
+                                    }`}
+                                >
+                                    <Hash className="h-3 w-3" />
+                                    Employee / User ID
+                                </button>
+                            </div>
+
+                            {/* Input based on type */}
+                            <div className="relative">
+                                <div className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none">
+                                    {identifierType === 'email'
+                                        ? <Mail className="h-3.5 w-3.5" />
+                                        : <Hash className="h-3.5 w-3.5" />
+                                    }
+                                </div>
+                                <Input
+                                    id="email"
+                                    type="text"
+                                    {...register("email")}
+                                    placeholder={identifierType === 'email' ? "emp001@gmrgroup.in" : "EMP12345 or SAMAccountName"}
+                                    className={`h-9 pl-8 ${errors.email ? "border-destructive" : ""}`}
+                                />
+                            </div>
+
+                            {/* Contextual hint */}
+                            {identifierType === 'userid' ? (
+                                <div className="mt-1.5 flex items-start gap-1.5 bg-amber-50 border border-amber-200 rounded px-2.5 py-1.5">
+                                    <RefreshCw className="h-3 w-3 text-amber-600 mt-0.5 shrink-0" />
+                                    <p className="text-xs text-amber-800">
+                                        The employee ID will be resolved to an email address via the corporate directory (LDAP) when the user is created.
+                                    </p>
+                                </div>
+                            ) : (
+                                <Description className="mt-1 text-muted-foreground">
+                                    The user will receive an email to set up their account.
+                                </Description>
+                            )}
+                        </>
+                    ) : (
+                        <>
+                            <Label htmlFor="email" className="text-xs flex items-center mb-1.5">
+                                <Mail className="h-3 w-3 mr-1" />
+                                Email Address{isEditMode ? "" : " *"}
+                            </Label>
+                            <Input
+                                id="email"
+                                type="email"
+                                {...register("email")}
+                                placeholder="user@example.com"
+                                className={`h-9 ${errors.email ? "border-destructive" : ""} ${isEditMode ? "bg-muted cursor-not-allowed" : ""}`}
+                                readOnly={isEditMode}
+                                disabled={isEditMode}
+                            />
+                        </>
+                    )}
                     {errors.email && (
                         <Description error>{errors.email.message}</Description>
                     )}
@@ -372,19 +444,43 @@ export const InviteUserForm = ({
                 {/* Password Field - Only for Add Mode */}
                 {isAddMode && (
                     <div>
-                        <Label htmlFor="password" className="text-xs flex items-center mb-1.5">
-                            <Lock className="h-3 w-3 mr-1" />
-                            Password *
-                        </Label>
-                        <Input
-                            id="password"
-                            type="password"
-                            {...register("password")}
-                            placeholder="Enter a secure password"
-                            className={`h-9 ${errors.password ? "border-destructive" : ""}`}
-                        />
-                        {errors.password && (
-                            <Description error>{errors.password.message}</Description>
+                        <div className="flex items-center justify-between mb-1.5">
+                            <Label htmlFor="password" className="text-xs flex items-center">
+                                <Lock className="h-3 w-3 mr-1" />
+                                Password {setPassword ? "*" : ""}
+                            </Label>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setSetPassword(!setPassword);
+                                    if (setPassword) setValue('password', undefined as any);
+                                }}
+                                className="text-xs text-primary hover:underline flex items-center gap-1"
+                            >
+                                <RefreshCw className="h-3 w-3" />
+                                {setPassword ? "Auto-generate instead" : "Set password manually"}
+                            </button>
+                        </div>
+                        {setPassword ? (
+                            <>
+                                <Input
+                                    id="password"
+                                    type="password"
+                                    {...register("password")}
+                                    placeholder="Min 8 chars, upper, lower, number & special"
+                                    className={`h-9 ${errors.password ? "border-destructive" : ""}`}
+                                />
+                                {errors.password && (
+                                    <Description error>{errors.password.message}</Description>
+                                )}
+                            </>
+                        ) : (
+                            <div className="flex items-center gap-1.5 bg-blue-50 border border-blue-200 rounded px-2.5 py-2">
+                                <Info className="h-3.5 w-3.5 text-blue-600 shrink-0" />
+                                <p className="text-xs text-blue-800">
+                                    A secure temporary password will be auto-generated. The user should change it on first login.
+                                </p>
+                            </div>
                         )}
                     </div>
                 )}

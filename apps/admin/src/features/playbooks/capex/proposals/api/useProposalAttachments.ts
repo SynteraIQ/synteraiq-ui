@@ -1,22 +1,27 @@
 /**
  * Proposal Attachments API
- * 
- * Handles downloading proposal attachments via presigned URLs (S3) or direct download (local).
+ *
+ * Handles listing and downloading proposal attachments via playbook-based routes.
+ * Backend: GET /playbooks/{playbook_slug}/proposals/{proposal_id}/attachments (list),
+ *          GET /playbooks/{playbook_slug}/attachments/{attachment_id}/download (single).
  */
 
 import { useQuery } from '@tanstack/react-query';
-import { fetchClient } from '@/src/features/platform/common/utils/api-client';
+import { fetchClient, getAuthHeaders } from '@/src/features/platform/common/utils/api-client';
+import { buildProposalEndpoint } from '@/src/features/platform/common/utils/api-url-builder';
+import { env } from '@/src/features/platform/common/config/env';
 import { toast } from 'sonner';
 
-interface ProposalAttachment {
+export interface ProposalAttachment {
   id: string;
-  filename: string;
+  filename?: string;
+  file_name?: string;
   original_filename?: string;
   file_type: string;
   mime_type?: string;
   file_size: number;
   storage_path?: string;
-  uploaded_at: string;
+  uploaded_at?: string;
 }
 
 interface DownloadUrlResponse {
@@ -29,50 +34,59 @@ interface DownloadUrlResponse {
 }
 
 /**
- * Fetch attachments for a proposal
+ * Fetch attachments for a proposal.
+ * Uses playbook-based route: /playbooks/{playbookSlug}/proposals/{proposalId}/attachments.
+ * Backend returns { success, data: <array>, message }.
  */
-export const useProposalAttachments = (proposalId: string | undefined) => {
+export const useProposalAttachments = (
+  proposalId: string | undefined,
+  playbookSlug: string = 'capex'
+) => {
   return useQuery({
-    queryKey: ['proposal-attachments', proposalId],
+    queryKey: ['proposal-attachments', proposalId, playbookSlug],
     queryFn: async () => {
       if (!proposalId) {
         throw new Error('Proposal ID is required');
       }
+      if (!playbookSlug) {
+        throw new Error('playbookSlug is required');
+      }
 
-      const response = await fetchClient(
-        `/api/v1/finance/capex/proposals/${proposalId}/attachments`,
-      );
+      const endpoint = buildProposalEndpoint(playbookSlug, `${proposalId}/attachments`);
+      const response = await fetchClient(endpoint);
 
       if (!response.ok) {
         throw new Error('Failed to fetch attachments');
       }
 
-      const data: { items?: ProposalAttachment[]; total?: number } = await response.json();
-      return data.items || [];
+      const json: { data?: ProposalAttachment[]; items?: ProposalAttachment[] } = await response.json();
+      return json.data ?? json.items ?? [];
     },
-    enabled: !!proposalId,
+    enabled: !!proposalId && !!playbookSlug,
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 };
 
 /**
- * Download a single attachment
+ * Download a single attachment.
+ * Uses playbook-based route: /playbooks/{playbookSlug}/attachments/{attachmentId}/download.
+ * Returns presigned URL (JSON) for S3 or file blob for local storage.
  */
 export const downloadProposalAttachment = async (
   attachmentId: string,
   playbookSlug: string,
 ): Promise<void> => {
   try {
-    // Call the download endpoint
-    const response = await fetch(
-      `/api/v1/finance/capex/playbooks/${playbookSlug}/attachments/${attachmentId}/download`,
-      {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
-        },
+    const url = `${env.API_URL}/playbooks/${playbookSlug}/attachments/${attachmentId}/download`;
+    const headers = await getAuthHeaders();
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        ...headers,
+        'Content-Type': 'application/json',
       },
-    );
+    });
 
     if (!response.ok) {
       throw new Error(`Download failed: ${response.statusText}`);
@@ -121,41 +135,37 @@ export const downloadProposalAttachment = async (
 };
 
 /**
- * Download all attachments for a proposal
+ * Download all attachments for a proposal (one-by-one via single-attachment download).
  */
 export const useDownloadProposalAttachments = (playbookSlug: string) => {
   const downloadAll = async (proposalId: string) => {
     try {
-      // Fetch all attachments for this proposal
-      const response = await fetchClient(
-        `/api/v1/finance/capex/proposals/${proposalId}/attachments`,
-      );
+      const endpoint = buildProposalEndpoint(playbookSlug, `${proposalId}/attachments`);
+      const response = await fetchClient(endpoint);
 
       if (!response.ok) {
         throw new Error('Failed to fetch attachments');
       }
 
-      const data: { items?: ProposalAttachment[] } = await response.json();
-      const attachments = data.items || [];
+      const json: { data?: ProposalAttachment[]; items?: ProposalAttachment[] } = await response.json();
+      const attachments = json.data ?? json.items ?? [];
 
       if (attachments.length === 0) {
         toast.info('This proposal has no attachments to download.');
         return;
       }
 
-      // Download each attachment with a small delay to avoid overwhelming the browser
       for (let i = 0; i < attachments.length; i++) {
         const attachment = attachments[i];
+        const name = attachment.file_name ?? attachment.filename ?? 'attachment';
         try {
           await downloadProposalAttachment(attachment.id, playbookSlug);
-
-          // Small delay between downloads
           if (i < attachments.length - 1) {
             await new Promise((resolve) => setTimeout(resolve, 300));
           }
         } catch (error) {
-          console.error(`Failed to download ${attachment.filename}:`, error);
-          toast.error(`Failed to download ${attachment.filename}`);
+          console.error(`Failed to download ${name}:`, error);
+          toast.error(`Failed to download ${name}`);
         }
       }
 

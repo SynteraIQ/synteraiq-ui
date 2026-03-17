@@ -18,6 +18,7 @@ interface FetchProjectsParams {
   fiscal_year?: number;  // Filter by specific fiscal year
   default_to_current_fy?: boolean;  // Auto-filter to current FY if fiscal_year not provided
   unbudgeted_only?: boolean;  // When true, only projects with planned=0 for the fiscal year (unbudgeted proposal dropdown)
+  exclude_zero_planned?: boolean;  // When true, exclude projects with planned=0 for the fiscal year (budgeted proposal dropdown)
   enabled?: boolean;  // Allow conditional fetching
 }
 
@@ -40,11 +41,12 @@ export const useFetchProjects = (params: FetchProjectsParams) => {
     fiscal_year,
     default_to_current_fy = true,  // Default to true for proposal form
     unbudgeted_only = false,
+    exclude_zero_planned = false,
     enabled = true
   } = params;
 
   return useQuery<FetchProjectsResponse>({
-    queryKey: ['aop-projects', playbookSlug, workspaceSlug, page, page_size, status, priority, type, department_id, search, sort_by, sort_order, fiscal_year, default_to_current_fy, unbudgeted_only],
+    queryKey: ['aop-projects', playbookSlug, workspaceSlug, page, page_size, status, priority, type, department_id, search, sort_by, sort_order, fiscal_year, default_to_current_fy, unbudgeted_only, exclude_zero_planned],
     enabled,
     queryFn: async () => {
       // Always use search endpoint - it works with empty query for listing all
@@ -75,6 +77,9 @@ export const useFetchProjects = (params: FetchProjectsParams) => {
       }
       if (unbudgeted_only) {
         searchParams.set('unbudgeted_only', 'true');
+      }
+      if (exclude_zero_planned) {
+        searchParams.set('exclude_zero_planned', 'true');
       }
 
       // Add pagination

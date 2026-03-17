@@ -280,19 +280,21 @@ export function ProposalsList({
 
   const renderActions = (proposal: Proposal) => {
     const isDraft = proposal.status === ProposalStatus.DRAFT;
+    const isOnHold = proposal.status === ProposalStatus.ON_HOLD;
     const isPendingReview = proposal.status === ProposalStatus.PENDING_APPROVAL || proposal.status === ProposalStatus.SUBMITTED;
+    const canEdit = isDraft || isOnHold; // On hold: initiator/GM can edit and attach documents
 
     return (
       <div className={linearTokens.table.actions.containerVisible}>
-        {/* Edit button - only visible for drafts */}
-        {isDraft && (
+        {/* Edit button - visible for drafts and when on hold (initiator can edit/attach) */}
+        {canEdit && (
           <Button
             size="sm"
             onClick={(e) => {
               e.stopPropagation();
               handleNavigateToEditProposal(proposal.id);
             }}
-            title="Edit proposal"
+            title={isOnHold ? "Edit proposal (on hold – you can update details and attach documents)" : "Edit proposal"}
             className={`${linearTokens.table.prominentActions.primary.base} ${linearTokens.table.prominentActions.colors.draft}`}
           >
             <Edit2 className={linearTokens.table.prominentActions.primary.icon} />

@@ -31,6 +31,23 @@ import { useProjectBudget } from '@/src/features/playbooks/capex/projects/api/us
 import { useCheckBudget } from '../api/useCheckBudget';
 import { numberToWords } from '../utils/number-to-words';
 
+/** Parse a single numeric amount from autofill (handles "0 - 0", "0, 0", [0,0], or number). */
+function parseSingleAmount(value: unknown): number | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value === 'number' && Number.isFinite(value) && value >= 0) return value;
+  if (Array.isArray(value)) {
+    const first = value[0];
+    const n = typeof first === 'number' ? first : parseFloat(String(first).replace(/[^\d.-]/g, ''));
+    return Number.isFinite(n) && n >= 0 ? n : undefined;
+  }
+  const s = String(value).trim();
+  if (!s) return undefined;
+  const firstNum = s.replace(/,/g, '').match(/[\d.]+/);
+  if (!firstNum) return undefined;
+  const n = parseFloat(firstNum[0]);
+  return Number.isFinite(n) && n >= 0 ? n : undefined;
+}
+
 export const FormProposal = ({
     onSuccessSubmit,
     onErrorSubmit,
@@ -40,7 +57,7 @@ export const FormProposal = ({
     workflowId,
     initialValues: propInitialValues,
 }: {
-    onSuccessSubmit?: () => void;
+    onSuccessSubmit?: (opts?: { draft?: boolean }) => void;
     onErrorSubmit?: (error: Error) => void;
     onCancel?: () => void;
     proposalIdToEdit?: string;
@@ -63,14 +80,17 @@ export const FormProposal = ({
     const capexPlaybook = playbooks.find((p: any) => p.code === 'capex-iq' || p.domain === 'finance');
     const playbookId = searchParams?.get('playbook_id') || capexPlaybook?.id || '';
 
-    // Fetch existing proposal data if in edit mode
+    // Fetch existing proposal data if in edit mode. Pass playbookSlug/workspaceSlug so the query
+    // runs when the panel is outside PlaybookRouteProvider (e.g. Edit -> Cancel -> Edit).
     const { data: existingProposal, isLoading: isLoadingProposal, error: proposalError } = useFetchSingleCapexProposal({
         id: proposalIdToEdit || '',
-        enabled: isEditMode
+        enabled: isEditMode,
+        playbookSlug: playbookSlug || undefined,
+        workspaceSlug: workspaceSlug || undefined,
     });
 
-    // Check if proposal is in draft status (for cross-util editability)
-    const isDraftStatus = !isEditMode || existingProposal?.status === 'draft';
+    // Check if proposal is editable: draft, or on_hold (initiator/GM can edit and attach documents)
+    const isDraftStatus = !isEditMode || existingProposal?.status === 'draft' || existingProposal?.status === 'on_hold';
 
 
     // Fetch AOP projects for current fiscal year (for proposal form)
@@ -185,7 +205,7 @@ export const FormProposal = ({
         }));
     }, []);
 
-    // Fetch department-specific projects for budgeted AOP dropdown
+    // Fetch department-specific projects for budgeted AOP dropdown (exclude projects with planned=0 for the FY)
     const { data: deptProjectsResponse, isLoading: isLoadingDeptProjects, error: deptProjectsError } = useFetchProjects({
         playbookSlug,
         workspaceSlug,
@@ -193,6 +213,7 @@ export const FormProposal = ({
         page: 1,
         page_size: 100,
         default_to_current_fy: true,
+        exclude_zero_planned: true,
         enabled: !!departmentId && formData.category === 'budgeted'
     });
     const deptAopProjects = deptProjectsResponse?.items || [];
@@ -289,7 +310,12 @@ export const FormProposal = ({
     const updateFormData = (data: Partial<ProposalFormValues>) => {
         Object.keys(data).forEach((key) => {
             const k = key as keyof ProposalFormValues;
-            setValue(k, data[k], {
+            let val = data[k];
+            if (k === 'amount') {
+                const parsed = parseSingleAmount(val);
+                val = parsed !== undefined ? parsed : val;
+            }
+            setValue(k, val, {
                 shouldDirty: true,
                 shouldValidate: true,
             });
@@ -346,34 +372,64 @@ export const FormProposal = ({
     }
 
     // Effect to populate form with existing proposal data when in edit mode
-    // Use ref to track if form has been initialized to prevent re-initialization
+    // Use ref to avoid double-init and ensure we never block on AOP (form shows immediately)
     const [isFormInitialized, setIsFormInitialized] = useState(false);
+    const initializedProposalIdRef = useRef<string | null>(null);
 
     useEffect(() => {
-        if (isEditMode && !isLoadingProposal && existingProposal && !isFormInitialized) {
-            // Determine if proposal is budgeted
-            const isBudgeted = existingProposal.category === 'budgeted';
+        if (!isEditMode || isLoadingProposal || !existingProposal) return;
+        const proposalId = proposalIdToEdit ?? '';
+        if (!proposalId) return;
+        // Already initialized for this proposal (avoids re-run from effect deps churn) — still show form
+        if (initializedProposalIdRef.current === proposalId) {
+            setIsFormInitialized(true);
+            return;
+        }
 
-            // For budgeted proposals, wait for AOP projects to load before initializing form
-            if (isBudgeted && isLoadingAOP) {
-                return;
-            }
+        const isBudgeted = existingProposal.category === 'budgeted';
+        // Do not wait for AOP: init form as soon as proposal is loaded so UI is never stuck
+        // Use proposal name (or aop_project_name from API); AOP dropdown can fill when it loads
+        let proposalName = existingProposal.name || (existingProposal as any).aop_project_name || '';
+        if (isBudgeted && existingProposal.aop_project_id && aopProjects.length > 0) {
+            const selectedProject = aopProjects.find(p => p.id === existingProposal.aop_project_id);
+            if (selectedProject) proposalName = selectedProject.name;
+        }
 
-            // For budgeted proposals, get the name from the selected AOP project
-            let proposalName = existingProposal.name || '';
-            if (isBudgeted && existingProposal.aop_project_id && aopProjects.length > 0) {
-                const selectedProject = aopProjects.find(p => p.id === existingProposal.aop_project_id);
-                if (selectedProject) {
-                    proposalName = selectedProject.name;
+        try {
+            // Normalize date to YYYY-MM-DD for input[type=date] (API may return ISO datetime, date-only string, or number)
+            const toDateOnly = (v: string | number | null | undefined): string => {
+                if (v == null || v === '') return '';
+                if (typeof v === 'number') {
+                    const d = new Date(v);
+                    if (!Number.isNaN(d.getTime())) {
+                        const y = d.getFullYear();
+                        const m = String(d.getMonth() + 1).padStart(2, '0');
+                        const day = String(d.getDate()).padStart(2, '0');
+                        return `${y}-${m}-${day}`;
+                    }
+                    return '';
                 }
-            }
-
-            // Normalize date to YYYY-MM-DD for input[type=date] (API may return ISO datetime string)
-            const toDateOnly = (v: string | null | undefined): string => {
-                if (!v) return '';
-                const s = String(v);
-                return s.slice(0, 10);
+                const s = String(v).trim();
+                if (!s) return '';
+                // Already YYYY-MM-DD (10 chars)
+                if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+                // ISO datetime (e.g. 2025-03-13T00:00:00 or 2025-03-13T00:00:00.000Z)
+                if (s.length >= 10 && s[4] === '-' && s[7] === '-') return s.slice(0, 10);
+                const d = new Date(s);
+                if (!Number.isNaN(d.getTime())) {
+                    const y = d.getFullYear();
+                    const m = String(d.getMonth() + 1).padStart(2, '0');
+                    const day = String(d.getDate()).padStart(2, '0');
+                    return `${y}-${m}-${day}`;
+                }
+                return '';
             };
+
+            // Read dates from API (support both snake_case and camelCase)
+            const rawStart = (existingProposal as any).proposed_start_date ?? (existingProposal as any).proposedStartDate;
+            const rawEnd = (existingProposal as any).proposed_end_date ?? (existingProposal as any).proposedEndDate;
+            const startDateStr = toDateOnly(rawStart);
+            const endDateStr = toDateOnly(rawEnd);
 
             // Map the existing proposal data to form values (include all fields for draft/edit)
             const mappedData: ProposalFormValues = {
@@ -398,8 +454,8 @@ export const FormProposal = ({
                 cross_util_type: (existingProposal.cross_util_type as 'internal' | 'external' | 'none') || 'none',
                 cross_util_initiator_selections: existingProposal.cross_util_initiator_selections || [],
                 pm_name: existingProposal.pm_name || '',
-                proposed_start_date: toDateOnly(existingProposal.proposed_start_date),
-                proposed_end_date: toDateOnly(existingProposal.proposed_end_date),
+                proposed_start_date: startDateStr,
+                proposed_end_date: endDateStr,
                 total_budget: existingProposal.total_budget != null ? Number(existingProposal.total_budget) : undefined
             };
 
@@ -410,6 +466,14 @@ export const FormProposal = ({
             if (mappedData.category) {
                 setValue('category', mappedData.category);
             }
+
+            // Force date fields into the form: native input[type=date] often ignores reset() until setValue runs later.
+            const applyDates = () => {
+                setValue('proposed_start_date', startDateStr, { shouldValidate: false });
+                setValue('proposed_end_date', endDateStr, { shouldValidate: false });
+            };
+            setTimeout(applyDates, 0);
+            setTimeout(applyDates, 50);
 
             if (existingProposal.department_id) {
                 const departmentLabel =
@@ -438,16 +502,49 @@ export const FormProposal = ({
                     meta: { name: existingProposal.pm_name }
                 } as SelectOption);
             }
-
+        } catch (e) {
+            console.error('[FormProposal] Edit init error:', e);
+        } finally {
+            initializedProposalIdRef.current = proposalId;
             setIsFormInitialized(true);
         }
-    }, [isEditMode, existingProposal, isLoadingProposal, isLoadingAOP, reset, setValue, aopProjects.length, isFormInitialized]);
+    }, [isEditMode, existingProposal, isLoadingProposal, proposalIdToEdit, reset, setValue, aopProjects.length]);
 
-    // Reset initialization flag when proposal ID changes
+    // Reset initialization only when proposal ID actually changes (so Edit -> Cancel -> Edit re-inits)
+    const prevProposalIdRef = useRef<string | undefined>(undefined);
     useEffect(() => {
-        setIsFormInitialized(false);
+        if (prevProposalIdRef.current !== proposalIdToEdit) {
+            prevProposalIdRef.current = proposalIdToEdit;
+            initializedProposalIdRef.current = null;
+            setIsFormInitialized(false);
+        }
     }, [proposalIdToEdit]);
 
+    // Re-apply proposed start/end dates when editing (native date inputs can miss initial setValue)
+    useEffect(() => {
+        if (!isEditMode || !existingProposal || !isFormInitialized) return;
+        const rawStart = (existingProposal as any).proposed_start_date ?? (existingProposal as any).proposedStartDate;
+        const rawEnd = (existingProposal as any).proposed_end_date ?? (existingProposal as any).proposedEndDate;
+        if (rawStart == null && rawEnd == null) return;
+        const toYMD = (v: string | number | null | undefined): string => {
+            if (v == null || v === '') return '';
+            if (typeof v === 'number') {
+                const d = new Date(v);
+                return Number.isNaN(d.getTime()) ? '' : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            }
+            const s = String(v).trim();
+            if (s.length >= 10 && s[4] === '-' && s[7] === '-') return s.slice(0, 10);
+            const d = new Date(s);
+            return Number.isNaN(d.getTime()) ? '' : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        };
+        const start = toYMD(rawStart);
+        const end = toYMD(rawEnd);
+        const id = setTimeout(() => {
+            setValue('proposed_start_date', start, { shouldValidate: false });
+            setValue('proposed_end_date', end, { shouldValidate: false });
+        }, 100);
+        return () => clearTimeout(id);
+    }, [isEditMode, existingProposal, isFormInitialized, setValue]);
 
     const buildConfidenceData = (data: AutofillCapexResponse): Record<string, AutofillFieldGroupData> | undefined => {
         if (!data) {
@@ -758,9 +855,11 @@ export const FormProposal = ({
                     total_budget: rest.total_budget ?? undefined,
                 };
 
-                // Preserve cross-utilization fields before filtering
+                // Preserve cross-utilization and date fields before filtering
                 const crossUtilType = updatePayload.cross_util_type;
                 const crossUtilSelections = updatePayload.cross_util_initiator_selections;
+                const proposedStartDate = rest.proposed_start_date;
+                const proposedEndDate = rest.proposed_end_date;
 
                 // filter out empty strings
                 updatePayload = filterEmptyStrings(updatePayload) as UpdateCapexRequest;
@@ -771,6 +870,13 @@ export const FormProposal = ({
                 }
                 if (crossUtilSelections && crossUtilSelections.length > 0) {
                     (updatePayload as any)['cross_util_initiator_selections'] = crossUtilSelections;
+                }
+                // Restore date fields so draft update persists start/end dates
+                if (proposedStartDate) {
+                    (updatePayload as any).proposed_start_date = proposedStartDate;
+                }
+                if (proposedEndDate) {
+                    (updatePayload as any).proposed_end_date = proposedEndDate;
                 }
 
                 // this will throw if response is not ok
@@ -809,6 +915,13 @@ export const FormProposal = ({
                 if (crossUtilSelections && crossUtilSelections.length > 0) {
                     (capexPayload as any)['cross_util_initiator_selections'] = crossUtilSelections;
                 }
+                // Restore date fields after filtering (so draft save persists them and they load on edit)
+                if (rest.proposed_start_date) {
+                    (capexPayload as any).proposed_start_date = rest.proposed_start_date;
+                }
+                if (rest.proposed_end_date) {
+                    (capexPayload as any).proposed_end_date = rest.proposed_end_date;
+                }
 
                 // Add playbook_id AFTER filtering (required by backend, must not be filtered out)
                 if (!playbookId) {
@@ -837,8 +950,15 @@ export const FormProposal = ({
             const isDraftSave = !isEditMode && (data as ProposalFormValues & { status?: string }).status === 'draft';
 
             if (isDraftSave) {
-                toast.success('Proposal saved as draft');
-                // Keep form open with data; do not reset or navigate
+                if (!isEditMode) {
+                    resetFormData();
+                }
+                // Close dialog/view so user does not submit again and create duplicate entries
+                if (onSuccessSubmit) {
+                    onSuccessSubmit({ draft: true });
+                } else {
+                    toast.success('Proposal saved as draft');
+                }
             } else {
                 // Only reset and close on full submit
                 if (!isEditMode) {
@@ -1179,10 +1299,13 @@ export const FormProposal = ({
                                 };
                             }
                             if (result.estimated_cost !== undefined && result.estimated_cost !== null) {
-                                fieldData.amount = {
-                                    value: result.estimated_cost,
-                                    confidence: result.confidence_scores?.estimated_cost || 0
-                                };
+                                const amountValue = parseSingleAmount(result.estimated_cost);
+                                if (amountValue !== undefined) {
+                                    fieldData.amount = {
+                                        value: amountValue,
+                                        confidence: result.confidence_scores?.estimated_cost || 0
+                                    };
+                                }
                             }
                             if (result.timeline) {
                                 fieldData.timeline = {
@@ -1218,7 +1341,8 @@ export const FormProposal = ({
                         onAcceptAll={(suggestions) => {
                             const updates: Partial<ProposalFormValues> = {};
                             suggestions.forEach(s => {
-                                updates[s.fieldName as keyof ProposalFormValues] = s.value as any;
+                                const val = s.fieldName === 'amount' ? (parseSingleAmount(s.value) ?? s.value) : s.value;
+                                updates[s.fieldName as keyof ProposalFormValues] = val as any;
                             });
                             updateFormData(updates);
                             // Clear inline suggestions after accepting all
@@ -1307,9 +1431,6 @@ export const FormProposal = ({
                                 aria-invalid={!!errors.aop_project_id}
                             />
                         )}
-                        {errors.aop_project_id?.message && (
-                            <p className="text-xs text-destructive mt-1" role="alert">{errors.aop_project_id.message}</p>
-                        )}
                     </div>
 
                     {/* Proposal Name - required for both */}
@@ -1331,9 +1452,6 @@ export const FormProposal = ({
                                 aria-invalid={!!errors.name}
                             />
                         </AutofillFieldGroup>
-                        {errors.name?.message && (
-                            <p className="text-xs text-destructive mt-1" role="alert">{errors.name.message}</p>
-                        )}
                     </div>
 
                     {/* Unbudgeted type: Fresh vs Cross Utilization - only when category=unbudgeted */}
@@ -1447,7 +1565,7 @@ export const FormProposal = ({
                             step="0.01"
                             min="0"
                             placeholder={formatAmountPlaceholder()}
-                            value={formData.amount !== undefined && formData.amount !== null ? formData.amount : ''}
+                            value={typeof formData.amount === 'number' && Number.isFinite(formData.amount) ? formData.amount : ''}
                             onChange={(e) => {
                                 const value = e.target.value;
                                 if (value === '') {
@@ -1473,9 +1591,6 @@ export const FormProposal = ({
                             className="h-7 text-xs px-2 py-1"
                             aria-invalid={!!errors.amount}
                         />
-                        {errors.amount?.message && (
-                            <p className="text-xs text-destructive mt-1" role="alert">{errors.amount.message}</p>
-                        )}
                         {/* Amount in Words */}
                         {formData.amount && formData.amount > 0 && (
                             <p className="text-xs text-muted-foreground mt-1 italic">
@@ -1675,9 +1790,6 @@ export const FormProposal = ({
                             aria-invalid={!!errors.justification}
                         />
                     </AutofillFieldGroup>
-                    {errors.justification?.message && (
-                        <p className="text-xs text-destructive mt-1" role="alert">{errors.justification.message}</p>
-                    )}
                     <AutofillFieldGroup
                         fieldKey="description"
                         label="Description *"
@@ -1696,9 +1808,6 @@ export const FormProposal = ({
                             aria-invalid={!!errors.description}
                         />
                     </AutofillFieldGroup>
-                    {errors.description?.message && (
-                        <p className="text-xs text-destructive mt-1" role="alert">{errors.description.message}</p>
-                    )}
 
                     <AutofillFieldGroup
                         fieldKey="cost_breakdown"
@@ -1730,9 +1839,6 @@ export const FormProposal = ({
                             className="h-7 text-xs px-2 py-1"
                             aria-invalid={!!errors.proposed_start_date}
                         />
-                        {errors.proposed_start_date?.message && (
-                            <p className="text-xs text-destructive mt-1" role="alert">{errors.proposed_start_date.message}</p>
-                        )}
                     </div>
 
                     {/* Proposed End Date */}
@@ -1749,9 +1855,6 @@ export const FormProposal = ({
                             className="h-7 text-xs px-2 py-1"
                             aria-invalid={!!errors.proposed_end_date}
                         />
-                        {errors.proposed_end_date?.message && (
-                            <p className="text-xs text-destructive mt-1" role="alert">{errors.proposed_end_date.message}</p>
-                        )}
                     </div>
 
                 </div>

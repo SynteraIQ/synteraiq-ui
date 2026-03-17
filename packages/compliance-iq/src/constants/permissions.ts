@@ -30,6 +30,7 @@ export const PERMISSIONS = {
     UPDATE: 'user.update',
     DELETE: 'user.delete',
     ADMIN: 'user.admin',
+    PASSWORD: 'user.password',
 
     // Note: These are conceptual groupings, map to role.* permissions in backend
     ROLES_CREATE: 'role.assign',    // Assign roles to users

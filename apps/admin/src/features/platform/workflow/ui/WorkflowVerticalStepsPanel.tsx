@@ -631,6 +631,18 @@ export const WorkflowVerticalStepsPanel = ({
                                             </div>
                                         )}
 
+                                        {/* Approval notes / reason (for completed approval steps) */}
+                                        {!isTriggerStep && step.status === 'completed' && (step.approval_notes ?? step.result?.approval_notes ?? step.context?.metadata?.approval_notes) && (
+                                            <div className="col-span-2">
+                                                <ListItem label="Notes">
+                                                    <div className="flex items-start gap-1 text-foreground">
+                                                        <UserCheck className="h-3 w-3 mt-0.5 flex-shrink-0 text-green-600" />
+                                                        <span>{extractStringField(step.approval_notes ?? step.result?.approval_notes ?? step.context?.metadata?.approval_notes)}</span>
+                                                    </div>
+                                                </ListItem>
+                                            </div>
+                                        )}
+
                                         {/* Approval Conditions */}
                                         {step.conditions && step.conditions.length > 0 && (
                                             <div className="col-span-2">

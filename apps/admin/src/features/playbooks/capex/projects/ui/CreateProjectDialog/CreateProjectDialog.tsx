@@ -147,7 +147,9 @@ export const CreateProjectDialog = ({
       if (!year.fiscal_year || year.fiscal_year < 2020 || year.fiscal_year > 2050) {
         newErrors[`year_${index}_fiscal_year`] = 'Valid fiscal year (2020-2050) is required';
       }
-      if (year.planned < 0) {
+      if (budgetType === 'budgeted' && year.planned <= 0) {
+        newErrors[`year_${index}_planned`] = 'Planned amount must be greater than 0 for budgeted projects';
+      } else if (budgetType !== 'budgeted' && year.planned < 0) {
         newErrors[`year_${index}_planned`] = 'Planned amount must be >= 0';
       }
       if (!Number.isInteger(year.planned)) {

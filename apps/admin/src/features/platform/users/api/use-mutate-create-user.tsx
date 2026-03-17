@@ -46,7 +46,16 @@ export function useMutateCreateUser() {
 
             if (!response.ok) {
                 const errorData = await response.json().catch(() => null);
-                throw new Error(errorData?.detail || errorData?.message || 'Failed to create user');
+                const detail = errorData?.detail;
+                const message =
+                    (typeof detail === 'object' && detail?.message)
+                        ? String(detail.message)
+                        : typeof detail === 'string'
+                            ? detail
+                            : errorData?.message
+                                ? String(errorData.message)
+                                : 'Failed to create user';
+                throw new Error(message);
             }
 
             return response.json();
@@ -57,9 +66,7 @@ export function useMutateCreateUser() {
             toast.success('User created successfully');
         },
         onError: (error: any) => {
-            const errorMessage = error?.response?.data?.message ||
-                                error?.message ||
-                                'Failed to create user';
+            const errorMessage = error?.message || 'Failed to create user';
             toast.error(errorMessage);
             console.error('Error creating user:', error);
         }

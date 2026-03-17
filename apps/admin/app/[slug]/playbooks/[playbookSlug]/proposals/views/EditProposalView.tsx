@@ -21,9 +21,13 @@ export const EditProposalViewComponent = () => {
     updateActiveView("list-proposals");
   };
 
-  const handleSuccessSubmit = () => {
-    toast.success("Proposal updated successfully");
-    handleBack()
+  const handleSuccessSubmit = (opts?: { draft?: boolean }) => {
+    if (opts?.draft) {
+      toast.success("Proposal saved as draft");
+    } else {
+      toast.success("Proposal updated successfully");
+    }
+    handleBack();
   };
 
   const handleErrorSubmit = (error: Error) => {

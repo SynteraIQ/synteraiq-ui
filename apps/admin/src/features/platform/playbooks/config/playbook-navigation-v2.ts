@@ -25,7 +25,7 @@ import type { PlaybookSubNavTab } from '@synteraiq/design-system';
  * - Approvals: Approve/track proposals
  *
  * Phase 3: Tracking & Optimization
- * - Cross-Utilization: Share assets across organization
+ * - Cross-Utilization: hidden from menu (route still available if needed)
  */
 export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
   // Setup & Planning
@@ -71,14 +71,8 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
     route: '/approvals',
     type: 'link'
     // READ permissions removed - all authenticated users can view
-  },
-  // Tracking & Optimization
-  {
-    id: 'cross-utilization',
-    label: 'Cross-Utilization',
-    route: '/cross-utilization',
-    type: 'link'
   }
+  // Cross-Utilization: hidden from CapEx assistant menu
 ];
 
 /**

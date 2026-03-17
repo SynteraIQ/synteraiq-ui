@@ -121,6 +121,9 @@ export interface WorkflowStep {
         [key: string]: any;
     };
 
+    // Result from backend (step_run.result) - used for approval_notes, etc. in timeline
+    result?: Record<string, any>;
+
     // Legacy enhanced fields (may be deprecated in favor of above)
     is_overdue?: boolean;  // Whether the step is overdue
     completion_percentage?: number;  // Step completion progress (0-100)
@@ -128,6 +131,7 @@ export interface WorkflowStep {
     approved_at?: string;  // When it was approved
     rejection_reason?: string;  // Reason for rejection if rejected
     hold_reason?: string;  // Reason for hold if on_hold
+    approval_notes?: string;  // Notes/reason when step was approved
     conditions?: string[];  // Approval conditions/requirements
     actions_taken?: string[];  // Actions taken at this step
     dependencies?: string[];  // Step dependencies

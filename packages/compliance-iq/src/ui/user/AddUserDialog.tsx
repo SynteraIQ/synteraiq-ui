@@ -15,7 +15,7 @@ import {
     Label,
     linearTokens
 } from '@synteraiq/design-system';
-import { Mail, Eye, EyeOff, Hash, CheckCircle2, AlertCircle, Loader2, UserPlus } from 'lucide-react';
+import { Mail, Eye, EyeOff, Hash, AlertCircle, Loader2, UserPlus } from 'lucide-react';
 import type { Role } from '../../client/types';
 
 // ─── Schema ──────────────────────────────────────────────────────────────────
@@ -152,25 +152,9 @@ export function AddUserDialog({
                                 type="text"
                                 autoComplete="off"
                                 {...register('email')}
-                                placeholder="emp001@gmrgroup.in  or  EMP12345"
-                                className={`${linearTokens.dialog.field.input} pl-8 pr-28 ${errors.email ? 'border-destructive' : ''}`}
+                                placeholder="e.g. email@company.com or employee ID"
+                                className={`${linearTokens.dialog.field.input} pl-8 ${errors.email ? 'border-destructive' : ''}`}
                             />
-                            {/* Trailing auto-detect badge */}
-                            {identifierKind !== 'empty' && (
-                                <div className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2">
-                                    {identifierKind === 'email' ? (
-                                        <span className="inline-flex items-center gap-1 rounded-full bg-green-50 border border-green-200 px-2 py-0.5 text-[10px] font-medium text-green-700">
-                                            <CheckCircle2 className="h-2.5 w-2.5" />
-                                            Email
-                                        </span>
-                                    ) : (
-                                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-medium text-amber-700">
-                                            <Hash className="h-2.5 w-2.5" />
-                                            Employee ID
-                                        </span>
-                                    )}
-                                </div>
-                            )}
                         </div>
 
                         {/* Contextual hint below input */}
@@ -200,7 +184,6 @@ export function AddUserDialog({
                             </Label>
                             <Input
                                 id="first_name"
-                                placeholder="Sudha"
                                 {...register('first_name')}
                                 className={`${linearTokens.dialog.field.input} ${errors.first_name ? 'border-destructive' : ''}`}
                             />
@@ -214,7 +197,6 @@ export function AddUserDialog({
                             </Label>
                             <Input
                                 id="last_name"
-                                placeholder="Rao"
                                 {...register('last_name')}
                                 className={`${linearTokens.dialog.field.input} ${errors.last_name ? 'border-destructive' : ''}`}
                             />

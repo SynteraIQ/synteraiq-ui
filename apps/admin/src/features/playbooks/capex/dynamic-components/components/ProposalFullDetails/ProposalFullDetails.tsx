@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { AttachmentsList } from '@/src/features/playbooks/capex/proposals/ui/AttachmentsList';
+import { useProposalAttachments, downloadProposalAttachment } from '@/src/features/playbooks/capex/proposals/api/useProposalAttachments';
 
 import type { ProposalFullDetailsProps, ProposalFullDetailsRecord, CrossUtilSelection } from './ProposalFullDetails.types';
 
@@ -90,14 +91,18 @@ export const ProposalFullDetails = memo(function ProposalFullDetails({
 
   const proposalId = data.id;
 
+  // Fetch attachments via list endpoint when proposal has attachments (single source of truth)
+  const hasAttachments = data.has_attachments || (data.attachment_count && data.attachment_count > 0) || (data.attachments && data.attachments.length > 0);
+  const { data: fetchedAttachments = [], isLoading: isLoadingAttachments } = useProposalAttachments(
+    hasAttachments && proposalId ? proposalId : undefined,
+    playbookSlug
+  );
+  const attachmentCount = data.attachment_count ?? data.attachments?.length ?? fetchedAttachments.length ?? 0;
+
   // Resolved display values
   const statusLabel = data.status_display || data.status || 'Unknown';
   const priorityLabel = data.priority_display || data.priority || 'Medium';
   const budgetRequested = data.amount_display || data.total_cost_display || data.amount_display_full || 'N/A';
-
-  // Check for attachments
-  const hasAttachments = data.has_attachments || (data.attachment_count && data.attachment_count > 0) || (data.attachments && data.attachments.length > 0);
-  const attachmentCount = data.attachment_count || data.attachments?.length || 0;
 
   // Check for cross-utilization
   const hasCrossUtil = data.cross_util_type && data.cross_util_type !== 'none';
@@ -344,20 +349,32 @@ export const ProposalFullDetails = memo(function ProposalFullDetails({
             </Section>
           )}
 
-          {/* Attachments Section */}
+          {/* Attachments Section - list from API with View/Download callbacks */}
           {hasAttachments && (
             <Section title="Attachments">
-              {data.attachments && data.attachments.length > 0 ? (
+              {isLoadingAttachments ? (
+                <div className="bg-muted/30 rounded-lg border border-border p-3">
+                  <span className="text-sm text-muted-foreground">Loading attachments…</span>
+                </div>
+              ) : fetchedAttachments.length > 0 ? (
                 <AttachmentsList
-                  attachments={data.attachments.map(att => ({
-                    id: att.id,
-                    file_name: att.name || '',
-                    file_extension: att.file_type || '',
-                    file_size: att.file_size,
-                    attachment_type: att.file_type || '',
-                  }))}
+                  attachments={fetchedAttachments.map(att => {
+                    const name = att.file_name ?? att.filename ?? '';
+                    const ext = (att.file_type || '').startsWith('application/')
+                      ? `.${(att.file_type || '').split('/').pop() || 'bin'}`
+                      : (att.file_type || '').trim() || '';
+                    return {
+                      id: att.id,
+                      file_name: name,
+                      file_extension: ext || (name.includes('.') ? name.slice(name.lastIndexOf('.')) : ''),
+                      file_size: att.file_size,
+                      attachment_type: att.file_type || 'document',
+                    };
+                  })}
                   proposalId={proposalId}
                   proposalName={data.name || ''}
+                  onDownload={(att) => att.id && downloadProposalAttachment(att.id, playbookSlug)}
+                  onView={(att) => att.id && downloadProposalAttachment(att.id, playbookSlug)}
                 />
               ) : (
                 <div className="bg-muted/30 rounded-lg border border-border p-3">

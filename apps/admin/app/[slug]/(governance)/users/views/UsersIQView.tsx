@@ -53,6 +53,7 @@ import { toast } from 'sonner';
 import { useFetchRoles } from '@/src/features/platform/auth/api/useFetchRoles';
 import { useMutateCreateUser } from '@/src/features/platform/users/api/use-mutate-create-user';
 import { useMutateUpdateUser } from '@/src/features/platform/users/api/use-mutate-update-user';
+import { useMutateAdminSetUserPassword, useMutateChangeOwnPassword } from '@/src/features/platform/users/api/use-mutate-change-user-password';
 import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import { cn } from '@synteraiq/design-system/utils';
 
@@ -69,8 +70,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     const { slug } = useRequiredSlug();
     const { hasPermissions } = usePermissions();
     const { user: currentUser } = useAuth();
-    
-    console.log('UsersIQView - currentUser from useAuth:', currentUser);
 
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
@@ -98,6 +97,8 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     // API hooks for dialogs
     const { data: rolesResponse } = useFetchRoles();
     const roles = Array.isArray(rolesResponse?.items) ? rolesResponse.items : [];
+    const mutateAdminSetPassword = useMutateAdminSetUserPassword();
+    const mutateChangeOwnPassword = useMutateChangeOwnPassword();
     const mutateCreateUser = useMutateCreateUser();
     const mutateUpdateUser = useMutateUpdateUser();
 
@@ -192,6 +193,15 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     const handleEditUserSubmit = async (formData: EditUserFormData) => {
         if (!selectedUser) return;
 
+        const isSelf =
+            !!currentUser &&
+            (selectedUser.id === (currentUser as { user_id?: string })?.user_id ||
+                selectedUser.email === currentUser?.email);
+        const canSetUserPassword = hasPermissions(PERMISSIONS.USER.PASSWORD);
+        const wantsPasswordChange =
+            !!formData.new_password?.trim() &&
+            formData.new_password === formData.confirm_new_password;
+
         try {
             const updateData = {
                 first_name: formData.first_name,
@@ -200,14 +210,34 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
             };
 
             await mutateUpdateUser.mutateAsync({ userId: selectedUser.id, data: updateData });
+
+            if (wantsPasswordChange) {
+                if (isSelf) {
+                    if (!formData.current_password?.trim()) {
+                        toast.error('Current password is required to change your password');
+                        return;
+                    }
+                    await mutateChangeOwnPassword.mutateAsync({
+                        current_password: formData.current_password!,
+                        new_password: formData.new_password!,
+                    });
+                } else if (canSetUserPassword) {
+                    await mutateAdminSetPassword.mutateAsync({
+                        userId: selectedUser.id,
+                        new_password: formData.new_password!,
+                    });
+                }
+            }
+
             toast.success("User updated successfully");
-            handleEditDialogClose(false); // Use cleanup handler
+            handleEditDialogClose(false);
             refetch();
         } catch (error: any) {
             console.error('Failed to update user:', error);
             toast.error("Failed to update user", {
                 description: error?.message || "An unexpected error occurred"
             });
+            // Keep dialog open so user can fix and retry
         }
     };
 
@@ -228,18 +258,14 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                 first_name: formData.first_name,
                 last_name: formData.last_name,
                 password: formData.password,
-                role_ids: formData.role_ids  // Send role IDs directly (UUIDs)
+                role_ids: formData.role_ids ?? []
             };
-            
             await mutateCreateUser.mutateAsync(createData);
-            toast.success("User created successfully");
             setShowAddUserDialog(false);
             refetch();
         } catch (error: any) {
             console.error('Failed to create user:', error);
-            toast.error("Failed to create user", {
-                description: error?.message || "An unexpected error occurred"
-            });
+            // Hook's onError already shows toast with error.message
         }
     };
 
@@ -620,8 +646,9 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                         onSubmit={handleEditUserSubmit}
                         user={selectedUser}
                         roles={roles}
-                        isLoading={mutateUpdateUser.isPending}
-                        isSelf={currentUser ? (selectedUser?.id === currentUser?.user_id || selectedUser?.email === currentUser?.email) : false}
+                        isLoading={mutateUpdateUser.isPending || mutateAdminSetPassword.isPending || mutateChangeOwnPassword.isPending}
+                        isSelf={currentUser ? (selectedUser?.id === (currentUser as { user_id?: string })?.user_id || selectedUser?.email === currentUser?.email) : false}
+                        canSetUserPassword={hasPermissions(PERMISSIONS.USER.PASSWORD)}
                     />
                 </>
             )}

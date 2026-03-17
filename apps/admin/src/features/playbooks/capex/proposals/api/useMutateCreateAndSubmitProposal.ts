@@ -73,6 +73,8 @@ export interface CreateCapexRequest {
   department_id?: string;         // Department ID (optional, auto-populated from user)
   cross_util_type?: 'none' | 'internal' | 'external'; // Cross-utilization type
   cross_util_initiator_selections?: Array<{project_id: string; amount: number; project_name: string}>; // Project selections for internal cross-util
+  proposed_start_date?: string;   // YYYY-MM-DD or ISO date string (persisted for draft/edit)
+  proposed_end_date?: string;     // YYYY-MM-DD or ISO date string (persisted for draft/edit)
 }
 
 export interface CreateAndSubmitCapexRequest extends CreateCapexRequest {

@@ -10,7 +10,6 @@ import { useApprovalList } from '@/src/features/playbooks/capex/approvals/api/us
 import { useExecuteApprovalAction } from '@/src/features/playbooks/capex/approvals/hooks';
 import { Approval, ApprovalAction, ApprovalActions } from '@/src/features/playbooks/capex/approvals/model/types';
 import { useIqPanel } from '@synteraiq/design-system';
-import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 
 export interface ApprovalWorkflowStepsProps {
@@ -70,9 +69,8 @@ export function ApprovalWorkflowSteps({
           reason: 'Approved',
           comment: approvalComment || 'Approved via UI'
         });
-        toast.success('Approval action executed successfully');
+        // Success toast from useExecuteApprovalAction
       } catch (error: any) {
-        toast.error('Failed to execute approval action');
         console.error('Failed to execute approval action:', error);
       }
     }

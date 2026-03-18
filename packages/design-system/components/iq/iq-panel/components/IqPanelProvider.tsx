@@ -401,7 +401,8 @@ function IQPanelProviderInner({
   // Handle responsive sidebar behavior - always open on desktop, closed by default on mobile
   useEffect(() => {
     const handleResize = () => {
-      const isDesktop = window.innerWidth >= 1024; // lg breakpoint
+      // lg breakpoint (1024px); must match IQPanelView and IQPanelSidebar so resize and initial state stay in sync
+      const isDesktop = window.innerWidth >= 1024;
       if (isDesktop && !isShowingChat) {
         // On desktop, keep sidebar open unless in chat mode
         setIsSidebarOpen(true);

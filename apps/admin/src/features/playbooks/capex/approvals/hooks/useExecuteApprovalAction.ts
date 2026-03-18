@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { toast } from 'sonner';
 import { useApprovalAction } from '@/src/features/playbooks/capex/approvals/api/useApprovalsApi';
+import { getApprovalActionSuccessMessage } from '@/src/features/playbooks/capex/approvals/model/types';
 import { showErrorToast } from '@/src/features/platform/common/utils/error-handler';
 
 type ApprovalActionType = 'approve' | 'reject' | 'hold' | 'release';
@@ -48,7 +49,7 @@ export function useExecuteApprovalAction(): UseExecuteApprovalActionReturn {
     async (params: ExecuteApprovalActionParams) => {
       try {
         await executeApprovalActionApi(params);
-        toast.success('Approval action executed successfully');
+        toast.success(getApprovalActionSuccessMessage(params.action));
       } catch (error: any) {
         showErrorToast(error);
         throw error; // Re-throw to allow caller to handle if needed

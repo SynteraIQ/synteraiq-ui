@@ -31,7 +31,7 @@ User management in SynteraIQ controls **who can sign in** and **what they can do
 
 ## What to set for each user
 
-- **Email** – Required; used for sign-in and notifications.
+- **Email or Employee ID** – Required; used for sign-in and notifications. You can enter a full email address or an employee/user ID. When the corporate directory (LDAP) is configured, the system may resolve the ID to an email; creation is allowed without LDAP—the value you enter is stored as the sign-in identifier.
 - **Name** – First and last name for display.
 - **Departments** – Which department(s) the user belongs to; used for budget and approval routing (e.g. HOD for that department).
 - **Platform role(s)** – What areas of the app they can open (e.g. ORGANIZATION, GOVERNANCE, Audit, Approvals).

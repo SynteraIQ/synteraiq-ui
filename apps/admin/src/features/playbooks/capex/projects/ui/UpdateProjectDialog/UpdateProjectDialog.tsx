@@ -60,8 +60,7 @@ export const UpdateProjectDialog = ({
     enabled: isOpen && !!project?.id,
   });
 
-  // Form state - initialized from project prop
-  const [name, setName] = useState('');
+  // Form state - initialized from project prop (name is read-only; not stored in form state)
   const [description, setDescription] = useState('');
   const [type, setType] = useState('GROWTH');
   const [nature, setNature] = useState('INFRASTRUCTURE');
@@ -94,7 +93,6 @@ export const UpdateProjectDialog = ({
     if (alreadyInited) return;
     lastInitedRef.current = { projectId: project.id, hadDetail: detailLoaded };
 
-    setName(p.name || '');
     setDescription(p.description || '');
     setType(normType((p as any).type));
     setNature(normNature((p as any).nature));
@@ -162,9 +160,6 @@ export const UpdateProjectDialog = ({
   const validate = (): boolean => {
     const newErrors: Record<string, string> = {};
 
-    if (!name.trim()) {
-      newErrors.name = 'Project name is required';
-    }
     if (years.length === 0) {
       newErrors.years = 'At least one year allocation is required';
     }
@@ -189,11 +184,12 @@ export const UpdateProjectDialog = ({
       return;
     }
 
+    const projectName = (projectDetail?.name ?? project.name ?? '').trim();
     try {
       await updateProjectMutation.mutateAsync({
         projectId: project.id,
         data: {
-          name: name.trim(),
+          name: projectName,
           description: description.trim() || undefined,
           type,
           nature,
@@ -247,6 +243,12 @@ export const UpdateProjectDialog = ({
               <span className="text-muted-foreground">Project No:</span>
               <span className="font-medium">{project.project_no}</span>
             </div>
+            <div className="flex items-center justify-between text-sm gap-2">
+              <span className="text-muted-foreground shrink-0">Project Name:</span>
+              <span className="font-medium text-right break-words">
+                {projectDetail?.name ?? project.name ?? '—'}
+              </span>
+            </div>
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">Department:</span>
               <span className="font-medium">{project.department_name || 'N/A'}</span>
@@ -258,29 +260,6 @@ export const UpdateProjectDialog = ({
           </div>
 
           <div className="space-y-3">
-            <div>
-              <Label htmlFor="name">Project Name *</Label>
-              <Input
-                id="name"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  if (errors.name) {
-                    setErrors(prev => {
-                      const next = { ...prev };
-                      delete next.name;
-                      return next;
-                    });
-                  }
-                }}
-                placeholder="Enter project name"
-                className="h-9 text-sm"
-              />
-              {errors.name && (
-                <p className="text-[11px] text-destructive mt-1">{errors.name}</p>
-              )}
-            </div>
-
             <div>
               <Label htmlFor="description">Description</Label>
               <Textarea

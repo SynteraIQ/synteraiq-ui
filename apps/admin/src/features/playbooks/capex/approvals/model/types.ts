@@ -249,6 +249,22 @@ export const ApprovalActions = {
 
 export type ApprovalAction = typeof ApprovalActions[keyof typeof ApprovalActions];
 
+/** User-facing toast after an approval workflow action succeeds */
+export function getApprovalActionSuccessMessage(action: string | undefined): string {
+  const a = (action || '').toLowerCase();
+  switch (a) {
+    case 'approve':
+      return 'Approved successfully';
+    case 'reject':
+      return 'Rejected successfully';
+    case 'hold':
+      return 'Put on hold successfully';
+    case 'release':
+      return 'Released from hold successfully';
+    default:
+      return 'Action completed successfully';
+  }
+}
 
 export const ApprovalReasons = {
     MEETING_REQUESTED: 'MEETING_REQUESTED',

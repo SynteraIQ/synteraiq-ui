@@ -64,7 +64,7 @@ export const IQPanelView = ({
 
         // Handle sidebar state with responsive behavior
         if (typeof window !== 'undefined') {
-            const isDesktop = window.innerWidth >= 1280; // Changed from 1024 to 1280 (xl breakpoint)
+            const isDesktop = window.innerWidth >= 1024; // lg breakpoint (must match IQPanelSidebar and IqPanelProvider)
             if (isDesktop) {
                 // On desktop: always open right sidebar by default, left sidebar based on prop
                 setIsSidebarOpen(true);

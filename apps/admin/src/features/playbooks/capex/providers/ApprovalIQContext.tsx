@@ -9,7 +9,6 @@ import React, { createContext, useContext, useEffect, useState, useCallback, use
 import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext';
 import { usePagination } from '@/src/features/platform/common/hooks/usePagination';
 import { useSearchWithDebounce } from '@/src/features/platform/common/hooks/useSearchWithDebounce';
-import { toast } from 'sonner';
 import { useParams } from 'next/navigation';
 
 interface ApprovalIQContextType {
@@ -107,9 +106,8 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
         comment: (approval as any).comment || 'Approved via UI',
         approved_amount: (approval as any).approved_amount,
       });
-      toast.success('Approval action executed successfully');
+      // Success toast is shown by useExecuteApprovalAction
     } catch (error: any) {
-      toast.error('Failed to execute approval action');
       console.error('Failed to execute approval action:', error);
     }
   }, [executeApprovalAction, updateActiveView]);

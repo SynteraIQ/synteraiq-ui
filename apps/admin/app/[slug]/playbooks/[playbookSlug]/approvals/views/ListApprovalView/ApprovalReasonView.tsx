@@ -1,4 +1,4 @@
-import { ApprovalActions } from '@/src/features/playbooks/capex/approvals/model/types';
+import { ApprovalActions, getApprovalActionSuccessMessage } from '@/src/features/playbooks/capex/approvals/model/types';
 import { FormApprovalReason } from '@/src/features/playbooks/capex/approvals/ui/FormApprovalReason/FormApprovalReason';
 import { showErrorToast } from '@/src/features/platform/common/utils/error-handler';
 import { Card, CardContent, Header, IQPanelView, useIqPanel, When } from '@synteraiq/design-system';
@@ -35,7 +35,7 @@ export const ApprovalReasonViewComponent = () => {
     }
 
     const handleSuccessSubmit = () => {
-        toast.success('Approval action executed successfully');
+        toast.success(getApprovalActionSuccessMessage(action as string));
         handleGoBack();
     };
 

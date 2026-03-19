@@ -3,7 +3,7 @@ import { ChevronsUpDown, Loader2, Search, XCircle, Check } from "lucide-react";
 
 import { Button } from "../Button/Button";
 import { cn } from "../../../../utils";
-import { Input, Popover, PopoverContent, PopoverTrigger, ScrollArea } from "../../../../shadcn";
+import { Input, Popover, PopoverContent, PopoverTrigger } from "../../../../shadcn";
 import type { SelectOption } from "../Select/Select";
 import { useAsyncSearch } from "../../../../hooks/useAsyncSearch";
 
@@ -86,6 +86,11 @@ export interface AsyncSelectProps {
    * Enables scrollable list without requiring search. When user types, search results replace this list.
    */
   initialOptions?: SelectOption[];
+  /**
+   * Optional ref to a container element (e.g. dialog content) to portal the dropdown into.
+   * Use when AsyncSelect is inside a Dialog so the list can scroll (avoids body scroll lock).
+   */
+  popoverContainerRef?: React.RefObject<HTMLElement | null>;
 }
 
 export const AsyncSelect: React.FC<AsyncSelectProps> = ({
@@ -107,6 +112,7 @@ export const AsyncSelect: React.FC<AsyncSelectProps> = ({
   popoverClassName,
   autoFocusSearch = true,
   initialOptions,
+  popoverContainerRef,
 }) => {
   const [open, setOpen] = React.useState(false);
   const [internalSelection, setInternalSelection] = React.useState<SelectOption | null>(
@@ -231,18 +237,22 @@ export const AsyncSelect: React.FC<AsyncSelectProps> = ({
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        className={cn("w-[var(--async-select-width)] p-0", popoverClassName)}
+        className={cn(
+          "z-[200] flex max-h-[min(70vh,22rem)] w-[var(--async-select-width)] flex-col overflow-hidden p-0 shadow-lg",
+          popoverClassName
+        )}
         align="start"
+        sideOffset={6}
+        collisionPadding={16}
+        container={popoverContainerRef?.current ?? undefined}
         style={{
-          // Match trigger width for better visual alignment
-          // Fallback to auto if ref is unavailable
           width: triggerRef.current?.offsetWidth
             ? `${triggerRef.current.offsetWidth}px`
             : undefined,
         }}
       >
-        <div className="flex flex-col gap-3 p-3">
-          <div className="relative">
+        <div className="flex min-h-0 flex-1 flex-col gap-2 p-3">
+          <div className="relative shrink-0">
             <Search className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               ref={searchInputRef}
@@ -262,7 +272,7 @@ export const AsyncSelect: React.FC<AsyncSelectProps> = ({
             )}
           </div>
 
-          <div className="min-h-[150px]">
+          <div className="flex shrink-0 flex-col overflow-hidden" style={{ height: 280 }}>
             {error ? (
               <div className="flex flex-col items-start gap-2 rounded-md border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">
                 <span>{error}</span>
@@ -271,18 +281,23 @@ export const AsyncSelect: React.FC<AsyncSelectProps> = ({
                 </Button>
               </div>
             ) : showStartTyping ? (
-              <div className="flex h-full items-center justify-center rounded-md border border-dashed border-muted-foreground/30 px-3 py-6 text-sm text-muted-foreground">
+              <div className="flex min-h-[120px] items-center justify-center rounded-md border border-dashed border-muted-foreground/30 px-3 py-6 text-sm text-muted-foreground">
                 {minQueryLength > 0
                   ? `Type at least ${minQueryLength} character${minQueryLength > 1 ? "s" : ""} to search`
                   : emptyStateText}
               </div>
             ) : isLoading && !hasSearched && !(initialOptions?.length) ? (
-              <div className="flex h-full items-center justify-center text-muted-foreground">
+              <div className="flex min-h-[120px] items-center justify-center text-muted-foreground">
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 <span>Searching...</span>
               </div>
             ) : (
-              <ScrollArea className="h-64 pr-2">
+              <div
+                className="h-[260px] min-h-[120px] overflow-y-auto overflow-x-hidden rounded-md border border-border/60 py-1 pr-1"
+                role="listbox"
+                aria-multiselectable={false}
+                style={{ WebkitOverflowScrolling: "touch" }}
+              >
                 {isLoading && query.trim() !== "" && (
                   <div className="flex items-center gap-2 px-2 pb-2 text-xs text-muted-foreground">
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -294,7 +309,7 @@ export const AsyncSelect: React.FC<AsyncSelectProps> = ({
                     {noResultsText}
                   </div>
                 ) : (
-                  <div className="space-y-1">
+                  <div className="space-y-0.5">
                     {displayOptions.map((option) => {
                       const isSelected =
                         (value && option.value === value) ||
@@ -320,7 +335,7 @@ export const AsyncSelect: React.FC<AsyncSelectProps> = ({
                     })}
                   </div>
                 )}
-              </ScrollArea>
+              </div>
             )}
           </div>
         </div>

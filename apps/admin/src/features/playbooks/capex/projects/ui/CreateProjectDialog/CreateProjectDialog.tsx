@@ -22,17 +22,36 @@ import {
   RadioGroupField,
 } from '@synteraiq/design-system';
 import { useCreateAOPProject } from '../../api/useCreateAOPProject';
+import { useFetchAOPProjectMetadata } from '../../api/useFetchAOPProjectMetadata';
 import { useSearchDepartments } from '@/src/features/platform/departments/api/useSearchDepartments';
 import type { SelectOption } from '@synteraiq/design-system';
 
 interface ProjectYear {
   fiscal_year: number;
-  planned: number;
+  planned?: number; // no default; user enters value (0 for unbudgeted)
   approved?: number;
   actuals_till_date?: number;
   estimate?: number;
   likely?: number;
 }
+
+/** Default options when no AOP metadata is available yet */
+const DEFAULT_TYPE_OPTIONS: SelectOption[] = [
+  { value: 'GROWTH', label: 'Growth' },
+  { value: 'MAINTENANCE', label: 'Maintenance' },
+  { value: 'REPLACEMENT', label: 'Replacement' },
+];
+const DEFAULT_NATURE_OPTIONS: SelectOption[] = [
+  { value: 'INFRASTRUCTURE', label: 'Infrastructure' },
+  { value: 'SOFTWARE', label: 'Software' },
+  { value: 'EQUIPMENT', label: 'Equipment' },
+];
+const DEFAULT_PRIORITY_OPTIONS: SelectOption[] = [
+  { value: 'p1', label: 'P1 - Critical' },
+  { value: 'p2', label: 'P2 - High' },
+  { value: 'p3', label: 'P3 - Medium' },
+  { value: 'p4', label: 'P4 - Low' },
+];
 
 interface CreateProjectDialogProps {
   isOpen: boolean;
@@ -40,6 +59,10 @@ interface CreateProjectDialogProps {
   onSuccess?: () => void;
   /** Current fiscal year from backend metadata (single source of truth) */
   currentFiscalYear: number;
+  /** Playbook slug for AOP metadata (types, natures, priorities from existing uploads) */
+  playbookSlug: string;
+  /** Optional workspace slug for metadata scoping */
+  workspaceSlug?: string;
 }
 
 export const CreateProjectDialog = ({
@@ -47,9 +70,30 @@ export const CreateProjectDialog = ({
   onClose,
   onSuccess,
   currentFiscalYear,
+  playbookSlug,
+  workspaceSlug,
 }: CreateProjectDialogProps) => {
   const createProjectMutation = useCreateAOPProject();
-  const { searchDepartments } = useSearchDepartments();
+  const { searchDepartments } = useSearchDepartments({ pageSize: 100 });
+  const { data: aopMetadata } = useFetchAOPProjectMetadata({
+    playbookSlug,
+    workspaceSlug,
+  });
+  const [departmentInitialOptions, setDepartmentInitialOptions] = useState<SelectOption[]>([]);
+
+  // Type, Nature, Priority options from existing AOP uploads (fallback to defaults when no metadata)
+  const typeOptions: SelectOption[] =
+    aopMetadata?.types?.length ?
+      aopMetadata.types.map((t) => ({ value: t.value, label: t.label }))
+      : DEFAULT_TYPE_OPTIONS;
+  const natureOptions: SelectOption[] =
+    aopMetadata?.natures?.length ?
+      aopMetadata.natures.map((n) => ({ value: n.value, label: n.label }))
+      : DEFAULT_NATURE_OPTIONS;
+  const priorityOptions: SelectOption[] =
+    aopMetadata?.priorities?.length ?
+      aopMetadata.priorities.map((p) => ({ value: p.value, label: p.label }))
+      : DEFAULT_PRIORITY_OPTIONS;
 
   // Form state
   const [name, setName] = useState('');
@@ -69,23 +113,46 @@ export const CreateProjectDialog = ({
   const [status, setStatus] = useState('draft');
   const [budgetType, setBudgetType] = useState<'budgeted' | 'unbudgeted'>('budgeted');
   const [years, setYears] = useState<ProjectYear[]>([
-    { fiscal_year: currentFiscalYear, planned: 0 }
+    { fiscal_year: currentFiscalYear }
   ]);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const yearListScrollRef = useRef<HTMLDivElement>(null);
   const prevYearsLengthRef = useRef(years.length);
+  const dialogContentRef = useRef<HTMLDivElement>(null);
 
-  // When Unbudgeted, keep current fiscal year planned = 0
+  // Preload departments when dialog opens (same pattern as proposal AOP project AsyncSelect)
   useEffect(() => {
-    if (budgetType === 'unbudgeted') {
-      setYears(prev =>
-        prev.map(y =>
-          y.fiscal_year === currentFiscalYear ? { ...y, planned: 0 } : y
-        )
-      );
+    if (!isOpen) {
+      setDepartmentInitialOptions([]);
+      return;
     }
-  }, [budgetType, currentFiscalYear]);
+    let cancelled = false;
+    void searchDepartments('').then((opts) => {
+      if (!cancelled) setDepartmentInitialOptions(opts);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, searchDepartments]);
+
+  // When AOP metadata loads (or dialog opens), ensure type/nature/priority exist in the option lists
+  useEffect(() => {
+    if (!isOpen) return;
+    const types = aopMetadata?.types?.length
+      ? aopMetadata.types.map((t) => ({ value: t.value, label: t.label }))
+      : DEFAULT_TYPE_OPTIONS;
+    const natures = aopMetadata?.natures?.length
+      ? aopMetadata.natures.map((n) => ({ value: n.value, label: n.label }))
+      : DEFAULT_NATURE_OPTIONS;
+    const priorities = aopMetadata?.priorities?.length
+      ? aopMetadata.priorities.map((p) => ({ value: p.value, label: p.label }))
+      : DEFAULT_PRIORITY_OPTIONS;
+    setType((prev) => (types.some((o) => o.value === prev) ? prev : types[0]?.value ?? prev));
+    setNature((prev) => (natures.some((o) => o.value === prev) ? prev : natures[0]?.value ?? prev));
+    setPriority((prev) => (priorities.some((o) => o.value === prev) ? prev : priorities[0]?.value ?? prev));
+  }, [isOpen, aopMetadata]);
+
 
   // Scroll year list to bottom when a new year is added (not on initial load)
   useEffect(() => {
@@ -112,7 +179,7 @@ export const CreateProjectDialog = ({
 
   const addYear = () => {
     const maxFiscalYear = Math.max(...years.map(y => y.fiscal_year), currentFiscalYear);
-    setYears([...years, { fiscal_year: maxFiscalYear + 1, planned: 0 }]);
+    setYears([...years, { fiscal_year: maxFiscalYear + 1 }]);
   };
 
   const removeYear = (index: number) => {
@@ -123,10 +190,6 @@ export const CreateProjectDialog = ({
   const updateYear = (index: number, field: keyof ProjectYear, value: any) => {
     setYears(years.map((year, i) => {
       if (i !== index) return year;
-      // Unbudgeted: current fiscal year planned must stay 0
-      if (budgetType === 'unbudgeted' && field === 'planned' && year.fiscal_year === currentFiscalYear) {
-        return { ...year, planned: 0 };
-      }
       return { ...year, [field]: value };
     }));
   };
@@ -147,12 +210,13 @@ export const CreateProjectDialog = ({
       if (!year.fiscal_year || year.fiscal_year < 2020 || year.fiscal_year > 2050) {
         newErrors[`year_${index}_fiscal_year`] = 'Valid fiscal year (2020-2050) is required';
       }
-      if (budgetType === 'budgeted' && year.planned <= 0) {
+      const planned = year.planned ?? 0;
+      if (budgetType === 'budgeted' && (year.planned === undefined || planned <= 0)) {
         newErrors[`year_${index}_planned`] = 'Planned amount must be greater than 0 for budgeted projects';
-      } else if (budgetType !== 'budgeted' && year.planned < 0) {
+      } else if (budgetType !== 'budgeted' && planned < 0) {
         newErrors[`year_${index}_planned`] = 'Planned amount must be >= 0';
       }
-      if (!Number.isInteger(year.planned)) {
+      if (year.planned !== undefined && !Number.isInteger(year.planned)) {
         newErrors[`year_${index}_planned`] = 'Planned must be a whole number';
       }
     });
@@ -185,7 +249,7 @@ export const CreateProjectDialog = ({
         status,
         years: years.map(year => ({
           fiscal_year: year.fiscal_year,
-          planned: year.planned,
+          planned: year.planned ?? 0,
           approved: year.approved || 0,
           actuals_till_date: year.actuals_till_date || 0,
           estimate: year.estimate || 0,
@@ -219,7 +283,7 @@ export const CreateProjectDialog = ({
     setCurrency('INR');
     setStatus('draft');
     setBudgetType('budgeted');
-    setYears([{ fiscal_year: currentFiscalYear, planned: 0 }]);
+    setYears([{ fiscal_year: currentFiscalYear }]);
     setErrors({});
     onClose();
   };
@@ -229,11 +293,12 @@ export const CreateProjectDialog = ({
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="w-full max-w-[calc(100vw-2rem)] sm:max-w-[640px] flex flex-col max-h-[85vh] min-h-0 p-0 gap-0 overflow-hidden">
-        <DialogHeader className="px-4 sm:px-6 pt-4 sm:pt-6 pb-3 sm:pb-4 border-b shrink-0">
-          <DialogTitle className="text-base font-semibold">Add New Project</DialogTitle>
-        </DialogHeader>
+        <div ref={dialogContentRef} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+          <DialogHeader className="px-4 sm:px-6 pt-4 sm:pt-6 pb-3 sm:pb-4 border-b shrink-0">
+            <DialogTitle className="text-base font-semibold">Add New Project</DialogTitle>
+          </DialogHeader>
 
-        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden" style={{ scrollbarGutter: 'stable' }}>
+          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden" style={{ scrollbarGutter: 'stable' }}>
           <div className="px-4 sm:px-6 py-4 space-y-5">
             <div className="space-y-3">
               <div className="space-y-2">
@@ -264,14 +329,19 @@ export const CreateProjectDialog = ({
               <div className="space-y-2">
                 <Label htmlFor="department" className="block text-sm font-medium mb-1.5">Department *</Label>
                 <AsyncSelect
+                  key={isOpen ? 'dept-open' : 'dept-closed'}
                   value={departmentId}
                   selectedOption={selectedDepartmentOption}
                   onValueChange={handleDepartmentChange}
                   searchFn={searchDepartments}
-                  placeholder="Search departments..."
-                  searchPlaceholder="Type to search departments"
+                  initialOptions={departmentInitialOptions}
+                  placeholder="Search or scroll to select department..."
+                  searchPlaceholder="Type to filter departments"
+                  emptyStateText="Scroll to browse or type to search"
                   minQueryLength={0}
+                  autoFocusSearch={false}
                   className="h-9 text-sm"
+                  popoverContainerRef={dialogContentRef}
                 />
                 {errors.department_id && <p className="text-xs text-destructive">{errors.department_id}</p>}
               </div>
@@ -292,7 +362,7 @@ export const CreateProjectDialog = ({
                 />
                 {budgetType === 'unbudgeted' && (
                   <p className="text-xs text-muted-foreground mt-1">
-                    Unbudgeted projects have zero planned budget for the current year.
+                    Unbudgeted projects have zero planned budget for the current year; enter 0 in Planned.
                   </p>
                 )}
               </div>
@@ -344,16 +414,23 @@ export const CreateProjectDialog = ({
                         )}
                       </div>
                       <div className="space-y-1">
-                        <Label htmlFor={`year_${index}_planned`} className="text-xs font-medium">Planned *</Label>
+                        <Label htmlFor={`year_${index}_planned`} className="text-xs font-medium">Planned (L) *</Label>
                         <Input
                           id={`year_${index}_planned`}
                           type="number"
                           step={1}
-                          value={year.planned === 0 ? '' : year.planned}
-                          onChange={(e) => updateYear(index, 'planned', Math.floor(Number(e.target.value)) || 0)}
+                          value={year.planned === undefined ? '' : year.planned}
+                          onChange={(e) => {
+                            const raw = e.target.value;
+                            if (raw === '' || raw === null) {
+                              updateYear(index, 'planned', undefined);
+                              return;
+                            }
+                            const num = Math.floor(Number(raw));
+                            updateYear(index, 'planned', Number.isFinite(num) ? num : undefined);
+                          }}
                           className="h-9 text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:m-0"
                           min={0}
-                          disabled={budgetType === 'unbudgeted' && year.fiscal_year === currentFiscalYear}
                         />
                         {errors[`year_${index}_planned`] && (
                           <p className="text-[11px] text-destructive mt-1">{errors[`year_${index}_planned`]}</p>
@@ -372,11 +449,7 @@ export const CreateProjectDialog = ({
                   <Select
                     value={type}
                     onValueChange={setType}
-                    options={[
-                      { value: 'GROWTH', label: 'Growth' },
-                      { value: 'MAINTENANCE', label: 'Maintenance' },
-                      { value: 'REPLACEMENT', label: 'Replacement' },
-                    ]}
+                    options={typeOptions}
                     className="h-9 text-sm"
                   />
                 </div>
@@ -385,11 +458,7 @@ export const CreateProjectDialog = ({
                   <Select
                     value={nature}
                     onValueChange={setNature}
-                    options={[
-                      { value: 'INFRASTRUCTURE', label: 'Infrastructure' },
-                      { value: 'SOFTWARE', label: 'Software' },
-                      { value: 'EQUIPMENT', label: 'Equipment' },
-                    ]}
+                    options={natureOptions}
                     className="h-9 text-sm"
                   />
                 </div>
@@ -398,12 +467,7 @@ export const CreateProjectDialog = ({
                   <Select
                     value={priority}
                     onValueChange={setPriority}
-                    options={[
-                      { value: 'p1', label: 'P1 - Critical' },
-                      { value: 'p2', label: 'P2 - High' },
-                      { value: 'p3', label: 'P3 - Medium' },
-                      { value: 'p4', label: 'P4 - Low' },
-                    ]}
+                    options={priorityOptions}
                     className="h-9 text-sm"
                   />
                 </div>
@@ -435,39 +499,47 @@ export const CreateProjectDialog = ({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="project_cost" className="block text-sm font-medium mb-1.5">Project Cost</Label>
+                  <Label htmlFor="project_cost" className="block text-sm font-medium mb-1.5">Project Cost (L)</Label>
                   <Input
                     id="project_cost"
                     type="number"
-                    value={projectCost ?? ''}
-                    onChange={(e) => setProjectCost(e.target.value ? parseFloat(e.target.value) : undefined)}
-                    placeholder="0.00"
-                    className="h-9 text-sm"
+                    value={projectCost === undefined ? '' : projectCost}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      if (raw === '' || raw === null) {
+                        setProjectCost(undefined);
+                        return;
+                      }
+                      const num = Math.floor(Number(raw));
+                      setProjectCost(Number.isFinite(num) ? num : undefined);
+                    }}
+                    className="h-9 text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:m-0"
                     min={0}
-                    step="0.01"
+                    step={1}
                   />
               </div>
             </div>
           </div>
         </div>
 
-        <DialogFooter className="px-4 sm:px-6 py-3 sm:py-4 border-t shrink-0 gap-3 justify-end flex-wrap">
-          <Button
-            variant="outline"
-            onClick={handleClose}
-            disabled={createProjectMutation.isPending}
-            className="h-9 text-sm"
-          >
-            Cancel
-          </Button>
-          <Button
-            onClick={handleSubmit}
-            disabled={createProjectMutation.isPending}
-            className="h-9 text-sm"
-          >
-            {createProjectMutation.isPending ? 'Creating...' : 'Create Project'}
-          </Button>
-        </DialogFooter>
+          <DialogFooter className="px-4 sm:px-6 py-3 sm:py-4 border-t shrink-0 gap-3 justify-end flex-wrap">
+            <Button
+              variant="outline"
+              onClick={handleClose}
+              disabled={createProjectMutation.isPending}
+              className="h-9 text-sm"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleSubmit}
+              disabled={createProjectMutation.isPending}
+              className="h-9 text-sm"
+            >
+              {createProjectMutation.isPending ? 'Creating...' : 'Create Project'}
+            </Button>
+          </DialogFooter>
+        </div>
       </DialogContent>
     </Dialog>
   );

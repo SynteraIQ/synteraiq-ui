@@ -20,8 +20,10 @@ import {
   Label,
 } from '@synteraiq/design-system';
 import { useUpdateAOPProject } from '../../api/useUpdateAOPProject';
+import { useFetchAOPProjectMetadata } from '../../api/useFetchAOPProjectMetadata';
 import { useFetchAOPProjectDetail } from '@/src/features/playbooks/capex/aop/api/useFetchAOPProjectDetail';
 import type { AopProject } from '../../model/types';
+import type { SelectOption } from '@synteraiq/design-system';
 
 interface ProjectYear {
   fiscal_year: number;
@@ -33,6 +35,24 @@ interface ProjectYear {
   estimate?: number;
   likely?: number;
 }
+
+/** Default options when no AOP metadata is available */
+const DEFAULT_TYPE_OPTIONS: SelectOption[] = [
+  { value: 'GROWTH', label: 'Growth' },
+  { value: 'MAINTENANCE', label: 'Maintenance' },
+  { value: 'REPLACEMENT', label: 'Replacement' },
+];
+const DEFAULT_NATURE_OPTIONS: SelectOption[] = [
+  { value: 'INFRASTRUCTURE', label: 'Infrastructure' },
+  { value: 'SOFTWARE', label: 'Software' },
+  { value: 'EQUIPMENT', label: 'Equipment' },
+];
+const DEFAULT_PRIORITY_OPTIONS: SelectOption[] = [
+  { value: 'p1', label: 'P1 - Critical' },
+  { value: 'p2', label: 'P2 - High' },
+  { value: 'p3', label: 'P3 - Medium' },
+  { value: 'p4', label: 'P4 - Low' },
+];
 
 interface UpdateProjectDialogProps {
   isOpen: boolean;
@@ -59,6 +79,23 @@ export const UpdateProjectDialog = ({
     playbookSlug,
     enabled: isOpen && !!project?.id,
   });
+  const { data: aopMetadata } = useFetchAOPProjectMetadata({
+    playbookSlug,
+  });
+
+  // Type, Nature, Priority options from AOP metadata (same as Create dialog)
+  const typeOptions: SelectOption[] =
+    aopMetadata?.types?.length
+      ? aopMetadata.types.map((t) => ({ value: t.value, label: t.label }))
+      : DEFAULT_TYPE_OPTIONS;
+  const natureOptions: SelectOption[] =
+    aopMetadata?.natures?.length
+      ? aopMetadata.natures.map((n) => ({ value: n.value, label: n.label }))
+      : DEFAULT_NATURE_OPTIONS;
+  const priorityOptions: SelectOption[] =
+    aopMetadata?.priorities?.length
+      ? aopMetadata.priorities.map((p) => ({ value: p.value, label: p.label }))
+      : DEFAULT_PRIORITY_OPTIONS;
 
   // Form state - initialized from project prop (name is read-only; not stored in form state)
   const [description, setDescription] = useState('');
@@ -79,11 +116,6 @@ export const UpdateProjectDialog = ({
   const prevYearsLengthRef = useRef(years.length);
   const lastInitedRef = useRef<{ projectId: string; hadDetail: boolean } | null>(null);
 
-  // Normalize type/nature/priority to match Select option values (backend may return mixed case)
-  const normType = (v: string | undefined) => (v && v.toUpperCase()) || 'GROWTH';
-  const normNature = (v: string | undefined) => (v && v.toUpperCase()) || 'INFRASTRUCTURE';
-  const normPriority = (v: string | undefined) => (v && v.toLowerCase()) || 'p2';
-
   // Initialize form when dialog opens: from detail API if loaded, else from list project; only re-run when detail loads
   useEffect(() => {
     if (!project || !isOpen) return;
@@ -94,9 +126,17 @@ export const UpdateProjectDialog = ({
     lastInitedRef.current = { projectId: project.id, hadDetail: detailLoaded };
 
     setDescription(p.description || '');
-    setType(normType((p as any).type));
-    setNature(normNature((p as any).nature));
-    setPriority(normPriority((p as any).priority));
+
+    // Type, nature, priority: use API value if it exists in options, else first option (so Select can display)
+    const rawType = (p as any).type != null ? String((p as any).type).trim().toUpperCase() : '';
+    const rawNature = (p as any).nature != null ? String((p as any).nature).trim().toUpperCase() : '';
+    const rawPriority = (p as any).priority != null ? String((p as any).priority).trim() : '';
+    const types = aopMetadata?.types?.length ? aopMetadata.types.map((t) => ({ value: t.value, label: t.label })) : DEFAULT_TYPE_OPTIONS;
+    const natures = aopMetadata?.natures?.length ? aopMetadata.natures.map((n) => ({ value: n.value, label: n.label })) : DEFAULT_NATURE_OPTIONS;
+    const priorities = aopMetadata?.priorities?.length ? aopMetadata.priorities.map((pr) => ({ value: pr.value, label: pr.label })) : DEFAULT_PRIORITY_OPTIONS;
+    setType(types.some((o) => o.value === rawType) ? rawType : (types[0]?.value ?? 'GROWTH'));
+    setNature(natures.some((o) => o.value === rawNature) ? rawNature : (natures[0]?.value ?? 'INFRASTRUCTURE'));
+    setPriority(priorities.some((o) => o.value === rawPriority) ? rawPriority : (priorities[0]?.value ?? 'p2'));
     setCategory(p.category || '');
     setLocation(p.location || '');
     setWbsNumber(p.wbs_number || '');
@@ -124,7 +164,7 @@ export const UpdateProjectDialog = ({
       setYears([{ fiscal_year: currentFiscalYear, planned: 0 }]);
     }
     setErrors({});
-  }, [project?.id, isOpen, projectDetail, project, currentFiscalYear]);
+  }, [project?.id, isOpen, projectDetail, project, currentFiscalYear, aopMetadata]);
 
   useEffect(() => {
     if (!isOpen) lastInitedRef.current = null;
@@ -280,11 +320,7 @@ export const UpdateProjectDialog = ({
                 <Select
                   value={type}
                   onValueChange={setType}
-                  options={[
-                    { value: 'GROWTH', label: 'Growth' },
-                    { value: 'MAINTENANCE', label: 'Maintenance' },
-                    { value: 'REPLACEMENT', label: 'Replacement' },
-                  ]}
+                  options={typeOptions}
                   className="h-9 text-sm"
                 />
               </div>
@@ -294,11 +330,7 @@ export const UpdateProjectDialog = ({
                 <Select
                   value={nature}
                   onValueChange={setNature}
-                  options={[
-                    { value: 'INFRASTRUCTURE', label: 'Infrastructure' },
-                    { value: 'SOFTWARE', label: 'Software' },
-                    { value: 'EQUIPMENT', label: 'Equipment' },
-                  ]}
+                  options={natureOptions}
                   className="h-9 text-sm"
                 />
               </div>
@@ -308,12 +340,7 @@ export const UpdateProjectDialog = ({
                 <Select
                   value={priority}
                   onValueChange={setPriority}
-                  options={[
-                    { value: 'p1', label: 'P1 - Critical' },
-                    { value: 'p2', label: 'P2 - High' },
-                    { value: 'p3', label: 'P3 - Medium' },
-                    { value: 'p4', label: 'P4 - Low' },
-                  ]}
+                  options={priorityOptions}
                   className="h-9 text-sm"
                 />
               </div>

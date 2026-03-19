@@ -212,6 +212,8 @@ export const ProjectListViewComponent = () => {
         onClose={() => setIsCreateDialogOpen(false)}
         onSuccess={handleCreateSuccess}
         currentFiscalYear={currentFiscalYear || new Date().getFullYear()}
+        playbookSlug={playbookSlug}
+        workspaceSlug={workspaceSlug}
       />
 
       {/* Conditional Render */}

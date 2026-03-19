@@ -7,7 +7,7 @@ import { NotificationProvider } from "@/src/features/platform/notifications/prov
 import { TopBar } from './TopBar';
 
 export default function ClientLayoutShell({ children }: { children: React.ReactNode }) {
-  const { isOnAuthPage, getAccessToken } = useAuth();
+  const { isOnAuthPage } = useAuth();
   const pathname = usePathname();
 
   // Check if we're on an ask-segs page under a slug
@@ -28,7 +28,7 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
   // For all other pages, show layout without sidebar
   return (
     <OrgAssistantProvider>
-      <NotificationProvider token={getAccessToken()}>
+      <NotificationProvider>
         <div className="flex h-screen bg-gray-50">
           <div className="flex-1 flex flex-col overflow-hidden">
             <TopBar />

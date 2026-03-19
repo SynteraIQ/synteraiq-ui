@@ -6,6 +6,10 @@
  */
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { env } from '@/src/features/platform/common/config/env';
+import * as authUtils from '@/src/features/platform/auth/utils/auth-utils';
+import { createScopedLogger, nowMs } from '@/src/features/platform/common/utils/client-logger';
+
+const log = createScopedLogger('notifications');
 
 export interface AppNotification {
   id: string;
@@ -44,14 +48,113 @@ const NotificationContext = createContext<NotificationContextType | undefined>(u
 interface NotificationProviderProps {
   children: React.ReactNode;
   apiUrl?: string;
+  /** @deprecated Token is resolved from storage + refresh; prop ignored for fetches */
   token?: string | null;
   pollingInterval?: number; // milliseconds
+}
+
+/**
+ * Ensures a bearer token for notification calls even when the access token is not yet
+ * in storage on first paint (e.g. initAuth refresh still in flight).
+ */
+export type NotificationAuthPath = 'cached_access_token' | 'refresh_then_token' | 'no_token';
+
+export interface NotificationFetchMeta {
+  durationMs: number;
+  authPath: NotificationAuthPath;
+  retriedAfter401: boolean;
+  httpStatus: number;
+  method: string;
+}
+
+async function fetchWithAuthRetry(
+  url: string,
+  init: RequestInit,
+  operation: string
+): Promise<{ response: Response; hadToken: boolean; meta: NotificationFetchMeta }> {
+  const t0 = nowMs();
+  const method = (init.method || 'GET').toUpperCase();
+  let authPath: NotificationAuthPath = 'no_token';
+  let retriedAfter401 = false;
+
+  let token = authUtils.getAccessToken();
+  if (token) {
+    authPath = 'cached_access_token';
+  } else {
+    log.debug('auth.resolve', { operation, step: 'no_cached_token_calling_refresh' });
+    const user = await authUtils.refreshAuth();
+    token = user ? authUtils.getAccessToken() : null;
+    authPath = token ? 'refresh_then_token' : 'no_token';
+    log.debug('auth.resolve', { operation, step: 'after_refresh', authPath });
+  }
+
+  if (!token) {
+    const durationMs = Math.round(nowMs() - t0);
+    log.warn('fetch.skip_no_auth', { operation, method, durationMs, authPath });
+    return {
+      response: new Response(null, { status: 401 }),
+      hadToken: false,
+      meta: {
+        durationMs,
+        authPath,
+        retriedAfter401: false,
+        httpStatus: 401,
+        method,
+      },
+    };
+  }
+
+  const headers = new Headers(init.headers as HeadersInit);
+  headers.set('Authorization', `Bearer ${token}`);
+  if (init.body != null) {
+    headers.set('Content-Type', headers.get('Content-Type') || 'application/json');
+  }
+
+  log.debug('fetch.request', { operation, method, authPath });
+  let response = await fetch(url, { ...init, headers });
+
+  if (response.status === 401) {
+    log.warn('fetch.401_retry', { operation, method });
+    retriedAfter401 = true;
+    const user = await authUtils.refreshAuth();
+    token = user ? authUtils.getAccessToken() : null;
+    if (!token) {
+      const durationMs = Math.round(nowMs() - t0);
+      log.error('fetch.auth_failed_after_401', { operation, method, durationMs });
+      return {
+        response,
+        hadToken: false,
+        meta: {
+          durationMs,
+          authPath: 'no_token',
+          retriedAfter401,
+          httpStatus: response.status,
+          method,
+        },
+      };
+    }
+    headers.set('Authorization', `Bearer ${token}`);
+    response = await fetch(url, { ...init, headers });
+    log.debug('fetch.after_401_retry', { operation, method, status: response.status });
+  }
+
+  const durationMs = Math.round(nowMs() - t0);
+  return {
+    response,
+    hadToken: true,
+    meta: {
+      durationMs,
+      authPath,
+      retriedAfter401,
+      httpStatus: response.status,
+      method,
+    },
+  };
 }
 
 export const NotificationProvider: React.FC<NotificationProviderProps> = ({
   children,
   apiUrl = `${env.API_URL}/core/notifications`,  // No trailing slash to avoid double slashes
-  token,
   pollingInterval = 60000 // 60 seconds (1 minute) - reduced from 10s for better performance
 }) => {
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
@@ -76,6 +179,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
     
     // Show browser notification for new notifications (use window.Notification to avoid shadowing)
     if (brandNewNotifications.length > 0 && typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'granted') {
+      log.info('browser_notify.show', { count: brandNewNotifications.length, ids: brandNewNotifications.map((n) => n.id) });
       brandNewNotifications.forEach(appNotification => {
         new window.Notification(appNotification.title, {
           body: appNotification.message,
@@ -91,171 +195,236 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
 
   // Fetch notifications from API
   const fetchNotifications = useCallback(async (silent = false) => {
-    if (!token) return;
-
     if (!silent) {
       setIsLoading(true);
     }
     setError(null);
 
     try {
-      const response = await fetch(`${apiUrl}/?page=1&page_size=50`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
+      const { response, hadToken, meta } = await fetchWithAuthRetry(
+        `${apiUrl}/?page=1&page_size=50`,
+        { method: 'GET' },
+        silent ? 'poll.list' : 'fetch.list'
+      );
+
+      // No token or refresh failed — do not spin forever
+      if (!hadToken && (response.status === 401 || response.status === 403)) {
+        log.debug('poll.skip_unauthenticated', {
+          silent,
+          authPath: meta.authPath,
+          durationMs: meta.durationMs,
+        });
+        if (!silent) setIsLoading(false);
+        return;
+      }
 
       // Handle authentication errors - session expired
       if (response.status === 401 || response.status === 403) {
-        console.log('[Polling] Session expired - stopping notification polling');
-        // Stop polling immediately
+        log.warn('poll.stop_session_expired', {
+          status: response.status,
+          durationMs: meta.durationMs,
+          retriedAfter401: meta.retriedAfter401,
+        });
         if (pollingIntervalRef.current) {
           clearInterval(pollingIntervalRef.current);
           pollingIntervalRef.current = null;
           setIsPolling(false);
         }
-        // Clear notifications
         setNotifications([]);
         setUnreadCount(0);
         return;
       }
 
       if (!response.ok) {
-        throw new Error('Failed to fetch notifications');
+        const bodyPreview = await response
+          .clone()
+          .text()
+          .then((t) => t.slice(0, 200))
+          .catch(() => '');
+        log.error('poll.http_error', {
+          status: response.status,
+          durationMs: meta.durationMs,
+          bodyPreview: bodyPreview || undefined,
+        });
+        throw new Error(`Failed to fetch notifications (${response.status})`);
       }
 
       const data = await response.json();
       const newNotifications = data.notifications || [];
+      const unread = data.unread_count ?? data.unreadCount ?? 0;
+
+      if (silent) {
+        log.debug('poll.success', {
+          count: newNotifications.length,
+          unread,
+          durationMs: meta.durationMs,
+          authPath: meta.authPath,
+          retriedAfter401: meta.retriedAfter401,
+        });
+      } else {
+        log.info('fetch.success', {
+          count: newNotifications.length,
+          unread,
+          durationMs: meta.durationMs,
+          authPath: meta.authPath,
+          retriedAfter401: meta.retriedAfter401,
+        });
+      }
 
       // Check for new notifications and show browser notification
       if (previousNotificationIdsRef.current.size > 0) {
         checkForNewNotifications(newNotifications);
       } else {
-        // First load - just store the IDs
         previousNotificationIdsRef.current = new Set(newNotifications.map((n: AppNotification) => n.id));
       }
 
       setNotifications(newNotifications);
-      setUnreadCount(data.unread_count || 0);
+      setUnreadCount(typeof unread === 'number' ? unread : 0);
       setLastChecked(new Date());
     } catch (err) {
-      console.error('[Polling] Error fetching notifications:', err);
+      const message = err instanceof Error ? err.message : String(err);
+      log.error('poll.exception', { message, silent });
       setError(err instanceof Error ? err.message : 'Failed to fetch notifications');
     } finally {
       if (!silent) {
         setIsLoading(false);
       }
     }
-  }, [apiUrl, token, checkForNewNotifications]);
+  }, [apiUrl, checkForNewNotifications]);
 
   // Mark notification as read
   const markAsRead = useCallback(async (notificationId: string) => {
-    if (!token) return;
-
     try {
-      const response = await fetch(`${apiUrl}/mark-read`, {
-        method: 'PATCH',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
+      const { response, meta } = await fetchWithAuthRetry(
+        `${apiUrl}/mark-read`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ notification_ids: [notificationId] }),
         },
-        body: JSON.stringify({ notification_ids: [notificationId] }),
-      });
+        'mark_read'
+      );
 
       if (response.ok) {
+        log.info('action.mark_read.ok', { notificationId, durationMs: meta.durationMs });
         setNotifications((prev) =>
           prev.map((n) =>
             n.id === notificationId ? { ...n, read: true, read_at: new Date().toISOString() } : n
           )
         );
         setUnreadCount((prev) => Math.max(0, prev - 1));
+      } else {
+        log.warn('action.mark_read.failed', {
+          notificationId,
+          status: response.status,
+          durationMs: meta.durationMs,
+        });
       }
     } catch (err) {
-      console.error('Failed to mark notification as read:', err);
+      log.error('action.mark_read.exception', {
+        message: err instanceof Error ? err.message : String(err),
+      });
     }
-  }, [apiUrl, token]);
+  }, [apiUrl]);
 
   // Mark all as read
   const markAllAsRead = useCallback(async () => {
-    if (!token) return;
-
     try {
-      const response = await fetch(`${apiUrl}/mark-read`, {
-        method: 'PATCH',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
+      const { response, meta } = await fetchWithAuthRetry(
+        `${apiUrl}/mark-read`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ mark_all: true }),
         },
-        body: JSON.stringify({ mark_all: true }),
-      });
+        'mark_all_read'
+      );
 
       if (response.ok) {
+        log.info('action.mark_all_read.ok', { durationMs: meta.durationMs });
         setNotifications((prev) =>
           prev.map((n) => ({ ...n, read: true, read_at: new Date().toISOString() }))
         );
         setUnreadCount(0);
+      } else {
+        log.warn('action.mark_all_read.failed', { status: response.status, durationMs: meta.durationMs });
       }
     } catch (err) {
-      console.error('Failed to mark all notifications as read:', err);
+      log.error('action.mark_all_read.exception', {
+        message: err instanceof Error ? err.message : String(err),
+      });
     }
-  }, [apiUrl, token]);
+  }, [apiUrl]);
 
   // Delete notification
   const deleteNotification = useCallback(async (notificationId: string) => {
-    if (!token) return;
-
     try {
-      const response = await fetch(`${apiUrl}/`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
+      const { response, meta } = await fetchWithAuthRetry(
+        `${apiUrl}/`,
+        {
+          method: 'DELETE',
+          body: JSON.stringify({ notification_ids: [notificationId] }),
         },
-        body: JSON.stringify({ notification_ids: [notificationId] }),
-      });
+        'delete_one'
+      );
 
       if (response.ok) {
+        log.info('action.delete.ok', { notificationId, durationMs: meta.durationMs });
         const notification = notifications.find((n) => n.id === notificationId);
         setNotifications((prev) => prev.filter((n) => n.id !== notificationId));
         if (notification && !notification.read) {
           setUnreadCount((prev) => Math.max(0, prev - 1));
         }
+      } else {
+        log.warn('action.delete.failed', {
+          notificationId,
+          status: response.status,
+          durationMs: meta.durationMs,
+        });
       }
     } catch (err) {
-      console.error('Failed to delete notification:', err);
+      log.error('action.delete.exception', {
+        message: err instanceof Error ? err.message : String(err),
+      });
     }
-  }, [apiUrl, token, notifications]);
+  }, [apiUrl, notifications]);
 
   // Delete all read notifications
   const deleteAllRead = useCallback(async () => {
-    if (!token) return;
-
     try {
-      const response = await fetch(`${apiUrl}/`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
+      const { response, meta } = await fetchWithAuthRetry(
+        `${apiUrl}/`,
+        {
+          method: 'DELETE',
+          body: JSON.stringify({ delete_all_read: true }),
         },
-        body: JSON.stringify({ delete_all_read: true }),
-      });
+        'delete_all_read'
+      );
 
       if (response.ok) {
+        log.info('action.delete_all_read.ok', { durationMs: meta.durationMs });
         setNotifications((prev) => prev.filter((n) => !n.read));
+      } else {
+        log.warn('action.delete_all_read.failed', {
+          status: response.status,
+          durationMs: meta.durationMs,
+        });
       }
     } catch (err) {
-      console.error('Failed to delete all read notifications:', err);
+      log.error('action.delete_all_read.exception', {
+        message: err instanceof Error ? err.message : String(err),
+      });
     }
-  }, [apiUrl, token]);
+  }, [apiUrl]);
 
   // Start polling
   const startPolling = useCallback(() => {
-    if (!token || pollingIntervalRef.current) {
+    if (pollingIntervalRef.current) {
       return;
     }
     
-    console.log(`[Polling] 🔄 Starting notification polling (every ${pollingInterval/1000}s)`);
+    log.info('polling.start', {
+      intervalSec: pollingInterval / 1000,
+      apiBase: apiUrl.split('?')[0],
+    });
     setIsPolling(true);
     
     // Initial fetch
@@ -265,35 +434,28 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
     pollingIntervalRef.current = setInterval(() => {
       fetchNotifications(true); // silent=true for background polling
     }, pollingInterval);
-  }, [token, pollingInterval, fetchNotifications]);
+  }, [pollingInterval, fetchNotifications, apiUrl]);
 
   // Stop polling
   const stopPolling = useCallback(() => {
     if (pollingIntervalRef.current) {
-      console.log('[Polling] ⏸️  Stopping notification polling');
+      log.info('polling.stop', {});
       clearInterval(pollingIntervalRef.current);
       pollingIntervalRef.current = null;
       setIsPolling(false);
     }
   }, []);
 
-  // Initialize polling
+  // Initialize polling (always on shell mount — token may arrive after refreshAuth)
   useEffect(() => {
-    if (token) {
-      // Request notification permission
-      if (typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'default') {
-        window.Notification.requestPermission();
-      }
-
-      // Start polling
-      startPolling();
+    if (typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'default') {
+      window.Notification.requestPermission();
     }
-
+    startPolling();
     return () => {
-      // Cleanup on unmount
       stopPolling();
     };
-  }, [token, startPolling, stopPolling]);
+  }, [startPolling, stopPolling]);
 
   const value: NotificationContextType = {
     notifications,

@@ -50,8 +50,7 @@ export function TopBar() {
 
         {/* Right: User Profile + Notifications */}
         <div className="flex items-center gap-2">
-          {/* Notifications */}
-          <NotificationBell />
+          {env.NOTIFICATION_IN_APP_ENABLED ? <NotificationBell /> : null}
 
           {/* User Profile Dropdown - More Prominent */}
           <DropdownMenu>

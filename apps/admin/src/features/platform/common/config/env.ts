@@ -95,4 +95,12 @@ export const env = {
   get USER_MANUAL_URL(): string {
     return getPublicEnv("NEXT_PUBLIC_USER_MANUAL_URL") || "";
   },
+
+  /**
+   * In-app notification bell + polling (must align with engine NOTIFICATION_IN_APP_ENABLED).
+   * When false (default), TopBar hides the bell and ClientLayoutShell skips NotificationProvider.
+   */
+  get NOTIFICATION_IN_APP_ENABLED(): boolean {
+    return isTrue(getPublicEnv("NEXT_PUBLIC_NOTIFICATION_IN_APP_ENABLED"));
+  },
 };

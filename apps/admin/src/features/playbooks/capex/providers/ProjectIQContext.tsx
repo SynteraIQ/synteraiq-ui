@@ -28,7 +28,10 @@ interface ProjectIQContextType {
     handlePageSizeChange: (pageSize: number) => void;
     handleSort: (sortBy: string, sortOrder: 'asc' | 'desc') => void;
     setSelectedProject: (project: AopProject | null) => void;
+    /** Reset to page 1 and refetch (e.g. after creating a project). */
     refreshProjects: () => void;
+    /** Refetch current page without changing pagination (e.g. after editing a project). */
+    refetchProjectsInPlace: () => void;
 }
 
 const ProjectIQContext = createContext<ProjectIQContextType | undefined>(undefined);
@@ -101,11 +104,15 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         // pagination reset handled by useEffect
     }, []);
 
-    // Refresh projects
+    // Refresh projects (new items often appear on page 1)
     const refreshProjects = useCallback(() => {
         pagination.resetToFirstPage();
         refetch();
     }, [refetch, pagination]);
+
+    const refetchProjectsInPlace = useCallback(() => {
+        void refetch();
+    }, [refetch]);
 
     // Memoize the context value to prevent unnecessary re-renders
     const value: ProjectIQContextType = useMemo(() => ({
@@ -128,6 +135,7 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         handleSort,
         setSelectedProject: iqState.setSelectedItem,
         refreshProjects,
+        refetchProjectsInPlace,
     }), [
         projects,
         iqState.selectedItem,
@@ -147,6 +155,7 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         sortOrder,
         handleSort,
         refreshProjects,
+        refetchProjectsInPlace,
     ]);
 
     return (

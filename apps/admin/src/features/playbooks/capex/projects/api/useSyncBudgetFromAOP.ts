@@ -54,7 +54,7 @@ export const useSyncBudgetFromAOP = () => {
       // Invalidate projects queries to refresh data
       queryClient.invalidateQueries({ queryKey: ['aop-projects', playbookSlug] });
       queryClient.invalidateQueries({ queryKey: ['projects', playbookSlug] });
-      queryClient.invalidateQueries({ queryKey: ['aop-project-detail', variables.projectId] });
+      queryClient.invalidateQueries({ queryKey: ['aop-project', variables.projectId] });
       queryClient.invalidateQueries({ queryKey: ['project-budget', playbookSlug, variables.projectId] });
       toast.success(`Budget synced successfully for FY${variables.fiscalYear}`);
     },

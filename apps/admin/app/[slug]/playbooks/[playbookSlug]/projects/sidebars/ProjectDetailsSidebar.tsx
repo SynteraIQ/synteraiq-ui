@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import { Badge, getStatusBadgeVariant, type SemanticStatus, MetricCard, Loading } from '@synteraiq/design-system';
 import {
   Building2,
@@ -16,7 +17,7 @@ import {
 import { useParams } from 'next/navigation';
 import { useProjectIQ } from '@/src/features/playbooks/capex/providers/ProjectIQContext';
 import { useFetchAOPProjectDetail } from '@/src/features/playbooks/capex/aop/api/useFetchAOPProjectDetail';
-import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
+import { rupeesToLakhsForm } from '@/src/features/playbooks/capex/projects/utils/aopAmountLakhs';
 
 interface RouteParams {
   slug?: string;
@@ -29,7 +30,6 @@ export function ProjectDetailsSidebar() {
   const params = useParams() as RouteParams;
   const playbookSlug = params.playbookSlug || 'capex';
   const workspaceSlug = params.workspaceSlug;
-  const currencySymbol = useCurrencySymbol();
 
   // Fetch full project details with budget summary (formatted display fields)
   const { data: projectDetail, isLoading: isLoadingDetail } = useFetchAOPProjectDetail({
@@ -41,6 +41,34 @@ export function ProjectDetailsSidebar() {
     enabled: !!selectedProject?.id
   });
 
+  /** Prefer fresh detail API data for overlapping fields once loaded (list row can be stale briefly). */
+  const fields = useMemo(() => {
+    if (!selectedProject) return null;
+    const detail =
+      !isLoadingDetail && projectDetail && projectDetail.id === selectedProject.id
+        ? projectDetail
+        : null;
+    return {
+      name: detail?.name ?? selectedProject.name,
+      description: detail?.description ?? selectedProject.description,
+      project_no: detail?.project_no ?? selectedProject.project_no,
+      fiscal_year: detail?.fiscal_year ?? selectedProject.fiscal_year,
+      department_name: detail?.department_name ?? selectedProject.department_name,
+      type: detail?.type ?? selectedProject.type,
+      nature: detail?.nature ?? selectedProject.nature,
+      priority: detail?.priority ?? selectedProject.priority,
+      category: detail?.category ?? selectedProject.category,
+      location: detail?.location ?? selectedProject.location,
+      io_wbs_issued: detail?.io_wbs_issued ?? selectedProject.io_wbs_issued,
+      wbs_number: detail?.wbs_number ?? selectedProject.wbs_number,
+      covered_in_mytp: detail?.covered_in_mytp ?? selectedProject.covered_in_mytp,
+      currency: detail?.currency ?? selectedProject.currency,
+      project_cost: detail?.project_cost ?? selectedProject.project_cost,
+      project_cost_display:
+        detail?.project_cost_display ?? selectedProject.project_cost_display,
+    };
+  }, [selectedProject, projectDetail, isLoadingDetail]);
+
   if (!selectedProject) {
     return (
       <div className="p-4 text-center text-muted-foreground">
@@ -51,9 +79,16 @@ export function ProjectDetailsSidebar() {
   }
 
 
-  // Use backend semantic status with fallback
+  // Use backend semantic status with fallback (list row carries semantic + label)
   const semantic: SemanticStatus = selectedProject.status_semantic || 'neutral';
-  const statusLabel = selectedProject.status_label || selectedProject.status || 'Unknown';
+  const statusLabel =
+    selectedProject.status_label ||
+    projectDetail?.status ||
+    selectedProject.status ||
+    'Unknown';
+
+  // When selectedProject is set, useMemo always returns the merged field object
+  const displayFields = fields!;
 
   return (
     <div className="flex flex-col h-full">
@@ -74,12 +109,12 @@ export function ProjectDetailsSidebar() {
           {/* Project Name and Description */}
           <div className="space-y-1">
             <h2 className="text-sm font-semibold text-foreground">
-              {selectedProject.name}
+              {displayFields.name}
             </h2>
             
-            {selectedProject.description && (
+            {displayFields.description && (
               <p className="text-xs text-muted-foreground leading-snug">
-                {selectedProject.description}
+                {displayFields.description}
               </p>
             )}
           </div>
@@ -88,50 +123,50 @@ export function ProjectDetailsSidebar() {
           <div className="grid grid-cols-2 gap-2">
             <div className="bg-muted/30 rounded-lg p-2">
               <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Project No</p>
-              <p className="text-xs font-medium">{selectedProject.project_no || '-'}</p>
+              <p className="text-xs font-medium">{displayFields.project_no || '-'}</p>
             </div>
             
             <div className="bg-muted/30 rounded-lg p-2">
               <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Fiscal Year</p>
-              <p className="text-xs font-medium">{selectedProject.fiscal_year || '-'}</p>
+              <p className="text-xs font-medium">{displayFields.fiscal_year || '-'}</p>
             </div>
             
             <div className="bg-muted/30 rounded-lg p-2">
               <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Department</p>
-              <p className="text-xs font-medium">{selectedProject.department_name || '-'}</p>
+              <p className="text-xs font-medium">{displayFields.department_name || '-'}</p>
             </div>
             
             <div className="bg-muted/30 rounded-lg p-2">
               <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Type</p>
-              <p className="text-xs font-medium">{selectedProject.type || '-'}</p>
+              <p className="text-xs font-medium">{displayFields.type || '-'}</p>
             </div>
 
             <div className="bg-muted/30 rounded-lg p-2">
               <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Nature</p>
-              <p className="text-xs font-medium">{selectedProject.nature || '-'}</p>
+              <p className="text-xs font-medium">{displayFields.nature || '-'}</p>
             </div>
             
             <div className="bg-muted/30 rounded-lg p-2">
               <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Priority</p>
               <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                {selectedProject.priority || 'Medium'}
+                {displayFields.priority || 'Medium'}
               </Badge>
             </div>
 
-            {selectedProject.category && (
+            {displayFields.category && (
               <div className="bg-muted/30 rounded-lg p-2 col-span-2">
                 <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Category</p>
-                <p className="text-xs font-medium">{selectedProject.category}</p>
+                <p className="text-xs font-medium">{displayFields.category}</p>
               </div>
             )}
             
-            {selectedProject.location && (
+            {displayFields.location && (
               <div className="bg-muted/30 rounded-lg p-2 col-span-2">
                 <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5 flex items-center gap-1">
                   <MapPin className="h-2.5 w-2.5" />
                   Location
                 </p>
-                <p className="text-xs font-medium">{selectedProject.location}</p>
+                <p className="text-xs font-medium">{displayFields.location}</p>
               </div>
             )}
           </div>
@@ -147,7 +182,7 @@ export function ProjectDetailsSidebar() {
               <div className="bg-muted/30 rounded-lg p-2 col-span-2">
                 <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">IO/WBS Issued</p>
                 <div className="flex items-center gap-1.5">
-                  {selectedProject.io_wbs_issued ? (
+                  {displayFields.io_wbs_issued ? (
                     <>
                       <CheckCircle className="h-3 w-3 text-green-600" />
                       <p className="text-xs font-medium">Yes</p>
@@ -161,10 +196,10 @@ export function ProjectDetailsSidebar() {
                 </div>
               </div>
 
-              {selectedProject.wbs_number && (
+              {displayFields.wbs_number && (
                 <div className="bg-muted/30 rounded-lg p-2 col-span-2">
                   <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">WBS Number</p>
-                  <p className="text-xs font-medium">{selectedProject.wbs_number}</p>
+                  <p className="text-xs font-medium">{displayFields.wbs_number}</p>
                 </div>
               )}
             </div>
@@ -181,7 +216,7 @@ export function ProjectDetailsSidebar() {
               <div className="bg-muted/30 rounded-lg p-2 col-span-2">
                 <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Covered in MYTP</p>
                 <div className="flex items-center gap-1.5">
-                  {selectedProject.covered_in_mytp ? (
+                  {displayFields.covered_in_mytp ? (
                     <>
                       <CheckCircle className="h-3 w-3 text-green-600" />
                       <p className="text-xs font-medium">Yes</p>
@@ -195,13 +230,13 @@ export function ProjectDetailsSidebar() {
                 </div>
               </div>
 
-              {selectedProject.currency && (
+              {displayFields.currency && (
                 <div className="bg-muted/30 rounded-lg p-2 col-span-2">
                   <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5 flex items-center gap-1">
                     <DollarSign className="h-2.5 w-2.5" />
                     Currency
                   </p>
-                  <p className="text-xs font-medium">{selectedProject.currency}</p>
+                  <p className="text-xs font-medium">{displayFields.currency}</p>
                 </div>
               )}
             </div>
@@ -211,15 +246,28 @@ export function ProjectDetailsSidebar() {
           <div className="space-y-2">
             <h2 className="text-xs font-semibold text-foreground tracking-wider uppercase">Budget</h2>
             
-            {/* Project Cost (from Excel, optional reference only) */}
-            {(selectedProject as any).project_cost && (
+            {/* Project Cost (L) — same semantics as New Project / spreadsheet (not total planned) */}
+            {(displayFields.project_cost_display ||
+              (displayFields.project_cost != null &&
+                displayFields.project_cost !== undefined &&
+                Number.isFinite(Number(displayFields.project_cost)))) && (
               <div className="bg-muted/30 rounded-lg p-2 col-span-2">
                 <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5 flex items-center gap-1">
                   <DollarSign className="h-2.5 w-2.5" />
-                  Project Cost (Reference)
+                  Project Cost (L)
                 </p>
-                <p className="text-xs font-medium">{currencySymbol}{Number((selectedProject as any).project_cost).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
-                <p className="text-[10px] text-muted-foreground mt-1 italic">Original cost from Excel (for reference only)</p>
+                <p className="text-xs font-medium">
+                  {displayFields.project_cost_display ??
+                    (() => {
+                      const lakhs = rupeesToLakhsForm(Number(displayFields.project_cost));
+                      return lakhs != null
+                        ? `${lakhs.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} L`
+                        : '—';
+                    })()}
+                </p>
+                <p className="text-[10px] text-muted-foreground mt-1 italic">
+                  Reference only; total budget is from year planned amounts
+                </p>
               </div>
             )}
             

@@ -17,9 +17,15 @@ import {
   Label,
 } from '@synteraiq/design-system';
 import { useAddProjectYear } from '../../api/useAddProjectYear';
+import {
+  lakhsFormToRupees,
+  parseLakhsInput,
+  MAX_LAKHS,
+} from '../../utils/aopAmountLakhs';
 
 export interface AddProjectYearResult {
   fiscal_year: number;
+  /** Planned amount in absolute ₹ (same as API / DB) */
   planned: number;
   approved?: number;
   actuals_till_date?: number;
@@ -49,7 +55,7 @@ export const AddProjectYearDialog = ({
   const addYearMutation = useAddProjectYear();
 
   const [fiscalYear, setFiscalYear] = useState<number>(currentFiscalYear);
-  const [planned, setPlanned] = useState<number>(0);
+  const [planned, setPlanned] = useState<number | undefined>(undefined);
   const [approved, setApproved] = useState<number>(0);
   const [actualsTillDate, setActualsTillDate] = useState<number>(0);
   const [estimate, setEstimate] = useState<number>(0);
@@ -68,11 +74,12 @@ export const AddProjectYearDialog = ({
       newErrors.fiscal_year = `FY${fiscalYear} already exists for this project`;
     }
 
-    if (planned < 0) {
+    if (planned === undefined) {
+      newErrors.planned = 'Enter planned amount (lakhs)';
+    } else if (planned < 0) {
       newErrors.planned = 'Planned amount must be >= 0';
-    }
-    if (!Number.isInteger(planned)) {
-      newErrors.planned = 'Planned must be a whole number';
+    } else if (planned > MAX_LAKHS) {
+      newErrors.planned = `Planned must be at most ${MAX_LAKHS.toLocaleString('en-IN')} L`;
     }
 
     if (approved < 0) {
@@ -101,11 +108,12 @@ export const AddProjectYearDialog = ({
     }
 
     try {
+      const plannedRupees = lakhsFormToRupees(planned ?? 0);
       await addYearMutation.mutateAsync({
         projectId,
         data: {
           fiscal_year: fiscalYear,
-          planned,
+          planned: plannedRupees,
           approved,
           actuals_till_date: actualsTillDate,
           estimate,
@@ -115,7 +123,7 @@ export const AddProjectYearDialog = ({
 
       const newYear: AddProjectYearResult = {
         fiscal_year: fiscalYear,
-        planned,
+        planned: plannedRupees,
         approved,
         actuals_till_date: actualsTillDate,
         estimate,
@@ -132,7 +140,7 @@ export const AddProjectYearDialog = ({
     if (addYearMutation.isPending) return;
 
     setFiscalYear(currentFiscalYear);
-    setPlanned(0);
+    setPlanned(undefined);
     setApproved(0);
     setActualsTillDate(0);
     setEstimate(0);
@@ -177,15 +185,20 @@ export const AddProjectYearDialog = ({
           </div>
 
           <div>
-            <Label htmlFor="planned">Planned Amount *</Label>
+            <Label htmlFor="planned">Planned (L) *</Label>
             <Input
               id="planned"
               type="number"
-              step={1}
-              value={planned === 0 ? '' : planned}
+              step="0.01"
+              value={planned === undefined ? '' : planned}
               onChange={(e) => {
-                const value = Math.floor(Number(e.target.value)) || 0;
-                setPlanned(value);
+                const raw = e.target.value;
+                if (raw === '') {
+                  setPlanned(undefined);
+                } else {
+                  const num = parseLakhsInput(raw);
+                  setPlanned(num);
+                }
                 if (errors.planned) {
                   setErrors(prev => {
                     const next = { ...prev };
@@ -196,15 +209,21 @@ export const AddProjectYearDialog = ({
               }}
               className="h-9 text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:m-0"
               min={0}
+              max={MAX_LAKHS}
+              placeholder="0"
             />
             {errors.planned && (
               <p className="text-[11px] text-destructive mt-1">{errors.planned}</p>
             )}
           </div>
 
+          <p className="text-[11px] text-muted-foreground">
+            Approved, Actuals till date, Estimate, and Likely are in <span className="font-medium">absolute rupees (₹)</span>, not lakhs.
+          </p>
+
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label htmlFor="approved">Approved</Label>
+              <Label htmlFor="approved">Approved (₹)</Label>
               <Input
                 id="approved"
                 type="number"
@@ -231,7 +250,7 @@ export const AddProjectYearDialog = ({
             </div>
 
             <div>
-              <Label htmlFor="actuals_till_date">Actuals Till Date</Label>
+              <Label htmlFor="actuals_till_date">Actuals Till Date (₹)</Label>
               <Input
                 id="actuals_till_date"
                 type="number"
@@ -258,7 +277,7 @@ export const AddProjectYearDialog = ({
             </div>
 
             <div>
-              <Label htmlFor="estimate">Estimate</Label>
+              <Label htmlFor="estimate">Estimate (₹)</Label>
               <Input
                 id="estimate"
                 type="number"
@@ -285,7 +304,7 @@ export const AddProjectYearDialog = ({
             </div>
 
             <div>
-              <Label htmlFor="likely">Likely</Label>
+              <Label htmlFor="likely">Likely (₹)</Label>
               <Input
                 id="likely"
                 type="number"

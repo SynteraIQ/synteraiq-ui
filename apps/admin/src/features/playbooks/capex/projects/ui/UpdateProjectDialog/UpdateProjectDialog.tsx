@@ -22,6 +22,12 @@ import {
 import { useUpdateAOPProject } from '../../api/useUpdateAOPProject';
 import { useFetchAOPProjectMetadata } from '../../api/useFetchAOPProjectMetadata';
 import { useFetchAOPProjectDetail } from '@/src/features/playbooks/capex/aop/api/useFetchAOPProjectDetail';
+import {
+  lakhsFormToRupees,
+  parseLakhsInput,
+  rupeesToLakhsForm,
+  MAX_LAKHS,
+} from '../../utils/aopAmountLakhs';
 import type { AopProject } from '../../model/types';
 import type { SelectOption } from '@synteraiq/design-system';
 
@@ -142,17 +148,24 @@ export const UpdateProjectDialog = ({
     setWbsNumber(p.wbs_number || '');
     setIoWbsIssued(p.io_wbs_issued || false);
     setCoveredInMytp(p.covered_in_mytp || false);
-    const rawCost = (p as any).total_budget ?? (p as any).project_cost;
-    setProjectCost(rawCost != null ? Math.floor(Number(rawCost)) : undefined);
+    // Same as Create dialog: reference "Project Cost (L)" only — not total_budget (sum of planned)
+    const rawCost = (p as any).project_cost;
+    setProjectCost(
+      rawCost != null && rawCost !== ''
+        ? rupeesToLakhsForm(Number(rawCost))
+        : undefined
+    );
     setCurrency(p.currency || 'INR');
 
     const toInt = (v: unknown): number => Math.floor(Number(v)) || 0;
+    const plannedFromApiToLakhs = (v: unknown): number =>
+      rupeesToLakhsForm(Number(v)) ?? 0;
     const yrs = (p as any).years;
     if (yrs && Array.isArray(yrs) && yrs.length > 0) {
       setYears(
         yrs.map((year: any) => ({
           fiscal_year: toInt(year.fiscal_year) || currentFiscalYear,
-          planned: toInt(year.planned),
+          planned: plannedFromApiToLakhs(year.planned),
           allocated_amount: toInt(year.allocated ?? year.allocated_amount),
           reserved_amount: toInt(year.reserved ?? year.reserved_amount),
           actuals_till_date: toInt(year.actuals_till_date),
@@ -210,8 +223,8 @@ export const UpdateProjectDialog = ({
       if (year.planned < 0) {
         newErrors[`year_${index}_planned`] = 'Planned amount must be >= 0';
       }
-      if (!Number.isInteger(year.planned)) {
-        newErrors[`year_${index}_planned`] = 'Planned must be a whole number';
+      if (year.planned > MAX_LAKHS) {
+        newErrors[`year_${index}_planned`] = `Planned must be at most ${MAX_LAKHS.toLocaleString('en-IN')} L`;
       }
     });
 
@@ -239,11 +252,11 @@ export const UpdateProjectDialog = ({
           wbs_number: wbsNumber || undefined,
           io_wbs_issued: ioWbsIssued,
           covered_in_mytp: coveredInMytp,
-          project_cost: projectCost,
+          project_cost: projectCost != null ? lakhsFormToRupees(projectCost) : undefined,
           currency: currency || undefined,
           years: years.map(year => ({
             fiscal_year: year.fiscal_year,
-            planned: year.planned,
+            planned: lakhsFormToRupees(year.planned),
             actuals_till_date: year.actuals_till_date || 0,
             estimate: (year as any).estimate || 0,
             likely: year.likely || 0,
@@ -357,15 +370,25 @@ export const UpdateProjectDialog = ({
               </div>
 
               <div>
-                <Label htmlFor="project_cost">Project Cost</Label>
+                <Label htmlFor="project_cost" className="block text-sm font-medium">
+                  Project Cost (L)
+                </Label>
                 <Input
                   id="project_cost"
                   type="number"
-                  value={projectCost || ''}
-                  onChange={(e) => setProjectCost(e.target.value ? parseFloat(e.target.value) : undefined)}
-                  placeholder="0.00"
-                  className="h-9 text-sm"
+                  value={projectCost === undefined ? '' : projectCost}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    if (raw === '' || raw === null) {
+                      setProjectCost(undefined);
+                      return;
+                    }
+                    const num = parseLakhsInput(raw);
+                    setProjectCost(num);
+                  }}
+                  className="h-9 text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:m-0"
                   min={0}
+                  max={MAX_LAKHS}
                   step="0.01"
                 />
               </div>
@@ -432,11 +455,20 @@ export const UpdateProjectDialog = ({
                         <Input
                           id={`year_${index}_planned`}
                           type="number"
-                          step={1}
+                          step="0.01"
                           value={year.planned === 0 ? '' : year.planned}
-                          onChange={(e) => updateYear(index, 'planned', Math.floor(Number(e.target.value)) || 0)}
+                          onChange={(e) => {
+                            const raw = e.target.value;
+                            if (raw === '') {
+                              updateYear(index, 'planned', 0);
+                              return;
+                            }
+                            const num = parseLakhsInput(raw);
+                            updateYear(index, 'planned', num ?? 0);
+                          }}
                           className="h-9 text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:m-0"
                           min={0}
+                          max={MAX_LAKHS}
                         />
                         {errors[`year_${index}_planned`] && (
                           <p className="text-[11px] text-destructive mt-1">{errors[`year_${index}_planned`]}</p>

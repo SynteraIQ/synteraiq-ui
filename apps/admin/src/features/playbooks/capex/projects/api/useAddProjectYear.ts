@@ -50,7 +50,7 @@ export const useAddProjectYear = () => {
       // Invalidate relevant queries
       queryClient.invalidateQueries({ queryKey: ['aop-projects', playbookSlug] });
       queryClient.invalidateQueries({ queryKey: ['projects', playbookSlug] });
-      queryClient.invalidateQueries({ queryKey: ['aop-project-detail', variables.projectId] });
+      queryClient.invalidateQueries({ queryKey: ['aop-project', variables.projectId] });
       toast.success('Project year added successfully');
     },
     onError: (error: Error) => {

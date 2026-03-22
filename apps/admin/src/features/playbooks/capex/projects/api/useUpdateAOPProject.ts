@@ -66,7 +66,7 @@ export const useUpdateAOPProject = () => {
       // Invalidate relevant queries
       queryClient.invalidateQueries({ queryKey: ['aop-projects', playbookSlug] });
       queryClient.invalidateQueries({ queryKey: ['projects', playbookSlug] });
-      queryClient.invalidateQueries({ queryKey: ['aop-project-detail', variables.projectId] });
+      queryClient.invalidateQueries({ queryKey: ['aop-project', variables.projectId] });
       toast.success('AOP project updated successfully');
     },
     onError: (error: Error) => {

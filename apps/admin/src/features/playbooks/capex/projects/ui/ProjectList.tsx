@@ -64,7 +64,7 @@ export function ProjectList({
   const [projectToUpdate, setProjectToUpdate] = useState<AopProject | null>(null);
 
   // Get search state from context for clearFilters callback
-  const { setSearchQuery, refreshProjects } = useProjectIQ();
+  const { setSearchQuery, refetchProjectsInPlace } = useProjectIQ();
 
   // Sync budget mutation hook
   const syncBudgetMutation = useSyncBudgetFromAOP();
@@ -98,14 +98,12 @@ export function ProjectList({
     setSearchQuery('');
   }, [setSearchQuery]);
 
-  // Handle update success
+  // Handle update success — refetch current page only (avoid jumping to page 1)
   const handleUpdateSuccess = useCallback(() => {
-    if (refreshProjects) {
-      refreshProjects();
-    }
+    refetchProjectsInPlace();
     setUpdateDialogOpen(false);
     setProjectToUpdate(null);
-  }, [refreshProjects]);
+  }, [refetchProjectsInPlace]);
 
   const columns: LinearTableColumn<AopProject>[] = [
     {
@@ -180,13 +178,28 @@ export function ProjectList({
       label: 'Total Budget',
       width: '140px',
       align: 'right',
-      render: (project: AopProject) => (
-        <div className="text-right">
-          <span className={`${linearTokens.table.column.text.primary} font-medium`}>
-            {project.total_budget_display || '₹0'}
-          </span>
-        </div>
-      )
+      render: (project: AopProject) => {
+        const isZeroish = (s?: string) =>
+          !s?.trim() || s.trim() === '₹0' || s.trim() === '₹0.00';
+        const tb = project.total_budget_display;
+        const tp = project.total_planned_display;
+        const fy = project.fiscal_year_planned_display;
+        const text =
+          !isZeroish(tb)
+            ? tb!
+            : !isZeroish(tp)
+              ? tp!
+              : !isZeroish(fy)
+                ? fy!
+                : tb || '₹0';
+        return (
+          <div className="text-right">
+            <span className={`${linearTokens.table.column.text.primary} font-medium`}>
+              {text}
+            </span>
+          </div>
+        );
+      }
     },
     {
       key: 'total_available',

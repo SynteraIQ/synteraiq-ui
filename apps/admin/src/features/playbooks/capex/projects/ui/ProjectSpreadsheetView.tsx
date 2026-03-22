@@ -59,7 +59,6 @@ interface ProjectSpreadsheetRow {
   status: string;
   category: string;
   description: string;
-  location: string;
   wbs_number: string;
   io_wbs_issued: boolean;
   covered_in_mytp: boolean;
@@ -206,14 +205,6 @@ export function ProjectSpreadsheetView({
         ),
       },
       {
-        key: 'location',
-        label: 'Location',
-        className: 'w-32',
-        render: (row: ProjectSpreadsheetRow) => (
-          <div className="text-sm text-foreground py-1">{row.location || '—'}</div>
-        ),
-      },
-      {
         key: 'wbs_number',
         label: 'WBS Number',
         className: 'w-32',
@@ -342,7 +333,6 @@ export function ProjectSpreadsheetView({
       status: projectDetail.status || '',
       category: projectDetail.category || '',
       description: projectDetail.description || '',
-      location: projectDetail.location || '',
       wbs_number: projectDetail.wbs_number || '',
       io_wbs_issued: projectDetail.io_wbs_issued || false,
       covered_in_mytp: projectDetail.covered_in_mytp || false,

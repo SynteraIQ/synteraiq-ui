@@ -54,6 +54,7 @@ interface AOPProjectDetail {
   description?: string;
   department_id?: string;
   department_name?: string;
+  department_code?: string;
   type?: string;
   nature?: string;
   priority?: string;
@@ -67,6 +68,9 @@ interface AOPProjectDetail {
   wbs_number?: string;
   covered_in_mytp?: boolean;
   currency?: string;
+  /** Excel / reference cost in Lakhs (whole number), not sum of planned */
+  project_cost?: number | null;
+  project_cost_display?: string | null;
   created_at?: string;
   updated_at?: string;
   // Relationships

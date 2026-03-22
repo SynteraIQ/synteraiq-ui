@@ -92,6 +92,12 @@ export const FormProposal = ({
     // Check if proposal is editable: draft, or on_hold (initiator/GM can edit and attach documents)
     const isDraftStatus = !isEditMode || existingProposal?.status === 'draft' || existingProposal?.status === 'on_hold';
 
+    /** Editing a saved draft: skip live /budget/check — it fires on every open, shows false "shortfall",
+     *  and pushes users into cross-util. Submit-for-approval and create-new still use backend validation. */
+    const isEditingDraft =
+        isEditMode &&
+        !isLoadingProposal &&
+        existingProposal?.status === 'draft';
 
     // Fetch AOP projects for current fiscal year (for proposal form)
     const { data: aopResponse, isLoading: isLoadingAOP, refetch: refetchAOP, error: aopError } = useFetchProjects({
@@ -766,11 +772,24 @@ export const FormProposal = ({
         fiscal_year: projectBudgetInfo?.current_fiscal_year ?? currentFiscalYear ?? new Date().getFullYear(),
         amount: requestedAmountAbsolute,
         aop_project_id: formData.aop_project_id || undefined,
-        enabled: formData.category === 'budgeted' && !!formData.department_id && !!formData.amount && requestedAmountAbsolute > 0 && !!formData.aop_project_id
+        enabled:
+            formData.category === 'budgeted' &&
+            !!formData.department_id &&
+            !!formData.amount &&
+            requestedAmountAbsolute > 0 &&
+            !!formData.aop_project_id &&
+            !isEditingDraft,
     });
 
-    // Use backend-provided budget check (all values pre-formatted)
-    const budgetCheck = backendBudgetCheck.data;
+    // Ignore cached budget check while editing a draft (avoid stale query data showing shortfall)
+    const budgetCheck = isEditingDraft ? undefined : backendBudgetCheck.data;
+
+    // Internal cross-util dialog expects rupees (same as /budget/check). Stored budget_shortfall is in Lacs.
+    const internalCrossUtilShortfallRupees =
+        budgetCheck?.shortfall ??
+        (existingProposal?.budget_shortfall != null && Number.isFinite(Number(existingProposal.budget_shortfall))
+            ? Number(existingProposal.budget_shortfall) * 100_000
+            : 0);
 
     const handleDepartmentChange = useCallback(
         (departmentId: string, option?: SelectOption) => {
@@ -1954,7 +1973,7 @@ export const FormProposal = ({
                 departmentId={formData.department_id || ''}
                 fiscalYear={projectBudgetInfo?.current_fiscal_year ?? currentFiscalYear ?? new Date().getFullYear()}
                 excludeProjectId={formData.aop_project_id}
-                shortfallAmount={budgetCheck?.shortfall || 0}
+                shortfallAmount={internalCrossUtilShortfallRupees}
                 initialSelections={formData.cross_util_initiator_selections || []}
                 onConfirm={(selections) => {
                     setValue('cross_util_initiator_selections', selections);

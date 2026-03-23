@@ -22,6 +22,9 @@ interface ApprovalIQContextType {
   isLoading: boolean;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
+  /** When true, list only approvals assigned to the current user (backend my_approvals). */
+  myApprovalsOnly: boolean;
+  setMyApprovalsOnly: (value: boolean) => void;
   handleApprovalClick: (approval: Approval) => void;
   handleApprovalAction: (approval: Approval, action: ApprovalAction) => void;
   handleDetailsTabClick: () => void;
@@ -49,13 +52,18 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     onSearchChange: () => pagination.resetToFirstPage(),
   });
 
-  // Fetch all approvals with search and pagination (backend-driven)
-  // my_approvals=false shows all approvals by default
+  const [myApprovalsOnly, setMyApprovalsOnlyState] = useState(true);
+
+  const setMyApprovalsOnly = useCallback((value: boolean) => {
+    setMyApprovalsOnlyState(value);
+    pagination.resetToFirstPage();
+  }, [pagination.resetToFirstPage]);
+
   const { data: approvalsResponse, isLoading: isLoadingFetch, refetch } = useApprovalList({
     page: pagination.currentPage,
     page_size: pagination.pageSize,
     search: search.debouncedSearchQuery,
-    my_approvals: false,  // Always show all approvals
+    my_approvals: myApprovalsOnly,
   });
   const { executeApprovalAction, isExecuting } = useExecuteApprovalAction();
 
@@ -134,6 +142,8 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     isLoading: iqState.isLoading,
     searchQuery: search.searchQuery,
     setSearchQuery: search.setSearchQuery,
+    myApprovalsOnly,
+    setMyApprovalsOnly,
     handleApprovalClick: iqState.handleItemClick,
     handleApprovalAction,
     handleDetailsTabClick: iqState.handleDetailsTabClick,
@@ -155,6 +165,8 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     approvalsResponse?.total_pages,
     search.searchQuery,
     search.setSearchQuery,
+    myApprovalsOnly,
+    setMyApprovalsOnly,
     handleApprovalAction,
   ]);
 

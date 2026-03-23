@@ -35,8 +35,11 @@ export function TopBar() {
     <header className="bg-background/95 backdrop-blur-md border-b border-border/20 sticky top-0 z-40">
       {/* Minimal single-row header - Account + Branding (center) + User + Actions */}
       <div className="flex items-center pl-2 pr-3 py-1 gap-2">
-        {/* Left: Account/Workspace Switcher - hidden by default */}
-        {showWorkspaceSwitcher && <WorkspaceSwitcher />}
+        {/* Left: Workspace switcher + notifications (avoids overlap with right IQ panel sidebar) */}
+        <div className="flex items-center gap-2 shrink-0">
+          {showWorkspaceSwitcher && <WorkspaceSwitcher />}
+          {env.NOTIFICATION_IN_APP_ENABLED ? <NotificationBell /> : null}
+        </div>
 
         {/* Center: SynteraIQ Branding */}
         <div className="flex-1 flex items-center justify-center">
@@ -48,10 +51,8 @@ export function TopBar() {
           </div>
         </div>
 
-        {/* Right: User Profile + Notifications */}
-        <div className="flex items-center gap-2">
-          {env.NOTIFICATION_IN_APP_ENABLED ? <NotificationBell /> : null}
-
+        {/* Right: User Profile */}
+        <div className="flex items-center gap-2 shrink-0">
           {/* User Profile Dropdown - More Prominent */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

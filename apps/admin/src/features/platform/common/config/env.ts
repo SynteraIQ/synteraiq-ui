@@ -98,9 +98,11 @@ export const env = {
 
   /**
    * In-app notification bell + polling (must align with engine NOTIFICATION_IN_APP_ENABLED).
-   * When false (default), TopBar hides the bell and ClientLayoutShell skips NotificationProvider.
+   * Defaults to true when unset; set NEXT_PUBLIC_NOTIFICATION_IN_APP_ENABLED=false to hide.
    */
   get NOTIFICATION_IN_APP_ENABLED(): boolean {
-    return isTrue(getPublicEnv("NEXT_PUBLIC_NOTIFICATION_IN_APP_ENABLED"));
+    const v = getPublicEnv("NEXT_PUBLIC_NOTIFICATION_IN_APP_ENABLED");
+    if (v === undefined) return true;
+    return isTrue(v);
   },
 };

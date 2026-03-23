@@ -4,7 +4,9 @@
  * Shows list of recent notifications in a popover.
  */
 import React, { useEffect, useRef } from 'react';
-import { X, Check, CheckCheck, Trash2, Settings, RefreshCw } from 'lucide-react';
+import Link from 'next/link';
+import { X, CheckCheck, Trash2 } from 'lucide-react';
+import { useSlug } from '@/src/features/platform/common/providers/SlugContext';
 import { useNotifications } from '@/src/features/platform/notifications/providers/NotificationContext';
 import { NotificationItem } from './NotificationItem';
 
@@ -17,6 +19,9 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
   isOpen,
   onClose,
 }) => {
+  const slugCtx = useSlug();
+  const viewAllHref = slugCtx ? slugCtx.getPath('notifications') : '/';
+
   const {
     notifications,
     unreadCount,
@@ -29,23 +34,28 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
   } = useNotifications();
 
   const popoverRef = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = React.useState<'left' | 'right'>('right');
+  // Bell is in the TopBar left; default anchor left-0 so the panel extends rightward.
+  const [position, setPosition] = React.useState<'left' | 'right'>('left');
 
-  // Calculate position to ensure popover stays within viewport
+  // Keep popover within viewport (bell on left: prefer left-0; flip to right-0 if it would overflow right)
   useEffect(() => {
-    if (isOpen && popoverRef.current) {
-      const rect = popoverRef.current.getBoundingClientRect();
-      const popoverWidth = 384; // w-96 = 384px
-      const viewportWidth = window.innerWidth;
-      const margin = 16; // Safe margin from screen edge
+    if (!isOpen || !popoverRef.current) return;
 
-      // Check if popover would go off the left edge of the screen
-      if (rect.right - popoverWidth < margin) {
-        setPosition('left');
-      } else {
+    const popoverWidth = 384; // w-96 = 384px
+    const margin = 16;
+    const viewportWidth = window.innerWidth;
+
+    const id = requestAnimationFrame(() => {
+      if (!popoverRef.current) return;
+      const rect = popoverRef.current.getBoundingClientRect();
+      // With left-0 anchor, panel spans [rect.left, rect.left + width]. If that exceeds the right edge, use right-0.
+      if (rect.left + popoverWidth > viewportWidth - margin) {
         setPosition('right');
+      } else {
+        setPosition('left');
       }
-    }
+    });
+    return () => cancelAnimationFrame(id);
   }, [isOpen]);
 
   // Close on outside click
@@ -171,15 +181,15 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
         </div>
 
         {/* Footer */}
-        {notifications.length > 10 && (
+        {notifications.length > 10 && slugCtx && (
           <div className="p-3 border-t border-gray-200 dark:border-gray-700 text-center">
-            <a
-              href="/notifications"
+            <Link
+              href={viewAllHref}
               className="text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
               onClick={onClose}
             >
               View all notifications
-            </a>
+            </Link>
           </div>
         )}
       </div>

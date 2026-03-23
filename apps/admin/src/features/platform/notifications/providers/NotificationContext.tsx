@@ -67,7 +67,8 @@ export interface NotificationFetchMeta {
   method: string;
 }
 
-async function fetchWithAuthRetry(
+/** Exported for full-page inbox pagination (same auth + 401 retry as the bell). */
+export async function fetchWithAuthRetry(
   url: string,
   init: RequestInit,
   operation: string

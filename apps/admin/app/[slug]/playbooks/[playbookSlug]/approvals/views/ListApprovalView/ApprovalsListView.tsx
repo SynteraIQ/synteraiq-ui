@@ -26,6 +26,8 @@ export const ApprovalsListViewComponent = () => {
     pageSize,
     handlePageChange,
     handlePageSizeChange,
+    myApprovalsOnly,
+    setMyApprovalsOnly,
   } = useApprovalIQ();
 
   const handleAskAboutApproval = (approval: Approval) => {
@@ -82,6 +84,8 @@ export const ApprovalsListViewComponent = () => {
         pageSize={pageSize}
         onPageChange={handlePageChange}
         onPageSizeChange={handlePageSizeChange}
+        myApprovalsOnly={myApprovalsOnly}
+        onMyApprovalsOnlyChange={setMyApprovalsOnly}
       />
     </PlaybookIQPanelView>
   );

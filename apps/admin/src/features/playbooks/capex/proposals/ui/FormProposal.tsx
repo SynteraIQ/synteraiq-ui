@@ -868,16 +868,19 @@ export const FormProposal = ({
             setSubmitError(null); // Clear any previous errors
 
             // Maps the formData to the payload
-            const { autofill_context, attachments: _formAttachments, ...rest } = data  // Remove attachments from payload; rename to avoid shadowing React state
+            const { autofill_context, attachments: _formAttachments, cost_breakdown: rawCostBreakdown, ...rest } = data;
 
-            // Parse cost_breakdown from JSON string back to object for the API
+            // Parse cost_breakdown from JSON string back to object for the API;
+            // drop it entirely if it's not valid JSON (plain text descriptions are not accepted by the backend).
             let parsedCostBreakdown: Record<string, unknown> | undefined;
-            if (rest.cost_breakdown && typeof rest.cost_breakdown === 'string') {
+            if (rawCostBreakdown && typeof rawCostBreakdown === 'string') {
                 try {
-                    parsedCostBreakdown = JSON.parse(rest.cost_breakdown);
+                    parsedCostBreakdown = JSON.parse(rawCostBreakdown);
                 } catch {
-                    parsedCostBreakdown = undefined;
+                    // not valid JSON -- omit from payload
                 }
+            } else if (rawCostBreakdown && typeof rawCostBreakdown === 'object') {
+                parsedCostBreakdown = rawCostBreakdown as Record<string, unknown>;
             }
 
             if (isEditMode) {
@@ -912,6 +915,18 @@ export const FormProposal = ({
                 }
                 if (proposedEndDate) {
                     (updatePayload as any).proposed_end_date = proposedEndDate;
+                }
+
+                // Add files if any attachments exist (uploaded via separate endpoint after PATCH)
+                if (attachments && attachments.length > 0) {
+                    const files = attachments
+                        .filter(att => att?.file instanceof File)
+                        .map(attachment => attachment.file as File);
+                    if (files.length > 0) {
+                        updatePayload.files = files;
+                    }
+                } else if (data.files && data.files.length > 0) {
+                    updatePayload.files = data.files.filter((f): f is File => f instanceof File);
                 }
 
                 // this will throw if response is not ok

@@ -24,6 +24,7 @@ export interface UpdateCapexRequest {
   proposed_start_date?: string;
   proposed_end_date?: string;
   total_budget?: number;
+  files?: File[];
 }
 
 export interface UpdateCapexResponse {
@@ -47,20 +48,20 @@ export const useMutateUpdateCapex = (proposalId: string, playbookSlug?: string, 
   return useMutation<UpdateCapexResponse, Error, UpdateCapexRequest>({
     mutationKey: ['update-capex', proposalId],
     mutationFn: async (data): Promise<UpdateCapexResponse> => {
-      // Use override if provided, otherwise use context
       const effectivePlaybookSlug = playbookSlug || contextPlaybookSlug;
 
       if (!effectivePlaybookSlug) {
         throw new Error('playbookSlug is required to update a proposal');
       }
 
-      // Build slug-based endpoint
+      // Separate files from JSON payload (PATCH is JSON-only)
+      const { files, ...jsonPayload } = data;
+
       const endpoint = buildProposalEndpoint(effectivePlaybookSlug, proposalId, workspaceSlug);
 
-      // Update the proposal
       const updateResponse = await fetchClient(endpoint, {
         method: 'PATCH',
-        body: JSON.stringify(data),
+        body: JSON.stringify(jsonPayload),
       });
 
       if (!updateResponse.ok) {
@@ -70,15 +71,29 @@ export const useMutateUpdateCapex = (proposalId: string, playbookSlug?: string, 
       }
 
       const updatedProposal = await updateResponse.json();
+
+      // Upload new attachments via the per-proposal attachment endpoint
+      if (files && files.length > 0) {
+        const attachEndpoint = buildProposalEndpoint(effectivePlaybookSlug, `${proposalId}/attachments`, workspaceSlug);
+        for (const file of files) {
+          const formData = new FormData();
+          formData.append('file', file);
+          await fetchClient(attachEndpoint, {
+            method: 'POST',
+            body: formData,
+          });
+        }
+      }
+
       return updatedProposal;
     },
     onSuccess: (data) => {
-      // Invalidate relevant queries
       queryClient.invalidateQueries({ queryKey: ['capex-proposals'] });
       queryClient.invalidateQueries({ queryKey: ['capex-proposal'] });
       queryClient.invalidateQueries({ queryKey: ['proposals'] });
       queryClient.invalidateQueries({ queryKey: ['approvals'] });
       queryClient.invalidateQueries({ queryKey: ['capex', 'metrics'] });
+      queryClient.invalidateQueries({ queryKey: ['proposal-attachments'] });
     },
     onError: (error) => {
       console.error('Failed to update CapEx proposal:', error);

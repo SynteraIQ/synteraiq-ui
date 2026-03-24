@@ -28,6 +28,8 @@ interface ProjectListProps {
     currentFiscalYear: number;
     /** Playbook slug for fetching project detail in Edit dialog (default: capex) */
     playbookSlug?: string;
+    /** Workspace slug for scoped AOP metadata in Edit dialog */
+    workspaceSlug?: string;
 }
 
 export function ProjectList({
@@ -46,6 +48,7 @@ export function ProjectList({
     onPageSizeChange,
     currentFiscalYear,
     playbookSlug: playbookSlugProp,
+    workspaceSlug: workspaceSlugProp,
 }: ProjectListProps) {
   // Ensure project is always an array
   const safeProjects = Array.isArray(project) ? project : [];
@@ -54,6 +57,8 @@ export function ProjectList({
   const params = useParams();
   const slug = (params?.slug as string) ?? '';
   const playbookSlug = playbookSlugProp ?? (params?.playbookSlug as string) ?? 'capex';
+  const workspaceSlug =
+    workspaceSlugProp ?? (typeof params?.slug === 'string' ? params.slug : undefined);
 
   // State for project spreadsheet view dialog
   const [spreadsheetDialogOpen, setSpreadsheetDialogOpen] = useState(false);
@@ -419,6 +424,7 @@ export function ProjectList({
         onSuccess={handleUpdateSuccess}
         currentFiscalYear={currentFiscalYear}
         playbookSlug={playbookSlug}
+        workspaceSlug={workspaceSlug}
       />
     </>
   );

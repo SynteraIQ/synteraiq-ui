@@ -7,10 +7,13 @@ import type { AopProject } from '../model/types';
 export interface UpdateAOPProjectRequest {
   name?: string;
   description?: string;
+  department_id?: string;
   type?: string;
   nature?: string;
   priority?: string;
   category?: string;
+  budget_type?: 'budgeted' | 'unbudgeted';
+  status?: string;
   location?: string;
   project_cost?: number;
   currency?: string;

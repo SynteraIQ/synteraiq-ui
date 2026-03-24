@@ -4,7 +4,7 @@
  * Shows notification icon with unread count badge.
  * Opens notification popover when clicked.
  */
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Bell } from 'lucide-react';
 import { useNotifications } from '@/src/features/platform/notifications/providers/NotificationContext';
 import { NotificationPopover } from './NotificationPopover';
@@ -16,10 +16,12 @@ interface NotificationBellProps {
 export const NotificationBell: React.FC<NotificationBellProps> = ({ className = '' }) => {
   const { unreadCount } = useNotifications();
   const [isOpen, setIsOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   return (
     <div className="relative">
       <button
+        ref={buttonRef}
         onClick={() => setIsOpen(!isOpen)}
         className={`relative p-2 rounded-lg hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors ${className}`}
         aria-label="Notifications"
@@ -37,6 +39,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ className = 
         <NotificationPopover
           isOpen={isOpen}
           onClose={() => setIsOpen(false)}
+          anchorRef={buttonRef}
         />
       )}
     </div>

@@ -7,6 +7,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { useParams } from 'next/navigation';
 import {
   Dialog,
   DialogContent,
@@ -34,15 +35,14 @@ import type { SelectOption } from '@synteraiq/design-system';
 interface ProjectYear {
   fiscal_year: number;
   planned: number;
-  allocated_amount?: number; // Read-only, computed
-  reserved_amount?: number; // Read-only, computed
+  allocated_amount?: number;
+  reserved_amount?: number;
   approved?: number;
   actuals_till_date?: number;
   estimate?: number;
   likely?: number;
 }
 
-/** Default options when no AOP metadata is available */
 const DEFAULT_TYPE_OPTIONS: SelectOption[] = [
   { value: 'GROWTH', label: 'Growth' },
   { value: 'MAINTENANCE', label: 'Maintenance' },
@@ -60,16 +60,36 @@ const DEFAULT_PRIORITY_OPTIONS: SelectOption[] = [
   { value: 'p4', label: 'P4 - Low' },
 ];
 
+const STATUS_OPTIONS: SelectOption[] = [
+  { value: 'draft', label: 'Draft' },
+  { value: 'active', label: 'Active' },
+  { value: 'on-hold', label: 'On Hold' },
+  { value: 'completed', label: 'Completed' },
+];
+
+function normalizeStatusForSelect(raw: string | undefined): string {
+  if (!raw) return 'draft';
+  const s = String(raw).trim().toLowerCase();
+  const allowed = new Set(STATUS_OPTIONS.map((o) => o.value));
+  if (allowed.has(s)) return s;
+  if (s.includes('hold')) return 'on-hold';
+  if (s.includes('complete')) return 'completed';
+  if (s.includes('active')) return 'active';
+  if (s.includes('draft')) return 'draft';
+  return 'draft';
+}
+
 interface UpdateProjectDialogProps {
   isOpen: boolean;
   onClose: () => void;
   project: AopProject | null;
   onSuccess?: () => void;
-  /** Current fiscal year from backend metadata (single source of truth) */
   currentFiscalYear: number;
-  /** Playbook slug for fetching project detail (default: capex) */
   playbookSlug?: string;
+  /** Workspace slug for AOP metadata API (same as Create dialog); falls back to route `[slug]` */
+  workspaceSlug?: string;
 }
+
 
 export const UpdateProjectDialog = ({
   isOpen,
@@ -78,8 +98,14 @@ export const UpdateProjectDialog = ({
   onSuccess,
   currentFiscalYear,
   playbookSlug = 'capex',
+  workspaceSlug: workspaceSlugProp,
 }: UpdateProjectDialogProps) => {
+  const params = useParams();
+  const workspaceSlug =
+    workspaceSlugProp ?? (typeof params?.slug === 'string' ? params.slug : undefined);
+
   const updateProjectMutation = useUpdateAOPProject();
+
   const { data: projectDetail } = useFetchAOPProjectDetail({
     projectId: project?.id ?? '',
     playbookSlug,
@@ -87,9 +113,11 @@ export const UpdateProjectDialog = ({
   });
   const { data: aopMetadata } = useFetchAOPProjectMetadata({
     playbookSlug,
+    workspaceSlug,
   });
 
-  // Type, Nature, Priority options from AOP metadata (same as Create dialog)
+  const dialogContentRef = useRef<HTMLDivElement>(null);
+
   const typeOptions: SelectOption[] =
     aopMetadata?.types?.length
       ? aopMetadata.types.map((t) => ({ value: t.value, label: t.label }))
@@ -103,8 +131,12 @@ export const UpdateProjectDialog = ({
       ? aopMetadata.priorities.map((p) => ({ value: p.value, label: p.label }))
       : DEFAULT_PRIORITY_OPTIONS;
 
-  // Form state - initialized from project prop (name is read-only; not stored in form state)
+  const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [departmentId, setDepartmentId] = useState('');
+  const [selectedDepartmentOption, setSelectedDepartmentOption] = useState<SelectOption | null>(null);
+  const [status, setStatus] = useState('draft');
+  const [budgetType, setBudgetType] = useState<'budgeted' | 'unbudgeted'>('budgeted');
   const [type, setType] = useState('GROWTH');
   const [nature, setNature] = useState('INFRASTRUCTURE');
   const [priority, setPriority] = useState('p2');
@@ -122,7 +154,6 @@ export const UpdateProjectDialog = ({
   const prevYearsLengthRef = useRef(years.length);
   const lastInitedRef = useRef<{ projectId: string; hadDetail: boolean } | null>(null);
 
-  // Initialize form when dialog opens: from detail API if loaded, else from list project; only re-run when detail loads
   useEffect(() => {
     if (!project || !isOpen) return;
     const p = projectDetail ?? project;
@@ -131,12 +162,23 @@ export const UpdateProjectDialog = ({
     if (alreadyInited) return;
     lastInitedRef.current = { projectId: project.id, hadDetail: detailLoaded };
 
-    setDescription(p.description || '');
+    setName((p.name || project.name || '').trim());
+    const rawDesc = p.description;
+    setDescription(rawDesc && String(rawDesc) !== '0' ? String(rawDesc) : '');
 
-    // Type, nature, priority: use API value if it exists in options, else first option (so Select can display)
-    const rawType = (p as any).type != null ? String((p as any).type).trim().toUpperCase() : '';
-    const rawNature = (p as any).nature != null ? String((p as any).nature).trim().toUpperCase() : '';
-    const rawPriority = (p as any).priority != null ? String((p as any).priority).trim() : '';
+    const deptId = (p as AopProject).department_id || project.department_id;
+    setDepartmentId(deptId || '');
+    const deptName = p.department_name || project.department_name || '';
+    setSelectedDepartmentOption(deptId ? { value: deptId, label: deptName || deptId } : null);
+
+    setStatus(normalizeStatusForSelect((p as AopProject).status ?? project.status));
+
+    const bt = (p as AopProject).budget_type ?? project.budget_type;
+    setBudgetType(bt === 'unbudgeted' ? 'unbudgeted' : 'budgeted');
+
+    const rawType = (p as { type?: string }).type != null ? String((p as { type?: string }).type).trim().toUpperCase() : '';
+    const rawNature = (p as { nature?: string }).nature != null ? String((p as { nature?: string }).nature).trim().toUpperCase() : '';
+    const rawPriority = (p as { priority?: string }).priority != null ? String((p as { priority?: string }).priority).trim() : '';
     const types = aopMetadata?.types?.length ? aopMetadata.types.map((t) => ({ value: t.value, label: t.label })) : DEFAULT_TYPE_OPTIONS;
     const natures = aopMetadata?.natures?.length ? aopMetadata.natures.map((n) => ({ value: n.value, label: n.label })) : DEFAULT_NATURE_OPTIONS;
     const priorities = aopMetadata?.priorities?.length ? aopMetadata.priorities.map((pr) => ({ value: pr.value, label: pr.label })) : DEFAULT_PRIORITY_OPTIONS;
@@ -148,30 +190,32 @@ export const UpdateProjectDialog = ({
     setWbsNumber(p.wbs_number || '');
     setIoWbsIssued(p.io_wbs_issued || false);
     setCoveredInMytp(p.covered_in_mytp || false);
-    // Same as Create dialog: reference "Project Cost (L)" only — not total_budget (sum of planned)
-    const rawCost = (p as any).project_cost;
+    const rawCost = (p as { project_cost?: unknown }).project_cost;
     setProjectCost(
       rawCost != null && rawCost !== ''
         ? rupeesToLakhsForm(Number(rawCost))
         : undefined
     );
-    setCurrency(p.currency || 'INR');
+    const cur = (p as AopProject).currency || project.currency || 'INR';
+    setCurrency(String(cur).toUpperCase().slice(0, 3));
 
     const toInt = (v: unknown): number => Math.floor(Number(v)) || 0;
-    const plannedFromApiToLakhs = (v: unknown): number =>
-      rupeesToLakhsForm(Number(v)) ?? 0;
-    const yrs = (p as any).years;
+    const plannedFromApiToLakhs = (v: unknown): number => rupeesToLakhsForm(Number(v)) ?? 0;
+    const yrs = (p as { years?: unknown[] }).years;
     if (yrs && Array.isArray(yrs) && yrs.length > 0) {
       setYears(
-        yrs.map((year: any) => ({
-          fiscal_year: toInt(year.fiscal_year) || currentFiscalYear,
-          planned: plannedFromApiToLakhs(year.planned),
-          allocated_amount: toInt(year.allocated ?? year.allocated_amount),
-          reserved_amount: toInt(year.reserved ?? year.reserved_amount),
-          actuals_till_date: toInt(year.actuals_till_date),
-          estimate: toInt(year.estimate),
-          likely: toInt(year.likely),
-        }))
+        yrs.map((year: unknown) => {
+          const y = year as Record<string, unknown>;
+          return {
+            fiscal_year: toInt(y.fiscal_year) || currentFiscalYear,
+            planned: plannedFromApiToLakhs(y.planned),
+            allocated_amount: toInt(y.allocated ?? y.allocated_amount),
+            reserved_amount: toInt(y.reserved ?? y.reserved_amount),
+            actuals_till_date: toInt(y.actuals_till_date),
+            estimate: toInt(y.estimate),
+            likely: toInt(y.likely),
+          };
+        })
       );
     } else {
       setYears([{ fiscal_year: currentFiscalYear, planned: 0 }]);
@@ -183,7 +227,6 @@ export const UpdateProjectDialog = ({
     if (!isOpen) lastInitedRef.current = null;
   }, [isOpen]);
 
-  // Scroll year list to bottom when a new year is added (including from Add Project Year dialog), not on initial load
   useEffect(() => {
     if (years.length === prevYearsLengthRef.current + 1) {
       requestAnimationFrame(() => {
@@ -195,7 +238,7 @@ export const UpdateProjectDialog = ({
   }, [years.length]);
 
   const addYear = () => {
-    const maxFiscalYear = Math.max(...years.map(y => y.fiscal_year), currentFiscalYear);
+    const maxFiscalYear = Math.max(...years.map((y) => y.fiscal_year), currentFiscalYear);
     setYears([...years, { fiscal_year: maxFiscalYear + 1, planned: 0 }]);
   };
 
@@ -204,10 +247,8 @@ export const UpdateProjectDialog = ({
     setYears(years.filter((_, i) => i !== index));
   };
 
-  const updateYear = (index: number, field: keyof ProjectYear, value: any) => {
-    setYears(years.map((year, i) => 
-      i === index ? { ...year, [field]: value } : year
-    ));
+  const updateYear = (index: number, field: keyof ProjectYear, value: unknown) => {
+    setYears(years.map((year, i) => (i === index ? { ...year, [field]: value } : year)));
   };
 
   const validate = (): boolean => {
@@ -237,13 +278,15 @@ export const UpdateProjectDialog = ({
       return;
     }
 
-    const projectName = (projectDetail?.name ?? project.name ?? '').trim();
     try {
       await updateProjectMutation.mutateAsync({
         projectId: project.id,
         data: {
-          name: projectName,
+          name: name.trim(),
           description: description.trim() || undefined,
+          department_id: departmentId,
+          status,
+          budget_type: budgetType,
           type,
           nature,
           priority,
@@ -254,11 +297,11 @@ export const UpdateProjectDialog = ({
           covered_in_mytp: coveredInMytp,
           project_cost: projectCost != null ? lakhsFormToRupees(projectCost) : undefined,
           currency: currency || undefined,
-          years: years.map(year => ({
+          years: years.map((year) => ({
             fiscal_year: year.fiscal_year,
             planned: lakhsFormToRupees(year.planned),
             actuals_till_date: year.actuals_till_date || 0,
-            estimate: (year as any).estimate || 0,
+            estimate: year.estimate || 0,
             likely: year.likely || 0,
           })),
         },
@@ -284,239 +327,211 @@ export const UpdateProjectDialog = ({
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="w-full max-w-[calc(100vw-2rem)] sm:max-w-[640px] flex flex-col max-h-[85vh] min-h-0 p-0 gap-0 overflow-hidden">
-        <DialogHeader className="px-4 sm:px-6 pt-4 sm:pt-6 pb-3 sm:pb-4 border-b shrink-0">
-          <DialogTitle className="text-base font-semibold">Edit Project Details</DialogTitle>
-        </DialogHeader>
+        <div ref={dialogContentRef} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+          <DialogHeader className="px-4 sm:px-6 pt-4 sm:pt-6 pb-3 sm:pb-4 border-b shrink-0">
+            <DialogTitle className="text-base font-semibold">Edit Project Details</DialogTitle>
+          </DialogHeader>
 
-        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden" style={{ scrollbarGutter: 'stable' }}>
-          <div className="px-4 sm:px-6 py-4 space-y-4">
-          {/* Read-only Project Info */}
-          <div className="space-y-2 p-3 bg-muted/50 rounded-md">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">Project No:</span>
-              <span className="font-medium">{project.project_no}</span>
-            </div>
-            <div className="flex items-center justify-between text-sm gap-2">
-              <span className="text-muted-foreground shrink-0">Project Name:</span>
-              <span className="font-medium text-right break-words">
-                {projectDetail?.name ?? project.name ?? '—'}
-              </span>
-            </div>
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">Department:</span>
-              <span className="font-medium">{project.department_name || 'N/A'}</span>
-            </div>
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">Status:</span>
-              <span className="font-medium">{project.status_label || project.status || 'N/A'}</span>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <div>
-              <Label htmlFor="description">Description</Label>
-              <Textarea
-                id="description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Enter project description"
-                className="min-h-[80px] text-sm"
-                rows={3}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <Label htmlFor="type">Type</Label>
-                <Select
-                  value={type}
-                  onValueChange={setType}
-                  options={typeOptions}
-                  className="h-9 text-sm"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="nature">Nature</Label>
-                <Select
-                  value={nature}
-                  onValueChange={setNature}
-                  options={natureOptions}
-                  className="h-9 text-sm"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="priority">Priority</Label>
-                <Select
-                  value={priority}
-                  onValueChange={setPriority}
-                  options={priorityOptions}
-                  className="h-9 text-sm"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="category">Category</Label>
-                <Input
-                  id="category"
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  placeholder="Enter category"
-                  className="h-9 text-sm"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="project_cost" className="block text-sm font-medium">
-                  Project Cost (L)
-                </Label>
-                <Input
-                  id="project_cost"
-                  type="number"
-                  value={projectCost === undefined ? '' : projectCost}
-                  onChange={(e) => {
-                    const raw = e.target.value;
-                    if (raw === '' || raw === null) {
-                      setProjectCost(undefined);
-                      return;
-                    }
-                    const num = parseLakhsInput(raw);
-                    setProjectCost(num);
-                  }}
-                  className="h-9 text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:m-0"
-                  min={0}
-                  max={MAX_LAKHS}
-                  step="0.01"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <Label className="text-sm font-medium">Year Allocations *</Label>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={addYear}
-                className="h-8 text-xs"
-              >
-                + Add Year
-              </Button>
-            </div>
-
-            {errors.years && (
-              <p className="text-xs text-destructive">{errors.years}</p>
-            )}
-
-            <div ref={yearListScrollRef} className="space-y-2 max-h-[300px] overflow-y-auto">
-              {years.map((year, index) => (
-                <div key={index} className="p-3 border rounded-md space-y-2">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-medium">Year {index + 1}</span>
-                    {years.length > 1 && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => removeYear(index)}
-                        className="h-6 text-xs text-destructive"
-                      >
-                        Remove
-                      </Button>
-                    )}
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <div>
-                        <Label htmlFor={`year_${index}_fiscal_year`} className="text-xs">Fiscal Year *</Label>
-                        <Input
-                          id={`year_${index}_fiscal_year`}
-                          type="number"
-                          value={year.fiscal_year || ''}
-                          onChange={(e) => updateYear(index, 'fiscal_year', parseInt(e.target.value) || 0)}
-                          placeholder={currentFiscalYear?.toString() || ''}
-                          className="h-9 text-sm"
-                          min={2020}
-                          max={2050}
-                        />
-                        {errors[`year_${index}_fiscal_year`] && (
-                          <p className="text-[11px] text-destructive mt-1">{errors[`year_${index}_fiscal_year`]}</p>
+          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden" style={{ scrollbarGutter: 'stable' }}>
+            <div className="px-4 sm:px-6 py-4 space-y-4">
+                <p className="text-xs text-muted-foreground">
+                  Project No: <span className="font-medium text-foreground">{project.project_no}</span>
+                  <span className="mx-2">·</span>
+                  Department: <span className="font-medium text-foreground">{selectedDepartmentOption?.label || project.department_name || '—'}</span>
+                  <span className="mx-2">·</span>
+                  Budget Type: <span className="font-medium text-foreground">{budgetType === 'unbudgeted' ? 'Unbudgeted' : 'Budgeted'}</span>
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Project Name: <span className="font-medium text-foreground">{name}</span>
+                </p>
+                <div className="space-y-2">
+                  <Label htmlFor="description">Description</Label>
+                  <Textarea
+                    id="description"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Enter project description"
+                    className="min-h-[80px] text-sm"
+                    rows={3}
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <Label className="text-sm font-medium">Year Allocations *</Label>
+                  <Button type="button" variant="outline" size="sm" onClick={addYear} className="h-8 text-xs">
+                    + Add Year
+                  </Button>
+                </div>
+                {errors.years && <p className="text-xs text-destructive">{errors.years}</p>}
+                <div ref={yearListScrollRef} className="space-y-2 max-h-[300px] overflow-y-auto rounded border p-2 bg-muted/30">
+                  {years.map((year, index) => (
+                    <div key={index} className="p-3 border rounded-md bg-background space-y-2">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-medium">Year {index + 1}</span>
+                        {years.length > 1 && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => removeYear(index)}
+                            className="h-6 text-xs text-destructive"
+                          >
+                            Remove
+                          </Button>
                         )}
                       </div>
-
-                      <div>
-                        <Label htmlFor={`year_${index}_planned`} className="text-xs">Planned *</Label>
-                        <Input
-                          id={`year_${index}_planned`}
-                          type="number"
-                          step="0.01"
-                          value={year.planned === 0 ? '' : year.planned}
-                          onChange={(e) => {
-                            const raw = e.target.value;
-                            if (raw === '') {
-                              updateYear(index, 'planned', 0);
-                              return;
-                            }
-                            const num = parseLakhsInput(raw);
-                            updateYear(index, 'planned', num ?? 0);
-                          }}
-                          className="h-9 text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:m-0"
-                          min={0}
-                          max={MAX_LAKHS}
-                        />
-                        {errors[`year_${index}_planned`] && (
-                          <p className="text-[11px] text-destructive mt-1">{errors[`year_${index}_planned`]}</p>
-                        )}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                          <Label htmlFor={`year_${index}_fiscal_year`} className="text-xs">
+                            Fiscal Year *
+                          </Label>
+                          <Input
+                            id={`year_${index}_fiscal_year`}
+                            type="number"
+                            value={year.fiscal_year || ''}
+                            onChange={(e) => updateYear(index, 'fiscal_year', parseInt(e.target.value, 10) || 0)}
+                            placeholder={currentFiscalYear?.toString() || ''}
+                            className="h-9 text-sm"
+                            min={2020}
+                            max={2050}
+                          />
+                          {errors[`year_${index}_fiscal_year`] && (
+                            <p className="text-[11px] text-destructive mt-1">{errors[`year_${index}_fiscal_year`]}</p>
+                          )}
+                        </div>
+                        <div>
+                          <Label htmlFor={`year_${index}_planned`} className="text-xs">
+                            Planned (L) *
+                          </Label>
+                          <Input
+                            id={`year_${index}_planned`}
+                            type="number"
+                            step="0.01"
+                            value={year.planned === 0 ? '' : year.planned}
+                            onChange={(e) => {
+                              const raw = e.target.value;
+                              if (raw === '') {
+                                updateYear(index, 'planned', 0);
+                                return;
+                              }
+                              const num = parseLakhsInput(raw);
+                              updateYear(index, 'planned', num ?? 0);
+                            }}
+                            className="h-9 text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:m-0"
+                            min={0}
+                            max={MAX_LAKHS}
+                          />
+                          {errors[`year_${index}_planned`] && (
+                            <p className="text-[11px] text-destructive mt-1">{errors[`year_${index}_planned`]}</p>
+                          )}
+                        </div>
                       </div>
+                      {(year.allocated_amount !== undefined && year.allocated_amount > 0) ||
+                      (year.reserved_amount !== undefined && year.reserved_amount > 0) ? (
+                        <div className="pt-2 border-t space-y-1">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="text-muted-foreground">Allocated:</span>
+                            <span className="font-medium">
+                              {year.allocated_amount?.toLocaleString('en-IN', {
+                                style: 'currency',
+                                currency: 'INR',
+                                maximumFractionDigits: 0,
+                              }) || '₹0'}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="text-muted-foreground">Reserved:</span>
+                            <span className="font-medium">
+                              {year.reserved_amount?.toLocaleString('en-IN', {
+                                style: 'currency',
+                                currency: 'INR',
+                                maximumFractionDigits: 0,
+                              }) || '₹0'}
+                            </span>
+                          </div>
+                        </div>
+                      ) : null}
                     </div>
+                  ))}
+                </div>
 
-                    {/* Read-only computed fields */}
-                    {(year.allocated_amount !== undefined && year.allocated_amount > 0) || 
-                     (year.reserved_amount !== undefined && year.reserved_amount > 0) ? (
-                      <div className="pt-2 border-t space-y-1">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-muted-foreground">Allocated:</span>
-                          <span className="font-medium">{year.allocated_amount?.toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }) || '₹0'}</span>
-                        </div>
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-muted-foreground">Reserved:</span>
-                          <span className="font-medium">{year.reserved_amount?.toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }) || '₹0'}</span>
-                        </div>
-                      </div>
-                    ) : null}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <Label htmlFor="type">Type</Label>
+                    <Select value={type} onValueChange={setType} options={typeOptions} className="h-9 text-sm" />
+                  </div>
+                  <div>
+                    <Label htmlFor="nature">Nature</Label>
+                    <Select value={nature} onValueChange={setNature} options={natureOptions} className="h-9 text-sm" />
+                  </div>
+                  <div>
+                    <Label htmlFor="priority">Priority</Label>
+                    <Select value={priority} onValueChange={setPriority} options={priorityOptions} className="h-9 text-sm" />
+                  </div>
+                  <div>
+                    <Label htmlFor="category">Category</Label>
+                    <Input
+                      id="category"
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value)}
+                      placeholder="Enter category"
+                      className="h-9 text-sm"
+                    />
                   </div>
                 </div>
-              ))}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="upd_status">Status</Label>
+                    <Select
+                      id="upd_status"
+                      value={status}
+                      onValueChange={setStatus}
+                      options={STATUS_OPTIONS}
+                      className="h-9 text-sm w-full"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="upd_project_cost">Project Cost (L)</Label>
+                    <Input
+                      id="upd_project_cost"
+                      type="number"
+                      value={projectCost === undefined ? '' : projectCost}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        if (raw === '') {
+                          setProjectCost(undefined);
+                          return;
+                        }
+                        const n = Number(raw);
+                        if (Number.isFinite(n) && n >= 0) {
+                          setProjectCost(n);
+                        }
+                      }}
+                      className="h-9 text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:m-0"
+                      min={0}
+                      max={MAX_LAKHS}
+                      step="0.01"
+                    />
+                  </div>
+                </div>
             </div>
           </div>
-          </div>
-        </div>
 
-        <DialogFooter className="px-4 sm:px-6 py-3 sm:py-4 border-t shrink-0 gap-3 justify-end flex-wrap">
-          <Button
-            variant="outline"
-            onClick={handleClose}
-            disabled={updateProjectMutation.isPending}
-            className="h-9 text-sm"
-          >
-            Cancel
-          </Button>
-          <Button
-            onClick={handleSubmit}
-            disabled={updateProjectMutation.isPending}
-            className="h-9 text-sm"
-          >
-            {updateProjectMutation.isPending ? 'Updating...' : 'Update Project'}
-          </Button>
-        </DialogFooter>
+          <DialogFooter className="px-4 sm:px-6 py-3 sm:py-4 border-t shrink-0 gap-3 justify-end flex-wrap">
+            <Button
+              variant="outline"
+              onClick={handleClose}
+              disabled={updateProjectMutation.isPending}
+              className="h-9 text-sm"
+            >
+              Cancel
+            </Button>
+            <Button onClick={handleSubmit} disabled={updateProjectMutation.isPending} className="h-9 text-sm">
+              {updateProjectMutation.isPending ? 'Updating...' : 'Update Project'}
+            </Button>
+          </DialogFooter>
+        </div>
       </DialogContent>
     </Dialog>
   );
 };
-

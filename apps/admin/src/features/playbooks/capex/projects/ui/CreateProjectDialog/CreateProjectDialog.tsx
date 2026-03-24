@@ -58,6 +58,13 @@ const DEFAULT_PRIORITY_OPTIONS: SelectOption[] = [
   { value: 'p4', label: 'P4 - Low' },
 ];
 
+const STATUS_OPTIONS: SelectOption[] = [
+  { value: 'draft', label: 'Draft' },
+  { value: 'active', label: 'Active' },
+  { value: 'on-hold', label: 'On Hold' },
+  { value: 'completed', label: 'Completed' },
+];
+
 interface CreateProjectDialogProps {
   isOpen: boolean;
   onClose: () => void;
@@ -304,8 +311,7 @@ export const CreateProjectDialog = ({
           </DialogHeader>
 
           <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden" style={{ scrollbarGutter: 'stable' }}>
-          <div className="px-4 sm:px-6 py-4 space-y-5">
-            <div className="space-y-3">
+          <div className="px-4 sm:px-6 py-4 space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="name" className="block text-sm font-medium mb-1.5">Project Name *</Label>
                 <Input
@@ -350,9 +356,7 @@ export const CreateProjectDialog = ({
                 />
                 {errors.department_id && <p className="text-xs text-destructive">{errors.department_id}</p>}
               </div>
-            </div>
 
-            <div className="space-y-3">
               <div className="space-y-2">
                 <RadioGroupField
                   name="budget_type"
@@ -447,9 +451,8 @@ export const CreateProjectDialog = ({
                 ))}
                 </div>
               </div>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="type" className="block text-sm font-medium mb-1.5">Type</Label>
                   <Select
@@ -487,20 +490,16 @@ export const CreateProjectDialog = ({
                     className="h-9 text-sm"
                   />
                 </div>
-            </div>
+              </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="status" className="block text-sm font-medium mb-1.5">Status</Label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="status" className="block text-sm font-medium mb-1.5">Status</Label>
                   <Select
                     id="status"
                     value={status}
                     onValueChange={setStatus}
-                    options={[
-                      { value: 'draft', label: 'Draft' },
-                      { value: 'active', label: 'Active' },
-                      { value: 'on-hold', label: 'On Hold' },
-                    ]}
+                    options={STATUS_OPTIONS}
                     className="h-9 text-sm w-full"
                   />
                 </div>
@@ -512,20 +511,22 @@ export const CreateProjectDialog = ({
                     value={projectCost === undefined ? '' : projectCost}
                     onChange={(e) => {
                       const raw = e.target.value;
-                      if (raw === '' || raw === null) {
+                      if (raw === '') {
                         setProjectCost(undefined);
                         return;
                       }
-                      const num = parseLakhsInput(raw);
-                      setProjectCost(num);
+                      const n = Number(raw);
+                      if (Number.isFinite(n) && n >= 0) {
+                        setProjectCost(n);
+                      }
                     }}
                     className="h-9 text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:m-0"
                     min={0}
                     max={MAX_LAKHS}
                     step="0.01"
                   />
+                </div>
               </div>
-            </div>
           </div>
         </div>
 

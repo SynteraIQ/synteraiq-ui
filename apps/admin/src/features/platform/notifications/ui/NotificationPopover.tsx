@@ -2,8 +2,10 @@
  * Notification Popover Component
  * 
  * Shows list of recent notifications in a popover.
+ * Rendered via portal with fixed positioning to escape TopBar stacking context.
  */
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { X, CheckCheck, Trash2 } from 'lucide-react';
 import { useSlug } from '@/src/features/platform/common/providers/SlugContext';
@@ -13,11 +15,13 @@ import { NotificationItem } from './NotificationItem';
 interface NotificationPopoverProps {
   isOpen: boolean;
   onClose: () => void;
+  anchorRef: React.RefObject<HTMLButtonElement | null>;
 }
 
 export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
   isOpen,
   onClose,
+  anchorRef,
 }) => {
   const slugCtx = useSlug();
   const viewAllHref = slugCtx ? slugCtx.getPath('notifications') : '/';
@@ -34,60 +38,42 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
   } = useNotifications();
 
   const popoverRef = useRef<HTMLDivElement>(null);
-  // Bell is in the TopBar left; default anchor left-0 so the panel extends rightward.
-  const [position, setPosition] = React.useState<'left' | 'right'>('left');
+  const [coords, setCoords] = useState<{ top: number; right: number } | null>(null);
 
-  // Keep popover within viewport (bell on left: prefer left-0; flip to right-0 if it would overflow right)
-  useEffect(() => {
-    if (!isOpen || !popoverRef.current) return;
-
-    const popoverWidth = 384; // w-96 = 384px
-    const margin = 16;
-    const viewportWidth = window.innerWidth;
-
-    const id = requestAnimationFrame(() => {
-      if (!popoverRef.current) return;
-      const rect = popoverRef.current.getBoundingClientRect();
-      // With left-0 anchor, panel spans [rect.left, rect.left + width]. If that exceeds the right edge, use right-0.
-      if (rect.left + popoverWidth > viewportWidth - margin) {
-        setPosition('right');
-      } else {
-        setPosition('left');
-      }
+  const updatePosition = useCallback(() => {
+    if (!anchorRef.current) return;
+    const rect = anchorRef.current.getBoundingClientRect();
+    setCoords({
+      top: rect.bottom + 8,
+      right: window.innerWidth - rect.right,
     });
-    return () => cancelAnimationFrame(id);
-  }, [isOpen]);
+  }, [anchorRef]);
 
-  // Close on outside click
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (popoverRef.current && !popoverRef.current.contains(event.target as Node)) {
-        onClose();
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-
+    if (!isOpen) return;
+    updatePosition();
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, updatePosition]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !coords) return null;
 
   const recentNotifications = notifications.slice(0, 10);
 
-  return (
+  return createPortal(
     <>
       {/* Backdrop */}
-      <div className="fixed inset-0 z-40" onClick={onClose} />
+      <div className="fixed inset-0 z-[99]" onClick={onClose} />
       
       {/* Popover */}
       <div
         ref={popoverRef}
-        className={`absolute ${position === 'right' ? 'right-0' : 'left-0'} mt-2 w-96 bg-white dark:bg-gray-900 rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700 z-50 max-h-[600px] flex flex-col`}
+        style={{ top: coords.top, right: coords.right }}
+        className="fixed w-96 bg-white dark:bg-gray-900 rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700 z-[100] max-h-[600px] flex flex-col"
       >
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
@@ -193,7 +179,8 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
           </div>
         )}
       </div>
-    </>
+    </>,
+    document.body
   );
 };
 

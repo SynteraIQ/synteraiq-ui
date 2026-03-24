@@ -22,7 +22,7 @@ type ViewMode = 'list' | 'spreadsheet';
 export const ProjectListViewComponent = () => {
   const params = useParams();
   const playbookSlug = params?.playbookSlug as string;
-  const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+  const workspaceSlug = typeof params?.slug === 'string' ? params.slug : undefined;
 
     const [viewMode, setViewMode] = useState<ViewMode>('list');
     const [isExporting, setIsExporting] = useState(false);
@@ -233,6 +233,7 @@ export const ProjectListViewComponent = () => {
           onPageSizeChange={handlePageSizeChange}
           currentFiscalYear={currentFiscalYear || new Date().getFullYear()}
           playbookSlug={playbookSlug}
+          workspaceSlug={workspaceSlug}
         />
       ) : (
         <ProjectsSpreadsheetView

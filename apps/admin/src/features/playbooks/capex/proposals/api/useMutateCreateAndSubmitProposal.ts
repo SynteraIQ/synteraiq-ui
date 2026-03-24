@@ -66,7 +66,7 @@ export interface CreateCapexRequest {
   category: string;               // 'budgeted' or 'unbudgeted'
   aop_project_id?: string;        // UUID of associated AOP project (for budgeted)
   amount: number;                 // Budget amount in lacs
-  cost_breakdown?: string;        // Optional cost breakdown details
+  cost_breakdown?: string | Record<string, unknown>;  // Optional cost breakdown details
   status?: string;                // Proposal status
   workflow_definition_id?: string; // Workflow definition ID from useFetchCapexWorkflow
   playbook_id?: string;           // Playbook ID (required by backend)

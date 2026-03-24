@@ -12,7 +12,7 @@ export interface UpdateCapexRequest {
   category: string;
   aop_project_id?: string;
   amount: number;
-  cost_breakdown?: string;
+  cost_breakdown?: string | Record<string, unknown>;
   status?: string;
   cross_util_type?: 'internal' | 'external' | 'none';
   cross_util_initiator_selections?: Array<{

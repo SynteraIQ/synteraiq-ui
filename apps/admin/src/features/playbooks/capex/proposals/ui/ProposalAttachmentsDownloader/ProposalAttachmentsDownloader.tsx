@@ -42,7 +42,7 @@ export function ProposalAttachmentsDownloader({ onDownload }: ProposalAttachment
         }
 
         // Download attachments directly with playbookSlug
-        const downloaded = downloadProposalAttachments(selectedProposalId, proposal.name, playbookSlug);
+        const downloaded = downloadProposalAttachments(selectedProposalId, playbookSlug);
         
         if (downloaded) {
           // Callback if provided

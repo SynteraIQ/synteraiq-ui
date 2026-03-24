@@ -92,13 +92,6 @@ export const FormProposal = ({
     // Check if proposal is editable: draft, or on_hold (initiator/GM can edit and attach documents)
     const isDraftStatus = !isEditMode || existingProposal?.status === 'draft' || existingProposal?.status === 'on_hold';
 
-    /** Editing a saved draft: skip live /budget/check — it fires on every open, shows false "shortfall",
-     *  and pushes users into cross-util. Submit-for-approval and create-new still use backend validation. */
-    const isEditingDraft =
-        isEditMode &&
-        !isLoadingProposal &&
-        existingProposal?.status === 'draft';
-
     // Fetch AOP projects for current fiscal year (for proposal form)
     const { data: aopResponse, isLoading: isLoadingAOP, refetch: refetchAOP, error: aopError } = useFetchProjects({
         playbookSlug,
@@ -164,6 +157,16 @@ export const FormProposal = ({
     });
 
     const formData = watch();
+
+    /** Editing a saved draft: skip live /budget/check on initial load — it fires on every open,
+     *  shows false "shortfall", and pushes users into cross-util.
+     *  Once the user changes the amount or project, re-enable the check so cross-util is triggered. */
+    const hasBudgetFieldChanged = !!(dirtyFields.amount || dirtyFields.aop_project_id);
+    const isEditingDraft =
+        isEditMode &&
+        !isLoadingProposal &&
+        existingProposal?.status === 'draft' &&
+        !hasBudgetFieldChanged;
 
     // Run validation once on mount so Submit/Save as Draft are disabled by default (isValid false until required fields are filled)
     useEffect(() => {
@@ -371,7 +374,9 @@ export const FormProposal = ({
             );
             return [...manualAttachments, ...newAttachments];
         });
-    }, []);
+        // Sync files to form data so handleSubmit can include them in the payload
+        setValue('files', autofillFiles, { shouldDirty: true });
+    }, [setValue]);
 
     const resetFormData = () => {
         reset(initialValues);
@@ -863,7 +868,17 @@ export const FormProposal = ({
             setSubmitError(null); // Clear any previous errors
 
             // Maps the formData to the payload
-            const { autofill_context, attachments, ...rest } = data  // Remove attachments from payload
+            const { autofill_context, attachments: _formAttachments, ...rest } = data  // Remove attachments from payload; rename to avoid shadowing React state
+
+            // Parse cost_breakdown from JSON string back to object for the API
+            let parsedCostBreakdown: Record<string, unknown> | undefined;
+            if (rest.cost_breakdown && typeof rest.cost_breakdown === 'string') {
+                try {
+                    parsedCostBreakdown = JSON.parse(rest.cost_breakdown);
+                } catch {
+                    parsedCostBreakdown = undefined;
+                }
+            }
 
             if (isEditMode) {
                 // Update existing proposal (total_budget: number | undefined, not null)
@@ -872,6 +887,7 @@ export const FormProposal = ({
                     amount: rest.amount ?? 0,
                     description: rest.description || '', // Ensure description is always provided
                     total_budget: rest.total_budget ?? undefined,
+                    ...(parsedCostBreakdown ? { cost_breakdown: parsedCostBreakdown } : {}),
                 };
 
                 // Preserve cross-utilization and date fields before filtering
@@ -905,6 +921,7 @@ export const FormProposal = ({
                 let capexPayload: CreateAndSubmitCapexRequest = {
                     ...rest,
                     amount: rest.amount ?? 0,
+                    ...(parsedCostBreakdown ? { cost_breakdown: parsedCostBreakdown } : {}),
                 };
 
                 // Set submit_immediately based on status
@@ -1580,28 +1597,29 @@ export const FormProposal = ({
                             {`${formatAmountLabel('Budget Requested')}*`}
                         </label>
                         <Input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
+                            inputMode="decimal"
                             placeholder={formatAmountPlaceholder()}
                             value={typeof formData.amount === 'number' && Number.isFinite(formData.amount) ? formData.amount : ''}
                             onChange={(e) => {
                                 const value = e.target.value;
                                 if (value === '') {
-                                    setValue('amount', undefined);
+                                    setValue('amount', undefined, { shouldDirty: true });
                                     return;
                                 }
+                                // Allow digits, one decimal point, and partial input like "12."
+                                if (!/^\d*\.?\d*$/.test(value)) return;
                                 const numValue = parseFloat(value);
-                                setValue('amount', Number.isNaN(numValue) ? undefined : numValue);
+                                setValue('amount', Number.isNaN(numValue) ? undefined : numValue, { shouldDirty: true });
                             }}
                             onBlur={(e) => {
                                 const value = e.target.value;
                                 if (value === '') {
-                                    setValue('amount', undefined);
+                                    setValue('amount', undefined, { shouldDirty: true });
                                 } else {
                                     const numValue = parseFloat(value);
                                     if (!Number.isNaN(numValue) && numValue >= 0) {
-                                        setValue('amount', numValue);
+                                        setValue('amount', numValue, { shouldDirty: true });
                                     }
                                 }
                                 handleFieldBlur('amount');

@@ -68,7 +68,7 @@ interface AOPProjectDetail {
   wbs_number?: string;
   covered_in_mytp?: boolean;
   currency?: string;
-  /** Excel / reference cost in Lakhs (whole number), not sum of planned */
+  /** Reference project cost in absolute rupees (convert with rupeesToLakhsForm for display) */
   project_cost?: number | null;
   project_cost_display?: string | null;
   created_at?: string;

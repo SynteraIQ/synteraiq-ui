@@ -778,7 +778,7 @@ export const WorkflowVerticalStepsPanel = ({
                                                 </div>
                                             )}
 
-                                            {/* Approve/Reject/Hold buttons - shown only when step is actively waiting for approval (not Not Started/other) */}
+                                            {/* Approve/Reject/Hold buttons - shown only when step is actively waiting for approval */}
                                             {step.status === 'waiting' && (step.can_approve || step.can_reject) && (
                                                 <div className="mt-3 p-3 bg-primary/5 rounded-lg border-2 border-primary/30">
                                                     <p className="text-xs font-semibold text-primary mb-2">⚡ Awaiting Your Approval</p>

@@ -5,7 +5,7 @@ import { Approval, ApprovalAction, ApprovalActions } from '@/src/features/playbo
 import { ProposalStatus } from '@/src/features/playbooks/capex/proposals/model/types';
 import { useExecuteApprovalAction } from '@/src/features/playbooks/capex/approvals/hooks';
 import { useIqPanel } from '@synteraiq/design-system';
-import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useCallback, useMemo } from 'react';
 import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext';
 import { usePagination } from '@/src/features/platform/common/hooks/usePagination';
 import { useSearchWithDebounce } from '@/src/features/platform/common/hooks/useSearchWithDebounce';
@@ -22,9 +22,6 @@ interface ApprovalIQContextType {
   isLoading: boolean;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
-  /** When true, list only approvals assigned to the current user (backend my_approvals). */
-  myApprovalsOnly: boolean;
-  setMyApprovalsOnly: (value: boolean) => void;
   handleApprovalClick: (approval: Approval) => void;
   handleApprovalAction: (approval: Approval, action: ApprovalAction) => void;
   handleDetailsTabClick: () => void;
@@ -52,18 +49,11 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     onSearchChange: () => pagination.resetToFirstPage(),
   });
 
-  const [myApprovalsOnly, setMyApprovalsOnlyState] = useState(true);
-
-  const setMyApprovalsOnly = useCallback((value: boolean) => {
-    setMyApprovalsOnlyState(value);
-    pagination.resetToFirstPage();
-  }, [pagination.resetToFirstPage]);
-
   const { data: approvalsResponse, isLoading: isLoadingFetch, refetch } = useApprovalList({
     page: pagination.currentPage,
     page_size: pagination.pageSize,
     search: search.debouncedSearchQuery,
-    my_approvals: myApprovalsOnly,
+    my_approvals: true,
   });
   const { executeApprovalAction, isExecuting } = useExecuteApprovalAction();
 
@@ -142,8 +132,6 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     isLoading: iqState.isLoading,
     searchQuery: search.searchQuery,
     setSearchQuery: search.setSearchQuery,
-    myApprovalsOnly,
-    setMyApprovalsOnly,
     handleApprovalClick: iqState.handleItemClick,
     handleApprovalAction,
     handleDetailsTabClick: iqState.handleDetailsTabClick,
@@ -165,8 +153,6 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     approvalsResponse?.total_pages,
     search.searchQuery,
     search.setSearchQuery,
-    myApprovalsOnly,
-    setMyApprovalsOnly,
     handleApprovalAction,
   ]);
 

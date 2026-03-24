@@ -75,7 +75,7 @@ export const useMutateUpdateCapex = (proposalId: string, playbookSlug?: string, 
     onSuccess: (data) => {
       // Invalidate relevant queries
       queryClient.invalidateQueries({ queryKey: ['capex-proposals'] });
-      queryClient.invalidateQueries({ queryKey: ['capex-proposal', proposalId] });
+      queryClient.invalidateQueries({ queryKey: ['capex-proposal'] });
       queryClient.invalidateQueries({ queryKey: ['proposals'] });
       queryClient.invalidateQueries({ queryKey: ['approvals'] });
       queryClient.invalidateQueries({ queryKey: ['capex', 'metrics'] });

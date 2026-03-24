@@ -8,7 +8,7 @@ import { ProposalBadge } from "@/src/features/playbooks/capex/proposals/ui/Propo
 import { ProposalButton } from "@/src/features/playbooks/capex/proposals/ui/ProposalButton";
 import { AttachmentIconDropdown } from "@/src/features/playbooks/capex/proposals/ui/AttachmentIconDropdown/AttachmentIconDropdown";
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
-import { When, linearTokens, LinearTable, LinearTableColumn, SearchBar, CategoryBadge, EmptyState, Label, Switch } from "@synteraiq/design-system";
+import { When, linearTokens, LinearTable, LinearTableColumn, SearchBar, CategoryBadge, EmptyState } from "@synteraiq/design-system";
 import { Check, X, Pause, Info, Paperclip } from 'lucide-react';
 import { downloadProposalAttachments } from '@/src/features/playbooks/capex/proposals/utils/proposal-download-utils';
 import { useSearchParams, useParams } from 'next/navigation';
@@ -29,9 +29,6 @@ interface ApprovalsListProps {
   // Search props
   searchQuery?: string;
   onSearchChange?: (value: string) => void;
-  /** When set, shows a toggle to filter to approvals assigned to the current user */
-  myApprovalsOnly?: boolean;
-  onMyApprovalsOnlyChange?: (value: boolean) => void;
 }
 
 export function ApprovalsList({
@@ -49,8 +46,6 @@ export function ApprovalsList({
   onPageSizeChange,
   searchQuery = '',
   onSearchChange,
-  myApprovalsOnly = true,
-  onMyApprovalsOnlyChange,
 }: ApprovalsListProps) {
   const params = useParams();
   const searchParams = useSearchParams();
@@ -191,25 +186,8 @@ export function ApprovalsList({
 
   // Header actions removed - now in parent toolbar
 
-  const filterToggle =
-    onMyApprovalsOnlyChange != null ? (
-      <div className="flex items-center gap-2 shrink-0">
-        <Label htmlFor="approvals-my-only" className="text-xs text-muted-foreground whitespace-nowrap cursor-pointer">
-          My approvals only
-        </Label>
-        <Switch
-          id="approvals-my-only"
-          checked={myApprovalsOnly}
-          onCheckedChange={onMyApprovalsOnlyChange}
-        />
-      </div>
-    ) : null;
-
   return (
     <div className="space-y-3">
-      {filterToggle && (
-        <div className="flex items-center justify-end px-1">{filterToggle}</div>
-      )}
       {/* Empty State */}
       {safeApprovals.length === 0 ? (
         <div className="flex flex-col">

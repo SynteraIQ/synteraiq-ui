@@ -246,15 +246,13 @@ export function ProjectDetailsSidebar() {
           <div className="space-y-2">
             <h2 className="text-xs font-semibold text-foreground tracking-wider uppercase">Budget</h2>
             
-            {/* Project Cost (L) — same semantics as New Project / spreadsheet (not total planned) */}
             {(displayFields.project_cost_display ||
               (displayFields.project_cost != null &&
-                displayFields.project_cost !== undefined &&
                 Number.isFinite(Number(displayFields.project_cost)))) && (
               <div className="bg-muted/30 rounded-lg p-2 col-span-2">
                 <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5 flex items-center gap-1">
                   <DollarSign className="h-2.5 w-2.5" />
-                  Project Cost (L)
+                  Project Cost
                 </p>
                 <p className="text-xs font-medium">
                   {displayFields.project_cost_display ??
@@ -264,9 +262,6 @@ export function ProjectDetailsSidebar() {
                         ? `${lakhs.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} L`
                         : '—';
                     })()}
-                </p>
-                <p className="text-[10px] text-muted-foreground mt-1 italic">
-                  Reference only; total budget is from year planned amounts
                 </p>
               </div>
             )}

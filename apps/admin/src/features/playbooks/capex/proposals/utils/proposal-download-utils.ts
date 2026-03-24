@@ -4,12 +4,10 @@ import { authStorage } from '@/src/features/platform/auth/utils/auth-storage';
 /**
  * Download proposal attachments by proposal ID
  * @param proposalId - The proposal ID
- * @param _proposalName - Optional proposal name (unused currently)
  * @param playbookSlug - Playbook slug for routing (defaults to 'capex')
  */
 export function downloadProposalAttachments(
   proposalId: string,
-  _proposalName?: string,
   playbookSlug: string = 'capex'
 ): boolean {
   const token = authStorage.getAccessToken();

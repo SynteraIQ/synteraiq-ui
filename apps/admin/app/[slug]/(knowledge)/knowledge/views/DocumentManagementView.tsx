@@ -3,8 +3,8 @@
 import { useMemo } from 'react';
 import { Header, IQPanelView, useIqPanel } from '@synteraiq/design-system';
 import { Settings } from 'lucide-react';
-import { FAQsManagementForm } from '../ask/components/FAQsManagementForm';
-import { TopicsManagementForm } from '../ask/components/TopicsManagementForm';
+import { FAQsManagementForm } from '@/src/features/platform/knowledge/ui/document-management/FAQsManagementForm';
+import { TopicsManagementForm } from '@/src/features/platform/knowledge/ui/document-management/TopicsManagementForm';
 import { useKnowledgeDocumentIQ } from '@/src/features/platform/knowledge/providers/KnowledgeDocumentIQContext';
 import { DocumentDetails } from '@/src/features/platform/knowledge/ui/DocumentDetails/DocumentDetails';
 

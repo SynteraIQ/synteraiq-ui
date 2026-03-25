@@ -116,6 +116,18 @@ export const KNOWLEDGE_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
     route: '/ask-v2',
     type: 'link',
   },
+  {
+    id: 'review',
+    label: 'Review',
+    route: '/review',
+    type: 'link',
+  },
+  {
+    id: 'feedback',
+    label: 'Feedback',
+    route: '/feedback',
+    type: 'link',
+  },
 ];
 
 /** Shape expected by design-system `PlaybookSubNav` (horizontal tabs, no dropdowns). */

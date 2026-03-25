@@ -113,6 +113,46 @@ const nextConfig: NextConfig = {
         destination: "/:slug/workspaces/:workspace/knowledge/ask-v2?documentId=:documentId",
         permanent: false,
       },
+      {
+        source: "/:slug/knowledge/manuals",
+        destination: "/:slug/knowledge/documents-library",
+        permanent: false,
+      },
+      {
+        source: "/:slug/knowledge/sop-libraries",
+        destination: "/:slug/knowledge/documents-library",
+        permanent: false,
+      },
+      {
+        source: "/:slug/knowledge/recommend",
+        destination: "/:slug/knowledge",
+        permanent: false,
+      },
+      {
+        source: "/:slug/knowledge/assure",
+        destination: "/:slug/knowledge",
+        permanent: false,
+      },
+      {
+        source: "/:slug/workspaces/:workspace/knowledge/manuals",
+        destination: "/:slug/workspaces/:workspace/knowledge/documents-library",
+        permanent: false,
+      },
+      {
+        source: "/:slug/workspaces/:workspace/knowledge/sop-libraries",
+        destination: "/:slug/workspaces/:workspace/knowledge/documents-library",
+        permanent: false,
+      },
+      {
+        source: "/:slug/workspaces/:workspace/knowledge/recommend",
+        destination: "/:slug/workspaces/:workspace/knowledge",
+        permanent: false,
+      },
+      {
+        source: "/:slug/workspaces/:workspace/knowledge/assure",
+        destination: "/:slug/workspaces/:workspace/knowledge",
+        permanent: false,
+      },
     ];
   },
 

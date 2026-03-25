@@ -122,7 +122,7 @@ function UploadIQViewComponent({ slug, context: contextProp, basePath }: UploadI
     if (queryToSend.trim()) {
       const contextParam = context !== 'general' ? `&context=${encodeURIComponent(context)}` : '';
       // Use basePath for ask route, fallback to knowledge
-      const askPath = basePath ? `${baseRoutePath}/ask` : `/${slug}/knowledge/ask-all`;
+      const askPath = basePath ? `${baseRoutePath}/ask-v2` : `/${slug}/knowledge/ask-v2`;
       router.push(`${askPath}?q=${encodeURIComponent(queryToSend)}${contextParam}`);
     }
     setAskQuestion('');

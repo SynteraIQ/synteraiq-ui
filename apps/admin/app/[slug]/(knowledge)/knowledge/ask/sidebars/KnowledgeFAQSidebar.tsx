@@ -104,7 +104,7 @@ export const KnowledgeFAQSidebar = () => {
   const displayFAQs = selectedCategory ? groupedFAQs[selectedCategory] : mockFAQs;
   
   const handleFAQClick = (question: string) => {
-    router.push(`/${slug}/knowledge/ask-all?q=${encodeURIComponent(question)}`);
+    router.push(`/${slug}/knowledge/ask-v2?q=${encodeURIComponent(question)}`);
   };
 
   return (

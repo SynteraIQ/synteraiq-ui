@@ -1,16 +1,10 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import { use } from 'react';
-import { AskAllDocumentsView } from './views/AskAllDocumentsView';
-
-interface AskAllDocumentsPageProps {
-  params: Promise<{
-    slug: string;
-  }>;
-}
-
-export default function AskAllDocumentsPage({ params }: AskAllDocumentsPageProps) {
-  const { slug } = use(params);
-  
-  return <AskAllDocumentsView slug={slug} />;
+export default async function AskAllRedirectPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  redirect(`/${slug}/knowledge/ask-v2`);
 }

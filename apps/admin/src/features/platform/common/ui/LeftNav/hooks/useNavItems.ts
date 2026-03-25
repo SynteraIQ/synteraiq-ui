@@ -258,10 +258,20 @@ export function useNavItems({
       !playbooksLoading
         ? playbooks
             .filter((pb) => pb.playbook_type === 'standard_product')
+            .filter(
+              (pb) =>
+                pb.slug !== 'knowledge' || featureFlags.showKnowledgeAssistant
+            )
             .map((playbook) => {
               // CapEx assistant: land on Budget instead of playbook root
+              // KnowledgeIQ: app lives under /knowledge, not under /playbooks/knowledge
               const basePath = `${baseHref}/playbooks/${playbook.slug}`;
-              const href = playbook.slug === 'capex' ? `${basePath}/budget` : basePath;
+              const href =
+                playbook.slug === 'capex'
+                  ? `${basePath}/budget`
+                  : playbook.slug === 'knowledge'
+                    ? `${baseHref}/knowledge`
+                    : basePath;
               return {
                 key: isAccountLevel ? `account-${playbook.slug}` : `bu-${playbook.slug}`,
                 label: getNavName(playbook.name),
@@ -274,7 +284,7 @@ export function useNavItems({
               };
             })
         : [],
-    [playbooks, playbooksLoading, baseHref, isAccountLevel]
+    [playbooks, playbooksLoading, baseHref, isAccountLevel, featureFlags.showKnowledgeAssistant]
   );
 
   /**
@@ -285,9 +295,18 @@ export function useNavItems({
       !playbooksLoading
         ? playbooks
             .filter((pb) => pb.playbook_type === 'custom')
+            .filter(
+              (pb) =>
+                pb.slug !== 'knowledge' || featureFlags.showKnowledgeAssistant
+            )
             .map((playbook) => {
               const basePath = `${baseHref}/playbooks/${playbook.slug}`;
-              const href = playbook.slug === 'capex' ? `${basePath}/budget` : basePath;
+              const href =
+                playbook.slug === 'capex'
+                  ? `${basePath}/budget`
+                  : playbook.slug === 'knowledge'
+                    ? `${baseHref}/knowledge`
+                    : basePath;
               return {
                 key: isAccountLevel ? `account-${playbook.slug}` : `bu-${playbook.slug}`,
                 label: getNavName(playbook.name),
@@ -300,7 +319,7 @@ export function useNavItems({
               };
             })
         : [],
-    [playbooks, playbooksLoading, baseHref, isAccountLevel]
+    [playbooks, playbooksLoading, baseHref, isAccountLevel, featureFlags.showKnowledgeAssistant]
   );
 
   return {

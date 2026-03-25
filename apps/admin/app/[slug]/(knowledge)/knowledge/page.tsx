@@ -14,6 +14,7 @@ import {
 } from '@synteraiq/design-system';
 import { useRouter, useParams, usePathname } from 'next/navigation';
 import { IQPanelWrapper } from '@/src/features/platform/chat/ui/IQPanelWrapper/IQPanelWrapper';
+import { KNOWLEDGE_SIMPLE_SUBNAV_TABS } from '@/src/features/platform/playbooks/config/playbook-navigation-v2';
 import { Upload, MessageCircle, Search, BarChart3, Lightbulb } from 'lucide-react';
 
 const KnowledgeInsightsView = () => {
@@ -44,11 +45,7 @@ const KnowledgeInsightsView = () => {
           slug: 'knowledge',
           color: colors.hex
         }}
-        tabs={[
-          { id: 'insights', label: 'AI Insights', route: '', description: 'Analytics dashboard' },
-          { id: 'upload', label: 'Upload', route: '/upload', description: 'Upload & manage documents' },
-          { id: 'ask', label: 'Ask', route: '/ask', description: 'Ask questions' },
-        ]}
+        tabs={KNOWLEDGE_SIMPLE_SUBNAV_TABS}
         baseHref={prefix + '/knowledge'}
         currentPath={pathname}
         onNavigate={(path) => router.push(path)}
@@ -125,7 +122,7 @@ const KnowledgeInsightsView = () => {
               iconBgColor="#d1fae5"
               title="Review top queries"
               description="Identify content gaps"
-              onClick={() => router.push(`${prefix}/knowledge/ask`)}
+              onClick={() => router.push(`${prefix}/knowledge/ask-v2`)}
             />
             
             <RecommendationCard

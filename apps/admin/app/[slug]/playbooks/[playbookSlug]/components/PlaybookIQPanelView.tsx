@@ -51,7 +51,16 @@ export const PlaybookIQPanelView = ({ children, ...panelProps }: PlaybookIQPanel
   // Action permissions (CREATE/UPDATE/DELETE) are checked within each view
   const tabs = getPlaybookSubMenuTabsV2(playbook.code.toLowerCase());
 
-  const baseHref = playbookSlug ? `/${slug}/playbooks/${playbookSlug}` : '';
+  const playbookCodeUpper = playbook.code.toUpperCase();
+  const isKnowledgePlaybook =
+    playbookCodeUpper === 'KNOWLEDGE' || playbookCodeUpper === 'KNOWLEDGE-IQ';
+
+  // KnowledgeIQ UI lives at /{slug}/knowledge, not under /playbooks/knowledge
+  const baseHref = playbookSlug
+    ? isKnowledgePlaybook
+      ? `/${slug}/knowledge`
+      : `/${slug}/playbooks/${playbookSlug}`
+    : '';
 
   const playbookInfo = {
     name: playbook.name,

@@ -1,18 +1,10 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import { use } from 'react';
-import { AskSegsView } from './views/AskSegsView';
-
-interface AskSegsPageProps {
-  params: Promise<{
-    slug: string;
-  }>;
-}
-
-export default function AskSegsPage({ params }: AskSegsPageProps) {
-  const { slug } = use(params);
-
-  return (
-    <AskSegsView slug={slug} />
-  );
+export default async function AskSegsRedirectPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  redirect(`/${slug}/knowledge/ask-v2`);
 }

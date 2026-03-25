@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { IQPanel, IQPanelViewType, getPlaybookColors } from '@synteraiq/design-system';
 import { IQPanelWrapper } from '@/src/features/platform/chat/ui/IQPanelWrapper/IQPanelWrapper';
@@ -25,8 +25,22 @@ export default function PlaybookAIInsights() {
   // Get playbook data - no fallback needed, layout handles loading/error
   const { playbook } = usePlaybookFromRoute();
 
+  useEffect(() => {
+    if (playbook?.slug === 'knowledge') {
+      router.replace(`/${slug}/knowledge`);
+    }
+  }, [playbook?.slug, slug, router]);
+
   // If no playbook, layout will handle it - this shouldn't render
   if (!playbook) return null;
+
+  if (playbook.slug === 'knowledge') {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <p className="text-sm text-muted-foreground">Redirecting…</p>
+      </div>
+    );
+  }
 
   // Get playbook-specific colors for dashboard content
   const colors = getPlaybookColors(playbook.code.toLowerCase());

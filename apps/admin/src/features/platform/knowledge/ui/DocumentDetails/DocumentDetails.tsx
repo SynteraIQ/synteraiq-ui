@@ -417,7 +417,7 @@ export function DocumentDetails() {
                   title={isLongQuestion ? question : undefined}
                   onClick={() => {
                     // Navigate to ask page with pre-filled question
-                    router.push(`/${slug}/knowledge/ask-all?q=${encodeURIComponent(question)}`);
+                    router.push(`/${slug}/knowledge/ask-v2?q=${encodeURIComponent(question)}`);
                   }}
                 >
                   <div className="flex items-start gap-2">

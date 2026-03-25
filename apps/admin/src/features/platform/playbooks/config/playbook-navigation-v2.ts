@@ -83,9 +83,52 @@ export const FIELD_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [];
 
 /**
  * KnowledgeIQ Submenu Tabs (V2)
- * TODO: Add when implementing Knowledge Management
+ * Routes are relative to the Knowledge app base: `/{slug}/knowledge` (not under /playbooks).
  */
-export const KNOWLEDGE_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [];
+export const KNOWLEDGE_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
+  {
+    id: 'insights',
+    label: 'AI Insights',
+    route: '',
+    type: 'link',
+  },
+  {
+    id: 'upload',
+    label: 'Upload',
+    route: '/upload',
+    type: 'link',
+  },
+  {
+    id: 'ask',
+    label: 'Ask',
+    route: '/ask-v2',
+    type: 'link',
+  },
+];
+
+/** Shape expected by design-system `PlaybookSubNav` (horizontal tabs, no dropdowns). */
+export interface SimplePlaybookSubNavTab {
+  id: string;
+  label: string;
+  route: string;
+  description?: string;
+}
+
+/**
+ * Maps V2 playbook submenu tabs to the simpler `PlaybookSubNav` tab list (link rows only).
+ */
+export function toSimplePlaybookSubNavTabs(tabs: PlaybookSubNavTab[]): SimplePlaybookSubNavTab[] {
+  return tabs
+    .filter((t) => t.type !== 'dropdown' && t.route !== undefined)
+    .map((t) => ({
+      id: t.id,
+      label: t.label,
+      route: t.route ?? '',
+    }));
+}
+
+/** Precomputed tabs for Knowledge pages using `PlaybookSubNav`. */
+export const KNOWLEDGE_SIMPLE_SUBNAV_TABS = toSimplePlaybookSubNavTabs(KNOWLEDGE_SUBMENU_TABS_V2);
 
 /**
  * Get submenu tabs for a playbook by code (V2)

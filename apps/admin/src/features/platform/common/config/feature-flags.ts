@@ -25,6 +25,8 @@ interface FeatureFlags {
   showHelp: boolean;
   /** Workspace switcher in TopBar - hidden by default */
   showWorkspaceSwitcher: boolean;
+  /** KnowledgeIQ assistant in playbook nav - hidden by default; set NEXT_PUBLIC_SHOW_KNOWLEDGE_ASSISTANT=true */
+  showKnowledgeAssistant: boolean;
 }
 
 /**
@@ -69,6 +71,7 @@ export function getFeatureFlags(): FeatureFlags {
     showHelp: parseBoolEnv(process.env.NEXT_PUBLIC_SHOW_HELP),
     // Workspace switcher in TopBar: shown by default (Account visible; dropdown on click). Set NEXT_PUBLIC_HIDE_WORKSPACE_SWITCHER=true to hide.
     showWorkspaceSwitcher: !parseBoolEnv(process.env.NEXT_PUBLIC_HIDE_WORKSPACE_SWITCHER),
+    showKnowledgeAssistant: parseBoolEnv(process.env.NEXT_PUBLIC_SHOW_KNOWLEDGE_ASSISTANT),
   };
 }
 

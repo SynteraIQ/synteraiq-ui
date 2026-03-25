@@ -47,8 +47,9 @@ import {
     Package,
     Code
 } from 'lucide-react';
+import { useFeatureFlags } from '@/src/features/platform/common/config/feature-flags';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 interface PlaybooksIQViewProps {
     userName: string;
@@ -123,6 +124,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
     const router = useRouter();
     const { slug } = useRequiredSlug();
     const { hasPermissions } = usePermissions();
+    const featureFlags = useFeatureFlags();
 
     // State
     const [selectedPlaybook, setSelectedPlaybook] = useState<Playbook | null>(null);
@@ -144,8 +146,16 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
     const { data: playbooksResponse, isLoading, error, refetch } = useFetchPlaybooks();
     const playbooks = playbooksResponse?.items || [];
 
+    const playbooksForManageAssistants = useMemo(
+        () =>
+            playbooks.filter(
+                (pb) => pb.slug !== 'knowledge' || featureFlags.showKnowledgeAssistant
+            ),
+        [playbooks, featureFlags.showKnowledgeAssistant]
+    );
+
     // Filter playbooks based on search query
-    const filteredPlaybooks = playbooks.filter((playbook) => {
+    const filteredPlaybooks = playbooksForManageAssistants.filter((playbook) => {
         if (!searchQuery) return true;
         const query = searchQuery.toLowerCase();
         return (
@@ -383,8 +393,11 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                             columns={columns}
                             itemName="assistants"
                             onRowClick={(playbook) => {
-                                // Navigate to playbook using new path-based routing
-                                router.push(`/${slug}/playbooks/${playbook.slug}`);
+                                const href =
+                                    playbook.slug === 'knowledge'
+                                        ? `/${slug}/knowledge`
+                                        : `/${slug}/playbooks/${playbook.slug}`;
+                                router.push(href);
                             }}
                             selectedItem={selectedPlaybook}
                             getItemId={(playbook) => playbook.id}
@@ -499,7 +512,7 @@ export const PlaybooksIQViewComponent = ({ userName, userRole, accountSlug }: Pl
                                         <strong>CapExIQ</strong> - Capital expenditure management
                                     </li>
                                     <li>
-                                        <strong>KnowledgeHub</strong> - Knowledge management (Coming Soon)
+                                        <strong>KnowledgeHub</strong> - AI governed knowledge (KnowledgeIQ)
                                     </li>
                                 </ul>
                             </div>

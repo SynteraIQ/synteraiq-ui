@@ -6,6 +6,7 @@ import { IQPanel, IQPanelViewType, PlaybookSubNav, getPlaybookColors } from '@sy
 import { KnowledgeDocumentIQProvider } from '@/src/features/platform/knowledge/providers/KnowledgeDocumentIQContext';
 import { UploadIQView } from './views/UploadIQView';
 import { useRouter, usePathname, useParams } from 'next/navigation';
+import { KNOWLEDGE_SIMPLE_SUBNAV_TABS } from '@/src/features/platform/playbooks/config/playbook-navigation-v2';
 
 interface UploadIQPageProps {
   params: Promise<{
@@ -32,11 +33,7 @@ function KnowledgeUploadContent({ slug }: { slug: string }) {
               slug: 'knowledge',
               color: colors.hex
             }}
-            tabs={[
-              { id: 'insights', label: 'AI Insights', route: '', description: 'Analytics dashboard' },
-              { id: 'upload', label: 'Upload', route: '/upload', description: 'Upload documents' },
-              { id: 'ask', label: 'Ask', route: '/ask', description: 'Ask questions' },
-            ]}
+            tabs={KNOWLEDGE_SIMPLE_SUBNAV_TABS}
             baseHref={prefix + '/knowledge'}
             currentPath={pathname}
             onNavigate={(path) => router.push(path)}

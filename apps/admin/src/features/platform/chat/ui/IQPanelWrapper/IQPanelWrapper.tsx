@@ -126,7 +126,7 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
         const pathname = window.location.pathname;
 
         // Handle Knowledge AskIQ page - route to document Q&A endpoint
-        if (mode === 'knowledge-ask' || pathname.includes('/knowledge/ask')) {
+        if (mode === 'knowledge-ask' || pathname.includes('/knowledge/ask-v2') || pathname.includes('/knowledge/ask')) {
             // Use the knowledge context documents for Q&A
             const availableDocuments = knowledgeContext?.readyDocuments || [];
             const documentCount = availableDocuments.length;

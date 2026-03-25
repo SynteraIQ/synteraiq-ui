@@ -64,6 +64,7 @@ export function useSmartNavigation() {
       [`/${slug}/playbooks/capex/approval-matrices`]: `/${slug}/playbooks/capex`,
       [`/${slug}/playbooks/capex`]: `/${slug}`,
       [`/${slug}/knowledge/upload`]: `/${slug}/knowledge`,
+      [`/${slug}/knowledge/ask-v2`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge/ask`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge/feedback`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge/assure`]: `/${slug}/knowledge`,
@@ -112,8 +113,12 @@ export function useSmartNavigation() {
       if (path.includes('/knowledge/upload')) {
         return `/${slug}/knowledge/upload`;
       }
-      if (path.includes('/knowledge/ask')) {
-        return `/${slug}/knowledge/ask`;
+      if (
+        path.includes('/knowledge/ask-v2') ||
+        path.includes('/knowledge/ask/') ||
+        path.endsWith('/knowledge/ask')
+      ) {
+        return `/${slug}/knowledge`;
       }
       if (path.includes('/knowledge')) {
         return `/${slug}/knowledge`;
@@ -166,6 +171,7 @@ export function useSmartNavigation() {
       [`/${slug}/playbooks/capex/approval-matrices`]: `/${slug}/playbooks/capex`,
       [`/${slug}/playbooks/capex`]: `/${slug}`,
       [`/${slug}/knowledge/upload`]: `/${slug}/knowledge`,
+      [`/${slug}/knowledge/ask-v2`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge/ask`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge/feedback`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge/assure`]: `/${slug}/knowledge`,
@@ -195,7 +201,10 @@ export function useSmartNavigation() {
       if (path.startsWith('/docs/ask')) {
         return '/docs';
       }
-      if (path.startsWith('/knowledge/ask')) {
+      if (path.startsWith('/knowledge/ask-v2') || path.startsWith('/knowledge/ask/')) {
+        return '/knowledge';
+      }
+      if (path.endsWith('/knowledge/ask')) {
         return '/knowledge';
       }
       
@@ -217,6 +226,7 @@ export function useSmartNavigation() {
       'knowledge': 'Knowledge',
       'upload': 'Upload',
       'ask': 'Ask',
+      'ask-v2': 'Ask',
       'feedback': 'Feedback',
       'assure': 'Assure',
       'recommend': 'Recommend',
@@ -271,7 +281,10 @@ export function useSmartNavigation() {
       let label = getLabel(lastSegment);
       if (currentPath.startsWith('/docs/ask')) {
         label = 'Ask Document';
-      } else if (currentPath.startsWith('/knowledge/ask')) {
+      } else if (
+        currentPath.startsWith('/knowledge/ask-v2') ||
+        currentPath.startsWith('/knowledge/ask/')
+      ) {
         label = 'Ask Document';
       }
 

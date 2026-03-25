@@ -136,7 +136,7 @@ export function DocumentDetails() {
       {/* Actions */}
       <div className="space-y-2">
         <Button
-          onClick={() => router.push(`/${slug}/knowledge/ask/${selectedDocument.id}`)}
+          onClick={() => router.push(`/${slug}/knowledge/ask-v2?documentId=${selectedDocument.id}`)}
           disabled={!isReady}
           size="sm"
           className="w-full text-xs h-8"

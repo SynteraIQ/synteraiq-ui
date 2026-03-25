@@ -70,6 +70,52 @@ const nextConfig: NextConfig = {
       return config;
     },
   }),
+
+  async redirects() {
+    return [
+      {
+        source: "/:slug/knowledge/ask",
+        destination: "/:slug/knowledge/ask-v2",
+        permanent: false,
+      },
+      {
+        source: "/:slug/knowledge/ask-all",
+        destination: "/:slug/knowledge/ask-v2",
+        permanent: false,
+      },
+      {
+        source: "/:slug/knowledge/ask-segs",
+        destination: "/:slug/knowledge/ask-v2",
+        permanent: false,
+      },
+      {
+        source: "/:slug/knowledge/ask/:documentId",
+        destination: "/:slug/knowledge/ask-v2?documentId=:documentId",
+        permanent: false,
+      },
+      {
+        source: "/:slug/workspaces/:workspace/knowledge/ask",
+        destination: "/:slug/workspaces/:workspace/knowledge/ask-v2",
+        permanent: false,
+      },
+      {
+        source: "/:slug/workspaces/:workspace/knowledge/ask-all",
+        destination: "/:slug/workspaces/:workspace/knowledge/ask-v2",
+        permanent: false,
+      },
+      {
+        source: "/:slug/workspaces/:workspace/knowledge/ask-segs",
+        destination: "/:slug/workspaces/:workspace/knowledge/ask-v2",
+        permanent: false,
+      },
+      {
+        source: "/:slug/workspaces/:workspace/knowledge/ask/:documentId",
+        destination: "/:slug/workspaces/:workspace/knowledge/ask-v2?documentId=:documentId",
+        permanent: false,
+      },
+    ];
+  },
+
   // CSP headers should be configured at the infrastructure level (DigitalOcean, Nginx, CDN)
   // rather than in application code for better security and environment-specific configuration
   // Commenting out hardcoded CSP headers

@@ -21,7 +21,7 @@ import { useFetchKnowledgeDocuments } from '@/src/features/platform/knowledge/ap
 import { KnowledgeDocument } from '@/src/features/platform/knowledge/model/types';
 import { getStatusBadge } from '@/src/features/platform/knowledge/utils/document-status-utils';
 import { formatFileSize } from '@/src/features/platform/common/utils/file-display-utils';
-import { DocumentViewerSlider } from '../ask-segs/components/DocumentViewerSlider';
+import { DocumentViewerSlider } from '../ask-v2/components/DocumentViewerSlider';
 import { DEFAULT_SOP_TAG, DEFAULT_MANUAL_TAG } from '@/src/features/platform/knowledge/model/constants';
 
 interface DocumentLibraryViewMobileProps {

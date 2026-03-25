@@ -2,9 +2,9 @@
 
 import { use, useState } from 'react';
 import { IQPanelWrapper } from '@/src/features/platform/chat/ui/IQPanelWrapper/IQPanelWrapper';
-import { IQPanel, IQPanelView, IQPanelViewType, Card, getPlaybookColors, PlaybookSubNav } from '@synteraiq/design-system';
+import { IQPanel, IQPanelView, IQPanelViewType, Card, getPlaybookColors } from '@synteraiq/design-system';
 import { Search, Filter, Clock, TrendingUp, FileText, Hash, Sparkles } from 'lucide-react';
-import { useRouter, usePathname } from 'next/navigation';
+import { KnowledgePlaybookSubNav } from '@/src/features/platform/knowledge/ui/KnowledgePlaybookSubNav/KnowledgePlaybookSubNav';
 
 interface SearchIQPageProps {
   params: Promise<{
@@ -12,10 +12,7 @@ interface SearchIQPageProps {
   }>;
 }
 
-const KnowledgeSearchView = ({ slug }: { slug: string }) => {
-  const router = useRouter();
-  const pathname = usePathname();
-  const prefix = `/${slug}`;
+const KnowledgeSearchView = () => {
   const colors = getPlaybookColors('knowledge');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -37,22 +34,7 @@ const KnowledgeSearchView = ({ slug }: { slug: string }) => {
     <IQPanelView
       inputPlaceholder="Ask about anything in your knowledge base..."
     >
-      {/* Playbook Sub-Navigation */}
-      <PlaybookSubNav
-        playbook={{
-          name: 'AI Governed Knowledge',
-          slug: 'knowledge',
-          color: colors.hex
-        }}
-        tabs={[
-          { id: 'insights', label: 'AI Insights', route: '', description: 'Analytics dashboard' },
-          { id: 'upload', label: 'Upload', route: '/upload', description: 'Upload documents' },
-          { id: 'ask', label: 'Ask', route: '/ask', description: 'Ask questions' },
-        ]}
-        baseHref={prefix + '/knowledge'}
-        currentPath={pathname}
-        onNavigate={(path) => router.push(path)}
-      />
+      <KnowledgePlaybookSubNav />
 
       <div className="px-4 py-3 space-y-4 max-w-7xl mx-auto">
         
@@ -179,12 +161,12 @@ const KnowledgeSearchView = ({ slug }: { slug: string }) => {
 };
 
 export default function SearchIQPage({ params }: SearchIQPageProps) {
-  const { slug } = use(params);
+  use(params);
 
   const views: IQPanelViewType[] = [
     {
       id: 'knowledge-search',
-      mainComponent: <KnowledgeSearchView slug={slug} />,
+      mainComponent: <KnowledgeSearchView />,
     },
   ];
 

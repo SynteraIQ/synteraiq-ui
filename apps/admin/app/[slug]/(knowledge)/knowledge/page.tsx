@@ -5,21 +5,19 @@ import {
   IQPanelView, 
   IQPanelViewType, 
   getPlaybookColors, 
-  PlaybookSubNav,
   MetricCard,
   SectionCard,
   RecommendationCard,
   playbookTokens,
   ErrorBoundary,
 } from '@synteraiq/design-system';
-import { useRouter, useParams, usePathname } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { IQPanelWrapper } from '@/src/features/platform/chat/ui/IQPanelWrapper/IQPanelWrapper';
-import { KNOWLEDGE_SIMPLE_SUBNAV_TABS } from '@/src/features/platform/playbooks/config/playbook-navigation-v2';
+import { KnowledgePlaybookSubNav } from '@/src/features/platform/knowledge/ui/KnowledgePlaybookSubNav/KnowledgePlaybookSubNav';
 import { Upload, MessageCircle, Search, BarChart3, Lightbulb } from 'lucide-react';
 
 const KnowledgeInsightsView = () => {
   const router = useRouter();
-  const pathname = usePathname();
   const params = useParams();
   const slug = params?.slug as string;
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
@@ -38,18 +36,7 @@ const KnowledgeInsightsView = () => {
 
   return (
     <IQPanelView>
-      {/* Playbook Sub-Navigation */}
-      <PlaybookSubNav
-        playbook={{
-          name: 'AI Governed Knowledge',
-          slug: 'knowledge',
-          color: colors.hex
-        }}
-        tabs={KNOWLEDGE_SIMPLE_SUBNAV_TABS}
-        baseHref={prefix + '/knowledge'}
-        currentPath={pathname}
-        onNavigate={(path) => router.push(path)}
-      />
+      <KnowledgePlaybookSubNav />
 
       <div className={`${playbookTokens.spacing.page.padding} ${playbookTokens.spacing.page.gap} ${playbookTokens.spacing.page.maxWidth}`}>
         

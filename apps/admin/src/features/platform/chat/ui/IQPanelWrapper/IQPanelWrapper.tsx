@@ -126,7 +126,7 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
         const pathname = window.location.pathname;
 
         // Handle Knowledge AskIQ page - route to document Q&A endpoint
-        if (mode === 'knowledge-ask' || pathname.includes('/knowledge/ask-v2') || pathname.includes('/knowledge/ask')) {
+        if (mode === 'knowledge-ask' || pathname.includes('/knowledge/ask-v2')) {
             // Use the knowledge context documents for Q&A
             const availableDocuments = knowledgeContext?.readyDocuments || [];
             const documentCount = availableDocuments.length;
@@ -176,11 +176,10 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
 
         // Handle Knowledge UploadIQ page with mode-specific routing
         if (pathname.includes('/knowledge/upload')) {
-            const chatMode = (window as any).__knowledgeChatMode || 'ask-all';
             const availableDocuments = (window as any).__knowledgeReadyDocuments || [];
             const documentCount = availableDocuments.length;
 
-            if (chatMode === 'ask-all' && documentCount > 0) {
+            if (documentCount > 0) {
                 console.log('Using ask-documents endpoint for knowledge training:', documentCount);
                 try {
                     const response = await askDocumentsMutation.mutateAsync({
@@ -189,7 +188,7 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
                         context: {
                             user_role: "user",
                             current_task: "knowledge_training",
-                            mode: "ask-all"
+                            mode: "upload-sidebar-qa"
                         },
                         max_results: 5,
                         chat_session_id: currentChatSessionId // Send current session ID

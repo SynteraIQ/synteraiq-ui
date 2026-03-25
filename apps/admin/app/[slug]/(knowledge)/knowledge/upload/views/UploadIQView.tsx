@@ -275,7 +275,9 @@ function UploadIQViewComponent({ slug, context: contextProp, basePath }: UploadI
           size="sm"
           onClick={(e) => {
             e.stopPropagation();
-            const askPath = basePath ? `${baseRoutePath}/ask/${document.id}` : `/${slug}/knowledge/ask/${document.id}`;
+            const askPath = basePath
+              ? `${baseRoutePath}/ask-v2?documentId=${document.id}`
+              : `/${slug}/knowledge/ask-v2?documentId=${document.id}`;
             router.push(askPath);
           }}
           title="Ask about this document"

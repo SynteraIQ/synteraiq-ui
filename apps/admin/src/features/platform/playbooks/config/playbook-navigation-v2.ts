@@ -93,6 +93,18 @@ export const KNOWLEDGE_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
     type: 'link',
   },
   {
+    id: 'library',
+    label: 'Library',
+    route: '/documents-library',
+    type: 'link',
+  },
+  {
+    id: 'search',
+    label: 'Search',
+    route: '/search',
+    type: 'link',
+  },
+  {
     id: 'upload',
     label: 'Upload',
     route: '/upload',

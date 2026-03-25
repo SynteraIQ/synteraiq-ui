@@ -17,6 +17,7 @@ import {
 } from '@synteraiq/design-system';
 import { FileText, MessageSquare, HelpCircle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import React from 'react';
 import { DocumentsSidebar } from '../components/DocumentsSidebar';
 import { AskV2Chat, AskV2ChatHandle } from '../components/AskV2Chat';
@@ -40,6 +41,9 @@ export function AskV2View({ slug }: AskV2ViewProps) {
 
 function AskV2ViewComponent({ slug }: AskV2ViewProps) {
   const { smartGoBack } = useSmartNavigation();
+  const searchParams = useSearchParams();
+  const documentIdFromUrl = searchParams.get('documentId');
+  const lastAppliedUrlDocumentId = useRef<string | null>(null);
   const [selectedDocuments, setSelectedDocuments] = useState<KnowledgeDocument[]>([]);
   const [isFAQCollapsed, setIsFAQCollapsed] = useState(false);
   const chatRef = useRef<AskV2ChatHandle>(null);
@@ -69,6 +73,20 @@ function AskV2ViewComponent({ slug }: AskV2ViewProps) {
 
   // Get all documents
   const allDocuments = documentsData?.documents || [];
+
+  useEffect(() => {
+    if (!documentIdFromUrl) {
+      lastAppliedUrlDocumentId.current = null;
+      return;
+    }
+    if (isLoading) return;
+    if (lastAppliedUrlDocumentId.current === documentIdFromUrl) return;
+    const doc = allDocuments.find((d) => d.id === documentIdFromUrl);
+    if (doc) {
+      setSelectedDocuments([doc]);
+      lastAppliedUrlDocumentId.current = documentIdFromUrl;
+    }
+  }, [documentIdFromUrl, isLoading, allDocuments]);
 
   // If no documents are selected (checkboxes), use all documents for API
   // If some documents are selected, use only those

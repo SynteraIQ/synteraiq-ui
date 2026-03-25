@@ -1,6 +1,6 @@
 'use client';
 
-import { use } from 'react';
+import { Suspense, use } from 'react';
 import { IQPanelWrapper } from '@/src/features/platform/chat/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType, PlaybookSubNav, getPlaybookColors } from '@synteraiq/design-system';
 import { AskV2View } from './views/AskV2View';
@@ -51,7 +51,9 @@ export default function AskV2Page({ params }: AskV2PageProps) {
 
   return (
     <IQPanelWrapper>
-      <KnowledgeAskV2Content slug={slug} />
+      <Suspense fallback={null}>
+        <KnowledgeAskV2Content slug={slug} />
+      </Suspense>
     </IQPanelWrapper>
   );
 }

@@ -65,7 +65,8 @@ export function useSmartNavigation() {
       [`/${slug}/playbooks/capex`]: `/${slug}`,
       [`/${slug}/knowledge/upload`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge/ask-v2`]: `/${slug}/knowledge`,
-      [`/${slug}/knowledge/ask`]: `/${slug}/knowledge`,
+      [`/${slug}/knowledge/documents-library`]: `/${slug}/knowledge`,
+      [`/${slug}/knowledge/search`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge/feedback`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge/assure`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge/recommend`]: `/${slug}/knowledge`,
@@ -113,11 +114,7 @@ export function useSmartNavigation() {
       if (path.includes('/knowledge/upload')) {
         return `/${slug}/knowledge/upload`;
       }
-      if (
-        path.includes('/knowledge/ask-v2') ||
-        path.includes('/knowledge/ask/') ||
-        path.endsWith('/knowledge/ask')
-      ) {
+      if (path.includes('/knowledge/ask-v2')) {
         return `/${slug}/knowledge`;
       }
       if (path.includes('/knowledge')) {
@@ -172,7 +169,8 @@ export function useSmartNavigation() {
       [`/${slug}/playbooks/capex`]: `/${slug}`,
       [`/${slug}/knowledge/upload`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge/ask-v2`]: `/${slug}/knowledge`,
-      [`/${slug}/knowledge/ask`]: `/${slug}/knowledge`,
+      [`/${slug}/knowledge/documents-library`]: `/${slug}/knowledge`,
+      [`/${slug}/knowledge/search`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge/feedback`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge/assure`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge/recommend`]: `/${slug}/knowledge`,
@@ -201,10 +199,7 @@ export function useSmartNavigation() {
       if (path.startsWith('/docs/ask')) {
         return '/docs';
       }
-      if (path.startsWith('/knowledge/ask-v2') || path.startsWith('/knowledge/ask/')) {
-        return '/knowledge';
-      }
-      if (path.endsWith('/knowledge/ask')) {
+      if (path.startsWith('/knowledge/ask-v2')) {
         return '/knowledge';
       }
       
@@ -225,8 +220,9 @@ export function useSmartNavigation() {
       'chat': 'Chat',
       'knowledge': 'Knowledge',
       'upload': 'Upload',
-      'ask': 'Ask',
       'ask-v2': 'Ask',
+      'documents-library': 'Library',
+      'search': 'Search',
       'feedback': 'Feedback',
       'assure': 'Assure',
       'recommend': 'Recommend',
@@ -281,11 +277,8 @@ export function useSmartNavigation() {
       let label = getLabel(lastSegment);
       if (currentPath.startsWith('/docs/ask')) {
         label = 'Ask Document';
-      } else if (
-        currentPath.startsWith('/knowledge/ask-v2') ||
-        currentPath.startsWith('/knowledge/ask/')
-      ) {
-        label = 'Ask Document';
+      } else if (currentPath.startsWith('/knowledge/ask-v2')) {
+        label = 'Ask';
       }
 
       breadcrumbs.push({

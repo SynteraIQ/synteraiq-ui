@@ -24,6 +24,7 @@ export interface BudgetCheckResult {
 interface CheckBudgetParams {
   department_id: string;
   fiscal_year: number;
+  /** Same unit as CapEx proposal.amount / AOP display: lakhs for INR (not absolute rupees). */
   amount: number;
   aop_project_id?: string;
   enabled?: boolean;

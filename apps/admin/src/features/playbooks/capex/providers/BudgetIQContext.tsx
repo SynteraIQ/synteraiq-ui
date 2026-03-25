@@ -102,7 +102,6 @@ interface BudgetIQProviderProps {
 export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
     const params = useParams();
     const playbookSlug = (params?.playbookSlug as string) || 'capex';
-    const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
     const { departmentIds, isAdmin, isLoading: deptLoading } = useAccessibleDepartments();
 
     // Get fiscal year data from playbook (single source of truth)
@@ -164,7 +163,7 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
         sort_order: sortOrder,
         page: pagination.currentPage,
         page_size: pagination.pageSize,
-    });
+    }, playbookSlug);
 
     // Get available fiscal years from AOP metadata (not from budget response)
     const availableFiscalYears = useMemo(() => {

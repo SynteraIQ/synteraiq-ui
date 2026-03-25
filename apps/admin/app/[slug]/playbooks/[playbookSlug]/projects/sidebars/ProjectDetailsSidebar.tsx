@@ -22,14 +22,13 @@ import { rupeesToLakhsForm } from '@/src/features/playbooks/capex/projects/utils
 interface RouteParams {
   slug?: string;
   playbookSlug?: string;
-  workspaceSlug?: string;
 }
 
 export function ProjectDetailsSidebar() {
   const { selectedProject } = useProjectIQ();
   const params = useParams() as RouteParams;
   const playbookSlug = params.playbookSlug || 'capex';
-  const workspaceSlug = params.workspaceSlug;
+  const workspaceSlug = params.slug;
 
   // Fetch full project details with budget summary (formatted display fields)
   const { data: projectDetail, isLoading: isLoadingDetail } = useFetchAOPProjectDetail({

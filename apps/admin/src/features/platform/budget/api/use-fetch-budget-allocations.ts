@@ -2,17 +2,16 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import type { BudgetApiResponse, BudgetAllocations, AllocationQueryParams } from '../model/budget-types';
 
-export const useFetchBudgetAllocations = (params: AllocationQueryParams) => {
+export const useFetchBudgetAllocations = (params: AllocationQueryParams, playbookSlug: string = 'capex') => {
   return useQuery<BudgetAllocations>({
-    queryKey: ['budget', 'allocations', params],
+    queryKey: ['budget', 'allocations', playbookSlug, params],
     queryFn: async () => {
       const queryString = '?' + new URLSearchParams(
         Object.entries(params).filter(([_, v]) => v !== undefined)
           .reduce((acc, [k, v]) => ({ ...acc, [k]: String(v) }), {})
       ).toString();
 
-      // Using playbook slug-based routing for CapEx
-      const response = await fetchClient(`/playbooks/capex/budget/allocations${queryString}`, {
+      const response = await fetchClient(`/playbooks/${playbookSlug}/budget/allocations${queryString}`, {
         authRequired: true,
       });
 

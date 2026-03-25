@@ -224,6 +224,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
 
     if (isAuthOrExcludedPage) {
+      // On auth pages, clear any stale tokens left from a previous session
+      // so notification polling doesn't keep retrying with invalid credentials
+      if (!hasBackendAuth) {
+        clear();
+      }
       return;
     }
 

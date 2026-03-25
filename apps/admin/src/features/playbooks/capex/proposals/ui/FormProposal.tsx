@@ -754,8 +754,9 @@ export const FormProposal = ({
 
     const autofillBusy = isAutofilling || isLoadingAutoFill;
 
-    // Convert amount from currency units (Lacs) to absolute rupees
-    const requestedAmountAbsolute = formData.amount ? formData.amount * 100000 : 0;
+    // Budget /check API compares amount to AOP available in lakhs (same unit as proposal.amount).
+    // Do not multiply by 1e5 here — that double-scaled vs backend and broke shortfall math.
+    const requestedAmountLacs = formData.amount && formData.amount > 0 ? formData.amount : 0;
 
     // Fetch project budget info when project is selected
     const { data: projectBudget } = useProjectBudget({
@@ -775,13 +776,13 @@ export const FormProposal = ({
     const backendBudgetCheck = useCheckBudget({
         department_id: formData.department_id || '',
         fiscal_year: projectBudgetInfo?.current_fiscal_year ?? currentFiscalYear ?? new Date().getFullYear(),
-        amount: requestedAmountAbsolute,
+        amount: requestedAmountLacs,
         aop_project_id: formData.aop_project_id || undefined,
         enabled:
             formData.category === 'budgeted' &&
             !!formData.department_id &&
             !!formData.amount &&
-            requestedAmountAbsolute > 0 &&
+            requestedAmountLacs > 0 &&
             !!formData.aop_project_id &&
             !isEditingDraft,
     });
@@ -789,12 +790,15 @@ export const FormProposal = ({
     // Ignore cached budget check while editing a draft (avoid stale query data showing shortfall)
     const budgetCheck = isEditingDraft ? undefined : backendBudgetCheck.data;
 
-    // Internal cross-util dialog expects rupees (same as /budget/check). Stored budget_shortfall is in Lacs.
+    // CrossUtilAllocationDialog divides by unit multiplier — expects absolute rupees.
+    // /budget/check returns shortfall in lakhs; proposal.budget_shortfall is stored in lakhs.
     const internalCrossUtilShortfallRupees =
-        budgetCheck?.shortfall ??
-        (existingProposal?.budget_shortfall != null && Number.isFinite(Number(existingProposal.budget_shortfall))
-            ? Number(existingProposal.budget_shortfall) * 100_000
-            : 0);
+        budgetCheck?.shortfall != null
+            ? Number(budgetCheck.shortfall) * 100_000
+            : existingProposal?.budget_shortfall != null &&
+                Number.isFinite(Number(existingProposal.budget_shortfall))
+              ? Number(existingProposal.budget_shortfall) * 100_000
+              : 0;
 
     const handleDepartmentChange = useCallback(
         (departmentId: string, option?: SelectOption) => {

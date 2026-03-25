@@ -91,7 +91,7 @@ export const BudgetCheckSection = ({
         <InternalProjectSelector
           departmentId={departmentId}
           fiscalYear={fiscalYear}
-          requiredAmount={budgetCheck.shortfall}
+          requiredAmount={budgetCheck.shortfall * 100_000}
           value={initiatorSelections}
           onChange={onSelectionsChange}
         />

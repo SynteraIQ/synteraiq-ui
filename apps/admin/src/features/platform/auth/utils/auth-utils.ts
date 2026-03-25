@@ -162,6 +162,9 @@ export const refreshAuth = async (optionalRefreshToken?: string): Promise<User |
         return fromAuthMeToUser(authMeResponse);
     } catch (error) {
         console.error('Refresh token error:', error);
+        // Clear the invalid refresh token so subsequent calls (e.g. notification
+        // polling) don't keep retrying with a stale token every 60 seconds.
+        authStorage.removeRefreshToken();
         return null;
     }
 }

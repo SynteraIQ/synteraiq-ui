@@ -17,6 +17,7 @@ import { useMutateAskDocuments } from '@/src/features/platform/knowledge/api/use
 import { VoiceInputBar } from '@/src/features/platform/chat/ui/VoiceInputBar';
 import { KnowledgeDocument } from '@/src/features/platform/knowledge/model/types';
 import { DocumentViewerSlider } from './DocumentViewerSlider';
+import { toast } from 'sonner';
 
 interface Citation {
   chunk_id: string;
@@ -43,6 +44,8 @@ interface AskV2ChatProps {
   documentIds?: string[];
   selectedDocuments?: KnowledgeDocument[];
   documentsData?: any; // Documents data to map IDs to titles
+  /** True when the knowledge scope has no documents (distinct from "none selected"). */
+  isCorpusEmpty?: boolean;
 }
 
 export interface AskV2ChatHandle {
@@ -51,7 +54,7 @@ export interface AskV2ChatHandle {
 }
 
 export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
-  ({ documentIds = [], selectedDocuments = [], documentsData }, ref) => {
+  ({ documentIds = [], selectedDocuments = [], documentsData, isCorpusEmpty = false }, ref) => {
     const [messages, setMessages] = useState<Message[]>([]);
     const [inputValue, setInputValue] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -143,6 +146,11 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
       const textToSend = messageText || inputValue.trim();
       if (!textToSend || isLoading) return;
 
+      if (isCorpusEmpty) {
+        toast.error('Add documents in the Upload tab before asking questions.');
+        return;
+      }
+
       const userMessage: Message = {
         id: `user-${Date.now()}`,
         role: 'user',
@@ -200,7 +208,8 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
       } catch (error) {
         console.error('Failed to get response:', error);
 
-        const message = getErrorMessage(error, 'Sorry, I encountered an error. Please try again.')
+        const message = getErrorMessage(error, 'Sorry, I encountered an error. Please try again.');
+        toast.error(message);
 
         const errorMessage: Message = {
           id: `error-${Date.now()}`,
@@ -240,6 +249,19 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
     };
 
     const getWelcomeMessage = () => {
+      if (isCorpusEmpty) {
+        return (
+          <div className="flex flex-col items-center justify-center h-full px-4">
+            <FileText className="h-10 w-10 text-muted-foreground mb-3" />
+            <p className="text-muted-foreground text-sm text-center mb-2 font-medium">
+              No documents in this knowledge scope yet
+            </p>
+            <p className="text-muted-foreground text-xs text-center max-w-md">
+              Upload and publish documents from the Upload tab, then return here to ask questions.
+            </p>
+          </div>
+        );
+      }
       if (documentIds.length === 0) {
         return (
           <div className="flex flex-col items-center justify-center h-full">

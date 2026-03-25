@@ -1,6 +1,18 @@
 import { useMutation } from '@tanstack/react-query';
 import { fetchClient } from '@/src/features/platform/common/utils/api-client';
-import { getErrorMessage } from '@synteraiq/design-system';
+
+function parseQaFailureMessage(status: number, payload: unknown, fallback: string): string {
+  let detail = fallback;
+  if (payload && typeof payload === 'object' && 'detail' in payload) {
+    const d = (payload as { detail: unknown }).detail;
+    if (typeof d === 'string') detail = d;
+    else if (d != null) detail = JSON.stringify(d);
+  }
+  if (status === 429) {
+    return `Too many requests. Please wait a minute and try again. ${detail}`;
+  }
+  return detail;
+}
 
 interface AskQuestionRequest {
   question: string;
@@ -62,11 +74,24 @@ export function useMutateAskQuestion() {
         }),
       });
 
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      let payload: unknown = null;
+      try {
+        payload = await response.json();
+      } catch {
+        /* non-JSON body */
       }
 
-      return response.json();
+      if (!response.ok) {
+        throw new Error(
+          parseQaFailureMessage(
+            response.status,
+            payload,
+            response.statusText || 'Question could not be answered'
+          )
+        );
+      }
+
+      return payload as AskQuestionResponse;
     },
   });
 }
@@ -74,8 +99,6 @@ export function useMutateAskQuestion() {
 export function useMutateAskDocuments() {
   return useMutation<AskQuestionResponse, Error, AskDocumentsRequest>({
     mutationFn: async (data: AskDocumentsRequest) => {
-      console.log('Sending ask-documents request with data:', data);
-
       const response = await fetchClient('/knowledge/qa/ask-documents', {
         method: 'POST',
         body: JSON.stringify({
@@ -88,12 +111,24 @@ export function useMutateAskDocuments() {
         }),
       });
 
-      if (!response.ok) {
-        const message = getErrorMessage(response, 'Sorry, I encountered an error. Please try again.')
-        throw new Error(message)
+      let payload: unknown = null;
+      try {
+        payload = await response.json();
+      } catch {
+        /* non-JSON body */
       }
 
-      return response.json();
+      if (!response.ok) {
+        throw new Error(
+          parseQaFailureMessage(
+            response.status,
+            payload,
+            response.statusText || 'Sorry, I encountered an error. Please try again.'
+          )
+        );
+      }
+
+      return payload as AskQuestionResponse;
     },
   });
 }

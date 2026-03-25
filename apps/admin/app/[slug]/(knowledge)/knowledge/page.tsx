@@ -14,7 +14,16 @@ import {
 import { useParams, useRouter } from 'next/navigation';
 import { IQPanelWrapper } from '@/src/features/platform/chat/ui/IQPanelWrapper/IQPanelWrapper';
 import { KnowledgePlaybookSubNav } from '@/src/features/platform/knowledge/ui/KnowledgePlaybookSubNav/KnowledgePlaybookSubNav';
+import { useFetchKnowledgeInsights } from '@/src/features/platform/knowledge/api/useFetchKnowledgeInsights';
 import { Upload, MessageCircle, Search, BarChart3, Lightbulb } from 'lucide-react';
+
+const INSIGHTS_DAYS = 30;
+
+function formatAvgResponse(ms: number | null | undefined): string {
+  if (ms == null || Number.isNaN(ms)) return '—';
+  if (ms < 1000) return `${Math.round(ms)} ms`;
+  return `${(ms / 1000).toFixed(1)}s`;
+}
 
 const KnowledgeInsightsView = () => {
   const router = useRouter();
@@ -24,15 +33,18 @@ const KnowledgeInsightsView = () => {
   const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
   const colors = getPlaybookColors('knowledge');
 
-  // Mock analytics data
-  const analyticsData = {
-    summary: {
-      totalDocuments: 156,
-      aiQueries: 342,
-      avgResponseTime: '1.8s',
-      knowledgeScore: 92,
-    }
-  };
+  const { data, isLoading, isError } = useFetchKnowledgeInsights(INSIGHTS_DAYS);
+
+  const totalDocuments = data?.total_documents ?? (isLoading ? '…' : '—');
+  const aiQueries = data?.ai_queries ?? (isLoading ? '…' : '—');
+  const avgResponse = isLoading ? '…' : formatAvgResponse(data?.avg_response_time_ms ?? null);
+  const knowledgeScore = data?.knowledge_score;
+  const scoreLabel =
+    knowledgeScore != null ? `${knowledgeScore}%` : isLoading ? '…' : '—';
+  const scoreProgress =
+    knowledgeScore != null
+      ? { value: knowledgeScore, color: colors.hex }
+      : undefined;
 
   return (
     <IQPanelView>
@@ -40,6 +52,12 @@ const KnowledgeInsightsView = () => {
 
       <div className={`${playbookTokens.spacing.page.padding} ${playbookTokens.spacing.page.gap} ${playbookTokens.spacing.page.maxWidth}`}>
         
+        {isError && (
+          <p className="text-sm text-muted-foreground">
+            Could not load analytics. Metrics below may be incomplete.
+          </p>
+        )}
+
         {/* Key Metrics */}
         <SectionCard
           title="Key Metrics"
@@ -50,36 +68,28 @@ const KnowledgeInsightsView = () => {
           <div className={playbookTokens.grids.metrics}>
             <MetricCard
               label="Total Documents"
-              value={analyticsData.summary.totalDocuments}
-              trend={{
-                value: '+42% this month',
-                direction: 'up',
-              }}
+              value={totalDocuments}
+              subtext="In current workspace or account"
             />
             
             <MetricCard
               label="AI Queries"
-              value={analyticsData.summary.aiQueries}
-              subtext="This month"
+              value={aiQueries}
+              subtext={`Recorded Q&A (${INSIGHTS_DAYS} days)`}
               pulse={{ color: 'blue' }}
             />
             
             <MetricCard
               label="Avg Response"
-              value={analyticsData.summary.avgResponseTime}
-              badge={{
-                text: 'Lightning fast',
-                color: colors.hex,
-              }}
+              value={avgResponse}
+              subtext="From recorded Q&A latency"
             />
             
             <MetricCard
               label="Knowledge Score"
-              value={`${analyticsData.summary.knowledgeScore}%`}
-              progress={{
-                value: analyticsData.summary.knowledgeScore,
-                color: colors.hex,
-              }}
+              value={scoreLabel}
+              subtext="Avg answer confidence when available"
+              {...(scoreProgress ? { progress: scoreProgress } : {})}
             />
           </div>
         </SectionCard>

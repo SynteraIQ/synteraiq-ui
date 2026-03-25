@@ -246,6 +246,7 @@ function AskV2ViewComponent({ slug }: AskV2ViewProps) {
                 documentIds={documentIds}
                 selectedDocuments={selectedDocuments}
                 documentsData={documentsData}
+                isCorpusEmpty={!isLoading && allDocuments.length === 0}
               />
             </PanelContent>
           </PanelItem>

@@ -407,3 +407,37 @@ export const updateDocumentFAQs = async (
         message: responseData.message || 'FAQs updated successfully'
     };
 }
+
+export interface KnowledgeInsightsResponse {
+  period_days: number;
+  total_documents: number;
+  ai_queries: number;
+  avg_response_time_ms: number | null;
+  knowledge_score: number | null;
+}
+
+/**
+ * Aggregated metrics for the Knowledge AI Insights dashboard.
+ */
+export const fetchKnowledgeInsights = async (
+  days: number = 30
+): Promise<KnowledgeInsightsResponse> => {
+  const response = await fetchClient(
+    `/knowledge/analytics/insights?days=${encodeURIComponent(String(days))}`,
+    { method: 'GET' }
+  );
+  let raw: unknown;
+  try {
+    raw = await response.json();
+  } catch {
+    throw new Error(response.statusText || `HTTP ${response.status}`);
+  }
+  if (!response.ok) {
+    const p = raw as { detail?: unknown };
+    let msg = `HTTP ${response.status}`;
+    if (typeof p.detail === 'string') msg = p.detail;
+    else if (p.detail != null) msg = JSON.stringify(p.detail);
+    throw new Error(msg);
+  }
+  return raw as KnowledgeInsightsResponse;
+};

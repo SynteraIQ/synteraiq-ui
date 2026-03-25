@@ -5,6 +5,8 @@ import { DocumentLibraryView } from '../views/DocumentLibraryView';
 import { DocumentLibraryViewMobile } from '../views/DocumentLibraryViewMobile';
 import { useIsMobile } from '@/src/features/platform/common/hooks/useIsMobile';
 import { KnowledgePlaybookSubNav } from '@/src/features/platform/knowledge/ui/KnowledgePlaybookSubNav/KnowledgePlaybookSubNav';
+import { IQPanelWrapper } from '@/src/features/platform/chat/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanel, IQPanelView, IQPanelViewType } from '@synteraiq/design-system';
 
 interface DocumentsLibraryPageProps {
   params: Promise<{
@@ -12,8 +14,7 @@ interface DocumentsLibraryPageProps {
   }>;
 }
 
-export default function DocumentsLibraryPage({ params }: DocumentsLibraryPageProps) {
-  const { slug } = use(params);
+function LibraryContent({ slug }: { slug: string }) {
   const isMobile = useIsMobile();
 
   return (
@@ -37,5 +38,26 @@ export default function DocumentsLibraryPage({ params }: DocumentsLibraryPagePro
         />
       )}
     </>
+  );
+}
+
+export default function DocumentsLibraryPage({ params }: DocumentsLibraryPageProps) {
+  const { slug } = use(params);
+
+  const views: IQPanelViewType[] = [
+    {
+      id: 'knowledge-library',
+      mainComponent: (
+        <IQPanelView>
+          <LibraryContent slug={slug} />
+        </IQPanelView>
+      ),
+    },
+  ];
+
+  return (
+    <IQPanelWrapper>
+      <IQPanel views={views} />
+    </IQPanelWrapper>
   );
 }

@@ -84,6 +84,9 @@ export const FIELD_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [];
 /**
  * KnowledgeIQ Submenu Tabs (V2)
  * Routes are relative to the Knowledge app base: `/{slug}/knowledge` (not under /playbooks).
+ *
+ * Canonical horizontal tabs: Insights (root), Library, Search, Upload, Ask → ask-v2, Review, Feedback.
+ * Legacy `ask`, `ask-all`, `ask-segs` app routes are removed; bookmarks hit Next redirects to ask-v2.
  */
 export const KNOWLEDGE_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
   {

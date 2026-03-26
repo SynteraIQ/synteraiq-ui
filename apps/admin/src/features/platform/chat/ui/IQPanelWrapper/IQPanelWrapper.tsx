@@ -219,7 +219,10 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
                     console.error('Knowledge ask-documents request failed:', error);
                     throw error;
                 }
-            } else if (chatMode === 'general-chat') {
+            } else if (
+                params.context?.mode === 'general-chat' ||
+                params.context?.current_module === 'general-chat'
+            ) {
                 // Use regular chat agent for general chat mode
                 const data = await chatMutation.mutateAsync({
                     message: params.message,

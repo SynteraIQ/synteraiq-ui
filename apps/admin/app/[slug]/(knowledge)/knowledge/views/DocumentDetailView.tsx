@@ -5,8 +5,8 @@ import { Download, ExternalLink } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/features/platform/common/hooks/useSmartNavigation';
 import React, { useState, useEffect } from 'react';
-import { DocumentViewer } from '../ask/components/DocumentViewer';
-import { DocumentAIChat } from '../ask/components/DocumentAIChat';
+import { DocumentViewer } from '../ask-v2/components/DocumentViewer';
+import { DocumentAIChat } from '../ask-v2/components/DocumentAIChat';
 import { authStorage } from '@/src/features/platform/auth/utils/auth-storage';
 import { env } from "@/src/features/platform/common/config/env";
 

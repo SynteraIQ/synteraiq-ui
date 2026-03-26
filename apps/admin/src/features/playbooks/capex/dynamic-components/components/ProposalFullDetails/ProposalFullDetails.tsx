@@ -81,6 +81,56 @@ function formatCrossUtilType(type: string | null | undefined): string {
   }
 }
 
+/** List / partial payloads often omit *_display; format from ISO/datetime. */
+function formatProposedDateTime(
+  display: string | null | undefined,
+  raw: unknown
+): string {
+  if (display != null && String(display).trim() !== '') {
+    return String(display);
+  }
+  if (raw == null || raw === '') return '-';
+  try {
+    if (typeof raw === 'string') {
+      const t = raw.trim();
+      const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
+      if (dateOnly) {
+        const y = Number(dateOnly[1]);
+        const mo = Number(dateOnly[2]);
+        const d = Number(dateOnly[3]);
+        return new Date(y, mo - 1, d).toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        });
+      }
+    }
+    const d = raw instanceof Date ? raw : new Date(String(raw));
+    if (Number.isNaN(d.getTime())) return String(raw);
+    const hasClock =
+      d.getHours() !== 0 ||
+      d.getMinutes() !== 0 ||
+      d.getSeconds() !== 0 ||
+      d.getMilliseconds() !== 0;
+    if (!hasClock) {
+      return d.toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+    }
+    return d.toLocaleString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch {
+    return String(raw);
+  }
+}
+
 export const ProposalFullDetails = memo(function ProposalFullDetails({
   data,
   className,
@@ -251,10 +301,10 @@ export const ProposalFullDetails = memo(function ProposalFullDetails({
                 {data.pm_name || '-'}
               </Field>
               <Field label="Proposed Start" inline>
-                {data.proposed_start_date_display || '-'}
+                {formatProposedDateTime(data.proposed_start_date_display, data.proposed_start_date)}
               </Field>
               <Field label="Proposed End" inline>
-                {data.proposed_end_date_display || '-'}
+                {formatProposedDateTime(data.proposed_end_date_display, data.proposed_end_date)}
               </Field>
             </div>
           </Section>

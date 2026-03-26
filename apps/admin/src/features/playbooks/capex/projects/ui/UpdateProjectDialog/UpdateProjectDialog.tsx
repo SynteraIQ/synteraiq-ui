@@ -102,7 +102,7 @@ export const UpdateProjectDialog = ({
 }: UpdateProjectDialogProps) => {
   const params = useParams();
   const workspaceSlug =
-    workspaceSlugProp ?? (typeof params?.slug === 'string' ? params.slug : undefined);
+    workspaceSlugProp ?? (params as { workspaceSlug?: string }).workspaceSlug;
 
   const updateProjectMutation = useUpdateAOPProject();
 

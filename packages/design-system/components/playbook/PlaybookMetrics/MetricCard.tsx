@@ -13,6 +13,29 @@ import React from 'react';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 import { playbookTokens, getProgressBarStyle, cnPlaybook } from '../../../tokens/playbook-tokens';
 
+/** Semantic `color` values must map to real CSS — `style={{ color: "info" }}` is invalid and hides Lucide icons. */
+function metricIconClassName(color?: string): string {
+  const c = color ?? 'default';
+  const map: Record<string, string> = {
+    info: 'text-blue-600 dark:text-blue-400',
+    success: 'text-emerald-600 dark:text-emerald-400',
+    warning: 'text-amber-600 dark:text-amber-400',
+    default: 'text-muted-foreground',
+    danger: 'text-red-600 dark:text-red-400',
+  };
+  return map[c] ?? 'text-primary';
+}
+
+function isCssColorLiteral(color?: string): boolean {
+  if (!color) return false;
+  return (
+    color.startsWith('#') ||
+    color.startsWith('rgb') ||
+    color.startsWith('hsl') ||
+    color.startsWith('var(')
+  );
+}
+
 interface MetricCardProps {
   label?: string;
   title?: string; // Legacy alias for label
@@ -95,18 +118,25 @@ export const MetricCard = React.memo(function MetricCard({
       )}
       onClick={onClick}
     >
-      {/* Optional Icon (legacy) */}
-      {Icon && color && (
+      {/* Optional Icon — semantic color names need Tailwind classes; hex/rgb use style */}
+      {Icon && (
         <div className="mb-2">
-          <Icon className="h-5 w-5" style={{ color }} />
+          <Icon
+            className={cnPlaybook(
+              'h-5 w-5 shrink-0',
+              isCssColorLiteral(color) ? '' : metricIconClassName(color)
+            )}
+            style={isCssColorLiteral(color) ? { color } : undefined}
+            aria-hidden
+          />
         </div>
       )}
       
       {/* Label */}
       <p className={playbookTokens.typography.metricLabel}>{displayLabel}</p>
       
-      {/* Value */}
-      <p className={playbookTokens.typography.metricValue}>{value}</p>
+      {/* Value (string amounts should include ₹ from formatters) */}
+      <p className={cnPlaybook(playbookTokens.typography.metricValue, 'font-sans tabular-nums')}>{value}</p>
       
       {/* Subtext or secondary info */}
       <div className="flex items-center gap-1 mt-1">

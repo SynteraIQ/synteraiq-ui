@@ -12,7 +12,8 @@ import { ProjectInsightsSidebar } from '../sidebars/ProjectInsightsSidebar';
 import { Button, SearchBar } from '@synteraiq/design-system';
 import { List, Table, Download, Loader2, Plus } from 'lucide-react';
 import { useParams } from 'next/navigation';
-import { fetchClient } from '@/src/features/platform/common/utils/api-client';
+import { env } from '@/src/features/platform/common/config/env';
+import { getAuthHeaders } from '@/src/features/platform/common/utils/api-client';
 import { toast } from 'sonner';
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
 // Removed: exportWithPermissions, PERMISSIONS - READ is public to all authenticated users
@@ -21,8 +22,9 @@ type ViewMode = 'list' | 'spreadsheet';
 
 export const ProjectListViewComponent = () => {
   const params = useParams();
-  const playbookSlug = params?.playbookSlug as string;
-  const workspaceSlug = typeof params?.slug === 'string' ? params.slug : undefined;
+  const playbookSlug = (params?.playbookSlug as string) || 'capex';
+  // Account-level playbooks: `[slug]` is the account slug, not a workspace — only pass workspace when route has workspaceSlug (OU-scoped).
+  const workspaceSlug = (params as { workspaceSlug?: string }).workspaceSlug;
 
     const [viewMode, setViewMode] = useState<ViewMode>('list');
     const [isExporting, setIsExporting] = useState(false);
@@ -95,14 +97,31 @@ export const ProjectListViewComponent = () => {
       searchParams.set('sort_by', sortBy || 'created_at');
       searchParams.set('sort_order', sortOrder || 'asc');
       searchParams.set('format', 'xlsx');
+      // Match GET /projects/search (useFetchProjects) so export rows align with the grid
+      searchParams.set('default_to_current_fy', 'true');
 
-      // Call backend export endpoint
-      const url = `/playbooks/${playbookSlug}/aop/projects/export?${searchParams.toString()}`;
-      const response = await fetchClient(url);
+      // Binary download: use fetch + auth only (fetchClient adds Content-Type: application/json to GETs)
+      const path = `/playbooks/${playbookSlug}/aop/projects/export?${searchParams.toString()}`;
+      const auth = await getAuthHeaders();
+      const response = await fetch(`${env.API_URL}${path}`, {
+        method: 'GET',
+        headers: { Authorization: auth.Authorization },
+      });
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || 'Failed to export projects');
+        const errorData = await response.json().catch(() => ({})) as Record<string, unknown>;
+        const detail = errorData.detail;
+        const detailMsg =
+          typeof detail === 'string'
+            ? detail
+            : detail && typeof detail === 'object' && 'message' in detail
+              ? String((detail as { message?: string }).message)
+              : '';
+        const message =
+          (typeof errorData.message === 'string' && errorData.message) ||
+          detailMsg ||
+          'Failed to export projects';
+        throw new Error(message);
       }
 
       // Get the blob from response

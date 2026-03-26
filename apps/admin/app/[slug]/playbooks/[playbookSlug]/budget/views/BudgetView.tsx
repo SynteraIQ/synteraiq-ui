@@ -1,8 +1,9 @@
 'use client';
 
+import { useMemo } from 'react';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { BudgetAllocationsView } from './BudgetAllocationsView';
-import { BudgetIQProvider } from '@/src/features/playbooks/capex/providers/BudgetIQContext';
+import { BudgetDetailsSidebar } from '../sidebars/BudgetDetailsSidebar';
 
 /**
  * Budget View - Chat-Driven Budget Management
@@ -13,14 +14,20 @@ import { BudgetIQProvider } from '@/src/features/playbooks/capex/providers/Budge
  * - Chat-only features: Department breakdown, movement history, analytics
  */
 export const BudgetViewComponent = () => {
+  const sidebarTabs = useMemo(
+    () => [{ id: 'details', label: 'Budget Details', component: <BudgetDetailsSidebar /> }],
+    []
+  );
+
   return (
-    <BudgetIQProvider>
-      <PlaybookIQPanelView
-        inputPlaceholder="Ask about budgets, departments, allocations, or movements..."
-      >
-        <BudgetAllocationsView />
-      </PlaybookIQPanelView>
-    </BudgetIQProvider>
+    <PlaybookIQPanelView
+      inputPlaceholder="Ask about budgets, departments, allocations, or movements..."
+      isSidebarOpenByDefault={true}
+      sidebarTabs={sidebarTabs}
+      sidebarWidth="narrow"
+    >
+      <BudgetAllocationsView />
+    </PlaybookIQPanelView>
   );
 };
 

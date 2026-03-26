@@ -58,7 +58,7 @@ export function ProjectList({
   const slug = (params?.slug as string) ?? '';
   const playbookSlug = playbookSlugProp ?? (params?.playbookSlug as string) ?? 'capex';
   const workspaceSlug =
-    workspaceSlugProp ?? (typeof params?.slug === 'string' ? params.slug : undefined);
+    workspaceSlugProp ?? (params as { workspaceSlug?: string }).workspaceSlug;
 
   // State for project spreadsheet view dialog
   const [spreadsheetDialogOpen, setSpreadsheetDialogOpen] = useState(false);

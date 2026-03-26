@@ -1,6 +1,65 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/features/platform/common/utils/api-client';
+import { formatInrCrLFromLacs } from '@/src/features/playbooks/capex/projects/utils/inrCrLFormat';
 import type { BudgetApiResponse, BudgetAllocations, AllocationQueryParams } from '../model/budget-types';
+
+function sumTotalsFromAllocations(allocations: any[]) {
+  return {
+    total_budget: allocations.reduce((s, a) => s + (a.total_budget ?? a.total ?? 0), 0),
+    total_allocated: allocations.reduce((s, a) => s + (a.total_allocated ?? a.allocated_amount ?? 0), 0),
+    total_reserved: allocations.reduce((s, a) => s + (a.total_reserved ?? a.reserved ?? 0), 0),
+    total_available: allocations.reduce((s, a) => s + (a.total_available ?? a.available_budget ?? 0), 0),
+  };
+}
+
+function nonEmptyDisplay(v: unknown): string | undefined {
+  if (v == null) return undefined;
+  const t = String(v).trim();
+  return t === '' ? undefined : t;
+}
+
+/** Ensure each FY row has *_display strings with ₹ when API omits them. */
+function enrichByFiscalYear(byFy: any): Record<string, any> {
+  if (!byFy || typeof byFy !== 'object') return {};
+  const out: Record<string, any> = {};
+  for (const [k, row] of Object.entries(byFy)) {
+    if (!row || typeof row !== 'object') continue;
+    const r = row as any;
+    const fb = r.total_budget ?? 0;
+    const fa = r.total_allocated ?? 0;
+    const fr = r.total_reserved ?? 0;
+    const fav = r.total_available ?? 0;
+    out[k] = {
+      ...r,
+      total_budget_display: nonEmptyDisplay(r.total_budget_display) ?? formatInrCrLFromLacs(fb),
+      total_allocated_display: nonEmptyDisplay(r.total_allocated_display) ?? formatInrCrLFromLacs(fa),
+      total_reserved_display: nonEmptyDisplay(r.total_reserved_display) ?? formatInrCrLFromLacs(fr),
+      total_available_display: nonEmptyDisplay(r.total_available_display) ?? formatInrCrLFromLacs(fav),
+    };
+  }
+  return out;
+}
+
+/** Merge API summary with row-derived totals so *_display always has ₹ when numbers exist. */
+function mergeBudgetSummary(apiSummary: any, allocationTotals: ReturnType<typeof sumTotalsFromAllocations>) {
+  const s = apiSummary && typeof apiSummary === 'object' ? apiSummary : {};
+  const tb = s.total_budget ?? allocationTotals.total_budget;
+  const ta = s.total_allocated ?? allocationTotals.total_allocated;
+  const tr = s.total_reserved ?? allocationTotals.total_reserved;
+  const tav = s.total_available ?? allocationTotals.total_available;
+  return {
+    ...s,
+    total_budget: tb,
+    total_allocated: ta,
+    total_reserved: tr,
+    total_available: tav,
+    total_budget_display: nonEmptyDisplay(s.total_budget_display) ?? formatInrCrLFromLacs(tb),
+    total_allocated_display: nonEmptyDisplay(s.total_allocated_display) ?? formatInrCrLFromLacs(ta),
+    total_reserved_display: nonEmptyDisplay(s.total_reserved_display) ?? formatInrCrLFromLacs(tr),
+    total_available_display: nonEmptyDisplay(s.total_available_display) ?? formatInrCrLFromLacs(tav),
+    by_fiscal_year: enrichByFiscalYear(s.by_fiscal_year),
+  };
+}
 
 export const useFetchBudgetAllocations = (params: AllocationQueryParams, playbookSlug: string = 'capex') => {
   return useQuery<BudgetAllocations>({
@@ -23,7 +82,12 @@ export const useFetchBudgetAllocations = (params: AllocationQueryParams, playboo
 
       // Extract metadata from response
       const pagination = apiResponse.meta?.pagination;
-      const summary = apiResponse.meta?.summary;
+      const summaryFromMeta = apiResponse.meta?.summary;
+      const summaryFromData =
+        typeof apiResponse.data === 'object' && apiResponse.data !== null && !Array.isArray(apiResponse.data)
+          ? (apiResponse.data as any).summary
+          : undefined;
+      const summary = summaryFromMeta ?? summaryFromData;
 
       // Handle both response formats:
       // 1. Direct array: { data: [...] }
@@ -32,17 +96,8 @@ export const useFetchBudgetAllocations = (params: AllocationQueryParams, playboo
         ? apiResponse.data
         : apiResponse.data?.allocations || [];
 
-      // If no summary provided in meta, calculate from allocations
-      const finalSummary = summary || {
-        total_budget: allocations.reduce((sum: number, a: any) => sum + (a.total || 0), 0),
-        total_allocated: allocations.reduce((sum: number, a: any) => sum + (a.allocated_amount || 0), 0),
-        total_reserved: allocations.reduce((sum: number, a: any) => sum + (a.reserved || 0), 0),
-        total_available: allocations.reduce((sum: number, a: any) => sum + (a.available_budget || 0), 0),
-        total_budget_display: '₹0',
-        total_allocated_display: '₹0',
-        total_reserved_display: '₹0',
-        total_available_display: '₹0',
-      };
+      const allocationTotals = sumTotalsFromAllocations(allocations);
+      const finalSummary = mergeBudgetSummary(summary, allocationTotals);
 
       return {
         allocations,

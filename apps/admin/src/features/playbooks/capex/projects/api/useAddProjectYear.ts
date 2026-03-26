@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchClient } from '@/src/features/platform/common/utils/api-client';
-import { usePlaybookRoute } from '@/src/features/platform/playbooks/providers/PlaybookRouteContext';
 import { toast } from 'sonner';
+import { useEffectivePlaybookSlug } from './useEffectivePlaybookSlug';
 
 export interface AddProjectYearRequest {
   fiscal_year: number;
@@ -19,14 +19,10 @@ export interface AddProjectYearResponse {
 
 export const useAddProjectYear = () => {
   const queryClient = useQueryClient();
-  const { playbookSlug } = usePlaybookRoute();
+  const playbookSlug = useEffectivePlaybookSlug();
 
   return useMutation<AddProjectYearResponse, Error, { projectId: string; data: AddProjectYearRequest }>({
     mutationFn: async ({ projectId, data }) => {
-      if (!playbookSlug) {
-        throw new Error('playbookSlug is required to add a project year');
-      }
-
       const url = `/playbooks/${playbookSlug}/aop/projects/${projectId}/years`;
 
       const response = await fetchClient(url, {
@@ -46,11 +42,11 @@ export const useAddProjectYear = () => {
       const result = await response.json();
       return result.data as AddProjectYearResponse;
     },
-    onSuccess: (_, variables) => {
-      // Invalidate relevant queries
-      queryClient.invalidateQueries({ queryKey: ['aop-projects', playbookSlug] });
-      queryClient.invalidateQueries({ queryKey: ['projects', playbookSlug] });
-      queryClient.invalidateQueries({ queryKey: ['aop-project', variables.projectId] });
+    onSuccess: async (_, variables) => {
+      await queryClient.invalidateQueries({ queryKey: ['aop-projects', playbookSlug] });
+      await queryClient.invalidateQueries({ queryKey: ['projects', playbookSlug] });
+      await queryClient.invalidateQueries({ queryKey: ['aop-project', variables.projectId] });
+      await queryClient.invalidateQueries({ queryKey: ['aop-project-insights', playbookSlug] });
       toast.success('Project year added successfully');
     },
     onError: (error: Error) => {

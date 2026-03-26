@@ -22,16 +22,48 @@ import { rupeesToLakhsForm } from '@/src/features/playbooks/capex/projects/utils
 interface RouteParams {
   slug?: string;
   playbookSlug?: string;
+  /** Present only on OU/workspace-scoped playbook routes; omit for account-level CapEx */
+  workspaceSlug?: string;
+}
+
+/**
+ * Top-level `fiscal_year` is often unset when budget lives in `years[]`.
+ * Prefer scalar FY, else all FYs from year rows, else `fiscal_years` strings from API.
+ */
+function formatProjectFiscalYearsDisplay(
+  fiscalYear: number | null | undefined,
+  years: { fiscal_year: number }[] | null | undefined,
+  fiscalYearStrings: string[] | null | undefined
+): string {
+  if (fiscalYear != null && fiscalYear !== undefined && Number.isFinite(Number(fiscalYear))) {
+    return `FY${fiscalYear}`;
+  }
+  const fromRows = years?.length
+    ? [...new Set(years.map((y) => y.fiscal_year).filter((n) => n != null && Number.isFinite(Number(n))))]
+        .sort((a, b) => a - b)
+        .map((y) => `FY${y}`)
+    : [];
+  if (fromRows.length) {
+    return fromRows.join(', ');
+  }
+  if (fiscalYearStrings?.length) {
+    return fiscalYearStrings.map((s) => (String(s).toUpperCase().startsWith('FY') ? String(s) : `FY${s}`)).join(', ');
+  }
+  return '';
 }
 
 export function ProjectDetailsSidebar() {
   const { selectedProject } = useProjectIQ();
   const params = useParams() as RouteParams;
   const playbookSlug = params.playbookSlug || 'capex';
-  const workspaceSlug = params.slug;
+  const workspaceSlug = params.workspaceSlug;
 
   // Fetch full project details with budget summary (formatted display fields)
-  const { data: projectDetail, isLoading: isLoadingDetail } = useFetchAOPProjectDetail({
+  const {
+    data: projectDetail,
+    isLoading: isLoadingDetail,
+    isFetching: isFetchingDetail,
+  } = useFetchAOPProjectDetail({
     projectId: selectedProject?.id || '',
     playbookSlug,
     workspaceSlug,
@@ -47,11 +79,23 @@ export function ProjectDetailsSidebar() {
       !isLoadingDetail && projectDetail && projectDetail.id === selectedProject.id
         ? projectDetail
         : null;
+    const yearsSource =
+      detail?.years && detail.years.length > 0 ? detail.years : selectedProject.years;
+    const fiscalYearStrings =
+      detail?.fiscal_years && detail.fiscal_years.length > 0
+        ? detail.fiscal_years
+        : selectedProject.fiscal_years;
+
     return {
       name: detail?.name ?? selectedProject.name,
       description: detail?.description ?? selectedProject.description,
       project_no: detail?.project_no ?? selectedProject.project_no,
       fiscal_year: detail?.fiscal_year ?? selectedProject.fiscal_year,
+      fiscal_year_display: formatProjectFiscalYearsDisplay(
+        detail?.fiscal_year ?? selectedProject.fiscal_year,
+        yearsSource,
+        fiscalYearStrings
+      ),
       department_name: detail?.department_name ?? selectedProject.department_name,
       type: detail?.type ?? selectedProject.type,
       nature: detail?.nature ?? selectedProject.nature,
@@ -127,7 +171,7 @@ export function ProjectDetailsSidebar() {
             
             <div className="bg-muted/30 rounded-lg p-2">
               <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Fiscal Year</p>
-              <p className="text-xs font-medium">{displayFields.fiscal_year || '-'}</p>
+              <p className="text-xs font-medium">{displayFields.fiscal_year_display || '-'}</p>
             </div>
             
             <div className="bg-muted/30 rounded-lg p-2">
@@ -271,7 +315,12 @@ export function ProjectDetailsSidebar() {
               </div>
             ) : projectDetail?.budget_summary ? (
               // ✅ Use backend pre-formatted display fields (with 2 decimal precision)
-              <div className="grid grid-cols-2 gap-2">
+              <div className={`relative grid grid-cols-2 gap-2 ${isFetchingDetail ? 'opacity-60' : ''}`}>
+                {isFetchingDetail && (
+                  <div className="absolute right-0 top-0 z-10 flex items-center gap-1 text-[10px] text-muted-foreground">
+                    <Loading size="sm" />
+                  </div>
+                )}
                 <MetricCard
                   title="Total Budget"
                   value={projectDetail.budget_summary.total_budget_display}

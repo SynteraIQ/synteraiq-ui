@@ -1,8 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchClient } from '@/src/features/platform/common/utils/api-client';
-import { usePlaybookRoute } from '@/src/features/platform/playbooks/providers/PlaybookRouteContext';
 import { toast } from 'sonner';
-import type { AopProject } from '../model/types';
+import { useEffectivePlaybookSlug } from './useEffectivePlaybookSlug';
 
 export interface UpdateAOPProjectRequest {
   name?: string;
@@ -38,14 +37,10 @@ export interface UpdateAOPProjectResponse {
 
 export const useUpdateAOPProject = () => {
   const queryClient = useQueryClient();
-  const { playbookSlug } = usePlaybookRoute();
+  const playbookSlug = useEffectivePlaybookSlug();
 
   return useMutation<UpdateAOPProjectResponse, Error, { projectId: string; data: UpdateAOPProjectRequest }>({
     mutationFn: async ({ projectId, data }) => {
-      if (!playbookSlug) {
-        throw new Error('playbookSlug is required to update an AOP project');
-      }
-
       const url = `/playbooks/${playbookSlug}/aop/projects/${projectId}`;
 
       const response = await fetchClient(url, {
@@ -65,11 +60,11 @@ export const useUpdateAOPProject = () => {
       const result = await response.json();
       return result.data as UpdateAOPProjectResponse;
     },
-    onSuccess: (_, variables) => {
-      // Invalidate relevant queries
-      queryClient.invalidateQueries({ queryKey: ['aop-projects', playbookSlug] });
-      queryClient.invalidateQueries({ queryKey: ['projects', playbookSlug] });
-      queryClient.invalidateQueries({ queryKey: ['aop-project', variables.projectId] });
+    onSuccess: async (_, variables) => {
+      await queryClient.invalidateQueries({ queryKey: ['aop-projects', playbookSlug] });
+      await queryClient.invalidateQueries({ queryKey: ['projects', playbookSlug] });
+      await queryClient.invalidateQueries({ queryKey: ['aop-project', variables.projectId] });
+      await queryClient.invalidateQueries({ queryKey: ['aop-project-insights', playbookSlug] });
       toast.success('AOP project updated successfully');
     },
     onError: (error: Error) => {

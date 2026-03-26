@@ -60,6 +60,8 @@ interface AOPProjectDetail {
   priority?: string;
   status?: string;
   fiscal_year?: number;
+  /** FY strings from year rows (e.g. ["2025","2026"]) when multi-year */
+  fiscal_years?: string[];
   budget_type?: string;  // 'budgeted' | 'unbudgeted'
   // 🆕 Additional fields from Excel
   category?: string;
@@ -126,7 +128,7 @@ export const useFetchAOPProjectDetail = ({
       const result = await response.json();
       return result.data;
     },
-    staleTime: 30000, // 30 seconds
+    staleTime: 30000,
   });
 };
 

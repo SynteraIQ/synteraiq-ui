@@ -3,6 +3,7 @@
 import React, { useMemo } from 'react';
 import type { MergedBudgetData } from '@/src/features/playbooks/capex/providers/BudgetIQContext';
 import { ArrowUp, ArrowDown } from 'lucide-react';
+import { displayBudgetInr } from '@/src/features/playbooks/capex/projects/utils/inrCrLFormat';
 
 interface BudgetSpreadsheetViewProps {
     budgetData: MergedBudgetData[];
@@ -49,10 +50,9 @@ export function BudgetSpreadsheetView({
                 className: 'w-40 sticky left-24 bg-background z-10',
                 render: (row: MergedBudgetData) => {
                     const name = row.project_name || '—';
-                    const truncated = name.length > 15 ? `${name.substring(0, 15)}...` : name;
                     return (
-                        <div className="text-xs text-foreground py-1.5" title={name}>
-                            {truncated}
+                        <div className="text-xs text-foreground py-1.5 line-clamp-2 min-w-[8rem] max-w-[12rem]" title={name}>
+                            {name}
                         </div>
                     );
                 },
@@ -84,8 +84,8 @@ export function BudgetSpreadsheetView({
                     if (!yearData)
                         return <div className="text-xs text-muted-foreground py-1.5 text-right">—</div>;
                     return (
-                        <div className="text-xs text-blue-600 py-1.5 text-right font-medium">
-                            {yearData.budget_display}
+                        <div className="text-xs text-blue-600 py-1.5 text-right font-medium tabular-nums">
+                            {displayBudgetInr(yearData.budget_display, yearData.budget)}
                         </div>
                     );
                 },
@@ -101,8 +101,8 @@ export function BudgetSpreadsheetView({
                     if (!yearData)
                         return <div className="text-xs text-muted-foreground py-1.5 text-right">—</div>;
                     return (
-                        <div className="text-xs text-green-600 py-1.5 text-right font-medium">
-                            {yearData.allocated_display}
+                        <div className="text-xs text-green-600 py-1.5 text-right font-medium tabular-nums">
+                            {displayBudgetInr(yearData.allocated_display, yearData.allocated)}
                         </div>
                     );
                 },
@@ -118,8 +118,8 @@ export function BudgetSpreadsheetView({
                     if (!yearData)
                         return <div className="text-xs text-muted-foreground py-1.5 text-right">—</div>;
                     return (
-                        <div className="text-xs text-foreground py-1.5 text-right font-semibold">
-                            {yearData.available_display}
+                        <div className="text-xs text-foreground py-1.5 text-right font-semibold tabular-nums">
+                            {displayBudgetInr(yearData.available_display, yearData.available)}
                         </div>
                     );
                 },

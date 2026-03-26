@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchClient } from '@/src/features/platform/common/utils/api-client';
-import { usePlaybookRoute } from '@/src/features/platform/playbooks/providers/PlaybookRouteContext';
 import { toast } from 'sonner';
+import { useEffectivePlaybookSlug } from './useEffectivePlaybookSlug';
 
 export interface SyncBudgetFromAOPResponse {
   project_id: string;
@@ -17,14 +17,10 @@ export interface SyncBudgetFromAOPRequest {
 
 export const useSyncBudgetFromAOP = () => {
   const queryClient = useQueryClient();
-  const { playbookSlug } = usePlaybookRoute();
+  const playbookSlug = useEffectivePlaybookSlug();
 
   return useMutation<SyncBudgetFromAOPResponse, Error, SyncBudgetFromAOPRequest>({
     mutationFn: async ({ projectId, fiscalYear, reason }) => {
-      if (!playbookSlug) {
-        throw new Error('playbookSlug is required to sync budget');
-      }
-
       const searchParams = new URLSearchParams();
       searchParams.set('project_id', projectId);
       searchParams.set('fiscal_year', fiscalYear.toString());
@@ -50,12 +46,12 @@ export const useSyncBudgetFromAOP = () => {
       const result = await response.json();
       return result.data as SyncBudgetFromAOPResponse;
     },
-    onSuccess: (_, variables) => {
-      // Invalidate projects queries to refresh data
-      queryClient.invalidateQueries({ queryKey: ['aop-projects', playbookSlug] });
-      queryClient.invalidateQueries({ queryKey: ['projects', playbookSlug] });
-      queryClient.invalidateQueries({ queryKey: ['aop-project', variables.projectId] });
-      queryClient.invalidateQueries({ queryKey: ['project-budget', playbookSlug, variables.projectId] });
+    onSuccess: async (_, variables) => {
+      await queryClient.invalidateQueries({ queryKey: ['aop-projects', playbookSlug] });
+      await queryClient.invalidateQueries({ queryKey: ['projects', playbookSlug] });
+      await queryClient.invalidateQueries({ queryKey: ['aop-project', variables.projectId] });
+      await queryClient.invalidateQueries({ queryKey: ['project-budget', playbookSlug, variables.projectId] });
+      await queryClient.invalidateQueries({ queryKey: ['aop-project-insights', playbookSlug] });
       toast.success(`Budget synced successfully for FY${variables.fiscalYear}`);
     },
     onError: (error: Error) => {

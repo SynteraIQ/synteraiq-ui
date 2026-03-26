@@ -3,6 +3,7 @@
 import { IQPanelWrapper } from '@/src/features/platform/chat/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { PlaybookRouteProvider } from '@/src/features/platform/playbooks/providers/PlaybookRouteContext';
+import { BudgetIQProvider } from '@/src/features/playbooks/capex/providers/BudgetIQContext';
 import { BudgetView } from './views/BudgetView';
 
 /**
@@ -34,7 +35,10 @@ export default function BudgetPage() {
   return (
     <IQPanelWrapper>
       <PlaybookRouteProvider>
-        <IQPanel views={views} />
+        {/* BudgetIQProvider wraps IQPanel so main content and right-sidebar tabs share context */}
+        <BudgetIQProvider>
+          <IQPanel views={views} />
+        </BudgetIQProvider>
       </PlaybookRouteProvider>
     </IQPanelWrapper>
   );

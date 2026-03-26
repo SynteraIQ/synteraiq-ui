@@ -33,7 +33,7 @@ import type { SelectOption } from '@synteraiq/design-system';
 
 interface ProjectYear {
   fiscal_year: number;
-  planned?: number; // no default; user enters value (0 for unbudgeted)
+  planned?: number; // no default; user enters value per fiscal year
   approved?: number;
   actuals_till_date?: number;
   estimate?: number;
@@ -371,7 +371,7 @@ export const CreateProjectDialog = ({
                 />
                 {budgetType === 'unbudgeted' && (
                   <p className="text-xs text-muted-foreground mt-1">
-                    Unbudgeted projects have zero planned budget for the current year; enter 0 in Planned.
+                    Set planned amounts per fiscal year as needed (including the current year if applicable).
                   </p>
                 )}
               </div>

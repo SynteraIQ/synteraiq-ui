@@ -85,14 +85,16 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({ notification
   };
 
   const handleDelete = (e: React.MouseEvent) => {
+    e.preventDefault();
     e.stopPropagation();
-    deleteNotification(notification.id);
+    void deleteNotification(notification.id);
   };
 
   const handleMarkRead = (e: React.MouseEvent) => {
+    e.preventDefault();
     e.stopPropagation();
     if (!notification.read) {
-      markAsRead(notification.id);
+      void markAsRead(notification.id);
     }
   };
 
@@ -127,6 +129,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({ notification
             <div className="flex items-center gap-1 flex-shrink-0">
               {!notification.read && (
                 <button
+                  type="button"
                   onClick={handleMarkRead}
                   className="p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
                   title="Mark as read"
@@ -135,6 +138,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({ notification
                 </button>
               )}
               <button
+                type="button"
                 onClick={handleDelete}
                 className="p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
                 title="Delete"

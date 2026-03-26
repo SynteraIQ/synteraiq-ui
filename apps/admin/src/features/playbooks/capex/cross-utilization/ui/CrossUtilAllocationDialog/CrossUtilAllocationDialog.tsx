@@ -138,8 +138,8 @@ export const CrossUtilAllocationDialog = ({
     }));
   }, [crossUtilRequest, resolver]);
 
-  // Strategic (SPG) and Initiator require exact match, Source HOD doesn't require allocation at all
-  const requireExact = requireExactMatch ?? (resolver === 'initiator' || resolver === 'strategic');
+  // Strategic (SPG) requires exact match by default; initiator is relaxed unless requireExactMatch is true
+  const requireExact = requireExactMatch ?? (resolver === 'strategic');
 
   // Convert requiredAmount from absolute to currency units for internal calculations
   const requiredAmountInCurrency = useMemo(() => requiredAmount / unitMultiplier, [requiredAmount, unitMultiplier]);
@@ -225,13 +225,17 @@ export const CrossUtilAllocationDialog = ({
 
   // Validation logic:
   // - Source (HOD): No validation required - can approve without any allocation (internal cross-util where HOD already allocated)
-  // - Strategic (SPG): Must allocate exact amount (external cross-util - SPG is allocating)
+  // - Strategic (SPG): Must allocate exact amount when requireExact (default)
   // - Initiator with requireExact: Must allocate exact amount
-  // - Initiator without requireExact: Must have at least one selection
-  const isValid = resolver === 'source'
-    ? true // Source HOD can always approve, allocation is optional (they just approve what was already allocated)
-    : selectionList.length > 0 &&
-      (requireExact ? isExactMatch : totalSelected <= requiredAmountInCurrency + 0.001);
+  // - Initiator without requireExact: At least one selection (totals finalized in approval)
+  // - Other non-exact: must not exceed required amount
+  const isValid =
+    resolver === 'source'
+      ? true
+      : resolver === 'initiator' && !requireExact
+        ? selectionList.length > 0
+        : selectionList.length > 0 &&
+          (requireExact ? isExactMatch : totalSelected <= requiredAmountInCurrency + 0.001);
 
   // Separate initiator selections from HOD additions
   const initiatorSelections = useMemo(
@@ -629,14 +633,26 @@ export const CrossUtilAllocationDialog = ({
             </Alert>
           )}
 
-          {totalSelected > requiredAmountInCurrency && (
-            <Alert className="border-amber-200 bg-amber-50">
-              <AlertCircle className="h-4 w-4 text-amber-600" />
-              <AlertDescription className="text-xs text-amber-800">
-                Total allocation exceeds the required amount.
-              </AlertDescription>
-            </Alert>
-          )}
+          {totalSelected > requiredAmountInCurrency &&
+            resolver === 'initiator' &&
+            !requireExact && (
+              <Alert className="border-blue-200 bg-blue-50">
+                <AlertCircle className="h-4 w-4 text-blue-600" />
+                <AlertDescription className="text-xs text-blue-800">
+                  Total allocation exceeds the reference shortfall. Amounts can be adjusted during approval.
+                </AlertDescription>
+              </Alert>
+            )}
+
+          {totalSelected > requiredAmountInCurrency &&
+            (resolver !== 'initiator' || requireExact) && (
+              <Alert className="border-amber-200 bg-amber-50">
+                <AlertCircle className="h-4 w-4 text-amber-600" />
+                <AlertDescription className="text-xs text-amber-800">
+                  Total allocation exceeds the required amount.
+                </AlertDescription>
+              </Alert>
+            )}
 
           {isExactMatch && selectionList.length > 0 && (
             <Alert className="bg-green-50 border-green-200">

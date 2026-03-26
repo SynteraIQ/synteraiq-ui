@@ -792,13 +792,19 @@ export const FormProposal = ({
 
     // CrossUtilAllocationDialog divides by unit multiplier — expects absolute rupees.
     // /budget/check returns shortfall in lakhs; proposal.budget_shortfall is stored in lakhs.
+    // Unbudgeted: there is no AOP project budget line, so the reference amount to cover via cross-util is the full requested budget (lakhs → absolute rupees).
     const internalCrossUtilShortfallRupees =
-        budgetCheck?.shortfall != null
-            ? Number(budgetCheck.shortfall) * 100_000
-            : existingProposal?.budget_shortfall != null &&
-                Number.isFinite(Number(existingProposal.budget_shortfall))
-              ? Number(existingProposal.budget_shortfall) * 100_000
-              : 0;
+        formData.category === 'unbudgeted' &&
+        formData.amount != null &&
+        Number.isFinite(Number(formData.amount)) &&
+        Number(formData.amount) > 0
+            ? Number(formData.amount) * 100_000
+            : budgetCheck?.shortfall != null
+              ? Number(budgetCheck.shortfall) * 100_000
+              : existingProposal?.budget_shortfall != null &&
+                  Number.isFinite(Number(existingProposal.budget_shortfall))
+                ? Number(existingProposal.budget_shortfall) * 100_000
+                : 0;
 
     const handleDepartmentChange = useCallback(
         (departmentId: string, option?: SelectOption) => {

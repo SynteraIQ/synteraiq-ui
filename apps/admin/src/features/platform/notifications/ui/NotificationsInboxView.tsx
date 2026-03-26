@@ -14,7 +14,7 @@ import { Button, HeaderV2 } from '@synteraiq/design-system';
 import { ChevronLeft, ChevronRight, Settings } from 'lucide-react';
 
 const PAGE_SIZE = 50;
-const apiBase = `${env.API_URL}/core/notifications`;
+const apiBase = `${env.API_URL}/core/notifications`.replace(/\/+$/, '');
 
 export function NotificationsInboxView() {
   const { slug } = useRequiredSlug();

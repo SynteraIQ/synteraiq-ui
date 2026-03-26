@@ -69,11 +69,15 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
       {/* Backdrop */}
       <div className="fixed inset-0 z-[99]" onClick={onClose} />
       
-      {/* Popover */}
+      {/* Popover — stop pointer/click propagation so backdrop and parent layouts (e.g. TopBar) do not steal actions */}
       <div
         ref={popoverRef}
+        role="dialog"
+        aria-label="Notifications"
         style={{ top: coords.top, right: coords.right }}
         className="fixed w-96 bg-white dark:bg-gray-900 rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700 z-[100] max-h-[600px] flex flex-col"
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
@@ -97,7 +101,11 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
           <div className="flex items-center gap-1">
             {unreadCount > 0 && (
               <button
-                onClick={markAllAsRead}
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  void markAllAsRead();
+                }}
                 className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                 title="Mark all as read"
               >
@@ -106,7 +114,11 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
             )}
             
             <button
-              onClick={deleteAllRead}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                void deleteAllRead();
+              }}
               className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
               title="Clear read notifications"
             >
@@ -114,7 +126,11 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
             </button>
             
             <button
-              onClick={onClose}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onClose();
+              }}
               className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
             >
               <X className="w-4 h-4 text-gray-600 dark:text-gray-400" />

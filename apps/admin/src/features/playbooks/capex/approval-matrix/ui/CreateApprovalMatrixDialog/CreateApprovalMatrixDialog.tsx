@@ -118,7 +118,10 @@ export const CreateApprovalMatrixDialog = ({
         conditions.amount_max = parseFloat(amountMax);
       }
 
-      conditions.requires_cross_util = requiresCrossUtil;
+      // Only persist when true so generic chains match cross-util proposals (false was stored by default and blocked them).
+      if (requiresCrossUtil) {
+        conditions.requires_cross_util = true;
+      }
 
       await createMatrixMutation.mutateAsync({
         playbookSlug,

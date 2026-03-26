@@ -83,7 +83,6 @@ export const InternalCrossUtilDialog = ({
       }}
       resolver="initiator"
       showComment={false}
-      requireExactMatch
     />
   );
 };

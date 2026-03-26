@@ -150,7 +150,9 @@ export const EditApprovalMatrixDialog = ({
         conditions.amount_max = parseFloat(amountMax);
       }
 
-      conditions.requires_cross_util = requiresCrossUtil;
+      if (requiresCrossUtil) {
+        conditions.requires_cross_util = true;
+      }
 
       await updateMutation.mutateAsync({
         playbookSlug,

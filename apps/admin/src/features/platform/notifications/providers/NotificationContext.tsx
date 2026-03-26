@@ -105,14 +105,22 @@ export async function fetchWithAuthRetry(
     };
   }
 
+  // Preserve body for 401 retry (some environments consume or mishandle reused init.body).
+  const bodyForRequest =
+    init.body !== undefined && init.body !== null
+      ? typeof init.body === 'string'
+        ? init.body
+        : JSON.stringify(init.body)
+      : undefined;
+
   const headers = new Headers(init.headers as HeadersInit);
   headers.set('Authorization', `Bearer ${token}`);
-  if (init.body != null) {
+  if (bodyForRequest != null) {
     headers.set('Content-Type', headers.get('Content-Type') || 'application/json');
   }
 
   log.debug('fetch.request', { operation, method, authPath });
-  let response = await fetch(url, { ...init, headers });
+  let response = await fetch(url, { ...init, headers, body: bodyForRequest });
 
   if (response.status === 401) {
     log.warn('fetch.401_retry', { operation, method });
@@ -135,7 +143,7 @@ export async function fetchWithAuthRetry(
       };
     }
     headers.set('Authorization', `Bearer ${token}`);
-    response = await fetch(url, { ...init, headers });
+    response = await fetch(url, { ...init, headers, body: bodyForRequest });
     log.debug('fetch.after_401_retry', { operation, method, status: response.status });
   }
 
@@ -194,6 +202,8 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
     previousNotificationIdsRef.current = newIds;
   }, []);
 
+  const notificationsBase = apiUrl.replace(/\/+$/, '');
+
   // Fetch notifications from API
   const fetchNotifications = useCallback(async (silent = false) => {
     if (!silent) {
@@ -202,8 +212,9 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
     setError(null);
 
     try {
+      // FastAPI registers GET at /core/notifications/ (trailing slash); without it returns 404.
       const { response, hadToken, meta } = await fetchWithAuthRetry(
-        `${apiUrl}/?page=1&page_size=50`,
+        `${notificationsBase}/?page=1&page_size=50`,
         { method: 'GET' },
         silent ? 'poll.list' : 'fetch.list'
       );
@@ -291,13 +302,13 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
         setIsLoading(false);
       }
     }
-  }, [apiUrl, checkForNewNotifications]);
+  }, [notificationsBase, checkForNewNotifications]);
 
   // Mark notification as read
   const markAsRead = useCallback(async (notificationId: string) => {
     try {
       const { response, meta } = await fetchWithAuthRetry(
-        `${apiUrl}/mark-read`,
+        `${notificationsBase}/mark-read`,
         {
           method: 'PATCH',
           body: JSON.stringify({ notification_ids: [notificationId] }),
@@ -325,13 +336,13 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
         message: err instanceof Error ? err.message : String(err),
       });
     }
-  }, [apiUrl]);
+  }, [notificationsBase]);
 
   // Mark all as read
   const markAllAsRead = useCallback(async () => {
     try {
       const { response, meta } = await fetchWithAuthRetry(
-        `${apiUrl}/mark-read`,
+        `${notificationsBase}/mark-read`,
         {
           method: 'PATCH',
           body: JSON.stringify({ mark_all: true }),
@@ -353,13 +364,13 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
         message: err instanceof Error ? err.message : String(err),
       });
     }
-  }, [apiUrl]);
+  }, [notificationsBase]);
 
   // Delete notification
   const deleteNotification = useCallback(async (notificationId: string) => {
     try {
       const { response, meta } = await fetchWithAuthRetry(
-        `${apiUrl}/`,
+        `${notificationsBase}/`,
         {
           method: 'DELETE',
           body: JSON.stringify({ notification_ids: [notificationId] }),
@@ -369,10 +380,14 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
 
       if (response.ok) {
         log.info('action.delete.ok', { notificationId, durationMs: meta.durationMs });
-        const notification = notifications.find((n) => n.id === notificationId);
-        setNotifications((prev) => prev.filter((n) => n.id !== notificationId));
-        if (notification && !notification.read) {
-          setUnreadCount((prev) => Math.max(0, prev - 1));
+        let decrementUnread = false;
+        setNotifications((prev) => {
+          const removed = prev.find((n) => n.id === notificationId);
+          decrementUnread = !!(removed && !removed.read);
+          return prev.filter((n) => n.id !== notificationId);
+        });
+        if (decrementUnread) {
+          setUnreadCount((c) => Math.max(0, c - 1));
         }
       } else {
         log.warn('action.delete.failed', {
@@ -386,13 +401,13 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
         message: err instanceof Error ? err.message : String(err),
       });
     }
-  }, [apiUrl, notifications]);
+  }, [notificationsBase]);
 
   // Delete all read notifications
   const deleteAllRead = useCallback(async () => {
     try {
       const { response, meta } = await fetchWithAuthRetry(
-        `${apiUrl}/`,
+        `${notificationsBase}/`,
         {
           method: 'DELETE',
           body: JSON.stringify({ delete_all_read: true }),
@@ -414,7 +429,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
         message: err instanceof Error ? err.message : String(err),
       });
     }
-  }, [apiUrl]);
+  }, [notificationsBase]);
 
   // Start polling
   const startPolling = useCallback(() => {
@@ -424,7 +439,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
     
     log.info('polling.start', {
       intervalSec: pollingInterval / 1000,
-      apiBase: apiUrl.split('?')[0],
+      apiBase: notificationsBase,
     });
     setIsPolling(true);
     
@@ -435,7 +450,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
     pollingIntervalRef.current = setInterval(() => {
       fetchNotifications(true); // silent=true for background polling
     }, pollingInterval);
-  }, [pollingInterval, fetchNotifications, apiUrl]);
+  }, [pollingInterval, fetchNotifications, notificationsBase]);
 
   // Stop polling
   const stopPolling = useCallback(() => {

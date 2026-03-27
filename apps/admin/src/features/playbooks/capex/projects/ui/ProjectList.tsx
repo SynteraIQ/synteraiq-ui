@@ -2,13 +2,16 @@ import { AopProject } from '@/src/features/playbooks/capex/projects/model/types'
 
 import { Badge, getStatusBadgeVariant, type SemanticStatus, linearTokens, LinearTable, LinearTableColumn, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@synteraiq/design-system";
 import { FolderOpen, MoreVertical, FileText, Edit2, RefreshCw } from 'lucide-react';
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import { useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 import { useRouter, useParams } from 'next/navigation';
 import { ProjectSpreadsheetView } from './ProjectSpreadsheetView';
 import { UpdateProjectDialog } from './UpdateProjectDialog/UpdateProjectDialog';
 import { useProjectIQ } from '@/src/features/playbooks/capex/providers/ProjectIQContext';
 import { useSyncBudgetFromAOP } from '../api/useSyncBudgetFromAOP';
+import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
+import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
+import { PERMISSIONS } from '@synteraiq/compliance-iq';
 
 interface ProjectListProps {
     project?: AopProject[];
@@ -70,6 +73,15 @@ export function ProjectList({
 
   // Get search state from context for clearFilters callback
   const { setSearchQuery, refetchProjectsInPlace } = useProjectIQ();
+
+  const { hasPermissions } = usePermissions();
+  const { isLoadingInitialAuth } = useAuth();
+  const canUpdateProject = hasPermissions(PERMISSIONS.CAPEX_PROJECT.UPDATE);
+  /** Sync mutates BudgetAllocation; allow project editors or budget allocators (matches typical role splits). */
+  const canSyncBudgetFromAop = hasPermissions([
+    PERMISSIONS.BUDGET.UPDATE,
+    PERMISSIONS.CAPEX_PROJECT.UPDATE,
+  ]);
 
   // Sync budget mutation hook
   const syncBudgetMutation = useSyncBudgetFromAOP();
@@ -278,9 +290,12 @@ export function ProjectList({
 
     const handleEdit = (e: React.MouseEvent) => {
       e.stopPropagation();
+      if (!canUpdateProject || isLoadingInitialAuth) return;
       setProjectToUpdate(project);
       setUpdateDialogOpen(true);
     };
+
+    const actionsDisabled = isLoadingInitialAuth;
 
     return (
       <div className={linearTokens.table.actions.containerVisible}>
@@ -311,13 +326,26 @@ export function ProjectList({
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={handleEdit}
+              disabled={actionsDisabled || !canUpdateProject}
+              title={
+                !canUpdateProject && !actionsDisabled
+                  ? 'You need permission to edit projects (capex.project.update)'
+                  : undefined
+              }
             >
               <Edit2 className="h-4 w-4 mr-2" />
               Edit
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={(e) => handleSyncBudget(e, project)}
-              disabled={syncBudgetMutation.isPending}
+              disabled={
+                syncBudgetMutation.isPending || actionsDisabled || !canSyncBudgetFromAop
+              }
+              title={
+                !canSyncBudgetFromAop && !actionsDisabled
+                  ? 'You need permission to sync budget (budget allocation update or project update)'
+                  : undefined
+              }
             >
               <RefreshCw className={`h-4 w-4 mr-2 ${syncBudgetMutation.isPending ? 'animate-spin' : ''}`} />
               {syncBudgetMutation.isPending ? 'Syncing...' : 'Sync Budget'}

@@ -4,13 +4,16 @@ import { Proposal, ProposalStatus } from "@/src/features/playbooks/capex/proposa
 import { Button, useChat, linearTokens, LinearTable, LinearTableColumn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, CategoryBadge, EmptyState } from "@synteraiq/design-system";
 import { Edit2, Eye, FileSignature, FileText, MoreVertical, Paperclip, Trash2 } from 'lucide-react';
 import { useRouter, useParams } from "next/navigation";
-import React, { useState, useMemo, useCallback } from "react";
+import React, { useState } from "react";
 import { ProposalBadge } from "../ProposalBadge";
 import { toast } from "sonner";
 import { useMutateDeleteProposal } from "../../api/useMutateDeleteProposal";
 import { AttachmentIconDropdown } from "../AttachmentIconDropdown/AttachmentIconDropdown";
 import { downloadProposalAttachments } from '@/src/features/playbooks/capex/proposals/utils/proposal-download-utils';
 import { useProposalIQ } from '@/src/features/playbooks/capex/providers/ProposalIQContext';
+import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
+import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
+import { PERMISSIONS } from '@synteraiq/compliance-iq';
 
 interface ProposalsListProps {
   proposals?: Proposal[];
@@ -39,6 +42,9 @@ export function ProposalsList({
   const params = useParams();
   const { sendMessage, setIsOpen, setIsFloating } = useChat();
   const deleteMutation = useMutateDeleteProposal();
+  const { hasPermissions } = usePermissions();
+  const { isLoadingInitialAuth } = useAuth();
+  const canUpdateProposal = hasPermissions(PERMISSIONS.CAPEX_PROPOSAL.UPDATE);
 
   // Extract route params
   const slug = params?.slug as string;
@@ -282,19 +288,28 @@ export function ProposalsList({
     const isDraft = proposal.status === ProposalStatus.DRAFT;
     const isOnHold = proposal.status === ProposalStatus.ON_HOLD;
     const isPendingReview = proposal.status === ProposalStatus.PENDING_APPROVAL || proposal.status === ProposalStatus.SUBMITTED;
-    const canEdit = isDraft || isOnHold; // On hold: initiator/GM can edit and attach documents
+    const canEditByStatus = isDraft || isOnHold; // On hold: initiator/GM can edit and attach documents
+    const editDisabled =
+      isLoadingInitialAuth || !canUpdateProposal;
+    const editTitle = !canUpdateProposal
+      ? 'You need permission to edit proposals (capex.proposal.update)'
+      : isOnHold
+        ? 'Edit proposal (on hold – you can update details and attach documents)'
+        : 'Edit proposal';
 
     return (
       <div className={linearTokens.table.actions.containerVisible}>
-        {/* Edit button - visible for drafts and when on hold (initiator can edit/attach) */}
-        {canEdit && (
+        {/* Edit: shown for draft / on hold; disabled without RBAC or while auth loads */}
+        {canEditByStatus && (
           <Button
             size="sm"
+            disabled={editDisabled}
             onClick={(e) => {
               e.stopPropagation();
+              if (editDisabled) return;
               handleNavigateToEditProposal(proposal.id);
             }}
-            title={isOnHold ? "Edit proposal (on hold – you can update details and attach documents)" : "Edit proposal"}
+            title={editTitle}
             className={`${linearTokens.table.prominentActions.primary.base} ${linearTokens.table.prominentActions.colors.draft}`}
           >
             <Edit2 className={linearTokens.table.prominentActions.primary.icon} />

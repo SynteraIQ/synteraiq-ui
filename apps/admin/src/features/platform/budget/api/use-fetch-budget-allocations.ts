@@ -12,13 +12,7 @@ function sumTotalsFromAllocations(allocations: any[]) {
   };
 }
 
-function nonEmptyDisplay(v: unknown): string | undefined {
-  if (v == null) return undefined;
-  const t = String(v).trim();
-  return t === '' ? undefined : t;
-}
-
-/** Ensure each FY row has *_display strings with ₹ when API omits them. */
+/** Ensure each FY row has *_display strings derived from lakhs (decimal ₹ Cr). */
 function enrichByFiscalYear(byFy: any): Record<string, any> {
   if (!byFy || typeof byFy !== 'object') return {};
   const out: Record<string, any> = {};
@@ -31,10 +25,10 @@ function enrichByFiscalYear(byFy: any): Record<string, any> {
     const fav = r.total_available ?? 0;
     out[k] = {
       ...r,
-      total_budget_display: nonEmptyDisplay(r.total_budget_display) ?? formatInrCrLFromLacs(fb),
-      total_allocated_display: nonEmptyDisplay(r.total_allocated_display) ?? formatInrCrLFromLacs(fa),
-      total_reserved_display: nonEmptyDisplay(r.total_reserved_display) ?? formatInrCrLFromLacs(fr),
-      total_available_display: nonEmptyDisplay(r.total_available_display) ?? formatInrCrLFromLacs(fav),
+      total_budget_display: formatInrCrLFromLacs(fb),
+      total_allocated_display: formatInrCrLFromLacs(fa),
+      total_reserved_display: formatInrCrLFromLacs(fr),
+      total_available_display: formatInrCrLFromLacs(fav),
     };
   }
   return out;
@@ -53,10 +47,10 @@ function mergeBudgetSummary(apiSummary: any, allocationTotals: ReturnType<typeof
     total_allocated: ta,
     total_reserved: tr,
     total_available: tav,
-    total_budget_display: nonEmptyDisplay(s.total_budget_display) ?? formatInrCrLFromLacs(tb),
-    total_allocated_display: nonEmptyDisplay(s.total_allocated_display) ?? formatInrCrLFromLacs(ta),
-    total_reserved_display: nonEmptyDisplay(s.total_reserved_display) ?? formatInrCrLFromLacs(tr),
-    total_available_display: nonEmptyDisplay(s.total_available_display) ?? formatInrCrLFromLacs(tav),
+    total_budget_display: formatInrCrLFromLacs(tb),
+    total_allocated_display: formatInrCrLFromLacs(ta),
+    total_reserved_display: formatInrCrLFromLacs(tr),
+    total_available_display: formatInrCrLFromLacs(tav),
     by_fiscal_year: enrichByFiscalYear(s.by_fiscal_year),
   };
 }

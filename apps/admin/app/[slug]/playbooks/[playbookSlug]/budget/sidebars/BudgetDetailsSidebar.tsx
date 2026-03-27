@@ -78,7 +78,7 @@ export function BudgetDetailsSidebar() {
 
       <div>
         <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2">
-          Year-wise (₹ Cr + L)
+          Year-wise (₹ L or Cr)
         </p>
         <div className="rounded-lg border border-border/60 overflow-x-auto">
           <table className="w-full text-xs">

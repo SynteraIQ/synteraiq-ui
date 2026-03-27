@@ -199,11 +199,45 @@ export const CreateProjectDialog = ({
     setYears(years.filter((_, i) => i !== index));
   };
 
-  const updateYear = (index: number, field: keyof ProjectYear, value: any) => {
-    setYears(years.map((year, i) => {
-      if (i !== index) return year;
-      return { ...year, [field]: value };
-    }));
+  const isUnbudgetedCurrentFyPlannedLocked = (fy: number): boolean =>
+    budgetType === 'unbudgeted' && fy === currentFiscalYear;
+
+  const updateYear = (index: number, field: keyof ProjectYear, value: unknown) => {
+    setYears(
+      years.map((year, i) => {
+        if (i !== index) return year;
+        if (field === 'planned' && isUnbudgetedCurrentFyPlannedLocked(year.fiscal_year)) {
+          return year;
+        }
+        const next: ProjectYear = { ...year, [field]: value };
+        if (field === 'fiscal_year' && budgetType === 'unbudgeted') {
+          const fy = typeof value === 'number' ? value : parseInt(String(value), 10) || 0;
+          if (fy === currentFiscalYear) {
+            next.planned = 0;
+          }
+        }
+        return next;
+      })
+    );
+  };
+
+  const handleBudgetTypeChange = (v: 'budgeted' | 'unbudgeted') => {
+    setBudgetType(v);
+    if (v === 'unbudgeted') {
+      setYears((prev) =>
+        prev.map((y) =>
+          y.fiscal_year === currentFiscalYear ? { ...y, planned: 0 } : y
+        )
+      );
+    } else {
+      setYears((prev) =>
+        prev.map((y) =>
+          y.fiscal_year === currentFiscalYear && y.planned === 0
+            ? { ...y, planned: undefined }
+            : y
+        )
+      );
+    }
   };
 
   const validate = (): boolean => {
@@ -222,13 +256,14 @@ export const CreateProjectDialog = ({
       if (!year.fiscal_year || year.fiscal_year < 2020 || year.fiscal_year > 2050) {
         newErrors[`year_${index}_fiscal_year`] = 'Valid fiscal year (2020-2050) is required';
       }
-      const planned = year.planned ?? 0;
+      const locked = isUnbudgetedCurrentFyPlannedLocked(year.fiscal_year);
+      const planned = locked ? 0 : (year.planned ?? 0);
       if (budgetType === 'budgeted' && (year.planned === undefined || planned <= 0)) {
         newErrors[`year_${index}_planned`] = 'Planned amount must be greater than 0 for budgeted projects';
       } else if (budgetType !== 'budgeted' && planned < 0) {
         newErrors[`year_${index}_planned`] = 'Planned amount must be >= 0';
       }
-      if (year.planned !== undefined && planned > MAX_LAKHS) {
+      if (!locked && year.planned !== undefined && planned > MAX_LAKHS) {
         newErrors[`year_${index}_planned`] = `Planned must be at most ${MAX_LAKHS.toLocaleString('en-IN')} L`;
       }
     });
@@ -259,9 +294,12 @@ export const CreateProjectDialog = ({
         project_cost: projectCost != null ? lakhsFormToRupees(projectCost) : undefined,
         currency: currency || undefined,
         status,
-        years: years.map(year => ({
+        years: years.map((year) => ({
           fiscal_year: year.fiscal_year,
-          planned: lakhsFormToRupees(year.planned ?? 0),
+          planned:
+            budgetType === 'unbudgeted' && year.fiscal_year === currentFiscalYear
+              ? 0
+              : lakhsFormToRupees(year.planned ?? 0),
           approved: year.approved || 0,
           actuals_till_date: year.actuals_till_date || 0,
           estimate: year.estimate || 0,
@@ -361,7 +399,7 @@ export const CreateProjectDialog = ({
                 <RadioGroupField
                   name="budget_type"
                   value={budgetType}
-                  onValueChange={(v) => setBudgetType(v as 'budgeted' | 'unbudgeted')}
+                  onValueChange={(v) => handleBudgetTypeChange(v as 'budgeted' | 'unbudgeted')}
                   options={[
                     { value: 'budgeted', label: 'Budgeted' },
                     { value: 'unbudgeted', label: 'Unbudgeted' },
@@ -371,7 +409,7 @@ export const CreateProjectDialog = ({
                 />
                 {budgetType === 'unbudgeted' && (
                   <p className="text-xs text-muted-foreground mt-1">
-                    Set planned amounts per fiscal year as needed (including the current year if applicable).
+                    Planned amount for the current fiscal year ({currentFiscalYear}) is fixed at 0. Set planned amounts for other years as needed.
                   </p>
                 )}
               </div>
@@ -382,9 +420,16 @@ export const CreateProjectDialog = ({
                     + Add Year
                   </Button>
                 </div>
+                {budgetType === 'unbudgeted' && (
+                  <p className="text-xs text-muted-foreground">
+                    For unbudgeted projects, planned amount for the current fiscal year ({currentFiscalYear}) is fixed at 0 and cannot be edited.
+                  </p>
+                )}
                 {errors.years && <p className="text-xs text-destructive">{errors.years}</p>}
                 <div ref={yearListScrollRef} className="space-y-2 max-h-[200px] overflow-y-auto rounded border p-2 bg-muted/30">
-                  {years.map((year, index) => (
+                  {years.map((year, index) => {
+                    const plannedLocked = isUnbudgetedCurrentFyPlannedLocked(year.fiscal_year);
+                    return (
                     <div key={index} className="p-3 rounded border bg-background space-y-2">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs font-medium">
@@ -428,8 +473,15 @@ export const CreateProjectDialog = ({
                           id={`year_${index}_planned`}
                           type="number"
                           step="0.01"
-                          value={year.planned === undefined ? '' : year.planned}
+                          value={
+                            plannedLocked
+                              ? '0'
+                              : year.planned === undefined
+                                ? ''
+                                : year.planned
+                          }
                           onChange={(e) => {
+                            if (plannedLocked) return;
                             const raw = e.target.value;
                             if (raw === '' || raw === null) {
                               updateYear(index, 'planned', undefined);
@@ -438,7 +490,13 @@ export const CreateProjectDialog = ({
                             const num = parseLakhsInput(raw);
                             updateYear(index, 'planned', num);
                           }}
-                          className="h-9 text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:m-0"
+                          disabled={plannedLocked}
+                          title={
+                            plannedLocked
+                              ? 'Unbudgeted projects cannot set planned budget for the current fiscal year'
+                              : undefined
+                          }
+                          className="h-9 text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:m-0 disabled:opacity-70"
                           min={0}
                           max={MAX_LAKHS}
                         />
@@ -448,7 +506,8 @@ export const CreateProjectDialog = ({
                       </div>
                     </div>
                   </div>
-                ))}
+                    );
+                  })}
                 </div>
               </div>
 

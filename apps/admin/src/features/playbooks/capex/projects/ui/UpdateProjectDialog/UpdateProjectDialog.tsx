@@ -201,14 +201,17 @@ export const UpdateProjectDialog = ({
 
     const toInt = (v: unknown): number => Math.floor(Number(v)) || 0;
     const plannedFromApiToLakhs = (v: unknown): number => rupeesToLakhsForm(Number(v)) ?? 0;
+    const isUnbudgeted = bt === 'unbudgeted';
     const yrs = (p as { years?: unknown[] }).years;
     if (yrs && Array.isArray(yrs) && yrs.length > 0) {
       setYears(
         yrs.map((year: unknown) => {
           const y = year as Record<string, unknown>;
+          const fy = toInt(y.fiscal_year) || currentFiscalYear;
+          const plannedLakhs = plannedFromApiToLakhs(y.planned);
           return {
-            fiscal_year: toInt(y.fiscal_year) || currentFiscalYear,
-            planned: plannedFromApiToLakhs(y.planned),
+            fiscal_year: fy,
+            planned: isUnbudgeted && fy === currentFiscalYear ? 0 : plannedLakhs,
             allocated_amount: toInt(y.allocated ?? y.allocated_amount),
             reserved_amount: toInt(y.reserved ?? y.reserved_amount),
             actuals_till_date: toInt(y.actuals_till_date),
@@ -247,8 +250,27 @@ export const UpdateProjectDialog = ({
     setYears(years.filter((_, i) => i !== index));
   };
 
+  const isUnbudgetedCurrentFyPlannedLocked = (
+    fy: number
+  ): boolean => budgetType === 'unbudgeted' && fy === currentFiscalYear;
+
   const updateYear = (index: number, field: keyof ProjectYear, value: unknown) => {
-    setYears(years.map((year, i) => (i === index ? { ...year, [field]: value } : year)));
+    setYears(
+      years.map((year, i) => {
+        if (i !== index) return year;
+        if (field === 'planned' && isUnbudgetedCurrentFyPlannedLocked(year.fiscal_year)) {
+          return year;
+        }
+        const next: ProjectYear = { ...year, [field]: value };
+        if (field === 'fiscal_year' && budgetType === 'unbudgeted') {
+          const fy = typeof value === 'number' ? value : parseInt(String(value), 10) || 0;
+          if (fy === currentFiscalYear) {
+            next.planned = 0;
+          }
+        }
+        return next;
+      })
+    );
   };
 
   const validate = (): boolean => {
@@ -299,7 +321,10 @@ export const UpdateProjectDialog = ({
           currency: currency || undefined,
           years: years.map((year) => ({
             fiscal_year: year.fiscal_year,
-            planned: lakhsFormToRupees(year.planned),
+            planned:
+              budgetType === 'unbudgeted' && year.fiscal_year === currentFiscalYear
+                ? 0
+                : lakhsFormToRupees(year.planned),
             actuals_till_date: year.actuals_till_date || 0,
             estimate: year.estimate || 0,
             likely: year.likely || 0,
@@ -361,9 +386,16 @@ export const UpdateProjectDialog = ({
                     + Add Year
                   </Button>
                 </div>
+                {budgetType === 'unbudgeted' && (
+                  <p className="text-xs text-muted-foreground">
+                    For unbudgeted projects, planned amount for the current fiscal year ({currentFiscalYear}) is fixed at 0 and cannot be edited.
+                  </p>
+                )}
                 {errors.years && <p className="text-xs text-destructive">{errors.years}</p>}
                 <div ref={yearListScrollRef} className="space-y-2 max-h-[300px] overflow-y-auto rounded border p-2 bg-muted/30">
-                  {years.map((year, index) => (
+                  {years.map((year, index) => {
+                    const plannedLocked = isUnbudgetedCurrentFyPlannedLocked(year.fiscal_year);
+                    return (
                     <div key={index} className="p-3 border rounded-md bg-background space-y-2">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-medium">Year {index + 1}</span>
@@ -406,8 +438,15 @@ export const UpdateProjectDialog = ({
                             id={`year_${index}_planned`}
                             type="number"
                             step="0.01"
-                            value={year.planned === 0 ? '' : year.planned}
+                            value={
+                              plannedLocked
+                                ? '0'
+                                : year.planned === 0
+                                  ? ''
+                                  : year.planned
+                            }
                             onChange={(e) => {
+                              if (plannedLocked) return;
                               const raw = e.target.value;
                               if (raw === '') {
                                 updateYear(index, 'planned', 0);
@@ -416,7 +455,13 @@ export const UpdateProjectDialog = ({
                               const num = parseLakhsInput(raw);
                               updateYear(index, 'planned', num ?? 0);
                             }}
-                            className="h-9 text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:m-0"
+                            disabled={plannedLocked}
+                            title={
+                              plannedLocked
+                                ? 'Unbudgeted projects cannot set planned budget for the current fiscal year'
+                                : undefined
+                            }
+                            className="h-9 text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:m-0 disabled:opacity-70"
                             min={0}
                             max={MAX_LAKHS}
                           />
@@ -451,7 +496,8 @@ export const UpdateProjectDialog = ({
                         </div>
                       ) : null}
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

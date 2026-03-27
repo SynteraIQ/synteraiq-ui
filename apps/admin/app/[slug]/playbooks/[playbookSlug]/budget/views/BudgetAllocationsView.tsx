@@ -289,7 +289,7 @@ export function BudgetAllocationsView() {
             Portfolio summary
           </h2>
           <p className="text-[11px] text-muted-foreground mb-2">
-            Highlighted fiscal year (table columns use this FY). Amounts use ₹ Cr + L for large values.
+            Highlighted fiscal year (table columns use this FY). Under ₹1 Cr, amounts show in lakhs (L); from ₹1 Cr up, in crores (Cr).
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
             <MetricCard

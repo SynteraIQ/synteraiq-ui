@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useFetchProjectInsights } from '@/src/features/playbooks/capex/projects/api/useFetchProjectInsights';
+import { formatInrCrL } from '@/src/features/playbooks/capex/projects/utils/inrCrLFormat';
 
 export function ProjectInsightsSidebar() {
   const params = useParams();
@@ -66,7 +67,7 @@ export function ProjectInsightsSidebar() {
           <IndianRupee className={linearTokens.sidebar.metricCard.icon} />
         </div>
         <p className={linearTokens.sidebar.metricCard.value}>
-          {insights.total_budget_display}
+          {formatInrCrL(insights.total_budget)}
         </p>
         <p className={linearTokens.sidebar.metricCard.subtext}>
           {insights.total_projects} {insights.total_projects === 1 ? 'project' : 'projects'}
@@ -87,7 +88,7 @@ export function ProjectInsightsSidebar() {
                 </div>
                 <p className="text-xl font-semibold text-foreground">{status.count}</p>
                 <p className="text-[10px] text-muted-foreground mt-0.5">
-                  {status.budget_display}
+                  {formatInrCrL(status.budget)}
                 </p>
               </div>
             ))}
@@ -115,7 +116,7 @@ export function ProjectInsightsSidebar() {
                 </p>
               </div>
               <span className="text-sm font-semibold text-foreground ml-2">
-                {dept.budget_display}
+                {formatInrCrL(dept.budget)}
               </span>
             </div>
           )) : (

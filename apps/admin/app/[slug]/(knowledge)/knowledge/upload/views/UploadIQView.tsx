@@ -560,8 +560,8 @@ function UploadIQViewComponent({ slug, context: contextProp, basePath }: UploadI
 // Main component wrapped with providers
 export function UploadIQView({ slug, context, basePath }: UploadIQViewProps) {
   return (
-    <>
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <UploadIQViewComponent slug={slug} context={context} basePath={basePath} />
-    </>
+    </div>
   );
 }

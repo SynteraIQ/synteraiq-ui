@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { X, ChevronLeft, ChevronRight, Loader2, FileText, Download } from 'lucide-react';
+import { useParams, useRouter } from 'next/navigation';
+import { X, ChevronLeft, ChevronRight, Loader2, FileText, Download, LayoutGrid } from 'lucide-react';
 import { Button, Badge } from '@synteraiq/design-system';
 import { DocumentViewer } from './DocumentViewer';
 import { cn } from '@synteraiq/design-system';
@@ -29,6 +30,18 @@ export function DocumentViewerSlider({
   currentPageIndex = 0,
   onPageChange
 }: DocumentViewerSliderProps) {
+  const params = useParams();
+  const router = useRouter();
+  const slug = typeof params?.slug === 'string' ? params.slug : undefined;
+  const rawWs = params?.workspaceSlug;
+  const workspaceSlug = Array.isArray(rawWs) ? rawWs[0] : rawWs;
+  const tenantBasePath =
+    slug != null
+      ? workspaceSlug
+        ? `/${slug}/workspaces/${workspaceSlug}`
+        : `/${slug}`
+      : null;
+
   const [currentPage, setCurrentPage] = useState(page);
   const [localPageIndex, setLocalPageIndex] = useState(currentPageIndex);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -140,6 +153,21 @@ export function DocumentViewerSlider({
                 </Button>
               </div>
             )}
+
+            {tenantBasePath ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 w-8 p-0 mr-1"
+                title="Open chat, PDF, and knowledge graph"
+                onClick={() => {
+                  onClose();
+                  router.push(`${tenantBasePath}/knowledge/documents/${documentId}`);
+                }}
+              >
+                <LayoutGrid className="h-4 w-4" />
+              </Button>
+            ) : null}
 
             {/* Download Button */}
             <Button

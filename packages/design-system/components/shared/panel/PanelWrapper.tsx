@@ -34,7 +34,7 @@ export interface PanelWrapperProps {
 export const PanelWrapper = React.forwardRef<HTMLDivElement, PanelWrapperProps>(
   ({ children, defaultPanelId }, ref) => {
     return (
-      <div ref={ref}>
+      <div ref={ref} className="contents">
         <PanelProvider defaultPanelId={defaultPanelId}>
           {children}
         </PanelProvider>

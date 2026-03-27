@@ -32,6 +32,8 @@ interface AskDocumentsRequest {
   context?: Record<string, any>;
   max_results?: number;
   chat_session_id?: string | null; // NEW: Chat session ID for conversation continuity
+  /** vector: Pinecone only; graph: vector + knowledge-graph context */
+  retrieval_mode?: 'vector' | 'graph';
 }
 
 interface AskQuestionResponse {
@@ -59,6 +61,8 @@ interface AskQuestionResponse {
   query_type?: string;
   follow_up_questions?: string[];
   chat_session_id: string; // NEW: Always returned by backend
+  retrieval_mode?: string;
+  retrieval_metadata?: Record<string, unknown>;
 }
 
 export function useMutateAskQuestion() {
@@ -108,6 +112,7 @@ export function useMutateAskDocuments() {
           context: data.context || {},
           max_results: data.max_results || 5,
           chat_session_id: data.chat_session_id ?? null, // Send null if not provided
+          retrieval_mode: data.retrieval_mode ?? 'vector',
         }),
       });
 

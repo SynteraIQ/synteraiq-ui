@@ -2,7 +2,13 @@
 
 import { Suspense, use } from 'react';
 import { IQPanelWrapper } from '@/src/features/platform/chat/ui/IQPanelWrapper/IQPanelWrapper';
-import { IQPanel, IQPanelViewType, PlaybookSubNav, getPlaybookColors } from '@synteraiq/design-system';
+import {
+  IQPanel,
+  IQPanelView,
+  IQPanelViewType,
+  PlaybookSubNav,
+  getPlaybookColors,
+} from '@synteraiq/design-system';
 import { AskV2View } from './views/AskV2View';
 import { useRouter, usePathname, useParams } from 'next/navigation';
 import { KNOWLEDGE_SIMPLE_SUBNAV_TABS } from '@/src/features/platform/playbooks/config/playbook-navigation-v2';
@@ -25,7 +31,7 @@ function KnowledgeAskV2Content({ slug }: { slug: string }) {
     {
       id: 'ask-v2',
       mainComponent: (
-        <>
+        <div className="flex h-full min-h-0 min-w-0 w-full flex-1 flex-col overflow-hidden">
           <PlaybookSubNav
             playbook={{
               name: 'AI Governed Knowledge',
@@ -37,8 +43,16 @@ function KnowledgeAskV2Content({ slug }: { slug: string }) {
             currentPath={pathname}
             onNavigate={(path) => router.push(path)}
           />
-          <AskV2View slug={slug} />
-        </>
+          {/* Match Upload IQ: disable global IQ chat rail so Ask panel fills the main area */}
+          <IQPanelView
+            showChat={false}
+            shouldShowSidebarHeader={false}
+            isSidebarOpenByDefault={false}
+            className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden p-0"
+          >
+            <AskV2View slug={slug} />
+          </IQPanelView>
+        </div>
       ),
     },
   ];

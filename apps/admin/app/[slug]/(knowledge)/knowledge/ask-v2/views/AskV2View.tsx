@@ -4,25 +4,20 @@ import { useFetchKnowledgeDocuments } from '@/src/features/platform/knowledge/ap
 import { useFetchDocumentTags } from '@/src/features/platform/knowledge/api/useFetchDocumentTags';
 import { useFetchAllFAQs } from '@/src/features/platform/knowledge/api/useFetchAllFAQs';
 import { useFetchDocumentFAQs } from '@/src/features/platform/knowledge/api/useFetchDocumentFAQs';
-import { useSmartNavigation } from '@/src/features/platform/common/hooks/useSmartNavigation';
-import { formatSlugToTitle } from '@/src/features/platform/common/utils/slug-formatter-utils';
 import {
   PanelWrapper,
   Panel,
-  PanelHeader,
   PanelItem,
   PanelContent,
   usePanelContext,
   cn,
 } from '@synteraiq/design-system';
-import { FileText, MessageSquare, HelpCircle } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { FileText, MessageSquare } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import React from 'react';
 import { DocumentsSidebar } from '../components/DocumentsSidebar';
 import { AskV2Chat, AskV2ChatHandle } from '../components/AskV2Chat';
 import { FAQSidebar } from '../components/FAQSidebar';
-import { PageHeader } from '@synteraiq/design-system';
 import { KnowledgeDocument, DocumentStatus } from '@/src/features/platform/knowledge/model/types';
 
 interface AskV2ViewProps {
@@ -31,7 +26,7 @@ interface AskV2ViewProps {
 
 export function AskV2View({ slug }: AskV2ViewProps) {
   return (
-    <div className="h-full [&>div]:h-full">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <PanelWrapper defaultPanelId="chat">
         <AskV2ViewComponent slug={slug} />
       </PanelWrapper>
@@ -40,7 +35,6 @@ export function AskV2View({ slug }: AskV2ViewProps) {
 }
 
 function AskV2ViewComponent({ slug }: AskV2ViewProps) {
-  const { smartGoBack } = useSmartNavigation();
   const searchParams = useSearchParams();
   const documentIdFromUrl = searchParams.get('documentId');
   const lastAppliedUrlDocumentId = useRef<string | null>(null);
@@ -151,29 +145,6 @@ function AskV2ViewComponent({ slug }: AskV2ViewProps) {
     return () => clearInterval(interval);
   }, [refetch]);
 
-  // Custom breadcrumbs
-  const breadcrumbs = React.useMemo(() => {
-    const accountName = formatSlugToTitle(slug);
-
-    return [
-      {
-        label: accountName,
-        path: `/${slug}`,
-        isClickable: true
-      },
-      {
-        label: 'Knowledge',
-        path: `/${slug}/knowledge`,
-        isClickable: true
-      },
-      {
-        label: 'Ask Documents',
-        path: `/${slug}/knowledge/ask-v2`,
-        isClickable: false
-      }
-    ];
-  }, [slug]);
-
   const handleDocumentSelectionChange = (documents: KnowledgeDocument[]) => {
     setSelectedDocuments(documents);
   };
@@ -200,23 +171,17 @@ function AskV2ViewComponent({ slug }: AskV2ViewProps) {
   };
 
   return (
-    <div className="h-full flex">
-      <div className={cn(
-        "transition-all duration-300",
-        isFAQCollapsed ? "flex-1" : "flex-1"
-      )}>
-        <Panel variant="default" className="h-full">
-          <PanelHeader className="border-b">
-            <PageHeader
-              title="Ask Documents (V2)"
-              showBack={true}
-              onBack={smartGoBack}
-            />
-          </PanelHeader>
-
+    <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden lg:flex-row">
+      <div
+        className={cn(
+          'flex min-h-0 min-w-0 flex-1 flex-col transition-all duration-300',
+          isFAQCollapsed ? 'flex-1' : 'flex-1',
+        )}
+      >
+        <Panel variant="default" className="min-h-0 min-w-0 flex-1 h-full">
           {/* Left Panel - Documents Sidebar */}
           <PanelItem id="documents" size="w-80" icon={FileText} label="Documents">
-            <PanelContent className="p-0">
+            <PanelContent className="min-h-0 p-0">
               <DocumentsSidebar
                 documents={allDocuments}
                 isLoading={isLoading}
@@ -239,8 +204,13 @@ function AskV2ViewComponent({ slug }: AskV2ViewProps) {
           </PanelItem>
 
           {/* Center Panel - Chat Area */}
-          <PanelItem id="chat" icon={MessageSquare} label="Ask Documents">
-            <PanelContent className="p-0">
+          <PanelItem
+            id="chat"
+            icon={MessageSquare}
+            label="Ask Documents"
+            className="min-h-0 min-w-0 overflow-hidden"
+          >
+            <PanelContent className="flex min-h-0 flex-1 flex-col overflow-hidden p-0">
               <AskV2Chat
                 ref={chatRef}
                 documentIds={documentIds}
@@ -255,7 +225,7 @@ function AskV2ViewComponent({ slug }: AskV2ViewProps) {
 
       {/* Right Panel - FAQ Sidebar (Collapsible) */}
       {!isFAQCollapsed && (
-        <div className="w-80 transition-all duration-300">
+        <div className="flex min-h-0 max-h-[40vh] w-full min-w-0 shrink-0 flex-col border-t border-border lg:max-h-none lg:h-full lg:w-80 lg:shrink-0 lg:border-l lg:border-t-0 transition-all duration-300">
           <FAQSidebar
             faqs={faqs}
             isLoading={faqsLoading}

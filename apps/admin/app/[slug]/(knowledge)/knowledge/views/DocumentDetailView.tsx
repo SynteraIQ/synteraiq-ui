@@ -4,9 +4,11 @@ import { HeaderV2, Card, Button, Skeleton } from '@synteraiq/design-system';
 import { Download, ExternalLink } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/features/platform/common/hooks/useSmartNavigation';
+import { useIsMobile } from '@/src/features/platform/common/hooks/useIsMobile';
 import React, { useState, useEffect } from 'react';
 import { DocumentViewer } from '../ask-v2/components/DocumentViewer';
 import { DocumentAIChat } from '../ask-v2/components/DocumentAIChat';
+import { DocumentKnowledgeGraph } from '../ask-v2/components/DocumentKnowledgeGraph';
 import { authStorage } from '@/src/features/platform/auth/utils/auth-storage';
 import { env } from "@/src/features/platform/common/config/env";
 
@@ -36,17 +38,16 @@ export function DocumentDetailView({ documentId, slug }: DocumentDetailViewProps
   const router = useRouter();
   const { smartGoBack, navigateToBreadcrumb } = useSmartNavigation();
 
-  // Debug documentId
-  console.log('DocumentDetailView received documentId:', documentId);
-  console.log('documentId type:', typeof documentId);
-  console.log('documentId truthy:', !!documentId);
-
   // Document state management
   const [document, setDocument] = useState<DocumentDetails | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(true);
   const [docError, setDocError] = useState<Error | null>(null);
   const [currentPdfPage, setCurrentPdfPage] = useState<number>(1);
   const [highlightText, setHighlightText] = useState<string>('');
+  const [leftPanel, setLeftPanel] = useState<'chat' | 'graph'>('chat');
+  /** Below lg: single column; switch between PDF and chat/graph */
+  const [compactMain, setCompactMain] = useState<'document' | 'tools'>('tools');
+  const isCompactLayout = useIsMobile(1024);
 
   // Download file function
   const downloadFile = async () => {
@@ -267,25 +268,117 @@ export function DocumentDetailView({ documentId, slug }: DocumentDetailViewProps
     return customBreadcrumbs;
   }, [typedDocument, documentId, slug]);
 
+  const quickActions = typedDocument
+    ? [
+        {
+          id: 'summarize',
+          label: 'Summarize',
+          userPrompt: 'Summarize the key points from this document',
+        },
+        {
+          id: 'explain',
+          label: 'Key Concepts',
+          userPrompt: 'Explain the main concepts in this document',
+        },
+        {
+          id: 'takeaways',
+          label: 'Takeaways',
+          userPrompt: 'What are the key takeaways from this document?',
+        },
+        {
+          id: 'examples',
+          label: 'Examples',
+          userPrompt: 'Show me examples from this document',
+        },
+      ]
+    : [];
 
+  const assistantPanel = (
+    <>
+      {!isLoading && typedDocument ? (
+        <div className="flex-shrink-0 flex gap-1 px-2 py-1.5 border-b bg-muted/30">
+          <Button
+            type="button"
+            variant={leftPanel === 'chat' ? 'secondary' : 'ghost'}
+            size="sm"
+            className="h-8 flex-1 sm:flex-none sm:h-7 text-xs"
+            onClick={() => setLeftPanel('chat')}
+          >
+            Chat
+          </Button>
+          <Button
+            type="button"
+            variant={leftPanel === 'graph' ? 'secondary' : 'ghost'}
+            size="sm"
+            className="h-8 flex-1 sm:flex-none sm:h-7 text-xs"
+            onClick={() => setLeftPanel('graph')}
+          >
+            Graph
+          </Button>
+        </div>
+      ) : null}
+      {isLoading ? (
+        <div className="p-3 sm:p-4">
+          <Card className="p-4">
+            <Skeleton className="h-4 w-3/4 mb-2" />
+            <Skeleton className="h-3 w-1/2" />
+          </Card>
+        </div>
+      ) : typedDocument ? (
+        leftPanel === 'chat' ? (
+          <DocumentAIChat
+            documentId={documentId}
+            documentTitle={typedDocument.title}
+            documentSummary={typedDocument.summary}
+            documentType={typedDocument.type}
+            pageCount={typedDocument.page_count}
+            fileSize={typedDocument.file_size}
+            onPageNavigate={handlePageNavigate}
+            quickActions={quickActions}
+          />
+        ) : (
+          <div className="flex min-h-[240px] w-full min-w-0 flex-1 flex-col overflow-hidden">
+            <DocumentKnowledgeGraph documentId={documentId} />
+          </div>
+        )
+      ) : (
+        <div className="flex items-center justify-center h-full min-h-[12rem] p-4">
+          <p className="text-muted-foreground text-center text-sm">Unable to load document details</p>
+        </div>
+      )}
+    </>
+  );
 
+  const documentPanel =
+    typedDocument || !isLoading ? (
+      <DocumentViewer
+        documentId={documentId}
+        fileName={typedDocument?.title || `Document ${documentId}`}
+        fileUrl={typedDocument?.file_url}
+        currentPage={currentPdfPage}
+        highlightText={highlightText}
+        onPageChange={setCurrentPdfPage}
+      />
+    ) : null;
 
   return (
-    <div className="h-full flex flex-col bg-background overflow-hidden">
+    <div className="h-full flex min-h-0 min-w-0 flex-col bg-background overflow-hidden">
       {/* Header */}
-      <div className="flex-shrink-0 pt-2 px-2 flex items-center justify-between">
-        <HeaderV2
-          navigationStyle="breadcrumb"
-          onBack={smartGoBack}
-          breadcrumbs={breadcrumbs}
-          onBreadcrumbNavigate={navigateToBreadcrumb}
-        />
-        <div className="flex items-center gap-1">
+      <div className="flex-shrink-0 pt-2 px-2 sm:px-3 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 flex-1 overflow-hidden">
+          <HeaderV2
+            navigationStyle="breadcrumb"
+            onBack={smartGoBack}
+            breadcrumbs={breadcrumbs}
+            onBreadcrumbNavigate={navigateToBreadcrumb}
+          />
+        </div>
+        <div className="flex items-center gap-1 shrink-0 self-end sm:self-auto">
           <Button
             onClick={downloadFile}
             size="sm"
             variant="ghost"
-            className="h-7 w-7 p-0"
+            className="h-8 w-8 sm:h-7 sm:w-7 p-0"
             title="Download"
           >
             <Download className="h-3.5 w-3.5" />
@@ -294,7 +387,7 @@ export function DocumentDetailView({ documentId, slug }: DocumentDetailViewProps
             onClick={openInNewTab}
             size="sm"
             variant="ghost"
-            className="h-7 w-7 p-0"
+            className="h-8 w-8 sm:h-7 sm:w-7 p-0"
             title="Open in new tab"
           >
             <ExternalLink className="h-3.5 w-3.5" />
@@ -302,67 +395,44 @@ export function DocumentDetailView({ documentId, slug }: DocumentDetailViewProps
         </div>
       </div>
 
-      {/* Main content area - takes remaining height */}
-      <div className="flex-1 flex overflow-hidden border-t">
-        {/* Left side - AI Chat (50% width) */}
-        <div className="w-1/2 flex flex-col h-full overflow-hidden border-r">
-          {isLoading ? (
-            <div className="p-4">
-              <Card className="p-4">
-                <Skeleton className="h-4 w-3/4 mb-2" />
-                <Skeleton className="h-3 w-1/2" />
-              </Card>
+      {/* Main: stacked &lt; lg; side-by-side lg+ */}
+      <div className="flex-1 flex min-h-0 min-w-0 flex-col border-t lg:flex-row lg:overflow-hidden">
+        {isCompactLayout ? (
+          <>
+            <div className="flex shrink-0 items-stretch gap-1 border-b border-border bg-muted/30 p-1.5">
+              <Button
+                type="button"
+                variant={compactMain === 'tools' ? 'secondary' : 'outline'}
+                size="sm"
+                className="h-9 flex-1 text-xs"
+                onClick={() => setCompactMain('tools')}
+              >
+                Chat & graph
+              </Button>
+              <Button
+                type="button"
+                variant={compactMain === 'document' ? 'secondary' : 'outline'}
+                size="sm"
+                className="h-9 flex-1 text-xs"
+                onClick={() => setCompactMain('document')}
+              >
+                Document
+              </Button>
             </div>
-          ) : typedDocument ? (
-            <DocumentAIChat
-              documentId={documentId}
-              documentTitle={typedDocument.title}
-              documentSummary={typedDocument.summary}
-              documentType={typedDocument.type}
-              pageCount={typedDocument.page_count}
-              fileSize={typedDocument.file_size}
-              onPageNavigate={handlePageNavigate}
-              quickActions={[
-                {
-                  id: 'summarize',
-                  label: 'Summarize',
-                  userPrompt: 'Summarize the key points from this document'
-                },
-                {
-                  id: 'explain',
-                  label: 'Key Concepts',
-                  userPrompt: 'Explain the main concepts in this document'
-                },
-                {
-                  id: 'takeaways',
-                  label: 'Takeaways',
-                  userPrompt: 'What are the key takeaways from this document?'
-                },
-                {
-                  id: 'examples',
-                  label: 'Examples',
-                  userPrompt: 'Show me examples from this document'
-                }
-              ]}
-            />
-          ) : (
-            <div className="flex items-center justify-center h-full">
-              <p className="text-muted-foreground">Unable to load document details</p>
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+              {compactMain === 'tools' ? assistantPanel : documentPanel}
             </div>
-          )}
-        </div>
-
-        {/* Right side - Document viewer (50% width) */}
-        <div className="w-1/2 h-full overflow-hidden">
-          <DocumentViewer
-            documentId={documentId}
-            fileName={typedDocument?.title || `Document ${documentId}`}
-            fileUrl={typedDocument?.file_url}
-            currentPage={currentPdfPage}
-            highlightText={highlightText}
-            onPageChange={setCurrentPdfPage}
-          />
-        </div>
+          </>
+        ) : (
+          <>
+            <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden border-border lg:w-1/2 lg:max-w-[50%] lg:flex-none lg:border-r">
+              {assistantPanel}
+            </div>
+            <div className="flex min-h-0 min-w-0 w-full flex-1 flex-col overflow-hidden lg:h-full lg:w-1/2">
+              {documentPanel}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

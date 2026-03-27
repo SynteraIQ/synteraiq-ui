@@ -17,6 +17,7 @@ import { useMutateAskDocuments } from '@/src/features/platform/knowledge/api/use
 import { VoiceInputBar } from '@/src/features/platform/chat/ui/VoiceInputBar';
 import { KnowledgeDocument } from '@/src/features/platform/knowledge/model/types';
 import { DocumentViewerSlider } from './DocumentViewerSlider';
+import { DocumentKnowledgeGraph } from './DocumentKnowledgeGraph';
 import { toast } from 'sonner';
 
 interface Citation {
@@ -71,6 +72,19 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
     const [viewerPage, setViewerPage] = useState(1);
     const [viewerPages, setViewerPages] = useState<number[]>([]);
     const [viewerPageIndex, setViewerPageIndex] = useState(0);
+
+    /** Single-document scope: show Chat | Knowledge graph in this panel */
+    const [centerTab, setCenterTab] = useState<'chat' | 'graph'>('chat');
+    const singleDocumentId = documentIds.length === 1 ? documentIds[0] : null;
+
+    /** vector = RAG (Pinecone); graph = RAG + knowledge-graph neighborhood context */
+    const [retrievalMode, setRetrievalMode] = useState<'vector' | 'graph'>('vector');
+
+    useEffect(() => {
+      if (!singleDocumentId) {
+        setCenterTab('chat');
+      }
+    }, [singleDocumentId]);
 
     const askDocumentsMutation = useMutateAskDocuments();
 
@@ -186,7 +200,8 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
             current_task: "multi_document_query",
             document_count: documentIds.length
           },
-          max_results: 5
+          max_results: 5,
+          retrieval_mode: retrievalMode,
         });
 
         const assistantMessage: Message = {
@@ -321,11 +336,66 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
     };
 
     return (
-      <div className="flex flex-col h-full">
+      <div className="flex flex-col h-full min-h-0">
+        {singleDocumentId ? (
+          <div className="flex-shrink-0 flex gap-1 border-b bg-muted/30 px-2 py-1.5 sm:px-3">
+            <Button
+              type="button"
+              variant={centerTab === 'chat' ? 'secondary' : 'ghost'}
+              size="sm"
+              className="h-8 flex-1 text-xs sm:h-7 sm:flex-none"
+              onClick={() => setCenterTab('chat')}
+            >
+              Chat
+            </Button>
+            <Button
+              type="button"
+              variant={centerTab === 'graph' ? 'secondary' : 'ghost'}
+              size="sm"
+              className="h-8 flex-1 text-xs sm:h-7 sm:flex-none"
+              onClick={() => setCenterTab('graph')}
+            >
+              Graph
+            </Button>
+          </div>
+        ) : null}
+
+        {singleDocumentId && centerTab === 'graph' ? (
+          <div className="flex-1 min-h-0 min-w-0">
+            <DocumentKnowledgeGraph documentId={singleDocumentId} />
+          </div>
+        ) : (
+          <>
+        <div className="flex-shrink-0 flex flex-wrap items-center gap-2 border-b bg-muted/20 px-3 py-2 sm:px-4">
+          <span className="text-xs text-muted-foreground">Answer mode</span>
+          <div className="flex items-center gap-1 rounded-md border border-border bg-background p-0.5">
+            <Button
+              type="button"
+              variant={retrievalMode === 'vector' ? 'secondary' : 'ghost'}
+              size="sm"
+              className="h-7 px-2.5 text-xs"
+              onClick={() => setRetrievalMode('vector')}
+            >
+              RAG
+            </Button>
+            <Button
+              type="button"
+              variant={retrievalMode === 'graph' ? 'secondary' : 'ghost'}
+              size="sm"
+              className="h-7 px-2.5 text-xs"
+              onClick={() => setRetrievalMode('graph')}
+            >
+              Graph
+            </Button>
+          </div>
+          <span className="text-[10px] text-muted-foreground hidden sm:inline max-w-[min(100%,280px)]">
+            RAG uses vector search; Graph adds knowledge-graph context when available.
+          </span>
+        </div>
         {/* Chat Messages Area */}
         <div
           ref={scrollRef}
-          className="flex-1 overflow-y-auto px-6 py-4"
+          className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 py-3 sm:px-6 sm:py-4"
         >
           {messages.length === 0 ? (
             getWelcomeMessage()
@@ -333,7 +403,9 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
             <div className="space-y-4">
               {messages.map((message, index) => (
                 <div key={message.id} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[70%] ${message.role === 'user' ? 'order-2' : 'order-1'}`}>
+                  <div
+                    className={`max-w-[min(100%,92vw)] sm:max-w-[70%] ${message.role === 'user' ? 'order-2' : 'order-1'}`}
+                  >
                     {/* Message bubble */}
                     <div className={`rounded-lg px-4 py-3 ${message.role === 'user'
                       ? 'bg-primary text-primary-foreground ml-auto'
@@ -432,8 +504,8 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
         </div>
 
         {/* Input Area */}
-        <div className="flex-none border-t">
-          <div className="px-6 py-4">
+        <div className="flex-none shrink-0 border-t">
+          <div className="px-3 py-3 sm:px-6 sm:py-4">
             <div className="relative">
               <VoiceInputBar
                 isListening={isListening}
@@ -496,6 +568,8 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
             </div>
           </div>
         </div>
+          </>
+        )}
 
         {/* Document Viewer Slider */}
         <DocumentViewerSlider

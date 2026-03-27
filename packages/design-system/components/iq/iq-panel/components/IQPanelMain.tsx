@@ -115,11 +115,11 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
 
     if (!showChatEnabled) {
         return (
-            <div className="w-full h-full flex flex-col px-2 pb-3">
-                <div className="flex-1 overflow-hidden min-h-0">
-                    <div className="h-full overflow-y-auto px-2">{activeView?.mainComponent}</div>
+            <div className="flex h-full min-h-0 w-full flex-col px-2 pb-3">
+                <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+                    {activeView?.mainComponent}
                 </div>
-                {bottomComponent && <div className="flex-shrink-0 mt-auto">{bottomComponent}</div>}
+                {bottomComponent && <div className="mt-auto shrink-0">{bottomComponent}</div>}
             </div>
         );
     }

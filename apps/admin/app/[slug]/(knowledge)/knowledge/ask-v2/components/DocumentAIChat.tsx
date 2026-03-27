@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Button, Input, getErrorMessage, Badge } from '@synteraiq/design-system';
 import { Send, Loader2, Trash2, MessageCircle } from 'lucide-react';
-import { useMutateAskQuestion } from '@/src/features/platform/knowledge/api/useMutateAskQuestion';
+import { useMutateAskDocuments } from '@/src/features/platform/knowledge/api/useMutateAskQuestion';
 import { toast } from 'sonner';
 
 export interface DocumentQuickAction {
@@ -57,8 +57,9 @@ export function DocumentAIChat({
   const [isLoading, setIsLoading] = useState(false);
   const [followUpQuestions, setFollowUpQuestions] = useState<string[]>([]);
   const [chatSessionId, setChatSessionId] = useState<string | null>(null);
+  const [retrievalMode, setRetrievalMode] = useState<'vector' | 'graph'>('vector');
   const scrollRef = useRef<HTMLDivElement>(null);
-  const askMutation = useMutateAskQuestion();
+  const askMutation = useMutateAskDocuments();
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
@@ -82,6 +83,7 @@ export function DocumentAIChat({
     try {
       const response = await askMutation.mutateAsync({
         question: textToSend,
+        document_ids: [documentId],
         context: {
           user_role: 'user',
           current_task: 'document_review',
@@ -89,6 +91,7 @@ export function DocumentAIChat({
         },
         max_results: 5,
         chat_session_id: chatSessionId,
+        retrieval_mode: retrievalMode,
       });
 
       if (response.chat_session_id) {
@@ -148,6 +151,27 @@ export function DocumentAIChat({
             {documentSummary ? (
               <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{documentSummary}</p>
             ) : null}
+            <div className="flex flex-wrap gap-1 mt-2 items-center">
+              <span className="text-[10px] text-muted-foreground mr-1">Answer mode</span>
+              <Button
+                type="button"
+                variant={retrievalMode === 'vector' ? 'secondary' : 'ghost'}
+                size="sm"
+                className="h-6 text-[10px] px-2"
+                onClick={() => setRetrievalMode('vector')}
+              >
+                RAG
+              </Button>
+              <Button
+                type="button"
+                variant={retrievalMode === 'graph' ? 'secondary' : 'ghost'}
+                size="sm"
+                className="h-6 text-[10px] px-2"
+                onClick={() => setRetrievalMode('graph')}
+              >
+                Graph
+              </Button>
+            </div>
             <div className="flex flex-wrap gap-1 mt-2">
               <Badge variant="secondary" className="text-xs">
                 {documentType}

@@ -4,9 +4,15 @@ import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 interface FetchProjectInsightsParams {
   playbookSlug: string;  // Required for path-based routing
   workspaceSlug?: string;  // Optional workspace scoping
-  department?: string;  // Filter by department
+  /** @deprecated Prefer departmentId */
+  department?: string;
+  /** Filter by single department UUID */
+  departmentId?: string;
+  /** Filter by multiple department UUIDs (matches Budget “my departments”) */
+  departmentIds?: string[];
   status?: string;  // Filter by status
-  fiscal_year?: number;  // Filter by fiscal year
+  /** When set, aggregates only this fiscal year’s AOP year rows per project */
+  fiscal_year?: number;
   enabled?: boolean;  // Allow conditional fetching
 }
 
@@ -35,12 +41,18 @@ export interface ProjectInsights {
   total_budget: number;
   total_actuals: number;
   total_balance: number;
+  total_allocated: number;
+  total_reserved: number;
+  total_available: number;
   currency: string;
 
   // Display values (backend formatted)
   total_budget_display: string;
   total_actuals_display: string;
   total_balance_display: string;
+  total_allocated_display: string;
+  total_reserved_display: string;
+  total_available_display: string;
 
   // Breakdowns (sorted, with display values)
   department_budgets: DepartmentBudget[];
@@ -52,13 +64,24 @@ export const useFetchProjectInsights = (params: FetchProjectInsightsParams) => {
     playbookSlug,
     workspaceSlug,
     department,
+    departmentId,
+    departmentIds,
     status,
     fiscal_year,
     enabled = true
   } = params;
 
   return useQuery<ProjectInsights>({
-    queryKey: ['aop-project-insights', playbookSlug, workspaceSlug, department, status, fiscal_year],
+    queryKey: [
+      'aop-project-insights',
+      playbookSlug,
+      workspaceSlug,
+      department,
+      departmentId,
+      departmentIds,
+      status,
+      fiscal_year,
+    ],
     enabled,
     queryFn: async () => {
       const searchParams = new URLSearchParams();
@@ -70,6 +93,12 @@ export const useFetchProjectInsights = (params: FetchProjectInsightsParams) => {
 
       // Add filters
       if (department) searchParams.set('department', department);
+      if (departmentId) searchParams.set('department_id', departmentId);
+      if (departmentIds?.length) {
+        for (const id of departmentIds) {
+          searchParams.append('department_ids', id);
+        }
+      }
       if (status) searchParams.set('status', status);
       if (fiscal_year) searchParams.set('fiscal_year', fiscal_year.toString());
 
@@ -83,8 +112,16 @@ export const useFetchProjectInsights = (params: FetchProjectInsightsParams) => {
 
       const result = await response.json();
 
-      // Backend returns formatted data directly
-      return result.data as ProjectInsights;
+      const d = result.data as ProjectInsights;
+      return {
+        ...d,
+        total_allocated: d.total_allocated ?? 0,
+        total_reserved: d.total_reserved ?? 0,
+        total_available: d.total_available ?? 0,
+        total_allocated_display: d.total_allocated_display ?? '₹0',
+        total_reserved_display: d.total_reserved_display ?? '₹0',
+        total_available_display: d.total_available_display ?? '₹0',
+      };
     },
     staleTime: 60 * 1000, // Consider data fresh for 60 seconds
   });

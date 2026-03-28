@@ -3,6 +3,10 @@
 import React, { createContext, useContext, useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import { useFetchBudgetAllocations } from '@/src/features/platform/budget/api/use-fetch-budget-allocations';
+import {
+    useFetchProjectInsights,
+    type ProjectInsights,
+} from '@/src/features/playbooks/capex/projects/api/useFetchProjectInsights';
 import { usePagination } from '@/src/features/platform/common/hooks/usePagination';
 import { useSearchWithDebounce } from '@/src/features/platform/common/hooks/useSearchWithDebounce';
 import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
@@ -82,6 +86,11 @@ interface BudgetIQContextType {
         total_reserved_display: string;
         total_available_display: string;
     }>;
+    /** AOP project aggregates (all fiscal years) — same source as Projects tab / insights. */
+    projectPortfolioAllYears: ProjectInsights | undefined;
+    /** AOP aggregates for the highlighted fiscal year only. */
+    projectPortfolioFy: ProjectInsights | undefined;
+    isLoadingProjectPortfolio: boolean;
     fiscalYears: number[];
     setSearchQuery: (query: string) => void;
     setDepartmentFilter: (department: string) => void;
@@ -102,6 +111,7 @@ interface BudgetIQProviderProps {
 export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
     const params = useParams();
     const playbookSlug = (params?.playbookSlug as string) || 'capex';
+    const workspaceSlug = (params as { workspaceSlug?: string }).workspaceSlug;
     const { departmentIds, isAdmin, isLoading: deptLoading } = useAccessibleDepartments();
 
     // Get fiscal year data from playbook (single source of truth)
@@ -164,6 +174,36 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
         page: pagination.currentPage,
         page_size: pagination.pageSize,
     }, playbookSlug);
+
+    const insightsDeptParams = useMemo(() => {
+        if (departmentFilter !== 'all' && departmentFilter !== MY_DEPARTMENTS_FILTER) {
+            return { departmentId: departmentFilter, departmentIds: undefined as string[] | undefined };
+        }
+        if (departmentFilter === MY_DEPARTMENTS_FILTER && departmentIds.length > 0) {
+            return { departmentId: undefined, departmentIds: departmentIds as string[] };
+        }
+        return { departmentId: undefined, departmentIds: undefined as string[] | undefined };
+    }, [departmentFilter, departmentIds]);
+
+    const fyForPortfolio = highlightedFiscalYear ?? fiscalYears[0] ?? null;
+
+    const { data: projectPortfolioAllYears, isLoading: loadingInsightsAll } = useFetchProjectInsights({
+        playbookSlug,
+        workspaceSlug,
+        departmentId: insightsDeptParams.departmentId,
+        departmentIds: insightsDeptParams.departmentIds,
+    });
+
+    const { data: projectPortfolioFy, isLoading: loadingInsightsFy } = useFetchProjectInsights({
+        playbookSlug,
+        workspaceSlug,
+        departmentId: insightsDeptParams.departmentId,
+        departmentIds: insightsDeptParams.departmentIds,
+        fiscal_year: fyForPortfolio ?? undefined,
+        enabled: fyForPortfolio != null,
+    });
+
+    const isLoadingProjectPortfolio = loadingInsightsAll || (fyForPortfolio != null && loadingInsightsFy);
 
     // Get available fiscal years from AOP metadata (not from budget response)
     const availableFiscalYears = useMemo(() => {
@@ -266,6 +306,9 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
         selectedFiscalYear: highlightedFiscalYear,
         summary,
         summaryByFiscalYear,
+        projectPortfolioAllYears,
+        projectPortfolioFy,
+        isLoadingProjectPortfolio,
         fiscalYears,
         setSearchQuery: search.setSearchQuery,
         setDepartmentFilter,

@@ -183,6 +183,11 @@ export const capexUrls = {
   approvals: (slug: string, playbookSlug: string = 'capex') =>
     `/${slug}/playbooks/${playbookSlug}/approvals`,
 
+  /** Primary CapEx planning surface (portfolio summary + project grid). */
+  projects: (slug: string, playbookSlug: string = 'capex') =>
+    `/${slug}/playbooks/${playbookSlug}/projects`,
+
+  /** Legacy URL; server redirects to {@link capexRoutes.projects}. */
   budget: (slug: string, playbookSlug: string = 'capex') =>
     `/${slug}/playbooks/${playbookSlug}/budget`,
 

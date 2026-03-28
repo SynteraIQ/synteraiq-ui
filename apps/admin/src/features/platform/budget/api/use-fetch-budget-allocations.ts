@@ -23,12 +23,28 @@ function enrichByFiscalYear(byFy: any): Record<string, any> {
     const fa = r.total_allocated ?? 0;
     const fr = r.total_reserved ?? 0;
     const fav = r.total_available ?? 0;
+    const fbAop = r.total_budget_aop_projects ?? 0;
+    const fbNon = r.total_budget_non_project ?? 0;
+    const faAop = r.total_allocated_aop_projects ?? 0;
+    const faNon = r.total_allocated_non_project ?? 0;
+    const frAop = r.total_reserved_aop_projects ?? 0;
+    const frNon = r.total_reserved_non_project ?? 0;
+    const favAop = r.total_available_aop_projects ?? 0;
+    const favNon = r.total_available_non_project ?? 0;
     out[k] = {
       ...r,
       total_budget_display: formatInrCrLFromLacs(fb),
       total_allocated_display: formatInrCrLFromLacs(fa),
       total_reserved_display: formatInrCrLFromLacs(fr),
       total_available_display: formatInrCrLFromLacs(fav),
+      total_budget_aop_projects_display: formatInrCrLFromLacs(fbAop),
+      total_budget_non_project_display: formatInrCrLFromLacs(fbNon),
+      total_allocated_aop_projects_display: formatInrCrLFromLacs(faAop),
+      total_allocated_non_project_display: formatInrCrLFromLacs(faNon),
+      total_reserved_aop_projects_display: formatInrCrLFromLacs(frAop),
+      total_reserved_non_project_display: formatInrCrLFromLacs(frNon),
+      total_available_aop_projects_display: formatInrCrLFromLacs(favAop),
+      total_available_non_project_display: formatInrCrLFromLacs(favNon),
     };
   }
   return out;
@@ -41,8 +57,17 @@ function mergeBudgetSummary(apiSummary: any, allocationTotals: ReturnType<typeof
   const ta = s.total_allocated ?? allocationTotals.total_allocated;
   const tr = s.total_reserved ?? allocationTotals.total_reserved;
   const tav = s.total_available ?? allocationTotals.total_available;
+  const tbAop = s.total_budget_aop_projects ?? 0;
+  const tbNon = s.total_budget_non_project ?? 0;
+  const taAop = s.total_allocated_aop_projects ?? 0;
+  const taNon = s.total_allocated_non_project ?? 0;
+  const trAop = s.total_reserved_aop_projects ?? 0;
+  const trNon = s.total_reserved_non_project ?? 0;
+  const tavAop = s.total_available_aop_projects ?? 0;
+  const tavNon = s.total_available_non_project ?? 0;
   return {
     ...s,
+    amount_unit: s.amount_unit ?? 'LACS',
     total_budget: tb,
     total_allocated: ta,
     total_reserved: tr,
@@ -51,6 +76,22 @@ function mergeBudgetSummary(apiSummary: any, allocationTotals: ReturnType<typeof
     total_allocated_display: formatInrCrLFromLacs(ta),
     total_reserved_display: formatInrCrLFromLacs(tr),
     total_available_display: formatInrCrLFromLacs(tav),
+    total_budget_aop_projects: tbAop,
+    total_budget_non_project: tbNon,
+    total_allocated_aop_projects: taAop,
+    total_allocated_non_project: taNon,
+    total_reserved_aop_projects: trAop,
+    total_reserved_non_project: trNon,
+    total_available_aop_projects: tavAop,
+    total_available_non_project: tavNon,
+    total_budget_aop_projects_display: formatInrCrLFromLacs(tbAop),
+    total_budget_non_project_display: formatInrCrLFromLacs(tbNon),
+    total_allocated_aop_projects_display: formatInrCrLFromLacs(taAop),
+    total_allocated_non_project_display: formatInrCrLFromLacs(taNon),
+    total_reserved_aop_projects_display: formatInrCrLFromLacs(trAop),
+    total_reserved_non_project_display: formatInrCrLFromLacs(trNon),
+    total_available_aop_projects_display: formatInrCrLFromLacs(tavAop),
+    total_available_non_project_display: formatInrCrLFromLacs(tavNon),
     by_fiscal_year: enrichByFiscalYear(s.by_fiscal_year),
   };
 }

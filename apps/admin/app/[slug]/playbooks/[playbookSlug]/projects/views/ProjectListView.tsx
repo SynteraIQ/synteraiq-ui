@@ -1,15 +1,16 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { ProjectList } from '@/src/features/playbooks/capex/projects/ui/ProjectList';
 import { ProjectsSpreadsheetView } from '@/src/features/playbooks/capex/projects/ui/ProjectsSpreadsheetView';
+import { ProjectPortfolioSummaryStrip } from '@/src/features/playbooks/capex/projects/ui/ProjectPortfolioSummaryStrip';
 import { CreateProjectDialog } from '@/src/features/playbooks/capex/projects/ui';
 import { useProjectIQ } from '@/src/features/playbooks/capex/providers/ProjectIQContext';
 import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
 import { ProjectDetailsTabWrapper } from '../sidebars/ProjectDetailsTabWrapper';
 import { ProjectInsightsSidebar } from '../sidebars/ProjectInsightsSidebar';
-import { Button, SearchBar } from '@synteraiq/design-system';
+import { Button, SearchBar, Select } from '@synteraiq/design-system';
 import { List, Table, Download, Loader2, Plus } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { env } from '@/src/features/platform/common/config/env';
@@ -34,6 +35,14 @@ export const ProjectListViewComponent = () => {
     // Get fiscal year from playbook (single source of truth)
     const { playbook } = usePlaybookFromRoute();
     const currentFiscalYear = playbook?.current_fiscal_year;
+    const fiscalYears = playbook?.fiscal_years ?? [];
+    const [highlightFiscalYear, setHighlightFiscalYear] = useState<number | null>(null);
+    useEffect(() => {
+      if (playbook?.current_fiscal_year != null) {
+        setHighlightFiscalYear((prev) => prev ?? playbook.current_fiscal_year!);
+      }
+    }, [playbook?.current_fiscal_year]);
+    const fyForColumns = highlightFiscalYear ?? currentFiscalYear ?? new Date().getFullYear();
 
     const {
         projects,
@@ -159,7 +168,9 @@ export const ProjectListViewComponent = () => {
       sidebarTabs={sidebarTabs}
       sidebarWidth="narrow"
     >
-      {/* Unified Toolbar: Search + View Toggle + Actions */}
+      <ProjectPortfolioSummaryStrip highlightFiscalYear={highlightFiscalYear} />
+
+      {/* Unified Toolbar: Search + FY highlight + View Toggle + Actions */}
       <div className="flex items-center gap-3 mb-4">
         {/* Search Bar - takes remaining space */}
         <SearchBar
@@ -167,6 +178,18 @@ export const ProjectListViewComponent = () => {
           onChange={setSearchQuery}
           placeholder="Search by Project No, Name, or Department..."
         />
+
+        {fiscalYears.length > 0 && (
+          <Select
+            value={String(fyForColumns)}
+            onValueChange={(v) => setHighlightFiscalYear(parseInt(v, 10))}
+            options={fiscalYears.map((y) => ({
+              value: String(y),
+              label: `Highlight: FY ${y}`,
+            }))}
+            className="h-9 w-40 text-xs shrink-0"
+          />
+        )}
 
         {/* View Toggle */}
         <div className="flex items-center gap-1 p-0.5 bg-muted/50 rounded-md border border-border/40">
@@ -251,6 +274,7 @@ export const ProjectListViewComponent = () => {
           onPageChange={handlePageChange}
           onPageSizeChange={handlePageSizeChange}
           currentFiscalYear={currentFiscalYear || new Date().getFullYear()}
+          highlightFiscalYear={fyForColumns}
           playbookSlug={playbookSlug}
           workspaceSlug={workspaceSlug}
         />

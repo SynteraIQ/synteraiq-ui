@@ -15,6 +15,7 @@ import {
 import { Bell, Mail, MessageSquare, Loader2, RefreshCw } from 'lucide-react';
 import { useFetchNotificationPreferences } from '../api/useFetchNotificationPreferences';
 import { useMutateNotificationPreferences } from '../api/useMutateNotificationPreferences';
+import { env } from '@/src/features/platform/common/config/env';
 
 interface PreferenceToggleProps {
   id: string;
@@ -165,15 +166,22 @@ export function NotificationPreferencesForm() {
             disabled={channelsDisabled}
           />
 
-          <PreferenceToggle
-            id="in_app_enabled"
-            label="In-App Notifications"
-            description="Show notifications in the notification bell"
-            icon={<Bell className="h-5 w-5" />}
-            checked={formState.in_app_enabled}
-            onChange={(checked) => handleChange('in_app_enabled', checked)}
-            disabled={channelsDisabled}
-          />
+          {env.NOTIFICATION_IN_APP_ENABLED ? (
+            <PreferenceToggle
+              id="in_app_enabled"
+              label="In-App Notifications"
+              description="Show notifications in the notification bell"
+              icon={<Bell className="h-5 w-5" />}
+              checked={formState.in_app_enabled}
+              onChange={(checked) => handleChange('in_app_enabled', checked)}
+              disabled={channelsDisabled}
+            />
+          ) : (
+            <p className="py-4 text-sm text-muted-foreground">
+              In-app notifications are disabled in this application (no bell or inbox). Email and
+              other channels still apply.
+            </p>
+          )}
 
           <PreferenceToggle
             id="teams_enabled"

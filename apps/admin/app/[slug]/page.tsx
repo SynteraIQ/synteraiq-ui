@@ -29,7 +29,7 @@ export default function AccountPage() {
             const firstAssistant = playbooks.find((pb: Playbook) => pb.playbook_type === 'standard_product');
             if (firstAssistant) {
                 const base = `/${slug}/playbooks/${firstAssistant.slug}`;
-                const target = firstAssistant.slug === 'capex' ? `${base}/budget` : base;
+                const target = firstAssistant.slug === 'capex' ? `${base}/projects` : base;
                 router.replace(target);
             }
         }

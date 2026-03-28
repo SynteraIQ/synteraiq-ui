@@ -97,12 +97,12 @@ export const env = {
   },
 
   /**
-   * In-app notification bell + polling (must align with engine NOTIFICATION_IN_APP_ENABLED).
-   * Defaults to true when unset; set NEXT_PUBLIC_NOTIFICATION_IN_APP_ENABLED=false to hide.
+   * In-app notification bell + polling (should align with engine NOTIFICATION_IN_APP_ENABLED).
+   * Defaults to false when unset; set NEXT_PUBLIC_NOTIFICATION_IN_APP_ENABLED=true to enable.
    */
   get NOTIFICATION_IN_APP_ENABLED(): boolean {
     const v = getPublicEnv("NEXT_PUBLIC_NOTIFICATION_IN_APP_ENABLED");
-    if (v === undefined) return true;
+    if (v === undefined) return false;
     return isTrue(v);
   },
 };

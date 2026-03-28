@@ -56,7 +56,7 @@ export function useNavItems({
     () => !playbooksLoading && playbooks?.some((pb: any) => pb.slug === 'capex'),
     [playbooks, playbooksLoading]
   );
-  const overviewHref = hasCapexPlaybook ? `/${slug}/playbooks/capex/budget` : `/${slug}`;
+  const overviewHref = hasCapexPlaybook ? `/${slug}/playbooks/capex/projects` : `/${slug}`;
 
   const accountSections = useMemo((): NavSection[] => {
     const allItems = [
@@ -263,12 +263,12 @@ export function useNavItems({
                 pb.slug !== 'knowledge' || featureFlags.showKnowledgeAssistant
             )
             .map((playbook) => {
-              // CapEx assistant: land on Budget instead of playbook root
+              // CapEx assistant: land on Projects instead of playbook root
               // KnowledgeIQ: app lives under /knowledge, not under /playbooks/knowledge
               const basePath = `${baseHref}/playbooks/${playbook.slug}`;
               const href =
                 playbook.slug === 'capex'
-                  ? `${basePath}/budget`
+                  ? `${basePath}/projects`
                   : playbook.slug === 'knowledge'
                     ? `${baseHref}/knowledge`
                     : basePath;
@@ -303,7 +303,7 @@ export function useNavItems({
               const basePath = `${baseHref}/playbooks/${playbook.slug}`;
               const href =
                 playbook.slug === 'capex'
-                  ? `${basePath}/budget`
+                  ? `${basePath}/projects`
                   : playbook.slug === 'knowledge'
                     ? `${baseHref}/knowledge`
                     : basePath;

@@ -9,6 +9,8 @@ import { SearchBar } from '../../shared/ui/SearchBar/SearchBar';
 export interface LinearTableColumn<T> {
   key: string;
   label: string;
+  /** Longer description for the column header (native tooltip). */
+  headerHelp?: string;
   render: (item: T) => React.ReactNode;
   className?: string;
   isActions?: boolean; // Special flag for action columns
@@ -138,13 +140,17 @@ export function LinearTable<T>({
                 const alignClass = column.align === 'right' ? 'text-right' : column.align === 'center' ? 'text-center' : 'text-left';
                 const justifyClass = column.align === 'right' ? 'justify-end' : column.align === 'center' ? 'justify-center' : '';
 
+                const headerTitle = [column.headerHelp, isSortable ? `Sort by ${column.label}` : undefined]
+                  .filter(Boolean)
+                  .join(' — ');
+
                 return (
                   <th
                     key={column.key}
                     className={`px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide ${alignClass} ${column.className || ''} ${column.isActions ? 'w-20 text-right' : ''} ${isSortable ? 'cursor-pointer hover:bg-muted/50 select-none group' : ''}`}
                     style={column.width ? { width: column.width } : undefined}
                     onClick={() => handleSort(column)}
-                    title={isSortable ? `Sort by ${column.label}` : undefined}
+                    title={headerTitle || undefined}
                   >
                     {column.isActions ? '' : (
                       <div className={`flex items-center gap-1.5 ${justifyClass}`}>

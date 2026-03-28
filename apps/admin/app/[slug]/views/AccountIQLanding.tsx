@@ -44,11 +44,11 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
             <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">AI Assistants</h2>
           </div>
           <div className="grid gap-3 grid-cols-1 md:grid-cols-3">
-            {/* CapEx - link to budget dashboard (department-scoped for non-admin) */}
+            {/* CapEx - link to Projects (portfolio + grid; department-scoped summary via allocations fetch) */}
             {(() => {
               const colors = getPlaybookColors('capex');
               return (
-                <Link href={`/${accountSlug}/playbooks/capex/budget`}>
+                <Link href={`/${accountSlug}/playbooks/capex/projects`}>
                   <div
                     className="p-3 rounded-lg border bg-card hover:bg-muted/30 transition-colors cursor-pointer"
                     style={{ borderColor: `${colors.hex}40` }}
@@ -152,7 +152,7 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
 
           <div className="grid gap-3 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             {/* Budget Utilization - real summary scoped to user's department(s) */}
-            <Link href={`/${accountSlug}/playbooks/capex/budget`}>
+            <Link href={`/${accountSlug}/playbooks/capex/projects`}>
               <div className="p-3 rounded-lg border bg-card/50 hover:bg-card transition-colors cursor-pointer">
                 <div className="flex items-start gap-2.5">
                   <div className="p-1.5 rounded-md bg-blue-500/10">

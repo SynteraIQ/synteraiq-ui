@@ -16,8 +16,7 @@ import type { PlaybookSubNavTab } from '@synteraiq/design-system';
  *
  * Phase 1: Setup & Planning
  * - AOP: Upload Annual Operating Plan data
- * - Projects: View and manage all projects
- * - Budget: Monitor spend vs. plan
+ * - Projects: View and manage all projects (includes portfolio summary; Budget tab removed from nav)
  * - Approval Chains: Configure DOP (Delegation of Power)
  *
  * Phase 2: Workflow
@@ -40,13 +39,6 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
     id: 'projects',
     label: 'Projects',
     route: '/projects',
-    type: 'link'
-    // READ permissions removed - all authenticated users can view
-  },
-  {
-    id: 'budget',
-    label: 'Budget',
-    route: '/budget',
     type: 'link'
     // READ permissions removed - all authenticated users can view
   },

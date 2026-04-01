@@ -8,7 +8,7 @@
  * Matches UserRolesDialog pattern exactly.
  */
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import {
     Dialog,
     DialogContent,
@@ -16,16 +16,13 @@ import {
     DialogHeader,
     DialogTitle,
     Button,
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
+    AsyncSelect,
+    type SelectOption,
 } from '@synteraiq/design-system';
 import { Users, X, Building2 } from 'lucide-react';
 import { Department } from '@synteraiq/compliance-iq';
 import { useFetchDepartmentMembers } from '@/src/features/platform/departments/api/useFetchDepartmentMembers';
-import { useFetchUsers } from '@/src/features/platform/users/api/use-fetch-users';
+import { useSearchUsers } from '@/src/features/platform/users/api/useSearchUsers';
 import { useMutateAssignDepartmentMember } from '@/src/features/platform/departments/api/useMutateAssignDepartmentMember';
 import { useMutateRemoveDepartmentMember } from '@/src/features/platform/departments/api/useMutateRemoveDepartmentMember';
 
@@ -33,14 +30,6 @@ interface DepartmentMembersDialogProps {
     department: Department | null;
     isOpen: boolean;
     onClose: () => void;
-}
-
-interface User {
-    id: string;
-    email: string;
-    first_name: string;
-    last_name: string;
-    full_name: string;
 }
 
 interface DepartmentMembership {
@@ -56,6 +45,7 @@ interface DepartmentMembership {
 
 export const DepartmentMembersDialog = ({ department, isOpen, onClose }: DepartmentMembersDialogProps) => {
     const [selectedUser, setSelectedUser] = useState<string>('');
+    const [selectedUserOption, setSelectedUserOption] = useState<SelectOption | null>(null);
 
     // Fetch department members
     const { data: membersData, isLoading: isLoadingMembers } = useFetchDepartmentMembers(
@@ -63,20 +53,24 @@ export const DepartmentMembersDialog = ({ department, isOpen, onClose }: Departm
         !!department && isOpen
     );
 
-    // Fetch all users (max page size is 100)
-    const { data: usersResponse, isLoading: isLoadingUsers } = useFetchUsers({ page_size: 100 });
-    const allUsers = Array.isArray(usersResponse?.items) ? usersResponse.items : [];
+    // Search function for AsyncSelect user picker
+    const { searchUsers } = useSearchUsers();
 
     // Mutations
     const assignMutation = useMutateAssignDepartmentMember();
     const removeMutation = useMutateRemoveDepartmentMember();
 
-    // Get assigned user IDs
+    // Get current members list and filter search results to exclude already-assigned
     const members = membersData?.items || [];
     const assignedUserIds = new Set(members.map((m: DepartmentMembership) => m.user_id));
 
-    // Filter available users (not yet assigned)
-    const availableUsers = allUsers.filter((user: User) => !assignedUserIds.has(user.id));
+    const filteredSearchUsers = useCallback(
+        async (term: string): Promise<SelectOption[]> => {
+            const results = await searchUsers(term);
+            return results.filter((opt) => !assignedUserIds.has(opt.value));
+        },
+        [searchUsers, assignedUserIds]
+    );
 
     // Handlers
     const handleAssignMember = async () => {
@@ -85,10 +79,11 @@ export const DepartmentMembersDialog = ({ department, isOpen, onClose }: Departm
         await assignMutation.mutateAsync({
             departmentId: department.id,
             userId: selectedUser,
-            role: 'member',  // Default to member
+            role: 'member',
         });
 
         setSelectedUser('');
+        setSelectedUserOption(null);
     };
 
     const handleRemoveMember = (userId: string) => {
@@ -99,13 +94,9 @@ export const DepartmentMembersDialog = ({ department, isOpen, onClose }: Departm
     const handleClose = () => {
         if (!assignMutation.isPending && !removeMutation.isPending) {
             setSelectedUser('');
+            setSelectedUserOption(null);
             onClose();
         }
-    };
-
-    // Get user details
-    const getUserDetails = (userId: string): User | undefined => {
-        return allUsers.find((u: User) => u.id === userId);
     };
 
     if (!department) return null;
@@ -148,7 +139,7 @@ export const DepartmentMembersDialog = ({ department, isOpen, onClose }: Departm
                         ) : (
                             <div className="space-y-1">
                                 {members.map((membership: DepartmentMembership) => {
-                                    const user = membership.user || getUserDetails(membership.user_id);
+                                    const user = membership.user;
                                     return (
                                         <div
                                             key={membership.user_id}
@@ -190,24 +181,24 @@ export const DepartmentMembersDialog = ({ department, isOpen, onClose }: Departm
                             Add New Member
                         </h4>
                         <div className="flex gap-2">
-                            <Select value={selectedUser} onValueChange={setSelectedUser} disabled={isLoadingUsers}>
-                                <SelectTrigger className="h-8 flex-1 text-sm">
-                                    <SelectValue placeholder={isLoadingUsers ? "Loading users..." : "Select user..."} />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {availableUsers.map((user: User) => (
-                                        <SelectItem key={user.id} value={user.id} className="text-sm">
-                                            <div className="flex flex-col">
-                                                <span className="font-medium">{user.full_name}</span>
-                                                <span className="text-xs text-muted-foreground">{user.email}</span>
-                                            </div>
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                            <div className="flex-1">
+                                <AsyncSelect
+                                    value={selectedUser}
+                                    selectedOption={selectedUserOption}
+                                    onValueChange={(value, option) => {
+                                        setSelectedUser(value);
+                                        setSelectedUserOption(option ?? null);
+                                    }}
+                                    searchFn={filteredSearchUsers}
+                                    placeholder="Search users..."
+                                    searchPlaceholder="Type to search users"
+                                    minQueryLength={0}
+                                    isClearable={false}
+                                />
+                            </div>
                             <Button
                                 onClick={handleAssignMember}
-                                disabled={!selectedUser || assignMutation.isPending || isLoadingUsers}
+                                disabled={!selectedUser || assignMutation.isPending}
                                 size="sm"
                                 className="h-8 px-3 text-sm"
                             >

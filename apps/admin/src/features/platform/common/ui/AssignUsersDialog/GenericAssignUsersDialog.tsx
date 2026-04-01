@@ -7,7 +7,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -15,12 +15,9 @@ import {
   DialogTitle,
   DialogFooter,
   Button,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Badge,
+  AsyncSelect,
+  type SelectOption,
 } from '@synteraiq/design-system';
 import { X, UserCheck } from 'lucide-react';
 import type { User } from '@synteraiq/compliance-iq';
@@ -81,6 +78,8 @@ export interface GenericAssignUsersDialogProps<TRole extends BaseRole> {
   useFetchAssigned: (roleId: string, enabled: boolean) => FetchAssignedResult;
   allUsers: User[];
   isLoadingUsers: boolean;
+  /** Async search function for users — enables server-side search via AsyncSelect. */
+  searchUsers: (term: string) => Promise<SelectOption[]>;
 
   // Mutations
   assignMutation: MutationResult;
@@ -104,6 +103,7 @@ export function GenericAssignUsersDialog<TRole extends BaseRole>({
   useFetchAssigned,
   allUsers,
   isLoadingUsers,
+  searchUsers,
   assignMutation,
   removeMutation,
   buildAssignPayload,
@@ -113,6 +113,7 @@ export function GenericAssignUsersDialog<TRole extends BaseRole>({
   getUserFromItem,
 }: GenericAssignUsersDialogProps<TRole>) {
   const [selectedUser, setSelectedUser] = useState<string>('');
+  const [selectedUserOption, setSelectedUserOption] = useState<SelectOption | null>(null);
 
   const {
     headerSubtitle,
@@ -140,6 +141,7 @@ export function GenericAssignUsersDialog<TRole extends BaseRole>({
   useEffect(() => {
     if (!open) {
       setSelectedUser('');
+      setSelectedUserOption(null);
     }
   }, [open]);
 
@@ -149,10 +151,17 @@ export function GenericAssignUsersDialog<TRole extends BaseRole>({
     !!role && open
   );
 
-  // Get assigned items and filter available users
+  // Get assigned items and filter search results to exclude already-assigned users
   const assignedItems = getAssignedItems(assignedData);
   const assignedUserIds = getAssignedUserIds(assignedItems);
-  const availableUsers = allUsers.filter((user: User) => !assignedUserIds.has(user.id));
+
+  const filteredSearchUsers = useCallback(
+    async (term: string): Promise<SelectOption[]> => {
+      const results = await searchUsers(term);
+      return results.filter((opt) => !assignedUserIds.has(opt.value));
+    },
+    [searchUsers, assignedUserIds]
+  );
 
   // Handlers
   const handleAssign = async () => {
@@ -160,6 +169,7 @@ export function GenericAssignUsersDialog<TRole extends BaseRole>({
 
     await assignMutation.mutateAsync(buildAssignPayload(selectedUser, role));
     setSelectedUser('');
+    setSelectedUserOption(null);
   };
 
   const handleRemove = (item: AssignedItem) => {
@@ -269,32 +279,24 @@ export function GenericAssignUsersDialog<TRole extends BaseRole>({
           <div className="space-y-2 pt-1 border-t">
             <h4 className="text-xs font-medium text-muted-foreground px-0.5">Add New User</h4>
             <div className="flex gap-2">
-              <Select value={selectedUser} onValueChange={setSelectedUser} disabled={isLoadingUsers}>
-                <SelectTrigger className="h-8 flex-1 text-sm">
-                  <SelectValue
-                    placeholder={
-                      isLoadingUsers
-                        ? 'Loading users...'
-                        : availableUsers.length === 0
-                          ? 'All users are assigned'
-                          : 'Select user...'
-                    }
-                  />
-                </SelectTrigger>
-                <SelectContent>
-                  {availableUsers.map((user: User) => (
-                    <SelectItem key={user.id} value={user.id} className="text-sm">
-                      <div className="flex flex-col">
-                        <span className="font-medium">{user.full_name}</span>
-                        <span className="text-xs text-muted-foreground">{user.email}</span>
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <div className="flex-1">
+                <AsyncSelect
+                  value={selectedUser}
+                  selectedOption={selectedUserOption}
+                  onValueChange={(value, option) => {
+                    setSelectedUser(value);
+                    setSelectedUserOption(option ?? null);
+                  }}
+                  searchFn={filteredSearchUsers}
+                  placeholder="Search users..."
+                  searchPlaceholder="Type to search users"
+                  minQueryLength={0}
+                  isClearable={false}
+                />
+              </div>
               <Button
                 onClick={handleAssign}
-                disabled={!selectedUser || assignMutation.isPending || isLoadingUsers || availableUsers.length === 0}
+                disabled={!selectedUser || assignMutation.isPending}
                 size="sm"
                 className="h-8 px-3 text-sm"
               >

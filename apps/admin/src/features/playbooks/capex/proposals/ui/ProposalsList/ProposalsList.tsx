@@ -51,6 +51,9 @@ export function ProposalsList({
   const playbookSlug = params?.playbookSlug as string || 'capex';
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
 
+  // Tracks which row's 3-dot menu is open; ensures only one is open at a time
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+
   // Ensure proposals is always an array
   const safeProposals = Array.isArray(proposals) ? proposals : [];
 
@@ -317,7 +320,10 @@ export function ProposalsList({
           </Button>
         )}
         {/* Three-dot menu */}
-        <DropdownMenu>
+        <DropdownMenu
+          open={openMenuId === proposal.id}
+          onOpenChange={(open) => setOpenMenuId(open ? proposal.id : null)}
+        >
           <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"

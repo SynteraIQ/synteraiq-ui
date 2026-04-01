@@ -16,6 +16,7 @@ import { useFetchRoleMaps } from '../../api/useFetchRoleMaps';
 import { useMutateAssignRole } from '../../api/useMutateAssignRole';
 import { useMutateRemoveRole } from '../../api/useMutateRemoveRole';
 import { useFetchUsers } from '@/src/features/platform/users/api/use-fetch-users';
+import { useSearchUsers } from '@/src/features/platform/users/api/useSearchUsers';
 import type { BusinessRole } from '../../model/types';
 import type { RoleMap } from '../../model/role-map-types';
 import type { User } from '@synteraiq/compliance-iq';
@@ -27,9 +28,10 @@ interface AssignUsersDialogProps {
 }
 
 export const AssignUsersDialog = ({ role, open, onOpenChange }: AssignUsersDialogProps) => {
-  // Fetch all users
+  // Fetch all users (for assigned-list lookup) and provide search function for AsyncSelect
   const { data: usersResponse, isLoading: isLoadingUsers } = useFetchUsers({ page_size: 100 });
   const allUsers = Array.isArray(usersResponse?.items) ? usersResponse.items : [];
+  const { searchUsers } = useSearchUsers();
 
   // Mutations
   const assignMutation = useMutateAssignRole();
@@ -96,6 +98,7 @@ export const AssignUsersDialog = ({ role, open, onOpenChange }: AssignUsersDialo
       useFetchAssigned={useFetchAssigned}
       allUsers={allUsers}
       isLoadingUsers={isLoadingUsers}
+      searchUsers={searchUsers}
       assignMutation={assignMutation}
       removeMutation={removeMutation}
       buildAssignPayload={buildAssignPayload}

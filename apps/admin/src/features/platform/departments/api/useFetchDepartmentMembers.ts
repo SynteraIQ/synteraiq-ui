@@ -1,6 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 
+interface MemberUser {
+    id: string;
+    email?: string;
+    full_name?: string;
+}
+
 interface DepartmentMembership {
     department_id: string;
     user_id: string;
@@ -12,6 +18,7 @@ interface DepartmentMembership {
     created_by?: string;
     updated_by?: string;
     attributes: Record<string, any>;
+    user?: MemberUser;
 }
 
 interface DepartmentMembersResponse {
@@ -25,7 +32,7 @@ export const useFetchDepartmentMembers = (departmentId: string, enabled: boolean
         queryKey: ['department-members', departmentId],
         queryFn: async () => {
             const response = await fetchClient(
-                `/core/department-memberships/departments/${departmentId}/members`
+                `/core/department-memberships/departments/${departmentId}/members?include_user_details=true`
             );
             if (!response.ok) {
                 throw new Error('Failed to fetch department members');

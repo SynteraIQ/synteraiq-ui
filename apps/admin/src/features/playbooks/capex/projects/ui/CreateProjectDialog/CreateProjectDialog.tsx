@@ -579,6 +579,7 @@ export const CreateProjectDialog = ({
                         setProjectCost(n);
                       }
                     }}
+                    disabled={budgetType === 'unbudgeted'}
                     className="h-9 text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:m-0"
                     min={0}
                     max={MAX_LAKHS}

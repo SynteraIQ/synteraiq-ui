@@ -12,7 +12,8 @@ import { useRef, useState, useMemo } from 'react';
 import { toast } from 'sonner';
 import { AopDetailsSidebar } from '../sidebars/AopDetailsSidebar';
 import { AopInsightsSidebar } from '../sidebars/AopInsightsSidebar';
-// Removed: exportWithPermissions, PERMISSIONS - READ is public to all authenticated users
+import { exportWithPermissions } from '@/src/features/platform/compliance/hoc/export-with-permissions';
+import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
 import { useCurrencyUnit, useCurrencySymbol } from '@/src/features/platform/account/hooks/useAccountSettings';
 
@@ -449,6 +450,10 @@ export const AopListViewComponent = () => {
   );
 };
 
-// No permission protection on the view itself - READ is public to all authenticated users
-// UPLOAD permission is checked for the upload actions within the component
-export const AopListView = AopListViewComponent;
+export const AopListView = exportWithPermissions(AopListViewComponent, [
+  PERMISSIONS.CAPEX_PROJECT.CREATE,
+  PERMISSIONS.CAPEX_PROJECT.UPLOAD,
+  PERMISSIONS.CAPEX_PROJECT.ADMIN,
+  PERMISSIONS.ACCOUNT.ADMIN,
+  PERMISSIONS.SYSTEM.ADMIN,
+]);

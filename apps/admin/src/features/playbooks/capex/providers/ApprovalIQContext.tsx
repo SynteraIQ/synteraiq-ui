@@ -9,6 +9,7 @@ import React, { createContext, useContext, useEffect, useCallback, useMemo } fro
 import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext';
 import { usePagination } from '@/src/features/platform/common/hooks/usePagination';
 import { useSearchWithDebounce } from '@/src/features/platform/common/hooks/useSearchWithDebounce';
+import { useAccessibleDepartments } from '@/src/features/platform/auth/hooks/useAccessibleDepartments';
 import { useParams } from 'next/navigation';
 
 interface ApprovalIQContextType {
@@ -39,6 +40,12 @@ interface ApprovalIQProviderProps {
 export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   const { updateActiveView, viewProps } = useIqPanel();
   const params = useParams();
+  const { departmentIds, isAdmin, isLoading: deptLoading } = useAccessibleDepartments();
+
+  const deptParam = useMemo(() => {
+    if (deptLoading || isAdmin || departmentIds.length !== 1) return undefined;
+    return departmentIds[0];
+  }, [deptLoading, isAdmin, departmentIds]);
 
   // Use common pagination hook
   const pagination = usePagination({ initialPageSize: 10 });
@@ -54,6 +61,7 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     page_size: pagination.pageSize,
     search: search.debouncedSearchQuery,
     my_approvals: true,
+    department_id: deptParam,
   });
   const { executeApprovalAction, isExecuting } = useExecuteApprovalAction();
 

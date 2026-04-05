@@ -7,6 +7,7 @@ import { AopProject } from '@/src/features/playbooks/capex/projects/model/types'
 import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext';
 import { usePagination } from '@/src/features/platform/common/hooks/usePagination';
 import { useSearchWithDebounce } from '@/src/features/platform/common/hooks/useSearchWithDebounce';
+import { useAccessibleDepartments } from '@/src/features/platform/auth/hooks/useAccessibleDepartments';
 import { useIqPanel } from '@synteraiq/design-system';
 
 interface ProjectIQContextType {
@@ -46,6 +47,14 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
 
     const { setIsSidebarOpen } = useIqPanel();
+    const { departmentIds, isAdmin, isLoading: deptLoading } = useAccessibleDepartments();
+
+    // Single-dept users: pass department_id as defense-in-depth (backend also auto-scopes).
+    // Multi-dept / admin: omit so the backend's resolve_department_access handles it.
+    const deptParam = useMemo(() => {
+        if (deptLoading || isAdmin || departmentIds.length !== 1) return undefined;
+        return departmentIds[0];
+    }, [deptLoading, isAdmin, departmentIds]);
 
     // Use common pagination hook (aligned with backend default of 20)
     const pagination = usePagination({ initialPageSize: 20 });
@@ -68,6 +77,7 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         search: search.debouncedSearchQuery,
         sort_by: sortBy,
         sort_order: sortOrder,
+        department_id: deptParam,
     });
 
     // Ensure projects is always an array - memoize to prevent infinite loops

@@ -3,6 +3,7 @@
 import { CAPEX_DRAFT_WORKFLOW_DATA } from '@/app/demo/workflow/workflow-config';
 import { CAPEX_WORKFLOW_SCHEMA_CONFIG } from '@/src/features/platform/workflow-builder/config/workflow-schemas';
 import { exportWithPermissions } from '@/src/features/platform/compliance/hoc/export-with-permissions';
+import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
 import {
     useMutateSubmitWorkflow,
     useMutateUpdateWorkflow
@@ -37,6 +38,7 @@ export const CapexWorkflowViewComponent = () => {
     const params = useParams();
     const slug = params?.slug as string;
     const searchParams = useSearchParams();
+    const { hasPermissions } = usePermissions();
     const workflowId = searchParams.get('workflow_run_id') ?? undefined;
     const highlightStep = searchParams.get('step_id') ?? undefined;
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
@@ -354,7 +356,9 @@ export const CapexWorkflowViewComponent = () => {
                         slug: 'capex',
                         color: colors.hex
                     }}
-                    tabs={CAPEX_SUBMENU_TABS_V2}
+                    tabs={CAPEX_SUBMENU_TABS_V2.filter(tab =>
+                        !tab.requiredPermissions || tab.requiredPermissions.length === 0 || hasPermissions(tab.requiredPermissions)
+                    )}
                     baseHref={prefix + '/finance/capex'}
                     currentPath={pathname}
                     queryParams={searchParams}

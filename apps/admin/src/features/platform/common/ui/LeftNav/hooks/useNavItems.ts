@@ -3,7 +3,7 @@ import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import type { Playbook } from '@/src/features/platform/playbooks/model/playbook';
 import { useWorkspaceTerminology } from '@/src/features/platform/workspace/hooks/useWorkspaceTerminology';
 import { useFeatureFlags } from '@/src/features/platform/common/config/feature-flags';
-import type { NavSection } from '../types';
+import type { BaseNavItem, NavSection } from '../types';
 
 interface UseNavItemsParams {
   slug: string;
@@ -59,7 +59,7 @@ export function useNavItems({
   const overviewHref = hasCapexPlaybook ? `/${slug}/playbooks/capex/projects` : `/${slug}`;
 
   const accountSections = useMemo((): NavSection[] => {
-    const allItems = [
+    const allItems: { section: string; heading?: string; items: BaseNavItem[] }[] = [
       // Core section (no heading) - Overview first, then Insights when enabled
       {
         section: 'core',
@@ -105,7 +105,7 @@ export function useNavItems({
           }] : []),
         ],
       },
-      // Organization section
+      // Organization section (gated by resource ADMIN permissions; READ is public to all users)
       {
         section: 'organization',
         heading: 'ORGANIZATION',
@@ -115,28 +115,32 @@ export function useNavItems({
             moduleId: 'users',
             label: 'Users',
             href: `/${slug}/users`,
+            permission: PERMISSIONS.USER.ADMIN,
           },
           ...(featureFlags.showWorkspaces ? [{
             key: 'workspaces',
             moduleId: 'business-units',
             label: workspacePlural,
             href: `/${slug}/workspaces`,
+            permission: PERMISSIONS.WORKSPACE.ADMIN,
           }] : []),
           {
             key: 'departments',
             moduleId: 'departments',
             label: 'Departments',
             href: `/${slug}/departments`,
+            permission: PERMISSIONS.DEPARTMENT.ADMIN,
           },
           {
             key: 'business-roles',
             moduleId: 'business-roles',
             label: 'Business Roles',
             href: `/${slug}/business-roles`,
+            permission: PERMISSIONS.BUSINESS_ROLE.CREATE,
           },
         ],
       },
-      // Governance section
+      // Governance section (gated by resource ADMIN permissions; READ is public to all users)
       {
         section: 'governance',
         heading: 'GOVERNANCE',
@@ -146,24 +150,28 @@ export function useNavItems({
             moduleId: 'platform-roles',
             label: 'Platform Roles',
             href: `/${slug}/roles`,
+            permission: PERMISSIONS.ROLE.ADMIN,
           },
           {
             key: 'audit',
             moduleId: 'audit',
             label: 'Audit',
             href: `/${slug}/audit`,
+            permission: PERMISSIONS.AUDIT.ADMIN,
           },
           {
             key: 'version-history',
             moduleId: 'version-history',
             label: 'Version History',
             href: `/${slug}/version-history`,
+            permission: PERMISSIONS.AUDIT.ADMIN,
           },
           {
             key: 'manage-assistants',
             moduleId: 'manage-assistants',
             label: 'Manage Assistants',
             href: `/${slug}/playbooks`,
+            permission: PERMISSIONS.PLAYBOOK.ADMIN,
           },
         ],
       },
@@ -199,11 +207,18 @@ export function useNavItems({
         : []),
     ];
 
-    // Show all sections - READ permissions are public to all authenticated users
-    // Action permissions (CREATE/UPDATE/DELETE) are checked within each view
+    // Filter nav items by permission — items without a `permission` field are visible to all.
+    // Account admins and system admins bypass item-level checks (system.admin is already
+    // handled as a wildcard inside hasRequiredPermissions).
+    // Sections with zero visible items are auto-hidden.
+    const isAccountAdmin = hasPermissions(PERMISSIONS.ACCOUNT.ADMIN);
     return allItems.map(section => ({
       heading: section.heading,
-      items: section.items
+      items: section.items.filter(item => {
+        if (!item.permission) return true;
+        if (isAccountAdmin) return true;
+        return hasPermissions(item.permission);
+      }),
     })).filter(section => section.items.length > 0);
   }, [slug, hasPermissions, workspacePlural, featureFlags, overviewHref]);
 

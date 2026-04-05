@@ -3,7 +3,7 @@ import { Proposal } from '@/src/features/playbooks/capex/proposals/model/types';
 import { ProposalsList } from '@/src/features/playbooks/capex/proposals/ui/ProposalsList/ProposalsList';
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
 import { useProposalIQ } from '@/src/features/playbooks/capex/providers/ProposalIQContext';
-// Removed: PERMISSIONS - not needed for view-only access
+import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { Button, useIqPanel } from '@synteraiq/design-system';
 import { PlaybookIQPanelView } from '../../components/PlaybookIQPanelView';
 import { Plus } from 'lucide-react';
@@ -11,7 +11,7 @@ import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { ProposalDetailsSidebar } from '../sidebars/ProposalDetailsSidebar';
 import { ProposalInsightsSidebar } from '../sidebars/ProposalInsightsSidebar';
 import { ProposalWorkflowSidebar } from '../sidebars/ProposalWorkflowSidebar';
-// Removed: exportWithPermissions - READ is public to all authenticated users
+import { exportWithPermissions } from '@/src/features/platform/compliance/hoc/export-with-permissions';
 import { useMemo } from 'react';
 
 export const ProposalsListViewComponent = () => {
@@ -119,6 +119,10 @@ export const ProposalsListViewComponent = () => {
     );
 }
 
-// No permission protection on the view itself - READ is public to all authenticated users
-// CREATE permission is checked in CreateProposalView, UPDATE in EditProposalView
-export const ProposalsListView = ProposalsListViewComponent;
+export const ProposalsListView = exportWithPermissions(ProposalsListViewComponent, [
+  PERMISSIONS.CAPEX_PROPOSAL.READ,
+  PERMISSIONS.CAPEX_PROPOSAL.CREATE,
+  PERMISSIONS.CAPEX_APPROVAL.APPROVE,
+  PERMISSIONS.ACCOUNT.ADMIN,
+  PERMISSIONS.SYSTEM.ADMIN,
+]);

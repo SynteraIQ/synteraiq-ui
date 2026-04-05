@@ -7,6 +7,7 @@ import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext'
 import { usePagination } from '@/src/features/platform/common/hooks/usePagination';
 import { useSearchWithDebounce } from '@/src/features/platform/common/hooks/useSearchWithDebounce';
 import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
+import { useAccessibleDepartments } from '@/src/features/platform/auth/hooks/useAccessibleDepartments';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useIqPanel } from '@synteraiq/design-system';
 
@@ -48,6 +49,13 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   const playbookSlug = (params?.playbookSlug as string) || 'capex';
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
 
+  const { departmentIds, isAdmin, isLoading: deptLoading } = useAccessibleDepartments();
+
+  const deptParam = useMemo(() => {
+    if (deptLoading || isAdmin || departmentIds.length !== 1) return undefined;
+    return departmentIds[0];
+  }, [deptLoading, isAdmin, departmentIds]);
+
   // Get initial search from URL query params (e.g., ?search=ASO-2026-001)
   const initialSearch = searchParams?.get('search') || '';
   // Get proposalId from URL for auto-selection (e.g., ?proposalId=uuid)
@@ -84,7 +92,8 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     page: pagination.currentPage,
     page_size: pagination.pageSize,
     search_term: search.debouncedSearchQuery,
-    aop_project_id: urlProjectId || undefined, // Filter by linked project from URL
+    aop_project_id: urlProjectId || undefined,
+    department_id: deptParam,
     pauseRefresh: isShowingChat,
   });
 

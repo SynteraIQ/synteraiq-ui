@@ -9,6 +9,7 @@
  */
 
 import type { PlaybookSubNavTab } from '@synteraiq/design-system';
+import { PERMISSIONS } from '@synteraiq/compliance-iq';
 
 /**
  * CapExIQ Submenu Tabs (V2)
@@ -32,30 +33,54 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
     id: 'aop',
     label: 'AOP',
     route: '/aop',
-    type: 'link'
-    // READ permissions removed - all authenticated users can view
+    type: 'link',
+    requiredPermissions: [
+      PERMISSIONS.CAPEX_PROJECT.CREATE,
+      PERMISSIONS.CAPEX_PROJECT.UPLOAD,
+      PERMISSIONS.CAPEX_PROJECT.ADMIN,
+      PERMISSIONS.ACCOUNT.ADMIN,
+      PERMISSIONS.SYSTEM.ADMIN,
+    ],
   },
   {
     id: 'projects',
     label: 'Projects',
     route: '/projects',
-    type: 'link'
-    // READ permissions removed - all authenticated users can view
+    type: 'link',
+    requiredPermissions: [
+      PERMISSIONS.CAPEX_PROJECT.READ,
+      PERMISSIONS.CAPEX_PROJECT.CREATE,
+      PERMISSIONS.CAPEX_PROJECT.ADMIN,
+      PERMISSIONS.ACCOUNT.ADMIN,
+      PERMISSIONS.SYSTEM.ADMIN,
+    ],
   },
   {
     id: 'approval-chains',
     label: 'Approval Chains',
     route: '/approval-matrices',
-    type: 'link'
-    // READ permissions removed - all authenticated users can view
+    type: 'link',
+    requiredPermissions: [
+      PERMISSIONS.CAPEX_PROJECT.CREATE,
+      PERMISSIONS.CAPEX_PROJECT.UPLOAD,
+      PERMISSIONS.CAPEX_PROJECT.ADMIN,
+      PERMISSIONS.ACCOUNT.ADMIN,
+      PERMISSIONS.SYSTEM.ADMIN,
+    ],
   },
   // Workflow
   {
     id: 'proposals',
     label: 'Proposals',
     route: '/proposals',
-    type: 'link'
-    // READ permissions removed - all authenticated users can view
+    type: 'link',
+    requiredPermissions: [
+      PERMISSIONS.CAPEX_PROPOSAL.READ,
+      PERMISSIONS.CAPEX_PROPOSAL.CREATE,
+      PERMISSIONS.CAPEX_APPROVAL.APPROVE,
+      PERMISSIONS.ACCOUNT.ADMIN,
+      PERMISSIONS.SYSTEM.ADMIN,
+    ],
   },
   {
     id: 'approvals',

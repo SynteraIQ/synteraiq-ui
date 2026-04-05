@@ -325,7 +325,4 @@ export const ApprovalMatricesIQViewComponent = () => {
   );
 };
 
-// No permission protection on the view itself - READ is public to all authenticated users
-// Only CREATE/UPDATE/DELETE actions require permissions (checked within the component)
 export const ApprovalMatricesIQView = ApprovalMatricesIQViewComponent;
-

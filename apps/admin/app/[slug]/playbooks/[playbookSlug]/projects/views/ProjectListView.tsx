@@ -7,7 +7,7 @@ import { ProjectsSpreadsheetView } from '@/src/features/playbooks/capex/projects
 import { ProjectPortfolioSummaryStrip } from '@/src/features/playbooks/capex/projects/ui/ProjectPortfolioSummaryStrip';
 import { CreateProjectDialog } from '@/src/features/playbooks/capex/projects/ui';
 import { useProjectIQ } from '@/src/features/playbooks/capex/providers/ProjectIQContext';
-import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
+import { useFetchAOPProjectMetadata } from '@/src/features/playbooks/capex/projects/api/useFetchAOPProjectMetadata';
 import { ProjectDetailsTabWrapper } from '../sidebars/ProjectDetailsTabWrapper';
 import { ProjectInsightsSidebar } from '../sidebars/ProjectInsightsSidebar';
 import { Button, SearchBar, Select } from '@synteraiq/design-system';
@@ -17,8 +17,6 @@ import { env } from '@/src/features/platform/common/config/env';
 import { getAuthHeaders } from '@/src/features/platform/common/utils/api-client';
 import { toast } from 'sonner';
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
-// Removed: exportWithPermissions, PERMISSIONS - READ is public to all authenticated users
-
 type ViewMode = 'list' | 'spreadsheet';
 
 export const ProjectListViewComponent = () => {
@@ -32,16 +30,16 @@ export const ProjectListViewComponent = () => {
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
     const { hasPermissions } = usePermissions();
 
-    // Get fiscal year from playbook (single source of truth)
-    const { playbook } = usePlaybookFromRoute();
-    const currentFiscalYear = playbook?.current_fiscal_year;
-    const fiscalYears = playbook?.fiscal_years ?? [];
+    // Fiscal years from AOP metadata (data-driven: distinct years from aop_project_years table)
+    const { data: aopMetadata } = useFetchAOPProjectMetadata({ playbookSlug, workspaceSlug });
+    const currentFiscalYear = aopMetadata?.current_fiscal_year;
+    const fiscalYears = aopMetadata?.fiscal_years ?? [];
     const [highlightFiscalYear, setHighlightFiscalYear] = useState<number | null>(null);
     useEffect(() => {
-      if (playbook?.current_fiscal_year != null) {
-        setHighlightFiscalYear((prev) => prev ?? playbook.current_fiscal_year!);
+      if (currentFiscalYear != null) {
+        setHighlightFiscalYear((prev) => prev ?? currentFiscalYear);
       }
-    }, [playbook?.current_fiscal_year]);
+    }, [currentFiscalYear]);
     const fyForColumns = highlightFiscalYear ?? currentFiscalYear ?? new Date().getFullYear();
 
     const {
@@ -298,6 +296,7 @@ export const ProjectListViewComponent = () => {
     );
 }
 
-// No permission protection on the view itself - READ is public to all authenticated users
-// CREATE/UPDATE/DELETE permissions are checked for action buttons within the component
+// Tab-level filtering in PlaybookIQPanelView hides this tab from unauthorized users.
+// Backend department scoping ensures users only see their own data.
+// No view-level exportWithPermissions — it would block the Overview landing page.
 export const ProjectListView = ProjectListViewComponent;

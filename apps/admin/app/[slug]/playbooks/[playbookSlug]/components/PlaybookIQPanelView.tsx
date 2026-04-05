@@ -5,6 +5,7 @@ import type { SidebarWidthPreset } from '@synteraiq/design-system';
 import { useRouter, useParams, usePathname } from 'next/navigation';
 import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
 import { getPlaybookSubMenuTabsV2 } from '@/src/features/platform/playbooks/config/playbook-navigation-v2';
+import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
 import type { IQPanelSidebarTab } from '@synteraiq/design-system';
 
 interface PlaybookIQPanelViewProps {
@@ -33,6 +34,7 @@ export const PlaybookIQPanelView = ({ children, ...panelProps }: PlaybookIQPanel
   const slug = params?.slug as string;
 
   const { isShowingChat } = useIqPanel();
+  const { hasPermissions } = usePermissions();
 
   const { playbook, playbookSlug } = usePlaybookFromRoute();
 
@@ -47,9 +49,11 @@ export const PlaybookIQPanelView = ({ children, ...panelProps }: PlaybookIQPanel
 
   const colors = getPlaybookColors(playbook.code.toLowerCase());
 
-  // Show all tabs - READ permissions are public to all authenticated users
-  // Action permissions (CREATE/UPDATE/DELETE) are checked within each view
-  const tabs = getPlaybookSubMenuTabsV2(playbook.code.toLowerCase());
+  // Filter tabs by requiredPermissions — tabs without the field are visible to all.
+  const allTabs = getPlaybookSubMenuTabsV2(playbook.code.toLowerCase());
+  const tabs = allTabs.filter(tab =>
+    !tab.requiredPermissions || tab.requiredPermissions.length === 0 || hasPermissions(tab.requiredPermissions)
+  );
 
   const playbookCodeUpper = playbook.code.toUpperCase();
   const isKnowledgePlaybook =

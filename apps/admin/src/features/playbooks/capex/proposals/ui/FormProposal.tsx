@@ -521,9 +521,20 @@ export const FormProposal = ({
         }
     }, [isEditMode, existingProposal, isLoadingProposal, proposalIdToEdit, reset, setValue, aopProjects.length]);
 
-    // Reset initialization only when proposal ID actually changes (so Edit -> Cancel -> Edit re-inits)
-    const prevProposalIdRef = useRef<string | undefined>(undefined);
+    // Reset initialization only when proposal ID actually changes (so Edit -> Cancel -> Edit re-inits).
+    // Use `null` as sentinel so we can distinguish "never set" from "set to undefined" (create mode).
+    const prevProposalIdRef = useRef<string | undefined | null>(null);
     useEffect(() => {
+        if (prevProposalIdRef.current === null) {
+            // First run after mount — just record the initial proposalId without resetting.
+            // Resetting here races with the init effect above when React Query returns
+            // cached data synchronously: both effects fire in one commit, init sets
+            // isFormInitialized(true), then this effect overwrites it with false,
+            // and neither re-runs because deps are unchanged — locking the form on
+            // "Initializing form..." permanently.
+            prevProposalIdRef.current = proposalIdToEdit;
+            return;
+        }
         if (prevProposalIdRef.current !== proposalIdToEdit) {
             prevProposalIdRef.current = proposalIdToEdit;
             initializedProposalIdRef.current = null;

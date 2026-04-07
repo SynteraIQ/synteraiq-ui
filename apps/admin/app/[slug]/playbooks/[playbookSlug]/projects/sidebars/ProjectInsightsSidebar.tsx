@@ -1,132 +1,147 @@
 'use client';
 
-import {
-  Card,
-  Badge,
-  MetricCard,
-  cn,
-  linearTokens,
-  Loading,
-} from '@synteraiq/design-system';
-import {
-  AlertCircle,
-  Building2,
-  BarChart3,
-  Activity,
-  IndianRupee,
-  CheckCircle,
-  Clock,
-  Pause,
-  TrendingUp,
-} from 'lucide-react';
-import { useParams } from 'next/navigation';
-import { useFetchProjectInsights } from '@/src/features/playbooks/capex/projects/api/useFetchProjectInsights';
-import { formatInrCrL } from '@/src/features/playbooks/capex/projects/utils/inrCrLFormat';
+import { linearTokens } from '@synteraiq/design-system';
+import { Activity, BarChart3, Building2, Loader2, PieChart } from 'lucide-react';
+import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
+import { useCapexPortfolioInsights } from '@/src/features/playbooks/capex/projects/hooks/useCapexPortfolioInsights';
 
 export function ProjectInsightsSidebar() {
-  const params = useParams();
-  const playbookSlug = (params?.playbookSlug as string) || 'capex';
-  const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+  const { playbook } = usePlaybookFromRoute();
+  const highlightFy = playbook?.current_fiscal_year ?? null;
+  const {
+    projectPortfolioAllYears: allYears,
+    projectPortfolioFy: fy,
+    isLoadingProjectPortfolio,
+    currentYear,
+  } = useCapexPortfolioInsights(highlightFy);
 
-  // Fetch insights from backend API
-  const { data: insights, isLoading, error } = useFetchProjectInsights({
-    playbookSlug,
-    workspaceSlug
-  });
-
-  if (isLoading) {
-    return (
-      <div className={linearTokens.sidebar.container}>
-        <div className="flex items-center justify-center h-full">
-          <Loading size="sm" />
-        </div>
-      </div>
-    );
-  }
-
-  if (error || !insights) {
-    return (
-      <div className={linearTokens.sidebar.container}>
-        <div className="flex flex-col items-center justify-center h-full text-center">
-          <AlertCircle className="h-8 w-8 text-muted-foreground/40 mb-2" />
-          <p className="text-sm text-muted-foreground">Failed to load insights</p>
-        </div>
-      </div>
-    );
-  }
-
-  // Extract top departments (already sorted by backend)
-  const topDepartments = insights.department_budgets.slice(0, 5);
+  const data = fy ?? allYears;
+  const statusRows = data?.status_breakdown ?? [];
+  const deptRows = data?.department_budgets ?? [];
 
   return (
     <div className={linearTokens.sidebar.container}>
-      {/* Budget Overview */}
-      <div className={linearTokens.sidebar.metricCard.base}>
-        <div className={linearTokens.sidebar.metricCard.header}>
-          <span className={linearTokens.sidebar.metricCard.label}>Total Budget</span>
-          <IndianRupee className={linearTokens.sidebar.metricCard.icon} />
+      <div className="space-y-1 mb-3">
+        <div className="flex items-center gap-2">
+          <BarChart3 className="h-4 w-4 text-muted-foreground" />
+          <span className="text-sm font-medium text-foreground">Portfolio insights</span>
         </div>
-        <p className={linearTokens.sidebar.metricCard.value}>
-          {formatInrCrL(insights.total_budget)}
-        </p>
-        <p className={linearTokens.sidebar.metricCard.subtext}>
-          {insights.total_projects} {insights.total_projects === 1 ? 'project' : 'projects'}
+        <p className="text-[11px] text-muted-foreground">
+          {currentYear != null
+            ? `Aggregates for FY ${currentYear} (and all-years totals where noted)`
+            : 'AOP project aggregates for your access scope'}
         </p>
       </div>
 
-      {/* Project Status Breakdown */}
-      {insights.status_breakdown.length > 0 && (
-        <div className="space-y-2">
-          <h3 className={linearTokens.sidebar.section.header}>By Status</h3>
-          <div className="grid grid-cols-2 gap-2">
-            {insights.status_breakdown.slice(0, 4).map((status) => (
-              <div key={status.status} className={linearTokens.sidebar.metricCard.base}>
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-[10px] text-muted-foreground uppercase tracking-wide">
-                    {status.status_label}
-                  </span>
-                </div>
-                <p className="text-xl font-semibold text-foreground">{status.count}</p>
-                <p className="text-[10px] text-muted-foreground mt-0.5">
-                  {formatInrCrL(status.budget)}
-                </p>
-              </div>
-            ))}
-          </div>
+      {isLoadingProjectPortfolio ? (
+        <div className="flex items-center gap-2 text-xs text-muted-foreground py-8 justify-center">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          Loading insights…
         </div>
-      )}
-
-      <div className={linearTokens.sidebar.section.divider} />
-
-      {/* Top Departments */}
-      <div>
-        <h3 className={linearTokens.sidebar.section.header}>Top Departments</h3>
-        <div className="space-y-1.5">
-          {topDepartments.length > 0 ? topDepartments.map((dept) => (
-            <div
-              key={dept.department_name}
-              className="flex items-center justify-between p-2 rounded hover:bg-muted/50 transition-colors"
-            >
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-foreground truncate">
-                  {dept.department_name}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {dept.project_count} {dept.project_count === 1 ? 'project' : 'projects'}
-                </p>
+      ) : !data ? (
+        <p className="text-xs text-muted-foreground py-6 text-center">No insights data.</p>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 gap-2">
+            <div className={linearTokens.sidebar.metricCard.base}>
+              <div className="flex items-center justify-between mb-1">
+                <span className={linearTokens.sidebar.metricCard.label}>Projects</span>
+                <PieChart className={linearTokens.sidebar.metricCard.icon} />
               </div>
-              <span className="text-sm font-semibold text-foreground ml-2">
-                {formatInrCrL(dept.budget)}
-              </span>
+              <p className={linearTokens.sidebar.metricCard.value}>{data.total_projects}</p>
             </div>
-          )) : (
-            <div className={linearTokens.state.empty.container}>
-              <Building2 className={linearTokens.state.empty.icon} />
-              <p className={linearTokens.state.empty.description}>No departments found</p>
+            <div className={linearTokens.sidebar.metricCard.base}>
+              <div className="flex items-center justify-between mb-1">
+                <span className={linearTokens.sidebar.metricCard.label}>Budget</span>
+                <Activity className={linearTokens.sidebar.metricCard.icon} />
+              </div>
+              <p className={`${linearTokens.sidebar.metricCard.value} text-sm`}>
+                {data.total_budget_display}
+              </p>
+            </div>
+            <div className={linearTokens.sidebar.metricCard.base}>
+              <span className={linearTokens.sidebar.metricCard.label}>Actuals</span>
+              <p className="text-sm font-semibold text-foreground mt-1">
+                {data.total_actuals_display}
+              </p>
+            </div>
+            <div className={linearTokens.sidebar.metricCard.base}>
+              <span className={linearTokens.sidebar.metricCard.label}>Available</span>
+              <p className="text-sm font-semibold text-foreground mt-1">
+                {data.total_available_display}
+              </p>
+            </div>
+          </div>
+
+          <div className={linearTokens.sidebar.section.divider} />
+
+          {statusRows.length > 0 && (
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <PieChart className="h-3.5 w-3.5 text-muted-foreground" />
+                <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+                  By status
+                </span>
+              </div>
+              <div className="space-y-1.5">
+                {statusRows.map((row, idx) => (
+                  <div
+                    key={row.status || idx}
+                    className="flex items-center justify-between text-xs border border-border/50 rounded-md px-2 py-1.5"
+                  >
+                    <span className="text-foreground truncate pr-2">
+                      {row.status_label || row.status}
+                    </span>
+                    <span className="text-muted-foreground tabular-nums">{row.count}</span>
+                    <span className="text-foreground tabular-nums shrink-0">
+                      {row.budget_display}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
-        </div>
-      </div>
+
+          {statusRows.length > 0 && deptRows.length > 0 && (
+            <div className={linearTokens.sidebar.section.divider} />
+          )}
+
+          {deptRows.length > 0 && (
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
+                <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+                  By department
+                </span>
+              </div>
+              <div className="space-y-1.5 max-h-[220px] overflow-y-auto pr-0.5">
+                {deptRows.map((row, idx) => (
+                  <div
+                    key={row.department_name || idx}
+                    className="border border-border/50 rounded-md px-2 py-1.5 text-xs space-y-0.5"
+                  >
+                    <div className="font-medium text-foreground truncate">{row.department_name}</div>
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>{row.project_count} projects</span>
+                      <span>{row.budget_display}</span>
+                    </div>
+                    <div className="flex justify-between text-[10px] text-muted-foreground">
+                      <span>Actuals {row.actuals_display}</span>
+                      <span>Bal. {row.balance_display}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {statusRows.length === 0 && deptRows.length === 0 && (
+            <p className="text-xs text-muted-foreground text-center py-4">
+              No status or department breakdown for this scope.
+            </p>
+          )}
+        </>
+      )}
     </div>
   );
 }

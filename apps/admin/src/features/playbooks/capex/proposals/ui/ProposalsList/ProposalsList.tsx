@@ -13,6 +13,7 @@ import { downloadProposalAttachments } from '@/src/features/playbooks/capex/prop
 import { useProposalIQ } from '@/src/features/playbooks/capex/providers/ProposalIQContext';
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
+import { useAccessibleDepartments } from '@/src/features/platform/auth/hooks/useAccessibleDepartments';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 
 interface ProposalsListProps {
@@ -44,6 +45,7 @@ export function ProposalsList({
   const deleteMutation = useMutateDeleteProposal();
   const { hasPermissions } = usePermissions();
   const { isLoadingInitialAuth } = useAuth();
+  const { hasNoDepartmentAccess } = useAccessibleDepartments();
   const canUpdateProposal = hasPermissions(PERMISSIONS.CAPEX_PROPOSAL.UPDATE);
 
   // Extract route params
@@ -379,6 +381,12 @@ export function ProposalsList({
         <EmptyState
           type="no-proposals"
           action={additionalActions}
+          title={hasNoDepartmentAccess ? 'No department access' : undefined}
+          description={
+            hasNoDepartmentAccess
+              ? 'You are not assigned to a department. Contact an administrator to be added to a department to see proposals here.'
+              : undefined
+          }
         />
       ) : (
         <LinearTable

@@ -12,6 +12,7 @@ import { When, linearTokens, LinearTable, LinearTableColumn, SearchBar, Category
 import { Check, X, Pause, Info, Paperclip } from 'lucide-react';
 import { downloadProposalAttachments } from '@/src/features/playbooks/capex/proposals/utils/proposal-download-utils';
 import { useSearchParams, useParams } from 'next/navigation';
+import { useAccessibleDepartments } from '@/src/features/platform/auth/hooks/useAccessibleDepartments';
 import React, { useState, useMemo, useCallback } from 'react';
 interface ApprovalsListProps {
   approvals?: Approval[];
@@ -50,6 +51,7 @@ export function ApprovalsList({
   const params = useParams();
   const searchParams = useSearchParams();
   const { WithPermissions, hasPermissions } = usePermissions();
+  const { hasNoDepartmentAccess } = useAccessibleDepartments();
 
   // Extract route params
   const playbookSlug = params?.playbookSlug as string;
@@ -203,8 +205,12 @@ export function ApprovalsList({
           </div>
           <EmptyState
             type="no-approvals"
-            title="No approvals yet"
-            description="Approvals will appear here when proposals are submitted"
+            title={hasNoDepartmentAccess ? 'No department access' : 'No approvals yet'}
+            description={
+              hasNoDepartmentAccess
+                ? 'You are not assigned to a department. Contact an administrator to be added to a department to see approvals here.'
+                : 'Approvals will appear here when proposals are submitted'
+            }
           />
         </div>
       ) : (

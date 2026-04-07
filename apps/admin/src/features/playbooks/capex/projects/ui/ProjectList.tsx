@@ -9,6 +9,7 @@ import { UpdateProjectDialog } from './UpdateProjectDialog/UpdateProjectDialog';
 import { useProjectIQ } from '@/src/features/playbooks/capex/providers/ProjectIQContext';
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
+import { useAccessibleDepartments } from '@/src/features/platform/auth/hooks/useAccessibleDepartments';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { formatInrCrL } from '@/src/features/playbooks/capex/projects/utils/inrCrLFormat';
 
@@ -96,6 +97,7 @@ export function ProjectList({
   const safeProjects = Array.isArray(project) ? project : [];
   const router = useRouter();
   const params = useParams();
+  const { hasNoDepartmentAccess } = useAccessibleDepartments();
   const slug = (params?.slug as string) ?? '';
   const playbookSlug = playbookSlugProp ?? (params?.playbookSlug as string) ?? 'capex';
   const workspaceSlug =
@@ -432,10 +434,12 @@ export function ProjectList({
           <div className="text-center">
             <FolderOpen className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
             <h3 className={`${linearTokens.text.body.primary} mb-2`}>
-              No projects yet
+              {hasNoDepartmentAccess ? 'No department access' : 'No projects yet'}
             </h3>
             <p className={linearTokens.text.body.secondary}>
-              Upload your first AOP to get started
+              {hasNoDepartmentAccess
+                ? 'You are not assigned to a department. Contact an administrator to be added to a department to see projects here.'
+                : 'Upload your first AOP to get started'}
             </p>
           </div>
         </div>

@@ -47,13 +47,6 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
     label: 'Projects',
     route: '/projects',
     type: 'link',
-    requiredPermissions: [
-      PERMISSIONS.CAPEX_PROJECT.READ,
-      PERMISSIONS.CAPEX_PROJECT.CREATE,
-      PERMISSIONS.CAPEX_PROJECT.ADMIN,
-      PERMISSIONS.ACCOUNT.ADMIN,
-      PERMISSIONS.SYSTEM.ADMIN,
-    ],
   },
   {
     id: 'approval-chains',
@@ -74,13 +67,6 @@ export const CAPEX_SUBMENU_TABS_V2: PlaybookSubNavTab[] = [
     label: 'Proposals',
     route: '/proposals',
     type: 'link',
-    requiredPermissions: [
-      PERMISSIONS.CAPEX_PROPOSAL.READ,
-      PERMISSIONS.CAPEX_PROPOSAL.CREATE,
-      PERMISSIONS.CAPEX_APPROVAL.APPROVE,
-      PERMISSIONS.ACCOUNT.ADMIN,
-      PERMISSIONS.SYSTEM.ADMIN,
-    ],
   },
   {
     id: 'approvals',

@@ -31,6 +31,8 @@ import { CreateApprovalMatrixDialog } from '@/src/features/playbooks/capex/appro
 import { EditApprovalMatrixDialog } from '@/src/features/playbooks/capex/approval-matrix/ui/EditApprovalMatrixDialog/EditApprovalMatrixDialog';
 import type { ApprovalMatrix } from '@/src/features/playbooks/capex/approval-matrix/model/types';
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
+import { exportWithPermissions } from '@/src/features/platform/compliance/hoc/export-with-permissions';
+import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { useCurrencyUnit } from '@/src/features/platform/account/hooks/useAccountSettings';
 
 interface RouteParams {

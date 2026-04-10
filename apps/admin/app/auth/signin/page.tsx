@@ -9,13 +9,16 @@ import { magicLinkApiService } from "@/src/features/platform/auth/services/magic
 import { toast } from "sonner";
 import Image from "next/image";
 import imgSrc from "@/public/GMRLogo.png";
+import {
+  isAuthDevEnvironment,
+  PRODUCTION_AUTH_PRODUCT_TITLE,
+} from "@/src/features/platform/auth/utils/auth-ui-environment";
 
 // Login method type
 type LoginMethod = 'password' | 'magic-link';
 
 function SignInContent() {
-  // Determine if we're in development environment
-  const isDev = process.env.NODE_ENV === 'development' || process.env.NEXT_PUBLIC_ENV === 'development';
+  const isDev = isAuthDevEnvironment();
 
   // Always call hooks unconditionally at the top
   const {
@@ -245,14 +248,15 @@ function SignInContent() {
               </div>
             </div>
 
-            {/* Powered by SynteraIQ */}
-            <div className="text-center mt-6 pt-6 border-t border-gray-200">
-              <p className="text-xs text-gray-600">
-                Powered by{" "}
-                <span className="font-semibold text-primary">SynteraIQ</span>
-                <span className="text-gray-500 ml-1">• AI Assistant Platform</span>
-              </p>
-            </div>
+            {isDev && (
+              <div className="text-center mt-6 pt-6 border-t border-gray-200">
+                <p className="text-xs text-gray-600">
+                  Powered by{" "}
+                  <span className="font-semibold text-primary">SynteraIQ</span>
+                  <span className="text-gray-500 ml-1">• AI Assistant Platform</span>
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -283,7 +287,7 @@ function SignInContent() {
                     className="h-12 w-auto"
                   />
                   <div className="space-y-1">
-                    <h2 className="text-lg font-semibold text-primary">AI Assistant Platform</h2>
+                    <h2 className="text-lg font-semibold text-primary">{PRODUCTION_AUTH_PRODUCT_TITLE}</h2>
                     <p className="text-xs text-muted-foreground">Secure • Intelligent • Enterprise-ready</p>
                   </div>
                 </>
@@ -517,27 +521,29 @@ function SignInContent() {
             </>
           )}
 
-          {/* Sign Up Link */}
-          <div className="text-center mt-6">
-            <p className="text-sm text-gray-600">
-              Don't have an account?{" "}
-              <a
-                href="/auth/signup"
-                className="text-blue-600 hover:text-blue-700 hover:underline font-medium"
-              >
-                Sign up
-              </a>
-            </p>
-          </div>
+          {isDev && (
+            <div className="text-center mt-6">
+              <p className="text-sm text-gray-600">
+                Don&apos;t have an account?{" "}
+                <a
+                  href="/auth/signup"
+                  className="text-blue-600 hover:text-blue-700 hover:underline font-medium"
+                >
+                  Sign up
+                </a>
+              </p>
+            </div>
+          )}
 
-          {/* Powered by SynteraIQ - Inside the card */}
-          <div className="text-center mt-6 pt-6 border-t border-gray-200">
-            <p className="text-xs text-gray-600">
-              Powered by{" "}
-              <span className="font-semibold text-primary">SynteraIQ</span>
-              <span className="text-gray-500 ml-1">• AI Assistant Platform</span>
-            </p>
-          </div>
+          {isDev && (
+            <div className="text-center mt-6 pt-6 border-t border-gray-200">
+              <p className="text-xs text-gray-600">
+                Powered by{" "}
+                <span className="font-semibold text-primary">SynteraIQ</span>
+                <span className="text-gray-500 ml-1">• AI Assistant Platform</span>
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>

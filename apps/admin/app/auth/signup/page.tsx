@@ -19,6 +19,11 @@ import { magicLinkApiService } from "@/src/features/platform/auth/services/magic
 import { fetchAuthMe } from "@/src/features/platform/auth/api/auth-api";
 import Image from "next/image";
 import imgSrc from "@/public/GMRLogo.png";
+import {
+  isAuthDevEnvironment,
+  PRODUCTION_AUTH_PRODUCT_TITLE,
+} from "@/src/features/platform/auth/utils/auth-ui-environment";
+
 interface AzureUserDetails {
   email: string;
   first_name: string;
@@ -30,8 +35,8 @@ interface AzureUserDetails {
 }
 
 export default function SignupPage() {
-  // Determine if we're in development environment
-  const isDev = process.env.NODE_ENV === 'development' || process.env.NEXT_PUBLIC_ENV === 'development';
+  const isDev = isAuthDevEnvironment();
+  const router = useRouter();
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -43,7 +48,6 @@ export default function SignupPage() {
   const [showExpiryWarning, setShowExpiryWarning] = useState(false);
   const [isOtpVerified, setIsOtpVerified] = useState(false);
   const [verifiedOtpCode, setVerifiedOtpCode] = useState<string | null>(null);
-  const router = useRouter();
 
   const { mutateAsync: signup, isPending: isSigningUp } = useMutateSignup();
   const { login } = useAuth();
@@ -83,9 +87,20 @@ export default function SignupPage() {
   const companyName = watch("company_name");
   const currentSlug = watch("slug");
 
+  useEffect(() => {
+    if (!isDev) {
+      router.replace(
+        `/auth/signin?message=${encodeURIComponent(
+          "Self-service registration is not available. Please contact your administrator."
+        )}`
+      );
+    }
+  }, [isDev, router]);
+
   // Load Azure user details from sessionStorage and check OTP verification status
   // Also check for magic link signup
   useEffect(() => {
+    if (!isDev) return;
     console.log('[Signup] Checking for authentication context...');
     
     // Check for magic link signup first
@@ -174,7 +189,7 @@ export default function SignupPage() {
     } else {
       console.log('[Signup] No special authentication context - regular signup');
     }
-  }, [setValue, router]);
+  }, [setValue, router, isDev]);
 
   // Auto-generate slug from company name
   const generateSlug = (companyName: string): string => {
@@ -655,6 +670,13 @@ export default function SignupPage() {
     }
   };
 
+  if (!isDev) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
+        <p className="text-sm text-muted-foreground">Redirecting to sign in…</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
@@ -684,7 +706,7 @@ export default function SignupPage() {
                     className="h-10 w-auto"
                   />
                   <div>
-                    <h2 className="text-base font-semibold text-primary">AI Assistant Platform</h2>
+                    <h2 className="text-base font-semibold text-primary">{PRODUCTION_AUTH_PRODUCT_TITLE}</h2>
                     <p className="text-[10px] text-muted-foreground">Secure • Intelligent • Enterprise-ready</p>
                   </div>
                 </>
@@ -1012,14 +1034,15 @@ export default function SignupPage() {
             </Link>
           </div>*/}
 
-          {/* Powered by SynteraIQ - Inside the card */}
-          <div className="text-center mt-4 pt-4 border-t border-gray-200">
-            <p className="text-xs text-gray-600">
-              Powered by{" "}
-              <span className="font-semibold text-primary">SynteraIQ</span>
-              <span className="text-gray-500 ml-1">• AI Assistant Platform</span>
-            </p>
-          </div>
+          {isDev && (
+            <div className="text-center mt-4 pt-4 border-t border-gray-200">
+              <p className="text-xs text-gray-600">
+                Powered by{" "}
+                <span className="font-semibold text-primary">SynteraIQ</span>
+                <span className="text-gray-500 ml-1">• AI Assistant Platform</span>
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>

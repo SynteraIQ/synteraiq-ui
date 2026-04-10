@@ -50,26 +50,14 @@ export function useNavItems({
 
   /**
    * Account-level navigation items (grouped by sections - Linear style)
-   * Overview: when CapEx assistant exists, links to Budget; otherwise to account home.
+   * CapEx entry is the playbook row only (e.g. CapExIQ / Capex Intelligence) — no separate Overview
+   * linking to the same projects URL.
    */
-  const hasCapexPlaybook = useMemo(
-    () => !playbooksLoading && playbooks?.some((pb: any) => pb.slug === 'capex'),
-    [playbooks, playbooksLoading]
-  );
-  const overviewHref = hasCapexPlaybook ? `/${slug}/playbooks/capex/projects` : `/${slug}`;
-
   const accountSections = useMemo((): NavSection[] => {
     const allItems: { section: string; heading?: string; items: BaseNavItem[] }[] = [
-      // Core section (no heading) - Overview first, then Insights when enabled
       {
         section: 'core',
         items: [
-          {
-            key: 'overview',
-            moduleId: 'overview',
-            label: 'Overview',
-            href: overviewHref,
-          },
           ...(featureFlags.showInsights
             ? [{
                 key: 'insights',
@@ -220,7 +208,7 @@ export function useNavItems({
         return hasPermissions(item.permission);
       }),
     })).filter(section => section.items.length > 0);
-  }, [slug, hasPermissions, workspacePlural, featureFlags, overviewHref]);
+  }, [slug, hasPermissions, workspacePlural, featureFlags]);
 
   /**
    * Flat account items (for backward compatibility)

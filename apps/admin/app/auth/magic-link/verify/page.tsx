@@ -9,11 +9,15 @@ import { authStorage } from "@/src/features/platform/auth/utils/auth-storage";
 import { toast } from "sonner";
 import Image from "next/image";
 import imgSrc from "@/public/GMRLogo.png";
+import {
+  isAuthDevEnvironment,
+  PRODUCTION_AUTH_PRODUCT_TITLE,
+} from "@/src/features/platform/auth/utils/auth-ui-environment";
 
 type VerificationStatus = 'verifying' | 'success' | 'registration' | 'error';
 
 function MagicLinkVerifyContent() {
-  const isDev = process.env.NODE_ENV === 'development' || process.env.NEXT_PUBLIC_ENV === 'development';
+  const isDev = isAuthDevEnvironment();
   const searchParams = useSearchParams();
   const router = useRouter();
   
@@ -122,27 +126,43 @@ function MagicLinkVerifyContent() {
         }, 1000);
         
       } else {
-        // New user - redirect to signup page with signup token
         const newUserResponse = response as VerifyMagicLinkNewUserResponse;
-        
-        console.log('[Magic Link] New user registration required, redirecting to signup:', newUserResponse.email);
-        console.log('[Magic Link] Signup token expires in:', newUserResponse.expires_in_minutes, 'minutes');
-        
-        // Store the signup token (secure token for registration) and email in sessionStorage
-        sessionStorage.setItem('magic_link_signup_token', newUserResponse.signup_token);
-        sessionStorage.setItem('magic_link_email', newUserResponse.email);
-        sessionStorage.setItem('magic_link_token_expiry', String(Date.now() + (newUserResponse.expires_in_minutes * 60 * 1000)));
-        
-        if (newUserResponse.user_name) {
-          sessionStorage.setItem('magic_link_user_name', newUserResponse.user_name);
+
+        if (!isDev) {
+          setStatus("error");
+          setMessage(
+            "No account was found for this email. Please contact your administrator to request access."
+          );
+          return;
         }
-        
-        setStatus('success');
-        setMessage('Email verified! Redirecting to complete registration...');
-        
-        // Redirect to signup page
+
+        // New user (dev) — redirect to signup with signup token
+        console.log(
+          "[Magic Link] New user registration required, redirecting to signup:",
+          newUserResponse.email
+        );
+        console.log(
+          "[Magic Link] Signup token expires in:",
+          newUserResponse.expires_in_minutes,
+          "minutes"
+        );
+
+        sessionStorage.setItem("magic_link_signup_token", newUserResponse.signup_token);
+        sessionStorage.setItem("magic_link_email", newUserResponse.email);
+        sessionStorage.setItem(
+          "magic_link_token_expiry",
+          String(Date.now() + newUserResponse.expires_in_minutes * 60 * 1000)
+        );
+
+        if (newUserResponse.user_name) {
+          sessionStorage.setItem("magic_link_user_name", newUserResponse.user_name);
+        }
+
+        setStatus("success");
+        setMessage("Email verified! Redirecting to complete registration...");
+
         setTimeout(() => {
-          router.push('/auth/signup?source=magic-link');
+          router.push("/auth/signup?source=magic-link");
         }, 1000);
       }
     } catch (error: any) {
@@ -341,14 +361,15 @@ function MagicLinkVerifyContent() {
               )}
             </div>
 
-            {/* Powered by SynteraIQ */}
-            <div className="text-center mt-6 pt-6 border-t border-gray-200">
-              <p className="text-xs text-gray-600">
-                Powered by{" "}
-                <span className="font-semibold text-primary">SynteraIQ</span>
-                <span className="text-gray-500 ml-1">• AI Assistant Platform</span>
-              </p>
-            </div>
+            {isDev && (
+              <div className="text-center mt-6 pt-6 border-t border-gray-200">
+                <p className="text-xs text-gray-600">
+                  Powered by{" "}
+                  <span className="font-semibold text-primary">SynteraIQ</span>
+                  <span className="text-gray-500 ml-1">• AI Assistant Platform</span>
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -381,7 +402,7 @@ function MagicLinkVerifyContent() {
                     className="h-12 w-auto"
                   />
                   <div className="space-y-1">
-                    <h2 className="text-lg font-semibold text-primary">AI Assistant Platform</h2>
+                    <h2 className="text-lg font-semibold text-primary">{PRODUCTION_AUTH_PRODUCT_TITLE}</h2>
                     <p className="text-xs text-muted-foreground">Secure • Intelligent • Enterprise-ready</p>
                   </div>
                 </>
@@ -545,14 +566,15 @@ function MagicLinkVerifyContent() {
             </p>
           </div>
 
-          {/* Powered by SynteraIQ */}
-          <div className="text-center mt-4 pt-4 border-t border-gray-200">
-            <p className="text-xs text-gray-600">
-              Powered by{" "}
-              <span className="font-semibold text-primary">SynteraIQ</span>
-              <span className="text-gray-500 ml-1">• AI Assistant Platform</span>
-            </p>
-          </div>
+          {isDev && (
+            <div className="text-center mt-4 pt-4 border-t border-gray-200">
+              <p className="text-xs text-gray-600">
+                Powered by{" "}
+                <span className="font-semibold text-primary">SynteraIQ</span>
+                <span className="text-gray-500 ml-1">• AI Assistant Platform</span>
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>

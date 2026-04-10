@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAzureAuth } from "@/src/features/platform/integrations/hooks/useAzureAuth";
+import { isAuthDevEnvironment } from "@/src/features/platform/auth/utils/auth-ui-environment";
 
 export default function AzureRedirectPage() {
+  const isDev = isAuthDevEnvironment();
   const router = useRouter();
   const [redirected, setRedirected] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -146,14 +148,15 @@ export default function AzureRedirectPage() {
           </>
         )}
 
-        {/* Powered by SynteraIQ */}
-        <div className="mt-8 pt-6 border-t border-gray-200">
-          <p className="text-xs text-gray-600">
-            Powered by{" "}
-            <span className="font-semibold text-primary">SynteraIQ</span>
-            <span className="text-gray-500 ml-1">• AI Assistant Platform</span>
-          </p>
-        </div>
+        {isDev && (
+          <div className="mt-8 pt-6 border-t border-gray-200">
+            <p className="text-xs text-gray-600">
+              Powered by{" "}
+              <span className="font-semibold text-primary">SynteraIQ</span>
+              <span className="text-gray-500 ml-1">• AI Assistant Platform</span>
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

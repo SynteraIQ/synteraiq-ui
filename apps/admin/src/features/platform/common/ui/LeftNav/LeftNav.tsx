@@ -9,7 +9,7 @@ import { useWorkspaceTerminology } from '@/src/features/platform/workspace/hooks
 import { useWorkspacePlaybooks, useAccountPlaybooks } from '@/src/features/platform/playbooks/hooks/usePlaybooks';
 import { useWorkspacesCache } from '@/src/features/platform/workspace/hooks/useWorkspacesCache';
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
-import { User, LogOut, ChevronDown, ChevronRight, Building2, AlertCircle, Zap, Puzzle, Shield, BookOpen, Sparkles, Layers, GitBranch, PlayCircle, Bot, FileText, CheckCircle, Folder, MessageCircle, Upload, ArrowRightLeft } from 'lucide-react';
+import { User, LogOut, ChevronDown, ChevronRight, Building2, AlertCircle, Zap, Puzzle, Shield, BookOpen, Layers, GitBranch, PlayCircle, Bot, FileText, CheckCircle, Folder, MessageCircle, Upload, ArrowRightLeft } from 'lucide-react';
 import type { Playbook } from '@/src/features/platform/playbooks/model/playbook';
 
 // Import new hooks
@@ -53,10 +53,6 @@ function LeftNavInner() {
   // Helper to get colored icon for navigation items
   const getNavItemIcon = (itemKey: string, active: boolean) => {
     const iconMap: Record<string, { icon: React.JSX.Element; activeIcon: React.JSX.Element }> = {
-      'overview': {
-        icon: <Sparkles className="h-3.5 w-3.5 text-violet-500" />,
-        activeIcon: <Sparkles className="h-3.5 w-3.5" />
-      },
       'manage-assistants': {
         icon: <Bot className="h-3.5 w-3.5 text-cyan-500" />,
         activeIcon: <Bot className="h-3.5 w-3.5" />
@@ -261,8 +257,8 @@ function LeftNavInner() {
                       className="space-y-1"
                     >
                       {section.items.map((item: any) => {
-                        // Use exact match for overview and manage-assistants, prefix match for others
-                        const active = (item.key === 'overview' || item.key === 'manage-assistants')
+                        // Exact match for manage-assistants (playbook catalog root), prefix for others
+                        const active = item.key === 'manage-assistants'
                           ? isExactMatch(item.href)
                           : isPrefixMatch(item.href);
                         const moduleInfo = getModuleInfo(item.moduleId);

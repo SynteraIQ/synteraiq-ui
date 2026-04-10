@@ -7,6 +7,10 @@ import { toast } from "sonner";
 import { otpApiService } from "@/src/features/platform/auth/services/otp-api-service";
 import Image from "next/image";
 import imgSrc from "@/public/GMRLogo.png";
+import {
+  isAuthDevEnvironment,
+  PRODUCTION_AUTH_PRODUCT_TITLE,
+} from "@/src/features/platform/auth/utils/auth-ui-environment";
 
 interface AzureUserDetails {
   email: string;
@@ -19,8 +23,7 @@ interface AzureUserDetails {
 }
 
 export default function VerifyOTPPage() {
-  // Determine if we're in development environment
-  const isDev = process.env.NODE_ENV === 'development' || process.env.NEXT_PUBLIC_ENV === 'development';
+  const isDev = isAuthDevEnvironment();
 
   const [otp, setOtp] = useState<string[]>(new Array(6).fill(""));
   const [azureUserDetails, setAzureUserDetails] = useState<AzureUserDetails | null>(null);
@@ -184,7 +187,17 @@ export default function VerifyOTPPage() {
       sessionStorage.setItem('verified_otp_code', codeToVerify);
       
       toast.success("Email verified successfully!");
-      router.push('/auth/signup');
+      if (isDev) {
+        router.push("/auth/signup");
+      } else {
+        sessionStorage.removeItem("azure_user_details");
+        sessionStorage.removeItem("otp_sent_time");
+        router.replace(
+          `/auth/signin?message=${encodeURIComponent(
+            "Self-service registration is not available. Please contact your administrator."
+          )}`
+        );
+      }
     } catch (error: any) {
       console.error('[Verify OTP] Failed to verify OTP:', error);
       console.error('[Verify OTP] Error code:', error.code);
@@ -280,7 +293,7 @@ export default function VerifyOTPPage() {
                     className="h-10 w-auto"
                   />
                   <div>
-                    <h2 className="text-base font-semibold text-primary">AI Assistant Platform</h2>
+                    <h2 className="text-base font-semibold text-primary">{PRODUCTION_AUTH_PRODUCT_TITLE}</h2>
                     <p className="text-[10px] text-muted-foreground">Secure • Intelligent • Enterprise-ready</p>
                   </div>
                 </>
@@ -409,14 +422,15 @@ export default function VerifyOTPPage() {
             </button>
           </div>
 
-          {/* Powered by SynteraIQ */}
-          <div className="text-center mt-4 pt-4 border-t border-gray-200">
-            <p className="text-xs text-gray-600">
-              Powered by{" "}
-              <span className="font-semibold text-primary">SynteraIQ</span>
-              <span className="text-gray-500 ml-1">• AI Assistant Platform</span>
-            </p>
-          </div>
+          {isDev && (
+            <div className="text-center mt-4 pt-4 border-t border-gray-200">
+              <p className="text-xs text-gray-600">
+                Powered by{" "}
+                <span className="font-semibold text-primary">SynteraIQ</span>
+                <span className="text-gray-500 ml-1">• AI Assistant Platform</span>
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>

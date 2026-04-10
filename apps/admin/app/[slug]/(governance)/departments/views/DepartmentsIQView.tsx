@@ -302,21 +302,6 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                     </div>
                 );
             }
-        },
-        {
-            key: 'organization',
-            label: 'Organization',
-            render: (department: Department) => (
-                <div>
-                    {!department.workspace_id ? (
-                        <span className="text-xs text-muted-foreground/60 italic">Account level</span>
-                    ) : (
-                        <div className="text-sm text-foreground/80 truncate">
-                            {department.workspace_name || 'Unknown'}
-                        </div>
-                    )}
-                </div>
-            )
         }
     ];
 

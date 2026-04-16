@@ -18,10 +18,7 @@ import {
 import { useMemo } from 'react';
 import { Proposal } from '@/src/features/playbooks/capex/proposals/model/types';
 
-export function ProposalInsightsPanel({ proposals, fiscalYear }: {
-  proposals: Proposal[];
-  fiscalYear?: string;
-}) {
+export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) {
 
   // Status colors (consistent with main insights page)
   const statusColors = {

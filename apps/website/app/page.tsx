@@ -72,7 +72,9 @@ export default function HomePage() {
               with enterprise-grade security.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <Link href="{`${process.env.NEXT_PUBLIC_ADMIN_URL || 'http://localhost:3000'}/auth/signin`} ">
+              <Link
+                href={`${process.env.NEXT_PUBLIC_ADMIN_URL || "http://localhost:3000"}/auth/signin`}
+              >
                 <Button
                   size="lg"
                   className="bg-blue-600 hover:bg-blue-700 text-lg px-8 py-3"

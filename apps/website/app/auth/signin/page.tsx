@@ -1,17 +1,19 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+
+const adminSignIn = () => {
+  const base =
+    (typeof process !== "undefined" &&
+      process.env.NEXT_PUBLIC_ADMIN_URL?.replace(/\/$/, "")) ||
+    "http://localhost:3000";
+  return `${base}/auth/signin`;
+};
 
 export default function SignInPage() {
-  const router = useRouter();
-
   useEffect(() => {
-    // Redirect to the admin app's signin page
-    // This creates a unified experience where users can sign in from the website
-    // but get redirected to the proper admin interface
-    router.push("/auth/signin");
-  }, [router]);
+    window.location.replace(adminSignIn());
+  }, []);
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">

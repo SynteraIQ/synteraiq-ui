@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  /** Static HTML/CSS/JS in `out/` — upload contents to GoDaddy / cPanel `public_html`. */
+  output: "export",
+  trailingSlash: true,
+  images: {
+    unoptimized: true,
+  },
+  transpilePackages: ["@synteraiq/design-system"],
   typescript: {
     // Ignore TypeScript errors during build
     // TODO: LOOK INTO THIS LATER

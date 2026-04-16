@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev -p 3001",
     "build": "next build",
+    "export": "next build",
     "start": "next start -p 8080",
     "lint": "next lint",
     "lint:fix": "next lint --fix",
@@ -12,6 +13,7 @@
     "clean": "rm -rf .next"
   },
   "dependencies": {
+    "@synteraiq/design-system": "^1.0.0",
     "@radix-ui/react-label": "^2.1.7",
     "@radix-ui/react-select": "^2.2.5",
     "@radix-ui/react-separator": "^1.1.7",

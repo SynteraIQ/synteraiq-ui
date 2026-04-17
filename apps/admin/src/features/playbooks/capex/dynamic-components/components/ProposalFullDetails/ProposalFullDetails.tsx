@@ -229,9 +229,6 @@ export const ProposalFullDetails = memo(function ProposalFullDetails({
               <Field label="Type" inline>
                 {formatCrossUtilType(data.cross_util_type)}
               </Field>
-              <Field label="Priority" inline>
-                {priorityLabel}
-              </Field>
               <Field label="Fiscal Year" inline>
                 {data.fiscal_year_display || '-'}
               </Field>

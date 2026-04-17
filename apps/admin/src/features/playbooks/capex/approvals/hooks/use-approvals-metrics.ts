@@ -7,7 +7,6 @@ export interface ApprovalMetrics {
   approved: number;
   rejected: number;
   onHold: number;
-  averageAmount: number;
   totalAmount: number;
   highPriorityCount: number;
   overdueCount: number;
@@ -28,7 +27,6 @@ export function useApprovalsMetrics(approvals: Approval[]): ApprovalMetrics {
         approved: 0,
         rejected: 0,
         onHold: 0,
-        averageAmount: 0,
         totalAmount: 0,
         highPriorityCount: 0,
         overdueCount: 0,
@@ -70,7 +68,6 @@ export function useApprovalsMetrics(approvals: Approval[]): ApprovalMetrics {
       .filter(amount => amount > 0);
 
     const totalAmount = amounts.reduce((sum, amount) => sum + amount, 0);
-    const averageAmount = amounts.length > 0 ? totalAmount / amounts.length : 0;
 
     // Calculate priority metrics
     const highPriorityCount = approvals.filter(
@@ -109,7 +106,6 @@ export function useApprovalsMetrics(approvals: Approval[]): ApprovalMetrics {
       approved,
       rejected,
       onHold,
-      averageAmount,
       totalAmount,
       highPriorityCount,
       overdueCount,

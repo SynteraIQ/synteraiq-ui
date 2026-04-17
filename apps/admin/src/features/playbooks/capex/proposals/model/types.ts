@@ -114,6 +114,8 @@ export interface Proposal {
     proposed_start_date?: string | null; // Proposed start date (ISO 8601)
     proposed_end_date?: string | null; // Proposed end date (ISO 8601)
     total_budget?: number | null; // Total project budget
+    /** Formatted total AOP project budget (list API / enrichment) */
+    total_budget_display?: string | null;
 
     // TAT metrics
     tat?: any; // Raw TAT data from backend

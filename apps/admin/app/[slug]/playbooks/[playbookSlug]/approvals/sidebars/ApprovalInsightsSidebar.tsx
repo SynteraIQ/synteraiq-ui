@@ -88,12 +88,6 @@ export function ApprovalInsightsSidebar() {
                 {metrics.totalAmount}
               </span>
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-xs text-muted-foreground">Average</span>
-              <span className="text-sm font-medium text-foreground">
-                {metrics.averageAmount}
-              </span>
-            </div>
           </div>
         </Card>
       </div>

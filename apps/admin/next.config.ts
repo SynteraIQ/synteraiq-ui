@@ -28,7 +28,7 @@ const nextConfig: NextConfig = {
   //   ];
   // },
   env: {
-    NEXT_PUBLIC_APP_NAME: "SynteraIQ Admin",
+    NEXT_PUBLIC_APP_NAME: "CapEx",
     NEXT_PUBLIC_APP_TYPE: "admin",
   },
   // Add hydration-friendly settings
@@ -94,26 +94,6 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
-        source: "/:slug/workspaces/:workspace/knowledge/ask",
-        destination: "/:slug/workspaces/:workspace/knowledge/ask-v2",
-        permanent: false,
-      },
-      {
-        source: "/:slug/workspaces/:workspace/knowledge/ask-all",
-        destination: "/:slug/workspaces/:workspace/knowledge/ask-v2",
-        permanent: false,
-      },
-      {
-        source: "/:slug/workspaces/:workspace/knowledge/ask-segs",
-        destination: "/:slug/workspaces/:workspace/knowledge/ask-v2",
-        permanent: false,
-      },
-      {
-        source: "/:slug/workspaces/:workspace/knowledge/ask/:documentId",
-        destination: "/:slug/workspaces/:workspace/knowledge/ask-v2?documentId=:documentId",
-        permanent: false,
-      },
-      {
         source: "/:slug/knowledge/manuals",
         destination: "/:slug/knowledge/documents-library",
         permanent: false,
@@ -131,26 +111,6 @@ const nextConfig: NextConfig = {
       {
         source: "/:slug/knowledge/assure",
         destination: "/:slug/knowledge",
-        permanent: false,
-      },
-      {
-        source: "/:slug/workspaces/:workspace/knowledge/manuals",
-        destination: "/:slug/workspaces/:workspace/knowledge/documents-library",
-        permanent: false,
-      },
-      {
-        source: "/:slug/workspaces/:workspace/knowledge/sop-libraries",
-        destination: "/:slug/workspaces/:workspace/knowledge/documents-library",
-        permanent: false,
-      },
-      {
-        source: "/:slug/workspaces/:workspace/knowledge/recommend",
-        destination: "/:slug/workspaces/:workspace/knowledge",
-        permanent: false,
-      },
-      {
-        source: "/:slug/workspaces/:workspace/knowledge/assure",
-        destination: "/:slug/workspaces/:workspace/knowledge",
         permanent: false,
       },
     ];

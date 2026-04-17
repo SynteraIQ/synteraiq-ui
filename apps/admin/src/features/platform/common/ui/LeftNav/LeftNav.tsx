@@ -1,16 +1,13 @@
 'use client';
 
-import React, { useMemo, useEffect, useCallback, useState } from 'react';
-import { Button, getPlaybookIconElement, getPlaybookColors, getAccountModuleIcon, getModuleInfo, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@synteraiq/design-system';
+import React, { useEffect, useState } from 'react';
+import { Button, getPlaybookIconElement, getPlaybookColors, getAccountModuleIcon, getModuleInfo, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@synteraiq/design-system';
 import { usePermissions } from '@/src/features/platform/compliance/hooks/use-permissions';
 import { usePathname, useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';
-import { useWorkspaceTerminology } from '@/src/features/platform/workspace/hooks/useWorkspaceTerminology';
-import { useWorkspacePlaybooks, useAccountPlaybooks } from '@/src/features/platform/playbooks/hooks/usePlaybooks';
-import { useWorkspacesCache } from '@/src/features/platform/workspace/hooks/useWorkspacesCache';
+import { useAccountPlaybooks } from '@/src/features/platform/playbooks/hooks/usePlaybooks';
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
-import { User, LogOut, ChevronDown, ChevronRight, Building2, AlertCircle, Zap, Puzzle, Shield, BookOpen, Layers, GitBranch, PlayCircle, Bot, FileText, CheckCircle, Folder, MessageCircle, Upload, ArrowRightLeft } from 'lucide-react';
-import type { Playbook } from '@/src/features/platform/playbooks/model/playbook';
+import { ChevronRight, AlertCircle, Zap, Puzzle, Shield, Layers, GitBranch, PlayCircle } from 'lucide-react';
 
 // Import new hooks
 import { useActiveNavState } from './hooks/useActiveNavState';
@@ -24,16 +21,12 @@ import { NavError } from './components/NavError';
 import { NoPlaybooksMessage } from './components/NoPlaybooksMessage';
 import { LeftNavErrorBoundary } from './components/LeftNavErrorBoundary';
 
-// Import utilities
-import { getHoverClass, getFocusClass } from './utils/animations';
-
 function LeftNavInner() {
   const { hasPermissions } = usePermissions();
   const pathname = usePathname();
   const router = useRouter();
   const { slug } = useRequiredSlug();
-  const { workspacePlural, workspaceSingular } = useWorkspaceTerminology();
-  const { user, logout, isAzureAuthenticated, isBackendAuthenticated } = useAuth();
+  const { user, logout } = useAuth();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   // Collapsible sections state
@@ -53,10 +46,6 @@ function LeftNavInner() {
   // Helper to get colored icon for navigation items
   const getNavItemIcon = (itemKey: string, active: boolean) => {
     const iconMap: Record<string, { icon: React.JSX.Element; activeIcon: React.JSX.Element }> = {
-      'manage-assistants': {
-        icon: <Bot className="h-3.5 w-3.5 text-cyan-500" />,
-        activeIcon: <Bot className="h-3.5 w-3.5" />
-      },
       'playbooks': {
         icon: <Layers className="h-3.5 w-3.5 text-purple-500" />,
         activeIcon: <Layers className="h-3.5 w-3.5" />
@@ -83,12 +72,7 @@ function LeftNavInner() {
   const handleLogout = async () => {
     try {
       setIsLoggingOut(true);
-      console.log('[LeftNav] Starting logout...', { 
-        isAzureAuthenticated, 
-        isBackendAuthenticated,
-        user: user?.email 
-      });
-      sessionStorage.setItem('backend_auth_required', 'false');
+      console.log('[LeftNav] Starting logout...', { user: user?.email });
       
       await logout();
       // logout() handles its own redirect to sign-in page
@@ -105,42 +89,16 @@ function LeftNavInner() {
   // Use active nav state hook
   const {
     isAccountLevel,
-    isInsideWorkspace: isInsideBU,
-    currentWorkspaceSlug: currentBuSlug,
     isPlaybookActive,
-    isSubModuleActive,
-    isExactMatch,
     isPrefixMatch,
   } = useActiveNavState(pathname);
 
-
-  // Use centralized workspace cache for slug lookup
-  const { getWorkspaceBySlug, isLoading: workspacesCacheLoading, error: workspacesCacheError } = useWorkspacesCache();
-
-  // Find the workspace from cache
-  const currentWorkspace = useMemo(() => {
-    if (!currentBuSlug) return undefined;
-    return getWorkspaceBySlug(currentBuSlug);
-  }, [currentBuSlug, getWorkspaceBySlug]);
-
-  const currentWorkspaceId = currentWorkspace?.id;
-
-  // Redirect to account if workspace is deleted (not in cache after loading)
+  // Handover: no workspace-scoped routes — redirect old /workspaces/... URLs to account home
   useEffect(() => {
-    if (currentBuSlug && !currentWorkspace && !workspacesCacheLoading) {
-      // Workspace was deleted or doesn't exist - redirect to account
-      router.push(`/${slug}`);
+    if (pathname?.includes('/workspaces/')) {
+      router.replace(`/${slug}`);
     }
-  }, [currentBuSlug, currentWorkspace, workspacesCacheLoading, slug, router]);
-
-  // Load playbooks based on context
-  // - Account level: show licensed playbooks
-  // - Workspace level: show enabled playbooks
-  const {
-    playbooks: workspacePlaybooks,
-    loading: workspacePlaybooksLoading,
-    error: workspacePlaybooksError,
-  } = useWorkspacePlaybooks(isInsideBU ? currentWorkspaceId : undefined);
+  }, [pathname, slug, router]);
 
   const {
     playbooks: accountPlaybooks,
@@ -148,10 +106,9 @@ function LeftNavInner() {
     error: accountPlaybooksError,
   } = useAccountPlaybooks(isAccountLevel ? user?.account_id : undefined);
 
-  // Use the appropriate playbooks based on context
-  const playbooks = isInsideBU ? workspacePlaybooks : accountPlaybooks;
-  const playbooksLoading = isInsideBU ? workspacePlaybooksLoading : accountPlaybooksLoading;
-  const playbooksError = isInsideBU ? workspacePlaybooksError : accountPlaybooksError;
+  const playbooks = accountPlaybooks;
+  const playbooksLoading = accountPlaybooksLoading;
+  const playbooksError = accountPlaybooksError;
 
   // Use smart routing hook for playbook navigation
   const {
@@ -162,32 +119,12 @@ function LeftNavInner() {
   } = useSmartRouting(slug, isAccountLevel);
 
   // Use nav items hook
-  const { accountItems, accountSections, workspaceManagementItems, standardProducts, customPlaybooks } = useNavItems({
+  const { accountSections, standardProducts, customPlaybooks } = useNavItems({
     slug,
-    currentWorkspaceSlug: currentBuSlug,
-    isAccountLevel,
-    isInsideWorkspace: isInsideBU,
     playbooks,
     playbooksLoading,
     hasPermissions,
   });
-
-  // Handle loading state for workspace cache (critical for workspace context)
-  if (isInsideBU && workspacesCacheLoading) {
-    return <NavSkeleton />;
-  }
-
-  // Handle workspace cache error
-  if (isInsideBU && workspacesCacheError) {
-    return (
-      <div className="p-2">
-        <NavError
-          message="Failed to load workspace"
-          onRetry={() => window.location.reload()}
-        />
-      </div>
-    );
-  }
 
   // Handle playbooks loading state
   if (playbooksLoading && playbooks.length === 0) {
@@ -212,9 +149,7 @@ function LeftNavInner() {
       aria-label="Main navigation"
       role="navigation"
     >
-      {!isInsideBU ? (
-        // Show Linear-style navigation
-        <>
+      <>
           {/* Grouped Navigation Sections (Linear Style with Collapsible) */}
           <div>
             {accountSections.map((section, sectionIndex) => {
@@ -257,10 +192,7 @@ function LeftNavInner() {
                       className="space-y-1"
                     >
                       {section.items.map((item: any) => {
-                        // Exact match for manage-assistants (playbook catalog root), prefix for others
-                        const active = item.key === 'manage-assistants'
-                          ? isExactMatch(item.href)
-                          : isPrefixMatch(item.href);
+                        const active = isPrefixMatch(item.href);
                         const moduleInfo = getModuleInfo(item.moduleId);
                         const coloredIcon = getNavItemIcon(item.key, active);
 
@@ -359,159 +291,6 @@ function LeftNavInner() {
             </div>
           )}
         </>
-      ) : (
-        // Show workspace/business unit navigation
-        <>
-          {/* Back to Account button */}
-          <Button
-            variant="ghost"
-            size="sm"
-            className={`h-7 px-2 justify-start text-xs hover:bg-primary/5 mb-2 mt-0 ${getFocusClass()} ${getHoverClass(false)}`}
-            onClick={() => router.push(`/${slug}`)}
-            aria-label="Back to Account overview"
-          >
-            <span className="mr-2 inline-flex items-center">←</span>
-            Back to Account
-          </Button>
-          
-          {/* Prominent Workspace Switcher Button */}
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-9 px-2 justify-between text-sm font-semibold w-full hover:bg-muted/50 mb-1"
-          >
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-md bg-blue-500/10 flex items-center justify-center text-blue-600 font-bold text-sm">
-                {currentWorkspace?.name?.charAt(0) || 'W'}
-              </div>
-              <div className="flex flex-col items-start">
-                <span className="text-foreground text-sm font-medium leading-tight">{currentWorkspace?.name || 'Workspace'}</span>
-                <span className="text-[10px] text-muted-foreground leading-tight">Workspace</span>
-              </div>
-            </div>
-            <ChevronDown className="w-3.5 h-3.5 opacity-60" />
-          </Button>
-          
-          {/* Workspace Management Items - Indented */}
-          <div className="pl-3 space-y-1">
-            {workspaceManagementItems.map((item) => {
-            // Exact match for Overview, prefix match for others
-            const active =
-              item.key === 'bu-overview' ? isExactMatch(item.href) : isPrefixMatch(item.href);
-            const moduleInfo = getModuleInfo(item.moduleId);
-            
-            return (
-              <div key={item.key} className="relative">
-                {/* Colored indicator bar for non-active items */}
-                {!active && (
-                  <div className={`absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r ${moduleInfo.iconBg}`} />
-                )}
-                <Button
-                  variant={active ? 'default' : 'ghost'}
-                  size="sm"
-                  className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
-                  onClick={() => router.push(item.href)}
-                >
-                  <span className="mr-2 inline-flex items-center">
-                    {getAccountModuleIcon(item.moduleId, `h-3.5 w-3.5 ${active ? '' : moduleInfo.iconColor}`)}
-                  </span>
-                  {item.label}
-                </Button>
-              </div>
-            );
-            })}
-            
-            {/* Separator for Playbooks */}
-            <div className="my-3 border-t border-border/60" aria-hidden="true" />
-            
-            {/* Empty state for no playbooks */}
-            {standardProducts.length === 0 && customPlaybooks.length === 0 && !playbooksLoading && (
-              <NoPlaybooksMessage />
-            )}
-            
-            {/* Standard Playbooks (Simple) - Indented */}
-            {standardProducts.map((item) => {
-            const playbook = item.playbook;
-            const active = isPlaybookActive(item.href);
-            const playbookColors = getPlaybookColors(item.playbookSlug);
-            
-            return (
-              <div key={item.key} className="relative">
-                {/* Colored indicator for non-active playbooks */}
-                {!active && (
-                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r" style={{ backgroundColor: `${playbookColors.hex}20` }} />
-                )}
-                
-                  <Button
-                  variant={active ? 'default' : 'ghost'}
-                    size="sm"
-                  className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
-                    onClick={() => {
-                      if (playbook) {
-                        handlePlaybookClick(playbook, item.href);
-                      } else {
-                        router.push(item.href);
-                      }
-                    }}
-                    title={item.fullLabel}
-                  >
-                  <span className="mr-2 inline-flex items-center shrink-0" style={active ? {} : { color: playbookColors.hex }}>
-                      {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
-                    </span>
-                      <span className="truncate">{item.label}</span>
-                        </Button>
-              </div>
-            );
-          })}
-          
-          {/* Separator between standard and custom playbooks */}
-          {customPlaybooks.length > 0 && (
-            <>
-              <div className="my-3 border-t border-border/40" aria-hidden="true" />
-              {customPlaybooks.length > 0 && (
-                <div 
-                  className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground"
-                  role="heading"
-                  aria-level={2}
-                >
-                  Custom
-                </div>
-              )}
-            </>
-          )}
-          
-          {/* Custom Playbooks */}
-          {customPlaybooks.map((item) => {
-            const active = isPlaybookActive(item.href);
-            const playbookColors = getPlaybookColors(item.playbookSlug);
-            const tooltipText = item.description 
-              ? `${item.fullLabel || item.label}\n${item.description}`
-              : item.fullLabel || item.label;
-            
-            return (
-              <div key={item.key} className="relative">
-                {/* Colored indicator for non-active playbooks */}
-                {!active && (
-                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r" style={{ backgroundColor: `${playbookColors.hex}20` }} />
-                )}
-                <Button
-                  variant={active ? 'default' : 'ghost'}
-                  size="sm"
-                  className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
-                  onClick={() => router.push(item.href)}
-                  title={tooltipText}
-                >
-                  <span className="mr-2 inline-flex items-center shrink-0" style={!active ? { color: playbookColors.hex } : {}}>
-                    {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
-                  </span>
-                    <span className="truncate">{item.label}</span>
-                </Button>
-              </div>
-            );
-            })}
-          </div>
-        </>
-      )}
 
       {/* User profile moved to top bar */}
 
@@ -526,9 +305,9 @@ function LeftNavInner() {
               <DialogTitle>Playbook Not Enabled</DialogTitle>
             </div>
             <DialogDescription className="pt-3">
-              <strong>{selectedPlaybook?.name || 'This playbook'}</strong> needs to be enabled in at least one workspace before you can access it.
+              <strong>{selectedPlaybook?.name || 'This playbook'}</strong> is not available for your account.
               <br /><br />
-              Please enable it in a workspace first, or contact your administrator.
+              Contact your administrator to enable this playbook.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

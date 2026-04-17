@@ -26,6 +26,7 @@ import { useUpdateApprovalMatrix } from '../../api/useUpdateApprovalMatrix';
 import { useFetchBusinessRoles } from '@/src/features/platform/business-roles/api/useFetchBusinessRoles';
 import { useAmountFieldLabels } from '@/src/hooks/useAmountFieldLabels';
 import type { ApprovalMatrix, ApprovalLevelData, ApprovalMatrixConditions } from '../../model/types';
+import { parseOptionalWholeAmountMax, parseWholeAmountUnit } from '../../utils/wholeAmountLimits';
 import { ApprovalLevelItem } from '../shared/ApprovalLevelItem';
 
 interface EditApprovalMatrixDialogProps {
@@ -45,7 +46,7 @@ export const EditApprovalMatrixDialog = ({
 
   const { data: businessRolesResponse } = useFetchBusinessRoles({ page_size: 100 });
   const businessRoles = businessRolesResponse?.items || [];
-  const { currencySymbol, formatAmountLabel } = useAmountFieldLabels();
+  const { currencySymbol, formatAmountLabel, amountUnitName } = useAmountFieldLabels();
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -65,8 +66,14 @@ export const EditApprovalMatrixDialog = ({
       setDescription(matrix.description || '');
 
       const conditions = matrix.conditions || {};
-      setAmountMin(conditions.amount_min?.toString() || '0');
-      setAmountMax(conditions.amount_max?.toString() || '');
+      const minRaw = conditions.amount_min;
+      setAmountMin(
+        minRaw !== undefined && minRaw !== null ? String(Math.trunc(Number(minRaw))) : '0'
+      );
+      const maxRaw = conditions.amount_max;
+      setAmountMax(
+        maxRaw !== undefined && maxRaw !== null ? String(Math.trunc(Number(maxRaw))) : ''
+      );
 
       // Determine category from conditions with backward compatibility
       const derivedCategory =
@@ -122,9 +129,17 @@ export const EditApprovalMatrixDialog = ({
     const newErrors: Record<string, string> = {};
 
     if (!name.trim()) newErrors.name = 'Required';
-    if (!amountMin || parseFloat(amountMin) < 0) newErrors.amountMin = 'Required';
-    if (amountMax && parseFloat(amountMax) < parseFloat(amountMin)) {
-      newErrors.amountMax = 'Must be > min';
+
+    const minParsed = parseWholeAmountUnit(amountMin);
+    if (!minParsed.ok) {
+      newErrors.amountMin = minParsed.message;
+    }
+
+    const maxParsed = parseOptionalWholeAmountMax(amountMax);
+    if (!maxParsed.ok) {
+      newErrors.amountMax = maxParsed.message;
+    } else if (minParsed.ok && maxParsed.value !== null && maxParsed.value <= minParsed.value) {
+      newErrors.amountMax = 'Must be greater than min (upper bound is exclusive when matching)';
     }
 
     approvalLevels.forEach((level, index) => {
@@ -141,13 +156,18 @@ export const EditApprovalMatrixDialog = ({
     if (!matrix || !validate()) return;
 
     try {
+      const minParsed = parseWholeAmountUnit(amountMin);
+      const maxParsed = parseOptionalWholeAmountMax(amountMax);
+      if (!minParsed.ok || !maxParsed.ok) return;
+      if (maxParsed.value !== null && maxParsed.value <= minParsed.value) return;
+
       const conditions: ApprovalMatrixConditions = {
-        amount_min: parseFloat(amountMin),
+        amount_min: minParsed.value,
         category,
       };
 
-      if (amountMax) {
-        conditions.amount_max = parseFloat(amountMax);
+      if (maxParsed.value !== null) {
+        conditions.amount_max = maxParsed.value;
       }
 
       if (requiresCrossUtil) {
@@ -254,6 +274,10 @@ export const EditApprovalMatrixDialog = ({
 
           {/* Conditions */}
           <FormSection title="Amount Range">
+            <p className="text-[11px] text-muted-foreground -mt-2 mb-2">
+              Enter whole numbers only (in {amountUnitName}). Matching uses min inclusive and max exclusive
+              (e.g. max 10 matches amounts under 10; use the next band starting at 10 for amounts from 10 upward).
+            </p>
             <div className="grid grid-cols-2 gap-3">
               <FormField
                 id="amountMin"
@@ -265,6 +289,9 @@ export const EditApprovalMatrixDialog = ({
                   <Input
                     id="amountMin"
                     type="number"
+                    inputMode="numeric"
+                    step={1}
+                    min={0}
                     value={amountMin}
                     onChange={(e) => setAmountMin(e.target.value)}
                     placeholder="0"
@@ -284,6 +311,9 @@ export const EditApprovalMatrixDialog = ({
                   <Input
                     id="amountMax"
                     type="number"
+                    inputMode="numeric"
+                    step={1}
+                    min={0}
                     value={amountMax}
                     onChange={(e) => setAmountMax(e.target.value)}
                     placeholder="∞"

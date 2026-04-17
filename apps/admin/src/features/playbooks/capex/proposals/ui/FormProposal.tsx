@@ -786,7 +786,8 @@ export const FormProposal = ({
     // Use backend API to get all formatted display values (no client-side formatting)
     const backendBudgetCheck = useCheckBudget({
         department_id: formData.department_id || '',
-        fiscal_year: projectBudgetInfo?.current_fiscal_year ?? currentFiscalYear ?? new Date().getFullYear(),
+        // Prefer playbook FY (account setting); project-budget API uses calendar FY and can diverge.
+        fiscal_year: currentFiscalYear ?? projectBudgetInfo?.current_fiscal_year ?? new Date().getFullYear(),
         amount: requestedAmountLacs,
         aop_project_id: formData.aop_project_id || undefined,
         enabled:
@@ -957,6 +958,9 @@ export const FormProposal = ({
                 let capexPayload: CreateAndSubmitCapexRequest = {
                     ...rest,
                     amount: rest.amount ?? 0,
+                    ...(currentFiscalYear != null && Number.isFinite(currentFiscalYear)
+                        ? { fiscal_year: currentFiscalYear }
+                        : {}),
                     ...(parsedCostBreakdown ? { cost_breakdown: parsedCostBreakdown } : {}),
                 };
 
@@ -993,6 +997,9 @@ export const FormProposal = ({
                 }
                 if (rest.proposed_end_date) {
                     (capexPayload as any).proposed_end_date = rest.proposed_end_date;
+                }
+                if (currentFiscalYear != null && Number.isFinite(currentFiscalYear)) {
+                    (capexPayload as any).fiscal_year = currentFiscalYear;
                 }
 
                 // Add playbook_id AFTER filtering (required by backend, must not be filtered out)
@@ -2025,7 +2032,7 @@ export const FormProposal = ({
                 isOpen={showInternalDialog}
                 onClose={() => setShowInternalDialog(false)}
                 departmentId={formData.department_id || ''}
-                fiscalYear={projectBudgetInfo?.current_fiscal_year ?? currentFiscalYear ?? new Date().getFullYear()}
+                fiscalYear={currentFiscalYear ?? projectBudgetInfo?.current_fiscal_year ?? new Date().getFullYear()}
                 excludeProjectId={formData.aop_project_id}
                 shortfallAmount={internalCrossUtilShortfallRupees}
                 initialSelections={formData.cross_util_initiator_selections || []}

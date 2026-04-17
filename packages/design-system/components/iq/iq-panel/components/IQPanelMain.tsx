@@ -44,6 +44,7 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
         deleteConversation,
         isLoadingSessions,
         refreshSessions,
+        hideRecentChatsSidebar = false,
     } = useIqPanel();
     const [isHistoryOpen, setIsHistoryOpen] = React.useState(true);
     const [showClearAllDialog, setShowClearAllDialog] = React.useState(false);
@@ -143,6 +144,7 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
                             <ArrowLeft className="w-4 h-4" />
                             Back
                         </Button>
+                        {!hideRecentChatsSidebar && (
                         <Button
                             variant="ghost"
                             size="sm"
@@ -152,7 +154,9 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
                             <History className="w-4 h-4" />
                             {isHistoryOpen ? 'Hide history' : 'Show history'}
                         </Button>
+                        )}
                     </div>
+                    {!hideRecentChatsSidebar && (
                     <div className="flex items-center gap-1">
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
@@ -188,13 +192,14 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
                             </DropdownMenuContent>
                         </DropdownMenu>
                     </div>
+                    )}
                 </div>
             )}
 
             <div className="flex-1 overflow-hidden min-h-0">
                 {isShowingChat ? (
                     <div className="flex h-full gap-4">
-                        {isHistoryOpen && (
+                        {!hideRecentChatsSidebar && isHistoryOpen && (
                             <div className="w-48 flex-shrink-0 border rounded-lg bg-card flex flex-col overflow-hidden">
                                 <div className="p-2 border-b">
                                     <Button
@@ -290,6 +295,7 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
         </div>
 
         {/* Clear All Confirmation Dialog */}
+        {!hideRecentChatsSidebar && (
         <Dialog open={showClearAllDialog} onOpenChange={setShowClearAllDialog}>
             <DialogContent showCloseButton={false}>
                 <DialogHeader>
@@ -317,6 +323,7 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
                 </DialogFooter>
             </DialogContent>
         </Dialog>
+        )}
         </>
     );
 };

@@ -228,11 +228,11 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
     return formatEntityType(event.entity_type);
   };
 
-  // Table columns (Linear-style: Name | Action | Entity Type | User | Time)
+  // Table columns (Linear-style: Menu Items | Action | Entity Type | User | Time)
   const columns: LinearTableColumn<AuditEvent>[] = useMemo(() => [
     {
-      key: 'entity_name',
-      label: 'Name',
+      key: 'menu_items',
+      label: 'Menu Items',
       render: (event) => {
         const entityName = getEntityDisplayName(event);
         const { color, icon } = getEntityTypeInfo(event.entity_type);
@@ -434,25 +434,22 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
         </div>
       ) : (
         <div className="space-y-3">
-          {/* Events List - overflow-x-auto + sticky Actions column so Actions stay visible at 100% zoom */}
           <div className="border border-border/40 rounded-lg overflow-x-auto overflow-y-visible">
-            <table className="w-full min-w-[720px] table-fixed">
+            <table className="w-full min-w-[640px] table-fixed">
               <colgroup>
-                <col style={{ width: '26%' }} />{/* Name */}
-                <col style={{ width: '14%' }} />{/* Action */}
-                <col style={{ width: '14%' }} />{/* Type */}
-                <col style={{ width: '16%' }} />{/* User */}
-                <col style={{ width: '16%' }} />{/* Time */}
-                <col style={{ width: '80px', minWidth: '80px' }} />{/* Actions - fixed width */}
+                <col style={{ width: '30%' }} />{/* Menu Items */}
+                <col style={{ width: '15%' }} />{/* Action */}
+                <col style={{ width: '15%' }} />{/* Type */}
+                <col style={{ width: '20%' }} />{/* User */}
+                <col style={{ width: '20%' }} />{/* Time */}
               </colgroup>
               <thead className="bg-muted/30 border-b border-border/40">
                 <tr>
-                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Name</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Menu Items</th>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Action</th>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Type</th>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">User</th>
                   <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Time</th>
-                  <th className="text-left px-3 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide whitespace-nowrap w-[80px] min-w-[80px] sticky right-0 bg-muted/30 z-10 border-l border-border/40 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.06)]">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -485,21 +482,6 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
                     <td className="px-0 py-2 truncate">
                       <div className="truncate">
                         {columns[4]?.render?.(event)}
-                      </div>
-                    </td>
-                    <td className="px-3 py-2 w-[80px] min-w-[80px] whitespace-nowrap sticky right-0 bg-background z-10 border-l border-border/40 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.06)]">
-                      <div className="flex items-center gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedEvent(event);
-                          }}
-                          className="h-8 w-8 p-0 text-blue-500 hover:bg-blue-50 hover:text-blue-600"
-                        >
-                          <Info className="h-3.5 w-3.5" />
-                        </Button>
                       </div>
                     </td>
                   </tr>

@@ -2,10 +2,9 @@
  * Indian-style INR for budgets:
  * - Below 1 lakh rupees: grouped ₹.
  * - 1 Lakh to &lt; 1 Crore (1–99.99… L): **lakhs** (e.g. ₹45.6 L) — easier to read for smaller lines.
- * - ≥ 1 Crore (100 L+): **crores** with up to MAX_CR_DECIMAL_PLACES (e.g. ₹7.1148 Cr).
+ * - ≥ 1 Crore (100 L+): **crores** with up to MAX_CR_DECIMAL_PLACES (e.g. ₹7.11 Cr).
  *
- * 1 Cr = 100 L. Crore display uses up to 4 fractional digits so 2 dp in lakhs is preserved
- * when values are shown in Cr (e.g. 711.48 L → 7.1148 Cr).
+ * 1 Cr = 100 L. Crore and lakh decimals are capped at 2 fractional digits for UI consistency.
  */
 
 const RUPEES_PER_CRORE = 10_000_000;
@@ -14,11 +13,11 @@ const RUPEES_PER_LAKH = 100_000;
 /** From this many lakhs upward, show amounts in crores; below, show in lakhs (L). */
 const LACS_THRESHOLD_FOR_CR = 100;
 
-/** Max fractional digits when showing amounts in crores (4 preserves 2 decimal places in lakhs). */
-export const MAX_CR_DECIMAL_PLACES = 4 as const;
+/** Max fractional digits when showing amounts in crores. */
+export const MAX_CR_DECIMAL_PLACES = 2 as const;
 
 /** Max fractional digits when showing amounts in lakhs. */
-const MAX_LACS_DECIMAL_PLACES = 4 as const;
+const MAX_LACS_DECIMAL_PLACES = 2 as const;
 
 /** Budget allocation APIs store INR amounts in lakhs (matches DB / engine `format_inr_cr_l` with LACS). */
 export const BUDGET_LACS_TO_RUPEES = RUPEES_PER_LAKH;

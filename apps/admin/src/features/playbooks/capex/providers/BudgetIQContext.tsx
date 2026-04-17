@@ -2,7 +2,6 @@
 
 import React, { createContext, useContext, useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { useParams } from 'next/navigation';
-import { useFetchBudgetAllocations } from '@/src/features/platform/budget/api/use-fetch-budget-allocations';
 import {
     useFetchProjectInsights,
     type ProjectInsights,
@@ -11,7 +10,6 @@ import { usePagination } from '@/src/features/platform/common/hooks/usePaginatio
 import { useSearchWithDebounce } from '@/src/features/platform/common/hooks/useSearchWithDebounce';
 import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
 import { useAccessibleDepartments } from '@/src/features/platform/auth/hooks/useAccessibleDepartments';
-import type { BudgetAllocation } from '@/src/features/platform/budget/model/budget-types';
 
 /** Sentinel for "all my departments" (consolidated view); backend applies department_ids when no department_id sent. */
 export const MY_DEPARTMENTS_FILTER = 'my_departments';
@@ -164,16 +162,10 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
         pagination.resetToFirstPage();
     }, [departmentFilter, sortBy, sortOrder]);
 
-    // Fetch budget allocations with backend-driven pagination, search, and sort
-    // Backend: admin with 'all' = no filter; non-admin with 'my_departments' or no param = department_ids; specific id = department_id (validated)
-    const { data: budgetResponse, isLoading, refetch } = useFetchBudgetAllocations({
-        department_id: departmentFilter !== 'all' && departmentFilter !== MY_DEPARTMENTS_FILTER ? departmentFilter : undefined,
-        search: search.debouncedSearchQuery || undefined,
-        sort_by: sortBy,
-        sort_order: sortOrder,
-        page: pagination.currentPage,
-        page_size: pagination.pageSize,
-    }, playbookSlug);
+    // Budget allocations API not wired in this handover build — empty state; project insights still load below.
+    const budgetResponse = undefined;
+    const isLoading = false;
+    const refetch = useCallback(() => {}, []);
 
     const insightsDeptParams = useMemo(() => {
         if (departmentFilter !== 'all' && departmentFilter !== MY_DEPARTMENTS_FILTER) {

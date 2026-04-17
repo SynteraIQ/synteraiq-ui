@@ -2,6 +2,9 @@
  * Date formatting utilities for locale-specific date display
  */
 
+/** India Standard Time — used for consistent upload / audit timestamps in the admin UI */
+const TIMEZONE_IST = 'Asia/Kolkata';
+
 // Get user's locale from browser or default to India locale
 const getUserLocale = (): string => {
   // You can also get this from user settings or environment variable
@@ -55,6 +58,42 @@ export const formatDate = (
  * @param options - Intl.DateTimeFormatOptions for customization
  * @returns Formatted date and time string
  */
+/**
+ * Format date and time in India Standard Time (IST), independent of the browser's local timezone.
+ * Prefer this when displaying server UTC/ISO timestamps to Indian users.
+ */
+export const formatDateTimeIST = (
+  date: string | Date | null | undefined,
+  options?: Intl.DateTimeFormatOptions
+): string => {
+  if (!date) return '-';
+
+  try {
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
+
+    if (isNaN(dateObj.getTime())) {
+      return '-';
+    }
+
+    const locale = getUserLocale();
+    const defaultOptions: Intl.DateTimeFormatOptions = {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+      timeZone: TIMEZONE_IST,
+      ...options,
+    };
+
+    return dateObj.toLocaleString(locale, defaultOptions);
+  } catch (error) {
+    console.error('Error formatting datetime in IST:', error);
+    return '-';
+  }
+};
+
 export const formatDateTime = (
   date: string | Date | null | undefined,
   options?: Intl.DateTimeFormatOptions

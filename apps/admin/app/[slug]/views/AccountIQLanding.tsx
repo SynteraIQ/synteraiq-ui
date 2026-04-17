@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { IQPanelView, PlaybookIcon, getPlaybookColors, playbookTokens } from '@synteraiq/design-system';
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
 import { useAccessibleDepartments } from '@/src/features/platform/auth/hooks/useAccessibleDepartments';
-import { useFetchBudgetAllocations } from '@/src/features/platform/budget/api/use-fetch-budget-allocations';
 
 interface AccountIQLandingProps {
   accountSlug: string;
@@ -14,14 +13,6 @@ interface AccountIQLandingProps {
 export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
   const { user } = useAuth();
   const { departmentIds, isAdmin } = useAccessibleDepartments();
-  const { data: budgetData, isLoading: budgetLoading } = useFetchBudgetAllocations({
-    page: 1,
-    page_size: 1,
-  });
-  const summary = budgetData?.summary;
-  const utilizationPct = summary && summary.total_budget > 0
-    ? Math.round((summary.total_allocated / summary.total_budget) * 100)
-    : 0;
 
   return (
     <IQPanelView>
@@ -44,7 +35,7 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
             <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">AI Assistants</h2>
           </div>
           <div className="grid gap-3 grid-cols-1 md:grid-cols-3">
-            {/* CapEx - link to Projects (portfolio + grid; department-scoped summary via allocations fetch) */}
+            {/* CapEx — opens Projects */}
             {(() => {
               const colors = getPlaybookColors('capex');
               return (
@@ -66,11 +57,11 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
                         <span className="text-muted-foreground">Budget</span>
-                        <span className="font-semibold">{summary?.total_budget_display ?? '—'}</span>
+                        <span className="font-semibold">—</span>
                       </div>
                       <div className="flex items-center justify-between text-xs">
                         <span className="text-muted-foreground">Available</span>
-                        <span className="font-semibold text-green-600">{summary?.total_available_display ?? '—'}</span>
+                        <span className="font-semibold text-green-600">—</span>
                       </div>
                     </div>
                   </div>
@@ -151,7 +142,7 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
           </div>
 
           <div className="grid gap-3 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-            {/* Budget Utilization - real summary scoped to user's department(s) */}
+            {/* Budget Utilization — link to CapEx projects for details */}
             <Link href={`/${accountSlug}/playbooks/capex/projects`}>
               <div className="p-3 rounded-lg border bg-card/50 hover:bg-card transition-colors cursor-pointer">
                 <div className="flex items-start gap-2.5">
@@ -165,20 +156,13 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
                       Budget Utilization {!isAdmin && departmentIds.length > 0 ? '(Your departments)' : ''}
                     </h3>
                     <p className="text-xs text-muted-foreground mb-2">
-                      {budgetLoading
-                        ? 'Loading…'
-                        : summary
-                          ? `CapEx budget at ${utilizationPct}% utilized`
-                          : 'No budget data'}
+                      Open CapEx projects to view budget and utilization.
                     </p>
                     <div className="flex items-center gap-2">
                       <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-blue-500 rounded-full transition-all"
-                          style={{ width: `${Math.min(100, utilizationPct)}%` }}
-                        />
+                        <div className="h-full w-0 bg-blue-500 rounded-full" />
                       </div>
-                      <span className="text-xs font-semibold text-blue-500">{utilizationPct}%</span>
+                      <span className="text-xs font-semibold text-muted-foreground">—</span>
                     </div>
                   </div>
                 </div>

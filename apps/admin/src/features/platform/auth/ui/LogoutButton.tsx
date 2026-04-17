@@ -11,7 +11,7 @@ interface LogoutButtonProps {
   showIcon?: boolean;
   showText?: boolean;
   className?: string;
-  silent?: boolean; // If true, performs silent logout (no Azure redirect)
+  silent?: boolean;
 }
 
 export function LogoutButton({
@@ -22,26 +22,23 @@ export function LogoutButton({
   className = '',
   silent = false,
 }: LogoutButtonProps) {
-  const { logout, silentLogout, isAzureAuthenticated, isBackendAuthenticated } = useAuth();
+  const { logout, silentLogout } = useAuth();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const handleLogout = async () => {
     try {
       setIsLoggingOut(true);
-      
+
       if (silent) {
         console.log('[LogoutButton] Performing silent logout...');
         await silentLogout();
-        // For silent logout, we need to manually redirect
         window.location.href = '/auth/signin';
       } else {
         console.log('[LogoutButton] Performing full logout...');
         await logout();
-        // Regular logout handles its own redirect
       }
     } catch (error) {
       console.error('[LogoutButton] Logout failed:', error);
-      // Fallback: redirect to signin page
       window.location.href = '/auth/signin';
     } finally {
       setIsLoggingOut(false);
@@ -50,14 +47,7 @@ export function LogoutButton({
 
   const getButtonText = () => {
     if (isLoggingOut) {
-      if (isAzureAuthenticated && !silent) {
-        return 'Signing out...';
-      }
       return 'Logging out...';
-    }
-    
-    if (isAzureAuthenticated && !silent) {
-      return 'Sign Out';
     }
     return 'Log Out';
   };
@@ -79,7 +69,7 @@ export function LogoutButton({
       onClick={handleLogout}
       disabled={isLoggingOut}
       className={`${getSizeClasses()} ${className} flex items-center gap-2`}
-      title={`${silent ? 'Silent logout' : 'Full logout'} - ${isAzureAuthenticated ? 'Azure SSO' : 'Regular'} user`}
+      title={silent ? 'Silent logout' : 'Full logout'}
     >
       {isLoggingOut ? (
         <Loader2 className="h-4 w-4 animate-spin" />
@@ -91,10 +81,6 @@ export function LogoutButton({
   );
 }
 
-/**
- * Logout Menu Item Component
- * For use in dropdown menus or navigation
- */
 interface LogoutMenuItemProps {
   onClick?: () => void;
   silent?: boolean;
@@ -102,18 +88,17 @@ interface LogoutMenuItemProps {
 }
 
 export function LogoutMenuItem({ onClick, silent = false, className = '' }: LogoutMenuItemProps) {
-  const { logout, silentLogout, isAzureAuthenticated } = useAuth();
+  const { logout, silentLogout } = useAuth();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const handleLogout = async () => {
     try {
       setIsLoggingOut(true);
-      
-      // Call custom onClick if provided
+
       if (onClick) {
         onClick();
       }
-      
+
       if (silent) {
         await silentLogout();
         window.location.href = '/auth/signin';
@@ -139,43 +124,28 @@ export function LogoutMenuItem({ onClick, silent = false, className = '' }: Logo
       ) : (
         <LogOut className="h-4 w-4" />
       )}
-      <span>
-        {isLoggingOut 
-          ? 'Signing out...' 
-          : isAzureAuthenticated && !silent 
-            ? 'Sign Out' 
-            : 'Log Out'
-        }
-      </span>
+      <span>{isLoggingOut ? 'Logging out...' : 'Log Out'}</span>
     </button>
   );
 }
 
-/**
- * Emergency Logout Component
- * For use when normal logout fails - clears everything and redirects
- */
 export function EmergencyLogout() {
   const handleEmergencyLogout = () => {
     try {
       console.log('[EmergencyLogout] Performing emergency logout...');
-      
-      // Clear all possible storage
+
       localStorage.clear();
       sessionStorage.clear();
-      
-      // Clear cookies
+
       document.cookie.split(";").forEach((c) => {
         const eqPos = c.indexOf("=");
         const name = eqPos > -1 ? c.substr(0, eqPos) : c;
         document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
       });
-      
-      // Force redirect
+
       window.location.href = '/auth/signin?message=Session cleared';
     } catch (error) {
       console.error('[EmergencyLogout] Emergency logout failed:', error);
-      // Last resort: reload the page
       window.location.reload();
     }
   };

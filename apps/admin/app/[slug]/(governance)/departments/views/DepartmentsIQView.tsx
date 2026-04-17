@@ -55,7 +55,6 @@ import {
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
-import { DepartmentInsights } from './DepartmentInsights';
 import { DepartmentMembersDialog } from './DepartmentMembersDialog';
 
 interface DepartmentsIQViewProps {

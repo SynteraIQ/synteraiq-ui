@@ -65,17 +65,14 @@ export const ApprovalMatricesIQViewComponent = () => {
     return ''; // absolute - no suffix
   };
 
-  // Format amount with currency unit suffix (amounts are stored in the configured unit)
-  const formatAmountWithUnit = (amount: number) => {
+  /** Matrix band limits are whole units; avoid implying fractional precision in the list. */
+  const formatMatrixBandAmount = (amount: number) => {
+    const n = Math.trunc(Number(amount));
     const suffix = getCurrencyUnitSuffix();
     if (suffix) {
-      return `${amount.toFixed(2)} ${suffix}`;
+      return `${n} ${suffix}`;
     }
-    // For absolute, show with commas
-    return amount.toLocaleString('en-US', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
+    return n.toLocaleString('en-US', { maximumFractionDigits: 0 });
   };
 
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
@@ -132,8 +129,17 @@ export const ApprovalMatricesIQViewComponent = () => {
       label: 'Conditions',
       render: (matrix: ApprovalMatrix) => {
         const cond = matrix.conditions;
-        const amountMin = cond.amount_min ? formatAmountWithUnit(Number(cond.amount_min)) : `0 ${getCurrencyUnitSuffix()}`.trim();
-        const amountMax = cond.amount_max ? formatAmountWithUnit(Number(cond.amount_max)) : '∞';
+        const suffix = getCurrencyUnitSuffix();
+        const amountMin =
+          cond.amount_min !== undefined && cond.amount_min !== null
+            ? formatMatrixBandAmount(Number(cond.amount_min))
+            : suffix
+              ? `0 ${suffix}`
+              : '0';
+        const amountMax =
+          cond.amount_max !== undefined && cond.amount_max !== null
+            ? formatMatrixBandAmount(Number(cond.amount_max))
+            : '∞';
         const category =
           (cond.category as 'budgeted' | 'unbudgeted' | undefined) ??
           (cond.is_budgeted !== undefined ? (cond.is_budgeted ? 'budgeted' : 'unbudgeted') : undefined);

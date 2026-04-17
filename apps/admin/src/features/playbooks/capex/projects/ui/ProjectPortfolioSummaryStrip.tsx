@@ -79,8 +79,8 @@ export function ProjectPortfolioSummaryStrip({ highlightFiscalYear }: Props) {
       </div>
 
       <div className="rounded-lg border border-dashed border-border/80 bg-muted/20 px-3 py-2.5">
-        <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider mb-2">
-          All fiscal years (AOP projects)
+        <p className="text-[10px] font-medium text-muted-foreground tracking-wide mb-2">
+          Current + 4 years AOP
         </p>
         {isLoadingProjectPortfolio ? (
           <div className="flex items-center gap-2 text-xs text-muted-foreground py-2">

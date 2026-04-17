@@ -6,15 +6,12 @@ import { ProposalWorkflowViewer } from '@/src/features/playbooks/capex/proposals
 import type { BaseComponentSchema } from '@/src/features/platform/dynamic-components';
 import { DynamicRenderer } from '@/src/features/platform/dynamic-components';
 import { useMutateChatMessage, fetchStreamingChatMessage } from '@/src/features/platform/chat/api/useMutateChatMessage';
-import { useMutateAskDocuments, useMutateAskQuestion } from '@/src/features/platform/knowledge/api/useMutateAskQuestion';
-import { fetchChatSessions, deleteChatSession } from '@/src/features/platform/knowledge/api/chat-session-api';
-import { useWorkspaceContext } from '@/src/features/platform/workspace/hooks/useWorkspaceContext';
 import { useHandlePanelNavigation } from './use-handle-panel-navigation';
 import { LeftNav } from '@/src/features/platform/common/ui/LeftNav/LeftNav';
 import { IQPanelProvider } from '@synteraiq/design-system';
 import { fetchClient } from '@/src/features/platform/common/utils/api-client';
 import { useRouter } from 'next/navigation';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect } from 'react';
 
 /**
  * This Wrapper component is used to wrap the IQPanel component, apply logic common to App that doesn't belong in the shared package
@@ -42,63 +39,20 @@ interface IQPanelWrapperProps {
     mode?: 'knowledge-ask' | 'knowledge-train' | 'default';
 }
 
+/** Handover-waisl: no chat (UI off; engine does not mount /api/v1/chat; localStorage keys cleared on load). */
+const HANDOVER_CHAT_ENABLED = false;
+
 export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeContext, mode = 'default' }: IQPanelWrapperProps) => {
-    // Chat session tracking state
-    const [currentChatSessionId, setCurrentChatSessionId] = useState<string | null>(null);
-    const { currentWorkspace } = useWorkspaceContext();
-
-    // Backend session callbacks for ChatProvider
-    const handleFetchSessions = useCallback(async () => {
-        if (!currentWorkspace?.id) {
-            return { sessions: [], total: 0 };
-        }
-        try {
-            const response = await fetchChatSessions({
-                workspace_id: currentWorkspace.id,
-                limit: 50,
-                offset: 0,
-            });
-            return {
-                sessions: response.sessions || [],
-                total: response.total || 0,
-            };
-        } catch (error) {
-            console.error('Failed to fetch chat sessions:', error);
-            return { sessions: [], total: 0 };
-        }
-    }, [currentWorkspace?.id]);
-
-    const handleDeleteSession = useCallback(async (sessionId: string) => {
-        try {
-            await deleteChatSession(sessionId);
-        } catch (error) {
-            console.error('Failed to delete chat session:', error);
-            throw error;
+    useEffect(() => {
+        if (!HANDOVER_CHAT_ENABLED && typeof window !== 'undefined') {
+            try {
+                localStorage.removeItem('synteraiq-chat-conversations');
+                localStorage.removeItem('synteraiq-chat-active-id');
+            } catch {
+                /* ignore */
+            }
         }
     }, []);
-
-    const handleClearAllSessions = useCallback(async () => {
-        if (!currentWorkspace?.id) {
-            return;
-        }
-        try {
-            // Fetch all sessions and delete them one by one
-            const response = await fetchChatSessions({
-                workspace_id: currentWorkspace.id,
-                limit: 100,
-                offset: 0,
-            });
-            const sessions = response.sessions || [];
-
-            // Delete all sessions in parallel
-            await Promise.all(
-                sessions.map((session: { id: string }) => deleteChatSession(session.id))
-            );
-        } catch (error) {
-            console.error('Failed to clear all chat sessions:', error);
-            throw error;
-        }
-    }, [currentWorkspace?.id]);
 
     const renderDynamicSchema = useCallback((
         schema: unknown | unknown[],
@@ -111,8 +65,6 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
     ), []);
 
     const chatMutation = useMutateChatMessage();
-    const askQuestionMutation = useMutateAskQuestion();
-    const askDocumentsMutation = useMutateAskDocuments();
     const router = useRouter();
     // Default to collapsed for more content space
 
@@ -125,52 +77,23 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
         const message = params.message.toLowerCase();
         const pathname = window.location.pathname;
 
-        // Handle Knowledge AskIQ page - route to document Q&A endpoint
+        // Knowledge AskIQ: use unified chat (no separate knowledge Q&A API)
         if (mode === 'knowledge-ask' || pathname.includes('/knowledge/ask-v2')) {
-            // Use the knowledge context documents for Q&A
             const availableDocuments = knowledgeContext?.readyDocuments || [];
             const documentCount = availableDocuments.length;
 
             if (documentCount > 0) {
-                console.log('Using ask-documents endpoint for knowledge Q&A:', documentCount);
-                try {
-                    const response = await askDocumentsMutation.mutateAsync({
-                        question: params.message,
-                        document_ids: availableDocuments.map((doc: any) => doc.id),
-                        context: {
-                            user_role: "user",
-                            current_task: "knowledge_qa",
-                            mode: "ask-documents"
-                        },
-                        max_results: 5,
-                        chat_session_id: currentChatSessionId // Send current session ID (null for first question)
-                    });
-
-                    // Store session ID from backend response
-                    if (response.chat_session_id) {
-                        setCurrentChatSessionId(response.chat_session_id);
-                    }
-
-                    return {
-                        success: true,
-                        response: {
-                            id: `qa-ask-${Date.now()}`,
-                            text: response.answer,
-                            timestamp: new Date().toISOString(),
-                            metadata: {
-                                sources: response.sources || response.citations,
-                                confidence: response.confidence,
-                                response_time: response.response_time || response.processing_time_ms,
-                                mode: 'document-qa',
-                                document_count: documentCount
-                            }
-                        },
-                        session_id: response.chat_session_id // Return backend session ID
-                    };
-                } catch (error) {
-                    console.error('Knowledge ask-documents request failed:', error);
-                    throw error;
-                }
+                const data = await chatMutation.mutateAsync({
+                    message: params.message,
+                    session_id: params.session_id,
+                    context: {
+                        ...params.context,
+                        mode: 'knowledge-ask',
+                        current_task: 'knowledge_qa',
+                        knowledge_document_ids: availableDocuments.map((doc: { id: string }) => doc.id),
+                    },
+                });
+                return data;
             }
         }
 
@@ -180,45 +103,17 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
             const documentCount = availableDocuments.length;
 
             if (documentCount > 0) {
-                console.log('Using ask-documents endpoint for knowledge training:', documentCount);
-                try {
-                    const response = await askDocumentsMutation.mutateAsync({
-                        question: params.message,
-                        document_ids: availableDocuments.map((doc: any) => doc.id),
-                        context: {
-                            user_role: "user",
-                            current_task: "knowledge_training",
-                            mode: "upload-sidebar-qa"
-                        },
-                        max_results: 5,
-                        chat_session_id: currentChatSessionId // Send current session ID
-                    });
-
-                    // Store session ID from backend response
-                    if (response.chat_session_id) {
-                        setCurrentChatSessionId(response.chat_session_id);
-                    }
-
-                    return {
-                        success: true,
-                        response: {
-                            id: `qa-knowledge-${Date.now()}`,
-                            text: response.answer,
-                            timestamp: new Date().toISOString(),
-                            metadata: {
-                                sources: response.sources || response.citations,
-                                confidence: response.confidence,
-                                response_time: response.response_time || response.processing_time_ms,
-                                mode: 'knowledge-based',
-                                document_count: documentCount
-                            }
-                        },
-                        session_id: response.chat_session_id // Return backend session ID
-                    };
-                } catch (error) {
-                    console.error('Knowledge ask-documents request failed:', error);
-                    throw error;
-                }
+                const data = await chatMutation.mutateAsync({
+                    message: params.message,
+                    session_id: params.session_id,
+                    context: {
+                        ...params.context,
+                        mode: 'knowledge-upload',
+                        current_task: 'knowledge_training',
+                        knowledge_document_ids: availableDocuments.map((doc: { id: string }) => doc.id),
+                    },
+                });
+                return data;
             } else if (
                 params.context?.mode === 'general-chat' ||
                 params.context?.current_module === 'general-chat'
@@ -261,89 +156,32 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
             }
         }
 
-        // For docs list page with multiple documents, use ask-documents endpoint
+        // Docs list with multiple documents: unified chat with document id list in context
         if (pathname === '/docs' && documentIds && documentIds.length > 0) {
-            console.log('Using ask-documents endpoint for multiple documents:', documentIds.length);
-            try {
-                const response = await askDocumentsMutation.mutateAsync({
-                    question: params.message,
-                    document_ids: documentIds,
-                    context: {
-                        user_role: "user",
-                        current_task: "document_search"
-                    },
-                    max_results: 5,
-                    chat_session_id: currentChatSessionId // Send current session ID
-                });
-
-                // Store session ID from backend response
-                if (response.chat_session_id) {
-                    setCurrentChatSessionId(response.chat_session_id);
-                }
-
-                return {
-                    success: true,
-                    response: {
-                        id: `qa-multi-${Date.now()}`,
-                        text: response.answer,
-                        timestamp: new Date().toISOString(),
-                        metadata: {
-                            sources: response.sources || response.citations,
-                            confidence: response.confidence,
-                            response_time: response.response_time || response.processing_time_ms
-                        }
-                    },
-                    session_id: response.chat_session_id // Return backend session ID
-                };
-            } catch (error) {
-                console.error('Ask-documents request failed:', error);
-                throw error;
-            }
+            const data = await chatMutation.mutateAsync({
+                message: params.message,
+                session_id: params.session_id,
+                context: {
+                    ...params.context,
+                    current_task: 'document_search',
+                    knowledge_document_ids: documentIds,
+                },
+            });
+            return data;
         }
 
-        // For individual document pages, use Q&A endpoint
+        // Single document page: unified chat with document id in context
         if (pathname.includes('/docs') && documentId) {
-            console.log('Using Q&A endpoint for document:', documentId);
-            try {
-                const response = await askQuestionMutation.mutateAsync({
-                    question: params.message,
-                    context: {
-                        user_role: "user",
-                        current_task: "document_review",
-                        document_id: documentId,
-                    },
-                    max_results: 5,
-                    chat_session_id: currentChatSessionId // Send current session ID
-                });
-
-                console.log('Raw Q&A response:', response);
-
-                // Store session ID from backend response
-                if (response.chat_session_id) {
-                    setCurrentChatSessionId(response.chat_session_id);
-                }
-
-                const formattedResponse = {
-                    success: true,
-                    response: {
-                        id: `qa-${Date.now()}`,
-                        text: response.answer,
-                        timestamp: new Date().toISOString(),
-                        metadata: {
-                            sources: response.sources || response.citations,
-                            confidence: response.confidence,
-                            response_time: response.response_time || response.processing_time_ms
-                        }
-                    },
-                    session_id: response.chat_session_id // Return backend session ID
-                };
-
-                console.log('Formatted response being returned:', formattedResponse);
-                return formattedResponse;
-            } catch (error) {
-                console.error('Q&A request failed:', error);
-                throw error;
-            }
+            const data = await chatMutation.mutateAsync({
+                message: params.message,
+                session_id: params.session_id,
+                context: {
+                    ...params.context,
+                    current_task: 'document_review',
+                    document_id: documentId,
+                },
+            });
+            return data;
         }
 
         // Handle Proposal Download (with format selection)
@@ -673,10 +511,8 @@ Document Reference: PROP-${Date.now()}`
         router.push(href);
     };
 
-    // Handle new chat - reset session ID
     const handleNewChat = () => {
-        setCurrentChatSessionId(null);
-        console.log('Started new chat session');
+        /* stateless chat: no server session to reset */
     };
 
     // Handle streaming fetch for SSE-based chat responses
@@ -696,15 +532,14 @@ Document Reference: PROP-${Date.now()}`
 
     return (
         <IQPanelProvider
+            chatEnabled={HANDOVER_CHAT_ENABLED}
             handleFetch={handleFetch}
             handleStreamFetch={handleStreamFetch}
             handleOpenContextSession={handleOpenContextSession}
             onNavigate={onNavigate}
             onNewChat={handleNewChat}
             renderDynamicSchema={renderDynamicSchema}
-            onFetchSessions={handleFetchSessions}
-            onDeleteSession={handleDeleteSession}
-            onClearAllSessions={handleClearAllSessions}
+            hideRecentChatsSidebar
         >
             <InnerIQPanel>
                 <div className="flex flex-col h-full">

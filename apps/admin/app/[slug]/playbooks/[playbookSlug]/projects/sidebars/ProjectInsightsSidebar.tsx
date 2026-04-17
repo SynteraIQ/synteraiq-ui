@@ -16,7 +16,6 @@ export function ProjectInsightsSidebar() {
   } = useCapexPortfolioInsights(highlightFy);
 
   const data = fy ?? allYears;
-  const statusRows = data?.status_breakdown ?? [];
   const deptRows = data?.department_budgets ?? [];
 
   return (
@@ -73,72 +72,36 @@ export function ProjectInsightsSidebar() {
             </div>
           </div>
 
-          <div className={linearTokens.sidebar.section.divider} />
-
-          {statusRows.length > 0 && (
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <PieChart className="h-3.5 w-3.5 text-muted-foreground" />
-                <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
-                  By status
-                </span>
-              </div>
-              <div className="space-y-1.5">
-                {statusRows.map((row, idx) => (
-                  <div
-                    key={row.status || idx}
-                    className="flex items-center justify-between text-xs border border-border/50 rounded-md px-2 py-1.5"
-                  >
-                    <span className="text-foreground truncate pr-2">
-                      {row.status_label || row.status}
-                    </span>
-                    <span className="text-muted-foreground tabular-nums">{row.count}</span>
-                    <span className="text-foreground tabular-nums shrink-0">
-                      {row.budget_display}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {statusRows.length > 0 && deptRows.length > 0 && (
-            <div className={linearTokens.sidebar.section.divider} />
-          )}
-
           {deptRows.length > 0 && (
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
-                <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
-                  By department
-                </span>
-              </div>
-              <div className="space-y-1.5 max-h-[220px] overflow-y-auto pr-0.5">
-                {deptRows.map((row, idx) => (
-                  <div
-                    key={row.department_name || idx}
-                    className="border border-border/50 rounded-md px-2 py-1.5 text-xs space-y-0.5"
-                  >
-                    <div className="font-medium text-foreground truncate">{row.department_name}</div>
-                    <div className="flex justify-between text-muted-foreground">
-                      <span>{row.project_count} projects</span>
-                      <span>{row.budget_display}</span>
+            <>
+              <div className={linearTokens.sidebar.section.divider} />
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
+                  <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+                    By department
+                  </span>
+                </div>
+                <div className="space-y-1.5 max-h-[220px] overflow-y-auto pr-0.5">
+                  {deptRows.map((row, idx) => (
+                    <div
+                      key={row.department_name || idx}
+                      className="border border-border/50 rounded-md px-2 py-1.5 text-xs space-y-0.5"
+                    >
+                      <div className="font-medium text-foreground truncate">{row.department_name}</div>
+                      <div className="flex justify-between text-muted-foreground">
+                        <span>{row.project_count} projects</span>
+                        <span>{row.budget_display}</span>
+                      </div>
+                      <div className="flex justify-between text-[10px] text-muted-foreground">
+                        <span>Actuals {row.actuals_display}</span>
+                        <span>Bal. {row.balance_display}</span>
+                      </div>
                     </div>
-                    <div className="flex justify-between text-[10px] text-muted-foreground">
-                      <span>Actuals {row.actuals_display}</span>
-                      <span>Bal. {row.balance_display}</span>
-                    </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
-
-          {statusRows.length === 0 && deptRows.length === 0 && (
-            <p className="text-xs text-muted-foreground text-center py-4">
-              No status or department breakdown for this scope.
-            </p>
+            </>
           )}
         </>
       )}

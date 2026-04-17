@@ -1,3 +1,8 @@
+/** Not satisfied by system.admin or capex.admin alone — needs explicit role assignment. */
+const CAPEX_PROPOSAL_INITIATION_PERMISSIONS = new Set([
+  'capex.proposal.create',
+  'capex.proposal.submit',
+]);
 
 export type PermissionRequirement =
   | string // Simple permission string
@@ -60,16 +65,24 @@ export function hasRequiredPermissions(
       return true;
     }
     
-    // Check for system.admin wildcard (grants all permissions)
+    // system.admin grants all except CapEx proposal drafting/submission (initiator-only)
     if (userPermissions.includes('system.admin')) {
-      return true;
+      if (!CAPEX_PROPOSAL_INITIATION_PERMISSIONS.has(requirement)) {
+        return true;
+      }
     }
-    
-    // Check for resource-level admin (e.g., user.admin grants user.create, user.read, etc.)
+
+    // Resource-level admin (e.g., user.admin) — capex.admin does not imply proposal create/submit
     const parts = requirement.split('.');
     if (parts.length >= 2) {
       const resourceAdmin = `${parts[0]}.admin`;
       if (userPermissions.includes(resourceAdmin)) {
+        if (
+          resourceAdmin === 'capex.admin' &&
+          CAPEX_PROPOSAL_INITIATION_PERMISSIONS.has(requirement)
+        ) {
+          return false;
+        }
         return true;
       }
     }

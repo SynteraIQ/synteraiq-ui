@@ -60,7 +60,8 @@ export function getFeatureFlags(): FeatureFlags {
     showComingSoonBadges: mode === 'demo',
     showDemoData: mode === 'demo',
     // Navigation feature flags - controlled by environment variables
-    showWorkspaces: parseBoolEnv(process.env.NEXT_PUBLIC_SHOW_WORKSPACES),
+    // Workspaces / BU navigation removed in handover build
+    showWorkspaces: false,
     showWorkflows: parseBoolEnv(process.env.NEXT_PUBLIC_SHOW_WORKFLOWS),
     showRuns: parseBoolEnv(process.env.NEXT_PUBLIC_SHOW_RUNS),
     showApprovals: parseBoolEnv(process.env.NEXT_PUBLIC_SHOW_APPROVALS),
@@ -70,7 +71,7 @@ export function getFeatureFlags(): FeatureFlags {
     showIntegrations: parseBoolEnv(process.env.NEXT_PUBLIC_SHOW_INTEGRATIONS),
     showHelp: parseBoolEnv(process.env.NEXT_PUBLIC_SHOW_HELP),
     // Workspace switcher in TopBar: shown by default (Account visible; dropdown on click). Set NEXT_PUBLIC_HIDE_WORKSPACE_SWITCHER=true to hide.
-    showWorkspaceSwitcher: !parseBoolEnv(process.env.NEXT_PUBLIC_HIDE_WORKSPACE_SWITCHER),
+    showWorkspaceSwitcher: false,
     showKnowledgeAssistant: parseBoolEnv(process.env.NEXT_PUBLIC_SHOW_KNOWLEDGE_ASSISTANT),
   };
 }

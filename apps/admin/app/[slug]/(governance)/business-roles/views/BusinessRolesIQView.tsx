@@ -6,10 +6,10 @@
 
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { LinearTable, type LinearTableColumn, Button, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, IQPanelView, type IQPanelSidebarTab, Card, AddButton, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@synteraiq/design-system';
-import { Plus, UserCheck, Edit, Trash2, MoreVertical, Users, Shield, Key, Info, AlertTriangle } from 'lucide-react';
+import { LinearTable, type LinearTableColumn, Button, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, IQPanelView, AddButton, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@synteraiq/design-system';
+import { Plus, UserCheck, Edit, Trash2, MoreVertical, Users, Info, AlertTriangle } from 'lucide-react';
 import { useRequiredSlug } from '@/src/features/platform/common/providers/SlugContext';
 import { useFetchBusinessRoles } from '@/src/features/platform/business-roles/api/useFetchBusinessRoles';
 import { useDeleteBusinessRole } from '@/src/features/platform/business-roles/api/useDeleteBusinessRole';
@@ -96,58 +96,6 @@ export const BusinessRolesIQViewComponent = () => {
   }, [deleteDialog, deleteMutation, refetch]);
 
 
-  // Sidebar tabs with stats and quick actions
-  const sidebarTabs: IQPanelSidebarTab[] = useMemo(() => [
-    {
-      id: 'stats',
-      label: 'Statistics',
-      component: (
-        <div className="p-4 space-y-4">
-          <div>
-            <h3 className="text-sm font-semibold text-foreground mb-3">Role Statistics</h3>
-            <div className="space-y-3">
-              <Card className="p-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="text-xs text-muted-foreground">Total Roles</div>
-                    <div className="text-lg font-semibold text-foreground mt-0.5">
-                      {businessRoles.length}
-                    </div>
-                  </div>
-                  <Shield className="h-4 w-4 text-primary" />
-                </div>
-              </Card>
-              
-              <Card className="p-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="text-xs text-muted-foreground">Department Roles</div>
-                    <div className="text-lg font-semibold text-foreground mt-0.5">
-                      {businessRoles.filter(r => r.scope === 'department').length}
-                    </div>
-                  </div>
-                  <Key className="h-4 w-4 text-blue-500" />
-                </div>
-              </Card>
-
-              <Card className="p-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="text-xs text-muted-foreground">Account Roles</div>
-                    <div className="text-lg font-semibold text-foreground mt-0.5">
-                      {businessRoles.filter(r => r.scope === 'account').length}
-                    </div>
-                  </div>
-                  <UserCheck className="h-4 w-4 text-teal-500" />
-                </div>
-              </Card>
-            </div>
-          </div>
-        </div>
-      ),
-    },
-  ], [businessRoles]);
-
   // Define columns (matching Roles list style)
   const columns: LinearTableColumn<BusinessRole>[] = [
     {
@@ -196,10 +144,7 @@ export const BusinessRolesIQViewComponent = () => {
 
   return (
     <>
-      <IQPanelView
-        sidebarTabs={sidebarTabs}
-        isSidebarOpenByDefault={false}
-      >
+      <IQPanelView>
       <div className="space-y-4">
         {/* Header */}
         <div className="mb-4">

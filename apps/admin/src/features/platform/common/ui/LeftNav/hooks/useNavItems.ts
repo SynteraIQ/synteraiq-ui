@@ -1,15 +1,11 @@
 import { useMemo } from 'react';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import type { Playbook } from '@/src/features/platform/playbooks/model/playbook';
-import { useWorkspaceTerminology } from '@/src/features/platform/workspace/hooks/useWorkspaceTerminology';
 import { useFeatureFlags } from '@/src/features/platform/common/config/feature-flags';
 import type { BaseNavItem, NavSection } from '../types';
 
 interface UseNavItemsParams {
   slug: string;
-  currentWorkspaceSlug: string;
-  isAccountLevel: boolean;
-  isInsideWorkspace: boolean;
   playbooks: any[];  // Use any to avoid type conflicts with mock data
   playbooksLoading: boolean;
   hasPermissions: (perm: string | string[]) => boolean;
@@ -21,17 +17,10 @@ interface UseNavItemsParams {
  */
 export function useNavItems({
   slug,
-  currentWorkspaceSlug,
-  isAccountLevel,
-  isInsideWorkspace,
   playbooks,
   playbooksLoading,
   hasPermissions,
 }: UseNavItemsParams) {
-  // Get workspace terminology
-  const { workspacePlural } = useWorkspaceTerminology();
-
-  // Get feature flags
   const featureFlags = useFeatureFlags();
   
   /**
@@ -105,13 +94,6 @@ export function useNavItems({
             href: `/${slug}/users`,
             permission: PERMISSIONS.USER.ADMIN,
           },
-          ...(featureFlags.showWorkspaces ? [{
-            key: 'workspaces',
-            moduleId: 'business-units',
-            label: workspacePlural,
-            href: `/${slug}/workspaces`,
-            permission: PERMISSIONS.WORKSPACE.ADMIN,
-          }] : []),
           {
             key: 'departments',
             moduleId: 'departments',
@@ -146,20 +128,6 @@ export function useNavItems({
             label: 'Audit',
             href: `/${slug}/audit`,
             permission: PERMISSIONS.AUDIT.ADMIN,
-          },
-          {
-            key: 'version-history',
-            moduleId: 'version-history',
-            label: 'Version History',
-            href: `/${slug}/version-history`,
-            permission: PERMISSIONS.AUDIT.ADMIN,
-          },
-          {
-            key: 'manage-assistants',
-            moduleId: 'manage-assistants',
-            label: 'Manage Assistants',
-            href: `/${slug}/playbooks`,
-            permission: PERMISSIONS.PLAYBOOK.ADMIN,
           },
         ],
       },
@@ -208,7 +176,7 @@ export function useNavItems({
         return hasPermissions(item.permission);
       }),
     })).filter(section => section.items.length > 0);
-  }, [slug, hasPermissions, workspacePlural, featureFlags]);
+  }, [slug, hasPermissions, featureFlags]);
 
   /**
    * Flat account items (for backward compatibility)
@@ -218,40 +186,11 @@ export function useNavItems({
     [accountSections]
   );
 
-  /**
-   * Workspace/BU management items
-   */
-  const workspaceManagementItems = useMemo(
-    () =>
-      currentWorkspaceSlug
-        ? [
-            {
-              key: 'bu-overview',
-              moduleId: 'bu-overview',
-              label: 'Overview',
-              href: `/${slug}/workspaces/${currentWorkspaceSlug}`,
-            },
-            {
-              key: 'bu-departments',
-              moduleId: 'bu-departments',
-              label: 'Departments',
-              href: `/${slug}/workspaces/${currentWorkspaceSlug}/departments`,
-            },
-          ]
-        : [],
-    [slug, currentWorkspaceSlug]
-  );
+  /** Handover: no workspace/BU nav */
+  const workspaceManagementItems = useMemo(() => [] as BaseNavItem[], []);
 
-  /**
-   * Base href for playbooks (account vs workspace level)
-   */
-  const baseHref = useMemo(
-    () =>
-      isAccountLevel
-        ? `/${slug}`  // Account level: /{slug}/finance/capex
-        : `/${slug}/workspaces/${currentWorkspaceSlug}`,  // OU level: /{slug}/workspaces/{ou}/finance/capex
-    [isAccountLevel, slug, currentWorkspaceSlug]
-  );
+  /** Account-level playbook base only */
+  const baseHref = useMemo(() => `/${slug}`, [slug]);
 
   /**
    * Standard product playbooks
@@ -276,7 +215,7 @@ export function useNavItems({
                     ? `${baseHref}/knowledge`
                     : basePath;
               return {
-                key: isAccountLevel ? `account-${playbook.slug}` : `bu-${playbook.slug}`,
+                key: `account-${playbook.slug}`,
                 label: getNavName(playbook.name),
                 fullLabel: playbook.name,
                 description: playbook.description,
@@ -287,7 +226,7 @@ export function useNavItems({
               };
             })
         : [],
-    [playbooks, playbooksLoading, baseHref, isAccountLevel, featureFlags.showKnowledgeAssistant]
+    [playbooks, playbooksLoading, baseHref, featureFlags.showKnowledgeAssistant]
   );
 
   /**
@@ -311,7 +250,7 @@ export function useNavItems({
                     ? `${baseHref}/knowledge`
                     : basePath;
               return {
-                key: isAccountLevel ? `account-${playbook.slug}` : `bu-${playbook.slug}`,
+                key: `account-${playbook.slug}`,
                 label: getNavName(playbook.name),
                 fullLabel: playbook.name,
                 description: playbook.description,
@@ -322,7 +261,7 @@ export function useNavItems({
               };
             })
         : [],
-    [playbooks, playbooksLoading, baseHref, isAccountLevel, featureFlags.showKnowledgeAssistant]
+    [playbooks, playbooksLoading, baseHref, featureFlags.showKnowledgeAssistant]
   );
 
   return {

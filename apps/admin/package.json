@@ -19,8 +19,6 @@
     "docs:user-manual-pdf": "node scripts/build-user-manual-pdf.js"
   },
   "dependencies": {
-    "@azure/msal-browser": "^4.24.0",
-    "@azure/msal-react": "^3.0.20",
     "@dagrejs/dagre": "^1.1.5",
     "@hookform/resolvers": "^5.2.1",
     "@radix-ui/react-label": "^2.1.7",

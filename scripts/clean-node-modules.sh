@@ -39,6 +39,18 @@ for pkg_dir in packages/*/; do
     fi
 done
 
+# Next.js build caches (safe to delete; fixes stale/turbo output after tree copies)
+echo -e "${YELLOW}Cleaning Next.js .next folders...${NC}"
+for app_dir in apps/*/; do
+    if [ -d "${app_dir}.next" ]; then
+        echo -e "${RED}Removing:${NC} ${app_dir}.next"
+        rm -rf "${app_dir}.next"
+    fi
+done
+if [ -d ".next" ]; then
+    echo -e "${RED}Removing:${NC} ./.next"
+    rm -rf .next
+fi
 
 echo ""
 echo -e "${GREEN}✓ Cleanup complete!${NC}"

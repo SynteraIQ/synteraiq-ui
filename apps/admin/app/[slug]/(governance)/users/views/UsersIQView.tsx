@@ -8,7 +8,6 @@ import {
     useIqPanel,
     Card,
     IQPanelAction,
-    IQPanelSidebarTab,
     Alert,
     AlertDescription,
     linearTokens,
@@ -450,105 +449,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                     </div>
                 );
             }
-        }
-    ];
-
-    // Summary stats
-    const stats = useMemo(() => {
-        const activeCount = users.filter(u => u.is_active && u.is_verified).length;
-        const pendingCount = users.filter(u => u.is_active && !u.is_verified).length;
-        const inactiveCount = users.filter(u => !u.is_active).length;
-
-        return {
-            total: pagination?.total || users.length,
-            active: activeCount,
-            pending: pendingCount,
-            inactive: inactiveCount
-        };
-    }, [users, pagination]);
-
-    // Sidebar tabs configuration
-    const sidebarTabs: IQPanelSidebarTab[] = [
-        {
-            id: 'stats',
-            label: 'Statistics',
-            component: (
-                <div className="p-3 space-y-3">
-                    <div>
-                        <h3 className="text-xs font-semibold text-foreground mb-2">User Statistics</h3>
-                        <div className="space-y-2">
-                            <Card className="p-2.5 border-border/20 rounded-lg hover:bg-muted/20 transition-colors">
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <div className="text-[11px] text-muted-foreground/70">Total Users</div>
-                                        <div className="text-base font-semibold text-foreground mt-0.5">
-                                            {stats.total}
-                                        </div>
-                                    </div>
-                                    <Users className="h-3.5 w-3.5 text-primary/60" />
-                                </div>
-                            </Card>
-                            <Card className="p-2.5 border-border/20 rounded-lg hover:bg-green-500/5 transition-colors">
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <div className="text-[11px] text-muted-foreground/70">Active</div>
-                                        <div className="text-base font-semibold text-green-600 mt-0.5">
-                                            {stats.active}
-                                        </div>
-                                    </div>
-                                    <CheckCircle className="h-3.5 w-3.5 text-green-600/60" />
-                                </div>
-                            </Card>
-                            <Card className="p-2.5 border-border/20 rounded-lg hover:bg-yellow-500/5 transition-colors">
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <div className="text-[11px] text-muted-foreground/70">Pending</div>
-                                        <div className="text-base font-semibold text-yellow-600 mt-0.5">
-                                            {stats.pending}
-                                        </div>
-                                    </div>
-                                    <Clock className="h-3.5 w-3.5 text-yellow-600/60" />
-                                </div>
-                            </Card>
-                            <Card className="p-2.5 border-border/20 rounded-lg hover:bg-muted/20 transition-colors">
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <div className="text-[11px] text-muted-foreground/70">Inactive</div>
-                                        <div className="text-base font-semibold text-muted-foreground mt-0.5">
-                                            {stats.inactive}
-                                        </div>
-                                    </div>
-                                    <UserX className="h-3.5 w-3.5 text-muted-foreground/40" />
-                                </div>
-                            </Card>
-                        </div>
-                    </div>
-
-                    <div>
-                        <h3 className="text-xs font-semibold text-foreground mb-2">Quick Actions</h3>
-                        <div className="space-y-1.5">
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                className="w-full justify-start text-xs h-8 border-border/20 rounded-lg hover:bg-muted/40"
-                                onClick={handleAddUser}
-                            >
-                                <UserPlus className="h-3 w-3 mr-2" />
-                                Add New User
-                            </Button>
-                        </div>
-                    </div>
-
-                    <div>
-                        <h3 className="text-xs font-semibold text-foreground mb-2">Current Search</h3>
-                        <div className="space-y-1">
-                            <p className="text-[11px] text-muted-foreground/70">
-                                {searchQuery ? `Search: "${searchQuery}"` : 'No active search'}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            )
         }
     ];
 

@@ -10,7 +10,7 @@ import {
 
 import {
   Button, Card, Badge, Alert, AlertDescription,
-  IQPanelView, type IQPanelSidebarTab, linearTokens,
+  IQPanelView, linearTokens,
   LinearTable, LinearTableColumn,
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuTrigger, DropdownMenuSeparator,
@@ -346,73 +346,6 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
       )
     }
   ], []);
-
-  // Sidebar tabs with stats and quick actions
-  const sidebarTabs: IQPanelSidebarTab[] = useMemo(() => [
-    {
-      id: 'stats',
-      label: 'Statistics',
-      component: (
-        <div className="p-3 space-y-3">
-          <div>
-            <h3 className="text-xs font-semibold text-foreground mb-2">Role Statistics</h3>
-            <div className="space-y-2">
-              <Card className="p-2.5 border-border/20 rounded-lg hover:bg-muted/20 transition-colors">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="text-[11px] text-muted-foreground/70">Total Roles</div>
-                    <div className="text-base font-semibold text-foreground mt-0.5">
-                      {roles.length}
-                    </div>
-                  </div>
-                  <Shield className="h-3.5 w-3.5 text-primary/60" />
-                </div>
-              </Card>
-              <Card className="p-2.5 border-border/20 rounded-lg hover:bg-blue-500/5 transition-colors">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="text-[11px] text-muted-foreground/70">System Roles</div>
-                    <div className="text-base font-semibold text-blue-600 mt-0.5">
-                      {roles.filter(r => r.is_system_role).length}
-                    </div>
-                  </div>
-                  <Shield className="h-3.5 w-3.5 text-blue-600/60" />
-                </div>
-              </Card>
-              <Card className="p-2.5 border-border/20 rounded-lg hover:bg-purple-500/5 transition-colors">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="text-[11px] text-muted-foreground/70">Custom Roles</div>
-                    <div className="text-base font-semibold text-purple-600 mt-0.5">
-                      {roles.filter(r => !r.is_system_role).length}
-                    </div>
-                  </div>
-                  <Shield className="h-3.5 w-3.5 text-purple-600/60" />
-                </div>
-              </Card>
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-xs font-semibold text-foreground mb-2">Quick Actions</h3>
-            <div className="space-y-1.5">
-              {hasPermissions(PERMISSIONS.ROLE.CREATE) && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full justify-start text-xs h-8 border-border/20 rounded-lg hover:bg-muted/40"
-                  onClick={handleCreateRole}
-                >
-                  <PlusIcon className="h-3 w-3 mr-2" />
-                  Create Role
-                </Button>
-              )}
-            </div>
-          </div>
-        </div>
-      )
-    }
-  ], [roles, hasPermissions, handleCreateRole]);
 
   return (
     <>

@@ -16,7 +16,8 @@ interface DepartmentResponse {
   };
 }
 
-const DEFAULT_PAGE_SIZE = 20;
+/** Large default: department lists are small; avoids truncating dropdowns (e.g. proposal form). API caps page_size. */
+const DEFAULT_PAGE_SIZE = 500;
 
 export interface UseSearchDepartmentsOptions {
   pageSize?: number;

@@ -3,8 +3,6 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Toaster } from 'sonner';
 import { AuthProvider } from "@/src/features/platform/auth/providers/AuthContext";
-import { WorkspaceProvider } from "@/src/features/platform/workspace/providers/WorkspaceContext";
-import { AzureAuthProvider } from "@/src/features/platform/integrations/AzureAuthProvider";
 import { LightingThemeProvider, Theme } from "@/src/features/platform/common/providers/LightingThemeContext";
 import { ReactQueryContext } from "@/src/features/platform/common/providers/ReactQueryContext";
 import ClientLayoutShell from "@/src/features/platform/common/ui/ClientLayoutShell/ClientLayoutShell";
@@ -21,8 +19,8 @@ import "@/src/features/platform/common/ui/SizeMode/style.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "SynterAIQ - CapEx Management Platform",
-  description: "Intelligent CapEx workflow management and approval system",
+  title: "CapEx",
+  description: "Capital expenditure workflow and approvals",
   icons: {
     icon: [
       { url: '/icon.svg', type: 'image/svg+xml' },
@@ -41,7 +39,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <meta name="apple-mobile-web-app-title" content="Synteraiq" />
+        <meta name="apple-mobile-web-app-title" content="CapEx" />
         <link rel="manifest" href="/manifest.json" />
         <Script src="/runtime-config.js" strategy="beforeInteractive" />
       </head>
@@ -49,23 +47,18 @@ export default function RootLayout({
 
         <LightingThemeProvider defaultTheme={Theme.LIGHT}>
           <ReactQueryContext>
-          <AzureAuthProvider>
-
             <AuthProvider>
-              <WorkspaceProvider>
-                <ThemeClientWrapper>
-                  <SizeModeProvider defaultMode="medium">
-                    <ErrorBoundary>
-                      <SwInstaller />
-                      <ClientLayoutShell>
-                        {children}
-                      </ClientLayoutShell>
-                    </ErrorBoundary>
-                  </SizeModeProvider>
-                </ThemeClientWrapper>
-              </WorkspaceProvider>
+              <ThemeClientWrapper>
+                <SizeModeProvider defaultMode="medium">
+                  <ErrorBoundary>
+                    <SwInstaller />
+                    <ClientLayoutShell>
+                      {children}
+                    </ClientLayoutShell>
+                  </ErrorBoundary>
+                </SizeModeProvider>
+              </ThemeClientWrapper>
             </AuthProvider>
-            </AzureAuthProvider>
           </ReactQueryContext>
         </LightingThemeProvider>
         <Toaster position="bottom-center" richColors />

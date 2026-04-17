@@ -38,6 +38,8 @@ interface BackendSession {
 interface UseAIChatOptions {
   apiUrl?: string;
   sessionId?: string;
+  /** When false, no chat UI/API usage: no persistence, no sendMessage, no context sessions (handover / chat-off builds). */
+  enableChat?: boolean;
   enableStreaming?: boolean; // Enable streaming mode for chat
   handleFetch?: (params: {
     message: string;
@@ -391,6 +393,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
   const {
     apiUrl = 'http://localhost:8000/api/v1/chat/message',
     sessionId: initialSessionId,
+    enableChat = true,
     enableStreaming = true, // Default to streaming mode
     handleFetch,
     handleStreamFetch,
@@ -435,20 +438,22 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
   }, [apiUrl]);
 
   const persistConversations = useCallback((data: Record<string, StoredConversation>) => {
+    if (!enableChat) return;
     try {
       localStorage.setItem(CONVERSATIONS_STORAGE_KEY, JSON.stringify(data));
     } catch (storageError) {
       console.error('Failed to persist conversations', storageError);
     }
-  }, []);
+  }, [enableChat]);
 
   const persistActiveConversation = useCallback((conversationId: string) => {
+    if (!enableChat) return;
     try {
       localStorage.setItem(ACTIVE_CONVERSATION_STORAGE_KEY, conversationId);
     } catch (storageError) {
       console.error('Failed to persist active conversation id', storageError);
     }
-  }, []);
+  }, [enableChat]);
 
   useEffect(() => {
     if (typeof window === 'undefined') {
@@ -536,6 +541,22 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
 
   // Load conversations/messages from localStorage on mount
   useEffect(() => {
+    if (!enableChat) {
+      const newId = generateConversationId();
+      const now = new Date().toISOString();
+      const initialConversation: StoredConversation = {
+        id: newId,
+        title: 'New chat',
+        createdAt: now,
+        updatedAt: now,
+        messages: [],
+      };
+      const initialMap = { [newId]: initialConversation };
+      setConversations(initialMap);
+      setActiveConversationId(newId);
+      setMessages([]);
+      return;
+    }
     try {
       const stored = localStorage.getItem(CONVERSATIONS_STORAGE_KEY);
       const storedActiveId = localStorage.getItem(ACTIVE_CONVERSATION_STORAGE_KEY);
@@ -573,7 +594,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     setActiveConversationId(newId);
     persistConversations(initialMap);
     persistActiveConversation(newId);
-  }, [persistConversations, persistActiveConversation, contextSessionUrl]);
+  }, [enableChat, persistConversations, persistActiveConversation, contextSessionUrl]);
 
   useEffect(() => {
     if (!activeConversationId) return;
@@ -768,11 +789,13 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     setMessages([]);
     setSessionId(undefined);
     setActiveConversationId(null);
-    localStorage.removeItem(ACTIVE_CONVERSATION_STORAGE_KEY);
+    if (enableChat) {
+      localStorage.removeItem(ACTIVE_CONVERSATION_STORAGE_KEY);
+    }
 
     // Start fresh
     startConversation();
-  }, [onClearAllSessions, persistConversations, startConversation]);
+  }, [enableChat, onClearAllSessions, persistConversations, startConversation]);
 
   // Delete a specific conversation by ID
   const deleteConversation = useCallback(async (conversationId: string) => {
@@ -815,6 +838,9 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
   }, [onFetchSessions, refreshSessions]);
 
   const openContextSession = useCallback(async (contextPayload: RowChatContext) => {
+    if (!enableChat) {
+      return;
+    }
     try {
       let payload: {
         session: {
@@ -905,7 +931,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
       console.error('Failed to open context session', error);
       throw error;
     }
-  }, [persistConversations, persistActiveConversation, handleOpenContextSession, contextSessionUrl]);
+  }, [enableChat, persistConversations, persistActiveConversation, handleOpenContextSession, contextSessionUrl]);
 
   const clearContextSession = useCallback(() => {
     setRowContext(null);
@@ -1127,6 +1153,9 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
   }, [sessionId, selectedAgent, handleStreamFetch]);
 
   const sendMessage = useCallback(async (messageText: string) => {
+    if (!enableChat) {
+      return;
+    }
     console.log('sendMessage called with text:', messageText);
     console.log('handleFetch available in sendMessage:', !!handleFetch, 'streaming enabled:', enableStreaming);
 
@@ -1393,7 +1422,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     } finally {
       setIsLoading(false);
     }
-  }, [apiUrl, sessionId, selectedAgent, handleFetch, rowContext]);
+  }, [apiUrl, sessionId, selectedAgent, handleFetch, rowContext, enableChat, enableStreaming, handleStreamFetch]);
 
   const clearMessages = useCallback(() => {
     setMessages([]);
@@ -1406,6 +1435,9 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
   }, [startConversation]);
 
   const appendMessage = useCallback(async (messageValue: string | React.ReactNode, role: 'user' | 'bot' = 'bot') => {
+    if (!enableChat) {
+      return;
+    }
     const message: Message = {
       id: `${role}-${Date.now()}-${++messageCounter}`,
       text: typeof messageValue === 'string' ? messageValue : '',
@@ -1417,7 +1449,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     setShowChat(true);
 
 
-  }, []);
+  }, [enableChat]);
 
 
   const value = {
@@ -1473,6 +1505,8 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
 
 interface ChatProviderProps {
   children: React.ReactNode;
+  /** When false, chat is fully disabled (no API, no localStorage, no context sessions). */
+  enableChat?: boolean;
   enableStreaming?: boolean; // Enable streaming mode (default: true)
   handleFetch?: (params: {
     message: string;
@@ -1509,6 +1543,7 @@ interface ChatProviderProps {
 
 export function ChatProvider({
   children,
+  enableChat = true,
   enableStreaming = true,
   handleFetch,
   handleStreamFetch,
@@ -1519,6 +1554,7 @@ export function ChatProvider({
   onClearAllSessions,
 }: ChatProviderProps) {
   const chatState = useHandleAIChat({
+    enableChat,
     enableStreaming,
     handleFetch,
     handleStreamFetch,

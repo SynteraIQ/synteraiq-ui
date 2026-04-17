@@ -76,6 +76,8 @@ interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMe
   deleteConversation: (conversationId: string) => Promise<void>;
   isLoadingSessions: boolean;
   refreshSessions: () => Promise<void>;
+  /** When true, hide Recent chats sidebar and backend session UI (stateless chat). */
+  hideRecentChatsSidebar: boolean;
 
   // Left Sidebar
   leftSidebarTabs: IQPanelSidebarTab[];
@@ -147,6 +149,10 @@ interface IQPanelProviderProps {
   onFetchSessions?: () => Promise<{ sessions: BackendSession[]; total: number }>;
   onDeleteSession?: (sessionId: string) => Promise<void>;
   onClearAllSessions?: () => Promise<void>;
+  /** Hide Recent chats column and related controls (e.g. handover: no server chat history). */
+  hideRecentChatsSidebar?: boolean;
+  /** When false, IQ chat UI is hidden and ChatProvider does not call chat APIs or persist to localStorage. */
+  chatEnabled?: boolean;
 }
 
 interface ViewHistoryEntry {
@@ -161,6 +167,8 @@ function IQPanelProviderInner({
   onNavigate,
   renderDynamicSchema,
   dynamicRegistryStatus,
+  hideRecentChatsSidebar = false,
+  chatEnabled = true,
 }: IQPanelProviderProps) {
   const [views, setViews] = useState<IQPanelViewType[]>([]);
   const [activeViewId, setActiveViewId] = useState<string | undefined>(undefined);
@@ -185,7 +193,7 @@ function IQPanelProviderInner({
   const [sidebarWidth, setSidebarWidth] = useState<SidebarWidthPreset>('default');
 
   const [isShowingChat, setIsShowingChat] = useState<boolean>(false);
-  const [showChatEnabled, setShowChatEnabled] = useState<boolean>(true);
+  const [showChatEnabled, setShowChatEnabled] = useState<boolean>(chatEnabled);
   const [bottomComponent, setBottomComponent] = useState<React.ReactNode | undefined>(undefined);
   const [pendingQuote, setPendingQuote] = useState<string | null>(null);
 
@@ -234,7 +242,7 @@ function IQPanelProviderInner({
   };
 
   const quoteMessage = (text: string) => {
-    if (!text) {
+    if (!text || !chatEnabled) {
       return;
     }
     setPendingQuote(text);
@@ -247,7 +255,7 @@ function IQPanelProviderInner({
 
   const openChatContext = React.useCallback(
     async (context: RowChatContext) => {
-      if (!context?.contextId || !context?.contextType) {
+      if (!chatEnabled || !context?.contextId || !context?.contextType) {
         return;
       }
 
@@ -266,11 +274,13 @@ function IQPanelProviderInner({
       } catch (error) {
         console.error('Failed to open chat context', error);
       } finally {
-        setIsShowingChat(true);
-        setShowChatEnabled(true);
+        if (chatEnabled) {
+          setIsShowingChat(true);
+          setShowChatEnabled(true);
+        }
       }
     },
-    [openContextSession, setIsShowingChat, setShowChatEnabled, startConversation],
+    [chatEnabled, openContextSession, setIsShowingChat, setShowChatEnabled, startConversation],
   );
 
   const updateActiveView = (viewId: string, props?: Record<string, any>, addToHistory: boolean = true) => {
@@ -349,6 +359,9 @@ function IQPanelProviderInner({
 
     // If there is a component to attach, we append it to the chat
     if (action.componentToAttach) {
+      if (!showChatEnabled) {
+        return;
+      }
       setIsShowingChat(true);
       await new Promise(resolve => setTimeout(resolve, 500));
       appendMessage((<action.componentToAttach />), 'bot');
@@ -522,6 +535,7 @@ function IQPanelProviderInner({
     deleteConversation,
     isLoadingSessions,
     refreshSessions,
+    hideRecentChatsSidebar,
   };
 
 
@@ -545,24 +559,31 @@ export function IQPanelProvider({
   onFetchSessions,
   onDeleteSession,
   onClearAllSessions,
+  hideRecentChatsSidebar = false,
+  chatEnabled = true,
 }: IQPanelProviderProps) {
   console.log('IQPanelProvider initialized with handleFetch:', !!handleFetch, 'streaming:', enableStreaming);
 
+  const sessionApisAllowed = chatEnabled && !hideRecentChatsSidebar;
+
   return (
     <ChatProvider
+      enableChat={chatEnabled}
       enableStreaming={enableStreaming}
       handleFetch={handleFetch}
       handleStreamFetch={handleStreamFetch}
       handleOpenContextSession={handleOpenContextSession}
       onNewChat={onNewChat}
-      onFetchSessions={onFetchSessions}
-      onDeleteSession={onDeleteSession}
-      onClearAllSessions={onClearAllSessions}
+      onFetchSessions={sessionApisAllowed ? onFetchSessions : undefined}
+      onDeleteSession={sessionApisAllowed ? onDeleteSession : undefined}
+      onClearAllSessions={sessionApisAllowed ? onClearAllSessions : undefined}
     >
       <IQPanelProviderInner
         onNavigate={onNavigate}
         renderDynamicSchema={renderDynamicSchema}
         dynamicRegistryStatus={dynamicRegistryStatus}
+        hideRecentChatsSidebar={hideRecentChatsSidebar}
+        chatEnabled={chatEnabled}
       >
         {children}
       </IQPanelProviderInner>

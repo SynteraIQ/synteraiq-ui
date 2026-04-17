@@ -2,8 +2,6 @@
 
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
 import { OrgAssistantProvider } from "@/src/features/platform/common/providers/OrgAssistantContext";
-import { NotificationProvider } from "@/src/features/platform/notifications/providers/NotificationContext";
-import { env } from '@/src/features/platform/common/config/env';
 import { TopBar } from './TopBar';
 
 export default function ClientLayoutShell({ children }: { children: React.ReactNode }) {
@@ -35,11 +33,7 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
 
   return (
     <OrgAssistantProvider>
-      {env.NOTIFICATION_IN_APP_ENABLED ? (
-        <NotificationProvider>{shell}</NotificationProvider>
-      ) : (
-        shell
-      )}
+      {shell}
     </OrgAssistantProvider>
   );
 } 

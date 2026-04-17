@@ -18,7 +18,7 @@ export function middleware(request: NextRequest) {
   const accountSlug = request.cookies.get('account_slug')?.value;
 
   // Define auth pages that don't require authentication
-  const authPages = ['/auth/signin', '/auth/signup', '/auth/reset', '/auth/verify-otp', '/auth/redirect', '/auth/magic-link'];
+  const authPages = ['/auth/signin', '/auth/signup', '/auth/reset', '/auth/redirect'];
   const isAuthPage = authPages.some(page => pathname.startsWith(page));
 
   // If user has access token and is on auth page, redirect to main app (landing=1 so account page redirects to first playbook)

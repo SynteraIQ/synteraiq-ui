@@ -72,20 +72,6 @@ export const env = {
     return getPublicEnv("NEXT_PUBLIC_TEST_PASSWORD") || "Test@123";
   },
 
-  // Azure SSO Configuration
-  get AZURE_CLIENT_ID(): string {
-    return getPublicEnv("NEXT_PUBLIC_AZURE_CLIENT_ID") || "";
-  },
-  get AZURE_TENANT_ID(): string {
-    return getPublicEnv("NEXT_PUBLIC_AZURE_TENANT_ID") || "";
-  },
-  get AZURE_REDIRECT_PATH(): string {
-    return getPublicEnv("NEXT_PUBLIC_AZURE_REDIRECT_PATH") || "/auth/redirect";
-  },
-  get AZURE_LOGOUT_PATH(): string {
-    return getPublicEnv("NEXT_PUBLIC_AZURE_LOGOUT_PATH") || "/auth/signin";
-  },
-
   // Base URLs (for constructing full redirect URLs)
   get BASE_URL(): string {
     return getPublicEnv("NEXT_PUBLIC_BASE_URL") || "http://localhost:3000";
@@ -94,15 +80,5 @@ export const env = {
   // User manual / Help (opens in new tab when set)
   get USER_MANUAL_URL(): string {
     return getPublicEnv("NEXT_PUBLIC_USER_MANUAL_URL") || "";
-  },
-
-  /**
-   * In-app notification bell + polling (should align with engine NOTIFICATION_IN_APP_ENABLED).
-   * Defaults to false when unset; set NEXT_PUBLIC_NOTIFICATION_IN_APP_ENABLED=true to enable.
-   */
-  get NOTIFICATION_IN_APP_ENABLED(): boolean {
-    const v = getPublicEnv("NEXT_PUBLIC_NOTIFICATION_IN_APP_ENABLED");
-    if (v === undefined) return false;
-    return isTrue(v);
   },
 };

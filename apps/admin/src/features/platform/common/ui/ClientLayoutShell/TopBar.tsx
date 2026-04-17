@@ -1,28 +1,20 @@
 'use client';
 
-import { NotificationBell } from '@/src/features/platform/notifications/ui';
-import { WorkspaceSwitcher } from '@/src/features/platform/workspace/ui/WorkspaceSwitcher/WorkspaceSwitcher';
-import { useFeatureFlags } from '@/src/features/platform/common/config/feature-flags';
-import { Sparkles, User, LogOut, Bell, BookOpen } from 'lucide-react';
+import { User, LogOut, BookOpen } from 'lucide-react';
 import { useAuth } from '@/src/features/platform/auth/providers/AuthContext';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { useSlug } from '@/src/features/platform/common/providers/SlugContext';
 import { env } from '@/src/features/platform/common/config/env';
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@synteraiq/design-system';
 
 export function TopBar() {
   const { user, logout } = useAuth();
   const router = useRouter();
-  const slugContext = useSlug();
-  const { showWorkspaceSwitcher } = useFeatureFlags();
-  const slug = slugContext?.slug;
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const handleLogout = async () => {
     try {
       setIsLoggingOut(true);
-      sessionStorage.setItem('backend_auth_required', 'false');
       await logout();
     } catch (error) {
       console.error('[TopBar] Logout error:', error);
@@ -35,24 +27,12 @@ export function TopBar() {
     <header className="bg-background/95 backdrop-blur-md border-b border-border/20 sticky top-0 z-40">
       {/* Minimal single-row header - Account + Branding (center) + User + Actions */}
       <div className="flex items-center pl-2 pr-3 py-1 gap-2">
-        {/* Left: Workspace switcher */}
-        <div className="flex items-center gap-2 shrink-0">
-          {showWorkspaceSwitcher && <WorkspaceSwitcher />}
-        </div>
+        <div className="flex items-center gap-2 shrink-0 w-8" aria-hidden />
 
-        {/* Center: SynteraIQ Branding */}
-        <div className="flex-1 flex items-center justify-center">
-          <div className="flex items-center gap-1">
-            <div className="w-3.5 h-3.5 rounded bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
-              <Sparkles className="h-1.5 w-1.5 text-white" />
-            </div>
-            <span className="text-[10px] font-semibold text-muted-foreground">SynteraIQ</span>
-          </div>
-        </div>
+        <div className="flex-1" aria-hidden />
 
-        {/* Right: Notifications + User Profile */}
+        {/* Right: User profile */}
         <div className="flex items-center gap-2 shrink-0">
-          {env.NOTIFICATION_IN_APP_ENABLED ? <NotificationBell /> : null}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -86,12 +66,6 @@ export function TopBar() {
                 <User className="mr-2 h-4 w-4" />
                 <span className="text-sm">Profile Settings</span>
               </DropdownMenuItem>
-              {slug && (
-                <DropdownMenuItem onClick={() => router.push(`/${slug}/settings/notifications`)} className="cursor-pointer">
-                  <Bell className="mr-2 h-4 w-4" />
-                  <span className="text-sm">Notification Settings</span>
-                </DropdownMenuItem>
-              )}
               {env.USER_MANUAL_URL && (
                 <DropdownMenuItem asChild>
                   <a href={env.USER_MANUAL_URL} target="_blank" rel="noopener noreferrer" className="cursor-pointer">

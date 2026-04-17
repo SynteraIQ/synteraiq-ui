@@ -1,7 +1,7 @@
 'use client';
 
 import { Badge, cn, linearTokens } from '@synteraiq/design-system';
-import { formatDate, formatFinancialYear } from '@/src/features/platform/common/utils/date-formatter';
+import { formatDateTimeIST, formatFinancialYear } from '@/src/features/platform/common/utils/date-formatter';
 import { 
   FileSpreadsheet, 
   Calendar, 
@@ -122,11 +122,22 @@ export function AopDetailsSidebar() {
                 <div className="flex items-start gap-3">
                   <Clock className="h-4 w-4 text-muted-foreground mt-0.5" />
                   <div className="flex-1">
-                    <p className="text-xs text-muted-foreground mb-1">Upload Date</p>
+                    <p className="text-xs text-muted-foreground mb-1">Uploaded time (IST)</p>
                     <p className="text-sm font-medium">
-                      {selectedUpload.uploaded_at_display || selectedUpload.uploadDateDisplay ||
-                       (selectedUpload.uploaded_at ? formatDate(selectedUpload.uploaded_at) :
-                        selectedUpload.uploadDate ? formatDate(selectedUpload.uploadDate) : 'Unknown')}
+                      {(() => {
+                        const raw =
+                          selectedUpload.uploaded_at ||
+                          selectedUpload.uploadDate ||
+                          selectedUpload.uploadedAt;
+                        if (raw) {
+                          return formatDateTimeIST(raw);
+                        }
+                        return (
+                          selectedUpload.uploaded_at_display ||
+                          selectedUpload.uploadDateDisplay ||
+                          'Unknown'
+                        );
+                      })()}
                     </p>
                   </div>
                 </div>

@@ -1,6 +1,6 @@
 /**
- * Auth pages: SynteraIQ dev branding vs GMR / Budget Assistant (production) UI.
- * Matches existing checks: NODE_ENV or NEXT_PUBLIC_ENV === 'development'.
+ * Auth pages: dev-only features (e.g. signup link) vs production.
+ * GMR logo + product title shown on sign-in / sign-up (no SynteraIQ footer line).
  */
 export function isAuthDevEnvironment(): boolean {
   return (
@@ -9,5 +9,5 @@ export function isAuthDevEnvironment(): boolean {
   );
 }
 
-/** Product title shown under GMR logo in production auth flows */
-export const PRODUCTION_AUTH_PRODUCT_TITLE = 'Budget Assistant';
+/** Product line under the GMR logo on auth screens */
+export const AUTH_PRODUCT_TITLE = 'Budget Assistant';

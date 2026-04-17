@@ -2,20 +2,16 @@
 
 import { useAuth } from "@/src/features/platform/auth/providers/AuthContext";
 import { Button, Input } from "@synteraiq/design-system";
-import { Mail, Eye, EyeOff, Lock, ArrowRight } from "lucide-react";
+import { Mail, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, Suspense } from "react";
-import { magicLinkApiService } from "@/src/features/platform/auth/services/magic-link-api-service";
 import { toast } from "sonner";
 import Image from "next/image";
 import imgSrc from "@/public/GMRLogo.png";
 import {
   isAuthDevEnvironment,
-  PRODUCTION_AUTH_PRODUCT_TITLE,
+  AUTH_PRODUCT_TITLE,
 } from "@/src/features/platform/auth/utils/auth-ui-environment";
-
-// Login method type
-type LoginMethod = 'password' | 'magic-link';
 
 function SignInContent() {
   const isDev = isAuthDevEnvironment();
@@ -25,7 +21,6 @@ function SignInContent() {
     login,
     user,
     isBackendAuthenticated,
-    isAzureAuthenticated,
     isLoadingInitialAuth
   } = useAuth();
   const searchParams = useSearchParams();
@@ -33,19 +28,16 @@ function SignInContent() {
 
   // Form state
   const [step, setStep] = useState<'email' | 'method'>('email'); // Two-step flow
-  const [loginMethod, setLoginMethod] = useState<LoginMethod>('password');
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   
   // Loading states
   const [isPasswordLoading, setIsPasswordLoading] = useState(false);
-  const [isEmailLoading, setIsEmailLoading] = useState(false);
   
   // UI states
   const [error, setError] = useState("");
   const [infoMessage, setInfoMessage] = useState("");
-  const [magicLinkSent, setMagicLinkSent] = useState(false);
 
   // Check if user is already authenticated and redirect
   useEffect(() => {
@@ -53,7 +45,6 @@ function SignInContent() {
       console.log('[SignIn] User is already authenticated, redirecting...', {
         user: user.email,
         accountSlug: user.account_slug,
-        isAzureAuthenticated,
         isBackendAuthenticated
       });
       
@@ -61,7 +52,7 @@ function SignInContent() {
       const redirectPath = user.account_slug ? `/${user.account_slug}` : '/';
       router.replace(redirectPath);
     }
-  }, [isLoadingInitialAuth, isBackendAuthenticated, user, router, isAzureAuthenticated]);
+  }, [isLoadingInitialAuth, isBackendAuthenticated, user, router]);
 
   // Handle URL parameters on component mount
   useEffect(() => {
@@ -75,10 +66,8 @@ function SignInContent() {
 
     if (messageParam === 'account-exists') {
       setInfoMessage("Welcome back! Your account already exists. Please sign in with your password.");
-      setLoginMethod('password'); // Switch to password method
     } else if (messageParam === 'password-reset') {
       setInfoMessage("Password reset successful! You can now sign in with your new password.");
-      setLoginMethod('password'); // Switch to password method
     } else if (messageParam) {
       // Handle other messages (like logout messages)
       setInfoMessage(decodeURIComponent(messageParam));
@@ -140,129 +129,6 @@ function SignInContent() {
     }
   };
 
-  // Handle magic link login
-  const handleMagicLinkLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsEmailLoading(true);
-    setError("");
-    setInfoMessage("");
-
-    try {
-      const response = await magicLinkApiService.sendMagicLink({
-        email: email,
-        link_type: 'email_login',
-        redirect_path: '/',
-      });
-
-      setMagicLinkSent(true);
-      toast.success("Magic link sent! Check your email.");
-      console.log('[Sign In] Magic link sent successfully');
-    } catch (error: any) {
-      console.error('[Sign In] Failed to send magic link:', error);
-      
-      // Handle network errors first
-      if (error.code === 'NETWORK_ERROR' || error.isNetworkError) {
-        setError('Network error. Please check your internet connection and try again.');
-        toast.error('Connection failed', {
-          description: 'Unable to reach the server. Please check your internet connection.'
-        });
-      }
-      // Handle rate limiting
-      else if (error.code === 'RATE_LIMIT_EXCEEDED' || error.statusCode === 429) {
-        setError('Too many magic link requests. You can request up to 3 links per 15 minutes. Please wait and try again.');
-        toast.error('Rate limit exceeded', {
-          description: 'Please wait a few minutes before requesting another magic link.'
-        });
-      }
-      // Handle validation errors
-      else if (error.code === 'VALIDATION_ERROR' || error.statusCode === 400) {
-        setError(error.message || 'Please enter a valid email address.');
-        toast.error('Invalid email');
-      }
-      // Handle email service errors
-      else if (error.code === 'EMAIL_SERVICE_ERROR' || error.statusCode === 503) {
-        setError('Email service is temporarily unavailable. Please try again in a few moments.');
-        toast.error('Service temporarily unavailable', {
-          description: 'Our email service is experiencing issues. Please try again shortly.'
-        });
-      }
-      // Handle server errors
-      else if (error.statusCode >= 500) {
-        setError('Server error. Please try again later.');
-        toast.error('Server error', {
-          description: 'Our servers are experiencing issues. Please try again later.'
-        });
-      }
-      // Handle unknown errors
-      else {
-        setError(error.message || 'Failed to send magic link. Please try again.');
-        toast.error('Request failed');
-      }
-    } finally {
-      setIsEmailLoading(false);
-    }
-  };
-  
-  if (magicLinkSent) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
-        <div className="w-full max-w-md">
-          <div className="bg-white rounded-lg shadow-lg border border-gray-200 p-8">
-            <div className="text-center">
-              <div className="mb-6">
-                <div className="rounded-full h-16 w-16 bg-green-100 mx-auto flex items-center justify-center">
-                  <Mail className="h-8 w-8 text-green-600" />
-                </div>
-              </div>
-              
-              <h2 className="text-2xl font-semibold text-gray-900 mb-3">
-                Check your email
-              </h2>
-              
-              <p className="text-gray-600 mb-2">
-                We sent a magic link to
-              </p>
-              <p className="text-lg font-medium text-gray-900 mb-4">
-                {email}
-              </p>
-              
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-                <p className="text-sm text-blue-800">
-                  Click the link in the email to sign in to your account.
-                  <br />
-                  <span className="text-xs text-blue-600">The link expires in 15 minutes.</span>
-                </p>
-              </div>
-              
-              <div className="space-y-3">
-                <Button
-                  onClick={() => {
-                    setMagicLinkSent(false);
-                    setEmail("");
-                  }}
-                  variant="outline"
-                  className="w-full"
-                >
-                  Try different email
-                </Button>
-              </div>
-            </div>
-
-            {isDev && (
-              <div className="text-center mt-6 pt-6 border-t border-gray-200">
-                <p className="text-xs text-gray-600">
-                  Powered by{" "}
-                  <span className="font-semibold text-primary">SynteraIQ</span>
-                  <span className="text-gray-500 ml-1">• AI Assistant Platform</span>
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
@@ -271,27 +137,18 @@ function SignInContent() {
           {/* Header/Branding */}
           <div className="text-center mb-8">
             <div className="flex flex-col items-center justify-center mb-4 space-y-3">
-              {isDev ? (
-                /* Dev Environment - SynteraIQ Branding */
-                <>
-                  <div className="text-3xl font-bold">
-                    <span className="text-gray-900">syntera</span><span className="text-primary">iq</span>
-                  </div>
-                </>
-              ) : (
-                /* Production - GMR Branding */
-                <>
-                    <Image
-                      src={imgSrc}
-                    alt="GMR Logo"
-                    className="h-12 w-auto"
-                  />
-                  <div className="space-y-1">
-                    <h2 className="text-lg font-semibold text-primary">{PRODUCTION_AUTH_PRODUCT_TITLE}</h2>
-                    <p className="text-xs text-muted-foreground">Secure • Intelligent • Enterprise-ready</p>
-                  </div>
-                </>
-              )}
+              <Image
+                src={imgSrc}
+                alt="GMR Group"
+                className="h-12 w-auto"
+                priority
+              />
+              <div className="space-y-1">
+                <h2 className="text-lg font-semibold text-gray-900">{AUTH_PRODUCT_TITLE}</h2>
+                <p className="text-xs text-muted-foreground">
+                  {isDev ? 'Development' : 'Sign in to continue'}
+                </p>
+              </div>
             </div>
             <h1 className="text-2xl font-semibold text-gray-900 mb-2">
               Sign In
@@ -320,7 +177,7 @@ function SignInContent() {
                   autoFocus
                 />
                 <p className="mt-1.5 text-xs text-gray-500">
-                  Enter your email address or employee/user ID. Magic link requires email.
+                  Enter your email address or employee/user ID.
                 </p>
               </div>
 
@@ -452,71 +309,6 @@ function SignInContent() {
                       </>
                     )}
                   </Button>
-
-                  {/* Magic Link Alternative */}
-                  <div className="text-center">
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        setIsEmailLoading(true);
-                        setError("");
-                        setInfoMessage("");
-
-                        try {
-                          await magicLinkApiService.sendMagicLink({
-                            email: email,
-                            link_type: 'email_login',
-                            redirect_path: '/',
-                          });
-
-                          setMagicLinkSent(true);
-                          toast.success("Magic link sent! Check your email.");
-                          console.log('[Sign In] Magic link sent successfully');
-                        } catch (error: any) {
-                          console.error('[Sign In] Failed to send magic link:', error);
-                          
-                          if (error.code === 'NETWORK_ERROR' || error.isNetworkError) {
-                            setError('Network error. Please check your internet connection and try again.');
-                            toast.error('Connection failed');
-                          } else if (error.code === 'RATE_LIMIT_EXCEEDED' || error.statusCode === 429) {
-                            setError('Too many magic link requests. Please wait and try again.');
-                            toast.error('Rate limit exceeded');
-                          } else if (error.code === 'VALIDATION_ERROR' || error.statusCode === 400) {
-                            setError(error.message || 'Please enter a valid email address.');
-                            toast.error('Invalid email');
-                          } else if (error.code === 'EMAIL_SERVICE_ERROR' || error.statusCode === 503) {
-                            setError('Email service is temporarily unavailable.');
-                            toast.error('Service temporarily unavailable');
-                          } else if (error.statusCode >= 500) {
-                            setError('Server error. Please try again later.');
-                            toast.error('Server error');
-                          } else {
-                            setError(error.message || 'Failed to send magic link.');
-                            toast.error('Request failed');
-                          }
-                        } finally {
-                          setIsEmailLoading(false);
-                        }
-                      }}
-                      disabled={isEmailLoading || isPasswordLoading}
-                      className="text-sm text-blue-600 hover:text-blue-700 hover:underline font-medium disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center"
-                    >
-                      {isEmailLoading ? (
-                        <>
-                          <svg className="animate-spin -ml-1 mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 718-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 714 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                          </svg>
-                          Sending magic link...
-                        </>
-                      ) : (
-                        <>
-                          <Mail className="h-4 w-4 mr-1.5" />
-                          Or sign in with magic link
-                        </>
-                      )}
-                    </button>
-                  </div>
                 </form>
             </>
           )}
@@ -535,15 +327,6 @@ function SignInContent() {
             </div>
           )}
 
-          {isDev && (
-            <div className="text-center mt-6 pt-6 border-t border-gray-200">
-              <p className="text-xs text-gray-600">
-                Powered by{" "}
-                <span className="font-semibold text-primary">SynteraIQ</span>
-                <span className="text-gray-500 ml-1">• AI Assistant Platform</span>
-              </p>
-            </div>
-          )}
         </div>
       </div>
     </div>

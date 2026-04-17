@@ -71,6 +71,8 @@ export interface CreateCapexRequest {
   workflow_definition_id?: string; // Workflow definition ID from useFetchCapexWorkflow
   playbook_id?: string;           // Playbook ID (required by backend)
   department_id?: string;         // Department ID (optional, auto-populated from user)
+  /** Indian FY ending year; should match playbook current_fiscal_year */
+  fiscal_year?: number;
   cross_util_type?: 'none' | 'internal' | 'external'; // Cross-utilization type
   cross_util_initiator_selections?: Array<{project_id: string; amount: number; project_name: string}>; // Project selections for internal cross-util
   proposed_start_date?: string;   // YYYY-MM-DD or ISO date string (persisted for draft/edit)

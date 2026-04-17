@@ -3,7 +3,7 @@
 import { AopUploadHistory } from '@/src/features/playbooks/capex/aop/model/types';
 import { Badge, Button, getStatusBadgeVariant, getStatusIconContainerClasses, type SemanticStatus, linearTokens, Pagination } from '@synteraiq/design-system';
 import { FileSpreadsheet, Calendar, Info } from 'lucide-react';
-import { formatFinancialYear } from '@/src/features/platform/common/utils/date-formatter';
+import { formatDateTimeIST, formatFinancialYear } from '@/src/features/platform/common/utils/date-formatter';
 import React, { useState, useMemo, useCallback } from 'react';
 
 // Column type definition
@@ -153,7 +153,10 @@ export function AopUploadHistoryList({
       label: 'Date',
       width: '160px',
       render: (upload: AopUploadHistory) => {
-        const uploadDateDisplay = upload.uploaded_at_display || upload.uploadDateDisplay || 'Unknown';
+        const raw = upload.uploaded_at || upload.uploadDate || upload.uploadedAt;
+        const uploadDateDisplay = raw
+          ? formatDateTimeIST(raw)
+          : upload.uploaded_at_display || upload.uploadDateDisplay || 'Unknown';
         const relativeTime = upload.uploaded_at_relative || upload.uploadDateRelative;
 
         return (

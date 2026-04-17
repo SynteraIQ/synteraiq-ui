@@ -8,7 +8,7 @@ import { getPublicEnv } from '@/src/features/platform/common/config/env';
 
 type LogContext = Record<string, unknown>;
 
-const SCOPE_PREFIX = 'SynteraIQ';
+const SCOPE_PREFIX = 'CapEx';
 
 function isDebugEnabled(): boolean {
   const flag = getPublicEnv('NEXT_PUBLIC_DEBUG_LOGS');

@@ -5,7 +5,7 @@ import * as authUtils from '@/src/features/platform/auth/utils/auth-utils';
 interface CustomFetchOptions extends RequestInit {
   authRequired?: boolean; // Optional flag to skip authentication
   logoutOnAuthError?: boolean; // Optional flag to handle logout on auth error
-  timeout?: number; // Optional timeout in milliseconds (default: 30000ms)
+  timeout?: number; // Optional timeout in milliseconds (default when omitted: 60000 — see fetchClient)
   silentError?: boolean; // Optional flag to suppress error logging for non-critical endpoints
   throwOnError?: boolean; // Optional flag to control whether to throw errors (default: true)
   showNetworkErrorToast?: boolean; // Optional flag to show user-friendly network error toast

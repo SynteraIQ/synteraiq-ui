@@ -31,7 +31,9 @@ export const useMutateCapexAutofill = () => {
         method: 'POST',
         body: formData,
         silentError: true, // Don't log network errors aggressively for autofill
-        timeout: 60000, // 60 second timeout for autofill requests
+        // Sync autofill runs chunk LLMs per file + optional narrative pass + multiple files (bounded parallel).
+        // Keep above worst-case server time so the client does not abort while the engine is still working.
+        timeout: 120000, // 2 minutes
       });
 
       if (!response.ok) {

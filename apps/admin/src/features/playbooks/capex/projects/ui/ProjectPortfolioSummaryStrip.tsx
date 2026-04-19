@@ -15,7 +15,6 @@ export function ProjectPortfolioSummaryStrip({ highlightFiscalYear }: Props) {
     projectPortfolioAllYears: allPortfolio,
     projectPortfolioFy: fyPortfolio,
     isLoadingProjectPortfolio,
-    currentYear,
   } = useCapexPortfolioInsights(highlightFiscalYear);
 
   const fyBudget = fyPortfolio?.total_budget ?? 0;
@@ -34,11 +33,10 @@ export function ProjectPortfolioSummaryStrip({ highlightFiscalYear }: Props) {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
             <MetricCard
-              title="FY planned (AOP)"
+              title="Planned (AOP)"
               value={formatInrCrL(fyPortfolio?.total_budget)}
               icon={TrendingUp}
               color="info"
-              subtext={currentYear != null ? `FY ${currentYear}` : 'Fiscal year'}
               className="border border-border/60"
             />
             <MetricCard
@@ -80,7 +78,7 @@ export function ProjectPortfolioSummaryStrip({ highlightFiscalYear }: Props) {
 
       <div className="rounded-lg border border-dashed border-border/80 bg-muted/20 px-3 py-2.5">
         <p className="text-[10px] font-medium text-muted-foreground tracking-wide mb-2">
-          Current + 4 years AOP
+          Current + Next 4 years AOP
         </p>
         {isLoadingProjectPortfolio ? (
           <div className="flex items-center gap-2 text-xs text-muted-foreground py-2">

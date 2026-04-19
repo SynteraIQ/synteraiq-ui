@@ -184,6 +184,7 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
         workspaceSlug,
         departmentId: insightsDeptParams.departmentId,
         departmentIds: insightsDeptParams.departmentIds,
+        excludeDraft: true,
     });
 
     const { data: projectPortfolioFy, isLoading: loadingInsightsFy } = useFetchProjectInsights({
@@ -192,6 +193,7 @@ export function BudgetIQProvider({ children }: BudgetIQProviderProps) {
         departmentId: insightsDeptParams.departmentId,
         departmentIds: insightsDeptParams.departmentIds,
         fiscal_year: fyForPortfolio ?? undefined,
+        excludeDraft: true,
         enabled: fyForPortfolio != null,
     });
 

@@ -44,6 +44,7 @@ export function useCapexPortfolioInsights(fiscalYearHighlight: number | null) {
       workspaceSlug,
       departmentId: insightsDeptParams.departmentId,
       departmentIds: insightsDeptParams.departmentIds,
+      excludeDraft: true,
       enabled: !deptLoading,
     });
 
@@ -53,6 +54,7 @@ export function useCapexPortfolioInsights(fiscalYearHighlight: number | null) {
     departmentId: insightsDeptParams.departmentId,
     departmentIds: insightsDeptParams.departmentIds,
     fiscal_year: fyForPortfolio ?? undefined,
+    excludeDraft: true,
     enabled: !deptLoading && fyForPortfolio != null,
   });
 

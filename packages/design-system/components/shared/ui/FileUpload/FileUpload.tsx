@@ -41,6 +41,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   const [selectedFiles, setSelectedFiles] = useState<FileUploadFile[]>([]);
   const [isDragOver, setIsDragOver] = useState(false);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [infoMessage, setInfoMessage] = useState<string | null>(null);
 
   const generateFileId = (file: File) => `${file.name}-${file.size}-${Date.now()}`;
 
@@ -60,30 +61,41 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   };
 
   const handleFiles = useCallback((files: FileList | File[]) => {
-    const fileArray = Array.from(files);
+    let fileArray = Array.from(files);
     const newFiles: FileUploadFile[] = [];
     const errors: string[] = [];
+    let truncatedNotice: string | null = null;
 
     // For single file mode, only process the first file
-    const filesToProcess = !multiple ? [fileArray[0]].filter(Boolean) : fileArray;
-
-    // Check total file count
     if (!multiple) {
-      // In single file mode, we replace the existing file
-      if (filesToProcess.length === 0) {
+      if (fileArray.length === 0) {
         return;
       }
+      fileArray = [fileArray[0]].filter(Boolean) as File[];
     } else {
-      // In multiple file mode, check against max files
-      if (selectedFiles.length + filesToProcess.length > maxFiles) {
-        const currentCount = selectedFiles.length;
-        const attemptedCount = filesToProcess.length;
-        let maxFileError = `Cannot add ${attemptedCount} file${attemptedCount !== 1 ? 's' : ''}. Maximum ${maxFiles} files allowed.`;
-        if (currentCount > 0) {
-          maxFileError += ` You already have ${currentCount} file${currentCount !== 1 ? 's' : ''}.`;
-        }
-        errors.push(maxFileError);
+      const remainingSlots = maxFiles - selectedFiles.length;
+      if (remainingSlots <= 0) {
+        setValidationErrors([
+          `Maximum ${maxFiles} files allowed. Remove a file to add more.`,
+        ]);
+        setTimeout(() => setValidationErrors([]), 5000);
+        return;
       }
+      if (fileArray.length > remainingSlots) {
+        const dropped = fileArray.length - remainingSlots;
+        fileArray = fileArray.slice(0, remainingSlots);
+        truncatedNotice =
+          dropped > 0
+            ? `Added only ${remainingSlots} file${remainingSlots !== 1 ? 's' : ''} (${dropped} skipped — max ${maxFiles} total).`
+            : null;
+      }
+    }
+
+    const filesToProcess = fileArray;
+
+    // Single-file mode: empty check
+    if (!multiple && filesToProcess.length === 0) {
+      return;
     }
 
     filesToProcess.forEach((file) => {
@@ -106,15 +118,20 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       return;
     }
 
-    // Clear any previous errors on successful file selection
-    setValidationErrors([]);
-
     // If single file mode, replace the existing file; otherwise append
     if (!multiple) {
       setSelectedFiles(newFiles);
     } else {
       setSelectedFiles(prev => [...prev, ...newFiles]);
     }
+
+    if (truncatedNotice) {
+      setInfoMessage(truncatedNotice);
+      setTimeout(() => setInfoMessage(null), 7000);
+    } else {
+      setInfoMessage(null);
+    }
+
     onFilesSelected?.(newFiles.map(f => f.file));
   }, [selectedFiles, maxFiles, maxFileSize, acceptedFileTypes, onFilesSelected, multiple]);
 
@@ -230,6 +247,13 @@ export const FileUpload: React.FC<FileUploadProps> = ({
 
         {children}
       </div>
+
+      {/* Non-blocking notice (e.g. batch trimmed to maxFiles) */}
+      {infoMessage && (
+        <div className="rounded-md bg-amber-50 dark:bg-amber-950/30 p-3 border border-amber-200/60 dark:border-amber-800/50">
+          <p className="text-sm text-amber-900 dark:text-amber-100">{infoMessage}</p>
+        </div>
+      )}
 
       {/* Validation Errors */}
       {validationErrors.length > 0 && (

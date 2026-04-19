@@ -4,6 +4,14 @@ const CAPEX_PROPOSAL_INITIATION_PERMISSIONS = new Set([
   'capex.proposal.submit',
 ]);
 
+/** Keys that denote read/browse access; system.admin always satisfies these. */
+function isReadLikePermission(key: string): boolean {
+  if (!key) return false;
+  if (key.endsWith('.read')) return true;
+  if (key.includes('.read.')) return true;
+  return false;
+}
+
 export type PermissionRequirement =
   | string // Simple permission string
   | string[] // Array of permissions 
@@ -65,8 +73,11 @@ export function hasRequiredPermissions(
       return true;
     }
     
-    // system.admin grants all except CapEx proposal drafting/submission (initiator-only)
+    // system.admin: all read-like permissions; otherwise all except CapEx initiation (initiator-only)
     if (userPermissions.includes('system.admin')) {
+      if (isReadLikePermission(requirement)) {
+        return true;
+      }
       if (!CAPEX_PROPOSAL_INITIATION_PERMISSIONS.has(requirement)) {
         return true;
       }

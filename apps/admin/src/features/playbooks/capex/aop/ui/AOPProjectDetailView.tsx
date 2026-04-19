@@ -54,7 +54,7 @@ export const AOPProjectDetailView = ({ projectId, playbookSlug = 'capex', worksp
             {project.project_no}
           </p>
           {project.status && (
-            <Badge variant="outline">{project.status}</Badge>
+            <Badge variant="outline">{project.status_label ?? project.status.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}</Badge>
           )}
           {project.budget_type && (
             <Badge variant={(project.budget_type || 'budgeted').toLowerCase() === 'unbudgeted' ? 'outline' : 'secondary'}>

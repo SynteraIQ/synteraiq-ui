@@ -59,6 +59,8 @@ interface AOPProjectDetail {
   nature?: string;
   priority?: string;
   status?: string;
+  /** Human-readable status (e.g. "Draft") */
+  status_label?: string;
   fiscal_year?: number;
   /** FY strings from year rows (e.g. ["2025","2026"]) when multi-year */
   fiscal_years?: string[];

@@ -13,6 +13,8 @@ interface FetchProjectInsightsParams {
   status?: string;  // Filter by status
   /** When set, aggregates only this fiscal year’s AOP year rows per project */
   fiscal_year?: number;
+  /** Omit draft projects from totals (dashboard “Planned (AOP)” metrics) */
+  excludeDraft?: boolean;
   enabled?: boolean;  // Allow conditional fetching
 }
 
@@ -68,6 +70,7 @@ export const useFetchProjectInsights = (params: FetchProjectInsightsParams) => {
     departmentIds,
     status,
     fiscal_year,
+    excludeDraft,
     enabled = true
   } = params;
 
@@ -81,6 +84,7 @@ export const useFetchProjectInsights = (params: FetchProjectInsightsParams) => {
       departmentIds,
       status,
       fiscal_year,
+      excludeDraft,
     ],
     enabled,
     queryFn: async () => {
@@ -101,6 +105,7 @@ export const useFetchProjectInsights = (params: FetchProjectInsightsParams) => {
       }
       if (status) searchParams.set('status', status);
       if (fiscal_year) searchParams.set('fiscal_year', fiscal_year.toString());
+      if (excludeDraft) searchParams.set('exclude_draft', 'true');
 
       // Build path-based URL: /playbooks/{playbook_slug}/aop/projects/insights
       const url = `/playbooks/${playbookSlug}/aop/projects/insights?${searchParams.toString()}`;

@@ -28,7 +28,6 @@ import {
     Download,
     Upload,
     Edit2,
-    Trash2,
     Mail,
     ChevronDown,
     UserPlus,
@@ -240,10 +239,38 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         }
     };
 
-    const handleDeleteUser = (user: User) => {
-        // TODO: Implement delete user confirmation dialog and API call
-        console.log('Delete user:', user);
-        toast.error('Delete user feature coming soon');
+    const handleDisableUser = async (user: User) => {
+        const ok = window.confirm(
+            `Disable ${user.email}?\n\nThey will be set inactive, removed from department and business-role mappings for this account, and cannot be added again until re-enabled. Pending approvals that were waiting on them will auto-advance.`
+        );
+        if (!ok) return;
+        try {
+            await mutateUpdateUser.mutateAsync({
+                userId: user.id,
+                data: { is_active: false },
+            });
+            toast.success('User disabled');
+            refetch();
+        } catch {
+            /* hook shows toast */
+        }
+    };
+
+    const handleActivateUser = async (user: User) => {
+        const ok = window.confirm(
+            `Re-enable ${user.email}?\n\nTheir account becomes active again. Re-assign them to departments and business roles if they should receive approvals or be in the org chart.`
+        );
+        if (!ok) return;
+        try {
+            await mutateUpdateUser.mutateAsync({
+                userId: user.id,
+                data: { is_active: true },
+            });
+            toast.success('User re-enabled');
+            refetch();
+        } catch {
+            /* hook shows toast */
+        }
     };
 
     const handleAddUser = () => {
@@ -429,18 +456,33 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                                     <Edit2 className="h-3 w-3 mr-2" />
                                     {isSelf ? "Edit Profile" : "Edit User"}
                                 </DropdownMenuItem>
-                                {!isSelf && (
+                                {!isSelf && hasPermissions(PERMISSIONS.USER.UPDATE) && user.is_active && (
                                     <>
                                         <DropdownMenuSeparator />
                                         <DropdownMenuItem
                                             onClick={(e) => {
                                                 e.stopPropagation();
-                                                handleDeleteUser(user);
+                                                void handleDisableUser(user);
                                             }}
                                             className="text-xs cursor-pointer text-destructive focus:text-destructive"
                                         >
-                                            <Trash2 className="h-3 w-3 mr-2" />
-                                            Delete User
+                                            <UserX className="h-3 w-3 mr-2" />
+                                            Disable user
+                                        </DropdownMenuItem>
+                                    </>
+                                )}
+                                {!isSelf && hasPermissions(PERMISSIONS.USER.UPDATE) && !user.is_active && (
+                                    <>
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuItem
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                void handleActivateUser(user);
+                                            }}
+                                            className="text-xs cursor-pointer"
+                                        >
+                                            <UserCheck className="h-3 w-3 mr-2" />
+                                            Re-enable user
                                         </DropdownMenuItem>
                                     </>
                                 )}

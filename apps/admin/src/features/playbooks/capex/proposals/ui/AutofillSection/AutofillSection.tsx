@@ -1,6 +1,7 @@
 'use client';
 
 import { Button, Textarea, FileUpload } from '@synteraiq/design-system';
+import { PROPOSAL_MAX_FILE_SIZE_BYTES } from '@/src/features/playbooks/capex/proposals/model/proposal-upload-limits';
 import { Sparkles, AlertCircle, Check, X, RotateCcw } from 'lucide-react';
 import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { AutofillCapexResponse } from '../../model/autofill-types';
@@ -77,8 +78,6 @@ export function AutofillSection({
     }
   }, [files, onFilesChange]);
 
-  const EXTRACT_TIMEOUT_MS = 30_000;
-
   // Build suggestions from configurable mapping table
   const suggestions = useMemo((): FieldSuggestion[] => {
     return buildAutofillSuggestions(extractionResult);
@@ -144,27 +143,13 @@ export function AutofillSection({
     setErrorMessage(null);
     setFileStatuses((prev) => prev.map(() => 'processing'));
 
-    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+    const progressInterval = setInterval(() => {
+      setExtractionProgress(prev => Math.min(prev + 15, 90));
+    }, 500);
 
     try {
-      const progressInterval = setInterval(() => {
-        setExtractionProgress(prev => Math.min(prev + 15, 90));
-      }, 500);
+      const result = await onExtract(files, context || undefined);
 
-      const extractPromise = onExtract(files, context || undefined);
-      const timeoutPromise = new Promise<never>((_, reject) => {
-        timeoutId = setTimeout(() => {
-          reject(new Error(`Extraction timed out after ${EXTRACT_TIMEOUT_MS / 1000} seconds.`));
-        }, EXTRACT_TIMEOUT_MS);
-      });
-
-      const result = await Promise.race([extractPromise, timeoutPromise]);
-
-      if (timeoutId) {
-        clearTimeout(timeoutId);
-      }
-
-      clearInterval(progressInterval);
       setExtractionProgress(100);
       setFileStatuses((prev) => prev.map(() => 'completed'));
 
@@ -174,9 +159,6 @@ export function AutofillSection({
       // Notify parent component with extraction results
       onExtractionComplete?.(result);
     } catch (error) {
-      if (timeoutId) {
-        clearTimeout(timeoutId);
-      }
       console.error('Extraction failed:', error);
       setState('ready');
       setExtractionProgress(0);
@@ -186,6 +168,8 @@ export function AutofillSection({
           ? error.message
           : 'Failed to extract proposal details. Please try again.';
       setErrorMessage(message);
+    } finally {
+      clearInterval(progressInterval);
     }
   }, [files, context, onExtract, onExtractionComplete]);
 
@@ -282,8 +266,8 @@ export function AutofillSection({
                 onFilesSelected={handleFilesSelected}
                 onFileRemove={handleFileRemove}
                 acceptedFileTypes={['.pdf', '.docx', '.xlsx', '.pptx', '.txt']}
-                maxFileSize={10 * 1024 * 1024} // 10MB per file
-                maxFiles={5}
+                maxFileSize={PROPOSAL_MAX_FILE_SIZE_BYTES}
+                maxFiles={20}
                 multiple={true}
                 disabled={disabled || (state !== 'initial' && state !== 'ready')}
               />

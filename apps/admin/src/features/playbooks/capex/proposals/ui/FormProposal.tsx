@@ -3,6 +3,7 @@ import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/us
 import { useSearchProjects } from '@/src/features/playbooks/capex/projects/api/useSearchProjects';
 import { AutofillResult, useHandleSmartAutoFill } from '@/src/features/playbooks/capex/proposals/hooks/useHandleSmartAutoFill.hook';
 import { proposalFormSchema, ProposalFormValues } from "@/src/features/playbooks/capex/proposals/model/zod-schemas";
+import { PROPOSAL_MAX_FILE_SIZE_BYTES } from '@/src/features/playbooks/capex/proposals/model/proposal-upload-limits';
 import { useSearchDepartments } from '@/src/features/platform/departments/api/useSearchDepartments';
 import { useFetchUsers } from '@/src/features/platform/users/api/use-fetch-users';
 import { fetchClient } from '@/src/features/platform/common/utils/api-client';
@@ -28,7 +29,8 @@ import { BudgetShortfallAlert } from './BudgetShortfallAlert';
 import { InternalCrossUtilDialog } from './InternalCrossUtilDialog/InternalCrossUtilDialog';
 import { AutofillSection } from './AutofillSection';
 import { useProjectBudget } from '@/src/features/playbooks/capex/projects/api/useProjectBudget';
-import { useCheckBudget } from '../api/useCheckBudget';
+import { formatInrCrLFromLacs } from '@/src/features/playbooks/capex/projects/utils/inrCrLFormat';
+import { useCheckBudget, type BudgetCheckResult } from '../api/useCheckBudget';
 import { numberToWords } from '../utils/number-to-words';
 
 /** Parse a single numeric amount from autofill (handles "0 - 0", "0, 0", [0,0], or number). */
@@ -802,6 +804,40 @@ export const FormProposal = ({
     // Ignore cached budget check while editing a draft (avoid stale query data showing shortfall)
     const budgetCheck = isEditingDraft ? undefined : backendBudgetCheck.data;
 
+    /**
+     * When /budget/check is disabled (e.g. opening a saved draft), still derive shortfall from
+     * project-budget FY row so Internal/External cross-util radios show (handover regression).
+     */
+    const effectiveBudgetCheck = useMemo((): BudgetCheckResult | undefined => {
+        if (budgetCheck) return budgetCheck;
+        if (formData.category !== 'budgeted' || !projectBudgetInfo?.current_year) return undefined;
+        if (!requestedAmountLacs || requestedAmountLacs <= 0) return undefined;
+        if (!formData.aop_project_id || !formData.department_id) return undefined;
+        const avail = Number(projectBudgetInfo.current_year.available ?? 0);
+        if (!Number.isFinite(avail)) return undefined;
+        if (requestedAmountLacs <= avail) return undefined;
+        const shortfall = requestedAmountLacs - avail;
+        return {
+            has_sufficient: false,
+            required: requestedAmountLacs,
+            required_display: formatInrCrLFromLacs(requestedAmountLacs),
+            available: avail,
+            available_display:
+                projectBudgetInfo.current_year.available_display || formatInrCrLFromLacs(avail),
+            shortfall,
+            shortfall_display: formatInrCrLFromLacs(shortfall),
+            fiscal_year: projectBudgetInfo.current_fiscal_year,
+            department_id: formData.department_id || null,
+        };
+    }, [
+        budgetCheck,
+        formData.category,
+        formData.aop_project_id,
+        formData.department_id,
+        projectBudgetInfo,
+        requestedAmountLacs,
+    ]);
+
     // CrossUtilAllocationDialog divides by unit multiplier — expects absolute rupees.
     // /budget/check returns shortfall in lakhs; proposal.budget_shortfall is stored in lakhs.
     // Unbudgeted: there is no AOP project budget line, so the reference amount to cover via cross-util is the full requested budget (lakhs → absolute rupees).
@@ -811,8 +847,8 @@ export const FormProposal = ({
         Number.isFinite(Number(formData.amount)) &&
         Number(formData.amount) > 0
             ? Number(formData.amount) * 100_000
-            : budgetCheck?.shortfall != null
-              ? Number(budgetCheck.shortfall) * 100_000
+            : effectiveBudgetCheck?.shortfall != null
+              ? Number(effectiveBudgetCheck.shortfall) * 100_000
               : existingProposal?.budget_shortfall != null &&
                   Number.isFinite(Number(existingProposal.budget_shortfall))
                 ? Number(existingProposal.budget_shortfall) * 100_000
@@ -1682,7 +1718,7 @@ export const FormProposal = ({
                     {/* Budget Check - Calculated in UI from project budget data */}
                     {/* Show if there's a shortfall OR if cross_util_type is already set (edit mode) */}
                     {/* Only editable in draft status */}
-                    {((budgetCheck && !budgetCheck.has_sufficient) || (formData.cross_util_type && formData.cross_util_type !== 'none')) && (
+                    {((effectiveBudgetCheck && !effectiveBudgetCheck.has_sufficient) || (formData.cross_util_type && formData.cross_util_type !== 'none')) && (
                         <div className="col-span-2">
                             {!isDraftStatus && formData.cross_util_type && formData.cross_util_type !== 'none' ? (
                                 <div className="p-4 bg-blue-50 border border-blue-200 rounded-md">
@@ -1693,14 +1729,14 @@ export const FormProposal = ({
                                         Cross-utilization type cannot be changed after submission
                                     </p>
                                 </div>
-                            ) : budgetCheck && !budgetCheck.has_sufficient ? (
+                            ) : effectiveBudgetCheck && !effectiveBudgetCheck.has_sufficient ? (
                                 <BudgetShortfallAlert
-                                    availableBudget={budgetCheck.available}
-                                    availableBudgetDisplay={budgetCheck.available_display || '₹0'}
-                                    requestedAmount={budgetCheck.required}
-                                    requestedAmountDisplay={budgetCheck.required_display || '₹0'}
-                                    shortfall={budgetCheck.shortfall}
-                                    shortfallDisplay={budgetCheck.shortfall_display || '₹0'}
+                                    availableBudget={effectiveBudgetCheck.available}
+                                    availableBudgetDisplay={effectiveBudgetCheck.available_display || '₹0'}
+                                    requestedAmount={effectiveBudgetCheck.required}
+                                    requestedAmountDisplay={effectiveBudgetCheck.required_display || '₹0'}
+                                    shortfall={effectiveBudgetCheck.shortfall}
+                                    shortfallDisplay={effectiveBudgetCheck.shortfall_display || '₹0'}
                                     crossUtilType={formData.cross_util_type || 'none'}
                                     onCrossUtilTypeChange={(type) => setValue('cross_util_type', type)}
                                     onInternalSelected={() => setShowInternalDialog(true)}
@@ -2067,7 +2103,8 @@ export const FormProposal = ({
                             <FileUpload
                                 onFilesSelected={handleFilesSelected}
                                 onFileRemove={handleFileRemove}
-                                maxFiles={5}
+                                maxFiles={20}
+                                maxFileSize={PROPOSAL_MAX_FILE_SIZE_BYTES}
                                 multiple={true}
                                 acceptedFileTypes={['.pdf', '.doc', '.docx', '.txt', '.md', '.xls', '.xlsx', '.ppt', '.pptx']}
                             />

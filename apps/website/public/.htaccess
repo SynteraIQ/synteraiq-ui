@@ -1,0 +1,6 @@
+# Apache (GoDaddy cPanel): static Next export uses index.html in each folder (trailingSlash build).
+DirectoryIndex index.html
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+</IfModule>

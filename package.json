@@ -24,8 +24,7 @@
     "type-check": "cd apps/admin && npm run type-check",
     "generate:types": "./scripts/generate-types.sh",
     "generate:types:all": "./scripts/generate-all-types.sh",
-    "clean": "bash ./scripts/clean-node-modules.sh",
-    "reinstall": "npm run clean && npm install",
+    "clean": "./scripts/clean-node-modules.sh",
     "test": "cd apps/playwright && npm run test",
     "test:ui": "cd apps/playwright && npm run test:ui"
   },
@@ -37,6 +36,8 @@
     "openapi-typescript": "^7.9.1"
   },
   "dependencies": {
+    "@azure/msal-browser": "^4.24.0",
+    "@azure/msal-react": "^3.0.20",
     "@radix-ui/react-checkbox": "^1.3.3",
     "pdfjs-dist": "^5.4.149",
     "react-pdf": "^10.1.0",

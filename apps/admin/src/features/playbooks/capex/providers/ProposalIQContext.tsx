@@ -1,11 +1,12 @@
 'use client';
 
-import React, { createContext, useContext, useMemo, useEffect } from 'react';
+import React, { createContext, useContext, useState, useCallback, useMemo, useEffect } from 'react';
 import { useFetchCapexProposals } from '@/src/features/playbooks/capex/proposals/api/useFetchCapexProposals';
 import { Proposal, ProposalStatus } from '@/src/features/playbooks/capex/proposals/model/types';
 import { useIQContext } from '@/src/features/platform/common/hooks/useIQContext';
 import { usePagination } from '@/src/features/platform/common/hooks/usePagination';
 import { useSearchWithDebounce } from '@/src/features/platform/common/hooks/useSearchWithDebounce';
+import { usePlaybookFromRoute } from '@/src/features/platform/playbooks/hooks/usePlaybookFromRoute';
 import { useAccessibleDepartments } from '@/src/features/platform/auth/hooks/useAccessibleDepartments';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useIqPanel } from '@synteraiq/design-system';
@@ -18,6 +19,12 @@ interface ProposalIQContextType {
   isLoading: boolean;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
+  fiscalYear: string;
+  setFiscalYear: (fiscalYear: string) => void;
+  /** Available fiscal years from backend metadata */
+  fiscalYears: number[];
+  /** Current fiscal year from backend metadata */
+  currentFiscalYear: number | undefined;
   handleProposalClick: (proposal: Proposal) => void;
   handleDetailsTabClick: () => void;
   setSelectedProposal: (proposal: Proposal | null) => void;
@@ -65,6 +72,20 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     initialValue: initialSearch,
     onSearchChange: () => pagination.resetToFirstPage(),
   });
+
+  // Get fiscal year data from playbook (single source of truth)
+  const { playbook } = usePlaybookFromRoute();
+
+  const [fiscalYear, setFiscalYear] = useState<string>('');
+
+  // Set fiscal year from playbook when it loads
+  useEffect(() => {
+    if (playbook?.current_fiscal_year && !fiscalYear) {
+      // Convert numeric fiscal year (2026) to string format (2025-2026)
+      const fy = playbook.current_fiscal_year;
+      setFiscalYear(`${fy - 1}-${fy}`);
+    }
+  }, [playbook?.current_fiscal_year, fiscalYear]);
 
   // Fetch proposals with search and pagination (backend-driven)
   const { data: proposalsResponse, isLoading } = useFetchCapexProposals({
@@ -135,6 +156,10 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     isLoading: iqState.isLoading,
     searchQuery: search.searchQuery,
     setSearchQuery: search.setSearchQuery,
+    fiscalYear,
+    setFiscalYear,
+    fiscalYears: playbook?.fiscal_years || [],
+    currentFiscalYear: playbook?.current_fiscal_year,
     handleProposalClick: iqState.handleItemClick,
     handleDetailsTabClick: iqState.handleDetailsTabClick,
     setSelectedProposal: iqState.setSelectedItem,
@@ -154,6 +179,9 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     totalCount,
     search.searchQuery,
     search.setSearchQuery,
+    fiscalYear,
+    playbook?.fiscal_years,
+    playbook?.current_fiscal_year,
     pagination.currentPage,
     pagination.pageSize,
     pagination.handlePageChange,
